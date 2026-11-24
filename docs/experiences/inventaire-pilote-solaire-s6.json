@@ -1,0 +1,934 @@
+{
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "scope": "Lab solaire complet : ressources préparées, contrôles et cinq questions ; revues encore requises.",
+  "units": [
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-explication-soleil",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-soleil-e8e7d7f8",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-soleil-4a04155b",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-exemple-soleil",
+        "version": 1
+      },
+      "type": "example",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-exemple-soleil",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-soleil",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-memo-soleil",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-explication-planetes",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-planetes-bac6d8d2",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-planetes-0a60601b",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-planetes-3af35393",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-exemple-planetes",
+        "version": 1
+      },
+      "type": "example",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-exemple-planetes",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-planetes",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-memo-planetes",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-explication-rotation",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-rotation-e8df201b",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-rotation-4cba9b73",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-rotation-a3df37b3",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-exemple-rotation",
+        "version": 1
+      },
+      "type": "example",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-exemple-rotation",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-rotation",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-memo-rotation",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-explication-revolution",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-revolution-cc884d66",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-revolution-edb7d2fe",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-revolution-065347d9",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-exemple-revolution",
+        "version": 1
+      },
+      "type": "example",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-exemple-revolution",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-revolution",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-memo-revolution",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-explication-lune",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-lune-cf8f9b52",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-lune-ba999b44",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-lune",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-memo-lune",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-explication-distances",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-distances-c135d18b",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-texte-distances-2107134c",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-exemple-distances",
+        "version": 1
+      },
+      "type": "example",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-exemple-distances",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-distances",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-memo-distances",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-sun",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-sun",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-mercury",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-mercury",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-venus",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-venus",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-earth",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-earth",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-moon",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-moon",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-mars",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-mars",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-jupiter",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-jupiter",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-saturn",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-saturn",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-uranus",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-uranus",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-corps-neptune",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-neptune",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-le-soleil",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-cours-le-soleil",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-huit-planetes",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-cours-huit-planetes",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-jour-et-nuit",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-cours-jour-et-nuit",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-une-annee",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-cours-une-annee",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-la-lune",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-cours-la-lune",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-plus-loin-plus-long",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-cours-plus-loin-plus-long",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-quiz-compter-planetes",
+        "version": 1
+      },
+      "type": "exercise",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-quiz-compter-planetes",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ],
+      "s7TargetGap": true
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-quiz-definir-orbite",
+        "version": 1
+      },
+      "type": "exercise",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-quiz-definir-orbite",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ],
+      "s7TargetGap": true
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-quiz-jour-nuit",
+        "version": 1
+      },
+      "type": "exercise",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-quiz-jour-nuit",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+      ],
+      "s7TargetGap": false
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-quiz-anneaux-saturne",
+        "version": 1
+      },
+      "type": "exercise",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-quiz-anneaux-saturne",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ],
+      "s7TargetGap": true
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-quiz-soleil-etoile",
+        "version": 1
+      },
+      "type": "exercise",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-quiz-soleil-etoile",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm"
+      ],
+      "s7TargetGap": true
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-modele-visuel",
+        "version": 1
+      },
+      "type": "visualization",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "script:interface-solaire:function:image",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-sun",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-mercury",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-venus",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-earth",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-moon",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-mars",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-jupiter",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-saturn",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-uranus",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-corps-neptune",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-exploration",
+        "version": 1
+      },
+      "type": "manipulation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "panneau-application",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cours-guide",
+        "version": 1
+      },
+      "type": "guided-activity",
+      "sources": [],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-cinq-questions",
+        "version": 1
+      },
+      "type": "quiz",
+      "sources": [],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-mission-observatoire",
+        "version": 1
+      },
+      "type": "mission",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-mission-consignes",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-fiche-lecture",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "panneau-fiche",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-memo-general",
+        "version": 1
+      },
+      "type": "explanation",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "panneau-memo",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    },
+    {
+      "experience": {
+        "id": "experience.svt.systeme-solaire-lab",
+        "version": 1
+      },
+      "type": "lab",
+      "sources": [
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "panneau-application",
+          "format": "html"
+        },
+        {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-limites-modele",
+          "format": "html"
+        }
+      ],
+      "targets": [
+        "notion.svt.terre-et-systeme-solaire-cm",
+        "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+        "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+        "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "source": "OBJECTIFS / suivi / XP / NIVEAUX",
+      "reason": "Gamification et état individuel hors S6 ; aucune tentative ou maîtrise reconstituée."
+    },
+    {
+      "source": "self-test",
+      "reason": "Onglet inactif ; les cinq questions actives sont dans la mission."
+    }
+  ]
+}

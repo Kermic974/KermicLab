@@ -2,7 +2,7 @@
 
 Suite de #426 fusionnée ; suivi #384 et dépendance d'intégration S7 #427. Les unités de ce lot sont des **candidates review**, pas des contenus validés pédagogiquement. Aucun champ de relecture humaine n'est renseigné par l'agent. Le manifeste/export du pilote complet reste à préparer.
 
-Le premier relevé contient les sept fiches JSON du pilote : 116 définitions, dont 56 exercices. Les quatre sources manuelles (cercle, 2048, échecs, lab solaire) restent à compléter avant qualification du pilote. L'[inventaire JSON](inventaire-pilote-json-s6.json) liste les unités et limites du premier sous-ensemble, pas une couverture complète du pilote.
+Les sept fiches JSON du pilote contiennent 116 définitions, dont 56 exercices. Le lab solaire ajoute 46 définitions candidates et ses cinq questions actives. Le cercle, 2048 et les échecs restent à compléter avant qualification du pilote. L'[inventaire JSON](inventaire-pilote-json-s6.json) et l'[inventaire solaire](inventaire-pilote-solaire-s6.json) listent les unités et limites préparées ; ils ne prouvent pas une couverture complète du pilote.
 
 Les textes, corrections, aides et ordre sont conservés. Seuls `experienceId` et les anciens IDs `legacyEventId` sont ajoutés ; la preuve compare la structure initiale sans masquer un changement de question/réponse ou de règle. Une ancre est persistée et ne doit pas être recalculée après édition/déplacement. Les sélecteurs de champs nommés (paragraphes, aRetenir, histoire, conclusion, feedback) ne sont pas des indices de tableau. L'ordre de composition reste celui des sources.
 
@@ -39,6 +39,14 @@ Sources : `catalogue/analyse-texte/contenu.json` et fiche. Les items visent narr
 ## liberte-philosophie
 
 Sources : `catalogue/liberte-philosophie/contenu.json` et fiche. Les critères candidats distinguent autonomie/déterminisme, liberté politique et limites, choix réfléchi. Ce sont des questions préparées de reconnaissance et d'analyse locale, pas un classement personnel ni un diagnostic sur les opinions de l'apprenant.
+
+## systeme-solaire
+
+Source : page autonome et notice du lab à la révision de l'annexe adoptée. Les 46 candidats couvrent les six explications détaillées, cinq illustrations, six synthèses locales, dix fiches célestes, six étapes du cours, les cinq exercices et leur quiz, la visualisation, la manipulation, le cours guidé, la mission observatoire, la fiche de lecture, le mémo et le lab. Les paragraphes, illustrations et synthèses HTML sont ancrés séparément ; les données du modèle et du quiz gardent leurs objets préparés. Les règles de rendu/interactions sont référencées sans exécution. Les tailles/distances non réelles et le temps accéléré restent des limites explicites de la source.
+
+Le curseur de vitesse est un paramètre éditorial du modèle, pas une caractéristique de l'apprenant. Les badges, niveaux, XP, visites et meilleur score restent hors S6 ; aucune sauvegarde ni valeur individuelle n'est importée. L'onglet self-test inactif est distingué des cinq questions actives de la mission. La fiche de lecture est une ressource explicative, sans exercice inventé.
+
+Les cibles adoptées ne couvrent pas encore précisément le dénombrement des planètes, la définition d'une orbite, l'identification des anneaux de Saturne et la nature stellaire du Soleil. Ces quatre questions gardent leur Notion et un `s7TargetGap` visible ; « nommer les planètes » ne leur est pas attribué artificiellement. Le modèle visuel et les commandes portent les modalités réellement utilisées, sans attestation d'équivalence accessible ni de justesse scientifique fabriquée. Les questions, réponses, règles, textes et ordre restent inchangés ; la preuve de conservation compare la page entière à la source historique, avec seulement les métadonnées techniques ajoutées et les hashes CSP recalculés.
 
 ## Sources manuelles — travail restant
 

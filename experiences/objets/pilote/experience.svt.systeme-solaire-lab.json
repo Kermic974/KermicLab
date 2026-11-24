@@ -1,0 +1,196 @@
+{
+  "id": "experience.svt.systeme-solaire-lab",
+  "type": "lab",
+  "version": 1,
+  "status": "review",
+  "label": "Lab du système solaire",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Identifier les principaux corps du système solaire et distinguer rotation, révolution et saisons à l’aide du modèle.",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm",
+    "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+    "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+    "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "keyboard",
+      "pointer",
+      "motion",
+      "webgl"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "panneau-application",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-limites-modele",
+      "format": "html"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.svt.systeme-solaire-explication-soleil",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-exemple-soleil",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-soleil",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-explication-planetes",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-exemple-planetes",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-planetes",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-explication-rotation",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-exemple-rotation",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-rotation",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-explication-revolution",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-exemple-revolution",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-revolution",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-explication-lune",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-lune",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-explication-distances",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-exemple-distances",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-distances",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-sun",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-mercury",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-venus",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-earth",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-moon",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-mars",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-jupiter",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-saturn",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-uranus",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-corps-neptune",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cours-guide",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-mission-observatoire",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-fiche-lecture",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-memo-general",
+      "version": 1
+    }
+  ],
+  "parameters": {
+    "path": "Sample/lab/systeme-solaire.html",
+    "anchor": "vitesse",
+    "format": "html"
+  },
+  "interactions": {
+    "path": "Sample/lab/systeme-solaire.html",
+    "anchor": "interface-solaire",
+    "format": "html"
+  },
+  "limits": {
+    "path": "Sample/lab/systeme-solaire.html",
+    "anchor": "solaire-limites-modele",
+    "format": "html"
+  }
+}

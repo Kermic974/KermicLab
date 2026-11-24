@@ -1,0 +1,68 @@
+{
+  "id": "experience.svt.systeme-solaire-cours-guide",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "Suivre le cours du ciel",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Suivre les six étapes du cours et relier leurs explications aux observations proposées.",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm",
+    "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+    "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+    "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.svt.systeme-solaire-cours-le-soleil",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cours-huit-planetes",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cours-jour-et-nuit",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cours-une-annee",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cours-la-lune",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cours-plus-loin-plus-long",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-exploration",
+      "version": 1
+    }
+  ]
+}

@@ -35,6 +35,14 @@ test("migration S6 : l'ancre du script d'échecs conserve toute la source histor
   assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
 });
 
+test("migration S6 : le lab solaire conserve textes, questions, règles et ordre historiques", async () => {
+  const cwd = fileURLToPath(new URL("../../", import.meta.url));
+  const path = "Sample/lab/systeme-solaire.html";
+  const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
+  const apres = await readFile(new URL("../../" + path, import.meta.url), "utf8");
+  assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
+});
+
 test("migration S6 : une annotation JS conserve l'AST, pas un changement de fonction ou de dépendance", () => {
   const a = "const limite=1; const lecon={title:'Le cercle',check:c=>c.x<limite};";
   const b = a.replace("title:", "experienceId:'lecon-cercle',title:");

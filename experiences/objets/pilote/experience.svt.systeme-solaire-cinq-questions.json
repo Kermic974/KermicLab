@@ -1,0 +1,58 @@
+{
+  "id": "experience.svt.systeme-solaire-cinq-questions",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Cinq questions sur le système solaire",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Répondre aux cinq questions préparées sur les astres, les orbites et le jour et la nuit.",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm",
+    "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.svt.systeme-solaire-quiz-compter-planetes",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-quiz-definir-orbite",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-quiz-jour-nuit",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-quiz-anneaux-saturne",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.systeme-solaire-quiz-soleil-etoile",
+      "version": 1
+    }
+  ]
+}
