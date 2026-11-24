@@ -6,6 +6,8 @@ Le premier relevé contient les sept fiches JSON du pilote : 116 définitions, d
 
 Les textes, corrections, aides et ordre sont conservés. Seuls `experienceId` et les anciens IDs `legacyEventId` sont ajoutés ; la preuve compare la structure initiale sans masquer un changement de question/réponse ou de règle. Une ancre est persistée et ne doit pas être recalculée après édition/déplacement. Les sélecteurs de champs nommés (paragraphes, aRetenir, histoire, conclusion, feedback) ne sont pas des indices de tableau. L'ordre de composition reste celui des sources.
 
+Le gabarit v1.2.1 consomme `legacyEventId` pour les cartes, les étoiles restaurées et les événements v1. Une page sans cette métadonnée utilise toujours `app-N`/`defi-N`. Le build refuse un ID mal formé ou dupliqué, y compris une collision avec le repli d'un exercice non migré : insérer une unité demande de choisir un ID distinct plutôt que de réattribuer un ancien résultat. Le test navigateur réordonne les unités et vérifie que l'étoile reste sur la même question ; il vérifie aussi le cas non migré. Ce pont conserve un agrégat V0, sans le transformer en tentative ou décision S7.
+
 Les QCM peuvent fournir un indice local sur une MicroSkill, sans prouver l'ensemble de la performance décrite par son label. Les mappings sont des propositions à relire ; aucun succès n'est une maîtrise attribuée. Cinq exercices n'ont pas de MicroSkill suffisamment explicite dans les cibles adoptées : ils gardent leur Notion et une dette de cible S7 visible. Ils ne sont pas réputés non évaluables pour éviter cette dette.
 
 ## pythagore
