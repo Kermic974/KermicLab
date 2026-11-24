@@ -55,7 +55,7 @@ const clePropriete = p => p.type === "Property" && !p.computed && p.kind === "in
   ? (p.key.type === "Identifier" ? p.key.name : p.key.type === "Literal" ? p.key.value : null) : null;
 
 /** Ne résout aucun import et n'appelle aucune expression de la source. */
-export function indexerJavaScript(code, { module = true } = {}) {
+export function indexerJavaScript(code, { module = true, reglesNommees = module, exportsNommes = module, prefixeRegles = "" } = {}) {
   const ast = analyserJS(code, { ecmaVersion: 2022, sourceType: module ? "module" : "script" });
   const contexte = empreinte(astCanonique(ast));
   const index = new Map();
@@ -99,13 +99,45 @@ export function indexerJavaScript(code, { module = true } = {}) {
   });
   // API préparée d'un module : noms d'exports explicites, sans invoquer leur fonction.
   // Les scripts inline ne gagnent pas d'ancres implicites sur leurs variables locales.
-  if (module) for (const instruction of ast.body) {
+  function ajouterRegle(ancre, n) {
+    // Un identifiant JavaScript peut sortir de la grammaire S6 ($, Unicode) : aucun alias fabriqué.
+    if (ANCRE.test(prefixeRegles + ancre)) ajouter(index, prefixeRegles + ancre, donnees(n));
+  }
+  if (module && exportsNommes) for (const instruction of ast.body) {
     if (instruction.type !== "ExportNamedDeclaration" || !instruction.declaration) continue;
     const declaration = instruction.declaration;
     if (declaration.type === "FunctionDeclaration" && declaration.id)
-      ajouter(index, "export:" + declaration.id.name, donnees(declaration));
+      ajouterRegle("export:" + declaration.id.name, declaration);
     else if (declaration.type === "VariableDeclaration") for (const v of declaration.declarations)
-      if (v.id.type === "Identifier" && v.init) ajouter(index, "export:" + v.id.name, donnees(v.init));
+      if (v.id.type === "Identifier" && v.init) ajouterRegle("export:" + v.id.name, v.init);
+  }
+  if (reglesNommees) {
+    function regles(n, parents = [], parent = null) {
+      if (!objet(n)) return;
+      if (n.type === "FunctionDeclaration" && n.id) {
+        const chemin = [...parents, n.id.name];
+        ajouterRegle("function:" + chemin.join(":"), n);
+        regles(n.body, chemin, n);
+        return;
+      }
+      if (n.type === "VariableDeclarator" && n.id.type === "Identifier" &&
+          ["ArrowFunctionExpression", "FunctionExpression"].includes(n.init?.type)) {
+        const chemin = [...parents, n.id.name];
+        ajouterRegle("binding:" + chemin.join(":"), n.init);
+        regles(n.init.body, chemin, n.init);
+        return;
+      }
+      if (["ArrowFunctionExpression", "FunctionExpression"].includes(n.type)) {
+        // Le wrapper IIFE racine est identifié par le module/script. Aucun chemin pour un callback anonyme.
+        if (!parents.length && parent?.type === "CallExpression" && parent.callee === n) regles(n.body, parents, n);
+        return;
+      }
+      for (const valeur of Object.values(n)) {
+        if (Array.isArray(valeur)) for (const enfant of valeur) regles(enfant, parents, n);
+        else if (objet(valeur)) regles(valeur, parents, n);
+      }
+    }
+    regles(ast);
   }
   return index;
 }
@@ -140,7 +172,10 @@ export function indexerHTML(code) {
     }
     if (n.tagName === "script" && !attrs.has("src") && [undefined, "text/javascript", "application/javascript", "module"].includes(attrs.get("type"))) {
       const js = (n.childNodes || []).map(c => c.value || "").join("");
-      for (const [ancre, valeur] of indexerJavaScript(js, { module: attrs.get("type") === "module" })) ajouter(index, ancre, valeur);
+      const ancreScript = attrs.get("data-experience-id") || id;
+      const nomme = typeof ancreScript === "string" && ANCRE.test(ancreScript);
+      for (const [ancre, valeur] of indexerJavaScript(js, { module: attrs.get("type") === "module", reglesNommees: nomme,
+        exportsNommes: nomme, prefixeRegles: nomme ? "script:" + ancreScript + ":" : "" })) ajouter(index, ancre, valeur);
     }
     pile.push(...(n.childNodes || []));
     if (n.content) pile.push(n.content);

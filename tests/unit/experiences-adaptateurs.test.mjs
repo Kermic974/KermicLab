@@ -89,3 +89,40 @@ test("sources S6 : exports préparés nommés et stables sans exposition des var
   assert.equal(indexerJavaScript("const local=1;", { module: false }).size, 0);
   assert.throws(() => indexerJavaScript("export const a=1; const unite={experienceId:'export:a'};"), /dupliquée/);
 });
+
+test("sources S6 : prédicats nommés qualifiés par scope, sans alias d'un callback anonyme", () => {
+  const code = `throw Error('ne pas exécuter');
+    function a() { const verifier=c=>c.x>0; function jouer() { return true; } }
+    function b() { function jouer() { return false; } }
+    const fonction = () => { function interne() {} };
+    setTimeout(() => { function sansScopeStable() {} }, 1);
+    export const $ = () => {};`;
+  const a = indexerJavaScript(code);
+  assert.notEqual(a.get("function:a:jouer").preparedExpression.sha256, a.get("function:b:jouer").preparedExpression.sha256);
+  assert.equal(a.get("binding:a:verifier").preparedExpression.kind, "ArrowFunctionExpression");
+  assert.equal(a.has("function:fonction:interne"), true);
+  assert.equal(a.has("function:sansScopeStable"), false);
+  assert.equal(a.has("export:$"), false);
+  assert.equal(a.has("function:jouer"), false);
+  assert.throws(() => indexerJavaScript("if (a) { function f() {} } else { function f() {} }"), /dupliquée/);
+});
+
+test("sources S6 : une règle inline exige une ancre de script et ne réécrit pas les IDs pédagogiques", () => {
+  const code = '<script data-experience-id="interface">(() => { function controle() { const valide=x=>x>0; } const u={experienceId:"function:unite"}; })();</script>';
+  const index = indexerHTML(code);
+  assert.equal(index.get("script:interface:function:controle").preparedExpression.kind, "FunctionDeclaration");
+  assert.equal(index.has("script:interface:binding:controle:valide"), true);
+  assert.equal(index.get("function:unite").experienceId, "function:unite");
+  assert.equal(indexerHTML('<script>function controle() {}</script>').has("function:controle"), false);
+  const ancrePersistante = indexerHTML('<script id="123" data-experience-id="regle">function controle(){}</script>');
+  assert.equal(ancrePersistante.has("script:regle:function:controle"), true);
+  assert.throws(() => indexerHTML('<script id="a">function f(){}</script><p data-experience-id="script:a:function:f">collision</p>'), /dupliquée/);
+});
+
+test("sources S6 : le contrôle de coups réel se résout sans exécuter le moteur ou lire une partie", async () => {
+  const html = await readFile(new URL("../../catalogue/echecs/page.html", import.meta.url), "utf8");
+  const index = indexerHTML(html);
+  for (const ancre of ["script:interface-echecs:function:adaptateurCoup:jouer", "script:interface-echecs:binding:adaptateurCoup:etapeReussie"])
+    assert.match(index.get(ancre).preparedExpression.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(index.has("script:interface-echecs:binding:adaptateurCoup:ex"), false);
+});

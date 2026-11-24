@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { chargerSchemasReferentiel } from "../../scripts/lib/referentiel-structure.mjs";
+import { indexerDonneesJSON } from "../../scripts/lib/experiences-adaptateurs.mjs";
 
 const cwd = fileURLToPath(new URL("../../", import.meta.url));
 const revision = "6f121846a91f8629616a7e64f7860d19fcc7442a";
@@ -63,4 +65,32 @@ test("proposition S6 : les formes et clés d'échecs décrivent les sources hist
   assert.equal(total, a.legacyStorageKeys.count);
   assert.equal(cles.size, a.legacyStorageKeys.unique);
   assert.ok(a.legacyStorageKeys.examples.every(c => cles.has(c)));
+});
+
+test("proposition S6 : les quatre candidats S4 couvrent les cinq dettes JSON et leurs ancres exactes", async () => {
+  const a = await lire("docs/experiences/cibles-pilote-s7.proposition.json");
+  const inventaire = await lire("docs/experiences/inventaire-pilote-json-s6.json");
+  const schemas = await chargerSchemasReferentiel();
+  assert.equal(a.status, "proposed");
+  assert.equal(a.sourceRevision, revision);
+  assert.equal(a.candidates.length, 4);
+  const ids = new Set(a.candidates.map(c => c.id));
+  assert.equal(ids.size, 4);
+  for (const c of a.candidates) {
+    assert.equal(schemas.get("microskill")(c), true, c.id);
+    assert.equal(c.status, "draft");
+    assert.equal(c.version, 1);
+  }
+  const dettes = inventaire.units.filter(u => u.s7TargetGap);
+  assert.equal(a.assignments.length, 5);
+  assert.deepEqual(a.assignments.map(a => a.experience.id).sort(), dettes.map(d => d.experience.id).sort());
+  for (const affectation of a.assignments) {
+    assert.equal(ids.has(affectation.candidateTarget), true);
+    const dette = dettes.find(d => d.experience.id === affectation.experience.id);
+    assert.deepEqual(affectation.experience, dette.experience);
+    assert.deepEqual(affectation.source, dette.sources[0]);
+    const source = await lire(affectation.source.path);
+    assert.ok(indexerDonneesJSON(source).has(affectation.source.anchor));
+    assert.ok(affectation.limit.length > 0);
+  }
 });

@@ -4,6 +4,9 @@ import { sourceHistoriqueConservee } from "../../scripts/lib/experiences-conserv
 import { seulementAjoutsAncresJSON } from "../../scripts/lib/ancres-json.mjs";
 import { appliquerCsp } from "../../scripts/lib/catalogue.mjs";
 import { verifierEvolutions } from "../../scripts/verifier-versions.mjs";
+import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 test("migration S6 : les seules additions JSON autorisées ne changent ni question, réponse, ordre ni ancre existante", () => {
   const avant = { exercices: [{ question: "Combien ?", reponse: 2 }, { question: "Ensuite ?", reponse: 3 }] };
@@ -22,6 +25,14 @@ test("migration S6 : les seules additions JSON autorisées ne changent ni questi
   const changement = structuredClone(apres); changement.exercices[0].experienceId = "autre";
   assert.equal(seulementAjoutsAncresJSON(apres, changement), false);
   assert.equal(sourceHistoriqueConservee("catalogue/x/contenu.json", JSON.stringify(avant), JSON.stringify(apres)), true);
+});
+
+test("migration S6 : l'ancre du script d'échecs conserve toute la source historique du moteur", async () => {
+  const cwd = fileURLToPath(new URL("../../", import.meta.url));
+  const path = "catalogue/echecs/page.html";
+  const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
+  const apres = await readFile(new URL("../../" + path, import.meta.url), "utf8");
+  assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
 });
 
 test("migration S6 : une annotation JS conserve l'AST, pas un changement de fonction ou de dépendance", () => {

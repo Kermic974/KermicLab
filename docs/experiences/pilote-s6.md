@@ -10,6 +10,8 @@ Le gabarit v1.2.1 consomme `legacyEventId` pour les cartes, les étoiles restaur
 
 Les QCM peuvent fournir un indice local sur une MicroSkill, sans prouver l'ensemble de la performance décrite par son label. Les mappings sont des propositions à relire ; aucun succès n'est une maîtrise attribuée. Cinq exercices n'ont pas de MicroSkill suffisamment explicite dans les cibles adoptées : ils gardent leur Notion et une dette de cible S7 visible. Ils ne sont pas réputés non évaluables pour éviter cette dette.
 
+La [proposition de cibles complémentaires](cibles-pilote-s7.proposition.json) prépare quatre objets draft S4 et leurs cinq affectations exactes, sans les appliquer. Les candidats distinguent reconnaissance/choix préparé et performance complète ; en particulier le QCM de protections ne prouve pas un geste de manipulation. L'adoption et l'extension du périmètre autorisé restent requises. Les cibles du cercle, des jeux et du lab ne sont pas réputées couvertes par cette seule proposition.
+
 ## pythagore
 
 Sources : `catalogue/pythagore/contenu.json` et fiche à la révision figée de l'annexe. Cibles : calculer l'hypoténuse, calculer un côté de l'angle droit, utiliser la réciproque. Les items de reconnaissance de l'hypoténuse sont des sous-étapes du calcul, pas une preuve de calcul complet. Niveaux, exemples, mémo, représentation, entraînement et mission sont référencés séparément. La mission conserve ses étapes et leurs corrigés préparés.
