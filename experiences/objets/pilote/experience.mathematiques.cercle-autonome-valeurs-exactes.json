@@ -1,0 +1,82 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-valeurs-exactes",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Choisir la valeur exacte",
+  "description": "Candidat extrait du dispositif existant du cercle autonome ; adoption et revues encore requises.",
+  "objective": "Choisir la valeur exacte demandée par le générateur existant.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle",
+    "microskill.mathematiques.utiliser-les-angles-remarquables"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/pedagogy/challenges.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:quizQuestion",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "qcm",
+    "prepared": {
+      "id": "circle-value-quiz",
+      "version": 1,
+      "sourceClosure": {
+        "id": "circle-runtime",
+        "version": 1
+      }
+    },
+    "prompt": {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:quizQuestion",
+      "format": "module-data"
+    },
+    "parameters": {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:quizQuestion",
+      "format": "module-data"
+    },
+    "expected": {
+      "path": "src/ui/play.js",
+      "anchor": "function:answerQuiz",
+      "format": "module-data"
+    },
+    "feedback": [
+      {
+        "path": "src/pedagogy/challenges.js",
+        "anchor": "export:quizExplanation",
+        "format": "module-data"
+      }
+    ]
+  }
+}

@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Cercle autonome, candidats S6** : vingt définitions ajoutées pour les huit explications et leurs tâches, le parcours guidé ordonné, les deux exercices paramétriques et le quiz ; sources exactes et cibles candidates vérifiées. Les meilleurs scores V0 restent exclus et aucune occurrence n'est inventée. Revues et publication encore requises. / Prepare twenty canonical candidates from the existing circle lessons and generated games without reconstructing learner attempts.
+
 - **Registre des profils S6** : empreintes des adaptateurs du cercle contrôlées contre leurs fichiers et le code chargé ; conservation des versions publiées et détection des dérives historiques, même après restauration ou suppression du registre. Aucun import de code depuis le JSON. / Pin prepared-profile adapters and preserve published versions without importing code from registry data.
 
 - **Profils préparés du cercle, candidats S6** : contrôles statiques des huit leçons, du placement et du quiz généré, reliés à leur fermeture exacte. Les QCM littéraux gardent leur contrat ; les profils ne produisent ni tirage ni correction apprenant et une fermeture proposée bloque le statut validé. Registre d'adaptateurs et publication encore requis. / Wire candidate circle profiles to exact source closures without generating learner occurrences.

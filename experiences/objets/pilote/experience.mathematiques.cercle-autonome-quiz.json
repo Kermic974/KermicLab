@@ -1,0 +1,59 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-quiz",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Quiz des valeurs exactes — huit tours",
+  "description": "Candidat extrait du dispositif existant du cercle autonome ; adoption et revues encore requises.",
+  "objective": "Jouer les huit tours préparés du quiz existant.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/pedagogy/challenges.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:ROUND",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/play.js",
+      "anchor": "export:startGame",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.cercle-autonome-valeurs-exactes",
+      "version": 1
+    }
+  ]
+}
