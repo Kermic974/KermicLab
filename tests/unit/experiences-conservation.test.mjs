@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { sourceHistoriqueConservee } from "../../scripts/lib/experiences-conservation.mjs";
+import { seulementAjoutsAncresJSON } from "../../scripts/lib/ancres-json.mjs";
+import { appliquerCsp } from "../../scripts/lib/catalogue.mjs";
+import { verifierEvolutions } from "../../scripts/verifier-versions.mjs";
+
+test("migration S6 : les seules additions JSON autorisées ne changent ni question, réponse, ordre ni ancre existante", () => {
+  const avant = { exercices: [{ question: "Combien ?", reponse: 2 }, { question: "Ensuite ?", reponse: 3 }] };
+  const apres = structuredClone(avant);
+  apres.exercices[0].experienceId = "question-deux";
+  apres.exercices[0].legacyEventId = "app-1";
+  assert.equal(seulementAjoutsAncresJSON(avant, apres), true);
+  for (const modifier of [
+    c => { c.exercices[0].reponse = 4; }, c => { c.exercices.reverse(); },
+    c => { c.exercices[0].question = "Nouvelle question"; }, c => { c.nouveau = "texte"; },
+    c => { c.exercices[0].experienceId = "ancre invalide"; }
+  ]) {
+    const c = structuredClone(apres); modifier(c);
+    assert.equal(seulementAjoutsAncresJSON(avant, c), false);
+  }
+  const changement = structuredClone(apres); changement.exercices[0].experienceId = "autre";
+  assert.equal(seulementAjoutsAncresJSON(apres, changement), false);
+  assert.equal(sourceHistoriqueConservee("catalogue/x/contenu.json", JSON.stringify(avant), JSON.stringify(apres)), true);
+});
+
+test("migration S6 : une annotation JS conserve l'AST, pas un changement de fonction ou de dépendance", () => {
+  const a = "const limite=1; const lecon={title:'Le cercle',check:c=>c.x<limite};";
+  const b = a.replace("title:", "experienceId:'lecon-cercle',title:");
+  assert.equal(sourceHistoriqueConservee("src/pedagogy/lessons.js", a, b), true);
+  for (const c of [b.replace("limite=1", "limite=2"), b.replace("c.x<limite", "c.x>limite"), b + "lancer();"])
+    assert.equal(sourceHistoriqueConservee("src/pedagogy/lessons.js", a, c), false);
+});
+
+test("migration S6 : HTML et CSP restent identiques sauf les ancres et hashes recalculés", () => {
+  const a = appliquerCsp(`<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src HASH; connect-src 'none'"></head><body><p id="texte">Le cercle</p><script>const lecon={title:'Cercle'};</script></body></html>`);
+  const b = appliquerCsp(a.replace('id="texte"', 'id="texte" data-experience-id="intro"').replace("title:", "experienceId:'lecon-cercle',title:"));
+  assert.equal(sourceHistoriqueConservee("catalogue/x/page.html", a, b), true);
+  for (const c of [b.replace("Le cercle", "Autre texte"), b.replace("connect-src 'none'", "connect-src https:"),
+    b.replace(/script-src [^;]*/, "script-src 'unsafe-inline'"), b.replace("title:'Cercle'", "title:'Autre'")])
+    assert.equal(sourceHistoriqueConservee("catalogue/x/page.html", a, c), false);
+});
+
+test("versions S6 : l'exception technique n'autorise aucun changement pédagogique sans version", () => {
+  const base = JSON.stringify({ exercices: [{ question: "Deux ?", reponse: 2 }] });
+  const ancre = JSON.stringify({ exercices: [{ question: "Deux ?", reponse: 2, experienceId: "deux" }] });
+  const verifier = courant => verifierEvolutions({ modifies: ["catalogue/x/contenu.json"], lire: (ref, chemin) =>
+    chemin.endsWith("fiche.md") ? "version: 1.0.0\n" : ref === "base" ? base : courant });
+  assert.deepEqual(verifier(ancre), []);
+  assert.equal(verifier(ancre.replace('"reponse":2', '"reponse":3')).length, 1);
+});

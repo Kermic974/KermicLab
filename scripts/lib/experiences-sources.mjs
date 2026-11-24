@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { canonique } from "./experiences-integrite.mjs";
 import { validerExercice } from "./gabarit.mjs";
+import { creerAdaptateursSources, indexerDonneesJSON } from "./experiences-adaptateurs.mjs";
 
 const executer = promisify(execFile);
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -24,7 +25,7 @@ function declaratif(v, actifs = new Set()) {
   return valide;
 }
 
-export function creerLecteurSources(cwd, revision = null, adaptateurs = {}) {
+export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAdaptateursSources()) {
   const fichiers = new Map();
   const indexes = new Map();
   const racine = resolve(cwd);
@@ -47,18 +48,7 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = {}) {
     let valeur;
     if (ref.format === "catalogue-json") {
       if (!indexes.has(ref.path)) {
-        const index = new Map();
-        const pile = [JSON.parse(contenu)];
-        while (pile.length) {
-          const noeud = pile.pop();
-          if (noeud === null || typeof noeud !== "object") continue;
-          if (!Array.isArray(noeud) && Object.hasOwn(noeud, "experienceId")) {
-            if (typeof noeud.experienceId !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(noeud.experienceId) || index.has(noeud.experienceId)) throw new Error("Ancre source invalide ou dupliquée.");
-            index.set(noeud.experienceId, noeud);
-          }
-          pile.push(...Object.values(noeud));
-        }
-        indexes.set(ref.path, index);
+        indexes.set(ref.path, indexerDonneesJSON(JSON.parse(contenu)));
       }
       valeur = indexes.get(ref.path).get(ref.anchor);
     } else if (adaptateurs[ref.format]) {
