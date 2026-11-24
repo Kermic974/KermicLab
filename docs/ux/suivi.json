@@ -5095,6 +5095,31 @@
       }
     },
     {
+      "version": "1.111.2",
+      "date": "2026-11-24",
+      "modifies": [
+        "index.html",
+        "inventaire.html"
+      ],
+      "precedente": "1.111.1",
+      "artefacts": {
+        "index.html": {
+          "version": "1.111.2",
+          "date": "2026-11-24",
+          "revision": "135db40349323c937487d268b883d399ae442c6d",
+          "squeletteSha256": "28f6b8f0cf2f635abe2a46c85b66c193333ccb725749fba8cf57062b74216012",
+          "sourcesSha256": "6a806e7a811879a952e1c3065c83c2cf32f59faebf7e852f88be31f0001dc378"
+        },
+        "inventaire.html": {
+          "version": "1.111.2",
+          "date": "2026-11-24",
+          "revision": "135db40349323c937487d268b883d399ae442c6d",
+          "squeletteSha256": "b3d90cabdced4869d3bde2d70ed11109886ae26bceb5661ce04044fb33045c4a",
+          "sourcesSha256": "e001390ba30657e8afc2e2991991221816c89de4b08bb08e029ff182241c1cb8"
+        }
+      }
+    },
+    {
       "version": "1.111.3",
       "date": "2026-11-24",
       "modifies": [
