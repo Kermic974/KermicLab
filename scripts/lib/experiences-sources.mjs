@@ -7,6 +7,7 @@ import { canonique } from "./experiences-integrite.mjs";
 import { validerExercice } from "./gabarit.mjs";
 import { creerAdaptateursSources, indexerDonneesJSON } from "./experiences-adaptateurs.mjs";
 import { creerFermeturesDepot } from "./experiences-fermetures-depot.mjs";
+import { validerProfilCercleV1 } from "./experiences-profils-cercle-v1.mjs";
 
 const executer = promisify(execFile);
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -84,12 +85,27 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAda
 }
 
 export async function preparerSources(entree, lecteur, signaler) {
+  const o = entree.objet;
+  let fermeture = null, fermetureInvalide = false;
+  if (o.sourceClosure) {
+    try {
+      fermeture = await lecteur.fermeture(o.sourceClosure);
+      if (o.status === "validated" && fermeture.adoption.status !== "adopted")
+        signaler(entree, "S6-EVIDENCE-VALIDATED", "Fermeture de sources non adoptée pour cette version validée.");
+    } catch {
+      fermetureInvalide = true;
+      signaler(entree, "S6-SOURCE", "Fermeture de sources absente, périmée ou incompatible.");
+    }
+  }
   const contenus = [];
   const valeurs = new Map();
   const cle = r => JSON.stringify(canonique(r));
   async function source(ref) {
     if (!valeurs.has(cle(ref))) {
-      try { valeurs.set(cle(ref), await lecteur.source(ref)); }
+      try {
+        if (fermetureInvalide) throw new Error();
+        valeurs.set(cle(ref), await lecteur.source(ref, o.sourceClosure || null));
+      }
       catch { valeurs.set(cle(ref), null); signaler(entree, "S6-SOURCE", "Source ou ancre absente, illisible, ambiguë, non déclarative ou incompatible."); }
     }
     return valeurs.get(cle(ref));
@@ -102,9 +118,14 @@ export async function preparerSources(entree, lecteur, signaler) {
   collecter(entree.objet);
   for (const ref of contenus) await source(ref);
   const ordonnees = [...valeurs].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-  entree.signature = createHash("sha256").update(JSON.stringify(canonique(ordonnees))).digest("hex");
-  const o = entree.objet;
-  if (o.task) {
+  const signature = fermeture ? { sources: ordonnees, closureSignature: fermeture.signature } : ordonnees;
+  entree.signature = createHash("sha256").update(JSON.stringify(canonique(signature))).digest("hex");
+  if (o.task?.prepared) {
+    try {
+      if (!fermeture || cle(o.sourceClosure) !== cle(o.task.prepared.sourceClosure)) throw new Error();
+      await validerProfilCercleV1(o.task, lecteur);
+    } catch { signaler(entree, "S6-ANSWER", "Profil préparé absent, incompatible ou lié à une autre fermeture."); }
+  } else if (o.task) {
     const attendu = await source(o.task.expected);
     const consigne = await source(o.task.prompt);
     if (attendu && consigne) {

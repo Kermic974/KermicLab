@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Profils préparés du cercle, candidats S6** : contrôles statiques des huit leçons, du placement et du quiz généré, reliés à leur fermeture exacte. Les QCM littéraux gardent leur contrat ; les profils ne produisent ni tirage ni correction apprenant et une fermeture proposée bloque le statut validé. Registre d'adaptateurs et publication encore requis. / Wire candidate circle profiles to exact source closures without generating learner occurrences.
+
 - **Archives préparées S6** : registre du cercle à sa révision annotée exacte ; contrôle des fichiers Git réguliers, des preuves documentaires historiques et de la conservation des versions publiées, même sans expérience utilisatrice. Les propositions produisent un avertissement et ne deviennent pas des adoptions. / Verify prepared source archives and published registry history without promoting proposals.
 
 - **Préparation du cercle pour S6** : ancres persistantes des huit leçons sans modification de leurs consignes/prédicats ; version technique 1.4.1 et livrables régénérés. Contrat fermé de sources et lecteur d'archives ajoutés, avec refus des dépendances non déclarées et de la dérive des règles. Le branchement aux profils préparés et leur publication restent à livrer. / Prepare stable lesson anchors and exact source closures; no public prepared-task integration is claimed.
