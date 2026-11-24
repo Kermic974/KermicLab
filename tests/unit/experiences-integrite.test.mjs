@@ -31,6 +31,18 @@ test("composition Lab et mission permise", () => {
   assert.deepEqual(verifier([lab, mission, a]), []);
 });
 
+test("complément S6 : un Lab contient le cours guidé réel, sans permettre de Lab imbriqué ni de cycle", () => {
+  const cours = experience("cours", { type: "guided-activity", components: [ref(a)] });
+  const lab = experience("lab", { type: "lab", components: [ref(cours)] });
+  assert.deepEqual(verifier([lab, cours, a]), []);
+  const autreLab = experience("autre-lab", { type: "lab", components: [ref(a)] });
+  assert.ok(verifier([{ ...lab, components: [ref(autreLab)] }, autreLab, a]).some(i => i.rule === "S6-COMPOSITION"));
+  assert.ok(verifier([lab, { ...cours, components: [ref(lab)] }]).some(i => i.rule === "S6-COMPOSITION"));
+  assert.ok(verifier([lab, { ...cours, components: [ref(lab)] }]).some(i => i.rule === "S6-CYCLE"));
+  const autreCours = experience("autre-cours", { type: "guided-activity", components: [ref(a)] });
+  assert.ok(verifier([{ ...cours, components: [ref(autreCours)] }, autreCours, a]).some(i => i.rule === "S6-COMPOSITION"));
+});
+
 const erreurs = [
   ["F-ID-DOUBLON-ERROR", () => [a, a], {}, "S6-ID-DOUBLON"],
   ["F-REF-ERROR", () => [a], { cibles: [] }, "S6-TARGET"],
