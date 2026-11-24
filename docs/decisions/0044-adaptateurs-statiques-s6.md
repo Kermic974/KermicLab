@@ -16,6 +16,16 @@ Une unité ancrée peut aussi être référencée par `ancre:champ` pour un cham
 
 Les empreintes ignorent les positions, commentaires et orthographe des littéraux de l'AST ; elles conservent sa structure et ses dépendances de contexte. L'ajout initial d'ancres est vérifié séparément contre la source historique selon l'ADR 0042 ; il ne donne aucune exemption aux changements pédagogiques ou au versionnement des expériences S6.
 
+## Fermeture des imports du cercle — complément à adopter
+
+L'audit réel des deux modules pédagogiques conduit à six fichiers : `lessons.js`, `challenges.js`, `core/angle.js`, `core/exact-values.js`, `core/engine.js` et `core/format.js`. Les quatre modules `core/` ne font pas partie des chemins de l'annexe S6 v1.0.1. Le relevé [dependances-pilote-s6.proposition.json](../experiences/dependances-pilote-s6.proposition.json) est donc une **proposition**, pas une modification implicite de l'annexe ni une autorisation du lecteur.
+
+`node scripts/inventorier-dependances-pilote-s6.mjs` recalcule ce relevé depuis la révision historique exacte de #426 (`6f121846…`). Le graphe est fermé sur une liste explicite ; les imports relatifs et réexports sont suivis transitivement, les cycles sont autorisés, un fichier manquant ou hors liste est refusé. Les imports dynamiques et les chargements CommonJS reconnus sont refusés. Le lecteur ne lance aucun code, même si une source contient une instruction à effets de bord. Cette analyse ne certifie pas la sûreté ni la correction du moteur exécuté par le navigateur : sa qualification et sa revue restent requises.
+
+Deux empreintes ont des finalités distinctes : SHA-256 du fichier avec fins de ligne LF pour l'archive précise ; SHA-256 de l'AST et du graphe pour détecter une évolution de règle ou de dépendance sans traiter un commentaire comme une nouvelle règle. Aucune donnée de partie n'est incluse. Le graphe préparé exclut les modules `store`, `state` et l'interface : les actions et paramètres de l'interface doivent encore être décrits par leurs sources propres et qualifiés, pas assimilés à cette fermeture mathématique.
+
+Avant branchement, la proposition doit devenir une extension normative explicite avec chemins/hashes figés, contrôle du lecteur courant et historique, et preuve qu'une modification d'un module importé invalide la signature d'expérience concernée. Le graphe d'audit livré ici n'est pas encore consommé par le validateur S6 et ne comble pas à lui seul le contrat des tâches paramétriques.
+
 ## Alternatives et vérification
 
 Regex seule : ambiguïtés de structure. Exécuter la source : effets de bord et confusion avec le runtime. Dupliquer le contenu dans un manifeste : seconde source éditoriale. Les parseurs statiques évitent ces trois problèmes, au prix de deux dépendances de développement.

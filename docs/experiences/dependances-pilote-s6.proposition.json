@@ -1,0 +1,63 @@
+{
+  "status": "proposed",
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "purpose": "Dépendances préparées du pilote cercle ; extension de périmètre à adopter avant consommation par le validateur S6.",
+  "formatVersion": 1,
+  "roots": [
+    "src/pedagogy/challenges.js",
+    "src/pedagogy/lessons.js"
+  ],
+  "modules": [
+    {
+      "path": "src/core/angle.js",
+      "sha256LF": "d0e29066c94b7a585ab27534ebb0ac2071ce140d63fedff8bdea698d2a78f3ff",
+      "astSha256": "cb6be6ff5bca3e8da273b8bf0494bc187b27fca6600c17c27c3f514121e95faf",
+      "imports": []
+    },
+    {
+      "path": "src/core/engine.js",
+      "sha256LF": "346cedbffdf5d806f95eefb725addda6f4acd970cf66c530a938cc7f10e69cc5",
+      "astSha256": "f9a565b74710d1f8d52dc4bbab296e70056997f1cb116c141453195accf03d88",
+      "imports": [
+        "src/core/angle.js",
+        "src/core/exact-values.js"
+      ]
+    },
+    {
+      "path": "src/core/exact-values.js",
+      "sha256LF": "11bda0b2fe7cf44352c637383d85385d5a925522dcfb64078a73dd9405053aca",
+      "astSha256": "79d804d57af7d07d0ab6f1fc3b95a7ea214052531accd6a2bab862c3caa93b59",
+      "imports": [
+        "src/core/angle.js"
+      ]
+    },
+    {
+      "path": "src/core/format.js",
+      "sha256LF": "886dd982aecd9ac81758c2d973e1b664dcc4b9038205cd10b81f5160667fd826",
+      "astSha256": "d0e2b6d386dabb2202c08b6728f60f7f1b28fa83bb47c3d913974a718c4fc607",
+      "imports": [
+        "src/core/angle.js"
+      ]
+    },
+    {
+      "path": "src/pedagogy/challenges.js",
+      "sha256LF": "f932efc6ba37227a12d7ee71dd5fa3a1860814339ef00ab8bab122555f86098a",
+      "astSha256": "4fd1c3098eaeaf48834ed1578c39bd3f7278714280a94a74e6a3b809f665cc05",
+      "imports": [
+        "src/core/angle.js",
+        "src/core/engine.js",
+        "src/core/exact-values.js",
+        "src/core/format.js"
+      ]
+    },
+    {
+      "path": "src/pedagogy/lessons.js",
+      "sha256LF": "1faffb09cd845131665c17f0046b71683fbb52d2ea4b8cb539612f8a1f0fc288",
+      "astSha256": "8ceb3b77f3a3a76598d085969cd511037513128dd24d914f01435698e5ba5520",
+      "imports": [
+        "src/core/angle.js"
+      ]
+    }
+  ],
+  "closureSha256": "5e66a4be2a9d7350b97433f7fd2b953f8551a6eb77ad4ff8762ef8a61cefff77"
+}
