@@ -151,7 +151,11 @@ export async function preparerSources(entree, lecteur, signaler) {
   }
   if (o.provenance.migration) {
     for (const path of o.provenance.migration.sourcePaths) {
-      try { await lecteur.lire(path); }
+      try {
+        if (fermetureInvalide) throw new Error();
+        if (fermeture) await fermeture.lire(path);
+        else await lecteur.lire(path);
+      }
       catch { signaler(entree, "S6-PROVENANCE", "Source déclarée de migration introuvable."); }
     }
   }

@@ -12,12 +12,12 @@ const objets = await Promise.all(inventaire.definitions.map(r => lire("experienc
 const index = new Map(objets.map(o => [o.id, o]));
 const lecteur = creerLecteurSources(fileURLToPath(root));
 
-test("pilote cercle : vingt candidats cohérents avec les sources exactes et les schémas", async () => {
+test("pilote cercle : vingt-six candidats cohérents avec les sources exactes et les schémas", async () => {
   const schemas = await chargerSchemasExperiences();
-  assert.equal(objets.length, 20);
-  assert.equal(index.size, 20);
+  assert.equal(objets.length, 26);
+  assert.equal(index.size, 26);
   assert.equal(objets.filter(o => o.type === "exercise").length, 10);
-  assert.equal(objets.filter(o => o.type === "explanation").length, 8);
+  assert.equal(objets.filter(o => o.type === "explanation").length, 11);
   for (const o of objets) {
     assert.equal(schemas.get(o.type)(o), true, JSON.stringify(schemas.get(o.type).errors));
     assert.equal(o.status, "review");
@@ -34,6 +34,44 @@ test("pilote cercle : vingt candidats cohérents avec les sources exactes et les
   const fermeture = await lecteur.fermeture(inventaire.sourceClosure);
   assert.equal(fermeture.sourceRevision, inventaire.preparedRevision);
   assert.notEqual(inventaire.preparedRevision, inventaire.sourceRevision);
+});
+
+test("pilote cercle : modèle, commandes et méthodes gardent leurs sources et limites effectives", async () => {
+  const visual = objets.find(o => o.type === "visualization"), manipulation = objets.find(o => o.type === "manipulation"), lab = objets.find(o => o.type === "lab");
+  assert.equal(visual.sources[0].anchor, "export:compute");
+  assert.equal(manipulation.actions.anchor, "export:bind");
+  assert.equal(manipulation.constraints.anchor, "export:resolveAngle");
+  assert.deepEqual(manipulation.components, [{ id: visual.id, version: 1 }]);
+  assert.equal(lab.parameters.anchor, "export:store");
+  assert.equal(lab.limits.anchor, "export:resolveAngle");
+  assert.ok(lab.components.some(r => index.get(r.id)?.type === "guided-activity"));
+  const methodes = objets.filter(o => o.id.includes("-methode-"));
+  assert.equal(methodes.length, 3);
+  for (const o of methodes) {
+    const definition = await lecteur.source(o.sources[0], inventaire.sourceClosure);
+    assert.equal(definition.label, o.label);
+    assert.deepEqual(definition.supportedModes, ["explore", "learn", "compare"]);
+    assert.equal(typeof definition.solve, "object");
+    assert.equal(definition.solve.preparedExpression.kind, "FunctionExpression");
+  }
+  const initialisation = await lecteur.source(lab.parameters, inventaire.sourceClosure);
+  assert.equal(initialisation.preparedExpression.kind, "CallExpression", "La référence décrit l'initialisation préparée ; elle ne lit pas un store apprenant.");
+  const fermeture = await lecteur.fermeture(inventaire.sourceClosure);
+  for (const o of objets) for (const p of o.provenance.migration.sourcePaths) assert.ok(fermeture.paths.includes(p));
+  assert.ok(inventaire.remaining.some(r => r.includes("DOM/styles")));
+});
+
+test("pilote cercle : un chemin de provenance hors fermeture ne devient pas une source autorisée", async () => {
+  const lab = structuredClone(objets.find(o => o.type === "lab"));
+  lab.provenance.migration.sourcePaths.push("src/ui/prive.js");
+  const issues = [];
+  await preparerSources({ objet: lab }, lecteur, (_e, rule) => issues.push(rule));
+  assert.ok(issues.includes("S6-PROVENANCE"));
+  delete lab.sourceClosure;
+  const sansContexte = [];
+  await preparerSources({ objet: lab }, lecteur, (_e, rule) => sansContexte.push(rule));
+  assert.ok(sansContexte.includes("S6-SOURCE"));
+  assert.ok(sansContexte.includes("S6-PROVENANCE"));
 });
 
 test("pilote cercle : ordre réel des huit leçons, explications et contrôles propres conservés", async () => {

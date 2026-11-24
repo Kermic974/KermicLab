@@ -1,0 +1,76 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-explorer",
+  "type": "manipulation",
+  "version": 1,
+  "status": "review",
+  "label": "Explorer le cercle",
+  "description": "Préparation du dispositif existant depuis sa fermeture de modules ; DOM, styles, rendu navigateur, adoption et revues restent à qualifier.",
+  "objective": "Faire varier un angle par les commandes existantes et observer les valeurs synchronisées.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/ui/input.js",
+        "src/core/engine.js",
+        "src/ui/options.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/ui/input.js",
+      "anchor": "export:bind",
+      "format": "module-data"
+    },
+    {
+      "path": "src/core/engine.js",
+      "anchor": "export:resolveAngle",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/options.js",
+      "anchor": "export:getOptions",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "actions": {
+    "path": "src/ui/input.js",
+    "anchor": "export:bind",
+    "format": "module-data"
+  },
+  "constraints": {
+    "path": "src/core/engine.js",
+    "anchor": "export:resolveAngle",
+    "format": "module-data"
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.cercle-autonome-visualisation",
+      "version": 1
+    }
+  ]
+}

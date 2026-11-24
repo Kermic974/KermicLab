@@ -5,7 +5,7 @@
     "id": "circle-runtime",
     "version": 1
   },
-  "scope": "Mode Apprendre complet et deux définitions de tâches paramétriques du cercle autonome ; interface globale et catalogue distinct à compléter.",
+  "scope": "Apprendre, tâches paramétriques, trois méthodes, modèle, manipulation et lab préparés depuis les modules ; DOM/styles, page du catalogue et qualification publique à compléter.",
   "definitions": [
     {
       "id": "experience.mathematiques.cercle-autonome-lecon-unite-explication",
@@ -106,6 +106,36 @@
       "id": "experience.mathematiques.cercle-autonome-quiz",
       "version": 1,
       "type": "quiz"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-visualisation",
+      "version": 1,
+      "type": "visualization"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-explorer",
+      "version": 1,
+      "type": "manipulation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-geometric",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-algebraic",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-tabular",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lab",
+      "version": 1,
+      "type": "lab"
     }
   ],
   "units": [
@@ -283,5 +313,11 @@
       "excludedAggregateKey": "trigolab.best.quiz",
       "note": "Définition paramétrique : aucune occurrence, réponse, cible tirée ou tentative déduite du meilleur score."
     }
+  ],
+  "remaining": [
+    "Preuve de conservation et couverture des ressources DOM/styles du livrable autonome",
+    "Qualification navigateur complète et parité du build",
+    "Revue humaine, adoption du complément et publication",
+    "Producteurs et occurrences S7"
   ]
 }

@@ -1,0 +1,54 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-methode-geometric",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Méthode géométrique",
+  "description": "Préparation du dispositif existant depuis sa fermeture de modules ; DOM, styles, rendu navigateur, adoption et revues restent à qualifier.",
+  "objective": "Lire les étapes de la méthode géométrique proposées pour un angle compatible.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/solutions/geometric.js",
+        "src/ui/method.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/solutions/geometric.js",
+      "anchor": "export:geometricSolution",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/method.js",
+      "anchor": "export:renderMethod",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  }
+}

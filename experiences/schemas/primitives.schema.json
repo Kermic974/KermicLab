@@ -197,7 +197,7 @@
               "uniqueItems": true,
               "items": {
                 "type": "string",
-                "pattern": "^(?:catalogue|Sample/lab|src/pedagogy|docs)/[A-Za-z0-9._/-]+(?![\\s\\S])",
+                "pattern": "^(?:catalogue|Sample/lab|src|docs)/[A-Za-z0-9._/-]+(?![\\s\\S])",
                 "not": {
                   "pattern": "(^|/)\\.{1,2}(/|$)|//"
                 }
