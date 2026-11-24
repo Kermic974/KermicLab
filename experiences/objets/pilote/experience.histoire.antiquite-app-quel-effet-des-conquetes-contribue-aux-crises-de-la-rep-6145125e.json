@@ -1,0 +1,64 @@
+{
+  "id": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Expliquer le passage de la République à l’Empire — entraînement",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Expliquer le passage de la République à l’Empire",
+  "targets": [
+    "notion.histoire.antiquite",
+    "microskill.histoire.expliquer-le-passage-de-la-republique-a-l-empire"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/antiquite/contenu.json",
+        "anchor": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

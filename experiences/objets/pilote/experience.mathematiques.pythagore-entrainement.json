@@ -1,0 +1,65 @@
+{
+  "id": "experience.mathematiques.pythagore-entrainement",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Exercices — Le théorème de Pythagore",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Le théorème de Pythagore ».",
+  "targets": [
+    "microskill.mathematiques.calculer-l-hypotenuse",
+    "microskill.mathematiques.calculer-un-cote-de-l-angle-droit",
+    "microskill.mathematiques.prouver-qu-un-triangle-est-rectangle",
+    "notion.mathematiques.pythagore"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-app-un-triangle-est-rectangle-les-cotes-de-l-angle-droit-me-d8c01888",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-app-l-hypotenuse-mesure-10-cm-et-un-cote-de-l-angle-droit-m-112375e4",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-app-les-cotes-de-l-angle-droit-mesurent-5-cm-et-7-cm-donne-d273bfb2",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-app-un-triangle-a-des-cotes-de-5-cm-12-cm-et-13-cm-est-il-r-881ca31c",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-app-un-triangle-a-des-cotes-de-7-cm-8-cm-et-11-cm-est-il-re-0c8e0ae2",
+      "version": 1
+    }
+  ]
+}

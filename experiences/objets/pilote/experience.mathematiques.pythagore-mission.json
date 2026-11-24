@@ -1,0 +1,90 @@
+{
+  "id": "experience.mathematiques.pythagore-mission",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "L'échelle des pompiers",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Le théorème de Pythagore ».",
+  "targets": [
+    "microskill.mathematiques.calculer-l-hypotenuse",
+    "microskill.mathematiques.calculer-un-cote-de-l-angle-droit",
+    "notion.mathematiques.pythagore"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.mathematiques.pythagore-defi-dans-ce-triangle-rectangle-quel-cote-est-l-hypotenuse-a1c148ec",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-defi-a-quelle-hauteur-le-haut-de-l-echelle-touche-t-il-le-mu-ee65ab06",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-dans-ce-triangle-rectangle-quel-cote-est-l-hypotenuse-a1c148ec",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-a-quelle-hauteur-le-haut-de-l-echelle-touche-t-il-le-mu-ee65ab06",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
+      "format": "catalogue-json"
+    }
+  ]
+}

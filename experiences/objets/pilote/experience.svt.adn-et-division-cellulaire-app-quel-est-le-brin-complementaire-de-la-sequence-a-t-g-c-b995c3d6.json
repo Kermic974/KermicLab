@@ -1,0 +1,64 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-app-quel-est-le-brin-complementaire-de-la-sequence-a-t-g-c-b995c3d6",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Déduire le brin complémentaire d’une séquence d’ADN — entraînement",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Déduire le brin complémentaire d’une séquence d’ADN",
+  "targets": [
+    "notion.svt.adn-et-division-cellulaire",
+    "microskill.svt.deduire-le-brin-complementaire-d-une-sequence-d-adn"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-app-quel-est-le-brin-complementaire-de-la-sequence-a-t-g-c-b995c3d6",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-app-quel-est-le-brin-complementaire-de-la-sequence-a-t-g-c-b995c3d6",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-app-quel-est-le-brin-complementaire-de-la-sequence-a-t-g-c-b995c3d6",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-app-quel-est-le-brin-complementaire-de-la-sequence-a-t-g-c-b995c3d6:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "experience.mathematiques.fractions-mission",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "La soirée pizza",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Les fractions ».",
+  "targets": [
+    "microskill.mathematiques.additionner-des-fractions",
+    "microskill.mathematiques.multiplier-des-fractions",
+    "notion.mathematiques.fractions"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-ont-ils-mangee-a-eux-deux-s-72e2ce7b",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-defi-combien-de-parts-reste-t-il-dans-la-boite-f9dee04b",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-ont-ils-mangee-a-eux-deux-s-72e2ce7b",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-combien-de-parts-reste-t-il-dans-la-boite-f9dee04b",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b",
+      "format": "catalogue-json"
+    }
+  ]
+}

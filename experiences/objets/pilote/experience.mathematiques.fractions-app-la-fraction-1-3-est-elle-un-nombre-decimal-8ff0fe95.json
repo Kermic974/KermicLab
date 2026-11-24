@@ -1,0 +1,71 @@
+{
+  "id": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "comprendre une fraction — entraînement",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "comprendre une fraction",
+  "targets": [
+    "notion.mathematiques.fractions",
+    "microskill.mathematiques.comprendre-une-fraction"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

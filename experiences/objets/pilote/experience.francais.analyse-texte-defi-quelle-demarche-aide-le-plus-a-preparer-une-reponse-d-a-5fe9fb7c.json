@@ -1,0 +1,64 @@
+{
+  "id": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Relever des indices pour justifier une interprétation — défi",
+  "description": "Unité préparée de la fiche Analyser un texte, référencée sans copie du contenu.",
+  "objective": "Relever des indices pour justifier une interprétation",
+  "targets": [
+    "notion.francais.analyse-texte",
+    "microskill.francais.relever-des-indices-pour-justifier-une-interpretation"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "analyse-texte"
+      }
+    ],
+    "migration": {
+      "slug": "analyse-texte",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/analyse-texte/fiche.md",
+        "catalogue/analyse-texte/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/analyse-texte/contenu.json",
+        "anchor": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

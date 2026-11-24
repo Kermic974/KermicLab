@@ -1,0 +1,43 @@
+{
+  "id": "experience.francais.analyse-texte-exemple-justifier-une-interpretation-2c3de1b4",
+  "type": "example",
+  "version": 1,
+  "status": "review",
+  "label": "Justifier une interprétation",
+  "description": "Unité préparée de la fiche Analyser un texte, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Analyser un texte ».",
+  "targets": [
+    "notion.francais.analyse-texte"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "analyse-texte"
+      }
+    ],
+    "migration": {
+      "slug": "analyse-texte",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/analyse-texte/fiche.md",
+        "catalogue/analyse-texte/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-exemple-justifier-une-interpretation-2c3de1b4",
+      "format": "catalogue-json"
+    }
+  ]
+}

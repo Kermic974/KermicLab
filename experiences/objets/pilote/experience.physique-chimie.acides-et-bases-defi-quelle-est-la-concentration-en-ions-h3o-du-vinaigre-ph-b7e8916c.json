@@ -1,0 +1,71 @@
+{
+  "id": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Calculer le pH à partir de la concentration en ions oxonium — défi",
+  "description": "Unité préparée de la fiche Acides, bases et pH, référencée sans copie du contenu.",
+  "objective": "Calculer le pH à partir de la concentration en ions oxonium",
+  "targets": [
+    "notion.physique-chimie.acides-et-bases",
+    "microskill.physique-chimie.calculer-le-ph-depuis-la-concentration-en-ions-h3o"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "acides-et-bases"
+      }
+    ],
+    "migration": {
+      "slug": "acides-et-bases",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/acides-et-bases/fiche.md",
+        "catalogue/acides-et-bases/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

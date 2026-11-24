@@ -14,7 +14,8 @@
         "Dessine un triangle qui a un **angle droit** (comme le coin d'une feuille). Sur chacun de ses trois côtés, construis un carré.",
         "Surprise : l'aire du grand carré, celui construit sur le plus long côté, est **exactement égale** à la somme des aires des deux petits carrés. Toujours, quel que soit le triangle rectangle !",
         "Avec des côtés de 3 et 4 carreaux : 3 × 3 = 9 et 4 × 4 = 16. Or 9 + 16 = 25, et 25 = 5 × 5 : le grand côté mesure 5 carreaux. Va le vérifier dans l'onglet « S'entraîner »."
-      ]
+      ],
+      "experienceId": "experience.mathematiques.pythagore-niveau-intuition-des-carres-sur-les-cotes-82a7d9ea"
     },
     {
       "titre": "Le théorème",
@@ -29,9 +30,11 @@
           "ABC est rectangle en A, avec AB = 6 cm et AC = 8 cm. On cherche BC.",
           "D'après le théorème de Pythagore : BC² = AB² + AC² = 6² + 8² = 36 + 64 = 100.",
           "BC est une longueur, donc positive : BC = √100 = 10 cm."
-        ]
+        ],
+        "experienceId": "experience.mathematiques.pythagore-exemple-exemple-calculer-l-hypotenuse-862725a1"
       },
-      "aRetenir": "Avant d'écrire l'égalité, repère l'angle droit : l'hypoténuse est le côté qui lui fait face, et elle est seule de son côté du signe « = »."
+      "aRetenir": "Avant d'écrire l'égalité, repère l'angle droit : l'hypoténuse est le côté qui lui fait face, et elle est seule de son côté du signe « = ».",
+      "experienceId": "experience.mathematiques.pythagore-niveau-le-theoreme-23fb415c"
     },
     {
       "titre": "Calculer un côté de l'angle droit",
@@ -45,8 +48,10 @@
           "ABC est rectangle en A, avec BC = 13 cm (hypoténuse) et AB = 5 cm. On cherche AC.",
           "BC² = AB² + AC², donc AC² = BC² − AB² = 169 − 25 = 144.",
           "AC = √144 = 12 cm."
-        ]
-      }
+        ],
+        "experienceId": "experience.mathematiques.pythagore-exemple-exemple-732831de"
+      },
+      "experienceId": "experience.mathematiques.pythagore-niveau-calculer-un-cote-de-l-angle-droit-5c6dd737"
     },
     {
       "titre": "La réciproque : prouver qu'un triangle est rectangle",
@@ -60,9 +65,11 @@
         "etapes": [
           "Côtés 6, 8 et 10 : 10² = 100 et 6² + 8² = 36 + 64 = 100. Égalité : le triangle est rectangle.",
           "Côtés 4, 5 et 6 : 6² = 36 mais 4² + 5² = 16 + 25 = 41. Pas d'égalité : le triangle n'est pas rectangle."
-        ]
+        ],
+        "experienceId": "experience.mathematiques.pythagore-exemple-deux-triangles-a-tester-ee6f2a1a"
       },
-      "aRetenir": "Les artisans utilisent cette idée depuis l'Antiquité : une corde à 13 nœuds (12 intervalles égaux) tendue en triangle 3-4-5 donne un angle droit parfait."
+      "aRetenir": "Les artisans utilisent cette idée depuis l'Antiquité : une corde à 13 nœuds (12 intervalles égaux) tendue en triangle 3-4-5 donne un angle droit parfait.",
+      "experienceId": "experience.mathematiques.pythagore-niveau-la-reciproque-prouver-qu-un-triangle-est-rectangle-42a28b4b"
     },
     {
       "titre": "Plus loin : distances et Al-Kashi",
@@ -70,7 +77,8 @@
       "paragraphes": [
         "**Distance dans un repère orthonormé (seconde)** : entre A(xA ; yA) et B(xB ; yB), on a AB = √((xB − xA)² + (yB − yA)²). C'est Pythagore dans le triangle rectangle formé par les déplacements horizontal et vertical. Exemple : de A(1 ; 2) à B(4 ; 6), AB = √(3² + 4²) = √25 = 5.",
         "**Formule d'Al-Kashi (première)** : dans n'importe quel triangle, BC² = AB² + AC² − 2 × AB × AC × cos Â. Quand Â = 90°, cos Â = 0 et on retrouve exactement Pythagore."
-      ]
+      ],
+      "experienceId": "experience.mathematiques.pythagore-niveau-plus-loin-distances-et-al-kashi-4cddfcbd"
     }
   ],
   "memo": {
@@ -96,14 +104,16 @@
       "L'**hypoténuse** est le côté opposé à l'angle droit : c'est le plus long.",
       "Le théorème de Pythagore ne s'applique que dans un triangle **rectangle**.",
       "Une longueur est positive : on garde la racine carrée positive."
-    ]
+    ],
+    "experienceId": "experience.mathematiques.pythagore-memo"
   },
   "application": {
     "intro": "Fais varier les deux côtés de l'angle droit et regarde les aires des carrés. Cherche les valeurs qui donnent une hypoténuse entière !",
     "figure": {
       "type": "pythagore",
       "a": 3,
-      "b": 4
+      "b": 4,
+      "experienceId": "experience.mathematiques.pythagore-representation"
     },
     "exercices": [
       {
@@ -131,7 +141,9 @@
             "choix": 2,
             "message": "Les deux côtés de l'angle droit forment l'angle droit ; l'hypoténuse est le troisième côté, celui qui lui fait face."
           }
-        ]
+        ],
+        "experienceId": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67",
+        "legacyEventId": "app-1"
       },
       {
         "type": "nombre",
@@ -154,7 +166,9 @@
             "reponse": 225,
             "message": "225, c'est 9² + 12² : c'est le carré de l'hypoténuse. Il reste à prendre la racine carrée."
           }
-        ]
+        ],
+        "experienceId": "experience.mathematiques.pythagore-app-un-triangle-est-rectangle-les-cotes-de-l-angle-droit-me-d8c01888",
+        "legacyEventId": "app-2"
       },
       {
         "type": "nombre",
@@ -182,7 +196,9 @@
             "tolerance": 0.05,
             "message": "Tu as additionné 10² + 6². Ici, on connaît l'hypoténuse : on soustrait le carré du côté connu."
           }
-        ]
+        ],
+        "experienceId": "experience.mathematiques.pythagore-app-l-hypotenuse-mesure-10-cm-et-un-cote-de-l-angle-droit-m-112375e4",
+        "legacyEventId": "app-3"
       },
       {
         "type": "nombre",
@@ -211,7 +227,9 @@
             "tolerance": 0.01,
             "message": "Attention à l'arrondi : √74 ≈ 8,602, donc 8,6 au dixième."
           }
-        ]
+        ],
+        "experienceId": "experience.mathematiques.pythagore-app-les-cotes-de-l-angle-droit-mesurent-5-cm-et-7-cm-donne-d273bfb2",
+        "legacyEventId": "app-4"
       },
       {
         "type": "qcm",
@@ -228,7 +246,9 @@
           "On ne peut pas savoir"
         ],
         "bonne": 0,
-        "explication": "13² = 169 et 5² + 12² = 25 + 144 = 169 : d'après la réciproque du théorème de Pythagore, il est rectangle."
+        "explication": "13² = 169 et 5² + 12² = 25 + 144 = 169 : d'après la réciproque du théorème de Pythagore, il est rectangle.",
+        "experienceId": "experience.mathematiques.pythagore-app-un-triangle-a-des-cotes-de-5-cm-12-cm-et-13-cm-est-il-r-881ca31c",
+        "legacyEventId": "app-5"
       },
       {
         "type": "qcm",
@@ -244,9 +264,12 @@
           "Non"
         ],
         "bonne": 1,
-        "explication": "11² = 121 mais 7² + 8² = 49 + 64 = 113 : ce n'est pas égal, donc le triangle n'est pas rectangle."
+        "explication": "11² = 121 mais 7² + 8² = 49 + 64 = 113 : ce n'est pas égal, donc le triangle n'est pas rectangle.",
+        "experienceId": "experience.mathematiques.pythagore-app-un-triangle-a-des-cotes-de-7-cm-8-cm-et-11-cm-est-il-re-0c8e0ae2",
+        "legacyEventId": "app-6"
       }
-    ]
+    ],
+    "experienceId": "experience.mathematiques.pythagore-application"
   },
   "situation": {
     "titre": "L'échelle des pompiers",
@@ -270,7 +293,9 @@
           "Le sol entre le mur et le pied de l'échelle"
         ],
         "bonne": 0,
-        "explication": "L'angle droit est au pied du mur : le côté qui lui fait face, c'est l'échelle."
+        "explication": "L'angle droit est au pied du mur : le côté qui lui fait face, c'est l'échelle.",
+        "experienceId": "experience.mathematiques.pythagore-defi-dans-ce-triangle-rectangle-quel-cote-est-l-hypotenuse-a1c148ec",
+        "legacyEventId": "defi-1"
       },
       {
         "type": "nombre",
@@ -284,7 +309,9 @@
         "reponse": 4.8,
         "tolerance": 0.001,
         "unite": "m",
-        "solution": "h² = 5² − 1,4² = 25 − 1,96 = 23,04, donc h = √23,04 = 4,8 m."
+        "solution": "h² = 5² − 1,4² = 25 − 1,96 = 23,04, donc h = √23,04 = 4,8 m.",
+        "experienceId": "experience.mathematiques.pythagore-defi-a-quelle-hauteur-le-haut-de-l-echelle-touche-t-il-le-mu-ee65ab06",
+        "legacyEventId": "defi-2"
       },
       {
         "type": "qcm",
@@ -300,7 +327,9 @@
           "Non"
         ],
         "bonne": 0,
-        "explication": "L'échelle touche le mur à 4,8 m, plus haut que la fenêtre (4,5 m) : le chat est sauvé !"
+        "explication": "L'échelle touche le mur à 4,8 m, plus haut que la fenêtre (4,5 m) : le chat est sauvé !",
+        "experienceId": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+        "legacyEventId": "defi-3"
       },
       {
         "type": "nombre",
@@ -313,9 +342,12 @@
         ],
         "reponse": 4,
         "unite": "m",
-        "solution": "h² = 25 − 9 = 16, donc h = 4 m : trop bas pour la fenêtre ! Tu reconnais le triplet 3, 4, 5."
+        "solution": "h² = 25 − 9 = 16, donc h = 4 m : trop bas pour la fenêtre ! Tu reconnais le triplet 3, 4, 5.",
+        "experienceId": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
+        "legacyEventId": "defi-4"
       }
     ],
-    "conclusion": "Tu as utilisé le théorème de Pythagore comme les vrais pompiers : plus on écarte le pied de l'échelle, plus elle est stable, mais moins elle monte haut."
+    "conclusion": "Tu as utilisé le théorème de Pythagore comme les vrais pompiers : plus on écarte le pied de l'échelle, plus elle est stable, mais moins elle monte haut.",
+    "experienceId": "experience.mathematiques.pythagore-mission"
   }
 }

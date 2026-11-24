@@ -1,0 +1,45 @@
+# Pilote S6 — migration en cours
+
+Suite de #426 fusionnée ; suivi #384 et dépendance d'intégration S7 #427. Les unités de ce lot sont des **candidates review**, pas des contenus validés pédagogiquement. Aucun champ de relecture humaine n'est renseigné par l'agent. Le manifeste/export du pilote complet reste à préparer.
+
+Le premier relevé contient les sept fiches JSON du pilote : 116 définitions, dont 56 exercices. Les quatre sources manuelles (cercle, 2048, échecs, lab solaire) restent à compléter avant qualification du pilote. L'[inventaire JSON](inventaire-pilote-json-s6.json) liste les unités et limites du premier sous-ensemble, pas une couverture complète du pilote.
+
+Les textes, corrections, aides et ordre sont conservés. Seuls `experienceId` et les anciens IDs `legacyEventId` sont ajoutés ; la preuve compare la structure initiale sans masquer un changement de question/réponse ou de règle. Une ancre est persistée et ne doit pas être recalculée après édition/déplacement. Les sélecteurs de champs nommés (paragraphes, aRetenir, histoire, conclusion, feedback) ne sont pas des indices de tableau. L'ordre de composition reste celui des sources.
+
+Les QCM peuvent fournir un indice local sur une MicroSkill, sans prouver l'ensemble de la performance décrite par son label. Les mappings sont des propositions à relire ; aucun succès n'est une maîtrise attribuée. Cinq exercices n'ont pas de MicroSkill suffisamment explicite dans les cibles adoptées : ils gardent leur Notion et une dette de cible S7 visible. Ils ne sont pas réputés non évaluables pour éviter cette dette.
+
+## pythagore
+
+Sources : `catalogue/pythagore/contenu.json` et fiche à la révision figée de l'annexe. Cibles : calculer l'hypoténuse, calculer un côté de l'angle droit, utiliser la réciproque. Les items de reconnaissance de l'hypoténuse sont des sous-étapes du calcul, pas une preuve de calcul complet. Niveaux, exemples, mémo, représentation, entraînement et mission sont référencés séparément. La mission conserve ses étapes et leurs corrigés préparés.
+
+## fractions
+
+Sources : `catalogue/fractions/contenu.json` et fiche. Les entraînements/étapes mobilisent comprendre, simplifier, comparer, additionner ou multiplier les fractions selon la question. La figure reste une représentation du partage ; aucune attestation d'équivalence accessible n'est inventée. Le mémo dérivé par le gabarit des « à retenir » n'est pas une seconde source.
+
+## antiquite
+
+Sources : `catalogue/antiquite/contenu.json` et fiche. Les cibles proposées distinguent repères chronologiques, citoyenneté et passage République/Empire. La question sur le dirigeant associé à la démocratie athénienne ne reçoit pas artificiellement la cible « identifier les institutions » : un complément de cible S7 est nécessaire. Un item de citoyenneté athénienne éclaire une partie de la comparaison, sans la démontrer à lui seul.
+
+## acides-et-bases
+
+Sources : `catalogue/acides-et-bases/contenu.json` et fiche. Cibles proposées : classer au pH, comprendre/exploiter la relation pH–concentration et interpréter la dilution. La question de précautions face à un détartrant nécessite une cible de sécurité spécifique avant évaluation diagnostique S7. Les corrigés et concentrations ne sont pas réécrits par la migration.
+
+## adn-et-division-cellulaire
+
+Sources : `catalogue/adn-et-division-cellulaire/contenu.json` et fiche. Cibles proposées : structure/complémentarité ADN, réplication semi-conservative et nombre de cellules après mitoses. Les questions sur le nombre de chromosomes des cellules filles et leur identité génétique demandent des cibles de conservation de l'information explicites ; elles ne sont pas assimilées à « ordonner les phases ».
+
+## analyse-texte
+
+Sources : `catalogue/analyse-texte/contenu.json` et fiche. Les items visent narrateur/point de vue et indices justifiant une interprétation. Choisir une réponse argumentée dans un QCM ne devient pas une preuve de rédaction complète. Le feedback est la référence existante vers l'explication, sans génération de texte personnel.
+
+## liberte-philosophie
+
+Sources : `catalogue/liberte-philosophie/contenu.json` et fiche. Les critères candidats distinguent autonomie/déterminisme, liberté politique et limites, choix réfléchi. Ce sont des questions préparées de reconnaissance et d'analyse locale, pas un classement personnel ni un diagnostic sur les opinions de l'apprenant.
+
+## Sources manuelles — travail restant
+
+La page du catalogue du cercle et l'application autonome utilisent des dispositifs distincts. Les leçons et défis paramétriques de `src/pedagogy/` dépendent aussi de données/mathématiques importées : la fermeture de ces dépendances doit être documentée avant publication, sans exécuter les sources dans l'adaptateur. Les jeux ont actuellement des cibles de Notion, sans MicroSkills diagnostiques suffisantes ; le lab a aussi des questions hors des trois MicroSkills adoptées. Des compléments de cibles et de critères restent à préparer/faire adopter pour S7.
+
+Le lot complet doit également vérifier les IDs d'événements et clés historiques réellement utilisés, les variantes s'il y en a, les ressources inactives explicitement exclues, les avertissements d'accessibilité et les limites WebGL. Il ne doit ni inventer une réponse fixe pour un générateur, ni déclarer un agrégat de progression comme tentative S7. Le build, le manifeste, le mapping, les tests navigateur et la revue humaine restent requis avant livraison du pilote.
+
+English summary: seven JSON pilot topics are prepared as review candidates with preserved content and explicit target gaps. Manual sources, dependency closure, publication and runtime qualification remain unfinished.

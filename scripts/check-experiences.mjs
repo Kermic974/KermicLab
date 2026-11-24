@@ -49,11 +49,15 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
     const cibles = new Map();
     const schemasS4 = await chargerSchemasReferentiel();
     try {
-      for await (const path of fichiersJson(join(cwd, "referentiel/objets"))) {
-        const o = JSON.parse(decoder.decode(await readFile(path)));
-        const schema = schemasS4.get(typesRelation.has(o?.type) ? "relation" : o?.type);
-        if (!schema || !schema(o) || cibles.has(o.id)) throw new Error("Cible invalide.");
-        cibles.set(o.id, o);
+      const chemins = [];
+      for await (const path of fichiersJson(join(cwd, "referentiel/objets"))) chemins.push(path);
+      for (let i = 0; i < chemins.length; i += 64) {
+        const objets = await Promise.all(chemins.slice(i, i + 64).map(async path => JSON.parse(decoder.decode(await readFile(path)))));
+        for (const o of objets) {
+          const schema = schemasS4.get(typesRelation.has(o?.type) ? "relation" : o?.type);
+          if (!schema || !schema(o) || cibles.has(o.id)) throw new Error("Cible invalide.");
+          cibles.set(o.id, o);
+        }
       }
     } catch { signaler({ location: "referentiel/objets" }, "S6-CANONICAL", "Corpus S4 illisible, structure invalide ou ID dupliqué."); }
     const lecteurDe = options.lecteurDe || ((revision) => creerLecteurSources(cwd, revision, options.adaptateurs));

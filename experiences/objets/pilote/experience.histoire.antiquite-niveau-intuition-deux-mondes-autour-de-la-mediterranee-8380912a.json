@@ -1,0 +1,54 @@
+{
+  "id": "experience.histoire.antiquite-niveau-intuition-deux-mondes-autour-de-la-mediterranee-8380912a",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Intuition : deux mondes autour de la Méditerranée",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'Antiquité : Grèce et Rome ».",
+  "targets": [
+    "notion.histoire.antiquite"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-niveau-intuition-deux-mondes-autour-de-la-mediterranee-8380912a:paragraphes",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-niveau-intuition-deux-mondes-autour-de-la-mediterranee-8380912a:aRetenir",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.histoire.antiquite-exemple-jeu-classer-des-traces-ce9dfa0c",
+      "version": 1
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "experience.histoire.antiquite-mission",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "Le mini-musée de ta chambre",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'Antiquité : Grèce et Rome ».",
+  "targets": [
+    "microskill.histoire.comparer-la-citoyennete-athenienne-et-la-citoyennete-romaine",
+    "microskill.histoire.expliquer-le-passage-de-la-republique-a-l-empire",
+    "microskill.histoire.situer-les-reperes-chronologiques-de-la-grece-et-de-rome",
+    "notion.histoire.antiquite"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.histoire.antiquite-defi-quel-cartel-convient-a-une-scene-d-assemblee-athenienne-4a89ad19",
+      "version": 1
+    },
+    {
+      "id": "experience.histoire.antiquite-defi-que-peut-montrer-le-portrait-imperial-sur-une-monnaie-55f6bf95",
+      "version": 1
+    },
+    {
+      "id": "experience.histoire.antiquite-defi-quel-ordre-est-chronologique-e680df11",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-defi-quel-cartel-convient-a-une-scene-d-assemblee-athenienne-4a89ad19",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-defi-que-peut-montrer-le-portrait-imperial-sur-une-monnaie-55f6bf95",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-defi-quel-ordre-est-chronologique-e680df11",
+      "format": "catalogue-json"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "simplifier une fraction — entraînement",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "simplifier une fraction",
+  "targets": [
+    "notion.mathematiques.fractions",
+    "microskill.mathematiques.simplifier-une-fraction"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

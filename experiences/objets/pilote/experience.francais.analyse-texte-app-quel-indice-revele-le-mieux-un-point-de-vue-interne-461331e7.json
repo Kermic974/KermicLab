@@ -1,0 +1,64 @@
+{
+  "id": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Identifier le narrateur et le point de vue d’un texte — entraînement",
+  "description": "Unité préparée de la fiche Analyser un texte, référencée sans copie du contenu.",
+  "objective": "Identifier le narrateur et le point de vue d’un texte",
+  "targets": [
+    "notion.francais.analyse-texte",
+    "microskill.francais.identifier-le-narrateur-et-le-point-de-vue-d-un-texte"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "analyse-texte"
+      }
+    ],
+    "migration": {
+      "slug": "analyse-texte",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/analyse-texte/fiche.md",
+        "catalogue/analyse-texte/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/analyse-texte/contenu.json",
+        "anchor": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

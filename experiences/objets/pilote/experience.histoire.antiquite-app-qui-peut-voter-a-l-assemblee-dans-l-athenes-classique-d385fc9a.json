@@ -1,0 +1,64 @@
+{
+  "id": "experience.histoire.antiquite-app-qui-peut-voter-a-l-assemblee-dans-l-athenes-classique-d385fc9a",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Comparer la citoyenneté athénienne et la citoyenneté romaine — entraînement",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Comparer la citoyenneté athénienne et la citoyenneté romaine",
+  "targets": [
+    "notion.histoire.antiquite",
+    "microskill.histoire.comparer-la-citoyennete-athenienne-et-la-citoyennete-romaine"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-qui-peut-voter-a-l-assemblee-dans-l-athenes-classique-d385fc9a",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-qui-peut-voter-a-l-assemblee-dans-l-athenes-classique-d385fc9a",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-qui-peut-voter-a-l-assemblee-dans-l-athenes-classique-d385fc9a",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/antiquite/contenu.json",
+        "anchor": "experience.histoire.antiquite-app-qui-peut-voter-a-l-assemblee-dans-l-athenes-classique-d385fc9a:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

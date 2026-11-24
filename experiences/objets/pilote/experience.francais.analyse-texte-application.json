@@ -1,0 +1,59 @@
+{
+  "id": "experience.francais.analyse-texte-application",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Entraînement — Analyser un texte",
+  "description": "Unité préparée de la fiche Analyser un texte, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Analyser un texte ».",
+  "targets": [
+    "microskill.francais.identifier-le-narrateur-et-le-point-de-vue-d-un-texte",
+    "microskill.francais.relever-des-indices-pour-justifier-une-interpretation",
+    "notion.francais.analyse-texte"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "analyse-texte"
+      }
+    ],
+    "migration": {
+      "slug": "analyse-texte",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/analyse-texte/fiche.md",
+        "catalogue/analyse-texte/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-application:intro",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.francais.analyse-texte-app-dans-un-roman-raconte-par-je-qui-est-je-1c4a580e",
+      "version": 1
+    },
+    {
+      "id": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+      "version": 1
+    },
+    {
+      "id": "experience.francais.analyse-texte-app-quelle-reponse-justifie-le-mieux-l-idee-que-le-personna-90673950",
+      "version": 1
+    }
+  ]
+}

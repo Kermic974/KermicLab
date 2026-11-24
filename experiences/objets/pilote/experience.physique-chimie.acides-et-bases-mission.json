@@ -1,0 +1,81 @@
+{
+  "id": "experience.physique-chimie.acides-et-bases-mission",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "Le détartrage",
+  "description": "Unité préparée de la fiche Acides, bases et pH, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Acides, bases et pH ».",
+  "targets": [
+    "microskill.physique-chimie.calculer-le-ph-depuis-la-concentration-en-ions-h3o",
+    "microskill.physique-chimie.classer-une-solution-sur-l-echelle-de-ph",
+    "notion.physique-chimie.acides-et-bases"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "acides-et-bases"
+      }
+    ],
+    "migration": {
+      "slug": "acides-et-bases",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/acides-et-bases/fiche.md",
+        "catalogue/acides-et-bases/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-defi-quelles-precautions-prendre-pour-manipuler-un-detartran-54f2671c",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-defi-quelles-precautions-prendre-pour-manipuler-un-detartran-54f2671c",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+      "format": "catalogue-json"
+    }
+  ]
+}
