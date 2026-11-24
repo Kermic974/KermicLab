@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { canonique } from "./experiences-integrite.mjs";
 import { validerExercice } from "./gabarit.mjs";
 import { creerAdaptateursSources, indexerDonneesJSON } from "./experiences-adaptateurs.mjs";
+import { creerFermeturesDepot } from "./experiences-fermetures-depot.mjs";
 
 const executer = promisify(execFile);
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -36,6 +37,7 @@ function declaratif(v, actifs = new Set()) {
 export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAdaptateursSources()) {
   const fichiers = new Map();
   const indexes = new Map();
+  const fermetures = creerFermeturesDepot(cwd, revision);
   const racine = resolve(cwd);
   async function lire(path) {
     if (!/^(?:catalogue|Sample\/lab|src\/pedagogy|docs)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(path) || /(^|\/)\.{1,2}(\/|$)|\/\//.test(path)) throw new Error("Chemin source interdit.");
@@ -51,14 +53,20 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAda
     })());
     return fichiers.get(path);
   }
-  async function source(ref) {
-    const contenu = await lire(ref.path);
+  async function fermeture(ref, { archiveOnly = false } = {}) {
+    return fermetures.resoudre(ref, { archiveOnly });
+  }
+  async function source(ref, contexte = null) {
+    // Le contexte est fourni par le validateur, jamais un callback ou du code de l'objet S6.
+    const f = contexte ? await fermeture(contexte) : null;
+    const contenu = f ? await f.lire(ref.path) : await lire(ref.path);
+    const cleIndex = (f?.signature || "legacy") + ":" + ref.path;
     let valeur;
     if (ref.format === "catalogue-json") {
-      if (!indexes.has(ref.path)) {
-        indexes.set(ref.path, indexerDonneesJSON(JSON.parse(contenu)));
+      if (!indexes.has(cleIndex)) {
+        indexes.set(cleIndex, indexerDonneesJSON(JSON.parse(contenu)));
       }
-      valeur = indexes.get(ref.path).get(ref.anchor);
+      valeur = indexes.get(cleIndex).get(ref.anchor);
     } else if (adaptateurs[ref.format]) {
       // Adaptateurs internes explicites ; aucun script de la page n’est exécuté ici.
       valeur = await adaptateurs[ref.format](contenu, ref);
@@ -72,7 +80,7 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAda
     extraireSectionDocumentaire(contenu, ref.anchor);
     return contenu;
   }
-  return { source, document, lire };
+  return { source, document, lire, fermeture };
 }
 
 export async function preparerSources(entree, lecteur, signaler) {
