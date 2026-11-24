@@ -7,6 +7,7 @@ import { verifierEvolutions } from "../../scripts/verifier-versions.mjs";
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { indexerJavaScript } from "../../scripts/lib/experiences-adaptateurs.mjs";
 
 test("migration S6 : les seules additions JSON autorisées ne changent ni question, réponse, ordre ni ancre existante", () => {
   const avant = { exercices: [{ question: "Combien ?", reponse: 2 }, { question: "Ensuite ?", reponse: 3 }] };
@@ -41,6 +42,18 @@ test("migration S6 : le lab solaire conserve textes, questions, règles et ordre
   const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
   const apres = await readFile(new URL("../../" + path, import.meta.url), "utf8");
   assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
+});
+
+test("migration S6 : les huit leçons du cercle gardent leurs textes, paramètres et prédicats", async () => {
+  const cwd = fileURLToPath(new URL("../../", import.meta.url));
+  const path = "src/pedagogy/lessons.js";
+  const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
+  const apres = await readFile(new URL("../../" + path, import.meta.url), "utf8");
+  assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
+  const unites = [...indexerJavaScript(apres).values()].filter(v => typeof v?.experienceId === "string");
+  assert.equal(unites.length, 8);
+  assert.equal(new Set(unites.map(u => u.experienceId)).size, 8);
+  assert.ok(unites.every(u => typeof u.task === "string" && u.check.preparedExpression.kind === "FunctionExpression"));
 });
 
 test("migration S6 : une annotation JS conserve l'AST, pas un changement de fonction ou de dépendance", () => {

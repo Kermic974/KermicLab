@@ -50,6 +50,8 @@ Les cibles adoptées ne couvrent pas encore précisément le dénombrement des p
 
 ## Sources manuelles — travail restant
 
+Les huit leçons du cercle autonome disposent maintenant d'ancres persistantes, avec preuve de conservation de leurs textes, paramètres et prédicats. Leurs exercices ne sont pas encore des définitions publiables : le contrat de profil et la fermeture préparée exacte restent à brancher. La version technique du cercle est passée à 1.4.1 selon AGENTS.md ; le livrable et l'archive courante ont été régénérés par le script existant, sans changement de contenu pédagogique. Le snapshot historique à `6f121846` reste distinct de cette préparation annotée.
+
 La page du catalogue du cercle et l'application autonome utilisent des dispositifs distincts. Les leçons et défis paramétriques de `src/pedagogy/` dépendent aussi de données/mathématiques importées : la fermeture de ces dépendances doit être documentée avant publication, sans exécuter les sources dans l'adaptateur. Les jeux ont actuellement des cibles de Notion, sans MicroSkills diagnostiques suffisantes ; le lab a aussi des questions hors des trois MicroSkills adoptées. Des compléments de cibles et de critères restent à préparer/faire adopter pour S7.
 
 L'[audit statique de dépendances](dependances-pilote-s6.proposition.json) établit les six modules préparés du cercle à la révision figée, y compris les quatre imports `core/` absents de l'annexe actuelle. Quatre tests vérifient les changements transitifs, les cycles, les refus et les sources réelles. L'ADR 0044 expose l'extension proposée ; le lecteur n'est pas élargi avant adoption et cette preuve ne remplace pas la parité du moteur paramétrique.

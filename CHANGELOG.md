@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Préparation du cercle pour S6** : ancres persistantes des huit leçons sans modification de leurs consignes/prédicats ; version technique 1.4.1 et livrables régénérés. Contrat fermé de sources et lecteur d'archives ajoutés, avec refus des dépendances non déclarées et de la dérive des règles. Le branchement aux profils préparés et leur publication restent à livrer. / Prepare stable lesson anchors and exact source closures; no public prepared-task integration is claimed.
+
 - **Lab solaire, pilote S6** : 46 définitions candidates ajoutées, dont les cinq questions actives ; sources et règles conservées par annotation technique et hashes CSP recalculés. Contrats/sources/composition et parcours navigateur du build vérifiés ; quatre questions gardent une dette de cible S7. L'arête lab→cours guidé appartient au complément proposé ADR 0045 ; revues et publication restent requises. / Prepare the solar lab as S6 candidates while preserving existing content and runtime behavior.
 
 - **Complément S6 proposé** : profils des tâches préparées du cercle et des séquences de coups d'échecs, fermeture explicite des dépendances et distinction entre IDs d'événements et clés de stockage historiques (ADR 0045). Audits figés à la révision historique ; aucune nouvelle autorisation de publication activée par cette proposition. / Propose prepared-task contracts and preserve historical identities; runtime implementation remains pending.

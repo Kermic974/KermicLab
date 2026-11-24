@@ -12,6 +12,7 @@ const champsPedagogiques = new Set(["intro", "memo", "paragraphes", "aRetenir", 
 /** Canonicalise un AST, pas du code exécuté. L'ordre des instructions/tableaux est conservé. */
 export function astCanonique(v) {
   if (Array.isArray(v)) return v.map(astCanonique);
+  if (typeof v === "number" && !Number.isFinite(v)) throw new Error("Nombre AST non fini.");
   if (!objet(v)) return typeof v === "bigint" ? { bigint: String(v) } : v;
   return Object.fromEntries(Object.keys(v).filter(k => !["start", "end", "loc", "range", "raw"].includes(k))
     .sort().map(k => [k, astCanonique(v[k])]));
