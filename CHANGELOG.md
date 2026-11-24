@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Complément S6 proposé** : profils des tâches préparées du cercle et des séquences de coups d'échecs, fermeture explicite des dépendances et distinction entre IDs d'événements et clés de stockage historiques (ADR 0045). Audits figés à la révision historique ; aucune nouvelle autorisation de publication activée par cette proposition. / Propose prepared-task contracts and preserve historical identities; runtime implementation remains pending.
+
 - **Pilote S6, préparation** : ancres persistantes et 116 expériences candidates sur sept fiches JSON, lecteurs HTML/JS statiques et audit des dépendances préparées du cercle. Le gabarit v1.2.1 utilise `legacyEventId` pour conserver étoiles et événements après réordonnancement ; le build refuse les collisions, y compris avec un ID de repli. Les sources manuelles, compléments normatifs, revues et publication restent à livrer. / Prepare S6 pilot candidates and preserve historical exercise identities; full pilot delivery remains pending.
 
 - **Vagues complémentaires de métiers** (chantier Métiers) : outil `npm run vague:metiers` pour faire entrer les 1 032 fiches ONISEP restantes par vagues (squelette par domaine avec nom affiché, famille et disciplines proposées, vérification, garde anti-recopie, fusion en « proposition ») ; repli des disciplines par domaine ONISEP pour les fiches sans code ROME ; le test de l'écran Métiers suit la limite des anneaux au-delà de 120 métiers. / Tooling for further ONISEP career waves.
