@@ -46,9 +46,10 @@
     },
     "closure": {
       "type": "object", "additionalProperties": false,
-      "required": ["id", "version", "sourceRevision", "kind", "roots", "sources", "adoption"],
+      "required": ["id", "version", "sourceRevision", "kind", "roots", "sources", "adoption", "lifecycle"],
       "properties": {
         "id": { "$ref": "#/$defs/id" }, "version": { "$ref": "#/$defs/version" },
+        "lifecycle": { "enum": ["current", "archived"] },
         "sourceRevision": { "type": "string", "pattern": "^[a-f0-9]{40}(?![\\s\\S])" },
         "kind": { "enum": ["es-modules", "standalone-html"] },
         "roots": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "$ref": "#/$defs/path" } },

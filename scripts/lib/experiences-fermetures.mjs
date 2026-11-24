@@ -42,6 +42,29 @@ export async function verifierRegistreFermetures(registre) {
   return registre;
 }
 
+/** Une identité/version déjà enregistrée conserve sa préparation et ses preuves adoptées. */
+export async function verifierHistoireFermetures(etats, registre) {
+  const connus = new Map();
+  let avant = new Map();
+  const physique = c => ({ id: c.id, version: c.version, sourceRevision: c.sourceRevision, kind: c.kind,
+    roots: [...c.roots].sort(), sources: c.sources.map(s => ({ ...s, imports: [...s.imports].sort() }))
+      .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0) });
+  for (const r of [...etats, registre]) {
+    await verifierRegistreFermetures(r);
+    const courant = new Map();
+    for (const c of r.closures) {
+      const cle = c.id + "@" + c.version, ancien = connus.get(cle);
+      if (ancien && (!isDeepStrictEqual(physique(ancien), physique(c)) ||
+          (ancien.lifecycle === "archived" && c.lifecycle !== "archived") ||
+          (ancien.adoption.status === "adopted" && !isDeepStrictEqual(ancien.adoption, c.adoption))))
+        throw new Error("Fermeture réécrite, réactivée ou preuve adoptée modifiée sous la même identité/version.");
+      courant.set(cle, c); connus.set(cle, c);
+    }
+    for (const cle of avant.keys()) if (!courant.has(cle)) throw new Error("Fermeture historique supprimée du registre.");
+    avant = courant;
+  }
+}
+
 function signatureHTML(code) {
   if (appliquerCsp(code) !== code) throw new Error("Hashes CSP de la page incohérents.");
   const dom = parseHTML(code, { onParseError(e) { if (e.code === "duplicate-attribute") throw new Error("Attribut ambigu."); } });
@@ -90,6 +113,7 @@ export function creerLecteurFermetures({ lireRegistre, lireCourant, lireRevision
     registre ||= Promise.resolve().then(lireRegistre).then(verifierRegistreFermetures).then(r => structuredClone(r));
     const r = await registre, c = r.closures.find(c => c.id === reference.id && c.version === reference.version);
     if (!c) throw new Error("Fermeture inconnue.");
+    if (c.lifecycle === "archived" && !archiveOnly) throw new Error("Fermeture archivée : mode d'archive explicite requis.");
     const cle = c.id + "@" + c.version + ":" + archiveOnly;
     if (!cache.has(cle)) cache.set(cle, (async () => {
       const archives = new Map();
@@ -115,9 +139,9 @@ export function creerLecteurFermetures({ lireRegistre, lireCourant, lireRevision
         if (!archiveOnly && signatureHTML(await lireCourant(s.path)) !== structure)
           throw new Error("Page courante différente de la fermeture figée.");
       }
-      const signature = empreinte(JSON.stringify({ id: c.id, version: c.version, sourceRevision: c.sourceRevision, kind: c.kind, roots: c.roots, structure }));
+      const signature = empreinte(JSON.stringify({ id: c.id, version: c.version, sourceRevision: c.sourceRevision, kind: c.kind, roots: [...c.roots].sort(), structure }));
       return { reference: { id: c.id, version: c.version }, sourceRevision: c.sourceRevision,
-        signature, adoption: structuredClone(c.adoption), paths: c.sources.map(s => s.path),
+        signature, lifecycle: c.lifecycle, adoption: structuredClone(c.adoption), paths: c.sources.map(s => s.path),
         lire(path) { if (!archives.has(path)) throw new Error("Source hors de la fermeture."); return archives.get(path); } };
     })());
     // Ne pas exposer la Map interne ni permettre au consommateur de changer le résultat mis en cache.

@@ -16,7 +16,7 @@ Suivi : [#427](https://github.com/Kermic974/KermicLab/issues/427). [Chaîne de l
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
 |---|---|---|---|---|
-| Relire/adopter les profils préparés, les dépendances et les espaces d'identité historiques | [ADR 0045](decisions/0045-taches-preparees-et-identites-historiques-s6.md), [complément S6 v1.0.2](referentiel/normes/S6-v1.0.2.md), suivi [#384](https://github.com/Kermic974/KermicLab/issues/384) / [#427](https://github.com/Kermic974/KermicLab/issues/427) | Le réel comporte des générateurs/prédicats et des clés locales absents du contrat du premier lecteur ; l'annexe existante n'autorise pas implicitement les dépendances supplémentaires | Adoption humaine explicite au SHA de PR après CI verte ; implémentation/qualification encore requises avant usage public | à faire |
+| Relire/adopter les profils préparés, les dépendances et les espaces d'identité historiques | [ADR 0045](decisions/0045-taches-preparees-et-identites-historiques-s6.md), [complément S6 v1.0.2](referentiel/normes/S6-v1.0.2.md), suivi [#384](https://github.com/Kermic974/KermicLab/issues/384) / [#427](https://github.com/Kermic974/KermicLab/issues/427) | Le réel comporte des générateurs/prédicats et des clés locales absents du contrat du premier lecteur ; l'annexe existante n'autorise pas implicitement les dépendances supplémentaires | Adoption humaine au SHA de PR après CI verte, avec conservation des commits préparés référencés (fusion avec historique préservé) ; implémentation/qualification encore requises avant usage public | à faire |
 
 ## Espace Métiers (chantier Métiers)
 

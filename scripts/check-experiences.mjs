@@ -7,6 +7,7 @@ import { typesRelation } from "./lib/referentiel-integrite.mjs";
 import { verifierIntegriteExperiences } from "./lib/experiences-integrite.mjs";
 import { lireHistorique } from "./lib/referentiel-historique.mjs";
 import { creerLecteurSources, preparerSources } from "./lib/experiences-sources.mjs";
+import { creerFermeturesDepot } from "./lib/experiences-fermetures-depot.mjs";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 async function* fichiersJson(dossier) {
@@ -29,6 +30,15 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
   const signaler = (e, rule, message, severity = "ERROR", pointer = "") =>
     issues.push({ rule, severity, message, location: e.location + pointer });
   const schemas = await chargerSchemasExperiences();
+  const lecteurDe = options.lecteurDe || ((revision) => creerLecteurSources(cwd, revision, options.adaptateurs));
+  const lecteur = lecteurDe(null);
+  try {
+    const fermetures = await creerFermeturesDepot(cwd).verifierToutes((ref, revisionPreuve) =>
+      (revisionPreuve ? lecteurDe(revisionPreuve) : lecteur).document(ref));
+    for (const f of fermetures) if (f.adoption.status !== "adopted")
+      signaler({ location: "experiences/fermetures-sources.json#" + f.reference.id + "@" + f.reference.version }, "S6-EVIDENCE-REVIEW",
+        "Fermeture préparée proposée : adoption humaine encore requise avant publication.", "WARNING");
+  } catch { signaler({ location: "experiences/fermetures-sources.json" }, "S6-SOURCE", "Registre, archive, graphe de dépendances ou code courant de fermeture invalide."); }
   try {
     for await (const path of fichiersJson(join(cwd, "experiences/objets"))) {
       const e = { location: relative(cwd, path).split(sep).join("/") };
@@ -60,8 +70,6 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
         }
       }
     } catch { signaler({ location: "referentiel/objets" }, "S6-CANONICAL", "Corpus S4 illisible, structure invalide ou ID dupliqué."); }
-    const lecteurDe = options.lecteurDe || ((revision) => creerLecteurSources(cwd, revision, options.adaptateurs));
-    const lecteur = lecteurDe(null);
     for (const entree of entrees) await preparerSources(entree, lecteur, signaler);
     let historique = null;
     try {

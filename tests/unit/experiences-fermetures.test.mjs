@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { creerLecteurFermetures, verifierRegistreFermetures } from "../../scripts/lib/experiences-fermetures.mjs";
+import { creerLecteurFermetures, verifierRegistreFermetures, verifierHistoireFermetures } from "../../scripts/lib/experiences-fermetures.mjs";
 import { appliquerCsp } from "../../scripts/lib/catalogue.mjs";
 
 const sha = s => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex");
@@ -13,7 +13,7 @@ const a = "src/pedagogy/a.js", b = "src/core/b.js";
 const sources = { [a]: "import {limite} from '../core/b.js'; throw Error('ne pas exécuter'); export const check=x=>x<limite;", [b]: "export const limite=1;" };
 const adoption = { status: "proposed", source: { path: "docs/fixture.md", anchor: "Source" } };
 function registrePour(archive = sources) {
-  return { formatVersion: 1, closures: [{ ...reference, sourceRevision: revision, kind: "es-modules", roots: [a],
+  return { formatVersion: 1, closures: [{ ...reference, lifecycle: "current", sourceRevision: revision, kind: "es-modules", roots: [a],
     sources: Object.entries(archive).map(([path, code]) => ({ path, format: "module-data", sha256LF: sha(code), imports: path === a ? [b] : [] })), adoption }] };
 }
 const lecteur = ({ registre = registrePour(), archive = sources, courant = archive } = {}) => creerLecteurFermetures({
@@ -73,7 +73,7 @@ test("fermetures S6 : un nombre littéral non fini ne se confond pas avec null d
 test("fermetures S6 : HTML inline figé et CSP cohérente, import externe refusé", async () => {
   const path = "catalogue/fixture/page.html";
   const code = appliquerCsp('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'"><p id="consigne">Observe</p><script>throw Error("ne pas exécuter");</script>');
-  const registre = { formatVersion: 1, closures: [{ ...reference, sourceRevision: revision, kind: "standalone-html", roots: [path],
+  const registre = { formatVersion: 1, closures: [{ ...reference, lifecycle: "current", sourceRevision: revision, kind: "standalone-html", roots: [path],
     sources: [{ path, format: "html", sha256LF: sha(code), imports: [] }], adoption }] };
   const l = lecteur({ registre, archive: { [path]: code } });
   assert.equal((await l.resoudre(reference)).lire(path), code);
@@ -96,7 +96,7 @@ test("fermetures S6 : HTML inline figé et CSP cohérente, import externe refus�
 test("fermetures S6 : la fermeture réelle des 28 modules du cercle est contrôlée contre Git", async () => {
   const root = new URL("../../", import.meta.url), cwd = fileURLToPath(root);
   const audit = JSON.parse(await readFile(new URL("docs/experiences/fermeture-cercle-s6.proposition.json", root), "utf8"));
-  const registre = { formatVersion: 1, closures: [{ id: "circle-runtime", version: 1, sourceRevision: audit.sourceRevision, kind: "es-modules", roots: audit.roots,
+  const registre = { formatVersion: 1, closures: [{ id: "circle-runtime", version: 1, lifecycle: "archived", sourceRevision: audit.sourceRevision, kind: "es-modules", roots: audit.roots,
     sources: audit.modules.map(m => ({ path: m.path, format: "module-data", sha256LF: m.sha256LF, imports: m.imports })), adoption }] };
   const l = creerLecteurFermetures({ lireRegistre: async () => registre, lireCourant: p => readFile(new URL(p, root), "utf8"),
     lireRevision: async (r, p) => execFileSync("git", ["show", `${r}:${p}`], { cwd, encoding: "utf8" }) });
@@ -104,4 +104,27 @@ test("fermetures S6 : la fermeture réelle des 28 modules du cercle est contrôl
   const f = await l.resoudre({ id: "circle-runtime", version: 1 }, { archiveOnly: true });
   assert.equal(f.paths.length, 28);
   assert.equal(f.adoption.status, "proposed");
+});
+
+test("fermetures S6 : le registre préparé résout les huit leçons ancrées à leur révision exacte", async () => {
+  const root = new URL("../../", import.meta.url), cwd = fileURLToPath(root);
+  const registre = JSON.parse(await readFile(new URL("experiences/fermetures-sources.json", root), "utf8"));
+  const l = creerLecteurFermetures({ lireRegistre: async () => registre, lireCourant: p => readFile(new URL(p, root), "utf8"),
+    lireRevision: async (r, p) => execFileSync("git", ["show", `${r}:${p}`], { cwd, encoding: "utf8" }) });
+  const f = await l.resoudre({ id: "circle-runtime", version: 1 });
+  assert.equal(f.sourceRevision, "91513bd0969e912a4d62a2e6a3c644d9e5870161");
+  assert.equal(f.paths.length, 28);
+  assert.equal(f.adoption.status, "proposed");
+  assert.match(f.lire("src/pedagogy/lessons.js"), /experienceId: 'cercle-lecon-unite'/);
+});
+
+test("fermetures S6 : l'historique autorise l'archivage, refuse réactivation et réécriture de preuve adoptée", async () => {
+  const initial = registrePour(), archive = structuredClone(initial); archive.closures[0].lifecycle = "archived";
+  await verifierHistoireFermetures([initial], archive);
+  await assert.rejects(verifierHistoireFermetures([initial, archive], initial), /réactivée/);
+  const adopte = structuredClone(initial);
+  adopte.closures[0].adoption = { ...adopte.closures[0].adoption, status: "adopted", revision };
+  await verifierHistoireFermetures([initial], adopte);
+  const autrePreuve = structuredClone(adopte); autrePreuve.closures[0].adoption.revision = "b".repeat(40);
+  await assert.rejects(verifierHistoireFermetures([adopte], autrePreuve), /preuve adoptée/);
 });
