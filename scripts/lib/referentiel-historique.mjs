@@ -95,8 +95,8 @@ export async function lireHistorique(cwd, chemin = "referentiel/objets", revisio
   const base = revisionCible || (await git("merge-base", "HEAD", "refs/remotes/origin/main")).trim();
   // S6 versionne aussi le contenu lié : un commit source seul doit rester visible.
   const perimetre = chemin === "evaluations/objets"
-    ? [chemin, "experiences/objets", "catalogue", "Sample/lab", "src", "experiences/fermetures-sources.json", "evaluations/methodes.json", "web/evaluation-correction-v*.js"]
-    : chemin === "experiences/objets" ? [chemin, "catalogue", "Sample/lab", "src", "experiences/fermetures-sources.json"] : [chemin];
+    ? [chemin, "experiences/objets", "catalogue", "Sample/lab", "src", "experiences/fermetures-sources.json", "experiences/profils.json", "scripts/lib/experiences-profils-*.mjs", "evaluations/methodes.json", "web/evaluation-correction-v*.js"]
+    : chemin === "experiences/objets" ? [chemin, "catalogue", "Sample/lab", "src", "experiences/fermetures-sources.json", "experiences/profils.json", "scripts/lib/experiences-profils-*.mjs"] : [chemin];
   const revisions = (await git("rev-list", "--first-parent", "--full-history", "--reverse", base, "--", ...perimetre)).trim().split("\n").filter(Boolean);
   const historique = [];
   const cache = new Map();

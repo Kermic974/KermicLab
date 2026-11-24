@@ -8,6 +8,7 @@ import { verifierIntegriteExperiences } from "./lib/experiences-integrite.mjs";
 import { lireHistorique } from "./lib/referentiel-historique.mjs";
 import { creerLecteurSources, preparerSources } from "./lib/experiences-sources.mjs";
 import { creerFermeturesDepot } from "./lib/experiences-fermetures-depot.mjs";
+import { creerProfilsDepot } from "./lib/experiences-profils.mjs";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 async function* fichiersJson(dossier) {
@@ -32,6 +33,8 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
   const schemas = await chargerSchemasExperiences();
   const lecteurDe = options.lecteurDe || ((revision) => creerLecteurSources(cwd, revision, options.adaptateurs));
   const lecteur = lecteurDe(null);
+  try { await creerProfilsDepot(cwd).verifierToutes(); }
+  catch { signaler({ location: "experiences/profils.json" }, "S6-SOURCE", "Registre, implémentation ou historique des profils préparés invalide."); }
   try {
     const fermetures = await creerFermeturesDepot(cwd).verifierToutes((ref, revisionPreuve) =>
       (revisionPreuve ? lecteurDe(revisionPreuve) : lecteur).document(ref));

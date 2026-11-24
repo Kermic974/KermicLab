@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Registre des profils S6** : empreintes des adaptateurs du cercle contrôlées contre leurs fichiers et le code chargé ; conservation des versions publiées et détection des dérives historiques, même après restauration ou suppression du registre. Aucun import de code depuis le JSON. / Pin prepared-profile adapters and preserve published versions without importing code from registry data.
+
 - **Profils préparés du cercle, candidats S6** : contrôles statiques des huit leçons, du placement et du quiz généré, reliés à leur fermeture exacte. Les QCM littéraux gardent leur contrat ; les profils ne produisent ni tirage ni correction apprenant et une fermeture proposée bloque le statut validé. Registre d'adaptateurs et publication encore requis. / Wire candidate circle profiles to exact source closures without generating learner occurrences.
 
 - **Archives préparées S6** : registre du cercle à sa révision annotée exacte ; contrôle des fichiers Git réguliers, des preuves documentaires historiques et de la conservation des versions publiées, même sans expérience utilisatrice. Les propositions produisent un avertissement et ne deviennent pas des adoptions. / Verify prepared source archives and published registry history without promoting proposals.

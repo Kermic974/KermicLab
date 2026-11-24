@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "profiles": [
+    {
+      "id": "circle-lesson",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
+      "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
+      "status": "supported"
+    },
+    {
+      "id": "circle-placement",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
+      "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
+      "status": "supported"
+    },
+    {
+      "id": "circle-value-quiz",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
+      "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
+      "status": "supported"
+    }
+  ]
+}

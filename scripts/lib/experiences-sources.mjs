@@ -7,7 +7,7 @@ import { canonique } from "./experiences-integrite.mjs";
 import { validerExercice } from "./gabarit.mjs";
 import { creerAdaptateursSources, indexerDonneesJSON } from "./experiences-adaptateurs.mjs";
 import { creerFermeturesDepot } from "./experiences-fermetures-depot.mjs";
-import { validerProfilCercleV1 } from "./experiences-profils-cercle-v1.mjs";
+import { creerProfilsDepot } from "./experiences-profils.mjs";
 
 const executer = promisify(execFile);
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -39,6 +39,7 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAda
   const fichiers = new Map();
   const indexes = new Map();
   const fermetures = creerFermeturesDepot(cwd, revision);
+  const profils = creerProfilsDepot(cwd, revision);
   const racine = resolve(cwd);
   async function lire(path) {
     if (!/^(?:catalogue|Sample\/lab|src\/pedagogy|docs)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(path) || /(^|\/)\.{1,2}(\/|$)|\/\//.test(path)) throw new Error("Chemin source interdit.");
@@ -81,7 +82,8 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAda
     extraireSectionDocumentaire(contenu, ref.anchor);
     return contenu;
   }
-  return { source, document, lire, fermeture };
+  const lecteur = { source, document, lire, fermeture, profil: task => profils.valider(task, lecteur) };
+  return lecteur;
 }
 
 export async function preparerSources(entree, lecteur, signaler) {
@@ -123,7 +125,8 @@ export async function preparerSources(entree, lecteur, signaler) {
   if (o.task?.prepared) {
     try {
       if (!fermeture || cle(o.sourceClosure) !== cle(o.task.prepared.sourceClosure)) throw new Error();
-      await validerProfilCercleV1(o.task, lecteur);
+      const profil = await lecteur.profil(o.task);
+      entree.signature = createHash("sha256").update(JSON.stringify({ sources: entree.signature, adapterSha256: profil.adapterSha256 })).digest("hex");
     } catch { signaler(entree, "S6-ANSWER", "Profil préparé absent, incompatible ou lié à une autre fermeture."); }
   } else if (o.task) {
     const attendu = await source(o.task.expected);
