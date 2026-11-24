@@ -78,3 +78,14 @@ test("sources S6 : les pages réelles du pilote se lisent statiquement", async (
     assert.ok(index.has("kermiclab-meta"), fichier + " : métadonnées identifiables");
   }
 });
+
+test("sources S6 : exports préparés nommés et stables sans exposition des variables locales", () => {
+  const code = "const prive=42; export const ROUND=8; export function placeQuestion() { throw Error('ne pas appeler'); }";
+  const index = indexerJavaScript(code);
+  assert.equal(index.get("export:ROUND"), 8);
+  assert.equal(index.get("export:placeQuestion").preparedExpression.kind, "FunctionDeclaration");
+  assert.equal(index.has("export:prive"), false);
+  assert.equal(JSON.stringify(index.get("export:placeQuestion")).includes("ne pas appeler"), false);
+  assert.equal(indexerJavaScript("const local=1;", { module: false }).size, 0);
+  assert.throws(() => indexerJavaScript("export const a=1; const unite={experienceId:'export:a'};"), /dupliquée/);
+});

@@ -97,6 +97,16 @@ export function indexerJavaScript(code, { module = true } = {}) {
       ? { ...valeur, type: "qcm", question: valeur.q, explication: valeur.pourquoi } : valeur;
     ajouterUnite(index, ancres[0].value.value, normalisee);
   });
+  // API préparée d'un module : noms d'exports explicites, sans invoquer leur fonction.
+  // Les scripts inline ne gagnent pas d'ancres implicites sur leurs variables locales.
+  if (module) for (const instruction of ast.body) {
+    if (instruction.type !== "ExportNamedDeclaration" || !instruction.declaration) continue;
+    const declaration = instruction.declaration;
+    if (declaration.type === "FunctionDeclaration" && declaration.id)
+      ajouter(index, "export:" + declaration.id.name, donnees(declaration));
+    else if (declaration.type === "VariableDeclaration") for (const v of declaration.declarations)
+      if (v.id.type === "Identifier" && v.init) ajouter(index, "export:" + v.id.name, donnees(v.init));
+  }
   return index;
 }
 
