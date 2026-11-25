@@ -16,9 +16,15 @@ Le résultat est une copie canonique triée, sérialisée sans date de générat
 
 La forme interne d'une autorisation est `{kind: "legacy-review", definitionSha256, sourceSignature, sourceRevision, entry: {kind, id}, allowedTargets, sourcePaths}`. Ce n'est pas une attestation humaine sérialisable ou un nouveau droit déclaratif. Le contrôleur devra construire ces valeurs après rapprochement avec l'annexe adoptée, les sources Git, les preuves documentaires et les exceptions exactes. Un hash seul n'établit pas la compatibilité.
 
+## Manifeste fermé préparé
+
+`experiences/schemas/publication.schema.json` distingue l'adoption du manifeste, les entrées `fiche`/`lab`, les unités S6 exactes et les exclusions. Une unité historique `legacy-review` exige une justification documentaire ; `validated` n'est pas une permission pour publier une définition d'un autre statut. Une adoption déclarée exige une référence à un commit de preuve ; le contrôle du document et de son autorité reste du ressort du contrôleur Git. Une exclusion exige une source précise, un motif et une référence de revue avec révision. Une entrée vide ne simule pas une couverture ; un manifeste vide est représentable pour un index sans publication.
+
+Les deux tests de schéma couvrent ces formes et les refus de propriétés inconnues, état individuel, permission `allowDraft`, version `latest`, adoption sans preuve et exclusion sans source. La conformité de forme ne prouve ni l'adoption ni la couverture. Les doublons sémantiques d'entrée/unité et les contradictions entre publication et exclusion doivent encore être traités par le contrôleur.
+
 ## Raccordement restant à livrer
 
-Le schéma fermé du manifeste, son inventaire d'unités et exclusions motivées, le contrôleur des preuves et des correspondances historiques, les diagnostics S5, le branchement au build et les scénarios réels du pilote restent requis. Le contrôleur doit d'abord refuser toute erreur structurelle, sémantique ou historique du corpus ; cette fonction de sélection ne remplace pas ce contrôle global, notamment les cycles et invariants de composition/variante.
+L'inventaire réel des unités et exclusions motivées, le contrôleur des preuves et des correspondances historiques, les diagnostics S5, le branchement au build et les scénarios réels du pilote restent requis. Le contrôleur doit d'abord refuser toute erreur structurelle, sémantique ou historique du corpus ; cette fonction de sélection ne remplace pas ce contrôle global, notamment les cycles et invariants de composition/variante.
 
 L'export public ne sera activé qu'avec les adoptions et justifications applicables. Les tests synthétiques du module ne certifient ni les 314 candidats ni leur éligibilité publique. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
 
