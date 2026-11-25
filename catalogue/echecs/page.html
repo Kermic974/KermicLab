@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-wJtFz5B7MlVNnnBFeXfk1fTtTYfMdi/Fz19SublDQMg=' 'sha256-M6D3UFKVfphNWyGjVYrzXoSnzag6hPYyDi4M2c+ohH8=' 'sha256-bhQRtKFzC0LK0BqAa12Mtnlz2q69f8Ofj3LlGK6tn9U=' 'sha256-bI6ylqdcNCDrNR8ObZcQmXk34T/s6nt4z08OXTgygAU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-wJtFz5B7MlVNnnBFeXfk1fTtTYfMdi/Fz19SublDQMg=' 'sha256-YU8vDW0Ky4l8VKDe3Zh6pru8QvEnOC3P1mwuQJfC7AA=' 'sha256-bhQRtKFzC0LK0BqAa12Mtnlz2q69f8Ofj3LlGK6tn9U=' 'sha256-MRko+S9oYtu3gKelSaI4pWnacIxSJHP3koi5GQJL5c8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Échecs – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "echecs",
   "titre": "Échecs",
   "sujet": "jeux/echecs",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "date": "2026-11-18",
   "langue": "fr",
   "onglets": ["explication", "application", "academie", "mise-en-situation", "self-test"]
@@ -1279,8 +1279,8 @@ const Trophees = (() => {
 </dialog>
 
 <template id="tpl-explication">
-  <p>Deux armées s'affrontent sur un plateau de 64 cases. Les Blancs commencent, puis chacun joue à son tour. <strong>Le but : attaquer le roi adverse sans qu'il puisse s'échapper</strong> — c'est l'<strong>échec et mat</strong>.</p>
-  <div class="carte">
+  <p data-experience-id="echecs-introduction">Deux armées s'affrontent sur un plateau de 64 cases. Les Blancs commencent, puis chacun joue à son tour. <strong>Le but : attaquer le roi adverse sans qu'il puisse s'échapper</strong> — c'est l'<strong>échec et mat</strong>.</p>
+  <div class="carte" data-experience-id="echecs-regle-1">
     <h2>Comment bougent les pièces</h2>
     <table>
       <thead><tr><th scope="col">Pièce</th><th scope="col">Déplacement</th><th scope="col">Valeur</th></tr></thead>
@@ -1295,19 +1295,19 @@ const Trophees = (() => {
     </table>
     <p>Une pièce <strong>prend</strong> une pièce adverse en se posant sur sa case. Seules les pièces adverses peuvent être prises.</p>
   </div>
-  <div class="carte">
+  <div class="carte" data-experience-id="echecs-regle-2">
     <h2>Trois coups spéciaux</h2>
     <p><strong>Le roque</strong> : le roi va de deux cases vers une tour, et la tour saute de l'autre côté du roi. Possible seulement si le roi et cette tour n'ont jamais bougé, si aucune pièce n'est entre eux, et si le roi n'est pas en échec, ne traverse pas et n'arrive pas sur une case attaquée.</p>
     <p><strong>La promotion</strong> : un pion qui atteint la dernière rangée se transforme en dame, tour, fou ou cavalier (souvent une dame !).</p>
     <p><strong>La prise en passant</strong> : quand un pion avance de deux cases et s'arrête juste à côté d'un pion adverse, ce dernier peut le prendre comme s'il n'avait avancé que d'une case — mais seulement au coup suivant.</p>
   </div>
-  <div class="carte">
+  <div class="carte" data-experience-id="echecs-regle-3">
     <h2>Échec, mat, pat et nulle</h2>
     <p><strong>Échec</strong> : le roi est attaqué. Il faut aussitôt le protéger (le déplacer, prendre l'attaquant ou s'interposer).</p>
     <p><strong>Échec et mat</strong> : le roi est attaqué et rien ne peut le sauver. La partie est gagnée !</p>
     <p><strong>Pat</strong> : le joueur au trait n'est pas en échec mais ne peut jouer aucun coup. La partie est nulle. La partie est aussi nulle quand la même position revient trois fois, après 50 coups sans prise ni mouvement de pion, ou quand il ne reste pas assez de pièces pour faire mat.</p>
   </div>
-  <div class="carte">
+  <div class="carte" data-experience-id="echecs-regle-4">
     <h2>Les commandes</h2>
     <p>Touche (ou clique) une de tes pièces : les cases où elle peut aller sont marquées d'un <strong>point</strong>, les prises d'un <strong>cercle</strong>. Touche ensuite la case d'arrivée. Touche à nouveau la pièce pour changer d'avis.</p>
     <p>Au clavier : <kbd>Tab</kbd> jusqu'à l'échiquier, les <strong>flèches</strong> pour te déplacer, <kbd>Entrée</kbd> ou <kbd>Espace</kbd> pour choisir la pièce puis la case, <kbd>Échap</kbd> pour annuler.</p>
@@ -1704,7 +1704,11 @@ const ProgressionJeux = (() => {
   const estJour = (v) => typeof v === "string" && JOUR.test(v);
   const entier = (v, max = 1e9) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0);
   const copie = (e) => JSON.parse(JSON.stringify(e));
-  const exoId = (lecon, k) => `${lecon.id}/${k}`;
+  const exoId = (lecon, k) => {
+    const id = lecon.exercices?.[k]?.legacyStorageId;
+    if (id !== undefined && (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*\/(?:0|[1-9][0-9]{0,3})(?![\s\S])/.test(id))) throw new Error("identité locale d'exercice invalide");
+    return id ?? `${lecon.id}/${k}`;
+  };
   const etoiles = ({ erreurs, indices }) => { const p = erreurs + 2 * indices; return p === 0 ? 3 : p <= 2 ? 2 : 1; };
   /* ---------- Boîtes de Leitner, partagées par les jeux et par les exercices des notions (issue #187) ---------- */
   /** Carte suivante : première réussite → boîte 1 ; réussite parfaite → boîte suivante ; sinon retour en boîte 1. */
@@ -1727,7 +1731,11 @@ const ProgressionJeux = (() => {
     const lecons = new Map(), exercices = new Map();
     parcours.grades.forEach((grade, gi) => grade.lecons.forEach((lecon) => {
       lecons.set(lecon.id, { lecon, grade, gi });
-      lecon.exercices.forEach((exo, k) => exercices.set(exoId(lecon, k), { exo, lecon, grade, gi }));
+      lecon.exercices.forEach((exo, k) => {
+        const id = exoId(lecon, k);
+        if (exercices.has(id)) throw new Error(`identité locale d'exercice dupliquée : ${id}`);
+        exercices.set(id, { exo, lecon, grade, gi });
+      });
     }));
     const EMBLEMES = Object.freeze(parcours.grades.map((g) => g.embleme));
     const NIVEAUX_PARTIE = parcours.parties?.niveaux ?? {};
@@ -2591,7 +2599,7 @@ const VueAcademie = (() => {
   }
 
   /* ---------- Onglet explication ---------- */
-  enregistrerOnglet({ id: "explication", type: "explication", titre: "Règles",
+  enregistrerOnglet({ experienceId: "echecs-controle-explication", id: "explication", type: "explication", titre: "Règles",
     rendu(panneau) { panneau.appendChild(document.getElementById("tpl-explication").content.cloneNode(true)); } });
 
   /* ---------- Onglet application : la partie ---------- */
@@ -2604,7 +2612,7 @@ const VueAcademie = (() => {
   const jeu = {};
   // Services offerts par d'autres onglets (l'Académie enregistre les parties terminées contre l'ordinateur).
   const services = {};
-  enregistrerOnglet({ id: "application", type: "application", titre: "Jouer",
+  enregistrerOnglet({ experienceId: "echecs-controle-application", id: "application", type: "application", titre: "Jouer",
     rendu(panneau) {
       panneau.appendChild(document.getElementById("tpl-application").content.cloneNode(true));
       const sortie = (n) => panneau.querySelector(`[data-sortie="${n}"]`);
@@ -2814,7 +2822,7 @@ const VueAcademie = (() => {
     };
   }
 
-  enregistrerOnglet({ id: "academie", type: "parcours", titre: "Académie",
+  enregistrerOnglet({ experienceId: "echecs-controle-academie", id: "academie", type: "parcours", titre: "Académie",
     rendu(panneau) {
       const vue = VueAcademie.monter({
         panneau, progression: PROGRESSION, stockage, stockageDisponible, ouvrirOnglet,
@@ -2826,7 +2834,7 @@ const VueAcademie = (() => {
     } });
 
   /* ---------- Onglet mise en situation : mats en un coup ---------- */
-  enregistrerOnglet({ id: "mise-en-situation", type: "mise-en-situation", titre: "Énigmes",
+  enregistrerOnglet({ experienceId: "echecs-controle-mise-en-situation", id: "mise-en-situation", type: "mise-en-situation", titre: "Énigmes",
     rendu(panneau) {
       panneau.appendChild(document.getElementById("tpl-mise-en-situation").content.cloneNode(true));
       const sortie = (n) => panneau.querySelector(`[data-sortie="${n}"]`);
@@ -2873,7 +2881,7 @@ const VueAcademie = (() => {
     } });
 
   /* ---------- Onglet self-test (prévu phase 2, désactivé) ---------- */
-  enregistrerOnglet({ id: "self-test", type: "self-test", titre: "Auto-évaluation", actif: false,
+  enregistrerOnglet({ experienceId: "echecs-controle-self-test", id: "self-test", type: "self-test", titre: "Auto-évaluation", actif: false,
     questions: [], rendu() {} });
 
   /* ---------- Socle : construction des onglets ---------- */
