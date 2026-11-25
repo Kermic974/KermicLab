@@ -18,18 +18,34 @@
 </script>
 <script type="application/json" id="enigmes-echecs">
 [
-  { "titre": "Le mat du couloir", "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
-    "indice": "Le roi noir est enfermé derrière ses propres pions. Quelle pièce blanche peut l'attaquer sur sa rangée ?",
-    "explication": "Ta8 : la tour attaque toute la 8e rangée. Le roi ne peut ni avancer (ses pions le bloquent) ni glisser sur le côté. Échec et mat !" },
-  { "titre": "Le coup du berger", "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
-    "indice": "Regarde le pion f7 : il n'est défendu que par le roi. Qui l'attaque déjà deux fois ?",
-    "explication": "Dxf7 : la dame prend le pion f7, protégée par le fou c4. Le roi ne peut pas la reprendre et n'a aucune case libre. Échec et mat !" },
-  { "titre": "Le roi et la dame", "fen": "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
-    "indice": "Le roi blanc surveille déjà g7 et h7. Il ne manque qu'une attaque sur la 8e rangée.",
-    "explication": "Db8 : la dame attaque toute la 8e rangée, et le roi blanc garde g7 et h7. Le roi noir n'a plus aucune case. Échec et mat !" },
-  { "titre": "Le mat étouffé", "fen": "6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1",
-    "indice": "Le roi noir est entouré de ses propres pièces. Quelle pièce peut sauter par-dessus les autres ?",
-    "explication": "Cf7 : le cavalier saute et donne échec. Le roi est « étouffé » par sa tour et ses pions : il ne peut pas bouger. Échec et mat !" }
+ {
+  "titre": "Le mat du couloir",
+  "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+  "indice": "Le roi noir est enfermé derrière ses propres pions. Quelle pièce blanche peut l'attaquer sur sa rangée ?",
+  "explication": "Ta8 : la tour attaque toute la 8e rangée. Le roi ne peut ni avancer (ses pions le bloquent) ni glisser sur le côté. Échec et mat !",
+  "experienceId": "echecs-enigme-1"
+ },
+ {
+  "titre": "Le coup du berger",
+  "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+  "indice": "Regarde le pion f7 : il n'est défendu que par le roi. Qui l'attaque déjà deux fois ?",
+  "explication": "Dxf7 : la dame prend le pion f7, protégée par le fou c4. Le roi ne peut pas la reprendre et n'a aucune case libre. Échec et mat !",
+  "experienceId": "echecs-enigme-2"
+ },
+ {
+  "titre": "Le roi et la dame",
+  "fen": "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
+  "indice": "Le roi blanc surveille déjà g7 et h7. Il ne manque qu'une attaque sur la 8e rangée.",
+  "explication": "Db8 : la dame attaque toute la 8e rangée, et le roi blanc garde g7 et h7. Le roi noir n'a plus aucune case. Échec et mat !",
+  "experienceId": "echecs-enigme-3"
+ },
+ {
+  "titre": "Le mat étouffé",
+  "fen": "6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1",
+  "indice": "Le roi noir est entouré de ses propres pièces. Quelle pièce peut sauter par-dessus les autres ?",
+  "explication": "Cf7 : le cavalier saute et donne échec. Le roi est « étouffé » par sa tour et ses pions : il ne peut pas bouger. Échec et mat !",
+  "experienceId": "echecs-enigme-4"
+ }
 ]
 </script>
 <script type="application/json" id="parcours-echecs">
@@ -66,7 +82,9 @@
         "9"
        ],
        "bonne": 2,
-       "explication": "Une tour vaut 5 points : presque deux cavaliers."
+       "explication": "Une tour vaut 5 points : presque deux cavaliers.",
+       "experienceId": "echecs-exercice-valeurs-1",
+       "legacyStorageId": "valeurs/0"
       },
       {
        "type": "coup",
@@ -83,9 +101,12 @@
        "explication": "Txd8+ : tu gagnes la dame (9 points) au lieu du cavalier (3 points).",
        "pieges": {
         "d4h4": "Txh4 gagne un cavalier (3 points)… mais la dame en vaut 9 !"
-       }
+       },
+       "experienceId": "echecs-exercice-valeurs-2",
+       "legacyStorageId": "valeurs/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-valeurs"
     },
     {
      "id": "parer-echec",
@@ -104,7 +125,9 @@
         "Placer une pièce entre l'attaquant et le roi"
        ],
        "bonne": 2,
-       "explication": "Attaquer ailleurs ne protège pas le roi : il faut d'abord régler l'échec."
+       "explication": "Attaquer ailleurs ne protège pas le roi : il faut d'abord régler l'échec.",
+       "experienceId": "echecs-exercice-parer-echec-1",
+       "legacyStorageId": "parer-echec/0"
       },
       {
        "type": "coup",
@@ -118,7 +141,9 @@
         }
        ],
        "indice": "Toutes les cases autour de ton roi sont attaquées… sauf celle de la dame elle-même.",
-       "explication": "Rxe2 : le roi prend la dame, qui n'était défendue par personne."
+       "explication": "Rxe2 : le roi prend la dame, qui n'était défendue par personne.",
+       "experienceId": "echecs-exercice-parer-echec-2",
+       "legacyStorageId": "parer-echec/1"
       },
       {
        "type": "coup",
@@ -135,9 +160,12 @@
        "explication": "Ff1 : le fou bloque la ligne, et ton roi le protège. Si la tour le prend, ton roi reprend la tour !",
        "pieges": {
         "e2d1": "Fd1 bloque bien la ligne… mais rien ne le protège : Txd1 serait échec et mat ! Choisis une case que ton roi défend."
-       }
+       },
+       "experienceId": "echecs-exercice-parer-echec-3",
+       "legacyStorageId": "parer-echec/2"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-parer-echec"
     },
     {
      "id": "roque",
@@ -158,7 +186,9 @@
         }
        ],
        "indice": "Le roi va de deux cases vers la tour h1.",
-       "explication": "O-O : le roi est caché derrière les pions f2, g2, h2 et la tour arrive en f1."
+       "explication": "O-O : le roi est caché derrière les pions f2, g2, h2 et la tour arrive en f1.",
+       "experienceId": "echecs-exercice-roque-1",
+       "legacyStorageId": "roque/0"
       },
       {
        "type": "qcm",
@@ -170,11 +200,15 @@
         "Quand la dame a déjà bougé"
        ],
        "bonne": 0,
-       "explication": "On ne roque pas pour sortir d'un échec. Il faut aussi que le roi et la tour n'aient jamais bougé."
+       "explication": "On ne roque pas pour sortir d'un échec. Il faut aussi que le roi et la tour n'aient jamais bougé.",
+       "experienceId": "echecs-exercice-roque-2",
+       "legacyStorageId": "roque/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-roque"
     }
-   ]
+   ],
+   "experienceId": "echecs-grade-pion"
   },
   {
    "id": "cavalier",
@@ -199,7 +233,9 @@
         }
        ],
        "indice": "Le roi noir ne peut pas avancer : attaque toute sa rangée.",
-       "explication": "Td8# : la tour attaque la 8e rangée, les pions empêchent le roi de fuir."
+       "explication": "Td8# : la tour attaque la 8e rangée, les pions empêchent le roi de fuir.",
+       "experienceId": "echecs-exercice-mat-couloir-1",
+       "legacyStorageId": "mat-couloir/0"
       },
       {
        "type": "qcm",
@@ -211,9 +247,12 @@
         "Échanger sa dame"
        ],
        "bonne": 1,
-       "explication": "Un pion avancé (h3 ou g3 par exemple) donne au roi une case de fuite : on l'appelle une « fenêtre »."
+       "explication": "Un pion avancé (h3 ou g3 par exemple) donne au roi une case de fuite : on l'appelle une « fenêtre ».",
+       "experienceId": "echecs-exercice-mat-couloir-2",
+       "legacyStorageId": "mat-couloir/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-mat-couloir"
     },
     {
      "id": "mat-dame",
@@ -232,7 +271,9 @@
         }
        ],
        "indice": "Le roi blanc garde déjà a7 et b7.",
-       "explication": "Bravo ! La dame attaque le roi, ton roi garde les cases de fuite : échec et mat."
+       "explication": "Bravo ! La dame attaque le roi, ton roi garde les cases de fuite : échec et mat.",
+       "experienceId": "echecs-exercice-mat-dame-1",
+       "legacyStorageId": "mat-dame/0"
       },
       {
        "type": "qcm",
@@ -244,9 +285,12 @@
         "Les Blancs rejouent"
        ],
        "bonne": 1,
-       "explication": "C'est le pat : partie nulle. Avec une dame, laisse toujours une case au roi adverse tant que tu ne fais pas mat."
+       "explication": "C'est le pat : partie nulle. Avec une dame, laisse toujours une case au roi adverse tant que tu ne fais pas mat.",
+       "experienceId": "echecs-exercice-mat-dame-2",
+       "legacyStorageId": "mat-dame/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-mat-dame"
     },
     {
      "id": "mat-escalier",
@@ -265,7 +309,9 @@
         }
        ],
        "indice": "L'autre tour peut monter jusqu'en haut.",
-       "explication": "Tb8# : la tour b8 donne échec, la tour a7 empêche le roi de reculer."
+       "explication": "Tb8# : la tour b8 donne échec, la tour a7 empêche le roi de reculer.",
+       "experienceId": "echecs-exercice-mat-escalier-1",
+       "legacyStorageId": "mat-escalier/0"
       },
       {
        "type": "coup",
@@ -284,9 +330,12 @@
         }
        ],
        "indice": "Une tour monte sur la 7e rangée, l'autre finira le travail sur la 8e.",
-       "explication": "La première tour barre la 7e rangée, la seconde donne mat sur la 8e : c'est l'escalier !"
+       "explication": "La première tour barre la 7e rangée, la seconde donne mat sur la 8e : c'est l'escalier !",
+       "experienceId": "echecs-exercice-mat-escalier-2",
+       "legacyStorageId": "mat-escalier/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-mat-escalier"
     },
     {
      "id": "berger",
@@ -312,11 +361,15 @@
        "explication": "Bien joué ! g6 chasse la dame, De7 ou Df6 défend f7. Attention : Cf6 perdrait tout de suite sur Dxf7#.",
        "pieges": {
         "g8f6": "Cf6 ?? semble naturel, mais il ne défend pas f7 : Dxf7 serait échec et mat !"
-       }
+       },
+       "experienceId": "echecs-exercice-berger-1",
+       "legacyStorageId": "berger/0"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-berger"
     }
-   ]
+   ],
+   "experienceId": "echecs-grade-cavalier"
   },
   {
    "id": "fou",
@@ -349,7 +402,9 @@
         }
        ],
        "indice": "Cherche une case d'où le cavalier touche e8 et a8.",
-       "explication": "Cc7+ attaque le roi et la tour. Le roi doit bouger, et le cavalier prend la tour."
+       "explication": "Cc7+ attaque le roi et la tour. Le roi doit bouger, et le cavalier prend la tour.",
+       "experienceId": "echecs-exercice-fourchette-1",
+       "legacyStorageId": "fourchette/0"
       },
       {
        "type": "coup",
@@ -363,9 +418,12 @@
         }
        ],
        "indice": "Un pion prend en diagonale : place-le entre les deux pièces noires.",
-       "explication": "d4 attaque c5 et e5, et le pion c3 le protège. Les Noirs vont perdre une pièce contre un pion."
+       "explication": "d4 attaque c5 et e5, et le pion c3 le protège. Les Noirs vont perdre une pièce contre un pion.",
+       "experienceId": "echecs-exercice-fourchette-2",
+       "legacyStorageId": "fourchette/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-fourchette"
     },
     {
      "id": "clouage",
@@ -386,7 +444,9 @@
         }
        ],
        "indice": "Ta tour peut prendre le fou : le cavalier pourra-t-il la reprendre ?",
-       "explication": "Txe5+ : le cavalier ne peut pas reprendre, il laisserait son roi en échec. Une pièce gagnée !"
+       "explication": "Txe5+ : le cavalier ne peut pas reprendre, il laisserait son roi en échec. Une pièce gagnée !",
+       "experienceId": "echecs-exercice-clouage-1",
+       "legacyStorageId": "clouage/0"
       },
       {
        "type": "qcm",
@@ -398,9 +458,12 @@
         "Rien : elle est prise"
        ],
        "bonne": 1,
-       "explication": "Elle peut seulement glisser le long de la ligne de clouage (ou prendre le fou si elle le peut), sans jamais découvrir son roi."
+       "explication": "Elle peut seulement glisser le long de la ligne de clouage (ou prendre le fou si elle le peut), sans jamais découvrir son roi.",
+       "experienceId": "echecs-exercice-clouage-2",
+       "legacyStorageId": "clouage/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-clouage"
     },
     {
      "id": "enfilade",
@@ -427,9 +490,12 @@
         }
        ],
        "indice": "Ta tour peut attaquer la colonne e.",
-       "explication": "Te1+ : le roi doit quitter la colonne, et la tour prend la dame cachée derrière lui."
+       "explication": "Te1+ : le roi doit quitter la colonne, et la tour prend la dame cachée derrière lui.",
+       "experienceId": "echecs-exercice-enfilade-1",
+       "legacyStorageId": "enfilade/0"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-enfilade"
     },
     {
      "id": "decouverte",
@@ -450,11 +516,15 @@
         }
        ],
        "indice": "Le fou peut prendre quelque chose sur sa diagonale.",
-       "explication": "Fxa8+ : le fou prend la dame et la tour e1 donne échec. Les Noirs ne peuvent pas reprendre."
+       "explication": "Fxa8+ : le fou prend la dame et la tour e1 donne échec. Les Noirs ne peuvent pas reprendre.",
+       "experienceId": "echecs-exercice-decouverte-1",
+       "legacyStorageId": "decouverte/0"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-decouverte"
     }
-   ]
+   ],
+   "experienceId": "echecs-grade-fou"
   },
   {
    "id": "tour",
@@ -482,7 +552,9 @@
         }
        ],
        "indice": "Les pions du centre sont ceux des colonnes d et e.",
-       "explication": "Parfait : ce pion occupe le centre et ouvre le chemin à ta dame et à un fou."
+       "explication": "Parfait : ce pion occupe le centre et ouvre le chemin à ta dame et à un fou.",
+       "experienceId": "echecs-exercice-centre-1",
+       "legacyStorageId": "centre/0"
       },
       {
        "type": "qcm",
@@ -494,9 +566,12 @@
         "c3, f3, c6, f6"
        ],
        "bonne": 1,
-       "explication": "d4, e4, d5 et e5 : une pièce placée au centre rayonne dans toutes les directions."
+       "explication": "d4, e4, d5 et e5 : une pièce placée au centre rayonne dans toutes les directions.",
+       "experienceId": "echecs-exercice-centre-2",
+       "legacyStorageId": "centre/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-centre"
     },
     {
      "id": "developper",
@@ -518,7 +593,9 @@
         }
        ],
        "indice": "Un cavalier au bord (Ch3, Ca3) est mal placé : vise f3 ou c3.",
-       "explication": "Bien : ton cavalier vise le centre. Cf3 attaque même le pion e5 !"
+       "explication": "Bien : ton cavalier vise le centre. Cf3 attaque même le pion e5 !",
+       "experienceId": "echecs-exercice-developper-1",
+       "legacyStorageId": "developper/0"
       },
       {
        "type": "qcm",
@@ -530,9 +607,12 @@
         "Elle ne peut plus revenir"
        ],
        "bonne": 1,
-       "explication": "Chaque pièce adverse qui attaque ta dame se développe, pendant que toi tu perds du temps à la déplacer."
+       "explication": "Chaque pièce adverse qui attaque ta dame se développe, pendant que toi tu perds du temps à la déplacer.",
+       "experienceId": "echecs-exercice-developper-2",
+       "legacyStorageId": "developper/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-developper"
     },
     {
      "id": "roi-abri",
@@ -553,7 +633,9 @@
         }
        ],
        "indice": "Un coup spécial déplace le roi ET une tour.",
-       "explication": "O-O : ton roi est à l'abri et ta tour rejoint le centre."
+       "explication": "O-O : ton roi est à l'abri et ta tour rejoint le centre.",
+       "experienceId": "echecs-exercice-roi-abri-1",
+       "legacyStorageId": "roi-abri/0"
       },
       {
        "type": "qcm",
@@ -565,11 +647,15 @@
         "Garder toutes ses pièces à la maison"
        ],
        "bonne": 1,
-       "explication": "Centre, développement, roque : avec ces trois idées, tu commences bien presque toutes tes parties."
+       "explication": "Centre, développement, roque : avec ces trois idées, tu commences bien presque toutes tes parties.",
+       "experienceId": "echecs-exercice-roi-abri-2",
+       "legacyStorageId": "roi-abri/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-roi-abri"
     }
-   ]
+   ],
+   "experienceId": "echecs-grade-tour"
   },
   {
    "id": "dame",
@@ -599,7 +685,9 @@
        "explication": "Dxg4 : le cavalier n'était pas défendu. Dxd5 aurait perdu la dame après cxd5 !",
        "pieges": {
         "d1d5": "Dxd5 ?? Le pion c6 reprendrait ta dame : tu donnerais 9 points pour en gagner 1."
-       }
+       },
+       "experienceId": "echecs-exercice-compter-1",
+       "legacyStorageId": "compter/0"
       },
       {
        "type": "qcm",
@@ -611,9 +699,12 @@
         "Ça ne change rien"
        ],
        "bonne": 1,
-       "explication": "Le pion te reprend le fou : tu perds 3 points pour en gagner 1."
+       "explication": "Le pion te reprend le fou : tu perds 3 points pour en gagner 1.",
+       "experienceId": "echecs-exercice-compter-2",
+       "legacyStorageId": "compter/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-compter"
     },
     {
      "id": "colonne-ouverte",
@@ -637,7 +728,9 @@
         }
        ],
        "indice": "Une tour glisse sur la première rangée jusqu'en d1 ou e1.",
-       "explication": "Bravo : ta tour contrôle la colonne ouverte avant celle de l'adversaire."
+       "explication": "Bravo : ta tour contrôle la colonne ouverte avant celle de l'adversaire.",
+       "experienceId": "echecs-exercice-colonne-ouverte-1",
+       "legacyStorageId": "colonne-ouverte/0"
       },
       {
        "type": "qcm",
@@ -649,9 +742,12 @@
         "Une pièce sur sa case de départ"
        ],
        "bonne": 1,
-       "explication": "Une pièce active touche beaucoup de cases importantes. Améliore toujours ta pièce la moins active."
+       "explication": "Une pièce active touche beaucoup de cases importantes. Améliore toujours ta pièce la moins active.",
+       "experienceId": "echecs-exercice-colonne-ouverte-2",
+       "legacyStorageId": "colonne-ouverte/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-colonne-ouverte"
     },
     {
      "id": "plan",
@@ -670,7 +766,9 @@
         "Puis-je roquer ?"
        ],
        "bonne": 1,
-       "explication": "Toujours regarder d'abord la menace adverse : c'est comme ça qu'on évite les mauvaises surprises."
+       "explication": "Toujours regarder d'abord la menace adverse : c'est comme ça qu'on évite les mauvaises surprises.",
+       "experienceId": "echecs-exercice-plan-1",
+       "legacyStorageId": "plan/0"
       },
       {
        "type": "qcm",
@@ -682,11 +780,15 @@
         "Proposer nulle"
        ],
        "bonne": 1,
-       "explication": "Un cavalier au bord, un fou bloqué par ses pions, une tour enfermée : améliore-les, une à une."
+       "explication": "Un cavalier au bord, un fou bloqué par ses pions, une tour enfermée : améliore-les, une à une.",
+       "experienceId": "echecs-exercice-plan-2",
+       "legacyStorageId": "plan/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-plan"
     }
-   ]
+   ],
+   "experienceId": "echecs-grade-dame"
   },
   {
    "id": "roi",
@@ -711,9 +813,12 @@
         "Le plus loin possible des pions"
        ],
        "bonne": 1,
-       "explication": "Un roi centralisé soutient ses pions et freine ceux de l'adversaire."
+       "explication": "Un roi centralisé soutient ses pions et freine ceux de l'adversaire.",
+       "experienceId": "echecs-exercice-roi-actif-1",
+       "legacyStorageId": "roi-actif/0"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-roi-actif"
     },
     {
      "id": "promotion",
@@ -734,7 +839,9 @@
         }
        ],
        "indice": "Avance le pion en b8 et choisis la dame.",
-       "explication": "b8=D : une nouvelle dame ! Avec elle, le mat ne sera plus qu'une question de temps."
+       "explication": "b8=D : une nouvelle dame ! Avec elle, le mat ne sera plus qu'une question de temps.",
+       "experienceId": "echecs-exercice-promotion-1",
+       "legacyStorageId": "promotion/0"
       },
       {
        "type": "qcm",
@@ -746,9 +853,12 @@
         "Les rois ne prennent pas les pions"
        ],
        "bonne": 0,
-       "explication": "Le carré du pion a5 va de a5 à d8 (4 cases de côté). En jouant Rd5 ou Rd6, le roi y entre : il arrivera à temps."
+       "explication": "Le carré du pion a5 va de a5 à d8 (4 cases de côté). En jouant Rd5 ou Rd6, le roi y entre : il arrivera à temps.",
+       "experienceId": "echecs-exercice-promotion-2",
+       "legacyStorageId": "promotion/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-promotion"
     },
     {
      "id": "mat-tour",
@@ -767,7 +877,9 @@
         }
        ],
        "indice": "Ton roi garde a7 et b7. Il reste la 8e rangée à fermer.",
-       "explication": "Th8# : la tour ferme la 8e rangée, ton roi garde la 7e. Échec et mat !"
+       "explication": "Th8# : la tour ferme la 8e rangée, ton roi garde la 7e. Échec et mat !",
+       "experienceId": "echecs-exercice-mat-tour-1",
+       "legacyStorageId": "mat-tour/0"
       },
       {
        "type": "qcm",
@@ -779,11 +891,15 @@
         "N'importe où"
        ],
        "bonne": 1,
-       "explication": "La tour seule ne peut pas mater au centre : il faut d'abord repousser le roi sur un bord."
+       "explication": "La tour seule ne peut pas mater au centre : il faut d'abord repousser le roi sur un bord.",
+       "experienceId": "echecs-exercice-mat-tour-2",
+       "legacyStorageId": "mat-tour/1"
       }
-     ]
+     ],
+     "experienceId": "echecs-lecon-mat-tour"
     }
-   ]
+   ],
+   "experienceId": "echecs-grade-roi"
   }
  ],
  "parties": {

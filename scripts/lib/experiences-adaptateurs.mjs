@@ -6,7 +6,7 @@ const ANCRE = /^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/;
 const empreinte = v => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 const objet = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const champsPedagogiques = new Set(["intro", "memo", "paragraphes", "aRetenir", "histoire", "conclusion", "titre", "description", "conseil",
-  "title", "text", "task", "check", "start", "opts", "question", "q", "explication", "pourquoi", "solution", "indices", "indice",
+  "title", "text", "texte", "retenir", "task", "check", "start", "opts", "question", "q", "explication", "pourquoi", "solution", "indices", "indice", "consigne", "fen", "etapes", "pieges",
   "actions", "constraints", "parameters", "interactions", "limits", "successCriteria", "libelle", "rendu", "TAILLE", "NIVEAUX", "creerPartie", "deplacer", "peutBouger"]);
 
 /** Canonicalise un AST, pas du code exécuté. L'ordre des instructions/tableaux est conservé. */

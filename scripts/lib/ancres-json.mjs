@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
-const formats = { experienceId: /^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/, legacyEventId: /^[a-z0-9][a-z0-9-]{0,39}(?![\s\S])/ };
+const formats = { experienceId: /^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/, legacyEventId: /^[a-z0-9][a-z0-9-]{0,39}(?![\s\S])/,
+  legacyStorageId: /^[a-z0-9]+(?:-[a-z0-9]+)*\/(?:0|[1-9][0-9]{0,3})(?![\s\S])/ };
 export const estChampAncre = cle => Object.hasOwn(formats, cle);
 export function valeurAncreValide(cle, valeur) { return typeof valeur === "string" && formats[cle]?.test(valeur); }
 
