@@ -5161,6 +5161,31 @@
       }
     },
     {
+      "version": "1.111.5",
+      "date": "2026-11-24",
+      "modifies": [
+        "index.html",
+        "inventaire.html"
+      ],
+      "precedente": "1.111.2",
+      "artefacts": {
+        "index.html": {
+          "version": "1.111.5",
+          "date": "2026-11-24",
+          "revision": "d33eff0b5ce43aaff9a82de21369c3ed6af722d6",
+          "squeletteSha256": "28f6b8f0cf2f635abe2a46c85b66c193333ccb725749fba8cf57062b74216012",
+          "sourcesSha256": "005412e3867ff5874e29a8d13254b0e064e25c668e9c7062e621a80697eada8b"
+        },
+        "inventaire.html": {
+          "version": "1.111.5",
+          "date": "2026-11-24",
+          "revision": "d33eff0b5ce43aaff9a82de21369c3ed6af722d6",
+          "squeletteSha256": "640ae55871c41f2573768e6233a77cb14cc8e3702b3bf1226e4142766cc67c79",
+          "sourcesSha256": "26616c45a46791f0f8ed5b3f17331ba0922fb16d1fff92532d254a62c59989b8"
+        }
+      }
+    },
+    {
       "version": "1.111.6",
       "date": "2026-11-24",
       "modifies": [
