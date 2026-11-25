@@ -30,9 +30,17 @@ Les deux tests de schéma couvrent ces formes et les refus de propriétés incon
 
 Les 25 tests ciblés des quatre fichiers `experiences-export`, `experiences-publication-schema`, `experiences-publication` et `experiences-publication-preuves` passent localement. Les tests de contrôle sémantique utilisent des vérificateurs synthétiques pour la conservation et la couverture. Leurs implémentations sur les vraies sources restent nécessaires : aucun callback ne vient d'un contenu JSON ni n'est exécuté depuis une page.
 
+## Rapprochement réel des sources
+
+`experiences-publication-conservation.mjs` vérifie les empreintes LF des archives de l'annexe, la révision et le slug de migration, puis compare les sources courantes. Les références pédagogiques et dépendances doivent rester dans les sources de l'entrée ou une fermeture adoptée. Les comparateurs existants conservent les textes, réponses, paramètres et règles ; les raccordements des identités du cercle catalogue et du module de progression restent des exceptions précises. L'incrément technique du cercle autonome est limité à `src/ui/main.js`, de 1.4.0 à 1.4.1, avec conservation du reste de la structure.
+
+Le lecteur de preuves expose des lectures de sources archivées et courantes, uniquement sous les racines publiques prévues. `gabarit/` sert au contrôle interne du module de progression ; cela n'élargit pas les chemins des objets S6. Les sources locales doivent être régulières, sans alias et dans le dépôt ; les lectures sont mises en cache dans le contexte. La lecture Git conserve les contrôles d'ascendance et de type de blob.
+
+La régression ciblée compte désormais 31 tests réussis. Elle rapproche les 162 candidats JSON et solaires des vraies archives et vérifie séparément les pages cercle catalogue, échecs, 2048 et le fichier principal du cercle autonome. Une modification de règle est refusée. Cela ne publie pas les candidats : les fermetures proposées restent refusées, et une fermeture ES exige aussi un vérificateur d'assemblage explicite. Le raccordement du relevé d'assemblage complet reste à livrer ; un graphe de modules ne prouve pas seul le DOM, les styles et le livrable final.
+
 ## Raccordement restant à livrer
 
-L'inventaire réel des unités et exclusions motivées, le raccordement des preuves de conservation/couverture et des correspondances historiques, les diagnostics S5, le branchement au build et les scénarios réels du pilote restent requis. Le contrôleur doit d'abord refuser toute erreur structurelle, sémantique ou historique du corpus ; cette fonction de sélection ne remplace pas ce contrôle global, notamment les cycles et invariants de composition/variante. Le rapport et les Map doivent provenir du même snapshot contrôlé du dépôt.
+L'inventaire réel des unités et exclusions motivées, le raccordement de l'assemblage complet, des preuves de couverture et des correspondances historiques, les diagnostics S5, le branchement au build et les scénarios réels du pilote restent requis. Le contrôleur doit d'abord refuser toute erreur structurelle, sémantique ou historique du corpus ; cette fonction de sélection ne remplace pas ce contrôle global, notamment les cycles et invariants de composition/variante. Le rapport et les Map doivent provenir du même snapshot contrôlé du dépôt.
 
 L'export public ne sera activé qu'avec les adoptions et justifications applicables. Les tests synthétiques du module ne certifient ni les 314 candidats ni leur éligibilité publique. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
 

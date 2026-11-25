@@ -1,4 +1,4 @@
-import { realpath } from "node:fs/promises";
+import { realpath, lstat, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -7,6 +7,7 @@ import { extraireSectionDocumentaire } from "./experiences-sources.mjs";
 const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true });
 const revisionExacte = r => typeof r === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(r);
 const cheminDocument = p => typeof p === "string" && /^(?:docs|catalogue|Sample\/lab)\/[A-Za-z0-9._/-]+\.md(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
+const cheminSource = p => typeof p === "string" && /^(?:catalogue|Sample\/lab|src|gabarit)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
 
 /** Lecteur de preuves archivées, figé sur un commit du dépôt ; aucune écriture. */
 export function creerLecteurPreuvesPublication(cwd, revision = null) {
@@ -36,8 +37,7 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
     })());
     await commits.get(r);
   }
-  async function lireDocument(path, r) {
-    if (!cheminDocument(path)) throw new Error("Chemin documentaire public interdit.");
+  async function lireArchive(path, r) {
     await verifierCommit(r);
     const cle = r + ":" + path;
     if (!documents.has(cle)) documents.set(cle, (async () => {
@@ -51,9 +51,26 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
   }
   return {
     instantane,
+    async lireSourceArchive(path, r) {
+      if (!cheminSource(path)) throw new Error("Chemin de source publique interdit.");
+      return lireArchive(path, r);
+    },
+    async lireSourceCourante(path) {
+      if (!cheminSource(path)) throw new Error("Chemin de source publique interdit.");
+      await instantane();
+      const cle = "courant:" + path;
+      if (!documents.has(cle)) documents.set(cle, (async () => {
+        const absolu = resolve(await realpath(root), path), fichier = await lstat(absolu);
+        if (!fichier.isFile() || fichier.isSymbolicLink() || fichier.size > 16 * 1024 * 1024 || await realpath(absolu) !== absolu)
+          throw new Error("Source locale régulière sans alias requise.");
+        return decoder.decode(await readFile(absolu));
+      })());
+      return documents.get(cle);
+    },
     async verifierDocument(ref, r) {
       if (!ref || typeof ref.anchor !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(ref.anchor)) throw new Error("Ancre documentaire requise.");
-      extraireSectionDocumentaire(await lireDocument(ref.path, r), ref.anchor);
+      if (!cheminDocument(ref.path)) throw new Error("Chemin documentaire public interdit.");
+      extraireSectionDocumentaire(await lireArchive(ref.path, r), ref.anchor);
       return true;
     }
   };

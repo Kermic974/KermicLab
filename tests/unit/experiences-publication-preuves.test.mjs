@@ -69,3 +69,22 @@ test("preuves publication : dépôt incomplet et sous-dossier ne prouvent pas un
   await writeFile(join(root, ".git/shallow"), revision + "\n");
   await assert.rejects(creerLecteurPreuvesPublication(root).verifierDocument(doc, revision), /Historique/);
 });
+
+test("preuves publication : sources régulières archivées/courantes, cache stable et limites de chemins", async t => {
+  const { root, git } = await depot(t), path = "catalogue/test/contenu.json";
+  await mkdir(join(root, "catalogue/test/dossier"), { recursive: true });
+  await writeFile(join(root, path), '{"texte":"source synthétique"}\n');
+  await writeFile(join(root, "catalogue/test/dossier/fichier.txt"), "fixture");
+  git("add", "catalogue"); git("commit", "-qm", "sources publiques synthétiques");
+  const revision = git("rev-parse", "HEAD"), lecteur = creerLecteurPreuvesPublication(root);
+  const archive = await lecteur.lireSourceArchive(path, revision);
+  assert.equal(await lecteur.lireSourceCourante(path), archive);
+  await writeFile(join(root, path), '{"texte":"modifié après lecture"}\n');
+  assert.equal(await lecteur.lireSourceCourante(path), archive);
+  for (const p of ["worker/secret.json", "catalogue-prive/test/contenu.json", "catalogue/../secret.json", "catalogue//test/contenu.json", "catalogue/test/dossier"]) {
+    await assert.rejects(lecteur.lireSourceArchive(p, revision));
+    await assert.rejects(lecteur.lireSourceCourante(p));
+  }
+  await writeFile(join(root, "catalogue/test/invalide.json"), Buffer.from([255]));
+  await assert.rejects(lecteur.lireSourceCourante("catalogue/test/invalide.json"));
+});
