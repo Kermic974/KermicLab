@@ -315,9 +315,11 @@
     }
   ],
   "remaining": [
-    "Preuve de conservation et couverture des ressources DOM/styles du livrable autonome",
-    "Qualification navigateur complète et parité du build",
+    "Qualification globale CI, revue pédagogique et équivalence accessible",
+    "Vérification du livrable déployé publiquement",
     "Revue humaine, adoption du complément et publication",
     "Producteurs et occurrences S7"
-  ]
+  ],
+  "assemblyEvidence": "docs/experiences/assemblage-cercle-s6.proposition.json",
+  "browserEvidence": "tests/e2e/cercle-pilote-s6.test.mjs"
 }

@@ -1,0 +1,188 @@
+{
+  "formatVersion": 1,
+  "status": "proposed",
+  "sourceRevision": "91513bd0969e912a4d62a2e6a3c644d9e5870161",
+  "applicationVersion": "1.4.1",
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "scope": "Entrées de construction et livrables exacts du cercle autonome ; ce relevé ne vaut ni adoption ni qualification de production.",
+  "inputs": [
+    {
+      "path": "scripts/build-standalone.py",
+      "sha256LF": "cbad625a98e7c2493aca92595bc9947de8f857b59d30052666fc5f6803752e98"
+    },
+    {
+      "path": "src/api.js",
+      "sha256LF": "35ef8ca243f375c3f49639a9bf43bec7b44805af40d8a387cdac517c078b0834"
+    },
+    {
+      "path": "src/core/angle.js",
+      "sha256LF": "d0e29066c94b7a585ab27534ebb0ac2071ce140d63fedff8bdea698d2a78f3ff"
+    },
+    {
+      "path": "src/core/engine.js",
+      "sha256LF": "346cedbffdf5d806f95eefb725addda6f4acd970cf66c530a938cc7f10e69cc5"
+    },
+    {
+      "path": "src/core/exact-values.js",
+      "sha256LF": "11bda0b2fe7cf44352c637383d85385d5a925522dcfb64078a73dd9405053aca"
+    },
+    {
+      "path": "src/core/format.js",
+      "sha256LF": "886dd982aecd9ac81758c2d973e1b664dcc4b9038205cd10b81f5160667fd826"
+    },
+    {
+      "path": "src/core/store.js",
+      "sha256LF": "58c8866df01d01edff05601b1a3d3beeef79a8bb4c8c91003dc6704d25c29ca7"
+    },
+    {
+      "path": "src/index.template.html",
+      "sha256LF": "1bc2a54e6e803b4f7137f1be3bcdd096142ec1f478cd7b6e8938563ca496b75e"
+    },
+    {
+      "path": "src/pedagogy/challenges.js",
+      "sha256LF": "f932efc6ba37227a12d7ee71dd5fa3a1860814339ef00ab8bab122555f86098a"
+    },
+    {
+      "path": "src/pedagogy/lessons.js",
+      "sha256LF": "541d233e427e7ad45dff5502d3dc4191ae3ac7451165e92824c780ea1cc92278"
+    },
+    {
+      "path": "src/selfcheck.js",
+      "sha256LF": "7b901b0b316f82b4c74df57e16f8f17710ad50e9f1312b1cd0d8a0ac89935eac"
+    },
+    {
+      "path": "src/solutions/algebraic.js",
+      "sha256LF": "d1b7414005307f819c81de64de798000c0fdf2d83443919ca8bba385d6ec0825"
+    },
+    {
+      "path": "src/solutions/catalog.js",
+      "sha256LF": "441a23567eba4990e2406f9d48c809eaa7f2ee14ded2447c25e84765712392ed"
+    },
+    {
+      "path": "src/solutions/compare.js",
+      "sha256LF": "2b3baa03d07fdf2a015fd67659fdf8810ada60b7ce707aa6f82de06cc5ebb3b2"
+    },
+    {
+      "path": "src/solutions/geometric.js",
+      "sha256LF": "aa063e3dd24bc2120e8a0c11c821071fc58c291f19c39b9b0659c3c48b8547b4"
+    },
+    {
+      "path": "src/solutions/registry.js",
+      "sha256LF": "574cd5e1da0aeb25077529d3f1bab6b6c987c54893338d99855c4ebdcd29904c"
+    },
+    {
+      "path": "src/solutions/tabular.js",
+      "sha256LF": "a3954d46171d2e08a2662bad5d78623ec738a08a27c5585cb5d34f56a804495b"
+    },
+    {
+      "path": "src/styles/app.css",
+      "sha256LF": "18e7064871dc1b1003038b3b6e5c79fd7a0dcd42ccae6dbc2610dc629d1a7bc8"
+    },
+    {
+      "path": "src/ui/circle.js",
+      "sha256LF": "541cb8c508a109414bd2a8660da2c8c4221e0c6d0b98d7a49f514a83cb3b51d1"
+    },
+    {
+      "path": "src/ui/dom.js",
+      "sha256LF": "093da6bfcb5a60800eb01c1ab3aeb7e55e8e1f3daa9d6c2853f7e8573e007c5d"
+    },
+    {
+      "path": "src/ui/geometry.js",
+      "sha256LF": "f2d23ab647203eddde2f61856353deb8e4dbc0e3f5163773701044570c4c6175"
+    },
+    {
+      "path": "src/ui/input.js",
+      "sha256LF": "347f1942c2ca7134a421b24462d450b12fc4a0451c77f4e50dd5122a0e4bdb9b"
+    },
+    {
+      "path": "src/ui/learn.js",
+      "sha256LF": "ebc1665fd1f8c9c2f3eda07f7ea1fdc84a3a2842019cb5468933ad7c06413f2b"
+    },
+    {
+      "path": "src/ui/main.js",
+      "sha256LF": "bf8937f0fdfff735ae16d484bf0acf4d2f6b90a3e325b1aafc15556432367b39"
+    },
+    {
+      "path": "src/ui/method.js",
+      "sha256LF": "947cd7895399143006fb63d54e45935ecf99c57fb908378cc7acd59e14e2e4c2"
+    },
+    {
+      "path": "src/ui/modes.js",
+      "sha256LF": "af6cccc56899782bbdb8842eff3de3db3cc683b7c48eb41fbfffb427ba451c56"
+    },
+    {
+      "path": "src/ui/options.js",
+      "sha256LF": "0ff6c1243c9c3ac0458eadeb3abccdb1036b4035dc4a3acfb9683e2a79a34e3d"
+    },
+    {
+      "path": "src/ui/play.js",
+      "sha256LF": "b43e2d8c7e2187cdf38f80fab93ec0d156b6363351a58dae26ba3cfbb98496ec"
+    },
+    {
+      "path": "src/ui/render.js",
+      "sha256LF": "ac4ae3141d496d155f3e6a94b28ba065f2775f98e9125f9a31f826eea0401c8e"
+    },
+    {
+      "path": "src/ui/selftest.js",
+      "sha256LF": "0fa2a2d6d17558b789b2928ba0e0d74731312fd5015aa0287b834340c59347b7"
+    },
+    {
+      "path": "src/ui/state.js",
+      "sha256LF": "34afb4857ed62d81677c3f3ea95e00061dcc056154180faa95b45302b320424d"
+    },
+    {
+      "path": "web/boite-idees.css",
+      "sha256LF": "e5768adb75044c605703a021dc05ff6e78d7baf7aeef08e88ddb01f4c70dda08"
+    },
+    {
+      "path": "web/boite-idees.js",
+      "sha256LF": "03a24264c6a78f1b409c033ffb0e34a46a672e5be0b84b154814355e460ea10c"
+    },
+    {
+      "path": "web/i18n/en.json",
+      "sha256LF": "7b00ef7575feba4865aa7bbe9b4ef1e3c8d91e1806001e2b3b79b870cc9e6b19"
+    },
+    {
+      "path": "web/i18n/fr.json",
+      "sha256LF": "31ea82c420d51a15e1f673a35946669746d93b93131ee932b803be262618eeba"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "index.html",
+      "sha256LF": "318dd3c9f9f3d2574262cc8d59cf9536b3c17763985db12e9df547f79db851a7"
+    },
+    {
+      "path": "versions/v1.4/standalone.html",
+      "sha256LF": "318dd3c9f9f3d2574262cc8d59cf9536b3c17763985db12e9df547f79db851a7"
+    }
+  ],
+  "reproduction": {
+    "command": "python3 scripts/build-standalone.py --check",
+    "archiveCommand": "python3 scripts/build-standalone.py --out versions/v1.4/standalone.html"
+  },
+  "browserQualification": {
+    "test": "tests/e2e/cercle-pilote-s6.test.mjs",
+    "viewports": [
+      1280,
+      360
+    ],
+    "scope": "Huit leçons, trois méthodes disponibles, cas tabulaire non applicable, jeux complets avec tirage synthétique déterministe, conservation des meilleurs scores V0 et absence de requête externe.",
+    "limitations": [
+      "Les captures ne constituent pas une revue pédagogique ou une équivalence accessible.",
+      "Les essais utilisent les livrables locaux, sans prouver leur déploiement public."
+    ]
+  },
+  "legacyRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "conservation": {
+    "allowedChanges": [
+      "Huit experienceId ajoutés dans LESSONS",
+      "VERSION technique 1.4.0 vers 1.4.1",
+      "Traductions hors des deux clés consommées par le constructeur exclues de la comparaison legacy"
+    ],
+    "test": "tests/unit/experiences-assemblage-cercle.test.mjs"
+  }
+}

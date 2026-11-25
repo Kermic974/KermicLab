@@ -58,7 +58,8 @@ test("pilote cercle : modèle, commandes et méthodes gardent leurs sources et l
   assert.equal(initialisation.preparedExpression.kind, "CallExpression", "La référence décrit l'initialisation préparée ; elle ne lit pas un store apprenant.");
   const fermeture = await lecteur.fermeture(inventaire.sourceClosure);
   for (const o of objets) for (const p of o.provenance.migration.sourcePaths) assert.ok(fermeture.paths.includes(p));
-  assert.ok(inventaire.remaining.some(r => r.includes("DOM/styles")));
+  assert.equal(inventaire.assemblyEvidence, "docs/experiences/assemblage-cercle-s6.proposition.json");
+  assert.ok(inventaire.remaining.some(r => r.includes("équivalence accessible")));
 });
 
 test("pilote cercle : un chemin de provenance hors fermeture ne devient pas une source autorisée", async () => {

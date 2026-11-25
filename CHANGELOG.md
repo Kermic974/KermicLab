@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Qualification locale du cercle S6** : 35 entrées d'assemblage et deux livrables figés, DOM/styles et règles conservés depuis le relevé historique, archive identique à la page racine. Parcours navigateur sur ordinateur/mobile : commandes, méthodes, huit leçons, jeux complets, erreurs et meilleurs scores V0 préservés. Revue et production restent requises. / Verify the frozen circle build and local browser journeys without claiming public deployment.
+
 - **Modèle et méthodes du cercle, candidats S6** : six définitions ajoutées pour la visualisation, la manipulation, les trois méthodes préparées et leur lab ; chemins de provenance bornés à la fermeture exacte. Le DOM, les styles et la qualification publique restent à couvrir. / Prepare six further circle resources from frozen modules; DOM/style and public runtime qualification remain pending.
 
 - **Cercle autonome, candidats S6** : vingt définitions ajoutées pour les huit explications et leurs tâches, le parcours guidé ordonné, les deux exercices paramétriques et le quiz ; sources exactes et cibles candidates vérifiées. Les meilleurs scores V0 restent exclus et aucune occurrence n'est inventée. Revues et publication encore requises. / Prepare twenty canonical candidates from the existing circle lessons and generated games without reconstructing learner attempts.
