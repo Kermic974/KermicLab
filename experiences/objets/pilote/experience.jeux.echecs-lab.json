@@ -1,11 +1,11 @@
 {
   "id": "experience.jeux.echecs-lab",
   "type": "lab",
-  "version": 1,
+  "version": 2,
   "status": "review",
-  "label": "Échecs — règles, jeu et Académie",
-  "description": "Lire les règles, manipuler le jeu et parcourir l’Académie.",
-  "objective": "Lire les règles, manipuler le jeu et parcourir l’Académie.",
+  "label": "Échecs — règles, jeu, Académie et énigmes",
+  "description": "Lire les règles, manipuler le jeu, parcourir l’Académie et résoudre les énigmes de mat.",
+  "objective": "Lire les règles, manipuler le jeu, parcourir l’Académie et résoudre les énigmes de mat.",
   "targets": [
     "notion.jeux.deplacement-des-pieces-echecs",
     "notion.jeux.echec-mat-et-pat",
@@ -42,6 +42,11 @@
       "path": "catalogue/echecs/page.html",
       "format": "html",
       "anchor": "echecs-controle-academie:rendu"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-mise-en-situation"
     }
   ],
   "sourceClosure": {
@@ -160,6 +165,22 @@
     },
     {
       "id": "experience.jeux.echecs-lecon-mat-tour",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-2",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-3",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-4",
       "version": 1
     }
   ],

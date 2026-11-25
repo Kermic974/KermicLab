@@ -13,11 +13,11 @@ const index = new Map(objets.map(o => [o.id, o])), lecteur = creerLecteurSources
 const html = await readFile(new URL("catalogue/echecs/page.html", root), "utf8");
 const P = JSON.parse(html.match(/<script type="application\/json" id="parcours-echecs">([\s\S]*?)<\/script>/)[1]);
 
-test("pilote échecs : 85 candidats structurés et leurs sources exactes, sans fausse revue", async () => {
+test("pilote échecs : 89 candidats structurés et leurs sources exactes, sans fausse revue", async () => {
   const schemas = await chargerSchemasExperiences();
   const annexe = await lire("experiences/perimetre-migration-v1.json"), cibles = annexe.entries.find(e => e.id === "echecs").allowedTargets;
-  assert.equal(objets.length, 85); assert.equal(index.size, 85);
-  assert.equal(objets.filter(o => o.type === "exercise").length, 37);
+  assert.equal(objets.length, 89); assert.equal(index.size, 89);
+  assert.equal(objets.filter(o => o.type === "exercise").length, 41);
   assert.equal(objets.filter(o => o.type === "guided-activity").length, 20);
   for (const o of objets) {
     assert.equal(o.status, "review"); assert.equal(o.review, undefined);
@@ -51,14 +51,22 @@ test("pilote échecs : vingt leçons et 37 exercices gardent leur ordre, consign
   assert.equal(new Set(inventaire.units.map(u => u.legacyStorageId)).size, 37);
 });
 
-test("pilote échecs : les quatre énigmes restent à couvrir, sans reclassification silencieuse", async () => {
-  assert.equal(inventaire.pendingPuzzles.length, 4);
+test("pilote échecs : quatre énigmes typées comme exercices, sans reclassification silencieuse", async () => {
+  assert.equal(inventaire.puzzles.length, 4);
+  assert.equal(inventaire.pendingPuzzles, undefined);
   assert.equal(objets.filter(o => o.type === "mission").length, 0);
-  for (const e of inventaire.pendingPuzzles) {
-    const source = await lecteur.source(e.source, inventaire.sourceClosure);
+  for (const e of inventaire.puzzles) {
+    const o = index.get(e.experience.id);
+    assert.equal(o.type, "exercise");
+    assert.equal(o.task.prepared.id, "chess-mate-puzzle");
+    assert.equal(e.s7TargetGap, true);
+    const source = await lecteur.source(o.task.parameters, inventaire.sourceClosure);
     assert.equal(source.titre, e.title);
     assert.ok(source.fen && source.indice && source.explication);
   }
+  const lab = objets.find(o => o.type === "lab");
+  assert.equal(lab.version, 2);
+  assert.ok(inventaire.puzzles.every(p => lab.components.some(r => r.id === p.experience.id && r.version === p.experience.version)));
   const f = await lecteur.fermeture(inventaire.sourceClosure);
   assert.equal(f.sourceRevision, inventaire.preparedRevision);
   await assert.rejects(lecteur.fermeture({ id: "chess-runtime", version: 1 }), /archiv/);

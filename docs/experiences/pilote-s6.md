@@ -88,7 +88,7 @@ La page possède des ancres techniques sur les six grades, vingt leçons, trente
 
 Le profil préparé `chess-sequence` v1 vérifie les vingt-et-un exercices de coups et leurs références exactes dans une fermeture HTML proposée. Les contrôles statiques portent sur la forme FEN, les UCI, les listes acceptées, `but: mat`, les réponses adverses préparées (chaîne ou correspondance), les pièges, consignes, indices et explications. Les contrôleurs et méthodes de légalité/mat du moteur sont référencés ; aucun coup ni callback n'est exécuté par le lecteur. La présence de `but: mat` conserve la priorité du prédicat réel sur une éventuelle liste `accepte`, sans transformer un coup accepté en liste de tous les coups légaux.
 
-Les tests ciblés du profil, du registre et du moteur de l'Académie passent (27 cas lors de sa préparation). Le moteur s'exécute seulement dans son contexte de qualification contrôlé ; cette preuve est séparée de la lecture S6 et ne vaut pas revue humaine. Les candidats canoniques du parcours et le raccordement des clés sont décrits ci-dessous ; les quatre énigmes séparées et la qualification navigateur restent à compléter. Aucun résultat, essai ou état de maîtrise n'est créé à partir des sauvegardes.
+Les tests ciblés du profil, du registre et du moteur de l'Académie passent (27 cas lors de sa préparation). Le moteur s'exécute seulement dans son contexte de qualification contrôlé ; cette preuve est séparée de la lecture S6 et ne vaut pas revue humaine. Les candidats canoniques du parcours, les quatre énigmes et la qualification navigateur sont décrits ci-dessous. Aucun résultat, essai ou état de maîtrise n'est créé à partir des sauvegardes.
 
 ## echecs-parcours
 
@@ -98,14 +98,22 @@ Le moteur commun utilise désormais `legacyStorageId`, avec repli sur l'ancienne
 
 Les Notions de contexte sont choisies par leçon parmi les cibles adoptées : déplacement/contrôle des pièces, échec/mat/pat et tactiques. Les contextes de stratégie restent à relire ; aucune Notion n'est une cible diagnostique S7. Les 37 exercices signalent une dette de MicroSkill ou de Skill diagnostique justifié. Les statistiques, étoiles, cartes et XP historiques restent V0, sans reconstruction de tentatives.
 
-Les quatre énigmes séparées restent répertoriées dans `pendingPuzzles` : ce sont des exercices de mat en un coup qui ne possèdent pas les étapes du profil de séquence. Leur profil doit être complété avant migration, sans reclassification pour contourner la validation. Les objets du présent lot restent en `review`, sans attestation humaine. Qualification navigateur, cibles/méthodes S7, manifeste, adoption et publication restent à livrer.
+Les quatre énigmes séparées complètent ce lot sous le profil distinct décrit ci-dessous. Les objets restent en `review`, sans attestation humaine. Qualification globale CI, cibles/méthodes S7, manifeste, adoption et publication restent à livrer.
+
+## echecs-enigmes
+
+Les quatre énigmes sont des exercices d'action `chess-mate-puzzle` v1, liés à leur FEN, au template réel de consigne, à l'indice, à l'explication et au contrôleur de mise en situation. Le contenu des templates est désormais décrit par le lecteur statique ; il ne se limite pas à un conteneur vide et aucun script inerte n'est exécuté. Le contrôle reste celui du moteur : coup légal puis mat, sans inventer une liste de coups gagnants ni des étapes de séquence.
+
+La qualification distincte du moteur trouve un mat légal en un coup dans chacune des quatre positions préparées. Le lecteur ne fait pas ce calcul et ne produit pas de résultat apprenant. Ces quatre exercices portent toujours une dette de cible diagnostique S7 ; la Notion reste un contexte. Le lab passe en version 2 pour les inclure. L'inventaire des échecs contient désormais 89 définitions, dont 41 exercices (16 QCM, 21 séquences et quatre énigmes). Le profil ajouté par D6-P9 reste proposé, avec adoption et qualification publique requises.
+
+Les 19 tests navigateur des fichiers `echecs.test.mjs` et `echecs-pilote-s6.test.mjs` passent localement : partie libre, clavier/toucher, promotion, quatre mats, leçons, réponses adverses différées, révisions et sauvegardes. Les deux nouveaux cas à 1 280 et 360 px inversent les exercices de la première leçon : la carte `valeurs/1` suit son exercice de coups, sa boîte évolue de 2 à 3, le QCM conserve `valeurs/0`, puis l'état V0 reste identique après rechargement. Aucun journal S7 n'est créé ni aucune requête externe émise. Cette preuve de compatibilité ne transforme pas les statistiques V0 en traces S7 et ne vaut pas déploiement public.
 
 ## Reste avant livraison du pilote
 
-Les quatre énigmes d'échecs, leurs critères préparés et la qualification navigateur doivent être complétés. Les cibles diagnostiques manquantes restent explicites pour les jeux, certaines questions JSON et le lab solaire. Les Notions sont des contextes, pas des preuves de maîtrise. Les anciennes sauvegardes restent V0 et les variantes éventuelles doivent être inventoriées sans fabriquer de contenu.
+La qualification globale doit être complétée. Les cibles diagnostiques manquantes restent explicites pour les jeux, certaines questions JSON et le lab solaire. Les Notions sont des contextes, pas des preuves de maîtrise. Les anciennes sauvegardes restent V0 et les variantes éventuelles doivent être inventoriées sans fabriquer de contenu.
 
 L'[audit initial des dépendances](dependances-pilote-s6.proposition.json), la [fermeture des 28 modules](fermeture-cercle-s6.proposition.json) et l'ADR 0044 restent conservés. Les lecteurs et profils proposés sont implémentés pour les candidats, sans autorisation de publication avant adoption. Les limites visuelles, l'accessibilité et WebGL restent à relire ; un test de source ne remplace pas ces attestations.
 
 Le manifeste/export, le mapping public, l'idempotence, la qualification globale CI, les revues humaines, l'adoption des compléments et les preuves de production restent requis. La migration du pilote ne suffit pas à couvrir le corpus public complet demandé pour S7-C/D.
 
-English summary: 310 review candidates cover seven JSON topics, the solar lab, both circle applications, 2048 and the chess Academy/game resources. Exact archives, frozen adapters and legacy identities are preserved. Four separate chess puzzles, diagnostic targets, public integration, human reviews and production qualification remain unfinished.
+English summary: 314 review candidates cover seven JSON topics, the solar lab, both circle applications, 2048 and the chess Academy/game/puzzle resources. Exact archives, frozen adapters and legacy identities are preserved. Diagnostic targets, public integration, human reviews and production qualification remain unfinished.

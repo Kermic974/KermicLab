@@ -35,6 +35,13 @@
       "implementation": "scripts/lib/experiences-profils-echecs-v1.mjs",
       "sha256": "46a423785c2f12b6d022a1eb86792f16c2436d8d2f9c0e61c0232d85eb273077",
       "status": "supported"
+    },
+    {
+      "id": "chess-mate-puzzle",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-echecs-mat-v1.mjs",
+      "sha256": "e51ee1128ba011e9bfb89b602a1e17a0e49a721b44188a76cea57b47b67c99d8",
+      "status": "supported"
     }
   ]
 }

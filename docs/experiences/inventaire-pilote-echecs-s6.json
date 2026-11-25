@@ -6,7 +6,7 @@
     "version": 2
   },
   "applicationVersion": "1.1.2",
-  "scope": "Règles, partie libre et Académie : 20 leçons et 37 exercices. Les quatre énigmes séparées restent à typer et migrer, sans être reclassées pour contourner leur contrôle.",
+  "scope": "Règles, partie libre, Académie (20 leçons et 37 exercices) et quatre énigmes de mat ; préparation complète du périmètre échecs, revue et publication encore requises.",
   "definitions": [
     {
       "id": "experience.jeux.echecs-introduction",
@@ -430,8 +430,28 @@
     },
     {
       "id": "experience.jeux.echecs-lab",
-      "version": 1,
+      "version": 2,
       "type": "lab"
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-3",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-4",
+      "version": 1,
+      "type": "exercise"
     }
   ],
   "units": [
@@ -1102,44 +1122,6 @@
       "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
     }
   ],
-  "pendingPuzzles": [
-    {
-      "source": {
-        "path": "catalogue/echecs/page.html",
-        "format": "html",
-        "anchor": "echecs-enigme-1"
-      },
-      "title": "Le mat du couloir",
-      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
-    },
-    {
-      "source": {
-        "path": "catalogue/echecs/page.html",
-        "format": "html",
-        "anchor": "echecs-enigme-2"
-      },
-      "title": "Le coup du berger",
-      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
-    },
-    {
-      "source": {
-        "path": "catalogue/echecs/page.html",
-        "format": "html",
-        "anchor": "echecs-enigme-3"
-      },
-      "title": "Le roi et la dame",
-      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
-    },
-    {
-      "source": {
-        "path": "catalogue/echecs/page.html",
-        "format": "html",
-        "anchor": "echecs-enigme-4"
-      },
-      "title": "Le mat étouffé",
-      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
-    }
-  ],
   "excluded": [
     {
       "key": "kermiclab:echecs:academie",
@@ -1153,8 +1135,70 @@
     }
   ],
   "remaining": [
-    "Quatre énigmes séparées et leur profil préparé",
     "Cibles/méthodes S7 diagnostiques et revue des contextes de stratégie",
-    "Qualification navigateur, manifeste, adoption et publication"
+    "Qualification globale CI, manifeste, adoption et publication"
+  ],
+  "browserEvidence": ["tests/e2e/echecs.test.mjs", "tests/e2e/echecs-pilote-s6.test.mjs"],
+  "puzzles": [
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-enigme-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-enigme-1",
+      "title": "Le mat du couloir",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Profil de mat en un coup distinct des séquences ; aucune persistance historique par énigme à convertir en tentative."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-enigme-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-enigme-2",
+      "title": "Le coup du berger",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Profil de mat en un coup distinct des séquences ; aucune persistance historique par énigme à convertir en tentative."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-enigme-3",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-enigme-3",
+      "title": "Le roi et la dame",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Profil de mat en un coup distinct des séquences ; aucune persistance historique par énigme à convertir en tentative."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-enigme-4",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-enigme-4",
+      "title": "Le mat étouffé",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Profil de mat en un coup distinct des séquences ; aucune persistance historique par énigme à convertir en tentative."
+    }
   ]
 }

@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Quatre énigmes d'échecs S6** : profil distinct de mat en un coup, exercices canoniques et lab versionné pour les inclure. Le lecteur restitue les contenus des templates sans les exécuter ; les mats légaux sont qualifiés séparément par le moteur. Complément proposé D6-P9, sans promotion de statut ni résultat apprenant. / Prepare mate-in-one puzzles with their real controller and complete inert-template descriptions.
+
 - **Parcours et identités d'échecs S6** : 85 candidats ajoutés pour les règles, le jeu et les vingt leçons/37 exercices. Le module partagé conserve les clés de cartes après réordonnancement, refuse les collisions et préserve l'état V0 ; les six copies HTML sont qualifiées. Version technique échecs 1.1.2 et nouvelle fermeture exacte, ancienne archive conservée. Quatre énigmes séparées et intégration S7 encore requises. / Prepare chess Academy candidates and preserve historical card identities without reconstructing learner attempts.
 
 - **Inventaire UX et ancres S6** : lecture statique des déclarations d'onglets indépendante de l'ordre des propriétés ; les métadonnées techniques ne masquent plus les onglets. Les onglets inactifs, commentaires, textes et templates inertes sont exclus, sans exécuter les pages. / Parse declared tabs without property-order assumptions or source execution.

@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { validerProfilCercleV1 } from "./experiences-profils-cercle-v1.mjs";
 import { validerProfilCercleCatalogueV1 } from "./experiences-profils-cercle-catalogue-v1.mjs";
 import { validerProfilEchecsV1 } from "./experiences-profils-echecs-v1.mjs";
+import { validerProfilEchecsMatV1 } from "./experiences-profils-echecs-mat-v1.mjs";
 
 const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true });
 const cheminRegistre = "experiences/profils.json";
@@ -16,12 +17,15 @@ const implementationCatalogue = "scripts/lib/experiences-profils-cercle-catalogu
 connus.set("catalogue-circle-placement@1", { implementation: implementationCatalogue, valider: validerProfilCercleCatalogueV1 });
 const implementationEchecs = "scripts/lib/experiences-profils-echecs-v1.mjs";
 connus.set("chess-sequence@1", { implementation: implementationEchecs, valider: validerProfilEchecsV1 });
+const implementationMat = "scripts/lib/experiences-profils-echecs-mat-v1.mjs";
+connus.set("chess-mate-puzzle@1", { implementation: implementationMat, valider: validerProfilEchecsMatV1 });
 const sha = s => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex");
 const cle = p => p.id + "@" + p.version;
 const schema = new Ajv2020({ strict: true, allErrors: true }).compile(JSON.parse(await readFile(new URL("../../experiences/schemas/profile-registry.schema.json", import.meta.url), "utf8")));
 const empreintesChargees = new Map([[implementation, readFile(new URL("./experiences-profils-cercle-v1.mjs", import.meta.url), "utf8").then(sha)]]);
 empreintesChargees.set(implementationCatalogue, readFile(new URL("./experiences-profils-cercle-catalogue-v1.mjs", import.meta.url), "utf8").then(sha));
 empreintesChargees.set(implementationEchecs, readFile(new URL("./experiences-profils-echecs-v1.mjs", import.meta.url), "utf8").then(sha));
+empreintesChargees.set(implementationMat, readFile(new URL("./experiences-profils-echecs-mat-v1.mjs", import.meta.url), "utf8").then(sha));
 
 export function verifierHistoireProfils(etats, registre) {
   let avant = new Map();

@@ -1,0 +1,98 @@
+{
+  "id": "experience.jeux.echecs-enigme-1",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Le mat du couloir",
+  "description": "Trouver un mat légal en un coup dans la position préparée.",
+  "objective": "Faire échec et mat en un coup.",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-enigmes"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-enigme-1"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-mise-en-situation"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "task": {
+    "format": "action",
+    "prepared": {
+      "id": "chess-mate-puzzle",
+      "version": 1,
+      "sourceClosure": {
+        "id": "chess-runtime",
+        "version": 2
+      }
+    },
+    "parameters": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-enigme-1"
+    },
+    "prompt": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-mise-en-situation"
+    },
+    "expected": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-controle-mise-en-situation:rendu"
+    },
+    "actions": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "script:interface-echecs:function:creerSaisie"
+    },
+    "hints": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-enigme-1:indice"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-enigme-1:explication"
+      }
+    ]
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  }
+}

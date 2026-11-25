@@ -514,7 +514,8 @@
             "circle-placement",
             "circle-value-quiz",
             "chess-sequence",
-            "catalogue-circle-placement"
+            "catalogue-circle-placement",
+            "chess-mate-puzzle"
           ]
         },
         "version": {

@@ -31,7 +31,8 @@
               "circle-placement",
               "circle-value-quiz",
               "chess-sequence",
-              "catalogue-circle-placement"
+              "catalogue-circle-placement",
+              "chess-mate-puzzle"
             ]
           },
           "version": {
@@ -41,7 +42,7 @@
           },
           "implementation": {
             "type": "string",
-            "pattern": "^scripts/lib/experiences-profils-(?:cercle|cercle-catalogue|echecs)-v[1-9][0-9]*\\.mjs(?![\\s\\S])"
+            "pattern": "^scripts/lib/experiences-profils-(?:cercle|cercle-catalogue|echecs|echecs-mat)-v[1-9][0-9]*\\.mjs(?![\\s\\S])"
           },
           "sha256": {
             "type": "string",

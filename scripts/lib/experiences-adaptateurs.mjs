@@ -155,7 +155,7 @@ export function indexerHTML(code) {
     if (n.nodeName === "#text") return n.value;
     if (["script", "style"].includes(n.tagName)) return { tag: n.tagName, preparedSourceSha256: empreinte((n.childNodes || []).map(c => c.value || "").join("")) };
     return { tag: n.tagName || n.nodeName, attributes: Object.fromEntries((n.attrs || []).map(a => [a.name, a.value])),
-      children: (n.childNodes || []).filter(c => c.nodeName !== "#comment").map(description) };
+      children: (n.content?.childNodes || n.childNodes || []).filter(c => c.nodeName !== "#comment").map(description) };
   }
   while (pile.length) {
     const n = pile.pop();
