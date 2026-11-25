@@ -6,7 +6,7 @@ Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : 
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
 |---|---|---|---|---|
-| Relire et fusionner le correctif du chevauchement chat/navigation après CI verte | Branche `fix/chat-navigation-hauteur`, suivi [#427](https://github.com/Kermic974/KermicLab/issues/427) | Blocage reproduit à 1 280 × 720 pendant la qualification du pilote S6 ; revue du CODEOWNER requise par AGENTS.md | CI au SHA final, revue/fusion humaines constatées ; pilote resynchronisé et test du parcours rejoué | à faire |
+| Relire et fusionner le correctif du chevauchement chat/navigation après CI verte | [PR #435](https://github.com/Kermic974/KermicLab/pull/435), suivi [#427](https://github.com/Kermic974/KermicLab/issues/427) | Blocage reproduit à 1 280 × 720 pendant la qualification du pilote S6 ; revue du CODEOWNER requise par AGENTS.md | Fusion externe constatée à `4a1bf16d` après CI verte ; pilote synchronisé à `738d7ed9`, suivi UX v1.111.7 et trois vérifications ciblées chat/UX réussies. La qualification globale du pilote reste distincte. | fait |
 
 ## Adoption S7 et livraisons S7 → S10
 
