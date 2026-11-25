@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Identités des défis du cercle catalogue** : moteur 1.1.1 raccordé à `legacyEventId`, anciennes cibles et règles conservées ; fermeture v1 archivée et dix-huit candidats versionnés vers la préparation v2. Parcours ordinateur/mobile et après inversion des dix défis : événements v1, essais, indices, fin de mission et record V0 conservés. / Preserve catalogue-circle identities across reordering and qualify the real event handshake without reconstructing learner attempts.
+
 - **Cercle du catalogue, candidats S6** : ancres techniques conservatrices et dix-huit définitions (quatre niveaux, modèle/manipulation, dix défis, mission et lab). Profil distinct proposé avec contrôleur et barème historiques, fermeture HTML figée et mapping `defi-N` explicite ; aucun record converti en tentative. Qualification, identités dans le moteur, adoption et publication encore requises. / Prepare the catalogue circle with its own frozen controller and preserve historical event identities.
 
 - **Qualification locale du cercle S6** : 35 entrées d'assemblage et deux livrables figés, DOM/styles et règles conservés depuis le relevé historique, archive identique à la page racine. Parcours navigateur sur ordinateur/mobile : commandes, méthodes, huit leçons, jeux complets, erreurs et meilleurs scores V0 préservés. Revue et production restent requises. / Verify the frozen circle build and local browser journeys without claiming public deployment.

@@ -1,7 +1,7 @@
 {
   "id": "experience.mathematiques.cercle-catalogue-defi-7",
   "type": "exercise",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Placer la nacelle — 3π/2 rad",
   "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
@@ -35,7 +35,7 @@
   ],
   "sourceClosure": {
     "id": "catalogue-circle-runtime",
-    "version": 1
+    "version": 2
   },
   "accessibility": {
     "modalities": [
@@ -52,7 +52,7 @@
       "version": 1,
       "sourceClosure": {
         "id": "catalogue-circle-runtime",
-        "version": 1
+        "version": 2
       }
     },
     "prompt": {

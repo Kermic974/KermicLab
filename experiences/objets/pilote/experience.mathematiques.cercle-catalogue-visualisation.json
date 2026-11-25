@@ -1,7 +1,7 @@
 {
   "id": "experience.mathematiques.cercle-catalogue-visualisation",
   "type": "visualization",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Le cercle et ses projections",
   "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
@@ -39,7 +39,7 @@
   ],
   "sourceClosure": {
     "id": "catalogue-circle-runtime",
-    "version": 1
+    "version": 2
   },
   "accessibility": {
     "modalities": [

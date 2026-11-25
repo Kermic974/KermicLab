@@ -1,7 +1,7 @@
 {
   "id": "experience.mathematiques.cercle-catalogue-lab",
   "type": "lab",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Le cercle trigonométrique — catalogue",
   "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
@@ -44,7 +44,7 @@
   ],
   "sourceClosure": {
     "id": "catalogue-circle-runtime",
-    "version": 1
+    "version": 2
   },
   "accessibility": {
     "modalities": [
@@ -58,27 +58,27 @@
   "components": [
     {
       "id": "experience.mathematiques.cercle-catalogue-niveau-1",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-niveau-2",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-niveau-3",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-niveau-4",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-application",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-grande-roue",
-      "version": 1
+      "version": 2
     }
   ],
   "parameters": {

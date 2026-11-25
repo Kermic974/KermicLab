@@ -1,7 +1,7 @@
 {
   "id": "experience.mathematiques.cercle-catalogue-grande-roue",
   "type": "mission",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Défi de la grande roue",
   "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
@@ -39,7 +39,7 @@
   ],
   "sourceClosure": {
     "id": "catalogue-circle-runtime",
-    "version": 1
+    "version": 2
   },
   "accessibility": {
     "modalities": [
@@ -52,43 +52,43 @@
   "components": [
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-1",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-2",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-3",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-4",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-5",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-6",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-7",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-8",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-9",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.mathematiques.cercle-catalogue-defi-10",
-      "version": 1
+      "version": 2
     }
   ],
   "successCriteria": [

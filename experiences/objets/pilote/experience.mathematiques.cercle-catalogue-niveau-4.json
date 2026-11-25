@@ -1,7 +1,7 @@
 {
   "id": "experience.mathematiques.cercle-catalogue-niveau-4",
   "type": "explanation",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Radians et longueur d’arc",
   "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
@@ -34,7 +34,7 @@
   ],
   "sourceClosure": {
     "id": "catalogue-circle-runtime",
-    "version": 1
+    "version": 2
   },
   "accessibility": {
     "modalities": [

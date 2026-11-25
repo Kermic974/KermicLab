@@ -5,12 +5,14 @@ import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { creerLecteurSources, preparerSources } from "../../scripts/lib/experiences-sources.mjs";
 import { sourceHistoriqueConservee } from "../../scripts/lib/experiences-conservation.mjs";
+import { sourceCercleCatalogueConservee } from "../../scripts/lib/experiences-conservation-cercle-catalogue.mjs";
+import { appliquerCsp } from "../../scripts/lib/catalogue.mjs";
 import { chargerSchemasExperiences } from "../../scripts/lib/experiences-structure.mjs";
 import { parse as parseHTML } from "parse5";
 import { parse as parseJS } from "acorn";
 
 const root = new URL("../../", import.meta.url), cwd = fileURLToPath(root), path = "catalogue/trigo-cercle/page.html";
-const lecteur = creerLecteurSources(cwd), context = { id: "catalogue-circle-runtime", version: 1 };
+const lecteur = creerLecteurSources(cwd), context = { id: "catalogue-circle-runtime", version: 2 };
 const ref = anchor => ({ path, format: "html", anchor });
 const controle = ref("catalogue-cercle-controle-mise-en-situation:rendu");
 const task = i => ({ format: "action", prepared: { id: "catalogue-circle-placement", version: 1, sourceClosure: { ...context } },
@@ -40,12 +42,15 @@ test("cercle catalogue : absence de substitution par le moteur autonome ou un au
   ]) { const t = task(1); modifier(t); await assert.rejects(lecteur.profil(t)); }
 });
 
-test("cercle catalogue : page entière conservée depuis le relevé initial, seules ancres ajoutées", async () => {
+test("cercle catalogue : archive d'annotation conservée et raccordement d'identité strictement borné", async () => {
   const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
   const apres = await readFile(new URL(path, root), "utf8");
-  assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
-  assert.equal(sourceHistoriqueConservee(path, avant, apres.replace("ecartDeg <= 5 ? 10", "ecartDeg <= 10 ? 10")), false);
-  assert.equal(sourceHistoriqueConservee(path, avant, apres.replace("sin θ = −1", "sin θ = 1")), false);
+  const annote = execFileSync("git", ["show", "908b6f7970d606508a5a347319d95acc89c754d7:" + path], { cwd, encoding: "utf8" });
+  assert.equal(sourceHistoriqueConservee(path, avant, annote), true);
+  assert.equal(sourceCercleCatalogueConservee(avant, apres), true);
+  assert.equal(sourceCercleCatalogueConservee(avant, appliquerCsp(apres.replace("ecartDeg <= 5 ? 10", "ecartDeg <= 10 ? 10"))), false);
+  assert.equal(sourceCercleCatalogueConservee(avant, appliquerCsp(apres.replace("sin θ = −1", "sin θ = 1"))), false);
+  assert.equal(sourceCercleCatalogueConservee(avant, appliquerCsp(apres.replace('legacyEventId ??', 'autreIdentite ??'))), false);
 });
 
 test("cercle catalogue : dix-huit candidats, sources exactes et ordre des dix identités du moteur", async () => {
@@ -81,4 +86,15 @@ test("cercle catalogue : dix-huit candidats, sources exactes et ordre des dix id
   assert.equal(exercice.accessibility.modalities.includes("keyboard"), false);
   assert.ok(inventaire.excluded.some(e => e.kind === "aggregate"));
   assert.ok(inventaire.excluded.some(e => e.kind === "inactive-tab"));
+});
+
+test("cercle catalogue : préparation initiale conservée en archive, sans repli actif vers v1", async () => {
+  await assert.rejects(lecteur.fermeture({ id: context.id, version: 1 }), /archiv/);
+  const ancienne = await lecteur.fermeture({ id: context.id, version: 1 }, { archiveOnly: true });
+  assert.equal(ancienne.sourceRevision, "908b6f7970d606508a5a347319d95acc89c754d7");
+  assert.match(ancienne.lire(path), /"version": "1\.1\.0"/);
+  const courante = await lecteur.fermeture(context);
+  assert.equal(courante.sourceRevision, "09b408333a12fe3ce812789770c15d305ed96a73");
+  assert.match(courante.lire(path), /legacyEventId \?\?/);
+  assert.notEqual(ancienne.signature, courante.signature);
 });
