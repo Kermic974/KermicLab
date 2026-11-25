@@ -1,6 +1,7 @@
 import { parse as analyserHTML } from "parse5";
 import { parse as analyserJS } from "acorn";
 import { createHash } from "node:crypto";
+import { estChampAncre, valeurAncreValide } from "./ancres-json.mjs";
 
 const ANCRE = /^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/;
 const empreinte = v => createHash("sha256").update(JSON.stringify(v)).digest("hex");
@@ -24,6 +25,7 @@ function ajouter(index, ancre, valeur) {
 }
 
 function ajouterUnite(index, ancre, valeur) {
+  for (const [champ, contenu] of Object.entries(valeur)) if (estChampAncre(champ) && !valeurAncreValide(champ, contenu)) throw new Error("Identité de source invalide.");
   ajouter(index, ancre, valeur);
   for (const [champ, contenu] of Object.entries(valeur)) if (champsPedagogiques.has(champ)) ajouter(index, ancre + ":" + champ, contenu);
 }

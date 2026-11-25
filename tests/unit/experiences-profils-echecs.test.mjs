@@ -8,12 +8,14 @@ import { fenPrepareeValide, verifierEtapesEchecs } from "../../scripts/lib/exper
 import { sourceHistoriqueConservee } from "../../scripts/lib/experiences-conservation.mjs";
 import { seulementAjoutsAncresJSON, valeurAncreValide } from "../../scripts/lib/ancres-json.mjs";
 import { appliquerCsp } from "../../scripts/lib/catalogue.mjs";
+import { pageProgressionConservee } from "../../scripts/lib/experiences-conservation-progression.mjs";
+import { indexerDonneesJSON } from "../../scripts/lib/experiences-adaptateurs.mjs";
 
 const root = new URL("../../", import.meta.url), cwd = fileURLToPath(root), path = "catalogue/echecs/page.html";
 const html = await readFile(new URL(path, root), "utf8");
 const parcours = JSON.parse(html.match(/<script type="application\/json" id="parcours-echecs">([\s\S]*?)<\/script>/)[1]);
 const lecons = parcours.grades.flatMap(g => g.lecons), exercices = lecons.flatMap(l => l.exercices);
-const lecteur = creerLecteurSources(cwd), contexte = { id: "chess-runtime", version: 1 };
+const lecteur = creerLecteurSources(cwd), contexte = { id: "chess-runtime", version: 2 };
 const ref = anchor => ({ path, format: "html", anchor });
 const task = ex => ({ format: "action", prepared: { id: "chess-sequence", version: 1, sourceClosure: { ...contexte } },
   parameters: ref(ex.experienceId), prompt: ref(ex.experienceId + ":consigne"), expected: ref(ex.experienceId + ":etapes"),
@@ -64,6 +66,16 @@ test("identités échecs : clés locales exactes et page entière conservées, s
   for (const cle of ["../secret/0", "mat-tour/-1", "mat-tour/01", "mat-tour/0\n", "mat-tour/0/autre"])
     assert.equal(valeurAncreValide("legacyStorageId", cle), false);
   const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
-  assert.equal(sourceHistoriqueConservee(path, avant, html), true);
-  assert.equal(sourceHistoriqueConservee(path, avant, appliquerCsp(html.replace('etape.but === "mat"', 'etape.but === "pat"'))), false);
+  const annote = execFileSync("git", ["show", "5e9b85a7a6a295ee8873d7109c2d176aa31d8800:" + path], { cwd, encoding: "utf8" });
+  assert.equal(sourceHistoriqueConservee(path, avant, annote), true);
+  const ancienModule = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:gabarit/jeux/progression.js"], { cwd, encoding: "utf8" });
+  const nouveauModule = execFileSync("git", ["show", "12446a6a13c501467fe7151b7055434289a0a6fa:gabarit/jeux/progression.js"], { cwd, encoding: "utf8" });
+  assert.equal(pageProgressionConservee(path, avant, html, ancienModule, nouveauModule), true);
+  assert.equal(pageProgressionConservee(path, avant, appliquerCsp(html.replace('etape.but === "mat"', 'etape.but === "pat"')), ancienModule, nouveauModule), false);
+});
+
+test("identités sources : les métadonnées locales sont validées même hors du profil de coups", () => {
+  for (const cle of ["valeurs/01", "../secret/0", null, 1])
+    assert.throws(() => indexerDonneesJSON({ experienceId: "question", type: "qcm", legacyStorageId: cle }), /Identité/);
+  assert.equal(indexerDonneesJSON({ experienceId: "question", type: "qcm", legacyStorageId: "valeurs/0" }).size, 1);
 });

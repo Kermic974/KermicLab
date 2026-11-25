@@ -1,0 +1,70 @@
+{
+  "id": "experience.jeux.echecs-partie-libre",
+  "type": "manipulation",
+  "version": 1,
+  "status": "review",
+  "label": "Jouer aux échecs",
+  "description": "Jouer contre l’ordinateur ou à deux avec les règles du moteur existant.",
+  "objective": "Jouer contre l’ordinateur ou à deux avec les règles du moteur existant.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs",
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-application"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-controle-application:rendu"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "actions": {
+    "path": "catalogue/echecs/page.html",
+    "format": "html",
+    "anchor": "script:interface-echecs:function:creerSaisie"
+  },
+  "constraints": {
+    "path": "catalogue/echecs/page.html",
+    "format": "html",
+    "anchor": "script:moteur-echecs:function:coupsLegaux"
+  },
+  "components": [
+    {
+      "id": "experience.jeux.echecs-echiquier",
+      "version": 1
+    }
+  ]
+}

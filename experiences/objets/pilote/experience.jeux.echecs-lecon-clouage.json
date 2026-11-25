@@ -1,0 +1,65 @@
+{
+  "id": "experience.jeux.echecs-lecon-clouage",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "Le clouage",
+  "description": "Lire puis appliquer la leçon : le clouage.",
+  "objective": "Lire puis appliquer la leçon : le clouage.",
+  "targets": [
+    "notion.jeux.tactiques-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-clouage:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-clouage:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.echecs-lecon-clouage-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-clouage-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-clouage-2",
+      "version": 1
+    }
+  ]
+}

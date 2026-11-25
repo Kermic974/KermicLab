@@ -1,0 +1,93 @@
+{
+  "id": "experience.jeux.echecs-exercice-parer-echec-2",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Parer un échec — exercice 2",
+  "description": "Ton roi est en échec. La dame noire n'est pas protégée : sauve ton roi !",
+  "objective": "Ton roi est en échec. La dame noire n'est pas protégée : sauve ton roi !",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-parer-echec-2"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "action",
+    "prepared": {
+      "id": "chess-sequence",
+      "version": 1,
+      "sourceClosure": {
+        "id": "chess-runtime",
+        "version": 2
+      }
+    },
+    "prompt": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-parer-echec-2:consigne"
+    },
+    "expected": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-parer-echec-2:etapes"
+    },
+    "parameters": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-parer-echec-2"
+    },
+    "actions": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "script:interface-echecs:function:adaptateurCoup"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-exercice-parer-echec-2:explication"
+      }
+    ],
+    "hints": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-exercice-parer-echec-2:indice"
+      }
+    ]
+  }
+}

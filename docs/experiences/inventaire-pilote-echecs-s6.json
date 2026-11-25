@@ -1,0 +1,1160 @@
+{
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "preparedRevision": "12446a6a13c501467fe7151b7055434289a0a6fa",
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "applicationVersion": "1.1.2",
+  "scope": "Règles, partie libre et Académie : 20 leçons et 37 exercices. Les quatre énigmes séparées restent à typer et migrer, sans être reclassées pour contourner leur contrôle.",
+  "definitions": [
+    {
+      "id": "experience.jeux.echecs-introduction",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-regle-1",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-regle-2",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-regle-3",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-regle-4",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-echiquier",
+      "version": 1,
+      "type": "visualization"
+    },
+    {
+      "id": "experience.jeux.echecs-partie-libre",
+      "version": 1,
+      "type": "manipulation"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-valeurs-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-valeurs-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-valeurs-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-valeurs",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-parer-echec-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-parer-echec-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-parer-echec-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-parer-echec-3",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-parer-echec",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roque-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-roque-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-roque-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roque",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-couloir-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-couloir-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-couloir-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-couloir",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-dame-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-dame-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-dame-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-dame",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-escalier-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-escalier-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-escalier-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-escalier",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-berger-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-berger-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-berger",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-fourchette-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-fourchette-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-fourchette-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-fourchette",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-clouage-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-clouage-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-clouage-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-clouage",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-enfilade-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-enfilade-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-enfilade",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-decouverte-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-decouverte-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-decouverte",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-centre-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-centre-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-centre-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-centre",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-developper-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-developper-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-developper-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-developper",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roi-abri-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-roi-abri-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-roi-abri-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roi-abri",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-compter-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-compter-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-compter-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-compter",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-colonne-ouverte-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-colonne-ouverte-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-colonne-ouverte-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-colonne-ouverte",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-plan-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-plan-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-plan-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-plan",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roi-actif-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-roi-actif-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roi-actif",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-promotion-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-promotion-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-promotion-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-promotion",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-tour-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-tour-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-tour-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-tour",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.jeux.echecs-lab",
+      "version": 1,
+      "type": "lab"
+    }
+  ],
+  "units": [
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-valeurs-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-valeurs-1",
+      "sourceOrder": 0,
+      "lessonId": "valeurs",
+      "gradeId": "pion",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "valeurs/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-valeurs-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-valeurs-2",
+      "sourceOrder": 1,
+      "lessonId": "valeurs",
+      "gradeId": "pion",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "valeurs/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-parer-echec-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-parer-echec-1",
+      "sourceOrder": 0,
+      "lessonId": "parer-echec",
+      "gradeId": "pion",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "parer-echec/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-parer-echec-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-parer-echec-2",
+      "sourceOrder": 1,
+      "lessonId": "parer-echec",
+      "gradeId": "pion",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "parer-echec/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-parer-echec-3",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-parer-echec-3",
+      "sourceOrder": 2,
+      "lessonId": "parer-echec",
+      "gradeId": "pion",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "parer-echec/2",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-roque-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-roque-1",
+      "sourceOrder": 0,
+      "lessonId": "roque",
+      "gradeId": "pion",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "roque/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-roque-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-roque-2",
+      "sourceOrder": 1,
+      "lessonId": "roque",
+      "gradeId": "pion",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "roque/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-couloir-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-couloir-1",
+      "sourceOrder": 0,
+      "lessonId": "mat-couloir",
+      "gradeId": "cavalier",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-couloir/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-couloir-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-couloir-2",
+      "sourceOrder": 1,
+      "lessonId": "mat-couloir",
+      "gradeId": "cavalier",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-couloir/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-dame-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-dame-1",
+      "sourceOrder": 0,
+      "lessonId": "mat-dame",
+      "gradeId": "cavalier",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-dame/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-dame-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-dame-2",
+      "sourceOrder": 1,
+      "lessonId": "mat-dame",
+      "gradeId": "cavalier",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-dame/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-escalier-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-escalier-1",
+      "sourceOrder": 0,
+      "lessonId": "mat-escalier",
+      "gradeId": "cavalier",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-escalier/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-escalier-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-escalier-2",
+      "sourceOrder": 1,
+      "lessonId": "mat-escalier",
+      "gradeId": "cavalier",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-escalier/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-berger-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-berger-1",
+      "sourceOrder": 0,
+      "lessonId": "berger",
+      "gradeId": "cavalier",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "berger/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-fourchette-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-fourchette-1",
+      "sourceOrder": 0,
+      "lessonId": "fourchette",
+      "gradeId": "fou",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "fourchette/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-fourchette-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-fourchette-2",
+      "sourceOrder": 1,
+      "lessonId": "fourchette",
+      "gradeId": "fou",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "fourchette/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-clouage-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-clouage-1",
+      "sourceOrder": 0,
+      "lessonId": "clouage",
+      "gradeId": "fou",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "clouage/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-clouage-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-clouage-2",
+      "sourceOrder": 1,
+      "lessonId": "clouage",
+      "gradeId": "fou",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "clouage/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-enfilade-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-enfilade-1",
+      "sourceOrder": 0,
+      "lessonId": "enfilade",
+      "gradeId": "fou",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "enfilade/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-decouverte-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-decouverte-1",
+      "sourceOrder": 0,
+      "lessonId": "decouverte",
+      "gradeId": "fou",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "decouverte/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-centre-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-centre-1",
+      "sourceOrder": 0,
+      "lessonId": "centre",
+      "gradeId": "tour",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "centre/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-centre-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-centre-2",
+      "sourceOrder": 1,
+      "lessonId": "centre",
+      "gradeId": "tour",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "centre/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-developper-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-developper-1",
+      "sourceOrder": 0,
+      "lessonId": "developper",
+      "gradeId": "tour",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "developper/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-developper-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-developper-2",
+      "sourceOrder": 1,
+      "lessonId": "developper",
+      "gradeId": "tour",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "developper/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-roi-abri-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-roi-abri-1",
+      "sourceOrder": 0,
+      "lessonId": "roi-abri",
+      "gradeId": "tour",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "roi-abri/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-roi-abri-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-roi-abri-2",
+      "sourceOrder": 1,
+      "lessonId": "roi-abri",
+      "gradeId": "tour",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "roi-abri/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-compter-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-compter-1",
+      "sourceOrder": 0,
+      "lessonId": "compter",
+      "gradeId": "dame",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "compter/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-compter-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-compter-2",
+      "sourceOrder": 1,
+      "lessonId": "compter",
+      "gradeId": "dame",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "compter/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-colonne-ouverte-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-colonne-ouverte-1",
+      "sourceOrder": 0,
+      "lessonId": "colonne-ouverte",
+      "gradeId": "dame",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "colonne-ouverte/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-colonne-ouverte-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-colonne-ouverte-2",
+      "sourceOrder": 1,
+      "lessonId": "colonne-ouverte",
+      "gradeId": "dame",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "colonne-ouverte/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-plan-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-plan-1",
+      "sourceOrder": 0,
+      "lessonId": "plan",
+      "gradeId": "dame",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "plan/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-plan-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-plan-2",
+      "sourceOrder": 1,
+      "lessonId": "plan",
+      "gradeId": "dame",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.tactiques-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "plan/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-roi-actif-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-roi-actif-1",
+      "sourceOrder": 0,
+      "lessonId": "roi-actif",
+      "gradeId": "roi",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "roi-actif/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-promotion-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-promotion-1",
+      "sourceOrder": 0,
+      "lessonId": "promotion",
+      "gradeId": "roi",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "promotion/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-promotion-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-promotion-2",
+      "sourceOrder": 1,
+      "lessonId": "promotion",
+      "gradeId": "roi",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.deplacement-des-pieces-echecs"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "promotion/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-tour-1",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-tour-1",
+      "sourceOrder": 0,
+      "lessonId": "mat-tour",
+      "gradeId": "roi",
+      "type": "coup",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-tour/0",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    },
+    {
+      "experience": {
+        "id": "experience.jeux.echecs-exercice-mat-tour-2",
+        "version": 1
+      },
+      "sourceAnchor": "echecs-exercice-mat-tour-2",
+      "sourceOrder": 1,
+      "lessonId": "mat-tour",
+      "gradeId": "roi",
+      "type": "qcm",
+      "targets": [
+        "notion.jeux.echec-mat-et-pat"
+      ],
+      "s7TargetGap": true,
+      "legacyStorageId": "mat-tour/1",
+      "legacyEventId": null,
+      "note": "Notion de contexte candidate ; MicroSkill ou Skill diagnostique justifié encore requis pour S7. La clé locale reste distincte d’un événement v1."
+    }
+  ],
+  "pendingPuzzles": [
+    {
+      "source": {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-enigme-1"
+      },
+      "title": "Le mat du couloir",
+      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
+    },
+    {
+      "source": {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-enigme-2"
+      },
+      "title": "Le coup du berger",
+      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
+    },
+    {
+      "source": {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-enigme-3"
+      },
+      "title": "Le roi et la dame",
+      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
+    },
+    {
+      "source": {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-enigme-4"
+      },
+      "title": "Le mat étouffé",
+      "reason": "Exercice de mat en un coup distinct des séquences de l’Académie : profil et contrôle préparés à compléter."
+    }
+  ],
+  "excluded": [
+    {
+      "key": "kermiclab:echecs:academie",
+      "kind": "legacy-aggregate",
+      "reason": "XP, étoiles, cartes, thèmes et statistiques V0 conservés ; aucune tentative ou maîtrise S7 reconstruite."
+    },
+    {
+      "key": "self-test",
+      "kind": "inactive-tab",
+      "reason": "actif false dans le registre réel."
+    }
+  ],
+  "remaining": [
+    "Quatre énigmes séparées et leur profil préparé",
+    "Cibles/méthodes S7 diagnostiques et revue des contextes de stratégie",
+    "Qualification navigateur, manifeste, adoption et publication"
+  ]
+}

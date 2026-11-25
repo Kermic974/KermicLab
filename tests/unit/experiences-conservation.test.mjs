@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { indexerJavaScript } from "../../scripts/lib/experiences-adaptateurs.mjs";
+import { pageProgressionConservee } from "../../scripts/lib/experiences-conservation-progression.mjs";
 
 test("migration S6 : les seules additions JSON autorisées ne changent ni question, réponse, ordre ni ancre existante", () => {
   const avant = { exercices: [{ question: "Combien ?", reponse: 2 }, { question: "Ensuite ?", reponse: 3 }] };
@@ -28,12 +29,16 @@ test("migration S6 : les seules additions JSON autorisées ne changent ni questi
   assert.equal(sourceHistoriqueConservee("catalogue/x/contenu.json", JSON.stringify(avant), JSON.stringify(apres)), true);
 });
 
-test("migration S6 : l'ancre du script d'échecs conserve toute la source historique du moteur", async () => {
+test("migration S6 : ancrage initial archivé et raccordement des clés d'échecs explicitement séparés", async () => {
   const cwd = fileURLToPath(new URL("../../", import.meta.url));
   const path = "catalogue/echecs/page.html";
   const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
   const apres = await readFile(new URL("../../" + path, import.meta.url), "utf8");
-  assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
+  const ancrage = execFileSync("git", ["show", "5e9b85a7a6a295ee8873d7109c2d176aa31d8800:" + path], { cwd, encoding: "utf8" });
+  assert.equal(sourceHistoriqueConservee(path, avant, ancrage), true);
+  const ancienModule = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:gabarit/jeux/progression.js"], { cwd, encoding: "utf8" });
+  const nouveauModule = await readFile(new URL("../../gabarit/jeux/progression.js", import.meta.url), "utf8");
+  assert.equal(pageProgressionConservee(path, avant, apres, ancienModule, nouveauModule), true);
 });
 
 test("migration S6 : le lab solaire conserve textes, questions, règles et ordre historiques", async () => {

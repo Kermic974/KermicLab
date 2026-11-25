@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-centre-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Prendre le centre",
+  "description": "Les quatre cases du centre (d4, e4, d5, e5) sont les plus importantes : les pièces y contrôlent le plus de cases.",
+  "objective": "Les quatre cases du centre (d4, e4, d5, e5) sont les plus importantes : les pièces y contrôlent le plus de cases.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-centre:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-centre:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

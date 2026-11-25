@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-mat-escalier-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "L'escalier des deux tours",
+  "description": "Deux tours se relaient comme sur un escalier : l'une coupe une rangée, l'autre donne échec sur la suivante. Le roi recule jusqu'au bord.",
+  "objective": "Deux tours se relaient comme sur un escalier : l'une coupe une rangée, l'autre donne échec sur la suivante. Le roi recule jusqu'au bord.",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-escalier:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-escalier:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

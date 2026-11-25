@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-berger-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Se défendre du coup du berger",
+  "description": "Le coup du berger vise le pion f7 (ou f2), défendu seulement par le roi au début. Dame et fou l'attaquent ensemble.",
+  "objective": "Le coup du berger vise le pion f7 (ou f2), défendu seulement par le roi au début. Dame et fou l'attaquent ensemble.",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-berger:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-berger:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}
