@@ -24,11 +24,22 @@ test("assemblage cercle : périmètre exact des modules, DOM, styles, outil et d
   assert.deepEqual(preuve.outputs.map(s => s.path), ["index.html", "versions/v1.4/standalone.html"]);
 });
 
-test("assemblage cercle : octets préparés et courants identiques, archive exacte du livrable", async () => {
+test("assemblage cercle : archive exacte et entrées effectives du livrable conservées", async () => {
   for (const f of [...preuve.inputs, ...preuve.outputs]) {
     const archive = execFileSync("git", ["-c", "core.longpaths=true", "show", preuve.sourceRevision + ":" + f.path], { cwd, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
     assert.equal(sha(archive), f.sha256LF, "Archive : " + f.path);
-    assert.equal(sha(await lire(f.path)), f.sha256LF, "Courant : " + f.path);
+    if (f.path.startsWith("web/i18n/")) {
+      // Le constructeur lui-même reste contrôlé octet pour octet. Cette sélection
+      // suit son ordre d'itération ; une clé absente ou réordonnée change l'empreinte.
+      assert.deepEqual(f.consumedKeys, ["ideeAction", "ideeAvertissement"]);
+      const selection = texte => JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(texte)).filter(([k]) => f.consumedKeys.includes(k))));
+      assert.equal(sha(selection(archive)), f.sha256Selection, "Sélection archivée : " + f.path);
+      assert.equal(sha(selection(await lire(f.path))), f.sha256Selection, "Sélection courante : " + f.path);
+    } else {
+      assert.equal(f.consumedKeys, undefined);
+      assert.equal(f.sha256Selection, undefined);
+      assert.equal(sha(await lire(f.path)), f.sha256LF, "Courant : " + f.path);
+    }
   }
   assert.equal(preuve.outputs[0].sha256LF, preuve.outputs[1].sha256LF);
   assert.equal(preuve.reproduction.command, "python3 scripts/build-standalone.py --check");

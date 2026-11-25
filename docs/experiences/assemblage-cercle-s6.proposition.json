@@ -143,11 +143,21 @@
     },
     {
       "path": "web/i18n/en.json",
-      "sha256LF": "7b00ef7575feba4865aa7bbe9b4ef1e3c8d91e1806001e2b3b79b870cc9e6b19"
+      "sha256LF": "7b00ef7575feba4865aa7bbe9b4ef1e3c8d91e1806001e2b3b79b870cc9e6b19",
+      "consumedKeys": [
+        "ideeAction",
+        "ideeAvertissement"
+      ],
+      "sha256Selection": "4e3950ffeef8dd753d8d3a9b7b8ccdd2bebad61c7c39753add7da64daf86e9f8"
     },
     {
       "path": "web/i18n/fr.json",
-      "sha256LF": "31ea82c420d51a15e1f673a35946669746d93b93131ee932b803be262618eeba"
+      "sha256LF": "31ea82c420d51a15e1f673a35946669746d93b93131ee932b803be262618eeba",
+      "consumedKeys": [
+        "ideeAction",
+        "ideeAvertissement"
+      ],
+      "sha256Selection": "22787b259de1ec68d55c942b9df505eb0b3a8117b9b5f00805e2c769a6dcf240"
     }
   ],
   "outputs": [
