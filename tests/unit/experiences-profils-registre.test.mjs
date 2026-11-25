@@ -23,7 +23,8 @@ async function fixture(t, { publier = true } = {}) {
   const git = (...args) => execFileSync("git", ["-c", "core.autocrlf=false", ...args], { cwd, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim();
   await mkdir(join(cwd, "scripts/lib"), { recursive: true });
   await mkdir(join(cwd, "experiences"));
-  await writeFile(join(cwd, path), code);
+  for (const fichier of new Set(registre.profiles.map(p => p.implementation)))
+    await writeFile(join(cwd, fichier), await readFile(new URL(fichier, root), "utf8"));
   await writeFile(join(cwd, "experiences/profils.json"), JSON.stringify(registre));
   git("init", "-q");
   const commit = () => { git("add", "."); git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Fixture des profils"); git("update-ref", "refs/remotes/origin/main", "HEAD"); };
@@ -38,7 +39,7 @@ async function fixture(t, { publier = true } = {}) {
 test("profils : registre réel contrôlé sans corpus ni promotion d'adoption", async t => {
   const { cwd } = await fixture(t);
   const l = creerProfilsDepot(cwd), index = await l.verifierToutes();
-  assert.equal(index.size, 3);
+  assert.equal(index.size, 4);
   index.get("circle-lesson@1").sha256 = "0".repeat(64);
   assert.equal((await l.verifierToutes()).get("circle-lesson@1").sha256, sha(code));
   const rapport = await verifierExperiences(cwd);

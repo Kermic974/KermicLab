@@ -5,15 +5,19 @@ import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { validerProfilCercleV1 } from "./experiences-profils-cercle-v1.mjs";
+import { validerProfilCercleCatalogueV1 } from "./experiences-profils-cercle-catalogue-v1.mjs";
 
 const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true });
 const cheminRegistre = "experiences/profils.json";
 const implementation = "scripts/lib/experiences-profils-cercle-v1.mjs";
 const connus = new Map(["circle-lesson", "circle-placement", "circle-value-quiz"].map(id => [id + "@1", { implementation, valider: validerProfilCercleV1 }]));
+const implementationCatalogue = "scripts/lib/experiences-profils-cercle-catalogue-v1.mjs";
+connus.set("catalogue-circle-placement@1", { implementation: implementationCatalogue, valider: validerProfilCercleCatalogueV1 });
 const sha = s => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex");
 const cle = p => p.id + "@" + p.version;
 const schema = new Ajv2020({ strict: true, allErrors: true }).compile(JSON.parse(await readFile(new URL("../../experiences/schemas/profile-registry.schema.json", import.meta.url), "utf8")));
 const empreintesChargees = new Map([[implementation, readFile(new URL("./experiences-profils-cercle-v1.mjs", import.meta.url), "utf8").then(sha)]]);
+empreintesChargees.set(implementationCatalogue, readFile(new URL("./experiences-profils-cercle-catalogue-v1.mjs", import.meta.url), "utf8").then(sha));
 
 export function verifierHistoireProfils(etats, registre) {
   let avant = new Map();

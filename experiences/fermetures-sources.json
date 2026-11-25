@@ -307,6 +307,31 @@
         }
       },
       "lifecycle": "current"
+    },
+    {
+      "id": "catalogue-circle-runtime",
+      "version": 1,
+      "sourceRevision": "908b6f7970d606508a5a347319d95acc89c754d7",
+      "kind": "standalone-html",
+      "roots": [
+        "catalogue/trigo-cercle/page.html"
+      ],
+      "sources": [
+        {
+          "path": "catalogue/trigo-cercle/page.html",
+          "format": "html",
+          "sha256LF": "03d560a565b28423fffd7c06864c463f1ee976d90e6b9ea04a236dc4d7f81c04",
+          "imports": []
+        }
+      ],
+      "adoption": {
+        "status": "proposed",
+        "source": {
+          "path": "docs/decisions/0045-taches-preparees-et-identites-historiques-s6.md",
+          "anchor": "decisions-proposees"
+        }
+      },
+      "lifecycle": "current"
     }
   ]
 }

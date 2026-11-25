@@ -62,7 +62,15 @@ Les chemins de provenance des modules ne sont accessibles que dans la fermeture 
 
 Le test `tests/e2e/cercle-pilote-s6.test.mjs` passe localement à 1 280 et 360 px : options d'affichage, glissement réel du pointeur, saisie invalide sans mutation de l'angle, trois méthodes et cas tabulaire non applicable, huit leçons, huit tours de chacun des deux jeux avec tirage synthétique déterministe, réponses erronées, meilleurs scores V0 conservés, absence de journal apprenant créé et de requête externe. Le point de glissement est rendu visible avant interaction, sans clic forcé. Ces preuves locales ne remplacent ni une revue pédagogique/accessibilité ni la qualification globale sur le SHA livré ou sa vérification en production. La page distincte du catalogue, les revues, le manifeste de publication et les producteurs S7 restent à livrer.
 
-## Sources manuelles — travail restant
+## cercle-catalogue
+
+Les dix-huit définitions candidates couvrent la page distincte `catalogue/trigo-cercle/page.html` : quatre niveaux d'explication, visualisation, manipulation, dix exercices de placement, mission de la grande roue et lab. L'[inventaire](inventaire-pilote-cercle-catalogue-s6.json) lie chaque exercice à son ancre et à son ID historique `defi-N`. La fermeture HTML à la révision préparée conserve aussi les styles, scripts inline et hashes CSP ; la comparaison à l'annexe historique n'autorise que les métadonnées techniques ajoutées.
+
+Le profil proposé `catalogue-circle-placement` référence les consignes, les angles préparés et le contrôleur de cette page. Son barème utilise l'écart arrondi en degrés, les seuils 5°/15°, les points 10/5/0 et le bonus de série existants. Il n'est pas assimilé au barème de l'application autonome. Le profil n'évalue pas les expressions `Math.PI` et ne produit aucun résultat apprenant. Les cibles S4 candidates réutilisent le placement d'un angle sur le cercle, sous réserve de revue.
+
+Les dix contrôles historiques sont encore identifiés par leur ordre dans le moteur. L'inventaire conserve cette correspondance et signale la nécessité d'utiliser les identités persistantes avant réordonnancement ; les annotations seules ne changent pas le moteur. Le record `kermiclab:trigo-cercle:record` reste un agrégat exclu, et le self-test vide/inactif reste exclu. Les défis ne proposent actuellement que le pointeur pour placer la nacelle : une équivalence clavier n'est pas attestée ; le curseur de l'onglet application reste distinct. Les objets restent en `review`, sans attestation humaine. Mapping public, qualification navigateur, adoption, revues et publication restent requis.
+
+## Sources manuelles — poursuite
 
 Les huit leçons du cercle autonome disposent d'ancres persistantes, avec preuve de conservation de leurs textes, paramètres et prédicats. Leurs exercices candidats sont raccordés aux profils et à la fermeture préparée exacte, sans être publiables avant adoption et revue. La version technique du cercle est passée à 1.4.1 selon AGENTS.md ; le livrable et l'archive courante ont été régénérés par le script existant, sans changement de contenu pédagogique. Le snapshot historique à `6f121846` reste distinct de cette préparation annotée.
 

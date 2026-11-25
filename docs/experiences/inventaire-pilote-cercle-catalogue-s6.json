@@ -1,0 +1,215 @@
+{
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "preparedRevision": "908b6f7970d606508a5a347319d95acc89c754d7",
+  "sourceClosure": {
+    "id": "catalogue-circle-runtime",
+    "version": 1
+  },
+  "scope": "Page catalogue complète : quatre niveaux, modèle visuel, manipulation, dix défis, mission et lab ; revue, mapping public et qualification encore requis.",
+  "definitions": [
+    {
+      "id": "experience.mathematiques.cercle-catalogue-niveau-1",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-niveau-2",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-niveau-3",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-niveau-4",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-visualisation",
+      "version": 1,
+      "type": "visualization"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-application",
+      "version": 1,
+      "type": "manipulation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-1",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-2",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-3",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-4",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-5",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-6",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-7",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-8",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-9",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-10",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-grande-roue",
+      "version": 1,
+      "type": "mission"
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-lab",
+      "version": 1,
+      "type": "lab"
+    }
+  ],
+  "units": [
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-1",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-1",
+      "legacyEventId": "defi-1",
+      "sourceOrder": 1,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-2",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-2",
+      "legacyEventId": "defi-2",
+      "sourceOrder": 2,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-3",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-3",
+      "legacyEventId": "defi-3",
+      "sourceOrder": 3,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-4",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-4",
+      "legacyEventId": "defi-4",
+      "sourceOrder": 4,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-5",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-5",
+      "legacyEventId": "defi-5",
+      "sourceOrder": 5,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-6",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-6",
+      "legacyEventId": "defi-6",
+      "sourceOrder": 6,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-7",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-7",
+      "legacyEventId": "defi-7",
+      "sourceOrder": 7,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-8",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-8",
+      "legacyEventId": "defi-8",
+      "sourceOrder": 8,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-9",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-9",
+      "legacyEventId": "defi-9",
+      "sourceOrder": 9,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    },
+    {
+      "experience": {
+        "id": "experience.mathematiques.cercle-catalogue-defi-10",
+        "version": 1
+      },
+      "sourceAnchor": "catalogue-cercle-defi-10",
+      "legacyEventId": "defi-10",
+      "sourceOrder": 10,
+      "note": "Le moteur historique émet encore defi-N depuis son indice ; le mapping doit contrôler cet ordre avant publication et être adapté avant tout réordonnancement."
+    }
+  ],
+  "excluded": [
+    {
+      "key": "kermiclab:trigo-cercle:record",
+      "kind": "aggregate",
+      "reason": "Un record ne permet pas de reconstruire des tentatives."
+    },
+    {
+      "key": "self-test",
+      "kind": "inactive-tab",
+      "reason": "Onglet prévu, questions vides et actif false dans le registre réel."
+    }
+  ]
+}

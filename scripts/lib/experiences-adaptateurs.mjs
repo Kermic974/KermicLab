@@ -7,7 +7,7 @@ const empreinte = v => createHash("sha256").update(JSON.stringify(v)).digest("he
 const objet = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const champsPedagogiques = new Set(["intro", "memo", "paragraphes", "aRetenir", "histoire", "conclusion", "titre", "description", "conseil",
   "title", "text", "task", "check", "start", "opts", "question", "q", "explication", "pourquoi", "solution", "indices", "indice",
-  "actions", "constraints", "parameters", "interactions", "limits", "successCriteria", "TAILLE", "NIVEAUX", "creerPartie", "deplacer", "peutBouger"]);
+  "actions", "constraints", "parameters", "interactions", "limits", "successCriteria", "libelle", "rendu", "TAILLE", "NIVEAUX", "creerPartie", "deplacer", "peutBouger"]);
 
 /** Canonicalise un AST, pas du code exécuté. L'ordre des instructions/tableaux est conservé. */
 export function astCanonique(v) {

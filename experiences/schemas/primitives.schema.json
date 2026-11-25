@@ -513,7 +513,8 @@
             "circle-lesson",
             "circle-placement",
             "circle-value-quiz",
-            "chess-sequence"
+            "chess-sequence",
+            "catalogue-circle-placement"
           ]
         },
         "version": {

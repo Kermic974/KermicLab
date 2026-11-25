@@ -21,6 +21,13 @@
       "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
       "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
       "status": "supported"
+    },
+    {
+      "id": "catalogue-circle-placement",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-catalogue-v1.mjs",
+      "sha256": "f81500c8fd41ba6b2b76a21b62cb0c7eb16098087ad88e8e2f8b5534f4a9c2e3",
+      "status": "supported"
     }
   ]
 }

@@ -1,19 +1,60 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.kermiclab.online/s6/profile-registry.schema.json",
-  "type": "object", "additionalProperties": false, "required": ["formatVersion", "profiles"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "profiles"
+  ],
   "properties": {
-    "formatVersion": { "const": 1 },
-    "profiles": { "type": "array", "maxItems": 100, "items": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "version", "implementation", "sha256", "status"],
-      "properties": {
-        "id": { "enum": ["circle-lesson", "circle-placement", "circle-value-quiz", "chess-sequence"] },
-        "version": { "type": "integer", "minimum": 1, "maximum": 1000000 },
-        "implementation": { "type": "string", "pattern": "^scripts/lib/experiences-profils-(?:cercle|echecs)-v[1-9][0-9]*\\.mjs(?![\\s\\S])" },
-        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])" },
-        "status": { "enum": ["supported", "deprecated"] }
+    "formatVersion": {
+      "const": 1
+    },
+    "profiles": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "implementation",
+          "sha256",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "circle-lesson",
+              "circle-placement",
+              "circle-value-quiz",
+              "chess-sequence",
+              "catalogue-circle-placement"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "implementation": {
+            "type": "string",
+            "pattern": "^scripts/lib/experiences-profils-(?:cercle|cercle-catalogue|echecs)-v[1-9][0-9]*\\.mjs(?![\\s\\S])"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "deprecated"
+            ]
+          }
+        }
       }
-    } }
+    }
   }
 }
