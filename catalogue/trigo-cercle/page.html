@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-UB7Wum3hUbhhgdQ06ORSxQni7q4S9Z8IXwkBkUXA2OA='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-fLnvJRRiXqs65USzNdLhtIGdujf0y19UMCis8j2bcU8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Le cercle trigonométrique – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "trigo-cercle",
   "titre": "Le cercle trigonométrique",
   "sujet": "mathematiques/trigonometrie",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "date": "2026-10-31",
   "langue": "fr",
   "onglets": ["explication", "application", "mise-en-situation", "self-test"]
@@ -361,7 +361,7 @@ const Evenements = (() => {
         const gain = ecartDeg <= 5 ? 10 : ecartDeg <= 15 ? 5 : 0;
         serie = gain ? serie + 1 : 0; points += gain + (gain && serie >= 3 ? 5 : 0);
         sortie("points").textContent = points; sortie("serie").textContent = serie;
-        const exercice = `defi-${indice + 1}`, essai = Math.min((essais.get(exercice) ?? 0) + 1, 99);
+        const exercice = DEFIS[indice].legacyEventId ?? `defi-${indice + 1}`, essai = Math.min((essais.get(exercice) ?? 0) + 1, 99);
         essais.set(exercice, essai);
         signaler("reponse", { exercice, correct: gain > 0, essai });
         if (!gain) signaler("indice", { exercice, rang: 1 });
