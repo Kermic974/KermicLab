@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
-- **Sélection de publication S6** : résolution exacte, projection déterministe et schéma fermé de manifeste préparés, avec refus des statuts non publiables, dérogations périmées, fermetures non adoptées et dépendances omises. Contrôleur de preuves et raccordement au build encore requis. / Prepare exact publication selection, deterministic projection and a closed manifest schema; proof verification and build integration remain pending.
+- **Sélection de publication S6** : résolution exacte, projection déterministe, manifeste fermé, contrôle sémantique et lecture des documents Git archivés préparés. Statuts non publiables, dérogations périmées, fermetures non adoptées et dépendances omises sont refusés. Raccordement des preuves réelles de conservation/couverture et du build encore requis. / Prepare exact publication selection, deterministic projection, manifest semantics and archived Git documents; real conservation/coverage proofs and build integration remain pending.
 
 - **Quatre énigmes d'échecs S6** : profil distinct de mat en un coup, exercices canoniques et lab versionné pour les inclure. Le lecteur restitue les contenus des templates sans les exécuter ; les mats légaux sont qualifiés séparément par le moteur. Complément proposé D6-P9, sans promotion de statut ni résultat apprenant. / Prepare mate-in-one puzzles with their real controller and complete inert-template descriptions.
 

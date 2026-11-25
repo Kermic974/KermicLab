@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, rm, realpath } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve, dirname, basename } from "node:path";
+import { execFileSync } from "node:child_process";
+import { creerLecteurPreuvesPublication } from "../../scripts/lib/experiences-publication-preuves.mjs";
+
+async function depot(t) {
+  const parent = await realpath(tmpdir()), root = await mkdtemp(join(parent, "kermiclab-publication-"));
+  t.after(async () => {
+    const cible = resolve(root);
+    if (dirname(cible) !== parent || !basename(cible).startsWith("kermiclab-publication-")) throw new Error("Nettoyage hors dossier de test.");
+    await rm(cible, { recursive: true, force: true });
+  });
+  const git = (...args) => execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { cwd: root, windowsHide: true, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim();
+  git("init", "-q");
+  await mkdir(join(root, "docs")); await writeFile(join(root, "docs/preuve.md"), "# Adoption\n\nPreuve synthétique.\n");
+  git("add", "docs/preuve.md"); git("commit", "-qm", "preuve initiale");
+  return { root, git, revision: git("rev-parse", "HEAD") };
+}
+const doc = { path: "docs/preuve.md", anchor: "adoption" };
+
+test("preuves publication : lecture de l'archive exacte, indépendante du document courant", async t => {
+  const { root, revision } = await depot(t), lecteur = creerLecteurPreuvesPublication(root);
+  assert.equal(await lecteur.instantane(), revision);
+  await writeFile(join(root, doc.path), "# Autre titre\n\nDocument courant modifié.\n");
+  assert.equal(await lecteur.verifierDocument(doc, revision), true);
+  await assert.rejects(lecteur.verifierDocument({ ...doc, anchor: "autre-titre" }, revision), /Section documentaire/);
+});
+
+test("preuves publication : snapshot figé, commit étranger, blob et référence mobile refusés", async t => {
+  const { root, git, revision } = await depot(t), lecteur = creerLecteurPreuvesPublication(root);
+  await lecteur.instantane();
+  const blob = git("rev-parse", "HEAD:docs/preuve.md"), etranger = git("commit-tree", git("rev-parse", "HEAD^{tree}"), "-m", "autre racine");
+  await writeFile(join(root, "docs/nouveau.md"), "# Adoption\n\nAutre preuve.\n");
+  git("add", "docs/nouveau.md"); git("commit", "-qm", "après snapshot");
+  const suivant = git("rev-parse", "HEAD");
+  for (const r of ["HEAD", blob, etranger, suivant]) await assert.rejects(lecteur.verifierDocument(doc, r));
+  assert.equal(await lecteur.verifierDocument(doc, revision), true);
+  assert.equal(await creerLecteurPreuvesPublication(root).verifierDocument({ path: "docs/nouveau.md", anchor: "adoption" }, suivant), true);
+});
+
+test("preuves publication : chemins privés, traversées, document absent et arbre Git refusés", async t => {
+  const { root, git } = await depot(t);
+  await mkdir(join(root, "docs/dossier.md")); await writeFile(join(root, "docs/dossier.md/texte.md"), "# Adoption\n");
+  git("add", "docs/dossier.md/texte.md"); git("commit", "-qm", "arbre documentaire");
+  const revision = git("rev-parse", "HEAD"), lecteur = creerLecteurPreuvesPublication(root);
+  for (const path of ["worker/secret.md", "catalogue-prive/test/fiche.md", "docs/../preuve.md", "docs//preuve.md", "docs/absent.md", "docs/dossier.md"])
+    await assert.rejects(lecteur.verifierDocument({ path, anchor: "adoption" }, revision));
+});
+
+test("preuves publication : blob de lien, contenu non UTF-8 et ancre ambiguë refusés", async t => {
+  const { root, git } = await depot(t);
+  await writeFile(join(root, "docs/cible.txt"), "preuve.md");
+  const lien = git("hash-object", "-w", "docs/cible.txt");
+  git("update-index", "--add", "--cacheinfo", "120000," + lien + ",docs/lien.md");
+  await writeFile(join(root, "docs/invalide.md"), Buffer.from([255]));
+  await writeFile(join(root, "docs/ambigu.md"), "# Adoption\n\n# Adoption\n");
+  git("add", "docs/invalide.md", "docs/ambigu.md"); git("commit", "-qm", "preuves refusées");
+  const revision = git("rev-parse", "HEAD"), lecteur = creerLecteurPreuvesPublication(root);
+  for (const path of ["docs/lien.md", "docs/invalide.md", "docs/ambigu.md"])
+    await assert.rejects(lecteur.verifierDocument({ path, anchor: "adoption" }, revision));
+});
+
+test("preuves publication : dépôt incomplet et sous-dossier ne prouvent pas une adoption", async t => {
+  const { root, revision } = await depot(t);
+  await assert.rejects(creerLecteurPreuvesPublication(join(root, "docs")).verifierDocument(doc, revision), /Racine Git/);
+  await writeFile(join(root, ".git/shallow"), revision + "\n");
+  await assert.rejects(creerLecteurPreuvesPublication(root).verifierDocument(doc, revision), /Historique/);
+});

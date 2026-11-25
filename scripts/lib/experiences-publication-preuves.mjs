@@ -1,0 +1,60 @@
+import { realpath } from "node:fs/promises";
+import { resolve } from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { extraireSectionDocumentaire } from "./experiences-sources.mjs";
+
+const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true });
+const revisionExacte = r => typeof r === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(r);
+const cheminDocument = p => typeof p === "string" && /^(?:docs|catalogue|Sample\/lab)\/[A-Za-z0-9._/-]+\.md(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
+
+/** Lecteur de preuves archivées, figé sur un commit du dépôt ; aucune écriture. */
+export function creerLecteurPreuvesPublication(cwd, revision = null) {
+  const root = resolve(cwd), commits = new Map(), documents = new Map();
+  async function git(args) {
+    return (await executer("git", ["-c", "core.longpaths=true", ...args], { cwd: root, windowsHide: true, encoding: "buffer", maxBuffer: 16 * 1024 * 1024 })).stdout;
+  }
+  let initialisation;
+  async function instantane() {
+    initialisation ||= (async () => {
+      const sommet = decoder.decode(await git(["rev-parse", "--show-toplevel"])).trim();
+      if (await realpath(sommet) !== await realpath(root)) throw new Error("Racine Git exacte requise pour la publication.");
+      if (decoder.decode(await git(["rev-parse", "--is-shallow-repository"])).trim() !== "false") throw new Error("Historique de publication incomplet.");
+      const head = decoder.decode(await git(["rev-parse", "HEAD"])).trim(), cible = revision ?? head;
+      if (!revisionExacte(cible) || decoder.decode(await git(["cat-file", "-t", cible])).trim() !== "commit") throw new Error("Commit exact de publication requis.");
+      await git(["merge-base", "--is-ancestor", cible, head]);
+      return cible;
+    })();
+    return initialisation;
+  }
+  async function verifierCommit(r) {
+    if (!revisionExacte(r)) throw new Error("Révision documentaire exacte requise.");
+    if (!commits.has(r)) commits.set(r, (async () => {
+      const cible = await instantane();
+      if (decoder.decode(await git(["cat-file", "-t", r])).trim() !== "commit") throw new Error("Preuve documentaire hors commit.");
+      await git(["merge-base", "--is-ancestor", r, cible]);
+    })());
+    await commits.get(r);
+  }
+  async function lireDocument(path, r) {
+    if (!cheminDocument(path)) throw new Error("Chemin documentaire public interdit.");
+    await verifierCommit(r);
+    const cle = r + ":" + path;
+    if (!documents.has(cle)) documents.set(cle, (async () => {
+      const lignes = decoder.decode(await git(["ls-tree", "-z", r, "--", path])).split("\0").filter(Boolean);
+      if (lignes.length !== 1) throw new Error("Document archivé absent.");
+      const tab = lignes[0].indexOf("\t"), [mode, type, blob] = lignes[0].slice(0, tab).split(" ");
+      if (lignes[0].slice(tab + 1) !== path || !["100644", "100755"].includes(mode) || type !== "blob") throw new Error("Document Git régulier requis.");
+      return decoder.decode(await git(["cat-file", "blob", blob]));
+    })());
+    return documents.get(cle);
+  }
+  return {
+    instantane,
+    async verifierDocument(ref, r) {
+      if (!ref || typeof ref.anchor !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(ref.anchor)) throw new Error("Ancre documentaire requise.");
+      extraireSectionDocumentaire(await lireDocument(ref.path, r), ref.anchor);
+      return true;
+    }
+  };
+}
