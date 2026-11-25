@@ -382,6 +382,31 @@
         }
       },
       "lifecycle": "current"
+    },
+    {
+      "id": "chess-runtime",
+      "version": 1,
+      "sourceRevision": "5e9b85a7a6a295ee8873d7109c2d176aa31d8800",
+      "kind": "standalone-html",
+      "roots": [
+        "catalogue/echecs/page.html"
+      ],
+      "sources": [
+        {
+          "path": "catalogue/echecs/page.html",
+          "format": "html",
+          "sha256LF": "5de38ea4223ca69e3e6f9761f14752d136fa818524fb0a9cd6dfc9e6c881b758",
+          "imports": []
+        }
+      ],
+      "adoption": {
+        "status": "proposed",
+        "source": {
+          "path": "docs/decisions/0045-taches-preparees-et-identites-historiques-s6.md",
+          "anchor": "decisions-proposees"
+        }
+      },
+      "lifecycle": "current"
     }
   ]
 }

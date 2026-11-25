@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Préparation des séquences d'échecs S6** : ancres et clés locales historiques ajoutées sans modifier la page pédagogique ; profil `chess-sequence` v1 figé pour les 21 séquences réelles. FEN/UCI, étapes et réponses adverses sont contrôlés statiquement ; le moteur qualifie séparément leur légalité. Objets canoniques et intégration publique encore requis. / Prepare frozen chess-sequence bindings while preserving local identities and keeping runtime qualification separate.
+
 - **2048, candidats S6** : dix-neuf définitions préparées depuis la page conservée (règles, modèle/manipulation, cinq guides et missions, cinq stratégies, lab). Aucun questionnaire inventé ni agrégat V0 transformé en maîtrise. Qualification locale des trois commandes et de l'objectif 16 sur deux tailles d'écran ; cibles/méthodes S7, revue et publication encore requises. / Prepare existing 2048 resources and qualify local controls while preserving historical aggregates.
 
 - **Identités des défis du cercle catalogue** : moteur 1.1.1 raccordé à `legacyEventId`, anciennes cibles et règles conservées ; fermeture v1 archivée et dix-huit candidats versionnés vers la préparation v2. Parcours ordinateur/mobile et après inversion des dix défis : événements v1, essais, indices, fin de mission et record V0 conservés. / Preserve catalogue-circle identities across reordering and qualify the real event handshake without reconstructing learner attempts.

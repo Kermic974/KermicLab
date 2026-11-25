@@ -39,7 +39,7 @@ async function fixture(t, { publier = true } = {}) {
 test("profils : registre réel contrôlé sans corpus ni promotion d'adoption", async t => {
   const { cwd } = await fixture(t);
   const l = creerProfilsDepot(cwd), index = await l.verifierToutes();
-  assert.equal(index.size, 4);
+  assert.equal(index.size, 5);
   index.get("circle-lesson@1").sha256 = "0".repeat(64);
   assert.equal((await l.verifierToutes()).get("circle-lesson@1").sha256, sha(code));
   const rapport = await verifierExperiences(cwd);

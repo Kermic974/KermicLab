@@ -86,6 +86,16 @@ Le test `tests/e2e/2048-pilote-s6.test.mjs` passe localement à 1 280 et 360 px 
 
 ## Sources manuelles — suite du pilote
 
+## echecs-preparation
+
+La page possède désormais des ancres techniques sur les six grades, vingt leçons, trente-sept exercices et quatre énigmes distinctes, avec preuve de conservation de la page entière depuis l'annexe historique. Les trente-sept clés originales `<lecon.id>/<index>` sont conservées en `legacyStorageId` ; elles ne sont ni tronquées ni converties en `legacyEventId`. Les annotations ne changent pas encore la fonction d'identité du moteur de progression.
+
+Le profil préparé `chess-sequence` v1 vérifie les vingt-et-un exercices de coups et leurs références exactes dans une fermeture HTML proposée. Les contrôles statiques portent sur la forme FEN, les UCI, les listes acceptées, `but: mat`, les réponses adverses préparées (chaîne ou correspondance), les pièges, consignes, indices et explications. Les contrôleurs et méthodes de légalité/mat du moteur sont référencés ; aucun coup ni callback n'est exécuté par le lecteur. La présence de `but: mat` conserve la priorité du prédicat réel sur une éventuelle liste `accepte`, sans transformer un coup accepté en liste de tous les coups légaux.
+
+Les tests ciblés du profil, du registre et du moteur de l'Académie passent (27 cas). Le moteur s'exécute seulement dans son contexte de qualification contrôlé ; cette preuve est séparée de la lecture S6 et ne vaut pas revue humaine. Les définitions canoniques, le raccordement des identités au runtime, la couverture des quatre énigmes, les autres ressources du jeu et la qualification navigateur restent à livrer. Aucun résultat, essai ou état de maîtrise n'est créé à partir des sauvegardes.
+
+## Sources manuelles — étapes restantes
+
 Les huit leçons du cercle autonome disposent d'ancres persistantes, avec preuve de conservation de leurs textes, paramètres et prédicats. Leurs exercices candidats sont raccordés aux profils et à la fermeture préparée exacte, sans être publiables avant adoption et revue. La version technique du cercle est passée à 1.4.1 selon AGENTS.md ; le livrable et l'archive courante ont été régénérés par le script existant, sans changement de contenu pédagogique. Le snapshot historique à `6f121846` reste distinct de cette préparation annotée.
 
 La page du catalogue du cercle et l'application autonome utilisent des dispositifs distincts. Les leçons et défis paramétriques de `src/pedagogy/` dépendent aussi de données/mathématiques importées : la fermeture de ces dépendances doit être documentée avant publication, sans exécuter les sources dans l'adaptateur. Les jeux ont actuellement des cibles de Notion, sans MicroSkills diagnostiques suffisantes ; le lab a aussi des questions hors des trois MicroSkills adoptées. Des compléments de cibles et de critères restent à préparer/faire adopter pour S7.
