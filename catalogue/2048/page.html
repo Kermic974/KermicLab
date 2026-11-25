@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-IpR2zTyOVuh2b/KLhZIMHjjK5r0TB+bgrbs5lbIQT2E=' 'sha256-kSWHX77VKwqaQmGZ8gJfkbmlHi+Wnf81n6kiA6F2Hs0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-DftQXaDxWRc8jY1hdHgMuEmIEhJQrI8u0vhDhXiStyA=' 'sha256-4otKueo0d6WuC91MgfkOr+RyARFL/0OnpXZyKyVVeCw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>2048 – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -170,11 +170,11 @@ const Trophees = (() => {
   <section class="carte">
     <h2>Les réflexes du champion</h2>
     <div class="grille-grades">
-      <article class="grade"><h3>1. Garde ton grand nombre</h3><p>Choisis un coin et essaie d’y laisser ta plus grande tuile. Déplace-toi surtout dans deux directions pour éviter de la déranger.</p></article>
-      <article class="grade"><h3>2. Prépare les fusions</h3><p>Regarde les tuiles qui se suivront après ton prochain coup. Deux petites fusions préparées valent mieux qu’un mouvement au hasard.</p></article>
-      <article class="grade"><h3>3. Ne remplis pas la grille</h3><p>Chaque coup qui ne fusionne rien ajoute une tuile. Si le plateau se remplit, cherche une fusion avant de changer de direction.</p></article>
-      <article class="grade"><h3>4. Pense à la chaîne</h3><p>Une fusion peut libérer une case ou rapprocher deux tuiles utiles. Anticipe le coup d’après avant de déplacer.</p></article>
-      <article class="grade"><h3>5. Le calme du Pro</h3><p>Garde une ligne ordonnée et protège ton coin. Si un coup ne change rien, essaie une autre direction plutôt que d’insister.</p></article>
+      <article class="grade" data-experience-id="jeu-2048-conseil-1"><h3>1. Garde ton grand nombre</h3><p>Choisis un coin et essaie d’y laisser ta plus grande tuile. Déplace-toi surtout dans deux directions pour éviter de la déranger.</p></article>
+      <article class="grade" data-experience-id="jeu-2048-conseil-2"><h3>2. Prépare les fusions</h3><p>Regarde les tuiles qui se suivront après ton prochain coup. Deux petites fusions préparées valent mieux qu’un mouvement au hasard.</p></article>
+      <article class="grade" data-experience-id="jeu-2048-conseil-3"><h3>3. Ne remplis pas la grille</h3><p>Chaque coup qui ne fusionne rien ajoute une tuile. Si le plateau se remplit, cherche une fusion avant de changer de direction.</p></article>
+      <article class="grade" data-experience-id="jeu-2048-conseil-4"><h3>4. Pense à la chaîne</h3><p>Une fusion peut libérer une case ou rapprocher deux tuiles utiles. Anticipe le coup d’après avant de déplacer.</p></article>
+      <article class="grade" data-experience-id="jeu-2048-conseil-5"><h3>5. Le calme du Pro</h3><p>Garde une ligne ordonnée et protège ton coin. Si un coup ne change rien, essaie une autre direction plutôt que d’insister.</p></article>
     </div>
     <p><button class="action" type="button" data-action="defi">Jouer un défi</button></p>
   </section>
@@ -184,11 +184,11 @@ const Trophees = (() => {
 const Moteur2048 = (() => {
   const TAILLE = 4;
   const NIVEAUX = [
-    { id: "noob", nom: "Noob", cible: 16, description: "Découvre les déplacements et les premières fusions.", conseil: "Garde tes petites tuiles côte à côte." },
-    { id: "debutant", nom: "Débutant", cible: 32, description: "Commence à ranger les tuiles dans un coin.", conseil: "Choisis un coin pour ta plus grande tuile." },
-    { id: "intermediaire", nom: "Intermédiaire", cible: 64, description: "Enchaîne plusieurs fusions en protégeant ton espace.", conseil: "Évite de déplacer ta grande tuile hors de son coin." },
-    { id: "avance", nom: "Avancé", cible: 128, description: "Organise les valeurs pour préparer des chaînes.", conseil: "Garde une ligne ordonnée du plus grand au plus petit." },
-    { id: "pro", nom: "Pro", cible: 2048, description: "Maîtrise le plateau et atteins la tuile 2048.", conseil: "Anticipe la prochaine fusion avant chaque déplacement." }
+    { experienceId: "jeu-2048-grade-noob", id: "noob", nom: "Noob", cible: 16, description: "Découvre les déplacements et les premières fusions.", conseil: "Garde tes petites tuiles côte à côte." },
+    { experienceId: "jeu-2048-grade-debutant", id: "debutant", nom: "Débutant", cible: 32, description: "Commence à ranger les tuiles dans un coin.", conseil: "Choisis un coin pour ta plus grande tuile." },
+    { experienceId: "jeu-2048-grade-intermediaire", id: "intermediaire", nom: "Intermédiaire", cible: 64, description: "Enchaîne plusieurs fusions en protégeant ton espace.", conseil: "Évite de déplacer ta grande tuile hors de son coin." },
+    { experienceId: "jeu-2048-grade-avance", id: "avance", nom: "Avancé", cible: 128, description: "Organise les valeurs pour préparer des chaînes.", conseil: "Garde une ligne ordonnée du plus grand au plus petit." },
+    { experienceId: "jeu-2048-grade-pro", id: "pro", nom: "Pro", cible: 2048, description: "Maîtrise le plateau et atteins la tuile 2048.", conseil: "Anticipe la prochaine fusion avant chaque déplacement." }
   ];
   function creerPartie(hasard = Math.random) {
     const partie = { grille: Array(TAILLE * TAILLE).fill(0), score: 0, terminee: false };
@@ -243,7 +243,7 @@ const Moteur2048 = (() => {
   return Object.freeze({ TAILLE, NIVEAUX, creerPartie, ajouterTuile, peutBouger, deplacer });
 })();
 </script>
-<script>
+<script data-experience-id="jeu-2048-interface">
 (() => {
   const M = Moteur2048, registre = [];
   function enregistrerOnglet(def) { registre.push(def); }
@@ -280,8 +280,8 @@ const Moteur2048 = (() => {
     })) })
   });
 
-  enregistrerOnglet({ id: "explication", titre: "Règles", rendu(p) { p.append(document.getElementById("tpl-regles").content.cloneNode(true)); } });
-  enregistrerOnglet({ id: "application", titre: "Jouer", rendu(p) {
+  enregistrerOnglet({ experienceId: "jeu-2048-controle-explication", id: "explication", titre: "Règles", rendu(p) { p.append(document.getElementById("tpl-regles").content.cloneNode(true)); } });
+  enregistrerOnglet({ experienceId: "jeu-2048-controle-application", id: "application", titre: "Jouer", rendu(p) {
     p.append(document.getElementById("tpl-jeu").content.cloneNode(true));
     const plateau = p.querySelector('[data-zone="plateau"]'), sortieScore = p.querySelector('[data-sortie="score"]');
     const sortieRecord = p.querySelector('[data-sortie="record"]'), objectif = p.querySelector('[data-sortie="objectif"]');
@@ -365,16 +365,16 @@ const Moteur2048 = (() => {
       carte.append(h, desc, conseil, bouton); academie.zone.append(carte);
     });
   }
-  enregistrerOnglet({ id: "academie", titre: "Académie", rendu(p) {
+  enregistrerOnglet({ experienceId: "jeu-2048-controle-academie", id: "academie", titre: "Académie", rendu(p) {
     p.append(document.getElementById("tpl-academie").content.cloneNode(true));
     academie.zone = p.querySelector('[data-zone="grades"]'); academie.progres = p.querySelector('[data-sortie="progression"]');
     afficherAcademie();
   } });
-  enregistrerOnglet({ id: "mise-en-situation", titre: "Défis", rendu(p) {
+  enregistrerOnglet({ experienceId: "jeu-2048-controle-mise-en-situation", id: "mise-en-situation", titre: "Défis", rendu(p) {
     p.append(document.getElementById("tpl-defis").content.cloneNode(true));
     p.querySelector('[data-action="defi"]').addEventListener("click", () => { jeu.demarrer(0); ouvrirOnglet("application"); });
   } });
-  enregistrerOnglet({ id: "self-test", titre: "Auto-évaluation", actif: false, rendu() {} });
+  enregistrerOnglet({ experienceId: "jeu-2048-controle-self-test", id: "self-test", titre: "Auto-évaluation", actif: false, rendu() {} });
   document.addEventListener("keydown", (e) => {
     const direction = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
     if (!direction || !document.getElementById("panneau-application") || document.getElementById("panneau-application").hidden) return;
