@@ -357,6 +357,31 @@
         }
       },
       "lifecycle": "current"
+    },
+    {
+      "id": "game-2048-runtime",
+      "version": 1,
+      "sourceRevision": "828ca7b628366ef38c21e45e3391c2c0d77727ef",
+      "kind": "standalone-html",
+      "roots": [
+        "catalogue/2048/page.html"
+      ],
+      "sources": [
+        {
+          "path": "catalogue/2048/page.html",
+          "format": "html",
+          "sha256LF": "14ef9560350696c1ab8f044e543d37970adf2548056bd980faf78cd8b66ae268",
+          "imports": []
+        }
+      ],
+      "adoption": {
+        "status": "proposed",
+        "source": {
+          "path": "docs/experiences/pilote-s6.md",
+          "anchor": "jeu-2048"
+        }
+      },
+      "lifecycle": "current"
     }
   ]
 }

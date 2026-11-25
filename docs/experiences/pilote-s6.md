@@ -74,6 +74,18 @@ Le test `tests/e2e/cercle-catalogue-pilote-s6.test.mjs` passe à 1 280 et 360 px
 
 ## Sources manuelles — poursuite
 
+## jeu-2048
+
+Les dix-neuf candidats couvrent les règles, le plateau, la manipulation, les cinq guides/objectifs préparés (16, 32, 64, 128 et 2048), les cinq conseils de stratégie et leur lab. L'[inventaire 2048](inventaire-pilote-2048-s6.json) lie chaque objectif au grade réel et à son rang dans `NIVEAUX`. Le modèle et le contrôleur restent dans la fermeture HTML exacte, à la révision préparée `828ca7b6` ; seuls des identifiants techniques et hashes CSP ont été ajoutés depuis le relevé historique. Aucun exercice de questionnaire ni résultat de partie n'est inventé.
+
+Les missions reprennent la condition `max(grille) >= cible` du rang sélectionné dans le contrôleur existant, avec la même manipulation de grille. Le moteur conserve les quatre directions, une fusion au plus par tuile et par coup, l'apparition d'une tuile après un déplacement effectif et la fin de partie quand aucun mouvement n'est possible. Le lecteur ne joue pas de partie et ne matérialise pas les tirages. Les ressources visent la fusion de tuiles ou la planification sur grille ; le lien éditorial avec les puissances n'est pas transformé automatiquement en preuve de compétence mathématique.
+
+Les noms de grades, le déblocage, le record et la meilleure tuile restent des éléments du jeu, sans équivalence scolaire. La sauvegarde `kermiclab:2048` reste un agrégat V0 exclu ; aucun historique d'essais, événement ou maîtrise n'en est reconstruit. Les cinq missions signalent l'absence de MicroSkill diagnostique adopté ; elles ne sont pas des évaluations S7 prêtes à décider. Le self-test inactif reste exclu. Les objets restent en `review`, sans revue pédagogique/accessibilité attestée.
+
+Le test `tests/e2e/2048-pilote-s6.test.mjs` passe localement à 1 280 et 360 px : cinq objectifs sélectionnables à partir d'une sauvegarde V0 synthétique, objectif 16 atteint par boutons, clavier et glissement réel, nouvelle partie, sauvegarde `debloque`/`record`/`meilleureTuile` conservée, absence de journal créé, de débordement et de requête externe. Le modèle est exécuté uniquement dans ce contexte de qualification pour choisir une commande ; seul le contrôle UI fait évoluer la partie affichée. Cet essai ne prétend pas avoir gagné les cinq objectifs ni prouver un déploiement. Les tests du moteur vérifient séparément les créations reproductibles, les directions, les fusions uniques, les coups nuls et les fins de partie. Qualification globale CI, méthodes/cibles S7, adoption, revue et publication restent à livrer.
+
+## Sources manuelles — suite du pilote
+
 Les huit leçons du cercle autonome disposent d'ancres persistantes, avec preuve de conservation de leurs textes, paramètres et prédicats. Leurs exercices candidats sont raccordés aux profils et à la fermeture préparée exacte, sans être publiables avant adoption et revue. La version technique du cercle est passée à 1.4.1 selon AGENTS.md ; le livrable et l'archive courante ont été régénérés par le script existant, sans changement de contenu pédagogique. Le snapshot historique à `6f121846` reste distinct de cette préparation annotée.
 
 La page du catalogue du cercle et l'application autonome utilisent des dispositifs distincts. Les leçons et défis paramétriques de `src/pedagogy/` dépendent aussi de données/mathématiques importées : la fermeture de ces dépendances doit être documentée avant publication, sans exécuter les sources dans l'adaptateur. Les jeux ont actuellement des cibles de Notion, sans MicroSkills diagnostiques suffisantes ; le lab a aussi des questions hors des trois MicroSkills adoptées. Des compléments de cibles et de critères restent à préparer/faire adopter pour S7.
