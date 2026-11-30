@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
-- **Assistant : Lia, guide d'expédition, tranche V3** (ADR 0046) : « À quoi ça sert ? » montre, sans IA, jusqu'à trois métiers qui utilisent la notion ouverte (avec un geste professionnel), cite l'ONISEP et France Travail avec leur licence, et ouvre le métier dans l'Espace Métiers (trophée Visionnaire). Un nouvel interrupteur « Je suis un adulte » ajoute les repères nationaux de la DEPP (« Le savais-tu ? »), jamais montrés aux élèves. / Assistant: "What is it for?" shows related jobs with cited open data; adults can see national benchmarks.
+- **Assistant : Lia, guide d'expédition, tranche V3** (ADR 0046) : « À quoi ça sert ? » montre, sans IA, jusqu'à trois métiers qui utilisent la notion ouverte (avec un geste professionnel), cite l'ONISEP et France Travail avec leur licence, et ouvre le métier dans l'Espace Métiers (trophée Visionnaire). Une nouvelle case « Je suis un adulte » ajoute les repères nationaux de la DEPP (« Le savais-tu ? »), jamais montrés aux élèves. / Assistant: "What is it for?" shows related jobs with cited open data; adults can see national benchmarks.
 
 - **Assistant : Lia, guide d'expédition, tranche V2** (ADR 0046) : Lia se présente dans le chat avec son visage ; sur une notion ouverte, elle répond sans IA à « Qu'est-ce que je dois savoir avant ? », « Et après ? », « Un jeu sur cette notion » et « Lance une expédition » (parcours de 5 étapes au plus tiré des prérequis, avec l'avancement d'après ta maîtrise) ; « Où j'en suis ? » ajoute une boussole ; trois trophées d'explorateur (Enquêteur, Cartographe, Éclaireur) sont calculés sur l'appareil. / Assistant: Lia's face, expeditions, compass and explorer trophies, all without AI.
 

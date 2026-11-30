@@ -63,7 +63,7 @@ Toujours aucune table, aucun texte conservé, aucune dépendance ni paramètre d
    type `donnees-ouvertes` (producteur, jeu, licence, date d'extraction, adresse). Le navigateur n'affiche que les
    adresses https de `www.data.gouv.fr`, `data.gouv.fr` et `data.education.gouv.fr`. Un clic ouvre le métier dans
    l'Espace Métiers et compte pour le trophée **Visionnaire** (3 métiers découverts).
-3. **« Le savais-tu ? »** réservé aux adultes (arbitrage du propriétaire) : l'interrupteur « Je suis un adulte (parent,
+3. **« Le savais-tu ? »** réservé aux adultes (arbitrage du propriétaire) : la case « Je suis un adulte (parent,
    enseignant) » de l'écran Profil, gardé sur l'appareil, ajoute `profil: "adulte"` à la demande. Ce n'est pas une
    autorisation (la donnée est publique) mais un choix pédagogique : un élève ne voit pas ces pourcentages. La carte
    `repere` (taux, niveau, compétence, année) accompagne la page servie et « À quoi ça sert ? », avec sa source DEPP et,

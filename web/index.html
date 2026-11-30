@@ -741,14 +741,10 @@
       </label>
       <span id="llm-etat" class="doux petit" aria-live="polite" data-i18n="llmStatutChargement"></span>
     </div>
-    <div class="lia-reglage">
-      <label class="llm-interrupteur" for="lia-adulte">
-        <span data-i18n="liaAdulteLabel"></span>
-        <input id="lia-adulte" type="checkbox" role="switch" aria-describedby="lia-adulte-aide">
-        <span class="llm-piste" aria-hidden="true"></span>
-      </label>
-      <p id="lia-adulte-aide" class="doux petit" data-i18n="liaAdulteAide"></p>
-    </div>
+    <label class="case-memoire lia-reglage">
+      <input type="checkbox" id="lia-adulte">
+      <span><strong data-i18n="liaAdulteLabel"></strong><span class="doux petit" data-i18n="liaAdulteAide"></span></span>
+    </label>
     <div class="defi-reglage">
       <h3 data-i18n="defiIaTitre"></h3>
       <label for="defi-ia-par-jour" class="etiquette-champ" data-i18n="defiIaReglage"></label>
