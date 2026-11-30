@@ -27,6 +27,8 @@ import { analyserRequete } from "./analyse-requete.js";
 import { noterQualite } from "./telemetrie.js";
 import { cibleDuMessage, intentionPositionnement } from "./positionnement-cible.js";
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
+import { REGISTRE_AGENTS } from "./generated/agents.js";
+import { GROUPE_DEFAUT, validerDestinataires } from "../../web/agents.js";
 import { actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
@@ -338,7 +340,12 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
 async function traiterChat(requete, env, ctx) {
   const contexte = { langue: "fr" };
   const resultat = await traiterChatBrut(requete, env, ctx, contexte);
-  return { ...resultat, donnees: garantirSources(resultat.statut, resultat.donnees, contexte.langue) };
+  const donnees = garantirSources(resultat.statut, resultat.donnees, contexte.langue);
+  // Sprint « Lia et l'équipe » : destinataires mentionnés, validés contre le registre et renvoyés pour l'affichage.
+  // Tant que Lia ne consulte pas les agents (lot 3), `consultes` reste vide : elle répond seule et le dit.
+  const d = contexte.destinataires;
+  const explicite = d && (d.agents.length || d.groupes.some((g) => g !== GROUPE_DEFAUT));
+  return { ...resultat, donnees: explicite && donnees && typeof donnees === "object" ? { ...donnees, destinataires: { ...d, consultes: [] } } : donnees };
 }
 
 async function traiterChatBrut(requete, env, ctx, contexte) {
@@ -346,6 +353,7 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { type: "erreur", texte: messages("fr").erreur } }; }
   let langue = langueValide(corps?.langue);
   contexte.langue = langue;
+  contexte.destinataires = validerDestinataires(corps?.destinataires, REGISTRE_AGENTS);
   const origine = new URL(requete.url).origin;
   const t = () => messages(langue);
   const message = String(corps?.message ?? "").trim();

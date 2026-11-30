@@ -32,6 +32,8 @@ import * as metiers from "./metiers.js";
 import * as grapheRef from "./graphe-referentiel.js";
 import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe-vue.js";
 import * as equipe from "./equipe-professorale.js";
+import * as agentsModule from "./agents.js";
+import { brancherMentions } from "./mentions-ui.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -50,7 +52,7 @@ const etat = {
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
   // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
-  equipe: null, professeurOuvert: null,
+  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [],
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
@@ -4631,6 +4633,26 @@ function ajouterAttente() {
 }
 
 /**
+ * Destinataires mentionnés (renvoyés validés par le serveur) : Lia dit qui elle a consulté ; tant que la consultation
+ * des agents n'est pas ouverte (lot 3, LIA_IA_ACTIVE), elle répond seule et le dit, sans parler à leur place.
+ */
+function noteDestinataires(destinataires) {
+  if (!destinataires || !etat.agents) return null;
+  const ids = [...(destinataires.agents ?? []), ...(destinataires.groupes ?? [])];
+  if (!ids.length || (destinataires.groupes?.length === 1 && destinataires.groupes[0] === agentsModule.GROUPE_DEFAUT && !destinataires.agents?.length)) return null;
+  const consultes = new Set(destinataires.consultes ?? []);
+  const bloc = element("p", { classe: "note-equipe" });
+  for (const id of destinataires.agents ?? []) {
+    const { portrait } = libelleMention({ type: "agent", id });
+    if (portrait) bloc.append(element("img", { attributs: { src: portrait, alt: "", width: "24", height: "24", decoding: "async" } }));
+  }
+  const noms = [...(destinataires.agents ?? []).map((id) => libelleMention({ type: "agent", id }).nom),
+    ...(destinataires.groupes ?? []).map((id) => libelleMention({ type: "groupe", id }).nom)].join(", ");
+  bloc.append(element("span", { texte: consultes.size ? t("mentionsConsultes", { noms }) : t("mentionsLiaSeule", { noms }) }));
+  return bloc;
+}
+
+/**
  * Première réponse (demande du propriétaire) : l'essentiel de la notion, tiré de sa page par le serveur, cité comme
  * source ; la page complète s'ouvre ensuite à la demande, dans le fil.
  */
@@ -5188,8 +5210,10 @@ function texteAvecNotes(texte, segments, sources) {
   return p;
 }
 
-function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu }) {
+function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu, equipeMentionnee }) {
   const { li, bulle } = creerMessage();
+  const noteEquipe = noteDestinataires(equipeMentionnee);
+  if (noteEquipe) bulle.append(noteEquipe);
   if (conversation) li.classList.add("conversation");
   bulle.append(llm ? texteAvecNotes(texte, segments, sources) : element("p", { classe: "texte", texte }));
   if (conversation && resume === "progression") {
@@ -5576,6 +5600,57 @@ async function chargerCatalogue() {
   rendreCatalogue();
   rafraichirTableau();
   chargerEquipe();
+  chargerAgents();
+}
+
+/**
+ * Agents et groupes (sprint « Lia et l'équipe », ADR 0049) : registre publié par le build (dist/agents.json), utilisé
+ * par la saisie à @mentions. Sans réponse, la saisie reste un champ simple.
+ */
+async function chargerAgents() {
+  try {
+    const r = await fetch("agents.json");
+    const donnees = r.ok ? await r.json() : null;
+    etat.agents = Array.isArray(donnees?.agents) && Array.isArray(donnees?.groupes) ? donnees : null;
+  } catch {
+    etat.agents = null;
+  }
+  // Une mention saisie avant le chargement est reconnue dès qu'il arrive.
+  for (const m of etat.saisiesMentions) m.rafraichir();
+}
+
+/** Libellé d'une suggestion de mention : nom, rôle ou effectif, avatar. */
+function libelleMention({ type, id }) {
+  if (type === "groupe") {
+    const groupe = etat.agents?.groupes.find((g) => g.id === id);
+    const matieres = agentsModule.MENTIONS_MATIERES[id];
+    const nom = matieres ? t("agentGroupe_matiere", { matiere: matieres.map((m) => t(`matiere_${m}`)).join(", ") }) : t(`agentGroupe_${id}`);
+    return { nom, detail: t("agentGroupeMembres", { n: groupe?.membres.length ?? 0 }), portrait: null };
+  }
+  const a = etat.agents?.agents.find((x) => x.id === id);
+  if (!a) return { nom: id, detail: "", portrait: null };
+  if (a.type === "professeur") {
+    const titre = equipe.intitule(a, etat.textes);
+    return { nom: a.nom && a.etape !== "primaire" ? `${a.nom}, ${titre}` : titre, detail: t("agentRole_professeur"), portrait: a.portrait };
+  }
+  return { nom: a.nom, detail: t(`agentRole_${a.role}`), portrait: a.portrait };
+}
+
+const optionsMentions = () => ({
+  registre: () => etat.agents,
+  libelle: libelleMention,
+  classe: () => etat.classe ?? null,
+  textes: { liste: t("mentionsListe"), destinataires: t("mentionsA") }
+});
+
+/**
+ * Question saisie avec d'éventuelles @mentions : le fil montre le texte tel quel ; le serveur reçoit le texte sans les
+ * mentions et les destinataires reconnus (validés de son côté). Une mention seule vaut une salutation.
+ */
+function preparerEnvoi(saisie, mentions) {
+  const analyse = mentions?.analyser();
+  if (!analyse?.explicite) return { affiche: saisie, message: saisie };
+  return { affiche: saisie, message: analyse.texte || t("mentionsBonjour"), destinataires: [...analyse.agents, ...analyse.groupes] };
 }
 
 /**
@@ -6132,7 +6207,7 @@ function ouvrirCatalogue() { naviguer("education"); }
 
 /* ---------- Échanges avec l'API ---------- */
 
-async function envoyer(question, { dejaAffichee = false } = {}) {
+async function envoyer(question, { dejaAffichee = false, message = question, destinataires = null } = {}) {
   if (etat.envoiEnCours) return;
   etat.envoiEnCours = true;
   document.body.classList.add("occupe");
@@ -6148,7 +6223,9 @@ async function envoyer(question, { dejaAffichee = false } = {}) {
       credentials: "include",
       headers: { "content-type": "application/json", ...enteteFamille() },
       // La notion ouverte sert seulement au repérage de Lia (« Et après ? », expédition) : un identifiant public.
-      body: JSON.stringify({ message: question, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
+      body: JSON.stringify({ message, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
+        // Sprint « Lia et l'équipe » : agents et groupes mentionnés (identifiants publics du registre).
+        ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
         // Lia V3 : un profil adulte reçoit aussi les repères nationaux (« Le savais-tu ? »).
         ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
@@ -6157,7 +6234,7 @@ async function envoyer(question, { dejaAffichee = false } = {}) {
     attente.remove();
     const reussie = donnees.type === "reponse" || donnees.type === "maquette";
     ajouterReponse({
-      ...donnees, texte: donnees.texte ?? t("erreurReseau"),
+      ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires,
       horsCatalogue: donnees.type === "hors-catalogue", conversation: donnees.type === "conversation"
     });
     if (reussie) {
@@ -6375,29 +6452,37 @@ async function demarrer() {
   });
 
   const champ = $("#question");
+  const mentionsChat = brancherMentions(champ, optionsMentions());
+  etat.saisiesMentions.push(mentionsChat);
   const ajusterHauteur = () => { champ.style.height = "auto"; champ.style.height = `${Math.min(champ.scrollHeight, 160)}px`; };
   champ.addEventListener("input", ajusterHauteur);
   $("#formulaire").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = champ.value.trim();
     if (!q || etat.envoiEnCours) return;
+    const envoi = preparerEnvoi(q, mentionsChat);
     champ.value = "";
+    mentionsChat.reinitialiser();
     ajusterHauteur();
-    envoyer(q);
+    envoyer(envoi.affiche, envoi);
   });
   champ.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#formulaire").requestSubmit(); }
   });
 
   // Accueil : la question part dans le même fil que le chat, incrusté sous le champ (le panneau flottant reste fermé).
+  const mentionsAccueil = brancherMentions($("#question-accueil"), optionsMentions());
+  etat.saisiesMentions.push(mentionsAccueil);
   $("#formulaire-accueil").addEventListener("submit", (e) => {
     e.preventDefault();
     const saisie = $("#question-accueil");
     const q = saisie.value.trim();
     if (!q || etat.envoiEnCours) return;
+    const envoi = preparerEnvoi(q, mentionsAccueil);
     saisie.value = "";
+    mentionsAccueil.reinitialiser();
     incrusterFil();
-    envoyer(q);
+    envoyer(envoi.affiche, envoi);
   });
   // En capture : le fil est en place avant que la puce n'envoie sa question.
   $("#puces-accueil").addEventListener("click", (e) => { if (e.target.closest(".puce") && !etat.envoiEnCours) incrusterFil(); }, { capture: true });

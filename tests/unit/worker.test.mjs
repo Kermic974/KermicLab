@@ -853,3 +853,19 @@ test("première réponse : l'essentiel de la notion, tiré de sa page, à approf
   const jeu = await chat({ message: "je veux jouer aux échecs", langue: "fr" });
   assert.ok(jeu.donnees.apercu.texte.length > 10, "un jeu : le résumé de sa fiche");
 });
+
+test("@mentions : destinataires validés contre le registre et renvoyés, jamais inventés ni consultés sans IA (lot 2)", async () => {
+  const claude = creerClaude({});
+  _reinitialiser({ client: claude });
+  const a = await chat({ message: "bonjour", langue: "fr", destinataires: ["prof-cm2", "moderateur", "<b>", "avenir", "prof-cm2"] });
+  assert.equal(a.statut, 200);
+  assert.deepEqual(a.donnees.destinataires, { agents: ["prof-cm2"], groupes: ["avenir"], consultes: [] });
+  assert.ok(Array.isArray(a.donnees.sources), "les sources restent garanties");
+  const sinus = await chat({ message: "c'est quoi le sinus ?", langue: "fr", destinataires: ["metiers"] });
+  assert.equal(sinus.donnees.maquette.id, "trigo-cercle");
+  assert.deepEqual(sinus.donnees.destinataires.agents, ["metiers"]);
+  for (const corps of [{ message: "bonjour", langue: "fr" }, { message: "bonjour", langue: "fr", destinataires: ["tous"] }, { message: "bonjour", langue: "fr", destinataires: "x" }]) {
+    assert.equal("destinataires" in (await chat(corps)).donnees, false, "@tous implicite : rien à afficher");
+  }
+  assert.equal(claude.appels.length, 0);
+});

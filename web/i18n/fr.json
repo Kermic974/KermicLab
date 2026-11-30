@@ -1965,5 +1965,10 @@
   "configParam_MODELE_LIA": "Modèle de Lia (alias AI Gateway)",
   "configParam_MAX_TOKENS_LIA": "Tokens par réponse de Lia",
   "configParam_MAX_CONSULTATIONS": "Agents consultés par message",
-  "configParam_LIA_ECHANGES_JOUR": "Échanges avec Lia par jour (plafond)"
+  "configParam_LIA_ECHANGES_JOUR": "Échanges avec Lia par jour (plafond)",
+  "mentionsListe": "Agents et groupes à mentionner",
+  "mentionsA": "À :",
+  "mentionsBonjour": "Bonjour !",
+  "mentionsLiaSeule": "Tu as mentionné {noms}. Pour l'instant, je réponds seule à partir des pages de KermicLab : leur consultation ouvrira bientôt.",
+  "mentionsConsultes": "J'ai consulté {noms} pour te répondre."
 }

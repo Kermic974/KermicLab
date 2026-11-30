@@ -496,6 +496,23 @@ form#formulaire-accueil input { flex: 1; min-width: 0; min-height: 44px; border:
 form#formulaire-accueil input:focus-visible { outline: none; }
 form#formulaire-accueil button { min-height: 44px; border-radius: 13px; display: inline-flex; align-items: center; gap: 6px; }
 form#formulaire-accueil button::after { content: "➜"; font-size: 1rem; }
+/* Saisie à @mentions (sprint « Lia et l'équipe », lot 2) : liste d'agents sous le champ, destinataires au-dessus. */
+form.avec-mentions { position: relative; }
+.mentions-liste { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; max-height: 280px; overflow-y: auto; background: var(--surface); border: 1px solid var(--bord-fort); border-radius: var(--rayon-moyen); box-shadow: var(--ombre-forte); }
+.mentions-liste li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--rayon-petit); cursor: pointer; min-height: 44px; }
+.mentions-liste li[aria-selected="true"], .mentions-liste li:hover { background: var(--accent-doux); color: var(--accent-doux-texte); }
+.mentions-liste img { flex: none; border-radius: 50%; }
+.mentions-liste span { min-width: 0; }
+.mention-code { color: var(--doux); font-size: .85rem; }
+.mention-detail { display: block; color: var(--doux); font-size: .8rem; }
+.mentions-destinataires { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; font-size: .85rem; }
+.mentions-a { color: var(--doux); }
+.mention-pastille { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--accent-doux); color: var(--accent-doux-texte); font-weight: 600; }
+.mention-pastille.mention-groupe { padding-left: 8px; background: var(--lab-doux); color: var(--lab); }
+.mention-pastille img { border-radius: 50%; }
+.note-equipe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 8px; padding: 6px 10px; border-radius: var(--rayon-petit); background: var(--surface-2); color: var(--texte-2); font-size: .88rem; }
+.note-equipe img { border-radius: 50%; margin-right: -6px; border: 2px solid var(--surface); }
+.note-equipe span { margin-left: 8px; }
 /* Fil incrusté dans l'accueil : il suit la page (pas de défilement propre), sans le message de bienvenue du panneau. */
 .fil-accueil { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--bord); padding-top: 14px; }
 .fil-accueil[hidden] { display: none; }

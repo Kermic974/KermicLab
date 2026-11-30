@@ -1362,3 +1362,72 @@ test("accessibilité (lot 8, ADR 0039) : contrastes des couleurs d'état, cibles
   }
   await etroit.contexte.close();
 });
+
+test("@mentions : liste au clavier, destinataires affichés et envoyés, texte sans mentions, note de Lia", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await simulerApi(page);
+  const corps = [];
+  // Le serveur valide et renvoie les destinataires ; tant que la consultation n'est pas ouverte, consultes est vide.
+  await page.route(`${api}/api/chat`, async (route) => {
+    const c = route.request().postDataJSON();
+    corps.push(c);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify({ type: "reponse", texte: "Réponse simple.",
+        ...(c.destinataires ? { destinataires: { agents: c.destinataires.filter((d) => d !== "avenir"), groupes: c.destinataires.filter((d) => d === "avenir"), consultes: [] } } : {}) })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.locator("#entree-education", { hasText: "notions" }).waitFor();
+  await page.click("#ouvrir-chat");
+  const champ = page.locator("#question");
+  assert.equal(await champ.getAttribute("role"), "combobox");
+  await champ.pressSequentially("Bonjour @li");
+  const liste = page.locator("#panneau-chat .mentions-liste");
+  await liste.waitFor();
+  assert.equal(await champ.getAttribute("aria-expanded"), "true");
+  assert.equal(await liste.locator("[role=option]").first().getAttribute("data-mention"), "lia");
+  await page.keyboard.press("ArrowDown");
+  const choisie = await liste.locator("[aria-selected=true]").getAttribute("data-mention");
+  assert.equal(choisie, "lina", "Lina (CM2) après Lia");
+  assert.equal(await champ.getAttribute("aria-activedescendant"), await liste.locator("[aria-selected=true]").getAttribute("id"));
+  await page.keyboard.press("Enter");
+  assert.equal(await liste.isVisible(), false, "Entrée choisit sans envoyer");
+  assert.equal(await champ.inputValue(), "Bonjour @lina ");
+  assert.equal(corps.length, 0);
+  await champ.pressSequentially("et @aven");
+  await page.keyboard.press("Tab");
+  await champ.pressSequentially("comment réviser ?");
+  const rangee = page.locator("#panneau-chat .mentions-destinataires");
+  assert.equal(await rangee.locator(".mention-pastille").count(), 2);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#panneau-chat").isVisible(), false, "Échap sans liste ouverte ferme le panneau");
+  await page.click("#ouvrir-chat");
+  await page.keyboard.press("Enter");
+  await page.locator("#fil li", { hasText: "Réponse simple." }).waitFor();
+  assert.deepEqual(corps[0].destinataires, ["prof-cm2", "avenir"]);
+  assert.equal(corps[0].message, "Bonjour et comment réviser ?");
+  assert.match(await page.locator("#fil .moi").last().textContent(), /@lina et @avenir/);
+  const note = page.locator("#fil .note-equipe").last();
+  assert.match(await note.textContent(), /Lina.*Métiers et orientation.*je réponds seule/s);
+  assert.equal(await note.locator("img").count(), 1);
+  assert.equal(await rangee.isHidden(), true);
+  // Une mention seule vaut une salutation ; sans mention, aucun destinataire n'est envoyé.
+  await champ.fill("@metiers");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#panneau-chat").isVisible(), true, "Échap ferme d'abord la liste, pas le panneau");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil .moi").length === 2);
+  await page.waitForTimeout(50);
+  assert.equal(corps[1].message, "Bonjour !");
+  assert.deepEqual(corps[1].destinataires, ["metiers"]);
+  await champ.fill("bonjour");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil .moi").length === 3);
+  await page.waitForTimeout(50);
+  assert.equal("destinataires" in corps[2], false);
+  await capturer(page, "chat-mentions");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

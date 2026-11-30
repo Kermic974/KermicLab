@@ -93,6 +93,8 @@ test("suggestions, mention en cours et insertion", () => {
   assert.equal(vide[1].id, "lia");
   assert.ok(suggestionsMention("ma", registre).some((s) => s.id === "maths"));
   assert.equal(suggestionsMention("li", registre)[0].id, "lia", "Lia avant Lina");
+  assert.equal(suggestionsMention("li", registre).find((x) => x.id === "prof-cm2").mention, "lina", "prénom tapé gardé");
+  assert.equal(suggestionsMention("cm", registre).find((x) => x.id === "prof-cm2").mention, "cm2");
   assert.equal(suggestionsMention("", registre, { classe: "CM2", max: 30 }).filter((s) => s.type === "agent").find((s) => s.id.startsWith("prof-")).id, "prof-cm2");
   assert.deepEqual(mentionEnCours("Bonjour @ma", 11), { debut: 8, prefixe: "ma" });
   assert.equal(mentionEnCours("jean@ex", 7), null);

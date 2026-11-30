@@ -163,7 +163,8 @@ export function suggestionsMention(prefixe, registre, { max = 8, classe = null }
     .filter((a) => a.mentionnable && correspond([a.mention, ...(a.alias ?? []), a.nom]))
     .sort((a, b) => (a.type === b.type ? 0 : a.type === "agent" ? -1 : 1) || rangClasse(a) - rangClasse(b)
       || ETAPES.indexOf(a.etape) - ETAPES.indexOf(b.etape) || rangMatiere(a) - rangMatiere(b))
-    .map((a) => ({ type: "agent", id: a.id, mention: a.mention }));
+    // Le prénom tapé (« @li » → Lina) est gardé tel quel plutôt que remplacé par la mention de la classe (« @cm2 »).
+    .map((a) => ({ type: "agent", id: a.id, mention: p && !a.mention.startsWith(p) ? (a.alias ?? []).find((x) => x.startsWith(p)) ?? a.mention : a.mention }));
   return (p ? [...agents, ...groupes] : [...groupes.slice(0, 1), ...agents, ...groupes.slice(1)]).slice(0, max);
 }
 
