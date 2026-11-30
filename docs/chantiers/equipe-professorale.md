@@ -235,6 +235,11 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
   - tenue et décor neutres (aucun signe religieux ou politique, aucune marque), diversité des âges et des origines ;
   - fichiers WebP du dépôt (`web/equipe/`, 400 × 400, 40 Ko au plus chacun), aucune ressource externe ;
   - prompts de génération des 22 portraits : [`equipe-professorale-portraits.md`](equipe-professorale-portraits.md) ;
+- **Avatars vectoriels** (disponibles dès maintenant) : `web/equipe/<id>.svg`, 22 bustes dessinés produits par
+  `node scripts/generer-avatars-equipe.mjs` (environ 2 Ko chacun ; fond coloré par étape ; pastille de matière ; titre
+  accessible dans le SVG). Ils servent tant que les portraits photoréalistes ne sont pas fournis et validés, puis restent la
+  solution de repli (affichage hors ligne, connexion lente). Champ `portrait.origine` : `dessin-vectoriel`. Une retouche se fait
+  dans le script (description du professeur), jamais à la main dans le SVG.
   - le portrait n'est **pas** utilisé dans les pages du catalogue (contrat de page autonome, §5 d'AGENTS.md).
 - Écran de conversation : bulles, boutons rapides « Un indice », « Un exemple », « J'ai compris → mini-question »,
   « Ouvrir la notion ». Compteur d'échanges restants. Mention permanente « Professeur numérique : il peut se tromper ».
