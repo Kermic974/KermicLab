@@ -801,6 +801,7 @@ dialog.bulle-lab[open] { display: flex; }
 .bulle-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .bulle-actions .bouton-lien { padding: 7px 12px; font-size: .88rem; }
 .bulle-actions .bouton-lien::after { content: "↗"; }
+.bulle-professeur { margin-top: 6px; }
 #bulle-cadre { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; display: block; }
 .bulle-pied { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--bord); background: var(--surface-2); }
 .bulle-pied .bouton { min-height: 40px; }
