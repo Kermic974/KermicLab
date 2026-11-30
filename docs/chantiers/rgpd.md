@@ -12,6 +12,10 @@
 - Tests de positionnement (ADR 0048) : résultats stockés sur l'appareil par défaut, minimisés (jamais la saisie),
   synchronisés chiffrés avec le compte local **seulement** après acceptation des conditions d'utilisation
   `cgu-donnees-v1` ; validation juridique de ces conditions (mineurs) : **point de contrôle humain / juridique**.
+- Conversations avec les agents (ADR 0049) : journal `kermiclab:conversations` sur l'appareil (borné, trace d'audit
+  sans extrait de la question), export JSON et effacement ; synchronisation chiffrée **seulement** après acceptation de
+  `cgu-donnees-v2` (positionnement et conversations) ; serveur limité à des compteurs. Modérateur déterministe :
+  catégories seules. Validation juridique de `cgu-donnees-v2` : **point de contrôle humain / juridique**.
 
 Prochaines étapes (phase 3) :
 - Validation juridique de Google Analytics (base légale, mineurs de moins de 15 ans, transfert hors UE) —

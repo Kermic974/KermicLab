@@ -225,3 +225,22 @@ Plan approuvé le 2026-11-30, livré en trois PR :
 | PR 1 | Saisie toujours visible, barre d'actions de Lia, énigmes numériques et langue, qualité du tuteur IA dans le back-office, badge « relue » | livrée ([#464](https://github.com/Kermic974/KermicLab/pull/464)) |
 | PR 2 | Tests de positionnement en étapes (cible métier, discipline, matière, classe ou mélange ; plan en plusieurs sessions), banque catalogue + IA, données locales par défaut et synchronisation sur consentement (ADR 0048), carte « Mon cap » et visibilité des parcours ; **notions sans nouvel onglet** (demande du 2026-11-30) : bulle agrandie, navigation Avant / Après / Retour, sources et « Plein écran » ouverts dans la bulle | livrée |
 | PR 3 | Sources au passage près : ancre d'onglet et de bloc dans le gabarit des pages ; **première réponse en aperçu** (demande du 2026-11-30) : l'essentiel de la notion d'abord, la page à ouvrir ensuite | livrée |
+
+## 14. Sprint « Lia et l'équipe » (ADR 0049)
+
+Demande du 2026-11-30 : Lia interlocutrice privilégiée qui consulte les autres agents sans prendre leur rôle, @mentions
+d'agents et de groupes (par défaut, tous), agents Métiers, Conseiller d'orientation et Modérateur en arrière-plan,
+onglet Conversations conforme et auditable, refonte de l'accueil et d'Éducation. Ajouts du propriétaire en cours de
+sprint : **campagne de charge × 50** des plafonds de tokens des offres (qualité des réponses contre budget, pour
+dimensionner les tarifs) et **progression partagée avec tous les agents** (lecture, et écriture confirmée pour le suivi).
+
+| PR | Lots | Contenu | État |
+|---|---|---|---|
+| A « Agents et Conversations » | 0, 1, 2, 5, 6 | Aperçus Pages sur option (`ORIGINES_APERCU`) ; registre des agents et des groupes ; saisie à @mentions ; Modérateur (détresse → numéros d'aide) ; écran « Mes conversations » avec trace d'audit, export, effacement, consentement `cgu-donnees-v2` | livrée sur la branche (avec le lot 3 du sprint précédent) |
+| B « Lia orchestratrice, Métiers et Orientation » | 3, 4, 8, 9 | Lia via Haiku (≤ 3 appels, avis A1/A2 cités et attribués) ; agents Métiers et Orientation (orientation désactivée jusqu'à validation) ; campagne de charge × 50 bornée (date de fin, budget, A/B, télémétrie sans texte, propositions de tarifs) ; progression lue par rôle en identifiants publics et actions de suivi confirmées sur l'appareil (aucune validation ni XP par un agent) | à faire |
+| C « Refonte de l'accueil et d'Éducation » | 7 | Accueil : Lia et l'équipe disponible, Mon cap, Conversations récentes, À la une, accès rapides ; Éducation : Ma classe, Ton équipe, arbre des notions, Pour s'entraîner | à faire |
+
+Écarts : la mention reste du texte dans un `textarea` (rangée « À : » au-dessus du champ) plutôt qu'une pastille
+éditable ; l'écran Conversations est un sous-écran (`#conversations`, ouvert depuis le chat et l'accueil) et non une
+entrée de la navigation principale, en attendant la refonte de l'accueil (lot 7) ; les compteurs par agent côté serveur
+arrivent avec la consultation (lot 3).

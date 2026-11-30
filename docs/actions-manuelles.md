@@ -2,6 +2,16 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Lia et l'équipe : agents, Conversations, Modérateur (ADR 0049)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0049, les prénoms Mehdi (Métiers) et Clara (Orientation) et leurs avatars | [ADR 0049](decisions/0049-agents-mentions-conversations.md), `referentiel/agents/`, `web/agents/` | Décision de produit et d'image publique | Statut de l'ADR « accepté » | à faire |
+| Valider juridiquement les conditions `cgu-donnees-v2` (positionnement et conversations) | Textes `conversationsCgu` de `web/i18n/fr.json`, `web/confidentialite.html`, [rgpd](chantiers/rgpd.md) | Le journal des conversations d'un mineur est une donnée personnelle ; sa synchronisation chiffrée n'est proposée qu'après acceptation | Texte validé ou corrigé (sinon `cgu-donnees-v3`) | à faire |
+| Relire les messages et numéros d'aide du Modérateur (3114, 119, 3018, 112) | `worker/src/moderateur.js` | Public mineur : la réponse à la détresse doit être juste et bienveillante | Textes validés, consignés dans le chantier | à faire |
+| Valider pédagogiquement et juridiquement l'agent Conseiller d'orientation **avant** son ouverture | `referentiel/agents/orientation.json`, `AGENTS_ACTIFS` | Public mineur, orientation : jamais de décision ni de pronostic, renvoi vers la famille, le professeur principal, le Psy-EN et le CIO | Avis consigné ; `orientation` ajouté à `AGENTS_ACTIFS` seulement ensuite | à faire |
+| Ouvrir la conversation IA de Lia (lot 3, PR B) | Back-office, Harness : `LIA_IA_ACTIVE`, `AGENTS_ACTIFS` | Après les évaluations de Lia et des agents contre le Worker réel | Un compte abonné obtient une réponse qui cite les avis consultés | à faire |
+
 ## Aperçus Cloudflare Pages et API (sprint « Lia et l'équipe », lot 0)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
