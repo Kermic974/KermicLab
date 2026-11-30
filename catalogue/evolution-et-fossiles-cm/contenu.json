@@ -16,7 +16,7 @@
       "exemple": {
         "titre": "Exemple",
         "etapes": [
-          "Un ammonite dans la roche.",
+          "Une ammonite dans la roche.",
           "Une empreinte de dinosaure.",
           "Un os de mammouth."
         ]
@@ -97,10 +97,10 @@
           "Le ramasser vite et le rapporter chez toi",
           "Le casser pour voir l'intérieur",
           "Le laisser sur place sans rien noter",
-          "Le dégager doucement et noter où tu l'as trouvé"
+          "Noter où tu l'as trouvé et prévenir un adulte avant de le dégager"
         ],
         "bonne": 3,
-        "explication": "On note la position pour comprendre."
+        "explication": "On note la position pour comprendre, et un adulte (ou un paléontologue) aide à le dégager sans l'abîmer."
       },
       {
         "type": "qcm",

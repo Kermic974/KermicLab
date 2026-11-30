@@ -2,7 +2,7 @@
 id: eps-sante-et-echauffement-cm
 titre: EPS : échauffement, santé et effort
 sujet: eps/eps-sante-et-echauffement-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM1, CM2

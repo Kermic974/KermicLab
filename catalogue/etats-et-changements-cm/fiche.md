@@ -2,7 +2,7 @@
 id: etats-et-changements-cm
 titre: Les états de la matière et leurs changements
 sujet: physique-chimie/etats-et-changements-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM1, CM2
