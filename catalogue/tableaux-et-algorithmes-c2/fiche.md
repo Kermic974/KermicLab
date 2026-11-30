@@ -2,7 +2,7 @@
 id: tableaux-et-algorithmes-c2
 titre: Tableaux, graphiques et petits programmes
 sujet: mathematiques/tableaux-et-algorithmes-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE1, CE2

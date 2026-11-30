@@ -27,7 +27,7 @@
       "titre": "Instructions dans l'ordre",
       "niveau": "CE1 / CE2",
       "paragraphes": [
-        "Un **programme** est une liste d'instructions : « avancer de 3 cases, tourner à droite, avancer de 2 ». L'**ordre** compte : si on change l'ordre, on n'arrive pas au même endroit.",
+        "Un **programme** est une liste d'instructions : « avancer de 3 cases, tourner à droite, avancer de 2 ». L'**ordre** compte : si on change l'ordre, le robot peut ne pas arriver au même endroit.",
         "Une **boucle** répète : « répéter 4 fois : avancer de 2 » (le robot avance de 8 cases)."
       ],
       "exemple": {
