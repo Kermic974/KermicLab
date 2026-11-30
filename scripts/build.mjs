@@ -15,7 +15,8 @@ import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
 import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
-import { lireFiches as lireFichesEquipe } from "./check-equipe.mjs";
+import { lireFiches as lireFichesEquipe, lireFichesAgents } from "./check-equipe.mjs";
+import { construireRegistre, verifierAgents } from "../web/agents.js";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
 import { banquePositionnement } from "./lib/positionnement-banque.mjs";
 import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
@@ -121,6 +122,16 @@ for (const m of catalogue.index.maquettes) {
   }
   await writeFile(chemin, html);
   console.log(`Équipe professorale : ${equipe.professeurs.length} professeurs numériques.`);
+  // Agents et groupes (sprint « Lia et l'équipe », ADR 0049) : registre unifié des @mentions, publié pour le site et
+  // embarqué dans le Worker (validation des destinataires, consultations de Lia). Les missions restent côté serveur.
+  const fichesAgents = (await lireFichesAgents()).map((l) => l.fiche);
+  const erreursAgents = verifierAgents(fichesAgents);
+  if (erreursAgents.length) throw new Error(`referentiel/agents :\n- ${erreursAgents.join("\n- ")}`);
+  const registre = construireRegistre(fichesAgents, equipe.professeurs);
+  await writeFile(`${racine}dist/agents.json`, `${JSON.stringify(registre)}\n`);
+  await writeFile(`${racine}worker/src/generated/agents.js`,
+    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version }])), null, 2)};\n`);
+  console.log(`Agents : ${registre.agents.length} (dont ${fichesAgents.length} hors équipe), ${registre.groupes.length} groupes.`);
 }
 // Sources ouvertes (ADR 0044) : repères nationaux (tableau de bord Professeur) et calendrier scolaire.
 {

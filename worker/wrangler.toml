@@ -58,6 +58,13 @@ MAX_TOKENS_EQUIPE = "400"             # 150 à 1000 tokens par réponse
 EQUIPE_ECHANGES_JOUR = "30"           # 0 à 100 échanges par compte et par jour (plafond ; l'offre fixe la limite)
 EQUIPE_HISTORIQUE_MAX = "6"           # 0 à 12 échanges précédents renvoyés au modèle
 EQUIPE_SAISIE_MAX_CP_CE1 = "120"      # 40 à 300 caractères au CP et au CE1
+# Lia et les agents (ADR 0049) : désactivée par défaut ; Claude Haiku via l'alias AI Gateway, souscription « ia.equipe ».
+LIA_IA_ACTIVE = "false"
+AGENTS_ACTIFS = ""                    # agents consultables ouverts : metiers, orientation (validation préalable)
+MODELE_LIA = "custom/haiku"           # alias de modèle AI Gateway
+MAX_TOKENS_LIA = "600"                # 200 à 1500 tokens par réponse de Lia
+MAX_CONSULTATIONS = "2"               # 0 à 2 agents consultés par message
+LIA_ECHANGES_JOUR = "30"              # 0 à 100 échanges par compte et par jour
 # À petits pas : configuration uniquement, aucun appel distant activé.
 PETITS_PAS_IA_ACTIF = "false"
 PETITS_PAS_OPUS_ACTIF = "false"

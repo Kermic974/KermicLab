@@ -1,0 +1,21 @@
+{
+  "id": "metiers",
+  "version": "1.0.0",
+  "nom": "Mehdi",
+  "role": "expert-metiers",
+  "mention": "metiers",
+  "mentionnable": true,
+  "consultable": true,
+  "mission": "Expert de l'Espace Métiers : explique les métiers à partir des données ONISEP et France Travail (gestes, disciplines, notions à travailler, perspectives de recrutement), toujours cités.",
+  "donnees": [
+    "metiers",
+    "referentiel",
+    "catalogue"
+  ],
+  "portrait": {
+    "fichier": "agents/metiers.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_metiers",
+  "active_par_defaut": false
+}

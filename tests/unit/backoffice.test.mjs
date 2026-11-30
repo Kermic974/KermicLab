@@ -499,7 +499,7 @@ test("parcours : listes ordonnées de contenus publiés, publiées à chaud et s
 
 test("harness : modèles, budgets et quotas modifiés à chaud, dans les bornes, tout ou rien", async () => {
   const harness = (await admin("GET", "/harness")).donnees;
-  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "acces", "securite", "assistant", "petits-pas"]);
+  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "lia", "acces", "securite", "assistant", "petits-pas"]);
   assert.deepEqual(harness.surcharges, []);
   assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale"]);
 

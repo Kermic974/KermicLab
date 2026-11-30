@@ -1,0 +1,17 @@
+{
+  "id": "moderateur",
+  "version": "1.0.0",
+  "nom": "Modérateur",
+  "role": "moderation",
+  "mention": "moderateur",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Veille en arrière-plan sur chaque échange (données personnelles, détresse, contenus inadaptés, tentatives de détournement) et n'intervient que si nécessaire.",
+  "donnees": [],
+  "portrait": {
+    "fichier": "agents/moderateur.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_moderateur",
+  "active_par_defaut": true
+}

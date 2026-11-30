@@ -4,7 +4,7 @@
 // Aucun secret ici : les secrets (clés, jetons) ne sont jamais lus ni exposés par ce module.
 
 /** Modules fonctionnels, dans l'ordre d'affichage de l'écran Configuration. */
-export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe"]);
+export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe", "lia"]);
 /** Modules réservés au back-office (ADR 0026) : jamais exposés par `/api/llm/status`. */
 export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas"]);
 /** Taille maximale des instructions complémentaires d'un harness (caractères). */
@@ -22,6 +22,9 @@ export const SKILLS = Object.freeze({
   // Équipe professorale (ADR 0047) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
   "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" })
 });
+
+/** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
+export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation"]);
 
 /** Identifiants des professeurs numériques (fiches de referentiel/equipe-professorale/, vérifié par un test). */
 export const AGENTS_EQUIPE = Object.freeze([
@@ -75,6 +78,15 @@ export const PARAMETRES = Object.freeze([
   { cle: "EQUIPE_HISTORIQUE_MAX", module: "equipe", type: "entier", defaut: 6, min: 0, max: 12 },
   { cle: "EQUIPE_SAISIE_MAX_CP_CE1", module: "equipe", type: "entier", defaut: 120, min: 40, max: 300 },
   { cle: "INSTRUCTIONS_EQUIPE", module: "equipe", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  // Lia et les agents (sprint « Lia et l'équipe », ADR 0049) : Lia converse via Claude Haiku (alias AI Gateway) pour les
+  // comptes dont la souscription inclut « ia.equipe » ; elle consulte 1 à 2 agents par message. Désactivée par défaut :
+  // sans elle, Lia garde ses réponses sans IA. Les agents Métiers et Orientation s'ouvrent séparément.
+  { cle: "LIA_IA_ACTIVE", module: "lia", type: "booleen", defaut: false },
+  { cle: "AGENTS_ACTIFS", module: "lia", type: "liste", defaut: [], valeurs: AGENTS_CONSULTABLES },
+  { cle: "MODELE_LIA", module: "lia", type: "alias", defaut: "custom/haiku" },
+  { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 600, min: 200, max: 1500 },
+  { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
+  { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: 100 },
   // Rôles et stratégies d'accès (ADR 0026) : préparés, non appliqués pendant la bêta.
   { cle: "CONTROLE_ACCES_ACTIF", module: "acces", type: "booleen", defaut: false, prive: true },
   // Phase de développement (ADR 0034) : un compte change de souscription depuis « Mon compte » sans paiement (paiement

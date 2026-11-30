@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kermiclab.online/referentiel/agents.schema.json",
+  "title": "Agent de KermicLab hors équipe professorale (sprint « Lia et l'équipe », ADR 0049)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "nom", "role", "mention", "mentionnable", "consultable", "mission", "donnees", "portrait", "accroche_cle_i18n", "active_par_defaut"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "nom": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "role": { "enum": ["orchestratrice", "expert-metiers", "conseil-orientation", "moderation"] },
+    "mention": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$" },
+    "mentionnable": { "type": "boolean" },
+    "consultable": { "type": "boolean" },
+    "mission": { "type": "string", "minLength": 20, "maxLength": 600 },
+    "donnees": {
+      "type": "array", "uniqueItems": true,
+      "items": { "enum": ["catalogue", "referentiel", "metiers", "sources-ouvertes", "positionnement-local"] }
+    },
+    "portrait": {
+      "type": "object", "additionalProperties": false, "required": ["fichier", "origine"],
+      "properties": {
+        "fichier": { "type": "string", "pattern": "^agents/[a-z0-9-]+\\.(svg|webp)$" },
+        "origine": { "enum": ["dessin-vectoriel", "generee-ia", "photo-cession"] },
+        "outil": { "type": "string" },
+        "date": { "type": "string" }
+      }
+    },
+    "accroche_cle_i18n": { "type": "string", "pattern": "^agentAccroche_[a-z0-9-]+$" },
+    "active_par_defaut": { "type": "boolean" }
+  }
+}
