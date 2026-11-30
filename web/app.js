@@ -5316,8 +5316,10 @@ function rendreEquipe() {
   const section = $("#equipe-professorale");
   if (!section) return;
   const profs = etat.equipe?.professeurs ?? [];
-  section.hidden = !profs.length || !etat.registre || !etat.textes.titre;
-  if (section.hidden) return;
+  // L'écran gère l'attribut hidden (data-ecrans) ; data-vide masque la section tant qu'il n'y a rien à montrer.
+  const vide = !profs.length || !etat.registre || !etat.textes.titre;
+  section.toggleAttribute("data-vide", vide);
+  if (vide) return;
   $("#equipe-mention").textContent = t(equipe.mentionImage(etat.equipe));
   const groupes = $("#equipe-groupes");
   groupes.replaceChildren();
