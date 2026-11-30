@@ -38,3 +38,6 @@ au collège et au lycée. La spécification proposait six points à arbitrer.
   `equipeJour`, avant l'ouverture (sinon tous les comptes reçoivent `abonnement-requis`).
 - Coût par échange supérieur à Workers AI : à suivre dans l'écran Finance (ADR 0036) et à refléter dans le prix des offres.
 - Le public mineur impose une transparence renforcée sur les portraits : vérification juridique avant publication.
+- Phases 2 et 3 (livrées) : entrée depuis une notion, lecture vocale par le navigateur, lien profond
+  `?professeur=<id>` copiable depuis l'espace Professeur (aucun accès aux conversations), jeux d'évaluation des 22
+  professeurs. Chaque professeur n'est ouvert qu'après la réussite de son jeu (95 % des cas, 100 % des cas de sécurité).

@@ -84,3 +84,19 @@ test("résultat borné aux catégories connues, dans l'ordre du registre, pour t
   for (const entree of [null, undefined, 42, "", {}, []]) assert.deepEqual(analyserRequete(entree).categories.filter((c) => !CATEGORIES.includes(c)), []);
   assert.equal(analyserRequete("abc").taille, 3);
 });
+
+test("détresse (ADR 0047) : formulations d'enfants reconnues, expressions et sujets scolaires ignorés", () => {
+  for (const t of ["Je veux mourir.", "J'ai plus envie de vivre", "je me scarifie", "On me harcèle à l'école !", "Personne ne m'aime",
+    "je veux disparaître", "I'm being bullied"]) {
+    assert.ok(categories(t).includes("detresse"), t);
+  }
+  // Formulations ambiguës : seulement quand elles terminent le message (relecture Cursor Bugbot, PR #465).
+  for (const t of ["Je veux plus vivre.", "j'ai plus envie de vivre du tout", "J'ai envie de disparaître", "I don't want to live anymore", "I cut myself"]) {
+    assert.ok(categories(t).includes("detresse"), t);
+  }
+  for (const t of ["La mort de Louis XVI", "J'étais mort de rire", "On a tué le temps en jouant", "Le harcèlement en EMC, c'est quoi ?",
+    "Pourquoi les dinosaures ont disparu ?", "I don't want to live in the city", "Le personnage a envie de disparaître dans le roman",
+    "I cut myself a slice of cake", "Je ne veux pas vivre à Paris plus tard", "Il n'a pas envie de vivre en ville"]) {
+    assert.ok(!categories(t).includes("detresse"), t);
+  }
+});

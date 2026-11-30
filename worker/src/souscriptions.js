@@ -185,7 +185,7 @@ export function limitesEffectives(souscription, config) {
 export function decrireSouscription(souscription, env, finances, souscriptions = [souscription]) {
   const config = lireConfiguration(env);
   const limites = limitesEffectives(souscription, config);
-  const tokensParGeneration = { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS };
+  const tokensParGeneration = { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS, equipe: config.MAX_TOKENS_EQUIPE };
   return { ...souscription, limites, estimation: estimerSouscription({ ...souscription, limites }, finances, tokensParGeneration, repartitionFixes(souscriptions, finances)) };
 }
 

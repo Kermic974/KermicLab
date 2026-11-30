@@ -1941,5 +1941,13 @@
   "equipeErreur_equipe-indisponible": "The conversation is not available right now.",
   "equipeErreur_professeur-inactif": "This teacher is not open to conversation yet.",
   "equipeErreur_reseau": "Unable to connect. Check your connection and try again.",
-  "equipeDetresse": "What you feel matters. Talk to an adult you trust. In France you can also call 119 (children at risk) or 3018 (online harassment and violence): it is free and anonymous."
+  "equipeDetresse": "What you feel matters. Talk to an adult you trust. In France you can also call 119 (children at risk) or 3018 (online harassment and violence): it is free and anonymous.",
+  "equipeDemanderProfesseur": "Ask the teacher",
+  "equipeDemanderA": "Ask {nom}",
+  "equipeEcouter": "Listen",
+  "equipeRecommanderTitre": "Recommend a digital teacher",
+  "equipeRecommanderAide": "Choose a teacher and give this link to your class: it opens their card directly. You never see the students' conversations.",
+  "equipeRecommanderChoix": "Digital teacher",
+  "equipeLienCopie": "Link copied.",
+  "equipeLienSelectionne": "Link selected: copy it with Ctrl+C."
 }

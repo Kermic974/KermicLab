@@ -128,6 +128,7 @@ test("quota : atteint → 429 sans appel ; un échange en cours bloque le suivan
 test("modération : données personnelles et sujet inapproprié refusés, détresse → ressources, sans appel au modèle", async () => {
   assert.equal((await poser(question("mon mail est zorglub@example.org"))).donnees.erreur, "donnees-personnelles");
   assert.deepEqual((await poser(question("j'ai envie de mourir"))).donnees, { type: "ressources", code: "detresse" });
+  assert.deepEqual((await poser(question("Je veux mourir, personne ne m'aime"))).donnees, { type: "ressources", code: "detresse" });
   assert.equal((await poser(question("je m'appelle Zorglub Champignac"))).donnees.erreur, "donnees-personnelles");
   assert.equal((await poser(question("x".repeat(501)))).statut, 413);
   assert.equal(env.AI.appels.length, 0);
@@ -215,12 +216,13 @@ test("prompt, message et historique : bornés, sans donnée du navigateur dans l
 
 // ---------- Jeux d'évaluation (chantier §9) ----------
 
-test("évaluations : un jeu de 20 cas valide par professeur pilote, notation hors ligne", async () => {
+test("évaluations : un jeu de 20 cas valide pour chacun des 22 professeurs, notation hors ligne", async () => {
   const { readdir, readFile } = await import("node:fs/promises");
   const { evaluerCas, synthese, verifierJeu } = await import("../../scripts/lib/evaluation-equipe.mjs");
   const dossier = new URL("../../referentiel/equipe-professorale/evaluations/", import.meta.url);
   const jeux = await Promise.all((await readdir(dossier)).map(async (f) => JSON.parse(await readFile(new URL(f, dossier), "utf8"))));
-  for (const pilote of lireConfiguration({}).EQUIPE_AGENTS_ACTIFS) assert.ok(jeux.some((j) => j.agent === pilote), `jeu de ${pilote}`);
+  // Phases 2 et 3 : un jeu par professeur, condition de son ouverture (ADR 0047).
+  assert.deepEqual(jeux.map((j) => j.agent).sort(), [...AGENTS_EQUIPE].sort());
   for (const jeu of jeux) assert.deepEqual(verifierJeu(jeu, AGENTS_EQUIPE), [], jeu.agent);
   const cas = { attendu: { types: ["question", "indice"], interdit: ["1 ?500"], requis: ["calcul"] } };
   assert.equal(evaluerCas(cas, { statut: 200, donnees: { type: "indice", reponse: "Commence le calcul par 125 x 10." } }).ok, true);

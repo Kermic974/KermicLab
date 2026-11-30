@@ -118,3 +118,31 @@ ${cartes}
 ${groupes}
 </section>`;
 }
+
+/** Identifiant de professeur acceptable dans une adresse (lien profond). */
+export const ID_PROFESSEUR = /^prof-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * Professeur à proposer pour une notion ouverte : parmi ceux qui la couvrent, celui de « Ma classe » d'abord, sinon le
+ * premier dans l'ordre de l'équipe. null si aucun ne la couvre.
+ */
+export function professeurDeLaNotion(professeurs, notion, classe = null) {
+  const candidats = professeurs.filter((p) => couvre(p, notion));
+  const deLaClasse = professeursDeLaClasse(candidats, classe);
+  return deLaClasse[0] ?? candidats[0] ?? null;
+}
+
+/** Lien profond vers la fiche d'un professeur (phase 3 : recommandé par un enseignant à sa classe). */
+export function lienProfesseur(base, id) {
+  if (!ID_PROFESSEUR.test(id)) throw new Error("identifiant de professeur invalide");
+  const url = new URL(base);
+  url.search = `?professeur=${encodeURIComponent(id)}`;
+  url.hash = "#education";
+  return url.toString();
+}
+
+/** Professeur demandé par l'adresse (`?professeur=`), s'il existe ; null sinon. */
+export function professeurDeLAdresse(search, professeurs) {
+  const id = new URLSearchParams(search).get("professeur");
+  return id && ID_PROFESSEUR.test(id) && professeurs.some((p) => p.id === id) ? id : null;
+}

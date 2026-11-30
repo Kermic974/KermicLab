@@ -10,6 +10,15 @@ before(async () => {
 });
 after(async () => { await nav?.close(); await serveur?.fermer(); });
 
+/** Compte local simulé : ses autres routes (souscription, famille, professeur) répondent « indisponible », hors du sujet de ces tests. */
+async function simulerCompteLocal(page, api, origine) {
+  const echapper = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  await page.route(new RegExp(`^${echapper(api)}/api/(compte-local|famille|professeur)/`), (route) => route.fulfill({
+    status: 503, contentType: "application/json", headers: { "access-control-allow-origin": origine }, body: JSON.stringify({ erreur: "synchro-indisponible" })
+  }));
+}
+const sansCompteLocal = (erreurs) => erreurs.filter((e) => !/status of 503/.test(e));
+
 const NOMS = ["Émile Grok", "Inès Grok", "Chloé Grok", "Paul Grok", "Hugo Grok", "Manon Grok"];
 
 test("équipe : six agents, texte fidèle, ancres et aucun débordement, sans JavaScript", async () => {
@@ -134,6 +143,7 @@ test("équipe professorale, phase 1 : conversation d'un abonné, notion proposé
   }, JETON);
   const api = JSON.parse(await readFile(`${racine}dist/config.json`, "utf8")).apiUrl || serveur.url;
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: "<!doctype html><title>maquette</title>" });
+  await simulerCompteLocal(page, api, serveur.url);
   // Statut du Worker : conversation ouverte pour le professeur de physique-chimie du collège.
   await page.route(`${api}/api/llm/status`, (route) => route.fulfill({
     contentType: "application/json", headers: { "access-control-allow-origin": "*" },
@@ -187,7 +197,7 @@ test("équipe professorale, phase 1 : conversation d'un abonné, notion proposé
   assert.equal(await fiche.locator(".equipe-message").count(), 0);
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:equipe:prof-college-physique-chimie")), null);
   // Seul le 403 voulu (abonnement requis) apparaît dans la console.
-  assert.deepEqual(erreurs.filter((e) => !/status of 403/.test(e)), []);
+  assert.deepEqual(sansCompteLocal(erreurs).filter((e) => !/status of 403/.test(e)), []);
   await contexte.close();
 });
 
@@ -213,5 +223,75 @@ test("équipe professorale, phase 1 : sans compte connecté, aucune requête et 
   assert.equal(appels, 0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "pas de débordement mobile");
   assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("équipe professorale, phases 2 et 3 : « Demander au professeur » depuis une notion, lien profond, lecture à voix haute", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+  await page.addInitScript(() => {
+    try { sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe sandboxée */ }
+    // Synthèse vocale observée sans son.
+    window.__lus = [];
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speaking: false, cancel() {}, speak: (e) => window.__lus.push({ texte: e.text, langue: e.lang }) } });
+    window.SpeechSynthesisUtterance = class { constructor(texte) { this.text = texte; } };
+  });
+  const api = JSON.parse(await readFile(`${racine}dist/config.json`, "utf8")).apiUrl || serveur.url;
+  await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: "<!doctype html><title>maquette</title>" });
+  // Lien profond donné par un enseignant : la fiche s'ouvre, l'adresse est nettoyée.
+  await page.goto(`${serveur.url}/?professeur=prof-lycee-philosophie#education`);
+  const fiche = page.locator("#equipe-fiche");
+  await fiche.waitFor({ state: "visible" });
+  assert.match(await fiche.locator("h3").textContent(), /Philosophie, lycée/);
+  assert.equal(new URL(page.url()).search, "", "paramètre retiré de l'adresse");
+  assert.equal(new URL(page.url()).hash, "#education");
+  // Notion ouverte depuis la fiche : la bulle propose de revenir au professeur qui la couvre.
+  await fiche.locator('[data-notion="art"]').first().click();
+  const bouton = page.locator("#bulle-professeur");
+  await bouton.waitFor({ state: "visible" });
+  assert.equal(await bouton.getAttribute("aria-label"), "Demander à Philosophie, lycée");
+  await bouton.click();
+  await page.locator("#bulle-lab").waitFor({ state: "hidden" });
+  await fiche.waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.activeElement?.id === "equipe-fiche");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("équipe professorale, phase 3 : « Écouter » lit la réponse du professeur avec la voix du navigateur", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { viewport: { width: 390, height: 844 }, locale: "fr-FR" });
+  const JETON = "J".repeat(43);
+  await page.addInitScript((jeton) => {
+    try {
+      sessionStorage.setItem("kermiclab:pseudo", "Testeur");
+      sessionStorage.setItem("kermiclab:compte-local", JSON.stringify({ v: 1, identifiant: "eleve-test", sel: "c2Vs", verificateur: "dmVy", iterations: 100000, serveur: true }));
+      sessionStorage.setItem("kermiclab:compte-local:session", JSON.stringify({ identifiant: "eleve-test", serveur: { jeton, expire: Date.now() / 1000 + 3600 } }));
+    } catch { /* iframe sandboxée */ }
+    window.__lus = [];
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { speaking: false, cancel() {}, speak: (e) => window.__lus.push({ texte: e.text, langue: e.lang, vitesse: e.rate }) } });
+    window.SpeechSynthesisUtterance = class { constructor(texte) { this.text = texte; } };
+  }, JETON);
+  const api = JSON.parse(await readFile(`${racine}dist/config.json`, "utf8")).apiUrl || serveur.url;
+  await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: "<!doctype html><title>maquette</title>" });
+  await simulerCompteLocal(page, api, serveur.url);
+  await page.route(`${api}/api/llm/status`, (route) => route.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify({ actif: true, skills: {}, equipe: { ia: true, agents: ["prof-cp"], historiqueMax: 6, saisieMaxPetits: 120 } })
+  }));
+  await page.route(`${api}/api/equipe-professorale`, (route) => route.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+    body: JSON.stringify({ reponse: "Bravo ! Lis ce mot avec moi.", type: "question", indiceNiveau: 0, notions: [], action: { type: "aucune" }, passageA: null, choix: ["Chat", "Chien"], quota: { limite: 20, utilisees: 1, restantes: 19 } })
+  }));
+  await page.goto(`${serveur.url}/?professeur=prof-cp#education`);
+  const fiche = page.locator("#equipe-fiche");
+  await fiche.getByRole("heading", { name: "Pose ta question" }).waitFor();
+  assert.equal(await fiche.locator("#equipe-saisie").getAttribute("maxlength"), "120", "saisie courte au CP");
+  await fiche.getByRole("button", { name: "Un indice" }).click();
+  const reponse = fiche.locator(".equipe-message.professeur");
+  await reponse.waitFor();
+  assert.deepEqual(await reponse.locator(".equipe-choix button").allTextContents(), ["Chat", "Chien"]);
+  await reponse.getByRole("button", { name: "Écouter" }).click();
+  assert.deepEqual(await page.evaluate(() => window.__lus), [{ texte: "Bravo ! Lis ce mot avec moi.", langue: "fr-FR", vitesse: 0.85 }]);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "pas de débordement mobile");
+  assert.deepEqual(sansCompteLocal(erreurs), []);
   await contexte.close();
 });
