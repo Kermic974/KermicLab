@@ -906,6 +906,41 @@ main.equipe { max-width: 960px; }
 :root[data-theme="dark"] .equipe-cartes li { border-color: var(--bord); }
 :root[data-theme="dark"] .equipe-cartes strong { color: #7ee0d8; }
 
+/* Équipe professorale (ADR 0046) : section statique de /equipe et section de l'écran Éducation. */
+.equipe-profs { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bord); }
+.equipe-profs > h2, .equipe-profs > h3 { margin-top: 0; }
+.equipe-profs-cartes { display: grid; grid-template-columns: 1fr; gap: .75rem; margin: .75rem 0 1.5rem; padding: 0; list-style: none; }
+.equipe-profs-cartes li { display: grid; grid-template-columns: 72px 1fr; column-gap: 14px; align-items: center; margin: 0; padding: 12px 14px; border: 1px solid var(--bord); border-radius: 14px; background: var(--surface); box-shadow: var(--ombre); }
+.equipe-profs-cartes img { grid-row: span 2; width: 72px; height: 72px; border-radius: 50%; }
+.equipe-profs-cartes h3, .equipe-profs-cartes h4, .equipe-profs-cartes h5 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.equipe-profs-cartes p { margin: 2px 0 0; color: var(--texte-2); }
+@media (min-width: 720px) { .equipe-profs-cartes { grid-template-columns: 1fr 1fr; } }
+.equipe-education { margin-bottom: 1.5rem; }
+.equipe-groupe-titre { margin: 1rem 0 .5rem; font-size: 1rem; }
+.equipe-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.equipe-carte { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 12px 10px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--surface); color: var(--texte); font: inherit; text-align: center; cursor: pointer; }
+.equipe-carte:hover { border-color: var(--bord-fort); }
+.equipe-carte:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.equipe-carte[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-doux); }
+.equipe-carte img { width: 72px; height: 72px; border-radius: 50%; }
+.equipe-carte-nom { font-weight: 800; }
+.equipe-carte-accroche { font-size: .85rem; line-height: 1.35; }
+.equipe-fiche { margin-top: 1rem; padding: 16px 18px; }
+.equipe-fiche:focus { outline: none; }
+.equipe-fiche:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.equipe-fiche-tete { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; }
+.equipe-fiche-tete img { width: 112px; height: 112px; border-radius: 50%; }
+.equipe-fiche-tete h3 { margin: 4px 0 6px; }
+.equipe-fiche-tete p { margin: 0 0 6px; }
+.equipe-badge { display: inline-block; margin: 0; }
+.equipe-fermer { font-size: 1.5rem; line-height: 1; min-width: 44px; min-height: 44px; }
+.equipe-suggestion h4 { margin: .75rem 0 .25rem; }
+.equipe-bientot { margin: 1rem 0 0; padding: 10px 12px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface-2); }
+@media (max-width: 480px) {
+  .equipe-fiche-tete { grid-template-columns: 1fr auto; }
+  .equipe-fiche-tete img { width: 80px; height: 80px; grid-column: 1 / -1; }
+}
+
 /* ---------- Feuille de route (page de texte enrichie, sans script) ---------- */
 a.nav-bouton { text-decoration: none; }
 /* Boîte à idées (composant partagé web/boite-idees.*) : couleurs du tableau de bord, clair comme sombre. */

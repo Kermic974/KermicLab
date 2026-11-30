@@ -14,6 +14,8 @@ import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
+import { publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
+import { lireFiches as lireFichesEquipe } from "./check-equipe.mjs";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 
@@ -67,6 +69,25 @@ await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTroph
   const c = couvertureMetiers(metiers, Object.values(projection.notions));
   const statuts = (s) => Object.entries(s).map(([k, n]) => `${k} ${n}`).join(", ");
   console.log(`Couverture métiers : ${c.notions.reliees}/${c.notions.total} notions reliées ; ONISEP ${c.avecOnisep}/${c.metiers}, ROME ${c.avecRome}/${c.metiers}, niveau d'accès ${c.avecNiveau}/${c.metiers}, contextes de travail ROME 4.0 ${c.avecContextes}/${c.metiers}, métiers proches ${c.avecProches}/${c.metiers}, perspectives BMO ${c.avecPerspectives}/${c.metiers}, tension (API Marché du travail) ${c.avecTension}/${c.metiers} ; correspondances métiers (${statuts(c.correspondances.metiers)}), disciplines (${statuts(c.correspondances.disciplines)}).`);
+}
+// Équipe professorale (ADR 0046) : données de l'écran Éducation et section statique de la page /equipe, en français et
+// en anglais, générées depuis les fiches (referentiel/equipe-professorale/). Le schéma est contrôlé par check:equipe.
+{
+  const fiches = (await lireFichesEquipe()).map((l) => l.fiche);
+  const erreurs = verifierEquipe(fiches);
+  if (erreurs.length) throw new Error(`referentiel/equipe-professorale :\n- ${erreurs.join("\n- ")}`);
+  const equipe = publierEquipe(fiches);
+  await writeFile(`${racine}dist/equipe-professorale.json`, `${JSON.stringify(equipe)}\n`);
+  const chemin = `${racine}dist/equipe.html`;
+  let html = await readFile(chemin, "utf8");
+  for (const [langue, niveauTitre] of [["fr", 2], ["en", 3]]) {
+    const marque = `<!-- equipe-professorale:${langue} -->`;
+    if (!html.includes(marque)) throw new Error(`web/equipe.html : marque ${marque} introuvable`);
+    const textes = JSON.parse(await readFile(`${racine}web/i18n/${langue}.json`, "utf8"));
+    html = html.replace(marque, sectionEquipeHtml(equipe, textes, { niveauTitre, langue, id: `equipe-professorale${langue === "fr" ? "" : `-${langue}`}` }));
+  }
+  await writeFile(chemin, html);
+  console.log(`Équipe professorale : ${equipe.professeurs.length} professeurs numériques.`);
 }
 // Sources ouvertes (ADR 0044) : repères nationaux (tableau de bord Professeur) et calendrier scolaire.
 {
@@ -190,7 +211,7 @@ console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
   const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
+  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js"];
   for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
   const appSource = await readFile(`${dossier}/app.js`, "utf8");
   let app = appSource;
@@ -200,7 +221,7 @@ async function versionnerRessources(dossier) {
     if (app === avant) throw new Error(`versionnerRessources : import de ${module} introuvable dans app.js`);
   }
   // Données chargées par app.js (Espace Métiers, ADR 0041 ; repères nationaux, ADR 0044) : leur URL porte aussi l'empreinte de leur contenu.
-  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json"]) {
+  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json"]) {
     const avant = app;
     app = app.replaceAll(`fetch("${donnees}")`, `fetch("${donnees}?v=${empreinte(await readFile(`${dossier}/${donnees}`))}")`);
     if (app === avant) throw new Error(`versionnerRessources : chargement de ${donnees} introuvable dans app.js`);

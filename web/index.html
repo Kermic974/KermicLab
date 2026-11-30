@@ -232,6 +232,15 @@
         <!-- Lot 4 (ADR 0039) : grand écran en deux colonnes, notions à gauche, « Pour s'entraîner » à droite. -->
         <div class="education-colonnes">
         <div class="education-principal">
+        <!-- Équipe professorale (ADR 0046) : professeurs numériques ; la fiche d'un professeur liste ses notions. -->
+        <section id="equipe-professorale" class="equipe-education" aria-labelledby="equipe-education-titre" hidden>
+          <div class="tete-section">
+            <h2 id="equipe-education-titre" data-i18n="equipeTitre"></h2>
+          </div>
+          <p class="doux"><span data-i18n="equipePresentation"></span> <span id="equipe-mention"></span></p>
+          <div id="equipe-groupes"></div>
+          <div id="equipe-fiche" class="carte equipe-fiche" role="region" aria-labelledby="equipe-fiche-titre" tabindex="-1" hidden></div>
+        </section>
         <div class="tete-section">
           <h2 id="catalogue-titre" data-i18n="educationNotions"></h2>
           <p class="catalogue-compteur" id="catalogue-compteur" role="status"></p>

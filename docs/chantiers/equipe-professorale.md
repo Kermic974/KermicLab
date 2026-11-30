@@ -4,6 +4,23 @@ Statut : **arbitrée par le propriétaire le 2026-11-30** ([ADR 0046](../decisio
 configuration de production modifiés à ce stade.
 Espace concerné : onglet **Éducation** (`web/app.js`, destination `education`).
 
+## État au 2026-11-30 — phase 0 livrée
+
+- 22 fiches dans `referentiel/equipe-professorale/` (schéma `referentiel/equipe-professorale.schema.json`), contrôlées par
+  `npm run check:equipe` (dans `npm run ci`) : schéma, cohérence, accroches dans toutes les langues, portrait présent et léger.
+- Logique partagée `web/equipe-professorale.js` : publication (`dist/equipe-professorale.json`, sans les consignes destinées
+  au modèle), périmètre déterministe, professeurs de « Ma classe », section statique de `/equipe`.
+- Écran Éducation : section « L'équipe professorale » au-dessus des notions. Sans classe choisie, trois étapes repliées ; avec une
+  classe, ses professeurs d'abord puis « Toute l'équipe ». La fiche d'un professeur liste ses notions par matière, propose la
+  prochaine à explorer et annonce la conversation à venir (abonnement).
+- Page `/equipe` : section « L'équipe professorale » / « The teaching team », générée au build, sans JavaScript.
+- Avatars dessinés `web/equipe/*.svg` en attendant les photos.
+- **Écart avec la spécification** : en phase 0, le périmètre vient des métadonnées du catalogue (niveau, classes, matière) et
+  non de la projection du référentiel (§3). Une notion du primaire sans classe n'est rattachée à aucun professeur. Les notions
+  du lycée en arts plastiques, musique, EPS et technologie n'ont pas encore de professeur.
+- Prénoms des professeurs du collège et du lycée : non attribués (intitulé « Matière, étape »), en attente du propriétaire.
+- Suite : phase 1 (§10).
+
 ## 1. Objectif
 
 Donner à chaque élève, du CP à la terminale, un **professeur numérique** de son niveau qui l'aide à comprendre une notion,

@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Équipe professorale, phase 0** (ADR 0046) : 22 professeurs numériques (un par classe du CP au CM2, un par matière au collège et au lycée) présentés dans l'écran Éducation et sur la page `/equipe`, avec des avatars dessinés. La fiche d'un professeur liste ses notions du catalogue et propose la prochaine à explorer, sans IA (zéro token). Fiches dans `referentiel/equipe-professorale/`, contrôlées par `npm run check:equipe`. La conversation avec un professeur (abonnement, Claude Haiku) viendra en phase 1. / Teaching team, phase 0: 22 digital teachers with drawn avatars, listing their catalogue topics (no AI yet).
+
 - Huit micro-skills transversaux partagés dans le labo À petits pas 2.3.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.
 
 - **Espace Métiers : import de la tension de recrutement préparé** (ADR 0045, lot 8) : `npm run import:marche` lit les réponses de l'API « Marché du travail » de France Travail enregistrées depuis francetravail.io et affichera, dans les perspectives d'un métier, sa difficulté à recruter (de très faible à très élevée). Aucune donnée réelle tant que le compte francetravail.io n'est pas créé. / Careers space: labour market API import prepared (hiring difficulty), pending a francetravail.io account.

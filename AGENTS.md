@@ -36,6 +36,7 @@ Principes non négociables :
 | `tests/unit/` | Routage, modération, Worker (doubles de test pour D1, GitHub, Claude) |
 | `tests/e2e/` | Playwright : contrat navigateur de toutes les pages servies (`contrat-pages.test.mjs`, catalogue public et privé), onglets, rendu mobile, chat |
 | `docs/chantiers/` | Une fiche par chantier transverse (niveau de maturité, prochaines étapes) |
+| `referentiel/equipe-professorale/`, `web/equipe-professorale.js` | Équipe professorale (ADR 0046, chantier `docs/chantiers/equipe-professorale.md`) : une fiche JSON par professeur numérique (schéma `referentiel/equipe-professorale.schema.json`, contrôle `npm run check:equipe`), logique partagée par le build, l'écran Éducation et la page `/equipe` ; avatars `web/equipe/*.svg` générés par `scripts/generer-avatars-equipe.mjs` |
 | `docs/rh/agents/` | Fiches de poste des agents Grok au service de KermicLab (index : `docs/rh/agents/README.md`) |
 | `docs/projets.md` | Projets GitHub de la feuille de route : épiques, sous-issues, labels `projet:*` / `horizon:*`, priorités. Source du lien : `.github/projets.json` (vérifié par `tests/unit/projets.test.mjs`) |
 | `docs/decisions/` | Journal des décisions (ADR courts) |
@@ -51,6 +52,7 @@ npm run check:pages   # contrôle de sécurité des pages HTML du catalogue
 npm run check:referentiel # contrôle S4 des objets canoniques, WARNING non bloquants
 npm run check:experiences # contrôle S6 des expériences, WARNING non bloquants, migration encore à livrer
 npm run check:evaluations # contrôle S7 des définitions et méthodes ; aucun journal apprenant lu
+npm run check:equipe  # fiches de l'équipe professorale : schéma, cohérence, textes, portraits (ADR 0046)
 npm test              # tests unitaires (node:test) ; en CI (pages.yml), Playwright est installé et les tests de page (tests/dom/) sont exécutés, leur absence échoue
 npm run test:e2e      # tests navigateur (Playwright + Chromium)
 npm run test:captures # mêmes tests + captures d'écran des parcours clés dans captures/ (documentation ; artefact « captures » en CI)

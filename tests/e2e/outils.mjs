@@ -8,7 +8,7 @@ import { configurationPublique } from "../../worker/src/configuration.js";
 // require() respecte NODE_PATH (Playwright préinstallé globalement) ; en CI il est installé par le workflow.
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp" };
 
 /** Petit serveur statique pour les tests de rendu. */
 export async function servir(dossier, { headers = {} } = {}) {

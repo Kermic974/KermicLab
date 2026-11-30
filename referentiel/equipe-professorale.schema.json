@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kermiclab.online/equipe-professorale/fiche.schema.json",
+  "title": "Fiche d'un professeur numérique de l'équipe professorale (ADR 0046)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "nom", "etape", "classes", "matieres", "registre", "pedagogie", "accroche_cle_i18n", "portrait", "relue", "relue-version"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^prof-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "nom": { "type": ["string", "null"], "minLength": 1, "maxLength": 40 },
+    "etape": { "enum": ["primaire", "college", "lycee"] },
+    "classes": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e", "4e", "3e", "seconde", "premiere", "terminale"] }
+    },
+    "matieres": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["mathematiques", "francais", "histoire", "geographie", "emc", "svt", "physique-chimie", "technologie", "anglais", "arts-plastiques", "musique", "eps", "philosophie", "ses"] }
+    },
+    "registre": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tutoiement", "phrase_max_mots", "longueur_reponse_max", "vocabulaire", "choix_guides"],
+      "properties": {
+        "tutoiement": { "type": "boolean" },
+        "phrase_max_mots": { "type": "integer", "minimum": 6, "maximum": 30 },
+        "longueur_reponse_max": { "type": "integer", "minimum": 30, "maximum": 250 },
+        "vocabulaire": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "choix_guides": { "type": "boolean" }
+      }
+    },
+    "pedagogie": {
+      "type": "object", "additionalProperties": false,
+      "required": ["indices_gradues", "reponse_directe_apres", "verification"],
+      "properties": {
+        "indices_gradues": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "reponse_directe_apres": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "verification": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "garde_fous_specifiques": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 200 } }
+      }
+    },
+    "accroche_cle_i18n": { "type": "string", "pattern": "^equipeAccroche_prof-[a-z0-9-]+$" },
+    "portrait": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fichier", "origine"],
+      "properties": {
+        "fichier": { "type": "string", "pattern": "^equipe/prof-[a-z0-9-]+\\.(svg|webp)$" },
+        "origine": { "enum": ["dessin-vectoriel", "generee-ia", "photo-cession"] },
+        "outil": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    },
+    "relue": { "type": "string" },
+    "relue-version": { "type": "string" }
+  }
+}
