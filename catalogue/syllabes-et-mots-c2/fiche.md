@@ -2,7 +2,7 @@
 id: syllabes-et-mots-c2
 titre: Les syllabes et la lecture de mots
 sujet: francais/syllabes-et-mots-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CP

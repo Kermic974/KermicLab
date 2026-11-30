@@ -103,7 +103,7 @@
       },
       {
         "type": "nombre",
-        "question": "Le bateau occupe 3 cases : C4, C5 et une autre. Quelle ligne pour la dernière (C6) ?",
+        "question": "Le bateau occupe 3 cases qui se suivent dans la colonne C : C4, C5 et la case juste après C5. Quelle est la ligne de cette dernière case ?",
         "reponse": 6,
         "indices": [
           "Les numéros se suivent."
