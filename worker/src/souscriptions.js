@@ -28,7 +28,7 @@ export const LIMITES_STRUCTURE = Object.freeze({ enfantsMax: [0, 10], classesMax
  */
 export const LIMITES_MENSUELLES = Object.freeze({ cahiersMois: [0, 155] });
 /**
- * Équipe professorale (ADR 0046) : échanges par jour avec un professeur numérique, appliqués par sa route (plafonnés
+ * Équipe professorale (ADR 0047) : échanges par jour avec un professeur numérique, appliqués par sa route (plafonnés
  * par EQUIPE_ECHANGES_JOUR). Une offre enregistrée avant cette limite prend la valeur de l'offre pressentie, sinon 0.
  */
 export const LIMITES_EQUIPE = Object.freeze({ equipeJour: [0, 100] });

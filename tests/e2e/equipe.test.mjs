@@ -25,7 +25,7 @@ test("équipe : six agents, texte fidèle, ancres et aucun débordement, sans Ja
   const ancres = await page.locator('a[href^="#"]').evaluateAll((liens) => liens.map((lien) => lien.getAttribute("href").slice(1)));
   for (const id of ancres) assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `ancre valide : ${id}`);
   assert.equal(await page.locator("iframe").count(), 0);
-  // Équipe professorale (ADR 0046) : 22 portraits locaux par langue, uniquement dans sa section, générée au build.
+  // Équipe professorale (ADR 0047) : 22 portraits locaux par langue, uniquement dans sa section, générée au build.
   assert.equal(await page.locator("img").count(), 44);
   assert.equal(await page.locator(".equipe-profs img").count(), 44);
   assert.equal(await page.locator('img:not([src^="equipe/prof-"])').count(), 0);

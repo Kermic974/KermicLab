@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Contrôle de l'équipe professorale (ADR 0046) : schéma de chaque fiche, cohérence (web/equipe-professorale.js),
+// Contrôle de l'équipe professorale (ADR 0047) : schéma de chaque fiche, cohérence (web/equipe-professorale.js),
 // textes présents dans toutes les langues, portrait présent et léger. Code de sortie 1 en cas d'erreur.
 import { readdir, readFile, stat } from "node:fs/promises";
 import Ajv2020 from "ajv/dist/2020.js";

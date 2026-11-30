@@ -813,7 +813,7 @@ async function lireCompteDepuisCookie(requete, env) {
 const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier", "/api/equipe-professorale": "equipe" };
 
 /**
- * Équipe professorale (ADR 0046) : conversation avec un professeur numérique, réservée à une souscription. Les
+ * Équipe professorale (ADR 0047) : conversation avec un professeur numérique, réservée à une souscription. Les
  * dépendances sont passées explicitement (testables) ; le catalogue est celui de l'`env` de la requête.
  */
 function traiterEquipeProfessorale(requete, env, ctx) {
@@ -1130,7 +1130,7 @@ export default {
       .catch(() => console.error("purge défis llm indisponible")));
     ctx.waitUntil(purgerCahiersLlm(env, evenement.scheduledTime)
       .catch(() => console.error("purge cahiers llm indisponible")));
-    // Équipe professorale (ADR 0046) : compteurs d'échanges expirés (48 heures).
+    // Équipe professorale (ADR 0047) : compteurs d'échanges expirés (48 heures).
     ctx.waitUntil(purgerEquipeLlm(env, evenement.scheduledTime)
       .catch(() => console.error("purge équipe llm indisponible")));
     // Compte local (ADR 0024) : sessions expirées et données pseudonymisées inactives depuis 365 jours ; compteurs seuls.

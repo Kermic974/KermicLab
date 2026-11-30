@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Avatars vectoriels de l'équipe professorale (ADR 0046, docs/chantiers/equipe-professorale.md §8).
+// Avatars vectoriels de l'équipe professorale (ADR 0047, docs/chantiers/equipe-professorale.md §8).
 // Génère web/equipe/<id>.svg à partir des descriptions ci-dessous : même gabarit pour les 22 professeurs
 // (buste, fond coloré par étape, pastille de matière). Usage : node scripts/generer-avatars-equipe.mjs
 import { mkdirSync, writeFileSync } from "node:fs";

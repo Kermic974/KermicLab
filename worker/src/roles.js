@@ -15,7 +15,7 @@ export const PERMISSIONS_ADMIN = Object.freeze([
 ]);
 export const PERMISSIONS = Object.freeze([...FONCTIONNALITES, ...PERMISSIONS_ADMIN]);
 
-// « ia.equipe » (ADR 0046) : permise par les rôles, réservée par les offres (souscriptions.js) et contrôlée par sa route.
+// « ia.equipe » (ADR 0047) : permise par les rôles, réservée par les offres (souscriptions.js) et contrôlée par sa route.
 const BASE = ["chat", "ia.tuteur", "ia.defi", "ia.cahiers", "ia.idees", "ia.equipe", "jeux", "cahiers", "defi", "synchronisation"];
 
 /** Rôles système : toujours présents, non supprimables. Une ligne de la table `roles` peut surcharger leurs permissions. */

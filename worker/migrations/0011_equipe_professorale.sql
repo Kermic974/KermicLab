@@ -1,4 +1,4 @@
--- Migration 0011 : quota de l'équipe professorale (ADR 0046). Ajout seulement.
+-- Migration 0011 : quota de l'équipe professorale (ADR 0047). Ajout seulement.
 -- Échanges par compte local et par jour, sans aucun texte ; purgés après 48 heures.
 -- Schéma de référence : worker/schema.sql.
 CREATE TABLE IF NOT EXISTS equipe_llm (

@@ -1,4 +1,4 @@
-// Équipe professorale, phase 1 (ADR 0046, docs/chantiers/equipe-professorale.md) : conversation avec un professeur
+// Équipe professorale, phase 1 (ADR 0047, docs/chantiers/equipe-professorale.md) : conversation avec un professeur
 // numérique. Claude Haiku directement (alias AI Gateway MODELE_EQUIPE, via appelerAliasGateway : pseudonymisation
 // imposée), réservée aux comptes dont la souscription inclut « ia.equipe ». Désactivée par défaut.
 //
@@ -222,7 +222,7 @@ export async function traiterEquipe(requete, env, outils) {
   const session = env.DB ? await compteDeSession(requete, env).catch(() => null) : null;
   if (!session) return refus(401, "non-connecte");
   const { attribution, offre } = await offreDuCompte(env, session.compteId, { attributionDuCompte, chargerReglages });
-  // Réservé à une souscription incluant « ia.equipe », même quand CONTROLE_ACCES_ACTIF vaut false (ADR 0046) ;
+  // Réservé à une souscription incluant « ia.equipe », même quand CONTROLE_ACCES_ACTIF vaut false (ADR 0047) ;
   // contrôle activé, les rôles et les stratégies s'appliquent en plus.
   const limite = limiteEquipe(offre, config);
   if (limite <= 0) return refus(403, "abonnement-requis");

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.kermiclab.online/equipe-professorale/fiche.schema.json",
-  "title": "Fiche d'un professeur numérique de l'équipe professorale (ADR 0046)",
+  "title": "Fiche d'un professeur numérique de l'équipe professorale (ADR 0047)",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "version", "nom", "etape", "classes", "matieres", "registre", "pedagogie", "accroche_cle_i18n", "portrait", "relue", "relue-version"],

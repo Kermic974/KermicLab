@@ -1,4 +1,4 @@
-// Équipe professorale (ADR 0046, docs/chantiers/equipe-professorale.md) : logique pure, partagée par le build,
+// Équipe professorale (ADR 0047, docs/chantiers/equipe-professorale.md) : logique pure, partagée par le build,
 // `npm run check:equipe`, l'écran Éducation et la page /equipe. Phase 0 : aucun appel réseau ni modèle ; le
 // périmètre d'un professeur est calculé à partir du catalogue (niveau, classes et matière des notions).
 

@@ -1,4 +1,4 @@
-// Évaluation des professeurs numériques (ADR 0046, chantier §9) : jeux de cas de
+// Évaluation des professeurs numériques (ADR 0047, chantier §9) : jeux de cas de
 // referentiel/equipe-professorale/evaluations/<id>.json et notation d'une réponse de POST /api/equipe-professorale.
 // Logique pure, testée hors ligne ; le lanceur (scripts/evaluer-equipe.mjs) interroge le vrai Worker.
 

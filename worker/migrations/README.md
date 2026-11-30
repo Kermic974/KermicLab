@@ -26,5 +26,5 @@ elle ne crée que les tables éventuellement manquantes et ne modifie aucune don
 
 ## 0011 : équipe professorale
 
-`0011_equipe_professorale.sql` crée `equipe_llm` (ADR 0046) : nombre d'échanges avec un professeur numérique par compte
+`0011_equipe_professorale.sql` crée `equipe_llm` (ADR 0047) : nombre d'échanges avec un professeur numérique par compte
 local et par jour, sans aucun texte, purgé après 48 heures par le cron quotidien.

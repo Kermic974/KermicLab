@@ -14,6 +14,8 @@ import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
+import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
+import { lireFiches as lireFichesEquipe } from "./check-equipe.mjs";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
 import { exercicesQcm, phrasesChasse } from "../worker/src/enigmes.js";
 import { contenuDePage } from "../worker/src/contexte-llm.js";
@@ -84,7 +86,7 @@ for (const m of catalogue.index.maquettes) {
   const statuts = (s) => Object.entries(s).map(([k, n]) => `${k} ${n}`).join(", ");
   console.log(`Couverture métiers : ${c.notions.reliees}/${c.notions.total} notions reliées ; ONISEP ${c.avecOnisep}/${c.metiers}, ROME ${c.avecRome}/${c.metiers}, niveau d'accès ${c.avecNiveau}/${c.metiers}, contextes de travail ROME 4.0 ${c.avecContextes}/${c.metiers}, métiers proches ${c.avecProches}/${c.metiers}, perspectives BMO ${c.avecPerspectives}/${c.metiers}, tension (API Marché du travail) ${c.avecTension}/${c.metiers} ; correspondances métiers (${statuts(c.correspondances.metiers)}), disciplines (${statuts(c.correspondances.disciplines)}).`);
 }
-// Équipe professorale (ADR 0046) : données de l'écran Éducation et section statique de la page /equipe, en français et
+// Équipe professorale (ADR 0047) : données de l'écran Éducation et section statique de la page /equipe, en français et
 // en anglais, générées depuis les fiches (referentiel/equipe-professorale/). Le schéma est contrôlé par check:equipe.
 {
   const fiches = (await lireFichesEquipe()).map((l) => l.fiche);
@@ -234,7 +236,7 @@ console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
   const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
+  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js"];
   for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
   const appSource = await readFile(`${dossier}/app.js`, "utf8");
   let app = appSource;

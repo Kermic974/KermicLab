@@ -1,4 +1,4 @@
-// Équipe professorale (ADR 0046, phase 0) : fiches du dépôt, cohérence, périmètre déterministe et page /equipe.
+// Équipe professorale (ADR 0047, phase 0) : fiches du dépôt, cohérence, périmètre déterministe et page /equipe.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

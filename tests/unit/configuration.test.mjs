@@ -61,7 +61,7 @@ test("vue publique : chaque paramètre appartient à un module affiché, skills 
   const vue = configurationPublique({ LLM_ACTIF: "false" });
   assert.equal(vue.modules.flatMap((m) => m.parametres).length, PARAMETRES.filter((p) => !p.prive).length);
   assert.ok(vue.modules.flatMap((m) => m.skills).every((s) => s.actif === false));
-  // L'équipe professorale (ADR 0046) a en plus son interrupteur, désactivé par défaut.
+  // L'équipe professorale (ADR 0047) a en plus son interrupteur, désactivé par défaut.
   const skills = (env) => configurationPublique(env).modules.flatMap((m) => m.skills);
   assert.ok(skills({ LLM_ACTIF: "true" }).filter((s) => s.id !== "equipe-professorale").every((s) => s.actif));
   assert.equal(skills({ LLM_ACTIF: "true" }).find((s) => s.id === "equipe-professorale").actif, false);

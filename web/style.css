@@ -906,7 +906,7 @@ main.equipe { max-width: 960px; }
 :root[data-theme="dark"] .equipe-cartes li { border-color: var(--bord); }
 :root[data-theme="dark"] .equipe-cartes strong { color: #7ee0d8; }
 
-/* Équipe professorale (ADR 0046) : section statique de /equipe et section de l'écran Éducation. */
+/* Équipe professorale (ADR 0047) : section statique de /equipe et section de l'écran Éducation. */
 .equipe-profs { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bord); }
 .equipe-profs > h2, .equipe-profs > h3 { margin-top: 0; }
 .equipe-profs-cartes { display: grid; grid-template-columns: 1fr; gap: .75rem; margin: .75rem 0 1.5rem; padding: 0; list-style: none; }

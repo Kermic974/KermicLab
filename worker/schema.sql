@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS defis_llm (
 );
 CREATE INDEX IF NOT EXISTS idx_defis_llm_expiration ON defis_llm (expire_a);
 
--- Quota de l'équipe professorale (ADR 0046, migration 0011) : échanges par compte local et par jour, sans aucun texte.
+-- Quota de l'équipe professorale (ADR 0047, migration 0011) : échanges par compte local et par jour, sans aucun texte.
 CREATE TABLE IF NOT EXISTS equipe_llm (
   compte_id TEXT NOT NULL,
   jour TEXT NOT NULL CHECK (length(jour) = 10),

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lance les jeux d'évaluation de l'équipe professorale contre un Worker réel (ADR 0046, phase 1).
+// Lance les jeux d'évaluation de l'équipe professorale contre un Worker réel (ADR 0047, phase 1).
 // Usage : EQUIPE_API_URL=https://… EQUIPE_JETON=<jeton de session d'un compte local abonné> node scripts/evaluer-equipe.mjs [prof-cm2 …]
 // Le jeton n'est jamais écrit sur le disque. Chaque cas consomme un échange du quota du compte.
 import { readdir, readFile } from "node:fs/promises";

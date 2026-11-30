@@ -1,4 +1,4 @@
-// Équipe professorale, phase 1 (ADR 0046) : route POST /api/equipe-professorale du Worker, avec une vraie base SQLite
+// Équipe professorale, phase 1 (ADR 0047) : route POST /api/equipe-professorale du Worker, avec une vraie base SQLite
 // (schémas de référence), un compte local et un double du binding AI (alias AI Gateway).
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";

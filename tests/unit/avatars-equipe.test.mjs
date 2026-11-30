@@ -1,4 +1,4 @@
-// Avatars vectoriels de l'équipe professorale (ADR 0046) : les SVG du dépôt sont exactement ceux du générateur.
+// Avatars vectoriels de l'équipe professorale (ADR 0047) : les SVG du dépôt sont exactement ceux du générateur.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

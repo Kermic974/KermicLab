@@ -19,7 +19,7 @@ export const SKILLS = Object.freeze({
   "cadrage-idee": Object.freeze({ module: "tuteur", version: "1.0.0", prompt: "cadrage-idee-v1", perimetre: "boite-a-idees" }),
   "defi-express": Object.freeze({ module: "defi", version: "1.1.0", prompt: "defi-express-v2", perimetre: "catalogue-kermiclab" }),
   "constructeur-cahier": Object.freeze({ module: "cahiers", version: "2.0.0", prompt: "constructeur-cahier-v2", perimetre: "catalogue-kermiclab" }),
-  // Équipe professorale (ADR 0046) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
+  // Équipe professorale (ADR 0047) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
   "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" })
 });
 
@@ -63,7 +63,7 @@ export const PARAMETRES = Object.freeze([
   { cle: "INSTRUCTIONS_CADRAGE", module: "tuteur", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   { cle: "INSTRUCTIONS_DEFI", module: "defi", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   { cle: "INSTRUCTIONS_CAHIERS", module: "cahiers", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
-  // Équipe professorale (ADR 0046) : Claude Haiku directement (alias AI Gateway), réservée à une souscription incluant
+  // Équipe professorale (ADR 0047) : Claude Haiku directement (alias AI Gateway), réservée à une souscription incluant
   // « ia.equipe ». Désactivée par défaut ; pilote limité aux professeurs de EQUIPE_AGENTS_ACTIFS.
   { cle: "EQUIPE_PROFESSORALE_ACTIVE", module: "equipe", type: "booleen", defaut: false },
   { cle: "EQUIPE_AGENTS_ACTIFS", module: "equipe", type: "liste", defaut: ["prof-cm2", "prof-college-maths"], valeurs: AGENTS_EQUIPE },

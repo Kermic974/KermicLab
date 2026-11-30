@@ -1,6 +1,6 @@
 # Équipe professorale — spécification des professeurs numériques
 
-Statut : **arbitrée par le propriétaire le 2026-11-30** ([ADR 0046](../decisions/0046-equipe-professorale.md)). Aucun code ni
+Statut : **arbitrée par le propriétaire le 2026-11-30** ([ADR 0047](../decisions/0047-equipe-professorale.md)). Aucun code ni
 configuration de production modifiés à ce stade.
 Espace concerné : onglet **Éducation** (`web/app.js`, destination `education`).
 
@@ -313,7 +313,7 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
 |---|---|---|
 | 1 | Noms et avatars | Portraits photoréalistes ; trombinoscope public sur `/equipe` (§8) |
 | 2 | Collège et lycée | Agents séparés par étape (§2) |
-| 3 | Modèle | Claude Haiku directement (§6, ADR 0046) |
+| 3 | Modèle | Claude Haiku directement (§6, ADR 0047) |
 | 4 | Prix | Réservé à une souscription (§6) |
 | 5 | Saisie au CP et au CE1 | Choix guidés et saisie libre (§4) |
 | 6 | Langues vivantes 2 et NSI | Plus tard (§2) |
@@ -322,6 +322,6 @@ Restent ouverts : les prénoms définitifs et le choix d'arts plastiques et musi
 
 ## 12. Actions manuelles
 
-Consignées dans [`docs/actions-manuelles.md`](../actions-manuelles.md), section « Équipe professorale » : valider l'ADR 0046,
+Consignées dans [`docs/actions-manuelles.md`](../actions-manuelles.md), section « Équipe professorale » : valider l'ADR 0047,
 fournir les 22 portraits avec leur preuve d'origine, confirmer l'obligation de mention des images générées, et vérifier l'alias
 `custom/haiku` et la conservation des données chez le fournisseur avant la phase 1.

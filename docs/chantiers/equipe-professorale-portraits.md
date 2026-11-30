@@ -1,6 +1,6 @@
 # Équipe professorale — prompts des portraits
 
-Statut : **prêt à générer**. Spécification : [chantier](equipe-professorale.md) §8, [ADR 0046](../decisions/0046-equipe-professorale.md).
+Statut : **prêt à générer**. Spécification : [chantier](equipe-professorale.md) §8, [ADR 0047](../decisions/0047-equipe-professorale.md).
 
 Ces 22 prompts produisent des portraits **photoréalistes de personnes qui n'existent pas**, dans un style commun (cadrage,
 lumière, fond) pour un trombinoscope homogène. La diversité des âges, des genres et des origines est voulue, y compris des

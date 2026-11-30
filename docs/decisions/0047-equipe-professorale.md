@@ -1,4 +1,4 @@
-# ADR 0046 — Équipe professorale : professeurs numériques de l'onglet Éducation
+# ADR 0047 — Équipe professorale : professeurs numériques de l'onglet Éducation
 
 - Date : 2026-11-30 — Statut : **accepté par le propriétaire** (arbitrages du 2026-11-30), à confirmer à la fusion
 - Spécification : [chantier « Équipe professorale »](../chantiers/equipe-professorale.md)

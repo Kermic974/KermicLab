@@ -47,7 +47,7 @@ const etat = {
   cahiersIa: { ia: false, generationsParJour: 0, restantesServeur: null, modele: "" },
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
-  // Équipe professorale (ADR 0046) : données publiées et professeur dont la fiche est ouverte.
+  // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
   equipe: null, professeurOuvert: null,
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
@@ -5438,7 +5438,7 @@ async function chargerCatalogue() {
 }
 
 /**
- * Équipe professorale (ADR 0046, phase 0) : données publiées par le build (fiches de referentiel/equipe-professorale/).
+ * Équipe professorale (ADR 0047, phase 0) : données publiées par le build (fiches de referentiel/equipe-professorale/).
  * Sans réponse, la section reste masquée ; rien n'est appelé d'autre (aucun modèle en phase 0).
  */
 async function chargerEquipe() {
@@ -5726,7 +5726,7 @@ function rendreFicheProfesseur(prof) {
 }
 
 /*
- * Équipe professorale, phase 1 (ADR 0046) : conversation avec un professeur numérique. L'historique reste dans le
+ * Équipe professorale, phase 1 (ADR 0047) : conversation avec un professeur numérique. L'historique reste dans le
  * navigateur (stockage de l'élève, effaçable) ; seuls les derniers échanges sont renvoyés au Worker, qui ne garde rien.
  */
 const CLE_EQUIPE = "kermiclab:equipe:";
