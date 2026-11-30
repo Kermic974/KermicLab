@@ -2,7 +2,7 @@
 id: absorbance-et-dosages
 titre: Absorbance et dosages
 sujet: physique-chimie/absorbance-et-dosages
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: premiere
 langues: fr

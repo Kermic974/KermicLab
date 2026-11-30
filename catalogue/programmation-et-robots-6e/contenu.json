@@ -28,7 +28,7 @@
       "niveau": "6e",
       "paragraphes": [
         "Un **algorithme** décrit les étapes ; on le traduit en **programme** avec des blocs (Scratch, Blockly) ou un langage. Il utilise des **boucles** (répéter), des **tests** (si… alors… sinon), des **variables** (compteur, score).",
-        "On **teste** puis on **déboguer** : observer le comportement, trouver l'erreur, corriger."
+        "On **teste** puis on **débogue** : observer le comportement, trouver l'erreur, corriger."
       ],
       "exemple": {
         "titre": "Exemple : la barrière",

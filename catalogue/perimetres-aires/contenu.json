@@ -280,6 +280,7 @@
         "titre": "Le composteur",
         "question": "Finalement, un composteur carré de 2 m de côté occupe un coin du potager. Quelle surface reste-t-il pour semer ?",
         "reponse": 36,
+        "unite": "m²",
         "indices": [
           "Calcule l'aire du composteur : 2 × 2.",
           "Retire-la de l'aire totale (40 m²)."

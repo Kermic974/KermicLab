@@ -2,7 +2,7 @@
 id: paysages-et-ressources-cm
 titre: Paysages de France et ressources
 sujet: geographie/paysages-et-ressources-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM1

@@ -2,7 +2,7 @@
 id: perimetres-aires
 titre: Périmètres et aires
 sujet: mathematiques/perimetres-aires
-version: 1.1.0
+version: 1.1.1
 date: 2026-11-01
 niveau: college
 classes: 6e, 5e

@@ -46,7 +46,7 @@
     "exercices": [
       {
         "type": "nombre",
-        "question": "Combien y a-t-il d'unités dans 34 ?",
+        "question": "Quel est le chiffre des unités dans 34 ?",
         "reponse": 4,
         "indices": [
           "Regarde le chiffre de droite."

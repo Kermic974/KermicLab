@@ -2,7 +2,7 @@
 id: multiplication-posee-ce2-c2
 titre: Multiplier un grand nombre (CE2)
 sujet: mathematiques/multiplication-posee-ce2-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE2

@@ -49,7 +49,7 @@
       "paragraphes": [
         "Le symétrique de A par rapport à un point O est le point A' tel que **O est le milieu de [AA']**. C'est un **demi-tour** autour de O.",
         "Dans un repère, le symétrique de A(x ; y) par rapport à l'origine est A'(−x ; −y). Un parallélogramme a un **centre de symétrie** : le point d'intersection de ses diagonales.",
-        "Analogie : tourner un volant d'une demi-tour, c'est faire une symétrie centrale de la roue ; les cartes à jouer sont d'ailleurs souvent symétriques par rapport à leur centre."
+        "Analogie : tourner un volant d'un demi-tour, c'est faire une symétrie centrale de la roue ; les cartes à jouer sont d'ailleurs souvent symétriques par rapport à leur centre."
       ],
       "exemple": {
         "titre": "Exemple : dans un repère",
@@ -219,7 +219,7 @@
     "histoire": [
       "En arts plastiques, la classe décore le préau avec des rosaces, des frises, des photos agrandies et une mosaïque.",
       "Chaque décoration utilise une transformation : à toi de trouver laquelle et de calculer !",
-      "La professeure de dessin explique que les artistes, des cathédrales gothiques aux palais de l'Alhambra, utilisent depuis des siècles les mêmes idées : tourner, glisser, retourner, agrandir.",
+      "La professeure d'arts plastiques explique que les artistes, des cathédrales gothiques aux palais de l'Alhambra, utilisent depuis des siècles les mêmes idées : tourner, glisser, retourner, agrandir.",
       "Elle te confie les calculs et les choix de transformation. Prends tes règles, ton compas et ton rapporteur !"
     ],
     "etapes": [

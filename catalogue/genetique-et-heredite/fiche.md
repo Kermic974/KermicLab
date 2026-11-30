@@ -2,7 +2,7 @@
 id: genetique-et-heredite
 titre: Génétique et hérédité
 sujet: svt/genetique-et-heredite
-version: 1.1.0
+version: 1.1.1
 date: 2026-11-06
 niveau: college
 langues: fr

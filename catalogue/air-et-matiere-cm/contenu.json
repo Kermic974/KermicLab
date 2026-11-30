@@ -26,14 +26,14 @@
       "titre": "Masse et pression",
       "niveau": "CM1 / CM2",
       "paragraphes": [
-        "L'air a une **masse** : un ballon gonflé pèse plus que le même ballon dégonflé. Un litre d'air pèse environ 1,2 g.",
+        "L'air a une **masse** : un ballon de foot gonflé avec une pompe pèse plus que le même ballon dégonflé. Un litre d'air pèse environ 1,2 g.",
         "L'air peut être **comprimé** : dans une pompe à vélo, on réduit son volume. L'air comprimé **pousse** sur les parois : c'est la **pression**."
       ],
       "exemple": {
         "titre": "Exemple : le ballon",
         "etapes": [
-          "Ballon dégonflé : 5 g.",
-          "Ballon gonflé : 6 g.",
+          "Ballon de foot dégonflé : 420 g.",
+          "Regonflé avec la pompe : 425 g.",
           "La différence est la masse de l'air."
         ]
       },
@@ -87,7 +87,7 @@
   "situation": {
     "titre": "L'expérience du ballon",
     "histoire": [
-      "Tu pèses un ballon avant et après l'avoir gonflé."
+      "Tu pèses un ballon de foot avant et après l'avoir gonflé avec une pompe."
     ],
     "etapes": [
       {

@@ -2,7 +2,7 @@
 id: photosynthese
 titre: La photosynthèse et les besoins des plantes
 sujet: svt/photosynthese
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: college
 langues: fr

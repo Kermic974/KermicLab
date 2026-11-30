@@ -2,7 +2,7 @@
 id: oral-et-eaf-l
 titre: L'oral du baccalauréat de français : lecture et entretien
 sujet: francais/oral-et-eaf-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: premiere
 duree: 25

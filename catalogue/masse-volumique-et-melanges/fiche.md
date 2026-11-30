@@ -2,7 +2,7 @@
 id: masse-volumique-et-melanges
 titre: Masse volumique, mélanges et solutions
 sujet: physique-chimie/masse-volumique-et-melanges
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: college
 langues: fr

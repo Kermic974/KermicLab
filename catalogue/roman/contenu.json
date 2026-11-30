@@ -1,5 +1,9 @@
 {
-  "titresOnglets": { "explication": "Explication", "application": "S'entraîner", "mise-en-situation": "Défi" },
+  "titresOnglets": {
+    "explication": "Explication",
+    "application": "S'entraîner",
+    "mise-en-situation": "Défi"
+  },
   "intro": "Un roman invite à suivre des personnages et une histoire : observe comment le texte les fait exister.",
   "niveaux": [
     {
@@ -41,7 +45,11 @@
         "type": "qcm",
         "titre": "L'incipit",
         "question": "Comment appelle-t-on le début d'un roman ?",
-        "choix": ["L'incipit", "La conclusion", "La didascalie"],
+        "choix": [
+          "L'incipit",
+          "La conclusion",
+          "La didascalie"
+        ],
         "bonne": 0,
         "explication": "L'incipit désigne le début d'un récit ou d'un roman."
       },
@@ -49,7 +57,11 @@
         "type": "qcm",
         "titre": "Le narrateur",
         "question": "Dans un roman écrit à la première personne, que désigne « je » ?",
-        "choix": ["La voix du narrateur", "Toujours la personne réelle qui a écrit le livre", "Le titre du roman"],
+        "choix": [
+          "La voix du narrateur",
+          "Toujours la personne réelle qui a écrit le livre",
+          "Le titre du roman"
+        ],
         "bonne": 0,
         "explication": "« Je » désigne le narrateur ; il ne faut pas en déduire qu'il s'agit de l'auteur réel."
       },
@@ -57,7 +69,11 @@
         "type": "qcm",
         "titre": "L'intrigue",
         "question": "Qu'est-ce qui fait principalement avancer l'intrigue d'un roman ?",
-        "choix": ["L'enchaînement des événements", "La liste des chapitres seule", "Le nom de la maison d'édition"],
+        "choix": [
+          "L'enchaînement des événements",
+          "La liste des chapitres seule",
+          "Le nom de la maison d'édition"
+        ],
         "bonne": 0,
         "explication": "L'intrigue est construite par les événements et les actions qui composent le récit."
       }
@@ -66,14 +82,18 @@
   "situation": {
     "titre": "Le conseil lecture",
     "histoire": [
-      "Tu veux conseiller un roman à une personne de ta famille qui cherche une prochaine lecture."
+      "Tu veux conseiller un roman à une personne de ton entourage qui cherche une prochaine lecture."
     ],
     "etapes": [
       {
         "type": "qcm",
         "titre": "Choisir un indice utile",
         "question": "Pour donner envie de lire un roman d'aventure sans raconter la fin, que peux-tu présenter ?",
-        "choix": ["Le point de départ et une question de l'intrigue.", "La dernière page en détail.", "Uniquement le nombre de lettres du titre."],
+        "choix": [
+          "Le point de départ et une question de l'intrigue.",
+          "La dernière page en détail.",
+          "Uniquement le nombre de lettres du titre."
+        ],
         "bonne": 0,
         "explication": "Présenter la situation initiale et une question intrigante donne envie sans dévoiler le dénouement."
       },
@@ -81,7 +101,11 @@
         "type": "qcm",
         "titre": "Écrire une recommandation",
         "question": "Quelle recommandation aide le mieux une personne à choisir un roman ?",
-        "choix": ["« J'ai aimé le personnage qui enquête et les indices à suivre. »", "« C'est un livre. »", "« Il faut le lire parce que je le dis. »"],
+        "choix": [
+          "« J'ai aimé le personnage qui enquête et les indices à suivre. »",
+          "« C'est un livre. »",
+          "« Il faut le lire parce que je le dis. »"
+        ],
         "bonne": 0,
         "explication": "Un avis utile donne un élément concret de lecture tout en laissant au lecteur le plaisir de découvrir l'histoire."
       }
