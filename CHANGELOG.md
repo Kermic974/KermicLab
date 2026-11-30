@@ -4,7 +4,21 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
-- Huit micro-skills transversaux partagés dans le labo À petits pas 1.1.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.
+- **Espace Métiers : import de la tension de recrutement préparé** (ADR 0045, lot 8) : `npm run import:marche` lit les réponses de l'API « Marché du travail » de France Travail enregistrées depuis francetravail.io et affichera, dans les perspectives d'un métier, sa difficulté à recruter (de très faible à très élevée). Aucune donnée réelle tant que le compte francetravail.io n'est pas créé. / Careers space: labour market API import prepared (hiring difficulty), pending a francetravail.io account.
+
+- **Espace Métiers : perspectives de recrutement** (ADR 0045, lot 9) : l'enquête « Besoins en main-d'œuvre » 2026 de France Travail (`npm run import:bmo`, Licence Ouverte) indique pour 888 des 1 131 métiers si les employeurs prévoient beaucoup, moyennement ou peu de recrutements, avec le nombre de projets en France et la part jugée difficile, pour le groupe de métiers concerné (rattachement par le métier ou par sa famille ROME, `referentiel/regles-bmo.json`, à relire ; métiers recrutés par concours publics exclus). / Careers space: hiring outlook from France Travail's labour needs survey.
+
+- **Espace Métiers : données du ROME 4.0 de France Travail** (ADR 0045) : 935 des 1 131 métiers sont rattachés au ROME 4.0 (version 62) par un extrait daté et versionné (`npm run import:rome`, Licence Ouverte). Le détail d'un métier montre s'il relève de la transition écologique ou numérique, ses conditions de travail (horaires, lieux, statuts) et des métiers proches cliquables. 57 codes ROME sont précisés, 7 ajoutés (à relire). Plan des lots suivants : tension de recrutement (API Marché du travail) et enquête BMO. / Careers space: France Travail ROME 4.0 data (working conditions, green and digital transitions, related jobs).
+
+- **Espace Métiers, vagues 5 à 11** (chantier Métiers) : 698 métiers ONISEP de plus (industries et électronique, mécanique et BTP, sécurité et transport, sciences et informatique, communication et enseignement, droit et gestion, commerce, banque et hôtellerie), en « proposition » ; 12 métiers de combat armé écartés pour un public dès 7 ans. Le référentiel compte 1 131 métiers, soit la quasi-totalité des fiches ONISEP. / Careers waves 5–11: 1,131 careers in total.
+
+- **Espace Métiers, vague 4 « environnement, énergies ; agriculture, animaux »** (chantier Métiers) : 123 métiers ONISEP de plus (énergies renouvelables, eau, déchets, climat, forêt, élevage, soins aux animaux…), en « proposition ». 433 métiers. / Careers wave 4: 123 environment, energy, farming and animal careers.
+
+- **Espace Métiers, vague 3 « arts, culture, artisanat »** (chantier Métiers) : 99 métiers ONISEP de plus (métiers d'art, spectacle, design, mode, joaillerie, jeu vidéo…), gestes et contexte rédigés par KermicLab, en « proposition ». 310 métiers. / Careers wave 3: 99 arts, culture and crafts careers.
+
+- **Espace Métiers, vague 2 « santé, social, sport »** (chantier Métiers) : 100 métiers ONISEP de plus (soins, rééducation, médecine, sport, travail social, petite enfance…), avec gestes et contexte rédigés par KermicLab, en « proposition ». 211 métiers au total. / Careers wave 2: 100 health, social and sport careers.
+
+- **À petits pas (1.0.1)** : navigation mobile en grille, cibles tactiles agrandies, champs pleine largeur, focus contrasté et tests responsive.
 
 - Lab « À petits pas » pour adultes : organisation, mini-étapes, cycles de travail, progression et récompenses locales, publié sous `/labs/remediation-tdah/` depuis la section Labs.
 
