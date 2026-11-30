@@ -14,11 +14,11 @@
         "Si la fréquence observée sort de cet intervalle, on peut douter que la probabilité vaille p."
       ],
       "exemple": {
-        "titre": "Exemple : un dé truqué ?",
+        "titre": "Exemple : une pièce truquée ?",
         "etapes": [
-          "On lance 100 fois un dé : 30 fois « 6 » (p = 1/6 ≈ 0,167).",
-          "Intervalle : [0,167 − 0,1 ; 0,167 + 0,1] = [0,067 ; 0,267].",
-          "0,30 est hors de l'intervalle : le dé est suspect."
+          "On lance 100 fois une pièce : 65 fois « pile » (p = 0,5).",
+          "Intervalle : [0,5 − 0,1 ; 0,5 + 0,1] = [0,4 ; 0,6].",
+          "0,65 est hors de l'intervalle : la pièce est suspecte."
         ]
       },
       "aRetenir": "Fluctuation : 1/√n."

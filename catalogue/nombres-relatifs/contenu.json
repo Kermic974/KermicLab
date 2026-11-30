@@ -139,7 +139,7 @@
   "situation": {
     "titre": "De la plongée au sommet",
     "histoire": [
-      "Pendant les vacances, Inès fait de la plongée sous-marine le matin et de la randonnée en montagne l'après-midi.",
+      "Pendant les vacances, Inès fait de la plongée sous-marine un jour et, quelques jours plus tard, de la randonnée en montagne (on évite de monter en altitude juste après une plongée).",
       "Le niveau de la mer correspond à l'altitude 0 m. Aide-la à suivre ses altitudes et ses températures !"
     ],
     "etapes": [
@@ -157,7 +157,7 @@
       {
         "type": "nombre",
         "titre": "L'écart",
-        "question": "L'après-midi, elle atteint un sommet à 2 350 m. Quel écart d'altitude y a-t-il entre ce sommet et sa position à −11 m ?",
+        "question": "Lors de la randonnée, elle atteint un sommet à 2 350 m. Quel écart d'altitude y a-t-il entre ce sommet et sa position de plongée à −11 m ?",
         "reponse": 2361,
         "unite": "m",
         "indices": [

@@ -2,7 +2,7 @@
 id: chretientes-et-islam-c4
 titre: Chrétientés et islam (VIe-XIIIe siècles)
 sujet: histoire/chretientes-et-islam-c4
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: college
 classes: 5e

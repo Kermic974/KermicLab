@@ -2,7 +2,7 @@
 id: perimetre-et-calcul-mental-c2
 titre: Périmètre et calcul mental
 sujet: mathematiques/perimetre-et-calcul-mental-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE2

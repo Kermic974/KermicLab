@@ -2,7 +2,7 @@
 id: integrales
 titre: Primitives et intégrales
 sujet: mathematiques/integrales
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: terminale
 niveaux: terminale

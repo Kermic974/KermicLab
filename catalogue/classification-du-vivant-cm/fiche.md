@@ -2,7 +2,7 @@
 id: classification-du-vivant-cm
 titre: Classer les êtres vivants
 sujet: svt/classification-du-vivant-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM1, CM2
@@ -12,7 +12,7 @@ onglets: explication, application, mise-en-situation
 mots-cles:
   - classification du vivant
   - classer les animaux
-  - vertebres et invertebres
+  - groupes emboites
   - mammiferes oiseaux reptiles
   - cle de determination
   - vivant et non vivant
@@ -20,7 +20,7 @@ mots-cles:
   - classer les plantes
 questions:
   - Comment classe-t-on les êtres vivants ?
-  - Quelle différence entre vertébrés et invertébrés ?
+  - Pourquoi classe-t-on les animaux selon ce qu'ils ont ?
   - Comment reconnaître un mammifère ?
   - C'est quoi une espèce ?
 prerequis: animaux-et-plantes-c2

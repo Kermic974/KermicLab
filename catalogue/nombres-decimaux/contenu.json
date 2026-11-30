@@ -11,7 +11,7 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "Un croissant coûte **1,35 €** : 1 euro et 35 centimes. La **virgule** sépare la partie entière (les euros) des parties plus petites qu'une unité (les centimes).",
-        "Les nombres à virgule servent dès qu'on mesure : 1,52 m, 37,8 °C, 0,5 L… Ce sont les **nombres décimaux**. Ton chrono au sprint (12,4 s), ton poids sur la balance ou le prix de l'essence en sont d'autres exemples.",
+        "Les nombres à virgule servent dès qu'on mesure : 1,52 m, 37,8 °C, 0,5 L… Ce sont les **nombres décimaux**. Ton chrono au sprint (12,4 s), la masse d'un paquet de farine (1,5 kg) ou le prix de l'essence en sont d'autres exemples.",
         "Une pièce de 10 centimes, c'est 0,10 € : un dixième d'euro. Une pièce de 1 centime, c'est 0,01 € : un centième d'euro."
       ],
       "exemple": {
@@ -30,7 +30,7 @@
       "paragraphes": [
         "Après la virgule viennent les **dixièmes**, puis les **centièmes**, puis les **millièmes** : dans 4,375, le 3 vaut 3 dixièmes, le 7 vaut 7 centièmes et le 5 vaut 5 millièmes.",
         "4,375 = 4 + 3/10 + 7/100 + 5/1 000 = 4 375/1 000. On peut aussi écrire 0,7 = 7/10 : c'est une **fraction décimale**.",
-        "Comme pour l'argent : dans 4,375 €, le 3 est le nombre de pièces de 10 centimes, le 7 celui des pièces de 1 centime. Chaque rang vaut dix fois moins que celui de gauche."
+        "Comme pour l'argent : dans 4,37 €, le 3 est le nombre de pièces de 10 centimes, le 7 celui des pièces de 1 centime. Chaque rang vaut dix fois moins que celui de gauche."
       ],
       "exemple": {
         "titre": "Exemple : décomposer 6,382",

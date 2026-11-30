@@ -2,7 +2,7 @@
 id: nombres-relatifs
 titre: Les nombres relatifs
 sujet: mathematiques/nombres-relatifs
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: college
 classes: 5e, 4e

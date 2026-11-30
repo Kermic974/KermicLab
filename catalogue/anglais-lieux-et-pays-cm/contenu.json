@@ -10,12 +10,12 @@
       "titre": "Intuition : dans la ville",
       "niveau": "pour démarrer",
       "paragraphes": [
-        "Lieux : school, library, park, bakery, station, supermarket. Pour demander : **Where is the library ?** Réponses : **It's next to the park.** / **It's near the station.** Directions : **go straight on, turn left, turn right**."
+        "Lieux : school, library, park, bakery, station, supermarket. Pour demander : **Where is the library?** Réponses : **It's next to the park.** / **It's near the station.** Directions : **go straight on, turn left, turn right**."
       ],
       "exemple": {
         "titre": "Exemple",
         "etapes": [
-          "Where is the bakery ?",
+          "Where is the bakery?",
           "Go straight on, then turn left.",
           "It's on the right."
         ]

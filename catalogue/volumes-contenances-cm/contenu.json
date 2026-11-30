@@ -72,7 +72,7 @@
         "reponse": 125,
         "unite": "cm³",
         "indices": [
-          "Trois fois l'arête."
+          "Multiplie l'arête par elle-même, puis encore par l'arête."
         ],
         "solution": "5 × 5 × 5 = 125.",
         "titre": "Exercice 3"

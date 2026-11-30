@@ -2,7 +2,7 @@
 id: emc-engagement-et-defense-l
 titre: Engagement, défense et solidarité
 sujet: emc/emc-engagement-et-defense-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: seconde
 duree: 20

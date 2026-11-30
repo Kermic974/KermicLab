@@ -2,7 +2,7 @@
 id: nombres-jusqu-a-100-c2
 titre: Les nombres jusqu'à 100
 sujet: mathematiques/nombres-jusqu-a-100-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CP

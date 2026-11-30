@@ -2,7 +2,7 @@
 id: grandes-periodes-c2
 titre: Les grandes périodes de l'histoire
 sujet: histoire/grandes-periodes-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE2

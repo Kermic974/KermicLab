@@ -11,7 +11,7 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "La France compte des **plaines** (Bassin parisien, Aquitaine), des **montagnes** (Alpes, Pyrénées, Massif central, Vosges, Jura), des **fleuves** (Seine, Loire, Garonne, Rhône) et des **littoraux** sur la Manche, l'Atlantique et la Méditerranée.",
-        "Le **mont Blanc** (4 805 m) est le plus haut sommet des Alpes et d'Europe occidentale."
+        "Le **mont Blanc** (environ 4 807 m : l'altitude de son sommet de neige varie de quelques mètres selon les années) est le plus haut sommet des Alpes et d'Europe occidentale."
       ],
       "exemple": {
         "titre": "Exemple",
@@ -55,7 +55,7 @@
           "Le Ballon d'Alsace"
         ],
         "bonne": 1,
-        "explication": "4 805 m."
+        "explication": "Environ 4 807 m."
       },
       {
         "type": "qcm",

@@ -2,7 +2,7 @@
 id: france-et-europe-dans-la-mondialisation-l
 titre: La France et l'Europe dans la mondialisation
 sujet: geographie/france-et-europe-dans-la-mondialisation-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: premiere
 duree: 30

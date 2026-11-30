@@ -2,7 +2,7 @@
 id: nombres-decimaux-cm
 titre: Les nombres décimaux au CM
 sujet: mathematiques/nombres-decimaux-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM1, CM2

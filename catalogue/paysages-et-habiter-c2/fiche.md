@@ -2,7 +2,7 @@
 id: paysages-et-habiter-c2
 titre: Les paysages et la façon d'habiter
 sujet: geographie/paysages-et-habiter-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE1, CE2

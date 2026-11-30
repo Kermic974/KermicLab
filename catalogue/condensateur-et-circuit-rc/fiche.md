@@ -2,7 +2,7 @@
 id: condensateur-et-circuit-rc
 titre: Le condensateur et le circuit RC
 sujet: physique-chimie/condensateur-et-circuit-rc
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: terminale
 langues: fr

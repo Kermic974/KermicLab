@@ -2,7 +2,7 @@
 id: acides-bases-et-ph-l
 titre: Acides, bases et pH
 sujet: physique-chimie/acides-bases-et-ph-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: premiere
 duree: 30

@@ -50,12 +50,12 @@
       "exemple": {
         "titre": "Résoudre x² = 4",
         "etapes": [
-          "Chercher les antécédents de 4 par la fonction carrée revient à résoudre x² = 4.",
+          "Chercher les antécédents de 4 par la fonction carré revient à résoudre x² = 4.",
           "Les deux nombres dont le carré vaut 4 sont −2 et 2.",
           "Les solutions sont donc x = −2 ou x = 2."
         ]
       },
-      "aRetenir": "La fonction carrée est définie sur ℝ et ne prend que des valeurs positives ou nulles. La racine carrée, elle, est définie seulement pour x ≥ 0."
+      "aRetenir": "La fonction carré est définie sur ℝ et ne prend que des valeurs positives ou nulles. La racine carrée, elle, est définie seulement pour x ≥ 0."
     }
   ],
   "application": {
@@ -132,7 +132,7 @@
       {
         "type": "qcm",
         "titre": "Fonction carrée",
-        "question": "Quelle est l'image de −3 par la fonction carrée ?",
+        "question": "Quelle est l'image de −3 par la fonction carré ?",
         "choix": [
           "−9",
           "6",

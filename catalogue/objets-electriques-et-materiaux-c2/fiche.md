@@ -2,7 +2,7 @@
 id: objets-electriques-et-materiaux-c2
 titre: Les objets : matériaux, électricité et mouvement
 sujet: technologie/objets-electriques-et-materiaux-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE1, CE2

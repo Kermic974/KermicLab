@@ -2,7 +2,7 @@
 id: nombres-decimaux
 titre: Les nombres décimaux
 sujet: mathematiques/nombres-decimaux
-version: 1.1.0
+version: 1.1.1
 date: 2026-11-01
 niveau: college
 classes: 6e
