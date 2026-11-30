@@ -44,7 +44,7 @@ export async function lierReferencesRemediation(html, racine, origineApi) {
   page = page.replace(/(<script type="application\/json" id="kermiclab-meta">)([\s\S]*?)(<\/script>)\s*/,
     (_, ouverture, contenu, fermeture) => {
       const meta = JSON.parse(contenu);
-      meta.version = "1.1.0";
+      meta.version = "2.3.0";
       meta.onglets = [...new Set([...meta.onglets, "memo"])];
       meta.microskills = references.microskills.map(m => m.id);
       return ouverture + JSON.stringify(meta, null, 2) + fermeture + "\n" + balise + "\n";

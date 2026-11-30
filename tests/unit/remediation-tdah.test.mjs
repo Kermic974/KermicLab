@@ -34,7 +34,7 @@ test("Remédiation : version autonome embarquée à jour et reconstruction idemp
   const embarque = JSON.parse(html.match(/id="remediation-microskills">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(embarque, await referencesRemediation(racine));
   const meta = JSON.parse(html.match(/id="kermiclab-meta">([\s\S]*?)<\/script>/)[1]);
-  assert.equal(meta.version, "1.1.0");
+  assert.equal(meta.version, "2.3.0");
   assert.ok(meta.onglets.includes("memo"));
   assert.deepEqual(meta.microskills, embarque.microskills.map(m => m.id));
   assert.equal(await lierReferencesRemediation(html, racine), html);

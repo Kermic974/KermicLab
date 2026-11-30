@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-neRvi47i5Gd8ClaqF0X1cysRFA+ka1XVGu3ZYQXbiqQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-605gN27We9T6nAf1rjKOFS9xbJooQbPKH+oIA+2PUrQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "date": "2026-11-27",
   "langue": "fr",
   "onglets": [
@@ -440,7 +440,7 @@ label.check input{width:24px;height:24px;margin:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header nav{display:none!important}}
-</style></head><body>
+.memo-competence code{overflow-wrap:anywhere;font-size:13px}.memo-competence{scroll-margin-top:20px}.notion-connexe{border-top:1px solid var(--line);padding:16px 0}.notion-connexe p{margin:10px 0}.notion-connexe a{color:var(--green);text-decoration:underline;overflow-wrap:anywhere}.notion-connexe details{margin-top:10px}summary{cursor:pointer} header nav button{overflow-wrap:normal;word-break:normal}@media(max-width:750px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}header nav button{font-size:14px;padding:10px 8px;min-height:52px}} </style></head><body>
 <header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="saveStatus">Sauvegarde sur cet appareil</small></div></div><nav aria-label="Navigation principale"><button data-tab="explication">Le plan</button><button data-tab="home" class="active" aria-current="page">Aujourd’hui</button><button data-tab="brain">1 · Vider la tête</button><button data-tab="sort">2 · Classer</button><button data-tab="action">3 · Agir</button><button data-tab="review">Bilan du soir</button><button data-tab="journey">✦ Mon parcours</button><button data-tab="mise-en-situation">S’entraîner</button></nav><button type="button" id="blocageRapide">Je suis bloqué·e</button></header>
 <noscript><style>main>section.hidden{display:block!important}header nav,header #blocageRapide{display:none}</style>
 <nav aria-label="Navigation sans JavaScript"><a href="#home">Aujourd’hui</a> · <a href="#brain">Pochette</a> · <a href="#action">Agir</a> · <a href="#aideBlocage">Blocage</a> · <a href="#repriseLocale">Reprise</a> · <a href="#explication">Stratégies</a> · <a href="#journey">Mon parcours</a> · <a href="#review">Bilan</a> · <a href="#donneesLocales">Données locales</a></nav>
@@ -990,4 +990,69 @@ $('dechargePropositions').onsubmit = evenement => {
 };
 afficherContexte();
 afficherMode();
+// Micro-skills partagés : l'activité observée ne constitue pas une évaluation de maîtrise.
+const referencesLabo=JSON.parse($('remediation-microskills').textContent);
+const signauxAutorises=new Set(referencesLabo.microskills.flatMap(m=>m.signaux));
+function pratiquesLabo(){
+ if(!Array.isArray(state.pratiquesMicroSkills))state.pratiquesMicroSkills=[];
+ state.pratiquesMicroSkills=state.pratiquesMicroSkills.filter(p=>p&&validDate(p.jour)&&signauxAutorises.has(p.signal)).slice(-5000);
+ return state.pratiquesMicroSkills;
+}
+const validerSansPratiques=valid;
+valid=function(s){return validerSansPratiques(s)&&(s.pratiquesMicroSkills===undefined||Array.isArray(s.pratiquesMicroSkills)&&s.pratiquesMicroSkills.length<=5000&&s.pratiquesMicroSkills.every(p=>p&&validDate(p.jour)&&signauxAutorises.has(p.signal)))};
+function signalerPratique(signal){
+ const pratiques=pratiquesLabo();if(!signauxAutorises.has(signal)||pratiques.some(p=>p.jour===day()&&p.signal===signal))return;
+ pratiques.push({jour:day(),signal});save();
+}
+function pratiqueCeJour(m){return pratiquesLabo().some(p=>p.jour===day()&&m.signaux.includes(p.signal))}
+enregistrerOnglet({id:'memo',type:'memo',titre:'À retenir',rendu:()=>$('memo'),actif:true});
+const boutonMemo=document.createElement('button');boutonMemo.dataset.tab='memo';boutonMemo.textContent='À retenir';boutonMemo.onclick=()=>go('memo');document.querySelector('header nav').append(boutonMemo);
+const panneauMemo=document.createElement('section');panneauMemo.id='memo';panneauMemo.className='hidden';panneauMemo.innerHTML=`<h2>Mes micro-skills · À retenir</h2><p class="muted">Relie ce que tu pratiques aux repères du plan et aux notions du catalogue. « Pratiqué aujourd’hui » décrit une activité, sans certifier une maîtrise ni une amélioration clinique.</p><div class="card soft"><label for="filtreMicroSkill">Le repère que je veux revoir</label><select id="filtreMicroSkill"><option value="">Tous les repères</option>${referencesLabo.microskills.map(m=>`<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('')}</select><p><small>Références partagées éditoriales, proposées à la relecture. Les liens de proximité permettent un transfert de méthode ; ils ne rendent pas les compétences équivalentes.</small></p></div><div id="listeMicroSkills"></div>`;
+$('home').before(panneauMemo);
+const contexteMicroSkills=document.createElement('section');contexteMicroSkills.id='contexteMicroSkills';contexteMicroSkills.className='card soft';contexteMicroSkills.innerHTML='<h3>Micro-skills mobilisés ici</h3><p class="muted">Un repère à revoir pour soutenir la prochaine petite action.</p><div id="liensMicroSkills" class="tools"></div>';
+document.querySelector('main').insertBefore(contexteMicroSkills,document.querySelector('main > section.card'));
+let ongletCourant='home';
+function rendreMicroSkills(){
+ const filtre=$('filtreMicroSkill').value;
+ $('listeMicroSkills').innerHTML=referencesLabo.microskills.filter(m=>!filtre||m.id===filtre).map(m=>`<article class="card memo-competence" id="retenir-${m.slug}" data-competence="${esc(m.id)}"><div class="row"><h3 tabindex="-1">${esc(m.label)}</h3><span class="energy">${pratiqueCeJour(m)?'✓ Pratiqué aujourd’hui':'À pratiquer à ton rythme'}</span></div><p>${esc(m.retenir)}</p><button class="primary" data-pratiquer="${esc(m.pratique)}">Reprendre la pratique →</button><details style="margin-top:16px"><summary>Référence et action observable</summary><p><code>${esc(m.id)}</code></p><p>${esc(m.observable)}</p><small>Référence éditoriale partagée · ${m.statut==='draft'?'proposition à relire':esc(m.statut)}. Aucun résultat de maîtrise n’est déduit des points du labo.</small></details><h3 style="margin-top:24px">Rebond vers le catalogue</h3>${m.connexions.map(l=>{
+ const n=referencesLabo.notions.find(n=>n.id===l.notion),r=n.retenir[l.niveau];
+ return `<div class="notion-connexe"><strong>${esc(n.titre)}</strong><p class="muted">${esc(l.raison)}</p><p><strong>À retenir · ${esc(r.titre)}</strong><br>${esc(r.texte)}</p><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-notion-connexe="${esc(n.id)}">Ouvrir la notion complète (en ligne) ↗</a><details><summary>Voir les références</summary><small>${esc(n.reference)}<br>${esc(l.microskill)}<br>Extrait de ${esc(n.source)} · niveau ${l.niveau+1}</small></details></div>`;
+ }).join('')}</article>`).join('');
+ const contextes=ongletCourant==='journey'?referencesLabo.microskills:referencesLabo.microskills.filter(m=>m.contextes.includes(ongletCourant));
+ contexteMicroSkills.classList.toggle('hidden',ongletCourant==='memo'||contextes.length===0);
+ $('liensMicroSkills').innerHTML=contextes.map(m=>`<button data-retenir="${esc(m.id)}">${pratiqueCeJour(m)?'✓ ':''}${esc(m.label)} → À retenir</button>`).join('');
+}
+const changerVueSansReferences=go;
+go=function(id){changerVueSansReferences(id);ongletCourant=id;rendreMicroSkills()};
+const rendreParcoursSansReferences=renderJourney;
+renderJourney=function(){rendreParcoursSansReferences();rendreMicroSkills()};
+function ouvrirRepere(id){
+ const m=referencesLabo.microskills.find(m=>m.id===id);if(!m)return;
+ go('memo');$('filtreMicroSkill').value=id;rendreMicroSkills();
+ const titre=$('retenir-'+m.slug).querySelector('h3');titre.focus();titre.scrollIntoView({block:'start'});
+ try{history.replaceState(null,'','#retenir='+encodeURIComponent(id))}catch{}
+}
+$('filtreMicroSkill').onchange=rendreMicroSkills;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.retenir)ouvrirRepere(b.dataset.retenir);
+ if(b.dataset.pratiquer){go(b.dataset.pratiquer);document.querySelector('header').scrollIntoView({block:'start'})}
+ if(b.dataset.priority){const t=state.tasks.find(t=>t.id===b.dataset.priority);if(t?.priorities.includes(day()))signalerPratique('priorite')}
+});
+const ajouterSansReference=add;
+add=function(...args){ajouterSansReference(...args);signalerPratique('depot')};
+const capturerSansReference=$('captureForm').onsubmit;
+$('captureForm').onsubmit=e=>{const note=$('capture').value.trim();capturerSansReference(e);if(note)signalerPratique('distraction')};
+const rendreActionSansReferences=renderAction;
+renderAction=function(){rendreActionSansReferences();const form=$('stepForm');if(form){const ajouter=form.onsubmit;form.onsubmit=e=>{const avant=state.tasks.find(t=>t.id===selected)?.steps.length;ajouter(e);if(state.tasks.find(t=>t.id===selected)?.steps.length>avant)signalerPratique('decoupage')}}};
+document.addEventListener('change',e=>{if(e.target.dataset.step&&e.target.checked)signalerPratique('etape');if(e.target.matches('#action .card.soft input[type=checkbox]')&&[...document.querySelectorAll('#action .card.soft input[type=checkbox]')].every(c=>c.checked))signalerPratique('monotache')});
+const enregistrerSeanceSansReferences=recordSession;
+recordSession=function(mode){enregistrerSeanceSansReferences(mode);signalerPratique(mode==='5'?'demarrage':mode==='25'?'concentration':'pause')};
+const ressentirSansReferences=$('feeling').onchange;$('feeling').onchange=()=>{ressentirSansReferences();if($('feeling').value)signalerPratique('ajustement')};
+const energieSansReferences=$('dailyEnergy').onchange;$('dailyEnergy').onchange=()=>{energieSansReferences();if($('dailyEnergy').value)signalerPratique('energie')};
+$('win').addEventListener('input',()=>{if($('reviewDate').value===day()&&$('win').value.trim())signalerPratique('bilan')});
+const demainSansReferences=$('tomorrow').onchange;$('tomorrow').onchange=()=>{demainSansReferences();if($('tomorrow').value)signalerPratique('demain')};
+function ouvrirDepuisAdresse(){const id=new URLSearchParams(location.hash.slice(1)).get('retenir');if(id)ouvrirRepere(id)}
+window.addEventListener('hashchange',ouvrirDepuisAdresse);
+pratiquesLabo();render();ouvrirDepuisAdresse();save();
+
 </script></body></html>
