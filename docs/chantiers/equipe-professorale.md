@@ -234,6 +234,7 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
     chantier `juridique` ;
   - tenue et décor neutres (aucun signe religieux ou politique, aucune marque), diversité des âges et des origines ;
   - fichiers WebP du dépôt (`web/equipe/`, 400 × 400, 40 Ko au plus chacun), aucune ressource externe ;
+  - prompts de génération des 22 portraits : [`equipe-professorale-portraits.md`](equipe-professorale-portraits.md) ;
   - le portrait n'est **pas** utilisé dans les pages du catalogue (contrat de page autonome, §5 d'AGENTS.md).
 - Écran de conversation : bulles, boutons rapides « Un indice », « Un exemple », « J'ai compris → mini-question »,
   « Ouvrir la notion ». Compteur d'échanges restants. Mention permanente « Professeur numérique : il peut se tromper ».
