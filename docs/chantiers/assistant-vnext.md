@@ -1,7 +1,7 @@
 # Assistant KermicLab vNext — « Lia, guide d'expédition »
 
 Statut : **propositions validées** par le propriétaire le 2026-11-30 ([ADR 0046](../decisions/0046-assistant-lia-guide-expedition.md)).
-Niveau de maturité : **V1 livrée** (sources partout, cartes Lieu, Tu es ici, Terrain d'entraînement) ; V2 à V5 à faire.
+Niveau de maturité : **V1 et V2 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia) ; V3 à V5 à faire.
 Date : 2026-11-30. Périmètre : l'assistant public du chat (`/api/chat`), pas l'assistant administrateur (ADR 0035)
 ni l'agent À petits pas (`agent-petits-pas.md`).
 
@@ -145,7 +145,7 @@ Aucune nouvelle dépendance, aucune nouvelle table D1 : la progression reste loc
 | Tranche | Contenu | Tokens | Risque |
 |---|---|---|---|
 | **V1 — Sources partout** (livrée) | contrat de citation sur toutes les réponses, cartes **Lieu**, **Tu es ici**, **Terrain d'entraînement**, test d'invariant | 0 | faible |
-| **V2 — Expéditions** | intentions étendues, expéditions déterministes, boussole, trophées d'explorateur, compagnon visuel | 0 | faible |
+| **V2 — Expéditions** (livrée) | intentions étendues, expéditions déterministes, boussole, trophées d'explorateur, compagnon visuel | 0 | faible |
 | **V3 — Destinations et données ouvertes** | carte **Destination** (métiers), **Le savais-tu ?** réservé aux profils adultes | 0 | moyen : correspondances à relire |
 | **V4 — Tuteur IA v2** | passages numérotés, citations par segment, nouvelles relances fermées | quota existant | moyen : validation stricte des sorties |
 | **V5 — Énigmes et chasse aux sources** | énigme du jour, chasse aux sources | 0 | faible |
@@ -175,3 +175,12 @@ Le propriétaire a validé l'ensemble des propositions ci-dessous le 2026-11-30.
 - Pas de paramètre `GUIDE_ACTIF` : les cartes sont déterministes et sans coût ; un interrupteur sera ajouté avec la
   première tranche qui consomme des tokens (V4).
 - La progression (« où j'en suis ? ») cite la page de confidentialité, puisque ses chiffres sont calculés sur l'appareil.
+
+## 9. V2 livrée : écarts avec le cadrage
+
+- Intentions livrées : avant, après, jeu lié, expédition. « À quoi ça sert ? » (métiers) reste en V3 et « une énigme »
+  en V5.
+- Le ton adapté à l'âge (§2.3) est reporté : il demande des variantes de tous les textes ; à arbitrer avec la V3.
+- Le trophée Éclaireur compte les matières des notions découvertes (progression locale), pas seulement celles ouvertes
+  depuis le chat.
+- Le bouton flottant du chat garde son robot (repère connu des utilisateurs) ; le visage de Lia apparaît dans le fil.

@@ -18,14 +18,31 @@ export const MESSAGES = {
     maquetteBientot: "Je n'ai pas encore de page interactive sur ce sujet : je l'ai ajouté à la liste des pages à créer.",
     traductionManquante: "Cette page n'existe pas encore dans ta langue : voici la version française.",
     conversation: {
-      salutation: "Bonjour ! Je suis Kermiclab, ton assistant pour apprendre. Écris ce que tu veux comprendre (maths, sciences, histoire, jeux…) et je t'ouvre une page interactive à explorer. Choisis une idée ci-dessous ou pose ta propre question !",
-      aide: (total) => `Je connais ${total} notion${total > 1 ? "s" : ""}. Écris simplement ce que tu veux comprendre, par exemple « c'est quoi le sinus ? » : je t'ouvre une page avec une explication, un jeu et une mise en situation. Si l'IA est activée dans ton profil, tu peux ensuite me demander « Explique plus simplement », « Donne-moi un exemple » ou « Propose un petit défi ». Je peux aussi te parler des jeux, des labs et de ta progression.`,
+      salutation: "Bonjour ! Je suis Lia, et je t'accompagne pour explorer KermicLab. Écris ce que tu veux comprendre (maths, sciences, histoire, jeux…) : je t'ouvre une page interactive et je te montre d'où vient la notion et où elle mène. Choisis une idée ci-dessous ou pose ta propre question !",
+      aide: (total) => `Je connais ${total} notion${total > 1 ? "s" : ""}. Écris simplement ce que tu veux comprendre, par exemple « c'est quoi le sinus ? » : je t'ouvre une page avec une explication, un jeu et une mise en situation. Sur une notion ouverte, demande-moi « Qu'est-ce que je dois savoir avant ? », « Et après ? » ou « Lance une expédition ». Si l'IA est activée dans ton profil, tu peux aussi me demander « Explique plus simplement », « Donne-moi un exemple » ou « Propose un petit défi ». Je peux enfin te parler des jeux, des labs et de ta progression.`,
       remerciement: "Avec plaisir ! On continue avec une autre notion ?",
       "au-revoir": "À bientôt ! Reviens quand tu veux pour garder ta série.",
       jeux: (titres, total) => `J'ai ${total} jeu${total > 1 ? "x" : ""} pour t'entraîner en t'amusant : ${titres.join(", ")}. Chacun a son Académie avec des leçons, de l'XP, des étoiles et des trophées. Choisis-en un ci-dessous ou ouvre l'écran Jeux !`,
       labs: "Les Labs sont des applications à manipuler : dans le cercle trigonométrique, tu fais tourner le point, tu observes le sinus et le cosinus, puis tu t'entraînes. Chaque notion a aussi un onglet « Application » pour jouer avec. Ouvre l'écran Labs ou pose-moi une question pour commencer !",
       progression: "Voici où tu en es. Ces chiffres sont calculés sur ton appareil : rien n'est envoyé à KermicLab. Chaque question rapporte de l'XP, chaque nouvelle notion encore plus, et revenir chaque jour fait grandir ta série !"
     },
+    guide: {
+      avant: (titre) => `Avant « ${titre} », voici ce qu'il vaut mieux connaître. Touche une notion pour l'ouvrir.`,
+      apres: (titre) => `Après « ${titre} », tu peux continuer par là. Touche une notion pour l'ouvrir.`,
+      "jeu-lie": (titre) => `Pour t'entraîner sur « ${titre} » en jouant, essaie ce jeu.`,
+      expedition: (titre, n) => `Expédition vers « ${titre} » : ${n} étape${n > 1 ? "s" : ""}, des bases jusqu'au sommet. Chaque étape maîtrisée fait avancer ta carte. Bonne route !`,
+      vide: {
+        avant: (titre) => `« ${titre} » est un point de départ : le catalogue ne lui connaît pas de prérequis. Tu peux t'y lancer directement !`,
+        apres: (titre) => `Je ne connais pas encore de notion qui prolonge « ${titre} ». Essaie une expédition ou une autre question.`,
+        "jeu-lie": (titre) => `Je n'ai pas encore de jeu qui entraîne « ${titre} ». Les jeux de l'écran Jeux travaillent d'autres notions.`,
+        expedition: (titre) => `Je ne peux pas tracer d'expédition vers « ${titre} ». Choisis une notion du catalogue pour en lancer une.`
+      },
+      sansNotion: "Ouvre d'abord une notion : je te montrerai ce qu'il faut savoir avant, où elle mène, et je pourrai lancer une expédition vers elle. Choisis une question ci-dessous !"
+    },
+    suggestionAvant: "Qu'est-ce que je dois savoir avant ?",
+    suggestionApres: "Et après ?",
+    suggestionJeuLie: "Un jeu sur cette notion",
+    suggestionExpedition: "Lance une expédition",
     suggestionAide: "Que sais-tu faire ?",
     suggestionJeux: "Quels jeux as-tu ?",
     suggestionLabs: "C'est quoi les labs ?",
@@ -53,14 +70,31 @@ export const MESSAGES = {
     maquetteBientot: "I don't have an interactive page on this topic yet: I've added it to the list of pages to create.",
     traductionManquante: "This page isn't available in your language yet: here is the French version.",
     conversation: {
-      salutation: "Hello! I'm Kermiclab, your learning assistant. Tell me what you want to understand (maths, science, history, games…) and I'll open an interactive page for you to explore. Pick an idea below or ask your own question!",
-      aide: (total) => `I know ${total} concept${total > 1 ? "s" : ""}. Just write what you want to understand, for example "what is the sine?": I'll open a page with an explanation, a game and a real-life situation. If AI is enabled in your profile, you can then ask me to "Explain more simply", "Give me an example" or "Suggest a small challenge". I can also tell you about games, labs and your progress.`,
+      salutation: "Hello! I'm Lia, and I'll guide you around KermicLab. Tell me what you want to understand (maths, science, history, games…): I'll open an interactive page and show you where the concept comes from and where it leads. Pick an idea below or ask your own question!",
+      aide: (total) => `I know ${total} concept${total > 1 ? "s" : ""}. Just write what you want to understand, for example "what is the sine?": I'll open a page with an explanation, a game and a real-life situation. On an open concept, ask me "What should I know first?", "What next?" or "Start an expedition". If AI is enabled in your profile, you can also ask me to "Explain more simply", "Give me an example" or "Suggest a small challenge". I can also tell you about games, labs and your progress.`,
       remerciement: "You're welcome! Shall we carry on with another concept?",
       "au-revoir": "See you soon! Come back whenever you like to keep your streak going.",
       jeux: (titres, total) => `I have ${total} game${total > 1 ? "s" : ""} to practise while having fun: ${titres.join(", ")}. Each one has its Academy with lessons, XP, stars and trophies. Pick one below or open the Games screen!`,
       labs: "Labs are apps you can play with: in the unit circle, you turn the point, watch the sine and cosine, then practise. Every concept also has an “Application” tab to play with. Open the Labs screen or ask me a question to get started!",
       progression: "Here is where you stand. These numbers are computed on your device: nothing is sent to KermicLab. Every question earns XP, every new concept even more, and coming back each day grows your streak!"
     },
+    guide: {
+      avant: (titre) => `Before "${titre}", here is what is good to know. Tap a concept to open it.`,
+      apres: (titre) => `After "${titre}", you can carry on this way. Tap a concept to open it.`,
+      "jeu-lie": (titre) => `To practise "${titre}" while playing, try this game.`,
+      expedition: (titre, n) => `Expedition to "${titre}": ${n} step${n > 1 ? "s" : ""}, from the basics to the summit. Every step you master moves your map forward. Have a good trip!`,
+      vide: {
+        avant: (titre) => `"${titre}" is a starting point: the catalogue lists no prerequisite for it. You can dive right in!`,
+        apres: (titre) => `I don't know a concept that follows "${titre}" yet. Try an expedition or another question.`,
+        "jeu-lie": (titre) => `I don't have a game that trains "${titre}" yet. The games on the Games screen train other concepts.`,
+        expedition: (titre) => `I can't map an expedition to "${titre}". Pick a concept from the catalogue to start one.`
+      },
+      sansNotion: "Open a concept first: I'll show you what to know before, where it leads, and I can start an expedition to it. Pick a question below!"
+    },
+    suggestionAvant: "What should I know first?",
+    suggestionApres: "What next?",
+    suggestionJeuLie: "A game about this",
+    suggestionExpedition: "Start an expedition",
     suggestionAide: "What can you do?",
     suggestionJeux: "What games do you have?",
     suggestionLabs: "What are the labs?",

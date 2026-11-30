@@ -117,7 +117,7 @@ test("bonjour → réponse d'accueil déterministe avec relances, sans modèle n
   assert.equal(a.statut, 200);
   assert.equal(a.donnees.type, "conversation");
   assert.equal(a.donnees.intention, "salutation");
-  assert.match(a.donnees.texte, /^Bonjour ! Je suis Kermiclab/);
+  assert.match(a.donnees.texte, /^Bonjour ! Je suis Lia/);
   assert.equal(a.donnees.suggestions[0], "Que sais-tu faire ?");
   assert.ok(a.donnees.suggestions.length >= 2 && a.donnees.suggestions.length <= 4);
   assert.deepEqual(a.donnees, b.donnees);
@@ -746,4 +746,31 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
   for (let i = 0; i < 25 && limite?.statut !== 429; i += 1) limite = await chat({ message: "merci", langue: "fr" }, "9.9.9.9");
   assert.equal(limite.statut, 429);
   verifier(limite, "limite de débit");
+});
+
+test("Lia (V2) : repérage sur la notion ouverte, sans modèle, avec sources ; identifiant inconnu sans effet", async () => {
+  const claude = creerClaude({});
+  _reinitialiser({ client: claude });
+  const page = await chat({ message: "c'est quoi le théorème de Pythagore ?", langue: "fr" });
+  assert.equal(page.donnees.suggestions[0], "Lance une expédition");
+  const exp = await chat({ message: page.donnees.suggestions[0], langue: "fr", notion: "pythagore" });
+  assert.equal(exp.donnees.type, "conversation");
+  assert.equal(exp.donnees.intention, "guide-expedition");
+  const carte = exp.donnees.cartes[0];
+  assert.equal(carte.type, "expedition");
+  assert.equal(carte.etapes.at(-1).id, "pythagore");
+  assert.match(exp.donnees.texte, new RegExp(`${carte.etapes.length} étapes`));
+  assert.deepEqual(exp.donnees.sources.map((s) => s.id).sort(), [...new Set(carte.etapes.map((e) => e.id))].sort());
+  for (const q of exp.donnees.suggestions) assert.match((await chat({ message: q, langue: "fr", notion: "pythagore" })).donnees.intention, /^guide-/, q);
+  const avant = await chat({ message: "What should I know first?", langue: "en", notion: "pythagore" });
+  assert.match(avant.donnees.texte, /^Before "/);
+  assert.equal(avant.donnees.cartes[0].type, "tu-es-ici");
+  for (const notion of [undefined, "inconnue", "../secret", 42]) {
+    const r = await chat({ message: "Et après ?", langue: "fr", notion });
+    assert.equal(r.donnees.texte.startsWith("Ouvre d'abord une notion"), true, String(notion));
+    assert.ok(r.donnees.sources.length > 0, "sources même sans notion");
+    assert.equal(r.donnees.cartes, undefined);
+  }
+  assert.equal(claude.appels.length, 0);
+  assert.equal(github.issues.length, 0);
 });

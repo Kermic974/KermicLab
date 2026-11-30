@@ -18,8 +18,8 @@ import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmAc
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
-import { intentionConversation } from "./conversation.js";
-import { cartesMaquette, garantirSources, idsDesCartes, idsDesSuggestions, sourceKermiclab, sourcesDePages } from "./guide.js";
+import { intentionConversation, intentionGuide } from "./conversation.js";
+import { cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
@@ -208,6 +208,31 @@ function urlMaquette(requete, id, langue) {
   return `${new URL(requete.url).origin}/maquettes/${id}?lang=${langue}`;
 }
 
+/**
+ * Repérage (Lia V2) sur la notion que le navigateur indique comme ouverte. Cet identifiant ne sert qu'à choisir des
+ * fiches publiques de l'index visible : il n'autorise rien (ni IA, ni donnée). Inconnu ou absent → invitation à ouvrir
+ * une notion, avec des questions du catalogue.
+ */
+function reponseGuide(env, langue, origine, intention, notion) {
+  const t = messages(langue);
+  const index = catalogueDe(env).index;
+  const id = typeof notion === "string" && /^[a-z0-9-]{1,80}$/.test(notion) ? notion : null;
+  const r = id ? reperage(index, intention, id) : null;
+  if (!r) {
+    const suggestions = suggestionsCatalogue(index, langue, { decalage: jourCourant(), max: MAX_RELANCES });
+    return { type: "conversation", intention: `guide-${intention}`, texte: t.guide.sansNotion, suggestions, sources: sourcesDePages(index, idsDesSuggestions(index, suggestions), langue, origine) };
+  }
+  const carte = r.cartes[0];
+  const texte = !r.trouve ? t.guide.vide[intention](r.notion.titre)
+    : intention === "expedition" ? t.guide.expedition(r.notion.titre, carte.etapes.length) : t.guide[intention](r.notion.titre);
+  const relances = { avant: t.suggestionAvant, apres: t.suggestionApres, "jeu-lie": t.suggestionJeuLie, expedition: t.suggestionExpedition };
+  return {
+    type: "conversation", intention: `guide-${intention}`, texte, cartes: r.cartes,
+    suggestions: Object.entries(relances).filter(([cle]) => cle !== intention).map(([, q]) => q).slice(0, MAX_RELANCES),
+    sources: sourcesDePages(index, r.ids, langue, origine)
+  };
+}
+
 /** Réponse "maquette servie" + signalement éventuel d'une traduction manquante. */
 async function servirMaquette(requete, env, ctx, { id, langue, question, routage }) {
   const m = maquetteParId(env, id);
@@ -225,11 +250,13 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
   const index = catalogueDe(env).index;
   // Lia, guide d'expédition (V1) : cartes de repérage et sources, déterministes, tirées de l'index visible.
   const cartes = cartesMaquette(index, id);
+  // V2 : une notion qui a un chemin propose d'abord de lancer une expédition vers elle (reconnue sans modèle).
+  const relanceGuide = expedition(index, id)?.etapes.length > 1 ? [t.suggestionExpedition] : [];
   return {
     type: "maquette",
     cartes,
     sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin),
-    suggestions: suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES }),
+    suggestions: [...relanceGuide, ...suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES - relanceGuide.length })],
     texte: traduite ? t.maquette(m.titre) : `${t.traductionManquante} ${t.maquette(m.titre)}`,
     maquette: { id: m.id, titre: m.titre, version: m.version, langue: traduite ? langue : "fr", url: urlMaquette(requete, m.id, traduite ? langue : "fr") }
   };
@@ -292,7 +319,14 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     return { statut: 200, donnees, entetes: cookie ? { "set-cookie": cookie } : {} };
   }
 
-  // 2. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.
+  // 2. Repérage sur la notion ouverte (Lia V2) : avant, après, jeu lié, expédition ; sans modèle.
+  const demandeGuide = intentionGuide(message);
+  if (demandeGuide) {
+    ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: `guide-${demandeGuide}` }));
+    return { statut: 200, donnees: reponseGuide(env, langue, origine, demandeGuide, corps?.notion) };
+  }
+
+  // 3. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.
   const intention = intentionConversation(message);
   if (intention) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: intention }));

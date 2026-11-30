@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Assistant : Lia, guide d'expédition, tranche V2** (ADR 0046) : Lia se présente dans le chat avec son visage ; sur une notion ouverte, elle répond sans IA à « Qu'est-ce que je dois savoir avant ? », « Et après ? », « Un jeu sur cette notion » et « Lance une expédition » (parcours de 5 étapes au plus tiré des prérequis, avec l'avancement d'après ta maîtrise) ; « Où j'en suis ? » ajoute une boussole ; trois trophées d'explorateur (Enquêteur, Cartographe, Éclaireur) sont calculés sur l'appareil. / Assistant: Lia's face, expeditions, compass and explorer trophies, all without AI.
+
 - **Assistant : Lia, guide d'expédition, tranche V1** (ADR 0046) : chaque réponse du chat cite désormais ses sources (pages du catalogue ou règles de l'assistant), pas seulement les réponses de l'IA ; une page ouverte par le chat affiche des cartes de repérage cliquables (« Tu es ici » : à connaître avant, pour aller plus loin ; le jeu qui entraîne la notion), sans modèle ni donnée envoyée. / Assistant: every chat reply now cites its sources; pages opened from the chat show clickable orientation cards.
 
 - Huit micro-skills transversaux partagés dans le labo À petits pas 2.3.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.

@@ -66,3 +66,35 @@ test("garantirSources : refus → règles de l'assistant ; erreurs techniques et
   const cite = { type: "reponse", sources: [{ id: "a" }] };
   assert.equal(garantirSources(200, cite, "fr"), cite);
 });
+
+test("expédition (V2) : déterministe, étapes avant la cible, chaque étape après ses propres prérequis", async () => {
+  const { expedition, MAX_ETAPES } = await import("../../worker/src/guide.js");
+  for (const m of index.maquettes.filter((x) => !x.sujet.startsWith("jeux/"))) {
+    const e = expedition(index, m.id);
+    assert.deepEqual(expedition(index, m.id), e, m.id);
+    assert.equal(e.etapes.at(-1).id, m.id, m.id);
+    assert.ok(e.etapes.length <= MAX_ETAPES + 1, m.id);
+    const ordre = e.etapes.map((x) => x.id);
+    assert.equal(new Set(ordre).size, ordre.length, `${m.id} : étape en double`);
+    // Une étape ne précède jamais l'un de ses prérequis directs présents dans l'expédition.
+    ordre.forEach((id, i) => {
+      for (const p of parId.get(id).prerequis ?? []) if (ordre.includes(p)) assert.ok(ordre.indexOf(p) < i, `${m.id} : ${p} avant ${id}`);
+    });
+  }
+  assert.equal(expedition(index, "echecs"), null, "pas d'expédition vers un jeu");
+  assert.equal(expedition(index, "inconnue"), null);
+});
+
+test("repérage (V2) : avant, après, jeu lié, expédition ; notion inconnue → null", async () => {
+  const { reperage } = await import("../../worker/src/guide.js");
+  const avant = reperage(index, "avant", "pythagore");
+  assert.equal(avant.trouve, true);
+  assert.deepEqual(avant.cartes[0].aval, []);
+  assert.deepEqual(avant.ids.slice(0, 1), ["pythagore"]);
+  assert.equal(reperage(index, "apres", "pythagore").cartes[0].amont.length, 0);
+  assert.equal(reperage(index, "jeu-lie", "probabilites").cartes[0].sens, "jeux");
+  assert.equal(reperage(index, "expedition", "pythagore").cartes[0].type, "expedition");
+  const sansPrerequis = index.maquettes.find((m) => !m.sujet.startsWith("jeux/") && !(m.prerequis ?? []).length);
+  if (sansPrerequis) assert.equal(reperage(index, "avant", sansPrerequis.id).trouve, false);
+  assert.equal(reperage(index, "avant", "inconnue"), null);
+});

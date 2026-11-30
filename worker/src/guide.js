@@ -95,7 +95,8 @@ export function cartesMaquette(index, id) {
 
 /** Identifiants des fiches citées par des cartes, dans l'ordre d'apparition. */
 export function idsDesCartes(cartes) {
-  return cartes.flatMap((c) => (c.type === "lieu" ? [c.id] : c.type === "tu-es-ici" ? [...c.amont, ...c.aval] : c.liens ?? []).map((x) => x.id ?? x));
+  const liens = (c) => (c.type === "lieu" ? [c.id] : c.type === "tu-es-ici" ? [...c.amont, ...c.aval] : c.type === "expedition" ? c.etapes : c.liens ?? []);
+  return cartes.flatMap((c) => liens(c).map((x) => x.id ?? x));
 }
 
 /** Pages vers lesquelles mènent des questions proposées (les suggestions sont des questions d'exemple du catalogue). */
@@ -125,4 +126,80 @@ export function garantirSources(statut, donnees, langue) {
   if (!donnees || typeof donnees !== "object" || donnees.type === "erreur" || statut >= 500) return donnees;
   if (Array.isArray(donnees.sources) && donnees.sources.length) return donnees;
   return { ...donnees, sources: [sourceKermiclab("confidentialite", langue)] };
+}
+
+/** Expédition (V2) : au plus 4 étapes avant la notion cible, cherchées jusqu'à 3 crans de prérequis. */
+export const MAX_ETAPES = 4;
+const PROFONDEUR_EXPEDITION = 3;
+
+/**
+ * Parcours déterministe vers une notion : ses prérequis (directs d'abord, puis ceux des prérequis), ordonnés pour
+ * qu'une étape vienne toujours après ses propres prérequis, puis la notion elle-même. Même index → même expédition.
+ * @returns {{ type: "expedition", cible: {id, titre}, etapes: Array<{id, titre}> } | null}
+ */
+export function expedition(index, id) {
+  const { parId } = relations(index);
+  const cible = parId.get(id);
+  if (!cible || estJeu(cible)) return null;
+  // Profondeur minimale de chaque ancêtre visible (parcours en largeur, sans boucle).
+  const profondeur = new Map();
+  let front = [cible];
+  for (let d = 1; d <= PROFONDEUR_EXPEDITION && front.length; d += 1) {
+    const suivant = [];
+    for (const m of front) for (const p of m.prerequis ?? []) {
+      const pre = parId.get(p);
+      if (!pre || pre.id === id || profondeur.has(p)) continue;
+      profondeur.set(p, d);
+      suivant.push(pre);
+    }
+    front = suivant;
+  }
+  const choisis = [...profondeur.keys()].map((k) => parId.get(k))
+    .sort((a, b) => profondeur.get(a.id) - profondeur.get(b.id) || rangNiveau(a) - rangNiveau(b) || a.id.localeCompare(b.id))
+    .slice(0, MAX_ETAPES);
+  // Ordre topologique (Kahn) sur les étapes retenues : a avant b si a est un ancêtre de b dans le graphe.
+  const ids = new Set(choisis.map((m) => m.id));
+  const ancetres = (m) => {
+    const vus = new Set();
+    const pile = [...(m.prerequis ?? [])];
+    while (pile.length) {
+      const p = pile.pop();
+      if (vus.has(p) || p === m.id) continue;
+      vus.add(p);
+      pile.push(...(parId.get(p)?.prerequis ?? []));
+    }
+    return vus;
+  };
+  const avant = new Map(choisis.map((m) => [m.id, [...ancetres(m)].filter((a) => ids.has(a))]));
+  const ordre = [];
+  const restants = [...choisis];
+  while (restants.length) {
+    const prets = restants.filter((m) => avant.get(m.id).every((a) => ordre.some((o) => o.id === a)));
+    // Garde-fou : un cycle (refusé par le build) ne bloque jamais la réponse.
+    const suivant = (prets.length ? prets : restants)
+      .sort((a, b) => rangNiveau(a) - rangNiveau(b) || profondeur.get(b.id) - profondeur.get(a.id) || a.id.localeCompare(b.id))[0];
+    ordre.push(suivant);
+    restants.splice(restants.indexOf(suivant), 1);
+  }
+  return { type: "expedition", cible: lien(cible), etapes: [...ordre, cible].map(lien) };
+}
+
+/**
+ * Réponse de repérage (V2) sur la notion ouverte : cartes et identifiants à citer, ou null si la notion est inconnue
+ * (masquée ou absente) : l'appelant invite alors à ouvrir une notion.
+ */
+export function reperage(index, intention, id) {
+  const { parId } = relations(index);
+  const m = parId.get(id);
+  if (!m) return null;
+  const cartes = cartesMaquette(index, id);
+  const ici = cartes.find((c) => c.type === "tu-es-ici");
+  const entrainement = cartes.find((c) => c.type === "entrainement");
+  let carte = null;
+  if (intention === "avant" && ici?.amont.length) carte = { ...ici, aval: [] };
+  else if (intention === "apres" && ici?.aval.length) carte = { ...ici, amont: [] };
+  else if (intention === "jeu-lie" && entrainement) carte = entrainement;
+  else if (intention === "expedition") carte = expedition(index, id);
+  const choisies = carte ? [carte] : [];
+  return { notion: lien(m), cartes: choisies, ids: [m.id, ...idsDesCartes(choisies)], trouve: Boolean(carte) };
 }

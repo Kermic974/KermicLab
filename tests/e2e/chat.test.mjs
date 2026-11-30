@@ -547,6 +547,67 @@ test("Lia (V1) : cartes de repérage cliquables et sources citées sur chaque r�
   await contexte.close();
 });
 
+test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophées d'explorateur", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const demandes = [];
+  const source = (id, titre) => ({ type: "maquette", id, titre, version: "1.0.0", langue: "fr", description: `${titre} · v1.0.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => {
+    const corps = route.request().postDataJSON();
+    demandes.push(corps);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify(/pythagore/i.test(corps.message)
+        ? {
+          type: "maquette", texte: "Voici la page « Le théorème de Pythagore ».", suggestions: ["Lance une expédition"],
+          maquette: { id: "pythagore", titre: "Le théorème de Pythagore", version: "1.0.0", langue: "fr", url: `${api}/maquettes/pythagore?lang=fr` },
+          sources: [source("pythagore", "Le théorème de Pythagore")]
+        }
+        : {
+          type: "conversation", intention: "guide-expedition", texte: "Expédition vers « Le théorème de Pythagore » : 3 étapes.",
+          cartes: [{ type: "expedition", cible: { id: "pythagore", titre: "Le théorème de Pythagore" }, etapes: [
+            { id: "fractions", titre: "Les fractions" }, { id: "trigo-cercle", titre: "Le cercle trigonométrique" }, { id: "pythagore", titre: "Le théorème de Pythagore" }] }],
+          suggestions: ["Et après ?"], sources: [source("pythagore", "Le théorème de Pythagore"), source("fractions", "Les fractions")]
+        })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil > li").first().waitFor();
+  assert.equal(await page.locator("#fil > li .avatar-lia svg").first().count(), 1, "visage de Lia dans le fil");
+  assert.equal(await page.locator("#fil > li .auteur").first().textContent(), "Lia");
+  await page.fill("#question", "c'est quoi pythagore ?");
+  await page.keyboard.press("Enter");
+  await page.locator("#fil > li.maquette").waitFor();
+  await page.fill("#question", "Lance une expédition");
+  await page.keyboard.press("Enter");
+  const carte = page.locator("#fil .carte-expedition").last();
+  await carte.waitFor();
+  assert.equal(demandes.at(-1).notion, "pythagore", "la notion ouverte accompagne la demande de repérage");
+  assert.equal(demandes[0].notion, undefined, "aucune notion avant d'en ouvrir une");
+  assert.equal(await carte.locator("h3").textContent(), "Expédition vers « Le théorème de Pythagore »");
+  assert.equal(await carte.locator(".etapes-expedition li").count(), 3);
+  assert.equal(await carte.locator(".etape-prochaine").count(), 1);
+  assert.match(await carte.textContent(), /0 \/ 3 étapes maîtrisées/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-expedition");
+  const suivre = carte.locator("[data-suivre-expedition]");
+  await suivre.click();
+  assert.equal(await suivre.isDisabled(), true);
+  const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
+  assert.deepEqual(lia.etat.expeditions, { pythagore: ["fractions", "trigo-cercle", "pythagore"] });
+  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur"]);
+  // Une source citée ouverte compte pour le trophée Enquêteur (une seule fois par source).
+  const references = page.locator("#fil > li").last().locator(".references-guide");
+  await references.locator("a").first().click({ modifiers: ["Control"] });
+  await references.locator("a").first().click({ modifiers: ["Control"] });
+  const sources = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia.etat.sources);
+  assert.deepEqual(sources, ["pythagore"]);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche sans accents, ouverture directe", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 800 } });
   const requetes = await simulerApi(page);

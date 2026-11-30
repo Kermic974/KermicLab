@@ -30,3 +30,23 @@
   labs, progression, hors catalogue, relance sans IA, refus, réponse IA, limite de débit) et exige une source valide.
 - Tranches suivantes (chantier) : expéditions et compagnon visuel (V2), métiers et données ouvertes (V3), tuteur IA à
   citations par passage (V4), énigmes et chasse aux sources (V5). Chacune fera l'objet d'une PR distincte.
+
+## Tranche V2 — expéditions, boussole, trophées et visage de Lia (2026-11-30)
+
+1. **Repérage sans modèle** (`intentionGuide`, `worker/src/conversation.js`) : « Qu'est-ce que je dois savoir avant ? »,
+   « Et après ? », « Un jeu sur cette notion », « Lance une expédition » (et l'anglais), évalués avant les questions sur
+   l'application. Ils portent sur la notion ouverte, que le navigateur envoie dans le champ facultatif `notion` : un
+   identifiant public, validé contre l'index visible, qui choisit des fiches et n'autorise rien d'autre (ni IA, ni
+   donnée). Absent ou inconnu → invitation à ouvrir une notion, avec questions du catalogue et sources.
+2. **Expédition** (`expedition`, `worker/src/guide.js`) : au plus 4 étapes avant la cible, cherchées jusqu'à 3 crans de
+   prérequis (les plus proches d'abord), ordonnées pour qu'une étape suive toujours ses propres prérequis ; même index,
+   même expédition. Une page qui a un chemin propose « Lance une expédition » en première relance.
+3. **Côté appareil** (`web/lia.js`) : l'avancement d'une expédition suit la maîtrise locale (`evenements.maitriseNotion`) ;
+   l'expédition suivie, les sources ouvertes et les trophées d'explorateur (Enquêteur : 10 sources citées ouvertes ;
+   Cartographe : une expédition suivie entièrement maîtrisée ; Éclaireur : notions découvertes dans 3 matières) vivent
+   dans le module « lia » des trophées (ADR 0032). Le module n'apparaît qu'après une première interaction avec Lia.
+   « Où j'en suis ? » ajoute une **boussole** : notions découvertes par matière et prochaine étape de la recommandation.
+4. **Visage de Lia** : avatar SVG original dessiné par le DOM, décoratif, clignement coupé par `prefers-reduced-motion` ;
+   l'assistant se présente sous le nom de Lia. Le prompt du tuteur IA est inchangé (V4).
+
+Toujours aucune table, aucun texte conservé, aucune dépendance ni paramètre de configuration.

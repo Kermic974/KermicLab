@@ -16,6 +16,7 @@ import { monterCercle } from "./cercle.js";
 import * as trophees from "./trophees.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
+import * as lia from "./lia.js";
 import * as fichierProgression from "./fichier-progression.js";
 import * as vacances from "./cahier-vacances.js";
 // Module partagé des jeux (boîtes de Leitner, ADR 0015), produit par le build depuis gabarit/jeux/progression.js.
@@ -4475,10 +4476,35 @@ function fermerChat({ rendreFocus = false } = {}) {
   if (rendreFocus || focusDansChat) $("#ouvrir-chat").focus({ preventScroll: true });
 }
 
+/**
+ * Visage de Lia (V2, ADR 0046), dessiné en SVG par le DOM : décoratif (aria-hidden), sans ressource externe.
+ * Les clignements d'yeux sont coupés par prefers-reduced-motion (style.css).
+ */
+function avatarLia() {
+  const ns = "http://www.w3.org/2000/svg";
+  const forme = (balise, attributs) => {
+    const n = document.createElementNS(ns, balise);
+    for (const [k, v] of Object.entries(attributs)) n.setAttribute(k, v);
+    return n;
+  };
+  const conteneur = element("span", { classe: "avatar avatar-lia", attributs: { "aria-hidden": "true" } });
+  const svg = forme("svg", { viewBox: "0 0 32 32", width: "32", height: "32", focusable: "false" });
+  svg.append(
+    forme("circle", { cx: "16", cy: "17", r: "11", class: "lia-visage" }),
+    forme("path", { d: "M5 15c1-7 6-10 11-10s10 3 11 10c-3-3-7-4-11-4S8 12 5 15z", class: "lia-cheveux" }),
+    forme("path", { d: "M22 6l1.2 2.4L26 9l-2.2 1.6.6 2.6-2.4-1.4-2.4 1.4.6-2.6L18 9l2.8-.6z", class: "lia-etoile" }),
+    forme("ellipse", { cx: "12", cy: "18", rx: "1.4", ry: "1.8", class: "lia-oeil" }),
+    forme("ellipse", { cx: "20", cy: "18", rx: "1.4", ry: "1.8", class: "lia-oeil" }),
+    forme("path", { d: "M12.5 22.5q3.5 3 7 0", class: "lia-sourire" })
+  );
+  conteneur.append(svg);
+  return conteneur;
+}
+
 /** Crée une bulle du fil. `cleAuteur` reste lié à i18n pour suivre un changement de langue. */
 function creerMessage({ moi = false } = {}) {
   const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}` });
-  if (!moi) li.append(element("span", { classe: "avatar", texte: "K", attributs: { "aria-hidden": "true" } }));
+  if (!moi) li.append(avatarLia());
   const bulle = element("div", { classe: "bulle" });
   bulle.append(element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
   li.append(bulle);
@@ -4652,10 +4678,10 @@ function listeSources(sources) {
     const url = urlSource(source);
     if (!url) { console.error("source non autorisée"); continue; }
     const ligne = element("li");
-    ligne.append(
-      element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } }),
-      element("span", { classe: "source-description", texte: source.description })
-    );
+    const lienSource = element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } });
+    // Trophée Enquêteur (Lia V2) : une source citée ouverte compte une fois, sur l'appareil seulement.
+    lienSource.addEventListener("click", () => modifierLia((e) => lia.noterSource(e, source.id)));
+    ligne.append(lienSource, element("span", { classe: "source-description", texte: source.description }));
     liste.append(ligne);
   }
   return liste;
@@ -4710,6 +4736,9 @@ function cartesGuide(cartes) {
         if (rangee.childElementCount) carte.append(element("p", { classe: "carte-guide-etiquette", cle }), rangee);
       }
       if (carte.childElementCount > 1) bloc.append(carte);
+    } else if (c.type === "expedition") {
+      const carte = carteExpedition(c);
+      if (carte) bloc.append(carte);
     } else if (c.type === "entrainement") {
       const rangee = boutons(c.liens);
       if (!rangee.childElementCount) continue;
@@ -4719,6 +4748,74 @@ function cartesGuide(cartes) {
     }
   }
   return bloc.childElementCount ? bloc : null;
+}
+
+const IDENTIFIANT_NOTION = /^[a-z0-9-]{1,80}$/;
+const acquise = (id) => ["maitrisee", "a-revoir"].includes(maitriseDe(id));
+
+/**
+ * Carte d'expédition (Lia V2) : étapes ordonnées, état de chacune d'après la maîtrise locale, prochaine étape mise en
+ * avant, bouton pour suivre l'expédition (trophée Cartographe quand toutes les étapes sont maîtrisées).
+ */
+function carteExpedition(c) {
+  const etapes = (Array.isArray(c.etapes) ? c.etapes : [])
+    .filter((x) => typeof x?.id === "string" && IDENTIFIANT_NOTION.test(x.id) && typeof x.titre === "string").slice(0, lia.MAX_ETAPES);
+  if (!etapes.length || typeof c.cible?.titre !== "string" || !IDENTIFIANT_NOTION.test(String(c.cible?.id))) return null;
+  const { faites, total, prochaine } = lia.avancement(etapes.map((x) => x.id), acquise);
+  const carte = element("section", { classe: "carte-guide carte-expedition", attributs: { "data-expedition": c.cible.id } });
+  carte.append(element("h3", { texte: t("guideExpedition", { titre: c.cible.titre }) }));
+  carte.append(element("progress", { attributs: { max: total, value: faites, "aria-label": t("guideExpeditionAvancement", { n: faites, m: total }) } }),
+    element("p", { classe: "carte-guide-etiquette", texte: t("guideExpeditionAvancement", { n: faites, m: total }) }));
+  const liste = element("ol", { classe: "etapes-expedition" });
+  for (const [i, x] of etapes.entries()) {
+    const etatEtape = acquise(x.id) ? "faite" : x.id === prochaine ? "prochaine" : "a-venir";
+    const li = element("li", { classe: `etape-${etatEtape}` });
+    const b = element("button", { classe: "puce puce-guide", attributs: { type: "button", "data-guide-notion": x.id } });
+    b.append(element("span", { classe: "etape-marque", texte: etatEtape === "faite" ? "✓" : String(i + 1), attributs: { "aria-hidden": "true" } }),
+      element("span", { texte: x.titre }), element("span", { classe: "visuellement-cache", texte: ` (${t(`guideEtape_${etatEtape}`)})` }));
+    b.addEventListener("click", () => ouvrirNotion(notionParId(x.id) ?? { id: x.id, titre: x.titre }));
+    li.append(b);
+    liste.append(li);
+  }
+  carte.append(liste);
+  const suivre = element("button", { classe: "secondaire petit-bouton", attributs: { type: "button", "data-suivre-expedition": c.cible.id } });
+  const marquer = () => {
+    const deja = lia.suivie(etatLia(), c.cible.id);
+    suivre.dataset.i18n = deja ? "guideExpeditionSuivie" : "guideExpeditionSuivre";
+    suivre.textContent = t(suivre.dataset.i18n);
+    suivre.disabled = deja;
+  };
+  suivre.addEventListener("click", () => { modifierLia((e) => lia.suivre(e, { cible: c.cible, etapes })); marquer(); });
+  marquer();
+  carte.append(suivre);
+  return carte;
+}
+
+/** État local de Lia (module « lia » des trophées). */
+const etatLia = () => lia.normaliserEtat(etat.trophees?.[lia.MODULE]?.etat);
+
+/** Matières des notions découvertes sur l'appareil (trophée Éclaireur). */
+function matieresDecouvertes() {
+  return Object.keys(etat.progres?.decouvertes?.notion ?? {}).map((id) => notionParId(id)).filter(Boolean).map(matiereDe);
+}
+
+/**
+ * Recalcule le module « lia » des trophées et annonce les trophées nouvellement obtenus. Le module n'existe qu'après
+ * une première interaction avec Lia (source ouverte, expédition suivie) : les autres écrans gardent leur état vide.
+ */
+function actualiserLia(etatSuivant = etatLia(), { annoncer = true } = {}) {
+  if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length) return;
+  const avant = new Set((etat.trophees[lia.MODULE]?.badges ?? []).filter((b) => b.obtenu).map((b) => b.id));
+  const module = lia.instantane(etatSuivant, { acquise, matieres: matieresDecouvertes() },
+    (id) => ({ nom: t(`badge_${id}`), description: t(`badge_${id}_desc`) }));
+  etat.trophees[lia.MODULE] = module;
+  trophees.sauver(stockage(), etat.trophees);
+  if (annoncer) for (const b of module.badges) if (b.obtenu && !avant.has(b.id)) notifier(t("badgeDebloque", { nom: b.nom }), b.icone);
+  if (etat.ecran === "progression") rendreTrophees();
+}
+
+function modifierLia(transformer) {
+  actualiserLia(transformer(etatLia()));
 }
 
 function referencesLlm(sources, llm) {
@@ -4794,7 +4891,38 @@ function resumeProgression() {
     ligne.append(element("dt", { cle }), element("dd", { texte: valeur }));
     liste.append(ligne);
   }
-  return liste;
+  const zone = element("div", { classe: "resume-progression-zone" });
+  zone.append(liste);
+  const boussole = boussoleLia();
+  if (boussole) zone.append(boussole);
+  return zone;
+}
+
+/**
+ * Boussole de Lia (V2) : notions découvertes par matière (les quatre premières) et prochaine étape conseillée par la
+ * recommandation déterministe (recommandation.js). Tout est calculé sur l'appareil.
+ */
+function boussoleLia() {
+  const parMatiere = new Map();
+  for (const m of matieresDecouvertes()) parMatiere.set(m, (parMatiere.get(m) ?? 0) + 1);
+  const reco = recommandationCourante();
+  if (!parMatiere.size && !reco) return null;
+  const bloc = element("section", { classe: "carte-guide boussole-lia" });
+  bloc.append(element("h3", { cle: "guideBoussole" }));
+  if (parMatiere.size) {
+    const liste = element("ul", { classe: "boussole-matieres" });
+    for (const [matiere, n] of [...parMatiere].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4)) {
+      liste.append(element("li", { texte: t("guideBoussoleMatiere", { matiere: t(`matiere_${matiere}`), n }) }));
+    }
+    bloc.append(liste);
+  }
+  if (reco) {
+    bloc.append(element("p", { classe: "carte-guide-etiquette", cle: "guideBoussoleProchaine" }));
+    const b = element("button", { classe: "puce puce-guide", texte: reco.notion.titre, attributs: { type: "button", "data-guide-notion": reco.notion.id } });
+    b.addEventListener("click", () => ouvrirNotion(reco.notion));
+    bloc.append(b, element("p", { classe: "doux petit", texte: texteRaison(reco.raison) }));
+  }
+  return bloc;
 }
 
 function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes }) {
@@ -4813,9 +4941,10 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
     li.classList.add("maquette");
     li.dataset.maquette = maquette.id;
     bulle.append(carteMaquette(maquette));
-    const reperes = cartesGuide(cartes);
-    if (reperes) bulle.append(reperes);
+    etat.notionCourante = maquette.id;
   }
+  const reperes = cartesGuide(cartes);
+  if (reperes) bulle.append(reperes);
   const questions = pucesValides(suggestions);
   if (horsCatalogue) li.classList.add("hors-catalogue");
   if (questions.length) ajouterRelances(bulle, questions, horsCatalogue ? "horsCatalogueTitre" : conversation ? "conversationTitre" : "relancesTitre");
@@ -4958,8 +5087,9 @@ function rendreTrophees() {
     for (const [id, m] of selection) {
       const carte = element("article", { classe: "trophee-module", attributs: { "data-trophee-module": id } });
       const notion = notionParId(id);
-      carte.append(element("h4", { texte: id === "mini-cercle" ? t("minilabTitre") : notion?.titre ?? id }));
+      carte.append(element("h4", { texte: id === "mini-cercle" ? t("minilabTitre") : id === lia.MODULE ? t("liaTropheesTitre") : notion?.titre ?? id }));
       if (id === "mini-cercle") carte.append(element("p", { cle: "tropheesMiniLab" }));
+      if (id === lia.MODULE) carte.append(element("p", { cle: "liaTropheesDesc" }));
       carte.append(chiffresModule(m));
       if (m.etoilesTotal) carte.append(element("progress", { attributs: { max: m.etoilesTotal, value: m.etoiles, "aria-label": t("tropheesEtoiles") } }));
       const activite = activiteNotion(id);
@@ -5130,6 +5260,7 @@ function brancherTrophees() {
       const avant = etat.evenements;
       etat.evenements = evenements.enregistrer(avant, ev, progression.jourLocal(), { planifier: ProgressionJeux.planifierCarte });
       evenements.sauver(stockage(), etat.evenements);
+      actualiserLia();
       // L'XP récompense l'apprentissage : exercice réussi la première fois, notion validée ou révisée.
       const gains = evenements.gainsApprentissage(avant, etat.evenements, ev);
       const resultat = progression.enregistrerApprentissage(etat.progres, gains, progression.jourLocal());
@@ -5448,7 +5579,9 @@ async function envoyer(question, { dejaAffichee = false } = {}) {
       method: "POST",
       credentials: "include",
       headers: { "content-type": "application/json", ...enteteFamille() },
-      body: JSON.stringify({ message: question, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif })
+      // La notion ouverte sert seulement au repérage de Lia (« Et après ? », expédition) : un identifiant public.
+      body: JSON.stringify({ message: question, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
     });
     const donnees = await r.json();
     attente.remove();

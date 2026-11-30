@@ -38,3 +38,22 @@ export function intentionConversation(message) {
     ?? SUJETS_APPLICATION.find(([, teste]) => teste(texte))?.[0]
     ?? null;
 }
+
+/**
+ * Lia, guide d'expédition (V2, ADR 0046) : demandes de repérage sur la notion ouverte, reconnues sans modèle.
+ * « avant » (prérequis), « apres » (suites), « jeu-lie » (jeu qui l'entraîne), « expedition » (parcours vers elle).
+ * Évaluées avant les questions sur l'application : « un jeu sur cette notion » n'est pas « quels jeux as-tu ? ».
+ */
+const INTENTIONS_GUIDE = [
+  ["avant", /^(?:(?:qu est ce que|que) (?:je dois|dois je|il faut) (?:savoir|connaitre) avant|(?:a connaitre|a savoir) avant|(?:les |mes )?prerequis|il faut savoir quoi avant|what should i know (?:first|before)|what do i need to know first|prerequisites|what comes before)$/],
+  ["apres", /^(?:et apres|et ensuite|on continue|la suite|la suite stp|(?:pour )?aller plus loin|qu est ce que j apprends apres|what next|what s next|and then|go further|what comes next)$/],
+  ["jeu-lie", /^(?:un jeu (?:sur|pour) (?:ca|cette notion|cette lecon)|un jeu pour (?:m entrainer|reviser)|(?:m |s )?entrainer en jouant|reviser en jouant|a game (?:about|for) (?:this|it|this topic)|practi[cs]e while playing)$/],
+  ["expedition", /^(?:(?:lance|lancer|commence|commencer|demarre|demarrer) (?:une|l|mon) (?:expedition|quete|parcours)|(?:une|l|mon) (?:expedition|quete)|un parcours|(?:start|begin) (?:an|the|my) (?:expedition|quest)|an expedition|a quest)$/]
+];
+
+/** Intention de repérage d'un message court, ou null. */
+export function intentionGuide(message) {
+  const texte = normaliser(message).replace(/\s+/g, " ");
+  if (!texte || texte.split(" ").length > 10) return null;
+  return INTENTIONS_GUIDE.find(([, motif]) => motif.test(texte))?.[0] ?? null;
+}
