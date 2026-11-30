@@ -816,7 +816,7 @@ test("Lia (lot G) : énigme à réponse numérique corrigée sur l'appareil, sai
   await contexte.close();
 });
 
-test("positionnement (ADR 0047) : cible, questions du catalogue, carte, consentement ; rien n'est envoyé sans accord", async () => {
+test("positionnement (ADR 0048) : cible, questions du catalogue, carte, consentement ; rien n'est envoyé sans accord", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
   const requetes = await simulerApi(page);
   const envois = [];

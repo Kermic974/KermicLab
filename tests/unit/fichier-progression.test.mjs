@@ -39,7 +39,7 @@ function remplir(a) {
   a.ecrire("trophees", JSON.stringify({ pythagore: { genre: "notions", etat: [1, 2], etoiles: 2, etoilesTotal: 6, badges: [] } }));
   a.ecrire("evenements", JSON.stringify(e));
   a.ecrire("cahiers", JSON.stringify([{ id: "c1", titre: "Mon cahier" }]));
-  // Tests de positionnement (ADR 0047) : exportés comme le reste, sans consentement à la synchronisation.
+  // Tests de positionnement (ADR 0048) : exportés comme le reste, sans consentement à la synchronisation.
   const t = positionnement.repondre(positionnement.creerTest({ id: "t1", jour: "2026-11-07", cible: { matieres: ["mathematiques"] }, duree: "court", notions: ["pythagore"] }),
     { notion: "pythagore", exercice: "app-1", source: "catalogue", juste: true });
   a.ecrire("positionnement", JSON.stringify(positionnement.enregistrerTest(positionnement.etatInitial(), t)));

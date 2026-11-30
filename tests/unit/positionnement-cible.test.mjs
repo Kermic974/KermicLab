@@ -1,4 +1,4 @@
-// Demande de test de positionnement et repérage de la cible, sans modèle (worker/src/positionnement-cible.js, ADR 0047).
+// Demande de test de positionnement et repérage de la cible, sans modèle (worker/src/positionnement-cible.js, ADR 0048).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cibleDuMessage, intentionPositionnement } from "../../worker/src/positionnement-cible.js";

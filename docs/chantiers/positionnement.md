@@ -1,6 +1,6 @@
 # Chantier : tests de positionnement
 
-**Niveau actuel : 1 (livré derrière PR, à valider)** — décision : [ADR 0047](../decisions/0047-tests-de-positionnement-donnees-locales.md).
+**Niveau actuel : 1 (livré derrière PR, à valider)** — décision : [ADR 0048](../decisions/0048-tests-de-positionnement-donnees-locales.md).
 
 ## Ce qui existe
 

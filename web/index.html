@@ -196,7 +196,7 @@
           <h3 id="une-titre" data-i18n="uneTitre"></h3>
           <ul id="une-liste" class="une-liste"></ul>
         </section>
-        <!-- Mon cap (ADR 0047) : expéditions, test ou plan de positionnement en cours, défi du jour, réunis en un endroit. -->
+        <!-- Mon cap (ADR 0048) : expéditions, test ou plan de positionnement en cours, défi du jour, réunis en un endroit. -->
         <section class="carte mon-cap" id="mon-cap" aria-labelledby="mon-cap-titre" hidden>
           <h3 id="mon-cap-titre" data-i18n="monCapTitre"></h3>
           <ul id="mon-cap-liste" class="mon-cap-liste"></ul>
@@ -231,6 +231,17 @@
           <span id="apercu-progression-texte"></span>
           <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="apercuVoir"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
         </p>
+      </section>
+
+      <!-- Équipe professorale (ADR 0047) : professeurs numériques ; la fiche d'un professeur liste ses notions. Section
+           sœur de #catalogue (l'arbre des notions) ; data-vide la masque tant que les données ne sont pas chargées. -->
+      <section id="equipe-professorale" class="ecran education equipe-education" data-ecrans="education" aria-labelledby="equipe-education-titre" data-vide hidden>
+        <div class="tete-section">
+          <h2 id="equipe-education-titre" data-i18n="equipeTitre"></h2>
+        </div>
+        <p class="doux"><span data-i18n="equipePresentation"></span> <span id="equipe-mention"></span></p>
+        <div id="equipe-groupes"></div>
+        <div id="equipe-fiche" class="carte equipe-fiche" role="region" aria-labelledby="equipe-fiche-titre" tabindex="-1" hidden></div>
       </section>
 
       <section id="catalogue" class="ecran education" data-ecrans="education" aria-labelledby="catalogue-titre" hidden>

@@ -292,7 +292,7 @@ test("fiabilité : vérification interne demandée avant la bonne réponse, jama
   assert.deepEqual(melangerChoix(vf), vf);
 });
 
-test("positionnement (ADR 0047) : défis IA sur une seule notion, QCM ou vrai-faux, quota séparé de celui du défi", async () => {
+test("positionnement (ADR 0048) : défis IA sur une seule notion, QCM ou vrai-faux, quota séparé de celui du défi", async () => {
   env.POSITIONNEMENT_GENERATIONS_JOUR = "1";
   const r = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement", notion: "pythagore", matiere: "svt" });
   assert.equal(r.donnees.source, "ia");

@@ -1,4 +1,4 @@
-// Tests de positionnement (ADR 0047) : demande reconnue sans modèle et cible repérée dans le message (matières, classes,
+// Tests de positionnement (ADR 0048) : demande reconnue sans modèle et cible repérée dans le message (matières, classes,
 // disciplines et métiers du référentiel). Le message n'est ni conservé ni envoyé : seuls des identifiants publics
 // repérés sont renvoyés, pour préremplir le configurateur du test sur l'appareil.
 import { normaliser } from "./texte.js";

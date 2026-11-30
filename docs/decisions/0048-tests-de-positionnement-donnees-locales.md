@@ -1,4 +1,4 @@
-# ADR 0047 — Tests de positionnement et données personnelles stockées sur l'appareil
+# ADR 0048 — Tests de positionnement et données personnelles stockées sur l'appareil
 
 - Date : 2026-11-30 — Statut : **proposé** (à valider par le propriétaire ; conditions d'utilisation à valider
   juridiquement avant d'activer la synchronisation de ces données en production)

@@ -1,4 +1,4 @@
-// Banque des tests de positionnement (ADR 0047), produite par le build dans dist/positionnement.json : pour chaque
+// Banque des tests de positionnement (ADR 0048), produite par le build dans dist/positionnement.json : pour chaque
 // notion, sa matière, son rang de niveau, ses classes, ses prérequis et les références de ses exercices corrigés ; les
 // disciplines et métiers du référentiel (pour cibler un métier). Le contenu des questions reste dans
 // dist/contenus/<id>.json, lu à la demande par le navigateur. Fonction pure et déterministe.

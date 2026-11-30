@@ -1,4 +1,4 @@
-// Tests de positionnement (sprint « Lia, cap et positionnement », ADR 0047). Module pur, sans DOM ni réseau :
+// Tests de positionnement (sprint « Lia, cap et positionnement », ADR 0048). Module pur, sans DOM ni réseau :
 // modèle de données stocké sur l'appareil, ciblage (matière, classe, discipline, métier, notion, ou un mélange),
 // moteur en étapes (balayage, ciblage, consolidation), classement par notion et plan de travail. Partagé par le site
 // et par le build (scripts/lib/positionnement-banque.mjs). Rien n'est envoyé : la synchronisation passe par le compte

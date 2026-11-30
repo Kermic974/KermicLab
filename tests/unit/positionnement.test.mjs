@@ -1,4 +1,4 @@
-// Tests de positionnement (web/positionnement.js, ADR 0047) : données locales, ciblage, moteur en étapes, classement.
+// Tests de positionnement (web/positionnement.js, ADR 0048) : données locales, ciblage, moteur en étapes, classement.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

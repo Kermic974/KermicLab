@@ -897,7 +897,7 @@
         "index.html",
         "inventaire.html"
       ],
-      "precedente": "1.11.4",
+      "precedente": "1.11.5",
       "artefacts": {
         "index.html": {
           "version": "1.12.0",
@@ -4976,7 +4976,7 @@
         "index.html",
         "inventaire.html"
       ],
-      "precedente": "1.107.0",
+      "precedente": "1.107.3",
       "artefacts": {
         "index.html": {
           "version": "1.108.0",
