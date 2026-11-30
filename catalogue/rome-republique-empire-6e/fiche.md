@@ -2,7 +2,7 @@
 id: rome-republique-empire-6e
 titre: Rome : de la République à l'Empire
 sujet: histoire/rome-republique-empire-6e
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: college
 classes: 6e
