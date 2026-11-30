@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-neRvi47i5Gd8ClaqF0X1cysRFA+ka1XVGu3ZYQXbiqQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OxW50vxgnH/mJDsyBUOuiWNvpyJBMedcVPZvajGWhCU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "date": "2026-11-27",
   "langue": "fr",
   "onglets": [
@@ -14,9 +14,396 @@
     "sort",
     "action",
     "review",
-    "journey"
+    "journey",
+    "memo"
+  ],
+  "microskills": [
+    "microskill.transversal.externaliser-les-taches-et-les-pensees",
+    "microskill.transversal.prioriser-selon-son-energie",
+    "microskill.transversal.decomposer-une-tache-en-actions-simples",
+    "microskill.transversal.initier-une-premiere-petite-action",
+    "microskill.transversal.revenir-a-la-tache-apres-une-distraction",
+    "microskill.transversal.alterner-effort-et-recuperation",
+    "microskill.transversal.identifier-un-blocage-et-ajuster-son-action",
+    "microskill.transversal.faire-un-bilan-et-preparer-la-reprise"
   ]
-}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>À petits pas — Mon espace d’action</title>
+}</script>
+<script type="application/json" id="remediation-microskills">{
+  "version": 1,
+  "notion": "notion.transversal.organisation-et-attention",
+  "skill": "skill.transversal.organiser-et-ajuster-son-action",
+  "microskills": [
+    {
+      "id": "microskill.transversal.externaliser-les-taches-et-les-pensees",
+      "slug": "externaliser",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.externaliser-les-taches-et-les-pensees.json",
+      "observable": "Noter les tâches et les idées dans un support unique.",
+      "retenir": "Dépose ce qui occupe ton esprit dans la pochette. Une pensée qui arrive pendant le travail peut être notée, puis laissée de côté pour revenir à l’action.",
+      "pratique": "brain",
+      "contextes": [
+        "home",
+        "brain"
+      ],
+      "signaux": [
+        "depot"
+      ],
+      "connexions": [
+        {
+          "notion": "problemes-a-etapes-cm",
+          "niveau": 0,
+          "microskill": "microskill.mathematiques.schematiser-un-probleme",
+          "fichierCanonique": "referentiel/objets/v0.5/mathematiques/microskill.mathematiques.schematiser-un-probleme.json",
+          "raison": "Mettre les informations utiles sur un support avant de résoudre un problème."
+        }
+      ],
+      "label": "Externaliser les tâches et les pensées",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.prioriser-selon-son-energie",
+      "slug": "prioriser",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.prioriser-selon-son-energie.json",
+      "observable": "Observer son énergie et limiter les priorités de la journée.",
+      "retenir": "Classe les tâches de la plus énergivore à la moins énergivore. Choisis trois priorités au maximum ; avec peu d’énergie, une mini-étape peut suffire.",
+      "pratique": "sort",
+      "contextes": [
+        "home",
+        "sort"
+      ],
+      "signaux": [
+        "energie",
+        "priorite"
+      ],
+      "connexions": [
+        {
+          "notion": "ecrire-et-reecrire-c4",
+          "niveau": 0,
+          "microskill": "microskill.francais.planifier-un-texte-argumentatif",
+          "fichierCanonique": "referentiel/objets/v0.5/francais/microskill.francais.planifier-un-texte-argumentatif.json",
+          "raison": "Organiser un travail d’écriture avant de rédiger."
+        },
+        {
+          "notion": "eps-endurance-et-sante-c4",
+          "niveau": 1,
+          "microskill": "microskill.eps.planifier-un-projet-d-entrainement",
+          "fichierCanonique": "referentiel/objets/v0.5/eps/microskill.eps.planifier-un-projet-d-entrainement.json",
+          "raison": "Dans le contexte de l’EPS, définir un objectif et une progression adaptés ; il s’agit d’un transfert de méthode."
+        }
+      ],
+      "label": "Choisir des priorités selon son énergie",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.decomposer-une-tache-en-actions-simples",
+      "slug": "decomposer",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.decomposer-une-tache-en-actions-simples.json",
+      "observable": "Transformer une tâche large en mini-étapes ordonnées et cochables.",
+      "retenir": "Une case correspond à une action simple : ouvrir le document, écrire le titre, sortir le dossier. Si la tâche reste trop grosse, redécoupe la prochaine étape.",
+      "pratique": "action",
+      "contextes": [
+        "action",
+        "sort"
+      ],
+      "signaux": [
+        "decoupage",
+        "etape"
+      ],
+      "connexions": [
+        {
+          "notion": "problemes-a-etapes-cm",
+          "niveau": 0,
+          "microskill": "microskill.mathematiques.resoudre-un-probleme-a-plusieurs-etapes",
+          "fichierCanonique": "referentiel/objets/v0.5/mathematiques/microskill.mathematiques.resoudre-un-probleme-a-plusieurs-etapes.json",
+          "raison": "Repérer les étapes intermédiaires avant la réponse finale."
+        },
+        {
+          "notion": "algorithmes-programmation-cm",
+          "niveau": 0,
+          "microskill": "microskill.mathematiques.decrire-les-etapes-d-un-algorithme",
+          "fichierCanonique": "referentiel/objets/v0.5/mathematiques/microskill.mathematiques.decrire-les-etapes-d-un-algorithme.json",
+          "raison": "Décrire une suite d’instructions précises dans un ordre utile."
+        }
+      ],
+      "label": "Découper une tâche en actions simples",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.initier-une-premiere-petite-action",
+      "slug": "commencer",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.initier-une-premiere-petite-action.json",
+      "observable": "Commencer par un geste limité, avec le droit de s’arrêter.",
+      "retenir": "Dis-toi : « Je fais seulement la première petite étape. » Lance cinq minutes si cela t’aide. Après ces cinq minutes, tu as le droit d’arrêter.",
+      "pratique": "action",
+      "contextes": [
+        "home",
+        "action"
+      ],
+      "signaux": [
+        "demarrage"
+      ],
+      "connexions": [
+        {
+          "notion": "ecrire-et-reecrire-c4",
+          "niveau": 1,
+          "microskill": "microskill.francais.reecrire-un-texte-pour-l-ameliorer",
+          "fichierCanonique": "referentiel/objets/v0.5/francais/microskill.francais.reecrire-un-texte-pour-l-ameliorer.json",
+          "raison": "Commencer par une première version améliorable ; la réécriture relève ensuite du contenu de français."
+        }
+      ],
+      "label": "Initier une première petite action",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.revenir-a-la-tache-apres-une-distraction",
+      "slug": "recentrer",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.revenir-a-la-tache-apres-une-distraction.json",
+      "observable": "Préparer un espace monotâche et retrouver le fil de l’action.",
+      "retenir": "Garde un seul dossier ouvert, ferme les mails et écarte le téléphone. Si une autre pensée arrive, note-la puis reviens à la tâche.",
+      "pratique": "action",
+      "contextes": [
+        "action",
+        "home"
+      ],
+      "signaux": [
+        "monotache",
+        "distraction",
+        "concentration"
+      ],
+      "connexions": [
+        {
+          "notion": "temps",
+          "niveau": 0,
+          "microskill": "microskill.philosophie.analyser-l-influence-de-l-attention-sur-la-duree-percue",
+          "fichierCanonique": "referentiel/objets/v0.5/philosophie/microskill.philosophie.analyser-l-influence-de-l-attention-sur-la-duree-percue.json",
+          "raison": "Éclairage conceptuel sur l’attention et la durée vécue ; ce lien ne mesure pas l’attention."
+        }
+      ],
+      "label": "Revenir à la tâche après une distraction",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.alterner-effort-et-recuperation",
+      "slug": "recuperer",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.alterner-effort-et-recuperation.json",
+      "observable": "Utiliser les pauses comme repères pour reprendre l’action.",
+      "retenir": "Le plan propose vingt-cinq minutes de travail puis cinq minutes de pause. Après trois cycles, prends une pause plus longue. Se lever, boire, bouger ou regarder au loin peut marquer cette coupure.",
+      "pratique": "action",
+      "contextes": [
+        "action"
+      ],
+      "signaux": [
+        "pause"
+      ],
+      "connexions": [
+        {
+          "notion": "eps-endurance-et-sante-c4",
+          "niveau": 1,
+          "microskill": "microskill.eps.planifier-un-projet-d-entrainement",
+          "fichierCanonique": "referentiel/objets/v0.5/eps/microskill.eps.planifier-un-projet-d-entrainement.json",
+          "raison": "Retrouver, dans un autre contexte, l’idée d’organiser un effort et sa progression. Le labo ne développe ni ne mesure l’endurance sportive."
+        }
+      ],
+      "label": "Alterner effort et récupération",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.identifier-un-blocage-et-ajuster-son-action",
+      "slug": "ajuster",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.identifier-un-blocage-et-ajuster-son-action.json",
+      "observable": "Nommer un ressenti ou un obstacle pour choisir une réponse concrète.",
+      "retenir": "Fatigue : une pause courte. Tâche floue : faire juste le plan. Perfectionnisme : une version imparfaite. Tâche trop grosse : des étapes plus petites. Parle-toi avec bienveillance.",
+      "pratique": "action",
+      "contextes": [
+        "action",
+        "mise-en-situation"
+      ],
+      "signaux": [
+        "ajustement"
+      ],
+      "connexions": [
+        {
+          "notion": "conception-et-prototypage-c4",
+          "niveau": 1,
+          "microskill": "microskill.technologie.planifier-un-test-et-interpreter-ses-resultats",
+          "fichierCanonique": "referentiel/objets/v0.5/technologie/microskill.technologie.planifier-un-test-et-interpreter-ses-resultats.json",
+          "raison": "Observer ce qui bloque, tester une piste et ajuster : une méthode à réinvestir dans un projet technique."
+        }
+      ],
+      "label": "Identifier un blocage et ajuster son prochain pas",
+      "statut": "draft",
+      "version": 1
+    },
+    {
+      "id": "microskill.transversal.faire-un-bilan-et-preparer-la-reprise",
+      "slug": "preparer",
+      "fichierCanonique": "referentiel/objets/remediation-tdah/microskill.transversal.faire-un-bilan-et-preparer-la-reprise.json",
+      "observable": "Faire un bilan simple puis choisir une première tâche pour demain.",
+      "retenir": "Coche ce qui est fait et félicite-toi, même pour une petite avancée. Choisis une seule tâche en premier demain. Les jours moyens comptent ; la régularité prime sur la perfection.",
+      "pratique": "review",
+      "contextes": [
+        "review",
+        "journey"
+      ],
+      "signaux": [
+        "bilan",
+        "demain"
+      ],
+      "connexions": [
+        {
+          "notion": "problemes-a-etapes-cm",
+          "niveau": 1,
+          "microskill": "microskill.mathematiques.verifier-la-vraisemblance-d-un-resultat",
+          "fichierCanonique": "referentiel/objets/v0.5/mathematiques/microskill.mathematiques.verifier-la-vraisemblance-d-un-resultat.json",
+          "raison": "Réinvestir une habitude de vérification, sans confondre tâche cochée et réponse mathématique correcte."
+        },
+        {
+          "notion": "conception-et-prototypage-c4",
+          "niveau": 1,
+          "microskill": "microskill.technologie.ameliorer-un-prototype-apres-un-test-insuffisant",
+          "fichierCanonique": "referentiel/objets/v0.5/technologie/microskill.technologie.ameliorer-un-prototype-apres-un-test-insuffisant.json",
+          "raison": "Reprendre un projet à partir d’un bilan et d’un prochain ajustement."
+        }
+      ],
+      "label": "Reconnaître ses avancées et préparer la reprise",
+      "statut": "draft",
+      "version": 1
+    }
+  ],
+  "notions": [
+    {
+      "id": "problemes-a-etapes-cm",
+      "reference": "notion.mathematiques.problemes-a-etapes-cm",
+      "titre": "Résoudre des problèmes à plusieurs étapes",
+      "niveau": "primaire",
+      "source": "catalogue/problemes-a-etapes-cm/contenu.json",
+      "retenir": [
+        {
+          "index": 0,
+          "titre": "Intuition : lire et faire un schéma",
+          "texte": "Trouver l'inconnue intermédiaire, puis répondre à la question posée."
+        },
+        {
+          "index": 1,
+          "titre": "Choisir l'opération",
+          "texte": "Vérifie avec un ordre de grandeur."
+        }
+      ],
+      "url": "https://kermiclab-api.kermic.workers.dev/maquettes/problemes-a-etapes-cm?lang=fr"
+    },
+    {
+      "id": "ecrire-et-reecrire-c4",
+      "reference": "notion.francais.ecrire-et-reecrire-c4",
+      "titre": "Écrire, argumenter et réécrire au collège",
+      "niveau": "college",
+      "source": "catalogue/ecrire-et-reecrire-c4/contenu.json",
+      "retenir": [
+        {
+          "index": 0,
+          "titre": "Planifier et argumenter",
+          "texte": "Thèse, arguments, exemples."
+        },
+        {
+          "index": 1,
+          "titre": "Réécrire pour améliorer",
+          "texte": "Relire, supprimer, enrichir, corriger."
+        }
+      ],
+      "url": "https://kermiclab-api.kermic.workers.dev/maquettes/ecrire-et-reecrire-c4?lang=fr"
+    },
+    {
+      "id": "eps-endurance-et-sante-c4",
+      "reference": "notion.eps.eps-endurance-et-sante-c4",
+      "titre": "EPS : endurance, force et santé au collège",
+      "niveau": "college",
+      "source": "catalogue/eps-endurance-et-sante-c4/contenu.json",
+      "retenir": [
+        {
+          "index": 0,
+          "titre": "Connaître ses limites",
+          "texte": "FC max ≈ 220 − âge."
+        },
+        {
+          "index": 1,
+          "titre": "Construire son projet",
+          "texte": "Progresser sans se blesser."
+        }
+      ],
+      "url": "https://kermiclab-api.kermic.workers.dev/maquettes/eps-endurance-et-sante-c4?lang=fr"
+    },
+    {
+      "id": "algorithmes-programmation-cm",
+      "reference": "notion.mathematiques.algorithmes-programmation-cm",
+      "titre": "Algorithmes et programmation",
+      "niveau": "primaire",
+      "source": "catalogue/algorithmes-programmation-cm/contenu.json",
+      "retenir": [
+        {
+          "index": 0,
+          "titre": "Intuition : la recette et le robot",
+          "texte": "L'ordre des instructions compte."
+        },
+        {
+          "index": 1,
+          "titre": "Boucles et conditions",
+          "texte": "Une boucle évite de recopier la même instruction."
+        }
+      ],
+      "url": "https://kermiclab-api.kermic.workers.dev/maquettes/algorithmes-programmation-cm?lang=fr"
+    },
+    {
+      "id": "temps",
+      "reference": "notion.philosophie.temps",
+      "titre": "Le temps",
+      "niveau": "terminale",
+      "source": "catalogue/temps/contenu.json",
+      "retenir": [
+        {
+          "index": 0,
+          "titre": "Intuition : avant, maintenant, après",
+          "texte": "Une durée mesurée identique peut être vécue différemment."
+        },
+        {
+          "index": 1,
+          "titre": "Collège : passé, présent et futur",
+          "texte": "Nous avons accès au passé et au futur depuis le présent, par des traces, des souvenirs et des attentes."
+        },
+        {
+          "index": 2,
+          "titre": "Lycée : durée et existence",
+          "texte": "Temps mesuré et durée vécue sont deux approches à distinguer, non deux horloges rivales."
+        }
+      ],
+      "url": "https://kermiclab-api.kermic.workers.dev/maquettes/temps?lang=fr"
+    },
+    {
+      "id": "conception-et-prototypage-c4",
+      "reference": "notion.technologie.conception-et-prototypage-c4",
+      "titre": "Technologie : concevoir, prototyper, tester",
+      "niveau": "college",
+      "source": "catalogue/conception-et-prototypage-c4/contenu.json",
+      "retenir": [
+        {
+          "index": 0,
+          "titre": "Du besoin à la solution",
+          "texte": "Besoin → cahier des charges → solution."
+        },
+        {
+          "index": 1,
+          "titre": "Prototype et test",
+          "texte": "Tester, mesurer, améliorer."
+        }
+      ],
+      "url": "https://kermiclab-api.kermic.workers.dev/maquettes/conception-et-prototypage-c4?lang=fr"
+    }
+  ]
+}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>À petits pas — Mon espace d’action</title>
 <style>
 #pasContextuel strong,#repriseLocale,#dechargePropositions{overflow-wrap:anywhere}
 #blocageRapide{margin-top:12px}
@@ -53,7 +440,7 @@ label.check input{width:24px;height:24px;margin:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header nav{display:none!important}}
-</style></head><body>
+.memo-competence code{overflow-wrap:anywhere;font-size:13px}.memo-competence{scroll-margin-top:20px}.notion-connexe{border-top:1px solid var(--line);padding:16px 0}.notion-connexe p{margin:10px 0}.notion-connexe a{color:var(--green);text-decoration:underline;overflow-wrap:anywhere}.notion-connexe details{margin-top:10px}summary{cursor:pointer} header nav button{overflow-wrap:normal;word-break:normal}@media(max-width:750px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}header nav button{font-size:14px;padding:10px 8px;min-height:52px}} </style></head><body>
 <header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="saveStatus">Sauvegarde sur cet appareil</small></div></div><nav aria-label="Navigation principale"><button data-tab="explication">Le plan</button><button data-tab="home" class="active" aria-current="page">Aujourd’hui</button><button data-tab="brain">1 · Vider la tête</button><button data-tab="sort">2 · Classer</button><button data-tab="action">3 · Agir</button><button data-tab="review">Bilan du soir</button><button data-tab="journey">✦ Mon parcours</button><button data-tab="mise-en-situation">S’entraîner</button></nav><button type="button" id="blocageRapide">Je suis bloqué·e</button></header>
 <noscript><style>main>section.hidden{display:block!important}header nav,header #blocageRapide{display:none}</style>
 <nav aria-label="Navigation sans JavaScript"><a href="#home">Aujourd’hui</a> · <a href="#brain">Pochette</a> · <a href="#action">Agir</a> · <a href="#aideBlocage">Blocage</a> · <a href="#repriseLocale">Reprise</a> · <a href="#explication">Stratégies</a> · <a href="#journey">Mon parcours</a> · <a href="#review">Bilan</a> · <a href="#donneesLocales">Données locales</a></nav>
@@ -302,6 +689,7 @@ function afficherPlanLocal(message = '') {
           afficherPlanLocal('Les priorités ont changé.');
         } else {
           tache.priorities.push(date);
+          if (date === day()) signalerPratique('priorite');
           save();
           render();
           afficherPlanLocal('Priorité ajoutée.');
@@ -599,8 +987,96 @@ $('dechargePropositions').onsubmit = evenement => {
   afficherContexte();
   fermerDecharge();
   $('dechargeTexte').value = '';
+  signalerPratique('depot');
   $('dechargeStatut').textContent = 'Sélection enregistrée dans ta pochette.';
 };
 afficherContexte();
 afficherMode();
+// Micro-skills partagés : l'activité observée ne constitue pas une évaluation de maîtrise.
+const referencesLabo=JSON.parse($('remediation-microskills').textContent);
+const signauxAutorises=new Set(referencesLabo.microskills.flatMap(m=>m.signaux));
+function pratiquesLabo(){
+ if(!Array.isArray(state.pratiquesMicroSkills))state.pratiquesMicroSkills=[];
+ state.pratiquesMicroSkills=state.pratiquesMicroSkills.filter(p=>p&&validDate(p.jour)&&signauxAutorises.has(p.signal)).slice(-5000);
+ return state.pratiquesMicroSkills;
+}
+const validerSansPratiques=valid;
+valid=function(s){return validerSansPratiques(s)&&(s.pratiquesMicroSkills===undefined||Array.isArray(s.pratiquesMicroSkills)&&s.pratiquesMicroSkills.length<=5000&&s.pratiquesMicroSkills.every(p=>p&&validDate(p.jour)&&signauxAutorises.has(p.signal)))};
+function signalerPratique(signal){
+ const pratiques=pratiquesLabo();if(!signauxAutorises.has(signal)||pratiques.some(p=>p.jour===day()&&p.signal===signal))return;
+ pratiques.push({jour:day(),signal});save();
+}
+function pratiqueCeJour(m){return pratiquesLabo().some(p=>p.jour===day()&&m.signaux.includes(p.signal))}
+enregistrerOnglet({id:'memo',type:'memo',titre:'À retenir',rendu:()=>$('memo'),actif:true});
+const boutonMemo=document.createElement('button');boutonMemo.dataset.tab='memo';boutonMemo.textContent='À retenir';boutonMemo.onclick=()=>go('memo');document.querySelector('header nav').append(boutonMemo);
+// Rendu par l'API DOM : les textes embarqués ne passent jamais par innerHTML.
+function noeud(tag,props={},...enfants){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='text')n.textContent=v;else if(k==='data')Object.assign(n.dataset,v);else if(k==='class')n.className=v;else n.setAttribute(k,v)}n.append(...enfants.filter(e=>e!==null&&e!==undefined&&e!==false));return n}
+function urlNotion(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:null}catch{return null}}
+const filtreMicroSkill=noeud('select',{id:'filtreMicroSkill'},new Option('Tous les repères',''),...referencesLabo.microskills.map(m=>new Option(m.label,m.id)));
+const panneauMemo=noeud('section',{id:'memo',class:'hidden'},
+ noeud('h2',{text:'Mes micro-skills · À retenir'}),
+ noeud('p',{class:'muted',text:'Relie ce que tu pratiques aux repères du plan et aux notions du catalogue. « Pratiqué aujourd’hui » décrit une activité, sans certifier une maîtrise ni une amélioration clinique.'}),
+ noeud('div',{class:'card soft'},noeud('label',{for:'filtreMicroSkill',text:'Le repère que je veux revoir'}),filtreMicroSkill,noeud('p',{},noeud('small',{text:'Références partagées éditoriales, proposées à la relecture. Les liens de proximité permettent un transfert de méthode ; ils ne rendent pas les compétences équivalentes.'}))),
+ noeud('div',{id:'listeMicroSkills'}));
+$('home').before(panneauMemo);
+const contexteMicroSkills=noeud('section',{id:'contexteMicroSkills',class:'card soft'},noeud('h3',{text:'Micro-skills mobilisés ici'}),noeud('p',{class:'muted',text:'Un repère à revoir pour soutenir la prochaine petite action.'}),noeud('div',{id:'liensMicroSkills',class:'tools'}));
+document.querySelector('main').insertBefore(contexteMicroSkills,document.querySelector('main > section.card'));
+let ongletCourant='home';
+function carteNotion(l){
+ const n=referencesLabo.notions.find(n=>n.id===l.notion),r=n.retenir[l.niveau],url=urlNotion(n.url);
+ return noeud('div',{class:'notion-connexe'},noeud('strong',{text:n.titre}),noeud('p',{class:'muted',text:l.raison}),
+  noeud('p',{},noeud('strong',{text:'À retenir · '+r.titre}),noeud('br'),r.texte),
+  url&&noeud('a',{href:url,target:'_blank',rel:'noopener noreferrer',data:{notionConnexe:n.id},text:'Ouvrir la notion complète (en ligne) ↗'}),
+  noeud('details',{},noeud('summary',{text:'Voir les références'}),noeud('small',{},n.reference,noeud('br'),l.microskill,noeud('br'),`Extrait de ${n.source} · niveau ${l.niveau+1}`)));
+}
+function carteMicroSkill(m){
+ const titre=noeud('h3',{tabindex:'-1',text:m.label});
+ return noeud('article',{class:'card memo-competence',id:'retenir-'+m.slug,data:{competence:m.id}},
+  noeud('div',{class:'row'},titre,noeud('span',{class:'energy',text:pratiqueCeJour(m)?'✓ Pratiqué aujourd’hui':'À pratiquer à ton rythme'})),
+  noeud('p',{text:m.retenir}),
+  noeud('button',{class:'primary',data:{pratiquer:m.pratique},text:'Reprendre la pratique →'}),
+  noeud('details',{style:'margin-top:16px'},noeud('summary',{text:'Référence et action observable'}),noeud('p',{},noeud('code',{text:m.id})),noeud('p',{text:m.observable}),
+   noeud('small',{text:`Référence éditoriale partagée · ${m.statut==='draft'?'proposition à relire':m.statut}. Aucun résultat de maîtrise n’est déduit des points du labo.`})),
+  noeud('h3',{style:'margin-top:24px',text:'Rebond vers le catalogue'}),...m.connexions.map(carteNotion));
+}
+function rendreMicroSkills(){
+ const filtre=filtreMicroSkill.value;
+ $('listeMicroSkills').replaceChildren(...referencesLabo.microskills.filter(m=>!filtre||m.id===filtre).map(carteMicroSkill));
+ const contextes=ongletCourant==='journey'?referencesLabo.microskills:referencesLabo.microskills.filter(m=>m.contextes.includes(ongletCourant));
+ contexteMicroSkills.classList.toggle('hidden',ongletCourant==='memo'||contextes.length===0);
+ $('liensMicroSkills').replaceChildren(...contextes.map(m=>noeud('button',{data:{retenir:m.id},text:`${pratiqueCeJour(m)?'✓ ':''}${m.label} → À retenir`})));
+}
+const changerVueSansReferences=go;
+go=function(id){changerVueSansReferences(id);ongletCourant=id;rendreMicroSkills()};
+const rendreParcoursSansReferences=renderJourney;
+renderJourney=function(){rendreParcoursSansReferences();rendreMicroSkills()};
+function ouvrirRepere(id){
+ const m=referencesLabo.microskills.find(m=>m.id===id);if(!m)return;
+ go('memo');$('filtreMicroSkill').value=id;rendreMicroSkills();
+ const titre=$('retenir-'+m.slug).querySelector('h3');titre.focus();titre.scrollIntoView({block:'start'});
+ try{history.replaceState(null,'','#retenir='+encodeURIComponent(id))}catch{}
+}
+$('filtreMicroSkill').onchange=rendreMicroSkills;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.retenir)ouvrirRepere(b.dataset.retenir);
+ if(b.dataset.pratiquer){go(b.dataset.pratiquer);document.querySelector('header').scrollIntoView({block:'start'})}
+ if(b.dataset.priority){const t=state.tasks.find(t=>t.id===b.dataset.priority);if(t?.priorities.includes(day()))signalerPratique('priorite')}
+});
+const ajouterSansReference=add;
+add=function(...args){ajouterSansReference(...args);signalerPratique('depot')};
+const capturerSansReference=$('captureForm').onsubmit;
+$('captureForm').onsubmit=e=>{const note=$('capture').value.trim();capturerSansReference(e);if(note)signalerPratique('distraction')};
+const rendreActionSansReferences=renderAction;
+renderAction=function(){rendreActionSansReferences();const form=$('stepForm');if(form){const ajouter=form.onsubmit;form.onsubmit=e=>{const avant=state.tasks.find(t=>t.id===selected)?.steps.length;ajouter(e);if(state.tasks.find(t=>t.id===selected)?.steps.length>avant)signalerPratique('decoupage')}}};
+document.addEventListener('change',e=>{if(e.target.dataset.step&&e.target.checked)signalerPratique('etape');if(e.target.matches('#action .card.soft input[type=checkbox]')&&[...document.querySelectorAll('#action .card.soft input[type=checkbox]')].every(c=>c.checked))signalerPratique('monotache')});
+const enregistrerSeanceSansReferences=recordSession;
+recordSession=function(mode){enregistrerSeanceSansReferences(mode);signalerPratique(mode==='25'?'concentration':['2','5','15'].includes(mode)?'demarrage':'pause')};
+const ressentirSansReferences=$('feeling').onchange;$('feeling').onchange=()=>{ressentirSansReferences();if($('feeling').value)signalerPratique('ajustement')};
+const energieSansReferences=$('dailyEnergy').onchange;$('dailyEnergy').onchange=()=>{energieSansReferences();if($('dailyEnergy').value)signalerPratique('energie')};
+$('win').addEventListener('input',()=>{if($('reviewDate').value===day()&&$('win').value.trim())signalerPratique('bilan')});
+const demainSansReferences=$('tomorrow').onchange;$('tomorrow').onchange=()=>{demainSansReferences();if($('tomorrow').value)signalerPratique('demain')};
+function ouvrirDepuisAdresse(){const id=new URLSearchParams(location.hash.slice(1)).get('retenir');if(id)ouvrirRepere(id)}
+window.addEventListener('hashchange',ouvrirDepuisAdresse);
+pratiquesLabo();render();ouvrirDepuisAdresse();save();
+
 </script></body></html>
