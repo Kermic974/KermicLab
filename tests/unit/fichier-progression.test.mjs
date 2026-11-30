@@ -6,6 +6,7 @@ import * as trophees from "../../web/trophees.js";
 import * as evenements from "../../web/evenements.js";
 import * as profil from "../../web/profil.js";
 import * as positionnement from "../../web/positionnement.js";
+import * as conversations from "../../web/conversations.js";
 
 // Export et import de la progression en fichier (feuille de route, phase 2 ; issue #189), avec les vraies fonctions de
 // chargement du tableau de bord comme normaliseurs (mêmes règles que dans web/app.js).
@@ -17,7 +18,8 @@ const normaliser = {
   trophees: (v) => (estObjet(v) ? trophees.charger(zone(trophees.CLE_STOCKAGE, v)) : null),
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zone(evenements.CLE_STOCKAGE, v)) : null),
   cahiers: (v) => (Array.isArray(v) ? v : null),
-  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null)
+  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null)
 };
 
 /** Un appareil : un stockage en mémoire, avec une progression réaliste produite par les modules eux-mêmes. */
@@ -43,6 +45,11 @@ function remplir(a) {
   const t = positionnement.repondre(positionnement.creerTest({ id: "t1", jour: "2026-11-07", cible: { matieres: ["mathematiques"] }, duree: "court", notions: ["pythagore"] }),
     { notion: "pythagore", exercice: "app-1", source: "catalogue", juste: true });
   a.ecrire("positionnement", JSON.stringify(positionnement.enregistrerTest(positionnement.etatInitial(), t)));
+  // Conversations avec les agents (lot 6) : le journal et ses traces d'audit suivent le fichier.
+  a.ecrire("conversations", JSON.stringify(conversations.ajouter(conversations.etatInitial(), "lia", [
+    { auteur: "moi", texte: "c'est quoi le sinus ?", date: "2026-11-07T10:00:00.000Z" },
+    { auteur: "lia", texte: "Voici la page.", date: "2026-11-07T10:00:01.000Z", audit: { type: "maquette", sources: [{ type: "maquette", id: "trigo-cercle" }] } }
+  ])));
 }
 
 test("fichier : aller-retour export → import sans perte, d'un appareil à l'autre", () => {

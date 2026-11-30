@@ -1462,3 +1462,59 @@ test("Modérateur : bulle à son nom, numéros d'aide en liens d'appel, silencie
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, export et effacement", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  // Historique d'un professeur tenu avant l'onglet (ADR 0047) : repris comme un fil.
+  await page.addInitScript(() => {
+    try { if (!sessionStorage.getItem("kermiclab:equipe:prof-cm2")) sessionStorage.setItem("kermiclab:equipe:prof-cm2", JSON.stringify([{ de: "eleve", texte: "Bonjour Lina" }, { de: "professeur", texte: "Bonjour ! Que veux-tu travailler ?" }])); } catch { /* iframe */ }
+  });
+  await simulerApi(page);
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "c'est quoi le sinus ?");
+  await page.press("#question-accueil", "Enter");
+  await page.locator("#fil li.maquette").waitFor({ state: "attached" });
+  await page.click("#ouvrir-conversations-accueil");
+  const ecran = page.locator("#conversations");
+  await ecran.waitFor();
+  assert.equal(new URL(page.url()).hash, "#conversations");
+  const fils = ecran.locator(".fil-entree");
+  assert.deepEqual(await fils.evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia", "prof-cm2"], "le plus récent en tête");
+  assert.equal(await fils.first().getAttribute("aria-current"), "true");
+  const messages = ecran.locator(".fil-messages > li");
+  assert.equal(await messages.count(), 2);
+  assert.match(await messages.nth(1).textContent(), /Le cercle trigonométrique/);
+  const audit = messages.nth(1).locator("details.audit");
+  await audit.locator("summary").click();
+  assert.match(await audit.textContent(), /Page du catalogue/);
+  assert.match(await audit.textContent(), /Aucun : réponse tirée des pages/);
+  assert.equal(await audit.locator(".audit-sources button").count() >= 1, true, "source cliquable");
+  await fils.nth(1).click();
+  assert.match(await ecran.locator(".fil-entete h3").textContent(), /Lina/);
+  assert.equal(await ecran.locator(".fil-messages > li").count(), 2);
+  // Export du journal (JSON) : format et fils.
+  await ecran.locator(".conversations-donnees summary").click();
+  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.click("#conversations-exporter")]);
+  const journal = JSON.parse(await (await import("node:fs/promises")).readFile(await telechargement.path(), "utf8"));
+  assert.equal(journal.format, "kermiclab-conversations");
+  assert.deepEqual(journal.fils.map((f) => f.id), ["lia", "prof-cm2"]);
+  assert.equal(journal.consentement.synchro, false, "pas de synchronisation sans consentement");
+  // Effacer un fil (double confirmation) retire aussi l'historique du professeur.
+  await page.click("#conversations-effacer-fil");
+  await page.click("#conversations-effacer-fil");
+  assert.deepEqual(await ecran.locator(".fil-entree").evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia"]);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:equipe:prof-cm2")), null);
+  await capturer(page, "conversations-1280");
+  await page.setViewportSize({ width: 360, height: 760 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "pas de débordement à 360 px");
+  await capturer(page, "conversations-360");
+  await ecran.locator(".conversations-donnees summary").click().catch(() => {});
+  await page.click("#conversations-effacer-tout");
+  await page.click("#conversations-effacer-tout");
+  assert.equal(await ecran.locator(".fil-entree").count(), 0);
+  assert.equal(await ecran.locator("#conversations-corps .doux").first().isVisible(), true);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

@@ -34,6 +34,7 @@ import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe
 import * as equipe from "./equipe-professorale.js";
 import * as agentsModule from "./agents.js";
 import { brancherMentions } from "./mentions-ui.js";
+import * as conversations from "./conversations.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -52,7 +53,7 @@ const etat = {
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
   // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
-  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [],
+  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [], conversations: null, filOuvert: null,
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
@@ -438,10 +439,12 @@ const CLES_SYNCHRONISEES = [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophee
  * Clés de l'instantané chiffré envoyé (ADR 0024) : les données de positionnement n'y entrent qu'après acceptation des
  * conditions d'utilisation des données et choix de la synchronisation (ADR 0048). Retrait : absentes du prochain envoi.
  */
-const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : [])];
+const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : []),
+  // Conversations avec les agents (lot 6) : seulement après acceptation de cgu-donnees-v2 et choix de la synchronisation.
+  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE] : [])];
 /** À la récupération, une copie en ligne de ces données (venue d'un appareil qui a consenti) est reprise ; absente, la valeur locale reste. */
-const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE];
-const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE];
+const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE];
+const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE];
 // `provisoire` : mot de passe donné par le support, gardé en mémoire seulement le temps de le remplacer.
 const compteEtat = { enregistrement: null, session: null, occupe: false, provisoire: null, minuteurAppairage: null };
 const bornesCompte = {
@@ -5489,7 +5492,8 @@ function activiteNotion(id) {
 /** Clé de stockage de chaque champ du fichier de progression. */
 const CLES_FICHIER = {
   pseudo: profil.CLE_PSEUDO, progression: progression.CLE_STOCKAGE, trophees: trophees.CLE_STOCKAGE,
-  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE
+  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE,
+  conversations: conversations.CLE_STOCKAGE
 };
 const estObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** Zone de stockage en mémoire qui ne contient qu'une valeur : réutilise les fonctions de chargement de chaque module. */
@@ -5500,7 +5504,8 @@ const NORMALISEURS_FICHIER = {
   trophees: (v) => (estObjet(v) ? trophees.charger(zoneUnique(trophees.CLE_STOCKAGE, v)) : null),
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zoneUnique(evenements.CLE_STOCKAGE, v)) : null),
   cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null),
-  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null)
+  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null)
 };
 
 function brancherFichierProgression() {
@@ -5643,6 +5648,199 @@ async function chargerAgents() {
   }
   // Une mention saisie avant le chargement est reconnue dès qu'il arrive.
   for (const m of etat.saisiesMentions) m.rafraichir();
+}
+
+/* ---------- Conversations avec les agents (sprint « Lia et l'équipe », lot 6, ADR 0049) ---------- */
+// Un journal sur l'appareil (web/conversations.js) : un fil par agent, chaque réponse avec sa trace d'audit. Il suit le
+// choix « Se souvenir de moi » (stockage de session sinon), part dans le fichier de progression et dans « Effacer mes
+// données », et ne rejoint la synchronisation chiffrée qu'après acceptation de cgu-donnees-v2.
+
+function chargerConversations() {
+  let c = conversations.charger(stockage());
+  const historiques = {};
+  for (const cle of clesEquipe(stockage())) {
+    try { historiques[cle.slice(CLE_EQUIPE.length)] = JSON.parse(lireCle(stockage(), cle) ?? "[]"); } catch { /* illisible : ignoré */ }
+  }
+  // Reprise des échanges avec l'équipe professorale tenus avant l'onglet Conversations (une seule fois par fil).
+  if (Object.keys(historiques).length) c = conversations.reprendreEquipe(c, historiques);
+  sauverConversations(c);
+}
+
+function sauverConversations(c) {
+  etat.conversations = conversations.normaliser(c);
+  conversations.sauver(stockage(), etat.conversations);
+  if (etat.ecran === "conversations") rendreConversations();
+}
+
+/** Ajoute des messages datés à un fil. */
+function enregistrerFil(filId, messages) {
+  const date = new Date().toISOString();
+  sauverConversations(conversations.ajouter(etat.conversations, filId, messages.map((m) => ({ ...m, date }))));
+}
+
+/** Échange du chat avec Lia (ou intervention du Modérateur), noté dans le fil « lia » avec la trace d'audit. */
+function noterEchange(question, donnees) {
+  if (!donnees || typeof donnees.texte !== "string") return;
+  const agent = donnees.type === "moderation" ? "moderateur" : "lia";
+  const texte = donnees.maquette?.titre ? `${donnees.texte} — ${donnees.maquette.titre}` : donnees.texte;
+  enregistrerFil("lia", [{ auteur: "moi", texte: question }, { auteur: agent, texte, audit: conversations.auditDeReponse(donnees, { agent }) }]);
+}
+
+/** Nom affiché d'un auteur de message ou d'un fil. */
+function nomAgent(id) {
+  if (id === "moi") return t("vous");
+  if (id === "lia") return t("assistant");
+  return libelleMention({ type: "agent", id }).nom;
+}
+
+const horodatageMessage = (iso) => {
+  try { return new Intl.DateTimeFormat(etat.langue, { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return iso; }
+};
+
+/** Détail d'audit d'une réponse, replié : agent, type, sources, modèle, consultations, modération, quota. */
+function detailAudit(audit, date) {
+  const details = element("details", { classe: "audit" });
+  details.append(element("summary", { cle: "conversationsAudit" }));
+  const dl = element("dl");
+  const ligne = (cle, valeur) => {
+    if (valeur === undefined || valeur === null || valeur === "" || (Array.isArray(valeur) && !valeur.length)) return;
+    dl.append(element("dt", { cle }));
+    const dd = element("dd");
+    if (valeur instanceof Node) dd.append(valeur); else dd.textContent = Array.isArray(valeur) ? valeur.join(", ") : String(valeur);
+    dl.append(dd);
+  };
+  ligne("conversationsAuditAgent", nomAgent(audit.agent));
+  ligne("conversationsAuditDate", horodatageMessage(date));
+  ligne("conversationsAuditType", t(`conversationsType_${audit.type}`));
+  if (audit.sources.length) {
+    const liste = element("ul", { classe: "audit-sources" });
+    for (const src of audit.sources) {
+      const item = element("li");
+      const notion = src.id ? etat.registre.trouver(src.id) : null;
+      if (notion) {
+        const b = element("button", { classe: "lien-fleche", texte: src.titre ?? notion.titre, attributs: { type: "button" } });
+        b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
+        item.append(b);
+      } else if (src.url) item.append(element("a", { texte: src.titre ?? src.url, attributs: { href: src.url, rel: "noopener", target: "_blank" } }));
+      else item.textContent = src.titre ?? src.id;
+      liste.append(item);
+    }
+    ligne("conversationsAuditSources", liste);
+  }
+  ligne("conversationsAuditDestinataires", audit.destinataires.map((id) => `@${id}`));
+  ligne("conversationsAuditConsultes", audit.consultes.map(nomAgent));
+  ligne("conversationsAuditModeration", audit.moderation ? t(`conversationsModeration_${audit.moderation}`) : null);
+  ligne("conversationsAuditModele", audit.llm ? [audit.llm.modele, audit.llm.fournisseur].filter(Boolean).join(" · ") : t("conversationsSansIa"));
+  ligne("conversationsAuditHarness", audit.llm?.harness);
+  ligne("conversationsAuditPseudonymisation", audit.llm && Number.isInteger(audit.llm.remplacements) ? t("conversationsRemplacements", { n: audit.llm.remplacements }) : null);
+  ligne("conversationsAuditQuota", audit.quotaRestant ?? null);
+  details.append(dl);
+  return details;
+}
+
+function avatarAuteur(id) {
+  if (id === "lia") return avatarLia();
+  const portrait = libelleMention({ type: "agent", id }).portrait;
+  return portrait ? element("img", { classe: "avatar avatar-agent", attributs: { src: portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : element("span", { classe: "avatar" });
+}
+
+/** Continuer un fil : Lia dans le chat ; un autre agent, dans le chat avec sa mention prête. */
+function continuerFil(id) {
+  ouvrirChat();
+  if (id === "lia") return;
+  const fiche = etat.agents?.agents.find((a) => a.id === id);
+  const champ = $("#question");
+  if (fiche?.mentionnable && champ) {
+    champ.value = `@${fiche.mention} `;
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+    champ.focus();
+  }
+}
+
+/** Écran « Mes conversations » : fils à gauche (ou en haut sur mobile), fil choisi avec sa trace d'audit. */
+function rendreConversations() {
+  const corps = $("#conversations-corps");
+  if (!corps) return;
+  const fils = conversations.resume(etat.conversations);
+  if (!fils.some((f) => f.id === etat.filOuvert)) etat.filOuvert = fils[0]?.id ?? null;
+  const liste = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("conversationsListe") } });
+  for (const f of fils) {
+    const item = element("li");
+    const b = element("button", { classe: "fil-entree", attributs: { type: "button", "aria-current": String(f.id === etat.filOuvert), "data-fil": f.id } });
+    const textes = element("span", { classe: "fil-textes" });
+    textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: `${f.auteur === "moi" ? `${t("vous")} : ` : ""}${f.apercu}` }),
+      element("span", { classe: "doux petit", texte: t("conversationsResume", { n: f.nombre, date: horodatageMessage(f.date) }) }));
+    b.append(avatarAuteur(f.id), textes);
+    b.addEventListener("click", () => { etat.filOuvert = f.id; rendreConversations(); $(`#conversations-corps [data-fil="${f.id}"]`)?.focus(); });
+    item.append(b);
+    liste.append(item);
+  }
+  const detail = element("section", { classe: "fil-detail", attributs: { "aria-live": "polite" } });
+  const fil = etat.conversations.fils.find((f) => f.id === etat.filOuvert);
+  if (!fil) {
+    detail.append(element("p", { classe: "doux", cle: "conversationsVide" }));
+    const commencer = element("button", { classe: "bouton", cle: "conversationsCommencer", attributs: { type: "button" } });
+    commencer.addEventListener("click", () => continuerFil("lia"));
+    detail.append(commencer);
+  } else {
+    const entete = element("div", { classe: "fil-entete" });
+    entete.append(avatarAuteur(fil.id), element("h3", { texte: nomAgent(fil.id) }));
+    const continuer = element("button", { classe: "bouton petit-bouton", cle: "conversationsContinuer", attributs: { type: "button" } });
+    continuer.addEventListener("click", () => continuerFil(fil.id));
+    const effacer = element("button", { classe: "secondaire petit-bouton", cle: "conversationsEffacerFil", attributs: { type: "button", id: "conversations-effacer-fil" } });
+    effacer.addEventListener("click", () => {
+      if (effacer.dataset.confirmer !== "1") { effacer.dataset.confirmer = "1"; effacer.textContent = t("conversationsConfirmer"); return; }
+      if (fil.id.startsWith("prof-")) effacerCle(stockage(), CLE_EQUIPE + fil.id);
+      sauverConversations(conversations.effacerFil(etat.conversations, fil.id));
+    });
+    entete.append(continuer, effacer);
+    const messages = element("ol", { classe: "fil-messages" });
+    for (const m of fil.messages) {
+      const li = element("li", { classe: `message ${m.auteur === "moi" ? "moi" : "assistant"} agent-${m.auteur}` });
+      if (m.auteur !== "moi") li.append(avatarAuteur(m.auteur));
+      const bulle = element("div", { classe: "bulle" });
+      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), element("p", { classe: "texte", texte: m.texte }));
+      if (m.audit) bulle.append(detailAudit(m.audit, m.date));
+      li.append(bulle);
+      messages.append(li);
+    }
+    detail.append(entete, messages);
+  }
+  const grille = element("div", { classe: "conversations-grille" });
+  grille.append(liste, detail);
+  corps.replaceChildren(...(fils.length ? [grille] : [detail]), blocDonneesConversations());
+}
+
+/** Export du journal, effacement complet et consentement à la synchronisation (cgu-donnees-v2). */
+function blocDonneesConversations() {
+  const bloc = element("details", { classe: "conversations-donnees" });
+  bloc.append(element("summary", { cle: "conversationsDonneesTitre" }), element("p", { cle: "conversationsDonneesLocal" }), element("p", { cle: "conversationsCgu" }),
+    element("p", { classe: "doux petit", cle: "positionnementMineurs" }));
+  const actions = element("div", { classe: "actions-ligne" });
+  const exporter = element("button", { classe: "secondaire", cle: "conversationsExporter", attributs: { type: "button", id: "conversations-exporter" } });
+  exporter.addEventListener("click", () => telechargerTexte(JSON.stringify(conversations.exporter(etat.conversations), null, 2), `kermiclab-conversations-${progression.jourLocal()}.json`, "application/json"));
+  const tout = element("button", { classe: "danger", cle: "conversationsEffacerTout", attributs: { type: "button", id: "conversations-effacer-tout" } });
+  tout.addEventListener("click", () => {
+    if (tout.dataset.confirmer !== "1") { tout.dataset.confirmer = "1"; tout.textContent = t("conversationsConfirmer"); return; }
+    for (const cle of clesEquipe(stockage())) effacerCle(stockage(), cle);
+    sauverConversations(conversations.effacerTout(etat.conversations));
+  });
+  actions.append(exporter, tout);
+  const c = etat.conversations.consentement;
+  const etiquette = element("label", { classe: "case-memoire" });
+  const caseSynchro = element("input", { attributs: { type: "checkbox", id: "conversations-synchro" } });
+  caseSynchro.checked = c.synchro;
+  const etatConsentement = element("p", { classe: "doux petit", texte: t(c.synchro ? "conversationsSynchroOui" : "conversationsSynchroNon"), attributs: { "aria-live": "polite" } });
+  caseSynchro.addEventListener("change", () => {
+    etat.conversations = caseSynchro.checked
+      ? conversations.consentir(etat.conversations, { synchro: true, jour: progression.jourLocal() })
+      : conversations.retirerSynchro(etat.conversations);
+    conversations.sauver(stockage(), etat.conversations);
+    etatConsentement.textContent = t(caseSynchro.checked ? "conversationsSynchroOui" : "conversationsSynchroNon");
+  });
+  etiquette.append(caseSynchro, element("span", { cle: "conversationsSynchroLabel" }));
+  bloc.append(actions, etiquette, etatConsentement);
+  return bloc;
 }
 
 /** Libellé d'une suggestion de mention : nom, rôle ou effectif, avatar. */
@@ -5972,6 +6170,12 @@ function rendreFicheProfesseur(prof) {
  * navigateur (stockage de l'élève, effaçable) ; seuls les derniers échanges sont renvoyés au Worker, qui ne garde rien.
  */
 const CLE_EQUIPE = "kermiclab:equipe:";
+/** Clés des historiques de l'équipe présents dans une zone de stockage. */
+function clesEquipe(zone) {
+  const cles = [];
+  try { for (let i = 0; i < (zone?.length ?? 0); i += 1) { const k = zone.key(i); if (k?.startsWith(CLE_EQUIPE)) cles.push(k); } } catch { /* stockage bloqué */ }
+  return cles;
+}
 const MAX_MESSAGES_EQUIPE = 30;
 const PETITES_CLASSES_EQUIPE = ["CP", "CE1"];
 
@@ -6068,6 +6272,7 @@ function conversationProfesseur(prof) {
         ...(Array.isArray(donnees.choix) ? { choix: donnees.choix.filter((c) => typeof c === "string").slice(0, 4).map((c) => c.slice(0, 60)) } : {})
       }];
       ecrireConversation(prof.id, messages);
+      enregistrerFil(prof.id, [{ auteur: "moi", texte: question }, { auteur: prof.id, texte: donnees.reponse, audit: conversations.auditDeReponse(donnees, { agent: prof.id }) }]);
       afficher();
       etatTexte.textContent = Number.isInteger(donnees.quota?.restantes) ? t("equipeRestants", { n: donnees.quota.restantes }) : "";
       return;
@@ -6085,6 +6290,7 @@ function conversationProfesseur(prof) {
   effacer.addEventListener("click", () => {
     messages = [];
     effacerCle(stockage(), CLE_EQUIPE + prof.id);
+    sauverConversations(conversations.effacerFil(etat.conversations, prof.id));
     afficher();
     champ.focus();
   });
@@ -6258,6 +6464,7 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     });
     const donnees = await r.json();
     attente.remove();
+    noterEchange(question, donnees);
     if (donnees.type === "moderation") {
       ajouterModeration(donnees);
       return;
@@ -6405,7 +6612,7 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#conversations"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();
@@ -6413,6 +6620,7 @@ async function demarrer() {
   etat.trophees = trophees.charger(stockage());
   etat.evenements = evenements.charger(stockage());
   etat.positionnement = positionnement.charger(stockage());
+  chargerConversations();
   brancherTrophees();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
@@ -6453,6 +6661,7 @@ async function demarrer() {
   $("#fermer-chat").addEventListener("click", () => fermerChat({ rendreFocus: true }));
   $("#nouvelle-conversation").addEventListener("click", nouvelleConversation);
   $("#plein-ecran-chat").addEventListener("click", () => basculerPleinEcran());
+  $("#ouvrir-conversations").addEventListener("click", () => { fermerChat({ rendreFocus: false }); naviguer("conversations"); });
   if (!etat.pseudo) demanderPseudo();
 
   // Comptes famille : rien n'est appelé côté Worker si la connexion est désactivée.
@@ -6726,7 +6935,9 @@ function changerMemoire(active) {
   if (active) document.cookie = profil.cookieMemoire({ securise: cookieSecurise() });
   else document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
   etat.memoire = active;
-  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  const fils = lireCle(ancien, conversations.CLE_STOCKAGE);
+  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  if (fils) ecrireCle(stockage(), conversations.CLE_STOCKAGE, fils);
   if (!active) effacerCle(preferences(), progression.CLE_STOCKAGE);
   sauverSession();
   if (cahiers) ecrireCle(stockage(), CLE_CAHIERS, cahiers);
@@ -6802,7 +7013,9 @@ function brancherProfil() {
     }
     document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
     for (const zone of [preferences(), (() => { try { return window.sessionStorage; } catch { return null; } })()]) {
-      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      // Historiques de l'équipe professorale (un par professeur).
+      for (const cle of clesEquipe(zone)) effacerCle(zone, cle);
     }
     location.reload();
   });
@@ -6877,7 +7090,7 @@ function rafraichirTheme() {
 /** Les destinations de la navigation, puis les sous-écrans (rattachés à une destination). */
 const DESTINATIONS = ["accueil", "education", "labs", "metiers", "jeux", "progression", "profil"];
 /** « tableau-de-bord » n'est pas un écran : il ouvre l'une de ses vues (web/navigation.js, vueTableauDeBord). */
-const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "compte", "apropos", "connexion-en-cours"];
+const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours"];
 const PARENTS = {
   defi: "education", positionnement: "education", apropos: "profil",
   // Vues de « Mon tableau de bord » : l'entrée de navigation est marquée page courante quand l'une d'elles est affichée.
@@ -6895,7 +7108,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "conversationsTitre", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -6941,6 +7154,7 @@ function afficherEcran(cle, { focus = true } = {}) {
   decouvrirEnSilence("section", sectionDe(etat.ecran));
   if (etat.ecran === "defi" && changement) ouvrirDefi();
   if (etat.ecran === "positionnement" && changement) void ouvrirPositionnement();
+  if (etat.ecran === "conversations") rendreConversations();
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
   if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }

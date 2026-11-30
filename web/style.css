@@ -519,6 +519,32 @@ form.avec-mentions { position: relative; }
 .ressources-aide { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .ressources-aide a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--rayon-petit); background: var(--succes-doux); color: var(--succes); font-weight: 700; text-decoration: none; }
 .ressources-aide a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Mes conversations (lot 6) : fils à gauche, fil choisi à droite ; empilés sur mobile. */
+.conversations-grille { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; align-items: start; margin-top: 12px; }
+.fils-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fil-entree { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 8px 10px; min-height: 56px; border-radius: var(--rayon-moyen); border: 1px solid var(--bord); background: var(--surface); color: var(--texte); }
+.fil-entree[aria-current="true"] { border-color: var(--accent); background: var(--accent-doux); }
+.fil-textes { display: grid; gap: 2px; min-width: 0; }
+.fil-textes span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fil-detail { min-width: 0; }
+.fil-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.fil-entete h3 { margin: 0; flex: 1; min-width: 120px; }
+.fil-messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fil-messages .message { display: flex; gap: 8px; align-items: flex-start; }
+.fil-messages .message.moi { justify-content: flex-end; }
+.fil-messages .bulle { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.audit { margin-top: 6px; font-size: .85rem; }
+.audit summary { cursor: pointer; color: var(--accent-doux-texte); min-height: 32px; display: flex; align-items: center; }
+.audit dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 0; }
+.audit dt { color: var(--doux); }
+.audit dd { margin: 0; min-width: 0; }
+.audit-sources { margin: 0; padding-left: 1rem; }
+.conversations-donnees { margin-top: 16px; }
+.actions-ligne { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+@media (max-width: 720px) {
+  .conversations-grille { grid-template-columns: 1fr; }
+  .audit dl { grid-template-columns: 1fr; }
+}
 /* Fil incrusté dans l'accueil : il suit la page (pas de défilement propre), sans le message de bienvenue du panneau. */
 .fil-accueil { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--bord); padding-top: 14px; }
 .fil-accueil[hidden] { display: none; }
