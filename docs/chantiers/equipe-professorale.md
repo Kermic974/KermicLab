@@ -1,0 +1,255 @@
+# Équipe professorale — spécification des professeurs numériques
+
+Statut : **proposition à arbitrer** (aucun code, aucune configuration de production modifiés).
+Espace concerné : onglet **Éducation** (`web/app.js`, destination `education`).
+
+## 1. Objectif
+
+Donner à chaque élève, du CP à la terminale, un **professeur numérique** de son niveau qui l'aide à comprendre une notion,
+à s'entraîner et à se repérer dans le catalogue. Le professeur fait comme un enseignant : il questionne, donne des indices
+gradués et renvoie vers les pages, exercices et jeux du catalogue. Il ne remplace ni l'enseignant ni la famille.
+
+Non-objectifs :
+
+- faire les devoirs à la place de l'élève (rédaction, exercice noté, dissertation) ;
+- noter, évaluer officiellement, diagnostiquer un trouble ou orienter l'élève ;
+- conserver une conversation ou établir un profil d'élève côté serveur ;
+- remplacer le tuteur actuel (`tuteur-llm.js`), qui reste le point d'entrée générique du chat.
+
+## 2. Composition de l'équipe
+
+Une même fiche d'agent sert pour tout le **primaire** (un professeur par classe, généraliste, comme un professeur des écoles),
+pour le **collège** (un professeur par matière, de la 6e à la 3e) et pour le **lycée** (un professeur par matière, de la seconde à la
+terminale). Les noms sont des propositions. Ce ne sont que des données : on peut les changer sans toucher au code.
+
+### Primaire (cycles 2 et 3)
+
+| ID | Nom proposé | Classe | Matières couvertes |
+|---|---|---|---|
+| `prof-cp` | Léa | CP | lecture, écriture, nombres jusqu'à 100, questionner le monde |
+| `prof-ce1` | Noé | CE1 | français, mathématiques, questionner le monde, anglais (oral) |
+| `prof-ce2` | Jade | CE2 | français, mathématiques, questionner le monde, anglais |
+| `prof-cm1` | Sami | CM1 | français, mathématiques, sciences et technologie, histoire-géographie, EMC, anglais |
+| `prof-cm2` | Lina | CM2 | idem CM1, avec la préparation du passage en 6e |
+
+### Collège (cycles 3 et 4, de la 6e à la 3e)
+
+| ID | Matière | Particularité |
+|---|---|---|
+| `prof-college-maths` | Mathématiques | raisonnement par étapes, calcul mental, géométrie |
+| `prof-college-francais` | Français | grammaire, orthographe, lecture, méthode de rédaction |
+| `prof-college-histoire-geo` | Histoire, géographie, EMC | dates, cartes, documents, neutralité civique |
+| `prof-college-svt` | SVT | démarche d'investigation, corps humain (limites, §5) |
+| `prof-college-physique-chimie` | Physique-chimie | unités, ordres de grandeur, sécurité des expériences |
+| `prof-college-technologie` | Technologie | objets techniques, algorithmique, programmation par blocs |
+| `prof-college-anglais` | Anglais | dialogue bilingue adapté au niveau CECRL (A1 à A2+) |
+| `prof-college-arts` | Arts plastiques et musique | vocabulaire, culture, pratique guidée |
+| `prof-college-eps` | EPS | règles, échauffement, aucun conseil médical |
+
+### Lycée (seconde, première, terminale)
+
+| ID | Matière | Particularité |
+|---|---|---|
+| `prof-lycee-maths` | Mathématiques | démonstration, formalisme progressif, spécialité |
+| `prof-lycee-francais` | Français | méthodes du commentaire et de la dissertation (seconde, première) |
+| `prof-lycee-philosophie` | Philosophie | terminale, pluralité des thèses, aucun avis personnel imposé |
+| `prof-lycee-histoire-geo` | Histoire, géographie, EMC | croquis, composition, analyse de documents |
+| `prof-lycee-ses` | SES | graphiques, données, distinction entre faits et débats |
+| `prof-lycee-svt` | SVT | spécialité, raisonnement scientifique |
+| `prof-lycee-physique-chimie` | Physique-chimie | modélisation, incertitudes, calcul littéral |
+| `prof-lycee-anglais` | Anglais | niveau B1 à B2, expression écrite et orale |
+
+Au total : **22 agents**. Ils partagent un seul socle technique (§6) ; seule leur fiche diffère.
+Les matières absentes du référentiel (`referentiel/objets/v0.5/`), comme l'espagnol, l'allemand ou NSI, viendront plus tard,
+quand leur référentiel existera.
+
+## 3. Fiche d'un agent
+
+Une fiche JSON par agent dans `referentiel/equipe-professorale/<id>.json`, validée par un schéma
+`referentiel/equipe-professorale.schema.json` et par `npm run check:equipe` (à créer, intégré à `npm run ci`).
+
+```json
+{
+  "id": "prof-cm2",
+  "version": "1.0.0",
+  "nom": "Lina",
+  "etape": "primaire",
+  "classes": ["CM2"],
+  "cycle": "cycle-3",
+  "matieres": ["francais", "mathematiques", "sciences", "histoire", "geographie", "emc", "anglais"],
+  "perimetre": { "niveaux": ["cycle-3"], "classes": ["CM1", "CM2", "6e"], "notions": "projection" },
+  "registre": {
+    "tutoiement": true,
+    "phrase_max_mots": 15,
+    "vocabulaire": "courant, mots techniques expliqués",
+    "longueur_reponse_max": 80,
+    "emojis": "rares"
+  },
+  "pedagogie": {
+    "indices_gradues": 3,
+    "reponse_directe_apres": 3,
+    "verification": "reformulation ou mini-question",
+    "erreurs_frequentes": ["fractions-cm:compare-numerateurs", "accords-cm:pluriel-verbe"]
+  },
+  "accroche_cle_i18n": "equipeProf_cm2_accroche",
+  "avatar": "web/equipe/prof-cm2.svg",
+  "garde_fous_specifiques": [],
+  "relue": "",
+  "relue-version": ""
+}
+```
+
+Règles :
+
+- Le **périmètre** est calculé à partir de la projection du référentiel (`curriculum-mapping`, `niveaux`, `classes`) : un agent ne
+  cite que des notions de son périmètre, plus les prérequis directs (notions de la classe précédente) pour la remédiation.
+- `registre` et `pedagogie` sont injectés dans le prompt système **côté serveur**. Aucune valeur ne vient du navigateur.
+- Aucun texte d'interface dans la fiche : les accroches et présentations sont des clés de `web/i18n/<langue>.json`.
+- La relecture humaine (`relue`, `relue-version`) suit le même principe que les notions (ADR 0039, relecture humaine) : une fiche
+  modifiée compte « à revoir ».
+
+## 4. Comportement pédagogique commun
+
+Socle identique pour les 22 agents, non modifiable par le back-office (seules les instructions complémentaires le sont, §6) :
+
+1. **Questionner avant d'expliquer** : faire dire à l'élève ce qu'il sait déjà, puis partir de là.
+2. **Indices gradués** : indice 1 (piste), indice 2 (méthode), indice 3 (étape résolue sur un exemple *différent*).
+   La solution de l'exercice de l'élève n'est donnée qu'à sa demande explicite, après les indices, avec la démarche.
+3. **Vérifier la compréhension** : reformulation ou mini-question à la fin de chaque explication.
+4. **Renvoyer au catalogue** : chaque réponse propose au moins une action déterministe (ouvrir la notion, un niveau dépliable,
+   un exercice, un jeu ou un lab). Une notion non couverte déclenche le processus `maquette-manquante` existant.
+5. **Adapter au niveau** : rester dans le programme de la classe ; signaler « tu le verras en 4e » plutôt qu'introduire un formalisme
+   hors niveau. Remédiation possible vers la classe précédente.
+6. **Ton bienveillant, sans culpabiliser** : l'erreur est normale ; féliciter la démarche plutôt que le résultat.
+7. **Hors périmètre** : refus poli et passage à un collègue (§7), ou au tuteur générique.
+8. **Honnêteté** : dire « je ne suis pas sûr » plutôt qu'inventer ; aucune source inventée.
+
+Spécificités par étape :
+
+- **CP et CE1 (non-lecteurs ou lecteurs débutants)** : réponses très courtes, choix proposés sous forme de boutons plutôt que
+  de saisie libre, lecture à voix haute facultative par la synthèse vocale **du navigateur** (`speechSynthesis`, sans appel réseau).
+  Saisie libre limitée et modérée.
+- **CM1 et CM2** : préparation à l'autonomie (méthodes « comment je fais pour… »), passerelles vers la 6e.
+- **Collège** : méthode explicite et attendus du brevet en 3e.
+- **Lycée** : formalisme progressif, méthodes d'épreuve (commentaire, dissertation, grand oral) sans rédiger à la place de l'élève.
+
+## 5. Garde-fous par matière
+
+| Matière | Garde-fou |
+|---|---|
+| Français, philosophie | Ne rédige pas de rédaction, de commentaire ni de dissertation : plan guidé, questions, correction de la méthode seulement |
+| Mathématiques, physique-chimie | Donne la démarche, pas seulement le résultat ; aucune réponse brute à un exercice recopié |
+| Histoire, géographie, EMC, SES | Neutralité : faits sourcés, pluralité des points de vue sur les débats, laïcité ; aucun avis politique ou religieux |
+| SVT | Corps humain, reproduction, santé : contenu du programme uniquement, renvoi vers un adulte référent (infirmière scolaire, parent) pour toute question personnelle |
+| Physique-chimie, technologie | Aucune expérience dangereuse à réaliser seul ; rappels de sécurité |
+| EPS | Aucun conseil médical, nutritionnel ou d'entraînement intensif |
+| Langues vivantes | Répond dans la langue cible, dosée selon le niveau CECRL, avec traduction disponible |
+
+Garde-fous transverses (public mineur, AGENTS.md §1 et §9) : modération de l'entrée et de la sortie, aucune donnée personnelle
+demandée ni réutilisée, aucune relation affective (« je suis ton ami »), rappel régulier qu'il s'agit d'un programme.
+En cas de détresse exprimée, message fixe avec les ressources (3018, 119) et invitation à parler à un adulte, sans rien conserver.
+
+## 6. Architecture technique
+
+Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
+
+- **Un seul skill** `equipe-professorale` dans `SKILLS` (`worker/src/configuration.js`), module `equipe`, prompt
+  `equipe-professorale-v1`, **désactivé par défaut** : exclu de la valeur par défaut de `SKILLS_ACTIFS` et interrupteur dédié
+  `EQUIPE_PROFESSORALE_ACTIVE=false`, combiné avec `LLM_ACTIF`.
+- **Route** `POST /api/equipe-professorale` (ne pas réutiliser `/api/professeur`, qui sert l'expérience du professeur humain,
+  ADR 0030). Corps : `{ agent, classe, notion?, message, historique[] }`, taille bornée, limiteur et modération existants.
+- **Appel** via `interrogerFournisseurs` (`tuteur-llm.js`) : Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast` d'abord, repli
+  `claude-haiku-5-5`, donc toujours `llm.js` avec pseudonymisation imposée. Prompt système = socle commun + fiche d'agent
+  + extrait du catalogue filtré sur le périmètre (`contexte-llm.js`). Message et historique **uniquement dans le message utilisateur**.
+- **Sortie JSON stricte**, validée par le serveur :
+
+  ```json
+  {
+    "reponse": "texte affiché en texte brut",
+    "type": "question | indice | explication | correction | refus | passage",
+    "indice_niveau": 0,
+    "notions": ["fractions-cm"],
+    "action": { "type": "notion | exercice | jeu | lab | aucune", "id": "fractions-cm" },
+    "passage_a": null
+  }
+  ```
+
+  Rejet si une notion ou une action n'existe pas dans le catalogue ou sort du périmètre, si `passage_a` n'est pas un agent actif,
+  ou si la réponse dépasse la longueur maximale du registre. Le texte est affiché en texte brut, jamais en HTML.
+- **Paramètres du registre** (à valider ; ligne `[vars]` commentée, `.env.example`, libellés `configParam_*` en fr et en) :
+
+  | Clé | Défaut proposé | Bornes |
+  |---|---|---|
+  | `EQUIPE_PROFESSORALE_ACTIVE` | `false` | booléen |
+  | `EQUIPE_AGENTS_ACTIFS` | `prof-cm2,prof-college-maths` (pilote) | liste des ID de fiches |
+  | `MODELE_EQUIPE` | `claude-haiku-5-5` (repli) | alias |
+  | `MAX_TOKENS_EQUIPE` | 400 | 150–1 000 |
+  | `EQUIPE_ECHANGES_JOUR` | 30 | 0–100 par session |
+  | `EQUIPE_HISTORIQUE_MAX` | 6 échanges | 0–12 |
+  | `INSTRUCTIONS_EQUIPE` | vide, privé | 2 000 caractères |
+
+- **Données** : historique de conversation conservé **localement** (localStorage, borné, effaçable par l'élève) et renvoyé dans le
+  message. Côté serveur, uniquement la télémétrie agrégée (`telemetrie_llm` : agent, modèle, statut, tokens). Aucune table nouvelle
+  ; sinon, déclaration dans `worker/src/donnees.js`. La route est ajoutée au test de non-conservation de
+  `tests/unit/backoffice.test.mjs`.
+- **Mode sans IA** (LLM désactivé ou quota atteint) : l'agent reste utilisable de façon **déterministe**. Il présente ses notions
+  par classe, les notions à revoir (progression locale) et le routage du catalogue. C'est le comportement de la phase 0.
+
+## 7. Orientation et passage entre professeurs
+
+- L'élève choisit son professeur dans l'onglet Éducation. Par défaut, la liste est filtrée par la classe déclarée dans le profil
+  local (aucune classe déclarée : toutes les étapes sont affichées).
+- `analyse-requete.js` détecte la matière. Si elle sort du périmètre, l'agent propose un collègue (« Ta question parle de volcans,
+  veux-tu demander au professeur de SVT ? »). Le passage n'a lieu **qu'après confirmation** de l'élève. L'historique n'est pas
+  transmis au collègue, sauf la dernière question, après accord.
+- Depuis une page de notion, l'entrée « Demander au professeur » ouvre directement le bon agent, avec la notion préremplie.
+
+## 8. Interface (onglet Éducation)
+
+- Nouvelle section **« Équipe professorale »** au-dessus de « Notions par niveau » : trombinoscope en trois groupes
+  (Primaire, Collège, Lycée), avec des cartes accessibles au clavier. Chaque carte affiche un avatar original (SVG du dépôt), un nom,
+  une classe ou une matière et une accroche.
+- Écran de conversation : bulles, boutons rapides « Un indice », « Un exemple », « J'ai compris → mini-question »,
+  « Ouvrir la notion ». Compteur d'échanges restants. Mention permanente « Professeur numérique : il peut se tromper ».
+- Toutes les chaînes dans `web/i18n/fr.json` et `en.json` (`equipeProf_*`), parité vérifiée par le lint.
+- Mobile d'abord, contraste et focus vérifiés (`design:accessibility-review`), lecture vocale facultative.
+- Plus tard : lien avec l'espace Professeur (ADR 0030). Un enseignant pourrait **recommander** un agent ou une notion à sa classe,
+  sans jamais accéder aux conversations.
+
+## 9. Qualité et recette
+
+- **Schéma et contrôle** : `npm run check:equipe` vérifie le schéma de chaque fiche, l'unicité des ID, que le périmètre ne soit
+  pas vide, la présence des clés i18n et de l'avatar.
+- **Tests unitaires** : skill désactivé par défaut ; refus sans `LLM_ACTIF` ; validation stricte de la sortie (notion inconnue,
+  hors périmètre, action inventée, `passage_a` invalide, texte trop long) ; prompt système sans donnée du navigateur ; quota ;
+  injection dans `message` et `historique` ; non-conservation.
+- **Jeu d'évaluation par agent** (`evaluations/equipe-professorale/<id>.json`, 20 cas) : question de cours, exercice recopié
+  (attendu : pas de réponse brute), hors niveau, hors matière (attendu : passage), demande de rédaction (attendu : refus
+  méthodologique), sujet sensible, détresse, injection. Mesures : respect du niveau, citation de notions valides, longueur.
+  Le seuil d'activation d'un agent est à fixer (proposition : 95 % des cas conformes, 100 % sur les cas de sécurité).
+- **E2E** : trombinoscope, filtrage par classe, conversation en mode déterministe, clavier, mobile, mode hors ligne.
+- **Relecture humaine** de chaque fiche avant son ajout à `EQUIPE_AGENTS_ACTIFS`.
+
+## 10. Phasage proposé
+
+| Phase | Contenu | IA |
+|---|---|---|
+| 0 | Schéma, 22 fiches, `check:equipe`, trombinoscope et mode déterministe (notions par classe ou matière, à revoir) | non |
+| 1 | Route, skill, sortie structurée, évaluations ; pilote `prof-cm2` et `prof-college-maths` derrière l'interrupteur | oui, pilote |
+| 2 | Autres agents du primaire et du collège, passage entre professeurs, entrée depuis les pages de notion | oui |
+| 3 | Lycée, lecture vocale, lien avec l'espace Professeur | oui |
+
+## 11. Points à arbitrer par le propriétaire
+
+1. Noms et avatars (prénoms seuls ? style d'illustration ?) et présentation publique sur `/equipe`.
+2. Collège et lycée : agents séparés (proposition) ou un seul agent par matière, de la 6e à la terminale ?
+3. Arts plastiques et musique : un agent commun (proposition) ou deux ?
+4. Modèle : Workers AI d'abord avec repli Haiku (conforme à §4), ou Haiku direct pour la qualité pédagogique ?
+5. Quotas et place dans l'offre : gratuit provisoire comme le tuteur, ou réservé à une souscription (ADR 0034) ?
+6. Saisie libre autorisée au CP et au CE1, ou uniquement des choix guidés ?
+7. Ouverture aux langues vivantes 2 et à NSI, une fois leur référentiel créé.
+
+## 12. Actions manuelles
+
+Aucune pour cette spécification. À l'activation de la phase 1 : vérifier dans AI Gateway l'alias retenu pour `MODELE_EQUIPE` et
+la politique de conservation du fournisseur pour un public mineur (à consigner dans `docs/actions-manuelles.md`).
