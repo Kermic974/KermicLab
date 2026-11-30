@@ -24,6 +24,7 @@ import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } fro
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { domaineApercu, estOrigineApercu, injecterOriginesParent, originesParent } from "./origines-pages.js";
 import { analyserRequete } from "./analyse-requete.js";
+import { interventionEntree, reponseModerateur } from "./moderateur.js";
 import { noterQualite } from "./telemetrie.js";
 import { cibleDuMessage, intentionPositionnement } from "./positionnement-cible.js";
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
@@ -368,11 +369,13 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   }
   ctx.waitUntil(journaliser(env, { type: "demande", langue }));
 
-  const moderation = analyser(message);
-  if (!moderation.ok) {
-    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: moderation.raison }));
-    const texte = moderation.raison.startsWith("donnees-personnelles") ? t().donneesPersonnelles : t().inapproprie;
-    return { statut: 200, donnees: { type: "refus", texte } };
+  // Modérateur en arrière-plan (lot 5) : il n'intervient que si nécessaire, dans sa propre bulle ; la détresse reçoit
+  // des ressources d'aide, jamais un refus. Seules les catégories sont journalisées.
+  const intervention = interventionEntree(message);
+  if (intervention) {
+    const moderation = analyser(message);
+    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: intervention === "donnees-personnelles" && !moderation.ok ? moderation.raison : `moderateur-${intervention}` }));
+    return { statut: 200, donnees: reponseModerateur(intervention, langue) };
   }
 
   // 0. Test de positionnement (ADR 0048) : demande reconnue et cible repérée sans modèle, avant le routage du catalogue

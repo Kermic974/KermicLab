@@ -4522,11 +4522,15 @@ function avatarLia() {
 }
 
 /** Crée une bulle du fil. `cleAuteur` reste lié à i18n pour suivre un changement de langue. */
-function creerMessage({ moi = false } = {}) {
-  const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}` });
-  if (!moi) li.append(avatarLia());
+function creerMessage({ moi = false, agent = null } = {}) {
+  const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}${agent ? ` agent-${agent}` : ""}` });
+  // Un autre agent que Lia (le Modérateur) parle sous son nom et avec son avatar.
+  const fiche = agent ? etat.agents?.agents.find((a) => a.id === agent) : null;
+  if (!moi) {
+    li.append(fiche ? element("img", { classe: "avatar avatar-agent", attributs: { src: fiche.portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : avatarLia());
+  }
   const bulle = element("div", { classe: "bulle" });
-  bulle.append(element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
+  bulle.append(agent ? element("span", { classe: "auteur", texte: fiche?.nom ?? t(`agentNom_${agent}`) }) : element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
   li.append(bulle);
   $("#fil").append(li);
   return { li, bulle };
@@ -5208,6 +5212,28 @@ function texteAvecNotes(texte, segments, sources) {
     }
   }
   return p;
+}
+
+/**
+ * Intervention du Modérateur (lot 5) : bulle à son nom ; pour la détresse, les numéros d'aide sont des liens d'appel.
+ * Il n'intervient que si nécessaire : le reste du temps, il ne se montre pas.
+ */
+function ajouterModeration({ texte, ressources, intervention }) {
+  const { li, bulle } = creerMessage({ agent: "moderateur" });
+  li.dataset.intervention = intervention ?? "";
+  bulle.append(element("p", { classe: "texte", texte }));
+  if (Array.isArray(ressources) && ressources.length) {
+    const liste = element("ul", { classe: "ressources-aide" });
+    for (const r of ressources) {
+      if (!/^\d{2,5}$/.test(String(r?.numero))) continue;
+      const lien = element("a", { texte: `${r.numero} · ${t(`moderateurRessource_${r.libelle}`)}`, attributs: { href: `tel:${r.numero}` } });
+      const item = element("li");
+      item.append(lien);
+      liste.append(item);
+    }
+    bulle.append(liste);
+  }
+  defiler(li);
 }
 
 function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu, equipeMentionnee }) {
@@ -6232,6 +6258,10 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     });
     const donnees = await r.json();
     attente.remove();
+    if (donnees.type === "moderation") {
+      ajouterModeration(donnees);
+      return;
+    }
     const reussie = donnees.type === "reponse" || donnees.type === "maquette";
     ajouterReponse({
       ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires,

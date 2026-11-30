@@ -1970,5 +1970,10 @@
   "mentionsA": "To:",
   "mentionsBonjour": "Hello!",
   "mentionsLiaSeule": "You mentioned {noms}. For now I answer on my own from KermicLab's pages: consulting them will open soon.",
-  "mentionsConsultes": "I consulted {noms} to answer you."
+  "mentionsConsultes": "I consulted {noms} to answer you.",
+  "agentNom_moderateur": "Moderator",
+  "moderateurRessource_prevention-suicide": "suicide prevention, day and night",
+  "moderateurRessource_enfance-en-danger": "children in danger",
+  "moderateurRessource_harcelement": "bullying and online violence",
+  "moderateurRessource_urgence": "emergency"
 }

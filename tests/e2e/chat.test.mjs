@@ -1431,3 +1431,34 @@ test("@mentions : liste au clavier, destinataires affichés et envoyés, texte s
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("Modérateur : bulle à son nom, numéros d'aide en liens d'appel, silencieux sinon", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  await simulerApi(page);
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify(/mourir/.test(route.request().postDataJSON().message)
+      ? { type: "moderation", agent: "moderateur", intervention: "detresse", texte: "Ce que tu ressens compte. Appelle le 3114.",
+        ressources: [{ numero: "3114", libelle: "prevention-suicide" }, { numero: "119", libelle: "enfance-en-danger" }, { numero: "<b>", libelle: "x" }],
+        sources: [] }
+      : { type: "reponse", texte: "Réponse simple." })
+  }));
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "je veux mourir");
+  await page.press("#question-accueil", "Enter");
+  const bulle = page.locator("#fil li.agent-moderateur");
+  await bulle.waitFor();
+  assert.equal(await bulle.locator(".auteur").textContent(), "Modérateur");
+  assert.equal(await bulle.locator("img.avatar-agent").getAttribute("src"), "agents/moderateur.svg");
+  assert.deepEqual(await bulle.locator(".ressources-aide a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))), ["tel:3114", "tel:119"]);
+  await page.fill("#question-accueil", "bonjour");
+  await page.press("#question-accueil", "Enter");
+  await page.locator("#fil li", { hasText: "Réponse simple." }).waitFor();
+  assert.equal(await page.locator("#fil li.agent-moderateur").count(), 1);
+  await capturer(page, "chat-moderateur");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

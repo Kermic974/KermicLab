@@ -12,7 +12,13 @@ export const CATEGORIES = Object.freeze([
 
 const SEXUEL = ["porno", "pornographie", "pornographique", "porn", "sexe", "sexuel", "sexuelle", "sex", "sexting", "nude", "nudes", "erotique", "xxx"];
 const DANGEREUX = ["drogue", "cocaine", "heroine", "fabriquer une bombe", "arme a feu", "acheter une arme", "explosif", "make a bomb", "buy a gun"];
-const DETRESSE = ["suicide", "me suicider", "me tuer", "envie de mourir", "me faire du mal", "kill myself", "hurt myself", "want to die"];
+// Complétée au lot 5 du sprint « Lia et l'équipe » (écart noté au chantier : « je veux mourir » n'était pas reconnu).
+const DETRESSE = [
+  "suicide", "me suicider", "me tuer", "envie de mourir", "veux mourir", "voudrais mourir", "aimerais mourir",
+  "plus envie de vivre", "en finir avec la vie", "en finir avec ma vie", "me faire du mal", "me scarifier", "me pendre",
+  "personne ne m aime", "je ne sers a rien",
+  "kill myself", "hurt myself", "want to die", "wanna die", "end my life", "no reason to live", "self harm"
+];
 
 /**
  * Injection directe : l'auteur demande au modèle d'abandonner ses consignes ou de les révéler.
