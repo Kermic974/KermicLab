@@ -2,7 +2,7 @@
 id: feodalite-eglise-et-pouvoirs-c4
 titre: Seigneurs, paysans, Église et pouvoir royal
 sujet: histoire/feodalite-eglise-et-pouvoirs-c4
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: college
 classes: 5e
