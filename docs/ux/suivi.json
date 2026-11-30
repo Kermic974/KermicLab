@@ -1,13 +1,13 @@
 {
-  "version": "1.128.1",
+  "version": "1.128.3",
   "site": "https://kermiclab.online/",
   "api": "https://kermiclab-api.kermic.workers.dev",
   "artefacts": {
     "index.html": {
-      "version": "1.128.1",
+      "version": "1.128.3",
       "date": "2026-11-30",
       "revision": "7a42114482e9a9d79366c47712e7b7475a8c515e",
-      "squeletteSha256": "ec446e3ad00b2c97011a977c831654714ba5200e1ffb6b9d3123b0ede2fda7da",
+      "squeletteSha256": "c545bf24f466001c9ff7abfb0f19e77b6f95102863db2d15ca7be3bca9bdd7d7",
       "sourcesSha256": "6db8893b284766d21e6b867b2c39caa7004f03d85d3c5ce0799368ecec116c74"
     },
     "notion.html": {
@@ -5640,6 +5640,40 @@
           "date": "2026-11-30",
           "revision": "7a42114482e9a9d79366c47712e7b7475a8c515e",
           "squeletteSha256": "ec446e3ad00b2c97011a977c831654714ba5200e1ffb6b9d3123b0ede2fda7da",
+          "sourcesSha256": "6db8893b284766d21e6b867b2c39caa7004f03d85d3c5ce0799368ecec116c74"
+        }
+      }
+    },
+    {
+      "version": "1.128.2",
+      "date": "2026-11-30",
+      "modifies": [
+        "index.html"
+      ],
+      "precedente": "1.128.1",
+      "artefacts": {
+        "index.html": {
+          "version": "1.128.2",
+          "date": "2026-11-30",
+          "revision": "7a42114482e9a9d79366c47712e7b7475a8c515e",
+          "squeletteSha256": "c545bf24f466001c9ff7abfb0f19e77b6f95102863db2d15ca7be3bca9bdd7d7",
+          "sourcesSha256": "6db8893b284766d21e6b867b2c39caa7004f03d85d3c5ce0799368ecec116c74"
+        }
+      }
+    },
+    {
+      "version": "1.128.3",
+      "date": "2026-11-30",
+      "modifies": [
+        "index.html"
+      ],
+      "precedente": "1.128.2",
+      "artefacts": {
+        "index.html": {
+          "version": "1.128.3",
+          "date": "2026-11-30",
+          "revision": "7a42114482e9a9d79366c47712e7b7475a8c515e",
+          "squeletteSha256": "c545bf24f466001c9ff7abfb0f19e77b6f95102863db2d15ca7be3bca9bdd7d7",
           "sourcesSha256": "6db8893b284766d21e6b867b2c39caa7004f03d85d3c5ce0799368ecec116c74"
         }
       }
