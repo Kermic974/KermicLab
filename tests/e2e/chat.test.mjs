@@ -597,7 +597,7 @@ test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophé
   assert.equal(await suivre.isDisabled(), true);
   const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
   assert.deepEqual(lia.etat.expeditions, { pythagore: ["fractions", "trigo-cercle", "pythagore"] });
-  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur", "lia-visionnaire"]);
+  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur", "lia-visionnaire", "lia-sphinx", "lia-detective"]);
   // Une source citée ouverte compte pour le trophée Enquêteur (une seule fois par source).
   const references = page.locator("#fil > li").last().locator(".references-guide");
   await references.locator("a").first().click({ modifiers: ["Control"] });
@@ -695,6 +695,57 @@ test("Lia (V4) : réponse du tuteur annotée [1] [2], sources numérotées par p
   assert.deepEqual(await bulle.locator(".relances .puce").allTextContents(), ["Relie à la vraie vie", "Pose-moi une question piège"]);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await capturer(page, "chat-lia-tuteur-notes");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Lia (V5) : énigme vérifiée sur l'appareil, chasse aux sources verrouillée tant que la page n'est pas ouverte", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const source = { type: "maquette", id: "fractions", titre: "Les fractions", version: "1.0.0", langue: "fr", description: "Les fractions · v1.0.0", url: `${api}/maquettes/fractions?lang=fr` };
+  await page.route(`${api}/api/chat`, (route) => {
+    const { message } = route.request().postDataJSON();
+    const enigme = /énigme/.test(message);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify({
+        type: "conversation", intention: enigme ? "guide-enigme" : "guide-chasse", texte: enigme ? "Énigme du jour !" : "Chasse aux sources !",
+        cartes: [enigme
+          ? { type: "enigme", cle: "fractions-0", duJour: true, notion: { id: "fractions", titre: "Les fractions" }, onglet: "application", titre: "Q1", question: "La moitié de 1 ?", choix: ["1/2", "2"], bonne: 0, explication: "Une part sur deux." }
+          : { type: "chasse", cle: "fractions-1", duJour: false, notion: { id: "fractions", titre: "Les fractions" }, onglet: "explication", phrase: "Pour additionner deux fractions, on les met au même dénominateur.", choix: ["Intuition", "Le calcul", "Nulle part sur la page"], bonne: 1 }],
+        suggestions: [], sources: [source]
+      })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil > li").first().waitFor();
+  await page.fill("#question", "Une énigme");
+  await page.keyboard.press("Enter");
+  const enigme = page.locator("#fil .carte-enigme").last();
+  await enigme.waitFor();
+  assert.equal(await enigme.locator("h3").textContent(), "Énigme du jour");
+  await enigme.locator("[data-choix='1']").click();
+  assert.match(await enigme.locator(".jeu-lia-retour").textContent(), /Pas tout à fait : la bonne réponse est « 1\/2 ». Une part sur deux\./);
+  assert.equal(await enigme.locator("[data-choix]:not([disabled])").count(), 0, "une seule tentative");
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:trophees")), null, "pas de trophée sans réussite");
+  await page.fill("#question", "Une chasse aux sources");
+  await page.keyboard.press("Enter");
+  const chasse = page.locator("#fil .carte-chasse").last();
+  await chasse.waitFor();
+  assert.equal(await chasse.locator("[data-choix]:disabled").count(), 3, "verrouillé avant d'ouvrir la source");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-chasse-verrouillee");
+  await chasse.locator("[data-chasse-ouvrir=fractions]").click();
+  await page.locator("#bulle-lab[open]").waitFor();
+  assert.equal(await page.locator("#bulle-titre").textContent(), "Les fractions");
+  await page.click("#fermer-bulle");
+  await chasse.locator("[data-choix='1']").click();
+  assert.equal(await chasse.locator(".jeu-lia-retour").textContent(), "Bravo, c'est juste !");
+  const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia.etat);
+  assert.deepEqual(lia.chasses, ["fractions-1"]);
+  assert.deepEqual(lia.enigmes, []);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

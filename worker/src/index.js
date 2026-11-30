@@ -19,7 +19,7 @@ import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
 import { intentionConversation, intentionGuide } from "./conversation.js";
-import { carteDestination, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
+import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
@@ -181,7 +181,7 @@ export function reponseConversation(intention, langue, { index = CATALOGUE.index
   const exemples = (max, source = index) => suggestionsCatalogue(source, langue, { decalage, max });
   const premiere = (m) => { const q = (m.questions ?? [])[0]; return q ? q.charAt(0).toUpperCase() + q.slice(1) : null; };
   const reponses = {
-    salutation: () => ({ suggestions: [t.suggestionAide, ...exemples(MAX_RELANCES)] }),
+    salutation: () => ({ suggestions: [t.suggestionAide, t.suggestionEnigme, ...exemples(MAX_RELANCES - 1)] }),
     aide: () => ({ suggestions: [t.suggestionJeux, t.suggestionProgression, ...exemples(2)], actions: ["jeux", "labs", "progression"] }),
     jeux: () => ({
       texte: texte(jeux.slice(0, 5).map((m) => m.titre), jeux.length),
@@ -228,6 +228,18 @@ function reponseGuide(env, langue, origine, intention, notion, profil) {
   const t = messages(langue);
   const index = catalogueDe(env).index;
   const id = typeof notion === "string" && /^[a-z0-9-]{1,80}$/.test(notion) ? notion : null;
+  // V5 : énigme et chasse aux sources, sur la notion ouverte ou « du jour » ; elles citent la page dont elles viennent.
+  if (intention === "enigme" || intention === "chasse") {
+    const catalogue = catalogueDe(env);
+    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant()) : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart);
+    if (carte) {
+      const relancesJeu = [intention === "enigme" ? t.suggestionChasse : t.suggestionEnigme, t.suggestionExpedition];
+      return {
+        type: "conversation", intention: `guide-${intention}`, texte: t.guide[intention](carte.notion.titre, carte.duJour), cartes: [carte],
+        suggestions: relancesJeu, sources: sourcesDePages(index, [carte.notion.id], langue, origine)
+      };
+    }
+  }
   const r = id ? reperage(index, intention, id) : null;
   if (!r) {
     const suggestions = suggestionsCatalogue(index, langue, { decalage: jourCourant(), max: MAX_RELANCES });

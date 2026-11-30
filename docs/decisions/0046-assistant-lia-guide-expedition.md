@@ -97,3 +97,21 @@ la page, le contenu étant dans un script JSON retiré par `textePedagogique`.
 
 Modèles, quotas, pseudonymisation et télémétrie inchangés. À essayer avec les vrais fournisseurs avant la production
 (`docs/actions-manuelles.md`).
+
+## Tranche V5 — énigmes et chasse aux sources (2026-11-30)
+
+1. **Énigme** (« Une énigme », « A riddle ») : un QCM publié et corrigé du catalogue (onglets S'entraîner et Défi ;
+   `exercicesQcm`, `worker/src/enigmes.js`), sur la notion ouverte, sinon l'**énigme du jour**, identique pour tous le
+   même jour (rotation sur les notions visibles). Rien n'est généré : la question, les choix et l'explication sont ceux
+   de la page, qui est citée. La bonne réponse accompagne la carte (contenu public) : la vérification se fait sur
+   l'appareil, en une seule tentative, avec l'explication publiée.
+2. **Chasse aux sources** (« Une chasse aux sources ») : Lia cite une phrase de l'explication de la page ; il faut
+   ouvrir la page et retrouver dans quel niveau elle se trouve (« Nulle part sur la page » s'ajoute quand la page n'a que
+   deux niveaux). Les réponses restent verrouillées tant que la page citée n'a pas été ouverte : vérifier une source
+   devient la règle du jeu.
+3. **Trophées** : Sphinx (5 énigmes résolues) et Détective (3 chasses réussies), dans le module « lia » (6 trophées
+   d'explorateur au total). « Une énigme » est proposé dès le message d'accueil.
+4. Le build compte les énigmes et les phrases de chasse par notion (`guide-donnees.js`) ; le Worker relit le contenu de
+   la seule page choisie. Énigmes disponibles pour 458 notions, chasses pour 476.
+
+Toujours sans modèle, sans table et sans texte conservé.

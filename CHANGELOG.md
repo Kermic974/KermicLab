@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Assistant : Lia, guide d'expédition, tranche V5** (ADR 0046) : « Une énigme » propose un QCM publié de la notion ouverte, ou l'énigme du jour, vérifié sur l'appareil avec son explication ; « Une chasse aux sources » cite une phrase de la page et demande de retrouver son niveau, réponses verrouillées tant que la page n'est pas ouverte. Deux trophées : Sphinx et Détective. Sans IA. / Assistant: riddles and source hunts, without AI.
+
 - **Assistant : Lia, guide d'expédition, tranche V4** (ADR 0046) : le tuteur IA lit enfin le contenu des pages (il ne recevait que le titre des pages du gabarit), découpé en passages numérotés, avec un prérequis ; chaque phrase de sa réponse porte une note [1], [2] qui renvoie au passage cité (onglet et titre). Trois nouvelles relances : « Raconte-moi une histoire », « Relie à la vraie vie », « Pose-moi une question piège ». Une réponse mal sourcée est remplacée par les repères de la page. Nouveau paramètre `DOCUMENTS_TUTEUR`. / Assistant: AI tutor answers now cite the exact passages of the page, with three new follow-ups.
 
 - **Assistant : Lia, guide d'expédition, tranche V3** (ADR 0046) : « À quoi ça sert ? » montre, sans IA, jusqu'à trois métiers qui utilisent la notion ouverte (avec un geste professionnel), cite l'ONISEP et France Travail avec leur licence, et ouvre le métier dans l'Espace Métiers (trophée Visionnaire). Une nouvelle case « Je suis un adulte » ajoute les repères nationaux de la DEPP (« Le savais-tu ? »), jamais montrés aux élèves. / Assistant: "What is it for?" shows related jobs with cited open data; adults can see national benchmarks.

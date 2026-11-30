@@ -4,6 +4,8 @@
 // ne vient du navigateur. Les sources sont toujours construites ici, jamais par un modèle.
 import { routerLocal } from "./router.js";
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
+import { carteChasse, choisir, exercicesQcm } from "./enigmes.js";
+import { contenuDePage } from "./contexte-llm.js";
 
 /** Plafonds d'affichage des cartes (V1) : peu d'éléments, pour rester lisible sur mobile. */
 export const MAX_AMONT = 3;
@@ -235,4 +237,29 @@ export function reperage(index, intention, id) {
   // Une destination cite le référentiel des métiers (ONISEP, France Travail) en plus de la page.
   const donnees = carte?.type === "destination" ? GUIDE_DONNEES.sourcesMetiers ?? [] : [];
   return { notion: lien(m), cartes: choisies, ids: [m.id, ...idsDesCartes(choisies)], donnees, trouve: Boolean(carte) };
+}
+
+/**
+ * Énigme (V5) : un QCM publié de la notion ouverte, ou l'énigme du jour (même pour tous le même jour). La bonne réponse
+ * voyage avec la carte : c'est un contenu public, la vérification se fait sur l'appareil.
+ */
+export function carteEnigme(catalogue, notion, jour, donnees = GUIDE_DONNEES) {
+  const index = catalogue.index;
+  const visibles = new Set(index.maquettes.map((m) => m.id));
+  const choix = choisir(donnees.enigmes ?? {}, visibles, notion, jour);
+  if (!choix) return null;
+  const e = exercicesQcm(contenuDePage(catalogue.pages[choix.id]?.fr))[choix.rang];
+  if (!e) return null;
+  return { type: "enigme", cle: `${choix.id}-${choix.rang}`, duJour: choix.duJour, notion: lien(relations(index).parId.get(choix.id)), ...e };
+}
+
+/** Chasse aux sources (V5) : une phrase de l'explication à retrouver dans la page, en choisissant son niveau. */
+export function carteChasseSources(catalogue, notion, jour, nullePart, donnees = GUIDE_DONNEES) {
+  const index = catalogue.index;
+  const visibles = new Set(index.maquettes.map((m) => m.id));
+  const choix = choisir(donnees.chasses ?? {}, visibles, notion, jour);
+  if (!choix) return null;
+  const c = carteChasse(contenuDePage(catalogue.pages[choix.id]?.fr), choix.rang, nullePart);
+  if (!c) return null;
+  return { type: "chasse", cle: `${choix.id}-${choix.rang}`, duJour: choix.duJour, notion: lien(relations(index).parId.get(choix.id)), onglet: "explication", ...c };
 }

@@ -1662,3 +1662,13 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 /* Lia V4 : notes vers les passages cités. */
 .note-source { font-size: .7em; font-weight: 700; color: var(--accent); margin-left: 1px; }
 .numero-source { font-weight: 700; color: var(--accent); }
+/* Lia V5 : énigmes et chasses aux sources. */
+.jeu-lia-question { margin: 0 0 8px; font-weight: 650; }
+.jeu-lia-phrase { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; font-style: italic; }
+.jeu-lia-choix { margin: 8px 0 4px; }
+.jeu-lia-choix .puce:disabled { cursor: default; }
+.jeu-lia-choix .puce.juste { background: var(--succes-doux); color: var(--succes); border-color: var(--succes); opacity: 1; }
+.jeu-lia-choix .puce.faux { background: var(--surface-2); color: var(--doux); text-decoration: line-through; opacity: 1; }
+.jeu-lia-retour { margin: 6px 0 0; font-size: .9rem; }
+.jeu-lia-retour:empty { display: none; }
+.carte-chasse > .petit-bouton { margin: 0 0 4px; }

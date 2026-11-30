@@ -1,7 +1,7 @@
 # Assistant KermicLab vNext — « Lia, guide d'expédition »
 
 Statut : **propositions validées** par le propriétaire le 2026-11-30 ([ADR 0046](../decisions/0046-assistant-lia-guide-expedition.md)).
-Niveau de maturité : **V1 à V4 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia ; métiers et repères nationaux ; tuteur IA à citations par passage) ; V5 à faire.
+Niveau de maturité : **V1 à V5 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia ; métiers et repères nationaux ; tuteur IA à citations par passage ; énigmes et chasse aux sources). Reste : essai du tuteur V4 sur les vrais modèles (actions manuelles) et ton adapté à l'âge (reporté).
 Date : 2026-11-30. Périmètre : l'assistant public du chat (`/api/chat`), pas l'assistant administrateur (ADR 0035)
 ni l'agent À petits pas (`agent-petits-pas.md`).
 
@@ -148,7 +148,7 @@ Aucune nouvelle dépendance, aucune nouvelle table D1 : la progression reste loc
 | **V2 — Expéditions** (livrée) | intentions étendues, expéditions déterministes, boussole, trophées d'explorateur, compagnon visuel | 0 | faible |
 | **V3 — Destinations et données ouvertes** (livrée) | carte **Destination** (métiers), **Le savais-tu ?** réservé aux profils adultes | 0 | moyen : correspondances à relire |
 | **V4 — Tuteur IA v2** (livrée) | passages numérotés, citations par segment, nouvelles relances fermées | quota existant | moyen : validation stricte des sorties |
-| **V5 — Énigmes et chasse aux sources** | énigme du jour, chasse aux sources | 0 | faible |
+| **V5 — Énigmes et chasse aux sources** (livrée) | énigme du jour, chasse aux sources | 0 | faible |
 
 ## 6. Indicateurs
 
@@ -201,3 +201,17 @@ Le propriétaire a validé l'ensemble des propositions ci-dessous le 2026-11-30.
   titre du passage figurent dans la description.
 - Découverte : le tuteur v1 ne recevait que le titre des pages du gabarit. La V4 corrige ce défaut.
 - Non essayé sur les vrais modèles depuis la session de développement : action manuelle consignée.
+
+## 12. V5 livrée : écarts avec le cadrage
+
+- La chasse aux sources demande de retrouver le **niveau** de l'explication où se trouve une phrase (et non de répondre
+  à une question dont la réponse est dans un onglet) : la réponse est ainsi toujours vérifiable dans la page, sans
+  ambiguïté ni génération.
+- Les énigmes sont des QCM publiés ; les exercices à réponse numérique ne sont pas proposés en énigme (V5).
+- Pas d'XP pour les énigmes : seuls les trophées Sphinx et Détective les récompensent, pour ne pas fausser l'XP
+  d'apprentissage (ADR 0032).
+
+## Bilan
+
+Les cinq tranches sont livrées. Toutes les réponses du chat citent leurs sources (test d'invariant). Seul le tuteur IA
+(V4) consomme des tokens ; tout le reste est déterministe et gratuit.

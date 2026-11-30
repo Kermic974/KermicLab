@@ -15,6 +15,8 @@ import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
+import { exercicesQcm, phrasesChasse } from "../worker/src/enigmes.js";
+import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 
@@ -50,7 +52,16 @@ for (const fichier of (await readdir(`${racine}dist`)).filter((f) => f.endsWith(
 await ecrireContenus(`${racine}dist/contenus`, [`${racine}catalogue`, `${racine}catalogue-prive`], catalogue.index);
 await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTrophees(catalogue))}\n`);
 // Données de Lia (V3, ADR 0046) : destinations métiers et repères nationaux par notion, embarqués dans le Worker.
-const guideDonnees = { destinations: {}, sourcesMetiers: [], reperes: {} };
+const guideDonnees = { destinations: {}, sourcesMetiers: [], reperes: {}, enigmes: {}, chasses: {} };
+// V5 : nombre d'énigmes (QCM publiés) et de phrases de chasse aux sources par notion (page française).
+for (const m of catalogue.index.maquettes) {
+  const contenu = contenuDePage(catalogue.pages[m.id]?.fr);
+  if (!contenu) continue;
+  const enigmes = exercicesQcm(contenu).length;
+  const chasses = phrasesChasse(contenu).phrases.length;
+  if (enigmes) guideDonnees.enigmes[m.id] = enigmes;
+  if (chasses) guideDonnees.chasses[m.id] = chasses;
+}
 // Graphe du référentiel (ADR 0040), disposition 3D calculée ici une fois pour toutes (déterministe) : lu par le
 // back-office et par l'Espace Métiers. Données de l'Espace Métiers (ADR 0041) : validées contre le référentiel.
 {
@@ -81,7 +92,7 @@ const guideDonnees = { destinations: {}, sourcesMetiers: [], reperes: {} };
   guideDonnees.reperes = reperesAvecSources(publie, (await lire("evaluations-nationales.json")).source);
   await writeFile(`${racine}worker/src/generated/guide-donnees.js`,
     `// Fichier généré par scripts/build.mjs — ne pas modifier.\nexport const GUIDE_DONNEES = ${JSON.stringify(guideDonnees)};\n`);
-  console.log(`Lia : destinations métiers pour ${Object.keys(guideDonnees.destinations).length} notions, repères nationaux pour ${Object.keys(guideDonnees.reperes).length}.`);
+  console.log(`Lia : destinations métiers pour ${Object.keys(guideDonnees.destinations).length} notions, repères nationaux pour ${Object.keys(guideDonnees.reperes).length}, énigmes pour ${Object.keys(guideDonnees.enigmes).length}, chasses aux sources pour ${Object.keys(guideDonnees.chasses).length}.`);
   console.log(`Repères nationaux : ${Object.keys(publie.reperes).length} notions (statut ${publie.statut}).`);
   // Calendrier scolaire (ADR 0044) : préremplit les dates du cahier de vacances selon la zone choisie (jamais envoyée).
   const calendrier = await lire("calendrier-scolaire.json");

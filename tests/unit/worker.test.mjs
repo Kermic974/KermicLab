@@ -747,6 +747,9 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
   verifier(await chat({ message: "À quoi ça sert ?", langue: "fr", notion: "calcul-mental-cm", profil: "adulte" }), "destination adulte");
   verifier(await chat({ message: "Lance une expédition", langue: "fr", notion: "pythagore" }), "expédition");
   verifier(await chat({ message: "Et après ?", langue: "fr" }), "repérage sans notion");
+  verifier(await chat({ message: "Une énigme", langue: "fr" }, "5.5.5.5"), "énigme du jour");
+  verifier(await chat({ message: "Une énigme", langue: "fr", notion: "pythagore" }, "5.5.5.5"), "énigme");
+  verifier(await chat({ message: "Une chasse aux sources", langue: "fr", notion: "pythagore" }, "5.5.5.5"), "chasse aux sources");
   verifier(await chat({ message: "parle-moi des dinosaures du crétacé", langue: "fr" }), "hors catalogue");
   verifier(await chat({ message: "Explique plus simplement", langue: "en" }), "relance sans IA");
   verifier(await chat({ message: "", langue: "fr" }), "vide");
@@ -812,4 +815,28 @@ test("Lia (V3) : « À quoi ça sert ? » cite les métiers et leurs sources ; r
   assert.ok(en.donnees.sources.some((s) => /licence · extracted on/.test(s.description)));
   const page2 = await chat({ message: "c'est quoi le théorème de Pythagore ?", langue: "fr" });
   assert.deepEqual(page2.donnees.suggestions.slice(0, 2), ["Lance une expédition", "À quoi ça sert ?"]);
+});
+
+test("Lia (V5) : énigme et chasse aux sources sans modèle, sur la notion ouverte ou du jour", async () => {
+  const claude = creerClaude({});
+  _reinitialiser({ client: claude });
+  const bonjour = await chat({ message: "bonjour", langue: "fr" });
+  assert.equal(bonjour.donnees.suggestions[1], "Une énigme");
+  const duJour = await chat({ message: bonjour.donnees.suggestions[1], langue: "fr" });
+  const e = duJour.donnees.cartes[0];
+  assert.equal(e.type, "enigme");
+  assert.equal(e.duJour, true);
+  assert.match(duJour.donnees.texte, /^Énigme du jour/);
+  assert.deepEqual(duJour.donnees.sources.map((s) => s.id), [e.notion.id], "la page d'où vient l'énigme est citée");
+  assert.deepEqual((await chat({ message: "Une énigme", langue: "fr" })).donnees, duJour.donnees, "même énigme le même jour");
+  const surPage = await chat({ message: "Une énigme", langue: "fr", notion: "pythagore" });
+  assert.equal(surPage.donnees.cartes[0].notion.id, "pythagore");
+  assert.equal(surPage.donnees.cartes[0].duJour, false);
+  const chasse = await chat({ message: "Une chasse aux sources", langue: "fr", notion: "pythagore" });
+  const c = chasse.donnees.cartes[0];
+  assert.equal(c.type, "chasse");
+  assert.equal(c.onglet, "explication");
+  assert.ok(c.choix.includes(c.choix[c.bonne]));
+  assert.deepEqual(chasse.donnees.suggestions, ["Une énigme", "Lance une expédition"]);
+  assert.equal(claude.appels.length, 0);
 });

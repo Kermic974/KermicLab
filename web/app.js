@@ -4745,6 +4745,9 @@ function cartesGuide(cartes) {
         if (rangee.childElementCount) carte.append(element("p", { classe: "carte-guide-etiquette", cle }), rangee);
       }
       if (carte.childElementCount > 1) bloc.append(carte);
+    } else if (c.type === "enigme" || c.type === "chasse") {
+      const carte = carteJeuLia(c);
+      if (carte) bloc.append(carte);
     } else if (c.type === "destination") {
       const carte = carteDestination(c);
       if (carte) bloc.append(carte);
@@ -4835,6 +4838,52 @@ function carteDestination(c) {
   return carte;
 }
 
+/**
+ * Énigme et chasse aux sources (Lia V5) : choix vérifiés sur l'appareil. La chasse se joue page ouverte : ses réponses
+ * restent verrouillées tant que la page citée n'a pas été ouverte (apprendre à vérifier une source). Une réussite
+ * compte pour les trophées Sphinx et Détective.
+ */
+function carteJeuLia(c) {
+  const enigme = c.type === "enigme";
+  const choix = Array.isArray(c.choix) ? c.choix.filter((x) => typeof x === "string").slice(0, 6) : [];
+  if (choix.length < 2 || choix.length !== c.choix.length || !Number.isInteger(c.bonne) || c.bonne < 0 || c.bonne >= choix.length
+    || typeof c.cle !== "string" || !IDENTIFIANT_NOTION.test(c.cle) || typeof c.notion?.titre !== "string" || !IDENTIFIANT_NOTION.test(String(c.notion?.id))
+    || typeof (enigme ? c.question : c.phrase) !== "string") return null;
+  const carte = element("section", { classe: `carte-guide carte-${c.type}`, attributs: { "data-jeu-lia": c.cle } });
+  carte.append(element("h3", { cle: enigme ? (c.duJour ? "guideEnigmeDuJour" : "guideEnigme") : (c.duJour ? "guideChasseDuJour" : "guideChasse") }));
+  if (enigme) carte.append(element("p", { classe: "jeu-lia-question", texte: c.question }));
+  else carte.append(element("blockquote", { classe: "jeu-lia-phrase", texte: c.phrase }), element("p", { classe: "carte-guide-etiquette", cle: "guideChasseQuestion" }));
+  const reponses = element("div", { classe: "puces jeu-lia-choix", attributs: { role: "group" } });
+  const retour = element("p", { classe: "jeu-lia-retour", attributs: { "aria-live": "polite" } });
+  const boutons = choix.map((texte, i) => {
+    const b = element("button", { classe: "puce puce-guide", texte, attributs: { type: "button", "data-choix": String(i) } });
+    b.addEventListener("click", () => {
+      const juste = i === c.bonne;
+      for (const autre of boutons) autre.disabled = true;
+      b.classList.add(juste ? "juste" : "faux");
+      boutons[c.bonne].classList.add("juste");
+      retour.textContent = juste ? t("guideBravo") : t("guideRate", { reponse: choix[c.bonne] });
+      if (enigme && typeof c.explication === "string") retour.textContent += ` ${c.explication}`;
+      if (juste) modifierLia((e) => lia.noterReussite(e, enigme ? "enigmes" : "chasses", c.cle));
+    });
+    return b;
+  });
+  reponses.append(...boutons);
+  if (!enigme) {
+    for (const b of boutons) b.disabled = true;
+    const ouvrir = element("button", { classe: "secondaire petit-bouton", texte: t("guideChasseOuvrir", { titre: c.notion.titre }), attributs: { type: "button", "data-chasse-ouvrir": c.notion.id } });
+    const verrou = element("p", { classe: "doux petit", cle: "guideChasseVerrou" });
+    ouvrir.addEventListener("click", () => {
+      ouvrirNotion(notionParId(c.notion.id) ?? { id: c.notion.id, titre: c.notion.titre });
+      for (const b of boutons) b.disabled = false;
+      verrou.remove();
+    });
+    carte.append(ouvrir, verrou);
+  }
+  carte.append(reponses, retour);
+  return carte;
+}
+
 async function ouvrirMetierDepuisChat(id) {
   modifierLia((e) => lia.noterMetier(e, id));
   if ($("#panneau-chat").classList.contains("plein-ecran") || window.matchMedia?.("(max-width: 720px)").matches) fermerChat();
@@ -4856,7 +4905,8 @@ function matieresDecouvertes() {
  * une première interaction avec Lia (source ouverte, expédition suivie) : les autres écrans gardent leur état vide.
  */
 function actualiserLia(etatSuivant = etatLia(), { annoncer = true } = {}) {
-  if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length && !etatSuivant.metiers.length) return;
+  if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length && !etatSuivant.metiers.length
+    && !etatSuivant.enigmes.length && !etatSuivant.chasses.length) return;
   const avant = new Set((etat.trophees[lia.MODULE]?.badges ?? []).filter((b) => b.obtenu).map((b) => b.id));
   const module = lia.instantane(etatSuivant, { acquise, matieres: matieresDecouvertes() },
     (id) => ({ nom: t(`badge_${id}`), description: t(`badge_${id}_desc`) }));
