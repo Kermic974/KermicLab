@@ -38,3 +38,26 @@ export function intentionConversation(message) {
     ?? SUJETS_APPLICATION.find(([, teste]) => teste(texte))?.[0]
     ?? null;
 }
+
+/**
+ * Lia, guide d'expédition (V2, ADR 0046) : demandes de repérage sur la notion ouverte, reconnues sans modèle.
+ * « avant » (prérequis), « apres » (suites), « jeu-lie » (jeu qui l'entraîne), « expedition » (parcours vers elle),
+ * « a-quoi-ca-sert » (métiers, V3), « enigme » et « chasse » (V5 : sur la notion ouverte, ou « du jour » sans elle).
+ * Évaluées avant les questions sur l'application : « un jeu sur cette notion » n'est pas « quels jeux as-tu ? ».
+ */
+const INTENTIONS_GUIDE = [
+  ["avant", /^(?:(?:qu est ce que|que) (?:je dois|dois je|il faut) (?:savoir|connaitre) avant|(?:a connaitre|a savoir) avant|(?:les |mes )?prerequis|il faut savoir quoi avant|what should i know (?:first|before)|what do i need to know first|prerequisites|what comes before)$/],
+  ["apres", /^(?:et apres|et ensuite|on continue|la suite|la suite stp|(?:pour )?aller plus loin|qu est ce que j apprends apres|what next|what s next|and then|go further|what comes next)$/],
+  ["jeu-lie", /^(?:un jeu (?:sur|pour) (?:ca|cette notion|cette lecon)|un jeu pour (?:m entrainer|reviser)|(?:m |s )?entrainer en jouant|reviser en jouant|a game (?:about|for) (?:this|it|this topic)|practi[cs]e while playing)$/],
+  ["a-quoi-ca-sert", /^(?:(?:et )?a quoi (?:ca|cela|ca me|ca va me) (?:sert|servir)(?: dans la (?:vraie )?vie)?|ca sert a quoi(?: dans la (?:vraie )?vie)?|ca me servira a quoi|(?:quels?|dans quels?) metiers?(?: utilisent? ca| avec ca| pour ca)?|quel metier(?: utilise ca)?|what is (?:it|this) (?:for|useful for)|what s (?:it|this) for|why do i need this|which jobs(?: use (?:it|this))?|what jobs use (?:it|this))$/],
+  ["enigme", /^(?:(?:une|l|mon|ton) enigme(?: du jour)?|(?:pose|donne|propose)(?: moi)? une enigme|enigme(?: du jour)?|(?:a |the )?riddle(?: of the day)?|(?:give|ask) me a riddle|today s riddle)$/],
+  ["chasse", /^(?:(?:une|la|lance une|lancer une|commence une) chasse aux sources|chasse aux sources|(?:a |the )?source hunt|start a source hunt)$/],
+  ["expedition", /^(?:(?:lance|lancer|commence|commencer|demarre|demarrer) (?:une|l|mon) (?:expedition|quete|parcours)|(?:une|l|mon) (?:expedition|quete)|un parcours|(?:start|begin) (?:an|the|my) (?:expedition|quest)|an expedition|a quest)$/]
+];
+
+/** Intention de repérage d'un message court, ou null. */
+export function intentionGuide(message) {
+  const texte = normaliser(message).replace(/\s+/g, " ");
+  if (!texte || texte.split(" ").length > 10) return null;
+  return INTENTIONS_GUIDE.find(([, motif]) => motif.test(texte))?.[0] ?? null;
+}

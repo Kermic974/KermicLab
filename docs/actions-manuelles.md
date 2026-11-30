@@ -2,6 +2,12 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Lia, guide d'expédition — tuteur IA à citations (ADR 0046, V4)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Essayer le tuteur V4 avec les vrais modèles avant la mise en production (Workers AI Llama 3.3, puis repli Haiku) | Préproduction ou `cd worker && npx wrangler dev --remote` ; ouvrir une notion avec « Utiliser l'IA », puis les six relances | Les tests simulent les modèles ; le format à citations (segments + passages P1…) n'a pas été essayé sur un vrai fournisseur. Une sortie invalide déclenche le repli sans IA, mais un repli trop fréquent rendrait le tuteur inutile | Sur une dizaine de notions, réponses annotées [1] [2] et sources cohérentes ; repli « Je n'ai pas pu préparer une réponse fiable » rare. Sinon, ajuster le prompt `tuteur-catalogue-v2` | à faire |
+
 ## Sources ouvertes de l'Éducation nationale (ADR 0044)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

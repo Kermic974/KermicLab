@@ -67,10 +67,10 @@ export async function interrogerFournisseurs(env, session, demande, clientClaude
   return { erreur: "indisponible" };
 }
 
-/** Relance pédagogique sur une page du catalogue. */
+/** Relance pédagogique sur une page du catalogue et ses prérequis, découpés en passages numérotés (V4). */
 export function interrogerTuteur(env, session, contexte, clientClaude) {
   return interrogerFournisseurs(env, session, {
-    system: promptSysteme(contexte.source), message: contexte.message, schema: SCHEMA_ROUTAGE,
-    normaliser: (contenu) => normaliserResultat(contenu, contexte.source)
+    system: promptSysteme(contexte.documents), message: contexte.message, schema: SCHEMA_ROUTAGE,
+    normaliser: (contenu) => normaliserResultat(contenu, contexte.documents)
   }, clientClaude);
 }

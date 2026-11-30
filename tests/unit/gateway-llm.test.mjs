@@ -5,7 +5,7 @@ import { routerAvecClaude, routerAvecWorkersAI } from "../../worker/src/llm.js";
 const baseURL = `https://gateway.ai.cloudflare.com/v1/${"a".repeat(32)}/kermiclab-gateway/anthropic`;
 const contexte = {
   message: "Donne-moi un exemple", maxTokens: 123,
-  source: { id: "fractions", titre: "Les fractions", langue: "fr", version: "1.0.0", contenu: "Une moitié." }
+  documents: [{ id: "fractions", titre: "Les fractions", langue: "fr", version: "1.0.0", role: "page", passages: [{ id: "P1", onglet: "explication", titre: "", texte: "Une moitié." }] }]
 };
 const envClaude = () => ({
   ANTHROPIC_API_KEY: "cle-factice", AI_GATEWAY_TOKEN: "jeton-factice",
