@@ -62,7 +62,7 @@
         "question": "Un trésor est en (5 ; 4). Combien de pas vers la droite faut-il faire ?",
         "reponse": 5,
         "indices": [
-          "La première coordonnée donne le horizontal."
+          "La première coordonnée donne le déplacement horizontal."
         ],
         "solution": "L'abscisse 5 : 5 pas vers la droite.",
         "titre": "Exercice 2"

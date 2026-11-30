@@ -2,7 +2,7 @@
 id: monde-en-villes-cm
 titre: La Terre : continents, océans et villes du monde
 sujet: geographie/monde-en-villes-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM2
@@ -13,7 +13,7 @@ mots-cles:
   - continents et oceans
   - population mondiale
   - grandes villes du monde
-  - megalopoles
+  - megapoles
   - repartition des hommes sur la terre
   - planisphere continents
   - les sept continents
@@ -21,7 +21,7 @@ mots-cles:
 questions:
   - Quels sont les continents et les océans ?
   - Où vivent la plupart des habitants de la Terre ?
-  - C'est quoi une mégalopole ?
+  - C'est quoi une mégapole ?
 prerequis: planete-terre-et-cartes-c2, france-europe-monde-cm
 niveaux: cycle-3
 competences: nommer-les-continents-et-les-oceans-au-cycle-3-cm, localiser-des-megalopoles, comparer-deux-villes-du-monde, lire-une-carte-du-monde
