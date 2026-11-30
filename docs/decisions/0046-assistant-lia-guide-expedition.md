@@ -115,3 +115,23 @@ Modèles, quotas, pseudonymisation et télémétrie inchangés. À essayer avec 
    la seule page choisie. Énigmes disponibles pour 458 notions, chasses pour 476.
 
 Toujours sans modèle, sans table et sans texte conservé.
+
+## Sprint « Lia, cap et positionnement » — PR 1 (2026-11-30)
+
+Plan : `docs/chantiers/assistant-vnext.md` (§13). Arbitrages du propriétaire : saisie collée en haut partout ; banque de
+positionnement catalogue + IA ; propositions retenues ci-dessous.
+
+1. **Saisie toujours visible** : dans le panneau, la zone de saisie précède le fil ; à l'accueil, le champ reste collé
+   sous la barre de navigation pendant le défilement des réponses (`scroll-margin-top` sur les messages).
+2. **Barre d'actions de Lia** sous chaque page du chat : six formules fermées déjà reconnues par `intentionGuide`
+   (aucun texte libre, aucun modèle) ; l'action porte sur la page de la bulle. Formulations reconnues élargies.
+3. **Énigmes numériques** : `exercicesEnigme` (worker/src/enigmes.js) ajoute les 837 exercices à réponse numérique,
+   corrigés sur l'appareil par la méthode figée `catalogue-number` (web/evaluation-correction-v1.js, S7) ; une saisie
+   illisible ne coûte pas la tentative ; la saisie n'est pas conservée. Énigmes pour 476 notions.
+   **Langue** : énigmes et chasses choisies parmi les notions de la langue demandée ; à défaut, contenu français
+   annoncé comme une traduction manquante.
+4. **Qualité du tuteur IA** : compteurs `valide`, `citation-refusee`, `sortie-invalide`, `refus-modele`, `repli` dans
+   `telemetrie_llm` (module suffixé `-qualite`, sans texte ni tokens, exclus des totaux d'appels), tableau « Qualité des
+   réponses » dans le back-office (part par module et modèle).
+5. **Badge « relue »** : la relecture de l'index (`relecture`) donne « Relue par l'équipe le … » sur la carte de la notion
+   et les sources, seulement si la version relue est la version publiée.

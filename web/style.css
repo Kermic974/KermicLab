@@ -1672,3 +1672,16 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .jeu-lia-retour { margin: 6px 0 0; font-size: .9rem; }
 .jeu-lia-retour:empty { display: none; }
 .carte-chasse > .petit-bouton { margin: 0 0 4px; }
+/* Lot A (sprint « Lia, cap et positionnement ») : la saisie reste visible au-dessus des réponses. */
+.chat .zone-saisie { border-top: 0; border-bottom: 1px solid var(--bord); }
+#formulaire-accueil { position: sticky; top: calc(var(--haut-barre, 0px) + 8px); z-index: 6; box-shadow: var(--ombre); }
+.fil-accueil .message, #fil .message { scroll-margin-top: calc(var(--haut-barre, 0px) + 88px); }
+.chat #fil .message { scroll-margin-top: 12px; }
+.barre-lia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.barre-lia .puce { font-size: .82rem; padding: 6px 10px; }
+.jeu-lia-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.jeu-lia-nombre input { width: 9em; min-height: 40px; }
+.jeu-lia-nombre input.juste { border-color: var(--succes); background: var(--succes-doux); }
+.jeu-lia-nombre input.faux { border-color: var(--alerte-bord, var(--bord-fort)); }
+.pastille-relue { margin-left: 6px; font-size: .72rem; vertical-align: middle; }
+.source-description + .pastille-relue { margin: 2px 0 0; }

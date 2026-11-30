@@ -15,7 +15,7 @@ import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
-import { exercicesQcm, phrasesChasse } from "../worker/src/enigmes.js";
+import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
 import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
@@ -57,7 +57,7 @@ const guideDonnees = { destinations: {}, sourcesMetiers: [], reperes: {}, enigme
 for (const m of catalogue.index.maquettes) {
   const contenu = contenuDePage(catalogue.pages[m.id]?.fr);
   if (!contenu) continue;
-  const enigmes = exercicesQcm(contenu).length;
+  const enigmes = exercicesEnigme(contenu).length;
   const chasses = phrasesChasse(contenu).phrases.length;
   if (enigmes) guideDonnees.enigmes[m.id] = enigmes;
   if (chasses) guideDonnees.chasses[m.id] = chasses;
@@ -210,7 +210,7 @@ console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
   const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
+  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "evaluation-correction-v1.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
   for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
   const appSource = await readFile(`${dossier}/app.js`, "utf8");
   let app = appSource;

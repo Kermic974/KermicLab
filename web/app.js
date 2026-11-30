@@ -17,6 +17,7 @@ import * as trophees from "./trophees.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
+import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
 import * as vacances from "./cahier-vacances.js";
 // Module partagé des jeux (boîtes de Leitner, ADR 0015), produit par le build depuis gabarit/jeux/progression.js.
@@ -4456,7 +4457,8 @@ function incrusterFil() {
 function rendreFilAuChat() {
   const fil = $("#fil");
   const panneau = $("#panneau-chat");
-  if (!panneau.contains(fil)) panneau.insertBefore(fil, panneau.querySelector(".zone-saisie"));
+  // La saisie est au-dessus du fil : le fil revient juste après elle.
+  if (!panneau.contains(fil)) panneau.querySelector(".zone-saisie").after(fil);
   $("#fil-accueil").hidden = true;
 }
 
@@ -4691,6 +4693,8 @@ function listeSources(sources) {
     // Trophée Enquêteur (Lia V2) : une source citée ouverte compte une fois, sur l'appareil seulement.
     lienSource.addEventListener("click", () => modifierLia((e) => lia.noterSource(e, source.id)));
     ligne.append(lienSource, element("span", { classe: "source-description", texte: source.description }));
+    // Lot F1 : relecture humaine de la page citée, dans sa version publiée.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(source.relue))) ligne.append(element("span", { classe: "pastille ok pastille-relue", texte: t("guideRelue", { date: dateCourte(source.relue) }) }));
     liste.append(ligne);
   }
   return liste;
@@ -4736,7 +4740,12 @@ function cartesGuide(cartes) {
         Number.isSafeInteger(c.onglets) && c.onglets > 0 ? t("guideOnglets", { n: c.onglets }) : null,
         Array.isArray(c.classes) ? c.classes.filter((x) => typeof x === "string").join(", ") : null
       ].filter(Boolean);
-      if (infos.length) bloc.append(element("p", { classe: "carte-guide carte-lieu", texte: infos.join(" · ") }));
+      const relue = /^\d{4}-\d{2}-\d{2}$/.test(String(c.relue));
+      if (infos.length || relue) {
+        const lieu = element("p", { classe: "carte-guide carte-lieu", texte: infos.join(" · ") });
+        if (relue) lieu.append(element("span", { classe: "pastille ok pastille-relue", texte: t("guideRelue", { date: dateCourte(c.relue) }) }));
+        bloc.append(lieu);
+      }
     } else if (c.type === "tu-es-ici") {
       const carte = element("section", { classe: "carte-guide carte-tu-es-ici" });
       carte.append(element("h3", { cle: "guideTuEsIci" }));
@@ -4774,6 +4783,24 @@ function cartesGuide(cartes) {
 
 const IDENTIFIANT_NOTION = /^[a-z0-9-]{1,80}$/;
 const acquise = (id) => ["maitrisee", "a-revoir"].includes(maitriseDe(id));
+
+/** Actions de Lia sous une page du chat (lot D) : formules fermées déjà reconnues par le Worker, sans modèle. */
+const ACTIONS_LIA = ["liaActionAvant", "liaActionApres", "liaActionMetiers", "liaActionExpedition", "liaActionEnigme", "liaActionChasse"];
+
+function barreLia(notion) {
+  const barre = element("div", { classe: "barre-lia", attributs: { role: "group", "aria-label": t("liaActionsAria") } });
+  for (const cle of ACTIONS_LIA) {
+    const b = element("button", { classe: "puce puce-guide", cle, attributs: { type: "button", "data-action-lia": cle } });
+    b.addEventListener("click", () => {
+      if (etat.envoiEnCours) return;
+      // L'action porte sur cette page, même si une autre a été ouverte depuis.
+      etat.notionCourante = notion;
+      envoyer(t(cle));
+    });
+    barre.append(b);
+  }
+  return barre;
+}
 
 /**
  * Carte d'expédition (Lia V2) : étapes ordonnées, état de chacune d'après la maîtrise locale, prochaine étape mise en
@@ -4843,7 +4870,45 @@ function carteDestination(c) {
  * restent verrouillées tant que la page citée n'a pas été ouverte (apprendre à vérifier une source). Une réussite
  * compte pour les trophées Sphinx et Détective.
  */
+/** Méthode figée de correction des réponses numériques (S7, evaluations/methodes.json). */
+const METHODE_NOMBRE = Object.freeze({ id: "catalogue-number", version: 1, mode: "deterministic" });
+
+/**
+ * Énigme à réponse numérique (lot G) : saisie libre d'un nombre, corrigée sur l'appareil par la méthode figée
+ * `catalogue-number`. Une saisie illisible ne compte pas comme une tentative ; la saisie n'est jamais conservée.
+ */
+function carteEnigmeNombre(c) {
+  if (!Number.isFinite(c.reponse) || typeof c.question !== "string" || typeof c.cle !== "string" || !IDENTIFIANT_NOTION.test(c.cle)
+    || typeof c.notion?.titre !== "string" || (c.tolerance !== undefined && !(Number.isFinite(c.tolerance) && c.tolerance >= 0))) return null;
+  const carte = element("section", { classe: "carte-guide carte-enigme", attributs: { "data-jeu-lia": c.cle } });
+  carte.append(element("h3", { cle: c.duJour ? "guideEnigmeDuJour" : "guideEnigme" }), element("p", { classe: "jeu-lia-question", texte: c.question }));
+  const formulaire = element("form", { classe: "jeu-lia-nombre" });
+  const champ = element("input", { attributs: { type: "text", inputmode: "decimal", autocomplete: "off", maxlength: "40", "aria-label": t("guideReponseNombre") } });
+  const valider = element("button", { classe: "bouton petit-bouton", cle: "guideValider", attributs: { type: "submit" } });
+  formulaire.append(champ);
+  if (typeof c.unite === "string") formulaire.append(element("span", { classe: "doux", texte: c.unite }));
+  formulaire.append(valider);
+  const retour = element("p", { classe: "jeu-lia-retour", attributs: { "aria-live": "polite" } });
+  formulaire.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const saisie = champ.value.trim();
+    const r = corrigerCritere({ method: METHODE_NOMBRE }, { type: "nombre", reponse: c.reponse, tolerance: c.tolerance, fractionIrreductible: c.fractionIrreductible === true },
+      { responseState: saisie ? "provided" : "empty", value: saisie });
+    if (r.outcome !== "success" && r.outcome !== "failure") { retour.textContent = t("guideNombreIllisible"); return; }
+    const juste = r.outcome === "success";
+    champ.disabled = true; valider.disabled = true;
+    champ.classList.add(juste ? "juste" : "faux");
+    const attendu = `${String(c.reponse).replace(".", etat.langue === "fr" ? "," : ".")}${typeof c.unite === "string" ? ` ${c.unite}` : ""}`;
+    retour.textContent = juste ? t("guideBravo") : t("guideRate", { reponse: attendu });
+    if (typeof c.solution === "string") retour.textContent += ` ${c.solution}`;
+    if (juste) modifierLia((x) => lia.noterReussite(x, "enigmes", c.cle));
+  });
+  carte.append(formulaire, retour);
+  return carte;
+}
+
 function carteJeuLia(c) {
+  if (c.type === "enigme" && c.format === "nombre") return carteEnigmeNombre(c);
   const enigme = c.type === "enigme";
   const choix = Array.isArray(c.choix) ? c.choix.filter((x) => typeof x === "string").slice(0, 6) : [];
   if (choix.length < 2 || choix.length !== c.choix.length || !Number.isInteger(c.bonne) || c.bonne < 0 || c.bonne >= choix.length
@@ -5063,6 +5128,7 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
     li.dataset.maquette = maquette.id;
     bulle.append(carteMaquette(maquette));
     etat.notionCourante = maquette.id;
+    bulle.append(barreLia(maquette.id));
   }
   const reperes = cartesGuide(cartes);
   if (reperes) bulle.append(reperes);

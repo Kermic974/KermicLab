@@ -46,8 +46,8 @@ export function intentionConversation(message) {
  * Évaluées avant les questions sur l'application : « un jeu sur cette notion » n'est pas « quels jeux as-tu ? ».
  */
 const INTENTIONS_GUIDE = [
-  ["avant", /^(?:(?:qu est ce que|que) (?:je dois|dois je|il faut) (?:savoir|connaitre) avant|(?:a connaitre|a savoir) avant|(?:les |mes )?prerequis|il faut savoir quoi avant|what should i know (?:first|before)|what do i need to know first|prerequisites|what comes before)$/],
-  ["apres", /^(?:et apres|et ensuite|on continue|la suite|la suite stp|(?:pour )?aller plus loin|qu est ce que j apprends apres|what next|what s next|and then|go further|what comes next)$/],
+  ["avant", /^(?:(?:qu est ce que|que) (?:je dois|dois je|il faut) (?:savoir|connaitre|revoir) avant|(?:je dois |il faut )?revoir quoi avant|(?:quelles sont )?les bases|(?:a connaitre|a savoir) avant|(?:les |mes )?prerequis|il faut savoir quoi avant|what should i know (?:first|before)|what do i need to know first|prerequisites|what comes before)$/],
+  ["apres", /^(?:et apres|et ensuite|on continue|la suite|la suite stp|(?:pour )?aller plus loin|qu est ce que j apprends apres|(?:quelle est |c est quoi )?la (?:prochaine )?etape(?: suivante)?|je fais quoi apres|what next|what s next|and then|go further|what comes next|next step)$/],
   ["jeu-lie", /^(?:un jeu (?:sur|pour) (?:ca|cette notion|cette lecon)|un jeu pour (?:m entrainer|reviser)|(?:m |s )?entrainer en jouant|reviser en jouant|a game (?:about|for) (?:this|it|this topic)|practi[cs]e while playing)$/],
   ["a-quoi-ca-sert", /^(?:(?:et )?a quoi (?:ca|cela|ca me|ca va me) (?:sert|servir)(?: dans la (?:vraie )?vie)?|ca sert a quoi(?: dans la (?:vraie )?vie)?|ca me servira a quoi|(?:quels?|dans quels?) metiers?(?: utilisent? ca| avec ca| pour ca)?|quel metier(?: utilise ca)?|what is (?:it|this) (?:for|useful for)|what s (?:it|this) for|why do i need this|which jobs(?: use (?:it|this))?|what jobs use (?:it|this))$/],
   ["enigme", /^(?:(?:une|l|mon|ton) enigme(?: du jour)?|(?:pose|donne|propose)(?: moi)? une enigme|enigme(?: du jour)?|(?:a |the )?riddle(?: of the day)?|(?:give|ask) me a riddle|today s riddle)$/],

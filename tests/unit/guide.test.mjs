@@ -130,3 +130,14 @@ test("« À quoi ça sert ? » (V3) : carte de destination issue des données g�
   const r = reperage(index, "a-quoi-ca-sert", "pythagore");
   assert.ok(r.donnees.length > 0, "sources du référentiel des métiers");
 });
+
+test("relecture (lot F1) : date si la version relue est publiée, « à revoir » sinon, rien sans relecture", async () => {
+  const { etatRelecture, sourceMaquette, cartesMaquette: cartes } = await import("../../worker/src/guide.js");
+  const m = { id: "x", titre: "X", sujet: "m/x", version: "1.2.0", langues: ["fr"] };
+  assert.deepEqual(etatRelecture({ ...m, relecture: { date: "2026-11-30", version: "1.2.0", grille: "v1" } }), { relue: "2026-11-30" });
+  assert.deepEqual(etatRelecture({ ...m, relecture: { date: "2026-11-01", version: "1.1.0", grille: "v1" } }), { aRevoir: true });
+  assert.deepEqual(etatRelecture(m), {});
+  const relue = { ...m, relecture: { date: "2026-11-30", version: "1.2.0", grille: "v1" } };
+  assert.equal(sourceMaquette(relue, "fr", ORIGINE).relue, "2026-11-30");
+  assert.equal(cartes({ maquettes: [relue] }, "x")[0].relue, "2026-11-30");
+});

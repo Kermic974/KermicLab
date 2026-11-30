@@ -24,6 +24,7 @@ import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } fro
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
 import { analyserRequete } from "./analyse-requete.js";
+import { noterQualite } from "./telemetrie.js";
 import { actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
@@ -231,11 +232,14 @@ function reponseGuide(env, langue, origine, intention, notion, profil) {
   // V5 : énigme et chasse aux sources, sur la notion ouverte ou « du jour » ; elles citent la page dont elles viennent.
   if (intention === "enigme" || intention === "chasse") {
     const catalogue = catalogueDe(env);
-    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant()) : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart);
+    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant(), undefined, langue)
+      : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart, undefined, langue);
     if (carte) {
       const relancesJeu = [intention === "enigme" ? t.suggestionChasse : t.suggestionEnigme, t.suggestionExpedition];
       return {
-        type: "conversation", intention: `guide-${intention}`, texte: t.guide[intention](carte.notion.titre, carte.duJour), cartes: [carte],
+        type: "conversation", intention: `guide-${intention}`, cartes: [carte],
+        // Lot G : aucune notion dans la langue demandée → contenu français, signalé comme une traduction manquante.
+        texte: `${carte.traduite ? "" : `${t.traductionManquante} `}${t.guide[intention](carte.notion.titre, carte.duJour)}`,
         suggestions: relancesJeu, sources: sourcesDePages(index, [carte.notion.id], langue, origine)
       };
     }
@@ -402,6 +406,7 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : "llm-indisponible" }));
     if (quota) return { statut: 429, donnees: { type: "refus", texte: t().quotaLlm } };
     // Lia V4 : sortie invalide ou fournisseurs indisponibles → repli déterministe sur la page et ses repères.
+    ctx.waitUntil(noterQualite(env, { module: "tuteur", statut: "repli" }));
     const cartes = cartesMaquette(catalogueDe(env).index, page.id);
     return {
       statut: 200,

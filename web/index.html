@@ -605,7 +605,7 @@
     </button>
     <button type="button" class="bouton-icone fermer-croix" id="fermer-chat" data-i18n-aria="chatFermer"></button>
   </div>
-  <ol id="fil" aria-live="polite"></ol>
+  <!-- La saisie reste au-dessus des réponses : le fil défile dessous (sprint « Lia, cap et positionnement », lot A). -->
   <div class="zone-saisie">
     <form id="formulaire" autocomplete="off">
       <label for="question" class="visuellement-cache" data-i18n="placeholder"></label>
@@ -613,6 +613,7 @@
       <button type="submit" data-i18n="envoyer"></button>
     </form>
   </div>
+  <ol id="fil" aria-live="polite"></ol>
 </section>
 
 <nav class="nav-mobile" data-nav-groupe="mobile" data-i18n-aria="navigationMobile">
