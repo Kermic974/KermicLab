@@ -1763,3 +1763,8 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .bulle-navigation { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bulle-navigation[hidden] { display: none; }
 .bulle-navigation .puce { font-size: .8rem; padding: 4px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Première réponse en aperçu : l'essentiel de la notion, puis « Ouvrir la notion ». */
+.apercu-notion { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; background: var(--surface); }
+.apercu-notion figcaption { font-size: .78rem; font-weight: 700; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.apercu-notion blockquote { margin: 0; }
+.carte-maquette iframe[hidden] { display: none; }

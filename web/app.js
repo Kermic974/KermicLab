@@ -4630,7 +4630,19 @@ function ajouterAttente() {
   return li;
 }
 
-function carteMaquette(maquette) {
+/**
+ * Première réponse (demande du propriétaire) : l'essentiel de la notion, tiré de sa page par le serveur, cité comme
+ * source ; la page complète s'ouvre ensuite à la demande, dans le fil.
+ */
+function apercuNotion(apercu) {
+  if (typeof apercu?.texte !== "string" || !apercu.texte.trim()) return null;
+  const bloc = element("figure", { classe: "apercu-notion" });
+  if (typeof apercu.titre === "string" && apercu.titre) bloc.append(element("figcaption", { texte: apercu.titre }));
+  bloc.append(element("blockquote", { texte: apercu.texte }));
+  return bloc;
+}
+
+function carteMaquette(maquette, { replie = false } = {}) {
   const carte = element("div", { classe: "carte-maquette" });
   const entete = element("div", { classe: "carte-entete" });
   const titre = element("div", { classe: "carte-titre" });
@@ -4648,11 +4660,13 @@ function carteMaquette(maquette) {
   });
   lien.title = t("ouvrirPage");
   lien.dataset.i18nTitle = "ouvrirPage";
-  const bascule = element("button", { classe: "secondaire petit-bouton", cle: "reduire", attributs: { type: "button", "aria-expanded": "true" } });
+  const bascule = element("button", { classe: replie ? "bouton petit-bouton" : "secondaire petit-bouton", cle: replie ? "ouvrirNotionChat" : "reduire", attributs: { type: "button", "aria-expanded": String(!replie) } });
   actions.append(bascule, lien);
   entete.append(titre, actions);
 
-  const cadre = element("iframe", { attributs: { src: maquette.url, title: maquette.titre, loading: "lazy" } });
+  // Repliée (première réponse en aperçu) : la page n'est chargée qu'à l'ouverture.
+  const cadre = element("iframe", { attributs: { ...(replie ? {} : { src: maquette.url }), title: maquette.titre, loading: "lazy" } });
+  cadre.hidden = replie;
   // Même origine que le chat : pas d'allow-same-origin, pour que la maquette reste isolée de la page.
   // Les modules compatibles confient leur progression locale au tableau de bord par postMessage.
   cadre.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
@@ -4662,7 +4676,10 @@ function carteMaquette(maquette) {
     bascule.setAttribute("aria-expanded", String(!ouvert));
     bascule.dataset.i18n = ouvert ? "afficher" : "reduire";
     bascule.textContent = t(bascule.dataset.i18n);
+    bascule.className = "secondaire petit-bouton";
+    if (!ouvert && !cadre.getAttribute("src")) cadre.src = maquette.url;
     cadre.hidden = ouvert;
+    if (!ouvert) defiler(carte.closest("li") ?? carte, "start");
   });
   carte.append(entete, cadre);
   return carte;
@@ -4718,7 +4735,7 @@ function listeSources(sources) {
       // Une page du catalogue s'ouvre dans la bulle, sans quitter KermicLab (Ctrl ou clic du milieu : nouvel onglet).
       if (source.type === "kermiclab" || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      ouvrirNotion(notionParId(source.id) ?? { id: source.id, titre: source.titre });
+      ouvrirNotion(notionParId(source.id) ?? { id: source.id, titre: source.titre }, { ancre: url.hash });
     });
     ligne.append(lienSource, element("span", { classe: "source-description", texte: source.description }));
     // Lot F1 : relecture humaine de la page citée, dans sa version publiée.
@@ -5171,7 +5188,7 @@ function texteAvecNotes(texte, segments, sources) {
   return p;
 }
 
-function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments }) {
+function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu }) {
   const { li, bulle } = creerMessage();
   if (conversation) li.classList.add("conversation");
   bulle.append(llm ? texteAvecNotes(texte, segments, sources) : element("p", { classe: "texte", texte }));
@@ -5186,7 +5203,9 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
   if (maquette) {
     li.classList.add("maquette");
     li.dataset.maquette = maquette.id;
-    bulle.append(carteMaquette(maquette));
+    const resume = apercuNotion(apercu);
+    if (resume) bulle.append(resume);
+    bulle.append(carteMaquette(maquette, { replie: Boolean(resume) }));
     etat.notionCourante = maquette.id;
     bulle.append(barreLia(maquette.id));
   }
@@ -5997,14 +6016,16 @@ function decouvrirEnSilence(type, id) {
  * Ouvre une notion depuis le tableau de bord (catalogue, reprise, suggestion, mini-lab) dans une bulle par-dessus
  * la page, sans l'ajouter au fil du chat ni appeler le chat (zéro token, comme le routage par mots-clés).
  */
-function ouvrirNotion(n) {
+function ouvrirNotion(n, { ancre = "" } = {}) {
   // Navigation dans la bulle : la notion affichée rejoint l'historique du bouton « Retour ».
   const bulleOuverte = $("#bulle-lab").open ? $("#bulle-lab").dataset.notion : null;
   if (bulleOuverte && bulleOuverte !== n.id && !etat.retourBulle) historiqueBulle.push(bulleOuverte);
   etat.retourBulle = false;
   etat.notionCourante = n.id;
   const type = etat.registre.typeDe(n.id) ?? "notion";
-  const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}`;
+  // Lot 3 : une source citée ouvre l'onglet et le passage exacts (« #onglet=…&bloc=… », lus par le gabarit).
+  const fragment = /^#onglet=[a-z-]{1,30}(?:&bloc=\d{1,3})?$/.test(ancre) ? ancre : "";
+  const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}${fragment}`;
   ouvrirBulle(n, url);
   // Le temps passé dans la bulle est attribué à cette expérience jusqu'à sa fermeture.
   etat.moteur?.contexte({ section: sectionDe(etat.ecran), experience: `${type}:${n.id}` });

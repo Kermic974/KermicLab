@@ -13,7 +13,7 @@ import { estRouteRelecture, gererApiRelectures, reinitialiserRelectures } from "
 import { compteDeSession, estRouteCompteLocal, gererApiCompteLocal, purgerCompteLocal } from "./compte-local.js";
 import { estRouteFamille, gererApiFamille, noterConsommationDeRequete, purgerFamille } from "./famille.js";
 import { estRouteProfesseur, gererApiProfesseur, purgerProfesseur } from "./professeur.js";
-import { documentsTuteur, questionDeSuivi, relancesContexte, sourcesCitees } from "./contexte-llm.js";
+import { ancrePassage, apercuDePage, documentsTuteur, questionDeSuivi, relancesContexte, sourcesCitees } from "./contexte-llm.js";
 import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmActive, purgerSessionsLlm, sessionPourIdee, sessionSansPage } from "./session-llm.js";
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
@@ -267,11 +267,15 @@ function reponseGuide(env, langue, origine, intention, notion, profil) {
       : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart, undefined, langue);
     if (carte) {
       const relancesJeu = [intention === "enigme" ? t.suggestionChasse : t.suggestionEnigme, t.suggestionExpedition];
+      // Lot 3 : la source mène à l'onglet de la question (et à l'exercice pour une énigme ; pas au niveau pour une chasse,
+      // ce serait donner la réponse).
+      const sourcesJeu = sourcesDePages(index, [carte.notion.id], langue, origine)
+        .map((s) => ({ ...s, url: `${s.url}${ancrePassage(carte.onglet, intention === "enigme" ? carte.bloc : null)}` }));
       return {
         type: "conversation", intention: `guide-${intention}`, cartes: [carte],
         // Lot G : aucune notion dans la langue demandée → contenu français, signalé comme une traduction manquante.
         texte: `${carte.traduite ? "" : `${t.traductionManquante} `}${t.guide[intention](carte.notion.titre, carte.duJour)}`,
-        suggestions: relancesJeu, sources: sourcesDePages(index, [carte.notion.id], langue, origine)
+        suggestions: relancesJeu, sources: sourcesJeu
       };
     }
   }
@@ -314,12 +318,18 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
     ...(expedition(index, id)?.etapes.length > 1 ? [t.suggestionExpedition] : []),
     ...(carteDestination(index, id) ? [t.suggestionMetiers] : [])
   ].slice(0, MAX_RELANCES - 1);
+  // Première réponse (demande du propriétaire) : l'essentiel de la notion, à approfondir en ouvrant la page.
+  const langueSource = traduite ? langue : "fr";
+  const apercu = apercuDePage(catalogueDe(env).pages[id]?.[langueSource], m);
+  const ancre = apercu ? ancrePassage(apercu.onglet, apercu.bloc) : "";
   return avecRepereAdulte({
     type: "maquette",
+    ...(apercu ? { apercu } : {}),
     cartes,
-    sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin),
+    // La page servie est citée en premier, à l'endroit d'où vient l'aperçu (lot 3).
+    sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin).map((s, i) => (i === 0 && s.id === id ? { ...s, url: `${s.url}${ancre}` } : s)),
     suggestions: [...relanceGuide, ...suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES - relanceGuide.length })],
-    texte: traduite ? t.maquette(m.titre) : `${t.traductionManquante} ${t.maquette(m.titre)}`,
+    texte: `${traduite ? "" : `${t.traductionManquante} `}${apercu ? t.maquetteApercu(m.titre) : t.maquette(m.titre)}`,
     maquette: { id: m.id, titre: m.titre, version: m.version, langue: traduite ? langue : "fr", url: urlMaquette(requete, m.id, traduite ? langue : "fr") }
   }, id, profil, langue);
 }

@@ -72,7 +72,8 @@ test("énigmes numériques (lot G) : réponse, tolérance, unité et solution ga
   ] } };
   const e = exercicesEnigme(c);
   assert.deepEqual(e.map((x) => [x.onglet, x.format]), [["application", "qcm"], ["application", "nombre"], ["mise-en-situation", "qcm"]]);
-  assert.deepEqual(e[1], { onglet: "application", format: "nombre", titre: "Hypoténuse", question: "Combien ?", reponse: 15, tolerance: 0.1, unite: "cm", solution: "√225 = 15" });
+  assert.deepEqual(e[1], { onglet: "application", format: "nombre", bloc: 2, titre: "Hypoténuse", question: "Combien ?", reponse: 15, tolerance: 0.1, unite: "cm", solution: "√225 = 15" });
+  assert.deepEqual(e.map((x) => x.bloc), [1, 2, 1], "rang de l'exercice dans son onglet (ancre de la source)");
 });
 
 test("langue (lot G) : notions de la langue demandée, sinon contenu français signalé", () => {

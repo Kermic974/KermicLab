@@ -928,6 +928,40 @@ test("Lia : « Me positionner pour devenir infirmier » prépare le test avec la
   await contexte.close();
 });
 
+test("première réponse : aperçu de la notion d'abord, page chargée seulement à l'ouverture", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  await simulerApi(page);
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({
+      type: "maquette", texte: "Voici l'essentiel sur « Le cercle trigonométrique ». Pour aller plus loin, ouvre la notion.",
+      apercu: { texte: "Imagine une grande roue de rayon 1 : le cosinus dit de combien la nacelle est à droite du centre.", titre: "Intuition", onglet: "explication" },
+      maquette: { id: "trigo-cercle", titre: "Le cercle trigonométrique", version: "1.0.0", langue: "fr", url: `${api}/maquettes/trigo-cercle?lang=fr` },
+      suggestions: [], sources: [{ type: "maquette", id: "trigo-cercle", titre: "Le cercle trigonométrique", version: "1.0.0", langue: "fr", description: "v1.0.0", url: `${api}/maquettes/trigo-cercle?lang=fr` }]
+    })
+  }));
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.fill("#question", "c'est quoi le cosinus ?");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li.maquette").last();
+  await bulle.locator(".apercu-notion").waitFor();
+  assert.match(await bulle.locator(".apercu-notion").textContent(), /^IntuitionImagine une grande roue/);
+  const cadre = bulle.locator(".carte-maquette iframe");
+  assert.equal(await cadre.isHidden(), true, "la page n'est pas affichée d'emblée");
+  assert.equal(await cadre.getAttribute("src"), null, "ni chargée");
+  await capturer(page, "chat-apercu-notion");
+  const ouvrirNotion = bulle.locator(".carte-maquette .carte-actions button");
+  assert.equal(await ouvrirNotion.textContent(), "Ouvrir la notion");
+  await ouvrirNotion.click();
+  assert.match(await cadre.getAttribute("src"), /\/maquettes\/trigo-cercle\?lang=fr$/);
+  await page.frameLocator("#fil > li.maquette iframe").locator("[role=tab]").first().waitFor();
+  assert.equal(await ouvrirNotion.textContent(), "Réduire");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche sans accents, ouverture directe", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 800 } });
   const requetes = await simulerApi(page);

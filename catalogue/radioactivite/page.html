@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-0jwKK1yB+3sGl20eic1VPbMH9DeEjkaI7vyPr+83//M='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-pg93Ed/fysp7CZ6q9lAUTo5Y3fOYQ/nGZ2fUTfgvAK8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>La radioactivité – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -288,6 +288,8 @@ footer { max-width: 760px; margin: 0 auto; padding: 16px; color: var(--doux); fo
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 .exercice .indice-bouton:not([hidden]) { display: block; }
+/* Passage cité par une source de Lia (ancre #onglet=…&bloc=…). */
+.bloc-cite { outline: 3px solid var(--accent, #3d4fd6); outline-offset: 3px; border-radius: 10px; }
 </style>
 <script id="trophees" data-inclure="gabarit/jeux/trophees.js">
 // Pont local des pages autonomes : aucun réseau, et aucun accès au stockage du parent.
@@ -777,6 +779,29 @@ const Evenements = (() => {
   const memo = actifs.findIndex((o) => o.id === stockage.lire("onglet"));
   choisir(memo >= 0 ? memo : 0);
   majEtoiles();
+
+  /* ---------- Ancre « #onglet=<id>&bloc=<n> » : une source citée ouvre le passage exact (ADR 0046) ---------- */
+  function suivreAncre() {
+    const ancre = new URLSearchParams(location.hash.slice(1));
+    const i = actifs.findIndex((o) => o.id === ancre.get("onglet"));
+    if (i < 0) return;
+    choisir(i);
+    const panneau = document.getElementById(`panneau-${actifs[i].id}`);
+    const n = Number(ancre.get("bloc"));
+    if (!Number.isInteger(n) || n < 1) return;
+    const blocs = actifs[i].id === "explication" ? panneau.querySelectorAll(":scope > details")
+      : actifs[i].id === "memo" ? panneau.querySelectorAll(":scope > .exemple")
+        : panneau.querySelectorAll(":scope > .exercice");
+    const bloc = blocs[n - 1];
+    // Une étape du défi encore verrouillée n'est pas dévoilée : l'onglet suffit.
+    if (!bloc || bloc.hidden) return;
+    if (bloc.tagName === "DETAILS") bloc.open = true;
+    document.querySelectorAll(".bloc-cite").forEach((x) => x.classList.remove("bloc-cite"));
+    bloc.classList.add("bloc-cite");
+    bloc.scrollIntoView({ block: "start" });
+  }
+  suivreAncre();
+  window.addEventListener("hashchange", suivreAncre);
 
   document.getElementById("connexion").hidden = !CONFIG.connexionActive;
   window.kermiclab = { META, registre, CONFIG, lireNombre };

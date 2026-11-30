@@ -19,14 +19,17 @@ export function exercicesEnigme(contenu) {
   ];
   const qcm = new Set(exercicesQcm(contenu).map((e) => e.question));
   const sortie = [];
+  const rangs = { application: 0, "mise-en-situation": 0 };
   for (const [onglet, e] of sources) {
+    // Rang de l'exercice dans son onglet (lot 3 : ancre « #onglet=…&bloc=… » de la source).
+    const bloc = (rangs[onglet] += 1);
     if (e?.type === "qcm") {
       const q = exercicesQcm({ application: { exercices: [e] } })[0];
-      if (q && qcm.has(q.question)) sortie.push({ ...q, onglet, format: "qcm" });
+      if (q && qcm.has(q.question)) sortie.push({ ...q, onglet, format: "qcm", bloc });
     } else if (e?.type === "nombre" && texteValide(e.question) && nombreValide(e.reponse)
       && (e.tolerance === undefined || (nombreValide(e.tolerance) && e.tolerance >= 0))) {
       sortie.push({
-        onglet, format: "nombre", titre: nettoyer(e.titre), question: nettoyer(e.question), reponse: e.reponse,
+        onglet, format: "nombre", bloc, titre: nettoyer(e.titre), question: nettoyer(e.question), reponse: e.reponse,
         ...(e.tolerance !== undefined ? { tolerance: e.tolerance } : {}),
         ...(texteValide(e.unite, 40) ? { unite: nettoyer(e.unite) } : {}),
         ...(texteValide(e.solution, 600) ? { solution: nettoyer(e.solution) } : {}),

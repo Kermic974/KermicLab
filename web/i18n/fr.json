@@ -44,6 +44,7 @@
   "guideBoussole": "Ta boussole",
   "guideBoussoleMatiere": "{matiere} : {n} notion(s) découverte(s)",
   "guideBoussoleProchaine": "Prochaine étape conseillée",
+  "ouvrirNotionChat": "Ouvrir la notion",
   "bulleNavigationAria": "Naviguer entre les notions",
   "bulleRetour": "Revenir à « {titre} »",
   "bulleAvant": "Avant :",

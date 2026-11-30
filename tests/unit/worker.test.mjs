@@ -731,7 +731,7 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
       if (s.type === "kermiclab") { assert.equal(s.chemin, "confidentialite.html", cas); continue; }
       if (s.type === "donnees-ouvertes") { assert.match(s.url, /^https:\/\/(?:www\.)?data\.(?:gouv|education\.gouv)\.fr\//, cas); assert.match(s.description, /Licence/, cas); continue; }
       assert.equal(s.type, "maquette", cas);
-      assert.match(s.url, /^https:\/\/api\.kermiclab\.test\/maquettes\/[a-z0-9-]+\?lang=(fr|en)$/, cas);
+      assert.match(s.url, /^https:\/\/api\.kermiclab\.test\/maquettes\/[a-z0-9-]+\?lang=(fr|en)(?:#onglet=[a-z-]+(?:&bloc=\d+)?)?$/, cas);
       assert.equal(s.version, versions.get(s.id), `${cas} : ${s.id}`);
     }
     return r;
@@ -840,4 +840,16 @@ test("Lia (V5) : énigme et chasse aux sources sans modèle, sur la notion ouver
   assert.ok(c.choix.includes(c.choix[c.bonne]));
   assert.deepEqual(chasse.donnees.suggestions, ["Une énigme", "Lance une expédition"]);
   assert.equal(claude.appels.length, 0);
+});
+
+test("première réponse : l'essentiel de la notion, tiré de sa page, à approfondir en ouvrant la notion", async () => {
+  const r = await chat({ message: "c'est quoi le théorème de Pythagore ?", langue: "fr" });
+  assert.equal(r.donnees.type, "maquette");
+  assert.match(r.donnees.texte, /^Voici l'essentiel sur « Le théorème de Pythagore »\. Pour aller plus loin, ouvre la notion/);
+  assert.equal(r.donnees.apercu.onglet, "explication");
+  assert.ok(r.donnees.apercu.texte.length > 40 && r.donnees.apercu.texte.length <= 430, r.donnees.apercu.texte);
+  assert.match(r.donnees.apercu.texte, /carré/);
+  assert.equal(r.donnees.sources[0].id, "pythagore", "la page d'où vient l'aperçu est citée");
+  const jeu = await chat({ message: "je veux jouer aux échecs", langue: "fr" });
+  assert.ok(jeu.donnees.apercu.texte.length > 10, "un jeu : le résumé de sa fiche");
 });

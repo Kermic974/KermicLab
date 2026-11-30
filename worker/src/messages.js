@@ -2,6 +2,7 @@
 export const MESSAGES = {
   fr: {
     maquette: (titre) => `Voici la page « ${titre} ». Explore les onglets dans l'ordre que tu veux !`,
+    maquetteApercu: (titre) => `Voici l'essentiel sur « ${titre} ». Pour aller plus loin, ouvre la notion : explication complète, exercices et défi.`,
     donneesPersonnelles: "Attention : ne partage jamais ton nom, ton adresse, ton école, ton numéro ou ta photo. Pose-moi plutôt ta question sur ce que tu veux apprendre.",
     inapproprie: "Je ne peux pas parler de ce sujet ici. Je suis là pour t'aider à apprendre : maths, sciences, langues… Quelle notion veux-tu découvrir ?",
     tropLong: "Ton message est trop long. Essaie de poser ta question en quelques phrases.",
@@ -69,6 +70,7 @@ export const MESSAGES = {
   },
   en: {
     maquette: (titre) => `Here is the page "${titre}". Explore the tabs in any order you like!`,
+    maquetteApercu: (titre) => `Here is the gist of "${titre}". To go further, open the concept: full explanation, exercises and challenge.`,
     donneesPersonnelles: "Careful: never share your name, address, school, phone number or photo. Ask me about what you want to learn instead.",
     inapproprie: "I can't talk about that here. I'm here to help you learn: maths, science, languages… What would you like to discover?",
     tropLong: "Your message is too long. Try asking your question in a few sentences.",
