@@ -10,7 +10,7 @@
       "titre": "Intuition : le globe",
       "niveau": "pour démarrer",
       "paragraphes": [
-        "La Terre compte **cinq océans** (Pacifique, Atlantique, Indien, Arctique, Austral) et **sept continents** (Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe, Océanie).",
+        "La Terre compte **cinq océans** (Pacifique, Atlantique, Indien, Arctique, Austral) et **six continents** (Afrique, Amérique, Antarctique, Asie, Europe, Océanie).",
         "Plus de **8 milliards d'habitants** vivent sur Terre. L'Asie est le continent le plus peuplé."
       ],
       "exemple": {
@@ -21,7 +21,7 @@
           "L'Antarctique n'a pas d'habitants permanents."
         ]
       },
-      "aRetenir": "7 continents, 5 océans."
+      "aRetenir": "6 continents, 5 océans."
     },
     {
       "titre": "Les mégapoles",
@@ -47,11 +47,11 @@
       {
         "type": "nombre",
         "question": "Combien de continents compte-t-on ?",
-        "reponse": 7,
+        "reponse": 6,
         "indices": [
           "Compte-les en les nommant."
         ],
-        "solution": "Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe, Océanie.",
+        "solution": "Afrique, Amérique, Antarctique, Asie, Europe, Océanie : 6 continents.",
         "titre": "Exercice 1"
       },
       {
@@ -106,13 +106,13 @@
         "titre": "Exercice 2",
         "question": "Sur quel continent se trouve São Paulo ?",
         "choix": [
-          "L'Amérique du Sud",
-          "L'Amérique du Nord",
+          "L'Amérique",
+          "L'Afrique",
           "L'Asie",
           "L'Europe"
         ],
         "bonne": 0,
-        "explication": "São Paulo est au Brésil."
+        "explication": "São Paulo est au Brésil, en Amérique du Sud."
       }
     ],
     "conclusion": "Tour du monde réussi !"

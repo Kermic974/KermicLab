@@ -2,7 +2,7 @@
 id: monde-en-villes-cm
 titre: La Terre : continents, océans et villes du monde
 sujet: geographie/monde-en-villes-cm
-version: 1.0.2
+version: 1.0.3
 date: 2026-11-21
 niveau: primaire
 classes: CM2
@@ -16,7 +16,7 @@ mots-cles:
   - megapoles
   - repartition des hommes sur la terre
   - planisphere continents
-  - les sept continents
+  - les six continents
   - mondialisation cm2
 questions:
   - Quels sont les continents et les océans ?

@@ -11,7 +11,7 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "La **Terre** est une planète ronde qui tourne autour du **Soleil**. On la représente par un **globe**. Sur une carte à plat (un **planisphère**), on voit les **continents** (les grandes terres) et les **océans** (les grandes étendues d'eau).",
-        "Il y a 5 océans et 7 continents (Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe, Océanie)."
+        "Il y a 5 océans et 6 continents (Afrique, Amérique, Antarctique, Asie, Europe, Océanie)."
       ],
       "exemple": {
         "titre": "Exemple",
@@ -21,7 +21,7 @@
           "La France est en Europe."
         ]
       },
-      "aRetenir": "7 continents, 5 océans."
+      "aRetenir": "6 continents, 5 océans."
     },
     {
       "titre": "La France et l'Europe",
@@ -47,11 +47,11 @@
       {
         "type": "nombre",
         "question": "Combien de continents y a-t-il ?",
-        "reponse": 7,
+        "reponse": 6,
         "indices": [
           "Compte-les."
         ],
-        "solution": "Afrique, Amériques (2), Antarctique, Asie, Europe, Océanie.",
+        "solution": "Afrique, Amérique, Antarctique, Asie, Europe, Océanie : 6 continents.",
         "titre": "Exercice 1"
       },
       {

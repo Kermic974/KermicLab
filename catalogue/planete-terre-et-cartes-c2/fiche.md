@@ -2,7 +2,7 @@
 id: planete-terre-et-cartes-c2
 titre: La planète Terre : continents et océans
 sujet: geographie/planete-terre-et-cartes-c2
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CE2
