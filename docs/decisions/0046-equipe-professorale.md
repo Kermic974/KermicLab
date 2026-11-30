@@ -23,6 +23,8 @@ au collège et au lycée. La spécification proposait six points à arbitrer.
 4. **CP et CE1** : choix guidés (boutons) et saisie libre courte, tous deux disponibles.
 5. **Portraits photoréalistes** et trombinoscope public sur `/equipe`. Images générées de personnes qui n'existent pas, ou
    modèles sous cession de droit à l'image ; mention « Professeur numérique, image générée » sur chaque portrait.
+   En attendant les photos validées, les avatars vectoriels dessinés (`web/equipe/<id>.svg`) sont affichés ; ils restent
+   ensuite l'image de repli (décision du propriétaire du 2026-11-30).
 
 ## Conséquences
 
