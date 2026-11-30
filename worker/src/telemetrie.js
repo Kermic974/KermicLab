@@ -51,12 +51,27 @@ export async function mesurerAppel(env, { module, fournisseur, modele }, appeler
   return r;
 }
 
+/** Suffixe des lignes de qualité des réponses : des compteurs, pas des appels aux modèles. */
+export const SUFFIXE_QUALITE = "-qualite";
+/** Résultats possibles d'une réponse de modèle, après validation par le serveur (lot E du sprint « Lia, cap et positionnement »). */
+export const STATUTS_QUALITE = Object.freeze(["valide", "citation-refusee", "sortie-invalide", "refus-modele", "repli"]);
+
+/**
+ * Qualité d'une réponse de modèle (sortie validée, citations refusées, repli sans IA) : un compteur de plus dans
+ * `telemetrie_llm`, module suffixé `-qualite`, sans tokens ni texte. Exclu des totaux d'appels.
+ */
+export function noterQualite(env, { module, fournisseur = "aucun", modele = "-", statut }, maintenant = Date.now()) {
+  if (!STATUTS_QUALITE.includes(statut)) return Promise.resolve();
+  return enregistrerAppel(env, { module: `${module}${SUFFIXE_QUALITE}`, fournisseur, modele, statut }, maintenant);
+}
+
 /** Synthèse des `jours` derniers jours pour le back-office : totaux, par jour, par modèle et par module. */
 export async function syntheseTelemetrie(env, jours = 7, maintenant = Date.now()) {
   const depuis = new Date(maintenant - jours * 86400000).toISOString().slice(0, 13);
   const somme = "sum(appels) AS appels, sum(tokens_entree) AS tokensEntree, sum(tokens_sortie) AS tokensSortie, sum(duree_ms) AS dureeMs, sum(pseudonymisations) AS pseudonymisations";
+  const appelsSeuls = `module NOT LIKE '%${SUFFIXE_QUALITE}'`;
   const lire = async (colonnes, groupe) => (await env.DB.prepare(
-    `SELECT ${colonnes}, ${somme} FROM telemetrie_llm WHERE heure >= ? GROUP BY ${groupe} ORDER BY ${groupe}`
+    `SELECT ${colonnes}, ${somme} FROM telemetrie_llm WHERE heure >= ? AND ${appelsSeuls} GROUP BY ${groupe} ORDER BY ${groupe}`
   ).bind(depuis).all()).results ?? [];
   const [parJour, parModele, parModule, parStatut] = await Promise.all([
     lire("substr(heure, 1, 10) AS jour", "substr(heure, 1, 10)"),
@@ -64,8 +79,12 @@ export async function syntheseTelemetrie(env, jours = 7, maintenant = Date.now()
     lire("module", "module"),
     lire("statut", "statut")
   ]);
-  const total = (await env.DB.prepare(`SELECT ${somme} FROM telemetrie_llm WHERE heure >= ?`).bind(depuis).first()) ?? {};
-  return { jours, total: Object.fromEntries(Object.entries(total).map(([k, v]) => [k, v ?? 0])), parJour, parModele, parModule, parStatut };
+  const total = (await env.DB.prepare(`SELECT ${somme} FROM telemetrie_llm WHERE heure >= ? AND ${appelsSeuls}`).bind(depuis).first()) ?? {};
+  const qualite = (await env.DB.prepare(
+    `SELECT substr(module, 1, length(module) - ${SUFFIXE_QUALITE.length}) AS module, fournisseur, modele, statut, sum(appels) AS n
+     FROM telemetrie_llm WHERE heure >= ? AND module LIKE '%${SUFFIXE_QUALITE}' GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4`
+  ).bind(depuis).all()).results ?? [];
+  return { jours, total: Object.fromEntries(Object.entries(total).map(([k, v]) => [k, v ?? 0])), parJour, parModele, parModule, parStatut, qualite };
 }
 
 /** Efface la télémétrie plus ancienne que `jours` jours (cron quotidien). */

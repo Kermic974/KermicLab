@@ -4,7 +4,7 @@
 // ne vient du navigateur. Les sources sont toujours construites ici, jamais par un modèle.
 import { routerLocal } from "./router.js";
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
-import { carteChasse, choisir, exercicesQcm } from "./enigmes.js";
+import { carteChasse, choisir, exercicesEnigme } from "./enigmes.js";
 import { contenuDePage } from "./contexte-llm.js";
 
 /** Plafonds d'affichage des cartes (V1) : peu d'éléments, pour rester lisible sur mobile. */
@@ -28,13 +28,24 @@ const rangNiveau = (m) => {
   return i < 0 ? ORDRE_NIVEAUX.length : i;
 };
 
+/**
+ * Relecture humaine d'une fiche (lot F1) : date si la version relue est la version publiée, sinon « à revoir »
+ * (la notion a changé depuis), sinon rien. Vient de `relecture` dans l'index (scripts/lib/catalogue.mjs).
+ */
+export function etatRelecture(maquette) {
+  const r = maquette?.relecture;
+  if (!r?.date || !r.version) return {};
+  return r.version === maquette.version ? { relue: r.date } : { aRevoir: true };
+}
+
 /** Source « page du catalogue » : même forme que celle du tuteur IA (contexte-llm.js), avec son type. */
 export function sourceMaquette(maquette, langue, origine) {
   const langueSource = maquette.langues?.includes(langue) ? langue : "fr";
   return {
     type: "maquette", id: maquette.id, titre: maquette.titre, version: maquette.version, langue: langueSource,
     description: `${maquette.titre} — ${maquette.sujet} · v${maquette.version}`,
-    url: `${origine}/maquettes/${encodeURIComponent(maquette.id)}?lang=${langueSource}`
+    url: `${origine}/maquettes/${encodeURIComponent(maquette.id)}?lang=${langueSource}`,
+    ...etatRelecture(maquette)
   };
 }
 
@@ -108,7 +119,7 @@ export function cartesMaquette(index, id) {
   const m = parId.get(id);
   if (!m) return [];
   const cartes = [{
-    type: "lieu", id: m.id, titre: m.titre, version: m.version, onglets: m.onglets?.length ?? 0,
+    type: "lieu", id: m.id, titre: m.titre, version: m.version, onglets: m.onglets?.length ?? 0, ...etatRelecture(m),
     ...(m.duree ? { duree: m.duree } : {}), ...(m.niveaux ? { niveaux: m.niveaux } : {}), ...(m.classes ? { classes: m.classes } : {})
   }];
   if (estJeu(m)) {
@@ -243,23 +254,39 @@ export function reperage(index, intention, id) {
  * Énigme (V5) : un QCM publié de la notion ouverte, ou l'énigme du jour (même pour tous le même jour). La bonne réponse
  * voyage avec la carte : c'est un contenu public, la vérification se fait sur l'appareil.
  */
-export function carteEnigme(catalogue, notion, jour, donnees = GUIDE_DONNEES) {
+/**
+ * Notions visibles dans la langue demandée (lot G). Si aucune ne l'est, toutes, et `traduite` vaut false : la réponse
+ * le signale (la page française est servie, comme pour une traduction manquante).
+ */
+function visiblesDansLangue(index, langue) {
+  const dansLangue = index.maquettes.filter((m) => (m.langues ?? ["fr"]).includes(langue)).map((m) => m.id);
+  return dansLangue.length || langue === "fr"
+    ? { visibles: new Set(dansLangue), traduite: true }
+    : { visibles: new Set(index.maquettes.map((m) => m.id)), traduite: false };
+}
+
+/** Contenu d'une page dans la langue demandée, sinon en français. */
+const contenuDans = (catalogue, id, langue) => contenuDePage(catalogue.pages[id]?.[langue] ?? catalogue.pages[id]?.fr);
+
+export function carteEnigme(catalogue, notion, jour, donnees = GUIDE_DONNEES, langue = "fr") {
   const index = catalogue.index;
-  const visibles = new Set(index.maquettes.map((m) => m.id));
+  const { visibles, traduite } = visiblesDansLangue(index, langue);
   const choix = choisir(donnees.enigmes ?? {}, visibles, notion, jour);
   if (!choix) return null;
-  const e = exercicesQcm(contenuDePage(catalogue.pages[choix.id]?.fr))[choix.rang];
+  const liste = exercicesEnigme(contenuDans(catalogue, choix.id, langue));
+  const rang = liste.length ? choix.rang % liste.length : 0;
+  const e = liste[rang];
   if (!e) return null;
-  return { type: "enigme", cle: `${choix.id}-${choix.rang}`, duJour: choix.duJour, notion: lien(relations(index).parId.get(choix.id)), ...e };
+  return { type: "enigme", cle: `${choix.id}-${rang}`, duJour: choix.duJour, traduite, notion: lien(relations(index).parId.get(choix.id)), ...e };
 }
 
 /** Chasse aux sources (V5) : une phrase de l'explication à retrouver dans la page, en choisissant son niveau. */
-export function carteChasseSources(catalogue, notion, jour, nullePart, donnees = GUIDE_DONNEES) {
+export function carteChasseSources(catalogue, notion, jour, nullePart, donnees = GUIDE_DONNEES, langue = "fr") {
   const index = catalogue.index;
-  const visibles = new Set(index.maquettes.map((m) => m.id));
+  const { visibles, traduite } = visiblesDansLangue(index, langue);
   const choix = choisir(donnees.chasses ?? {}, visibles, notion, jour);
   if (!choix) return null;
-  const c = carteChasse(contenuDePage(catalogue.pages[choix.id]?.fr), choix.rang, nullePart);
+  const c = carteChasse(contenuDans(catalogue, choix.id, langue), choix.rang, nullePart);
   if (!c) return null;
-  return { type: "chasse", cle: `${choix.id}-${choix.rang}`, duJour: choix.duJour, notion: lien(relations(index).parId.get(choix.id)), onglet: "explication", ...c };
+  return { type: "chasse", cle: `${choix.id}-${choix.rang}`, duJour: choix.duJour, traduite, notion: lien(relations(index).parId.get(choix.id)), onglet: "explication", ...c };
 }

@@ -24,6 +24,9 @@ import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } fro
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
 import { analyserRequete } from "./analyse-requete.js";
+import { noterQualite } from "./telemetrie.js";
+import { cibleDuMessage, intentionPositionnement } from "./positionnement-cible.js";
+import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
 import { actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
@@ -213,6 +216,31 @@ function urlMaquette(requete, id, langue) {
 }
 
 /**
+ * Réponse à « Me positionner … » : carte qui préremplit le configurateur du test sur l'appareil avec les cibles
+ * repérées (identifiants publics). Rien du message n'est gardé ; la cible reste modifiable avant de commencer.
+ */
+function reponsePositionnement(env, langue, message, origine) {
+  const t = messages(langue);
+  const index = catalogueDe(env).index;
+  const cible = cibleDuMessage(message, GUIDE_DONNEES.ciblage);
+  const notion = routerLocal(message, index);
+  const notions = notion && !String(index.maquettes.find((m) => m.id === notion)?.sujet ?? "").startsWith("jeux/") ? [notion] : [];
+  const noms = {
+    metiers: cible.metiers.map((id) => ({ id, nom: GUIDE_DONNEES.ciblage?.metiers?.[id] ?? id })),
+    disciplines: cible.disciplines.map((id) => ({ id, nom: GUIDE_DONNEES.ciblage?.disciplines?.[id] ?? id })),
+    notions: notions.map((id) => ({ id, nom: index.maquettes.find((m) => m.id === id).titre }))
+  };
+  const vide = !cible.matieres.length && !cible.classes.length && !noms.metiers.length && !noms.disciplines.length && !notions.length;
+  return {
+    type: "conversation", intention: "positionnement", texte: vide ? t.positionnementChoisir : t.positionnementPret,
+    cartes: [{ type: "positionnement", cible: { ...cible, notions }, noms }],
+    suggestions: [t.suggestionPositionnementMetier, t.suggestionPositionnementMatiere],
+    // Sources : la page de la notion visée, et les règles d'usage des données (résultats gardés sur l'appareil).
+    sources: [...sourcesDePages(index, notions, langue, origine), sourceKermiclab("confidentialite", langue)]
+  };
+}
+
+/**
  * « Le savais-tu ? » (Lia V3) : repère national réservé aux profils adultes. `profil` est une préférence d'affichage
  * choisie sur l'appareil (pas une autorisation : la donnée est publique) ; un élève ne voit pas ces pourcentages.
  */
@@ -235,11 +263,14 @@ function reponseGuide(env, langue, origine, intention, notion, profil) {
   // V5 : énigme et chasse aux sources, sur la notion ouverte ou « du jour » ; elles citent la page dont elles viennent.
   if (intention === "enigme" || intention === "chasse") {
     const catalogue = catalogueDe(env);
-    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant()) : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart);
+    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant(), undefined, langue)
+      : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart, undefined, langue);
     if (carte) {
       const relancesJeu = [intention === "enigme" ? t.suggestionChasse : t.suggestionEnigme, t.suggestionExpedition];
       return {
-        type: "conversation", intention: `guide-${intention}`, texte: t.guide[intention](carte.notion.titre, carte.duJour), cartes: [carte],
+        type: "conversation", intention: `guide-${intention}`, cartes: [carte],
+        // Lot G : aucune notion dans la langue demandée → contenu français, signalé comme une traduction manquante.
+        texte: `${carte.traduite ? "" : `${t.traductionManquante} `}${t.guide[intention](carte.notion.titre, carte.duJour)}`,
         suggestions: relancesJeu, sources: sourcesDePages(index, [carte.notion.id], langue, origine)
       };
     }
@@ -326,6 +357,13 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     return { statut: 200, donnees: { type: "refus", texte } };
   }
 
+  // 0. Test de positionnement (ADR 0048) : demande reconnue et cible repérée sans modèle, avant le routage du catalogue
+  // (« me positionner sur les fractions » vise la notion, sans ouvrir sa page).
+  if (intentionPositionnement(message)) {
+    ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: "positionnement" }));
+    return { statut: 200, donnees: reponsePositionnement(env, langue, message, origine) };
+  }
+
   // 1. Routage déterministe par mots-clés (zéro token).
   const idLocal = routerLocal(message, catalogueDe(env).index);
   if (idLocal) {
@@ -406,6 +444,7 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : "llm-indisponible" }));
     if (quota) return { statut: 429, donnees: { type: "refus", texte: t().quotaLlm } };
     // Lia V4 : sortie invalide ou fournisseurs indisponibles → repli déterministe sur la page et ses repères.
+    ctx.waitUntil(noterQualite(env, { module: "tuteur", statut: "repli" }));
     const cartes = cartesMaquette(catalogueDe(env).index, page.id);
     return {
       statut: 200,
@@ -628,17 +667,19 @@ async function traiterDefi(requete, env, ctx) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { defis: [] } }; }
   const langue = langueValide(corps?.langue);
-  const perimetre = perimetreDefi(catalogueDe(env), corps ?? {});
-  const limite = generationsDefiParJour(env);
+  // Tests de positionnement (ADR 0048) : mêmes défis IA sur une seule notion, QCM et vrai-faux, quota séparé.
+  const positionnement = corps?.usage === "positionnement";
+  const perimetre = perimetreDefi(catalogueDe(env), positionnement ? { notion: corps?.notion, formats: ["qcm", "vrai-faux"] } : corps ?? {});
+  const limite = positionnement ? lireConfiguration(env).POSITIONNEMENT_GENERATIONS_JOUR : generationsDefiParJour(env);
   const banque = (raison, quota = { limite, utilisees: 0, restantes: limite }) => {
-    ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: "banque", detail: raison }));
+    ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: positionnement ? "positionnement-banque" : "banque", detail: raison }));
     return { statut: 200, donnees: { source: "banque", raison, defis: [], quota } };
   };
   if (corps?.utiliserLlm !== true) return banque("ia-inactive");
   if (!defiIaPossible(env)) return banque("ia-indisponible");
   // Tirage avant toute session ou réservation : un périmètre vide ne coûte ni génération ni cookie.
   const tirages = tirerDefis(catalogueDe(env), perimetre);
-  if (!tirages.length) return banque("perimetre-vide");
+  if (!tirages.length || (positionnement && !perimetre.notion)) return banque("perimetre-vide");
   let session, cookie;
   try {
     ({ session, cookie } = await sessionSansPage(requete, env, SESSION_DEFI));
@@ -648,15 +689,17 @@ async function traiterDefi(requete, env, ctx) {
   }
   const entetes = cookie ? { "set-cookie": cookie } : {};
   const avecCookie = (r) => ({ ...r, entetes });
+  // Quota du positionnement : même table, ligne distincte de celle du défi (aucune donnée de plus).
+  const cleQuota = positionnement ? `${session.id}:positionnement` : session.id;
   let utilisees;
   try {
-    utilisees = await reserverGenerationDefi(env, session.id, limite);
+    utilisees = await reserverGenerationDefi(env, cleQuota, limite);
   } catch {
     console.error("llm quota défi indisponible");
     return avecCookie(banque("ia-indisponible"));
   }
   if (utilisees === null) {
-    const deja = await generationsDefiUtilisees(env, session.id).catch(() => limite);
+    const deja = await generationsDefiUtilisees(env, cleQuota).catch(() => limite);
     return avecCookie(banque("quota", { limite, utilisees: deja, restantes: Math.max(0, limite - deja) }));
   }
   const quota = { limite, utilisees, restantes: Math.max(0, limite - utilisees) };
@@ -695,14 +738,14 @@ async function traiterDefi(requete, env, ctx) {
       break;
     }
   } finally {
-    await libererGenerationDefi(env, session.id).catch(() => console.error("llm libération défi indisponible"));
+    await libererGenerationDefi(env, cleQuota).catch(() => console.error("llm libération défi indisponible"));
   }
   if (!defis.length) {
     const raison = echecs.every((e) => /:(?:http-\d{3}|erreur)$/.test(e)) ? "ia-indisponible" : "sortie-invalide";
     ctx.waitUntil(journaliser(env, { type: "erreur", langue, routage: "defi", detail: echecs.join(" ").slice(0, 200) }));
     return avecCookie(banque(raison, quota));
   }
-  ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: "ia", detail: `valides:${defis.length}` }));
+  ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: positionnement ? "positionnement-ia" : "ia", detail: `valides:${defis.length}` }));
   const origine = new URL(requete.url).origin;
   return avecCookie({
     statut: 200,

@@ -53,3 +53,14 @@ test("Lia (V2) : demandes de repérage reconnues sans modèle, distinctes des qu
     assert.equal(intentionGuide(message), null, message);
   }
 });
+
+test("barre d'actions de Lia : chaque bouton, en français et en anglais, est reconnu sans modèle", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { intentionGuide } = await import("../../worker/src/conversation.js");
+  const attendu = { liaActionAvant: "avant", liaActionApres: "apres", liaActionMetiers: "a-quoi-ca-sert", liaActionExpedition: "expedition", liaActionEnigme: "enigme", liaActionChasse: "chasse" };
+  for (const langue of ["fr", "en"]) {
+    const textes = JSON.parse(await readFile(new URL(`../../web/i18n/${langue}.json`, import.meta.url), "utf8"));
+    for (const [cle, intention] of Object.entries(attendu)) assert.equal(intentionGuide(textes[cle]), intention, `${langue} ${cle}`);
+  }
+  for (const [m, i] of [["Quelle est la prochaine étape ?", "apres"], ["Je dois revoir quoi avant ?", "avant"], ["Next step", "apres"]]) assert.equal(intentionGuide(m), i, m);
+});

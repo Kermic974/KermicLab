@@ -32,6 +32,7 @@ DOCUMENTS_TUTEUR = "2"         # 1 à 3 : la page ouverte, puis ses prérequis, 
 MODELE_DEFI = "custom/haiku"
 DEFI_GENERATIONS_JOUR = "3"    # 0 à 10
 MAX_TOKENS_DEFI = "2000"       # 500 à 3000 ; 2000 : place pour la vérification interne de chaque défi
+POSITIONNEMENT_GENERATIONS_JOUR = "2" # 0 à 5 : questions IA des tests de positionnement, quota séparé (ADR 0048)
 # Mes cahiers : alias de modèle AI Gateway, générations IA par session de 24 h et budget de sortie par génération.
 MODELE_CAHIERS = "custom/sonnet-5-5"
 CAHIERS_GENERATIONS_JOUR = "2" # 0 à 5

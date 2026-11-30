@@ -71,7 +71,7 @@ export function vueTableauDeBord({ derniere = null, disponibles = [], prof = fal
  */
 export const ESPACES = Object.freeze(["accueil", "education", "labs", "metiers", "jeux", "progression", "famille", "professeur", "contributions"]);
 const ESPACE_DES_ECRANS = Object.freeze({
-  education: "education", defi: "education", labs: "labs", metiers: "metiers", jeux: "jeux", progression: "progression",
+  education: "education", defi: "education", positionnement: "education", labs: "labs", metiers: "metiers", jeux: "jeux", progression: "progression",
   famille: "famille", "espace-famille": "famille", suivi: "professeur", classes: "professeur", eleves: "professeur",
   contributions: "contributions",
 });

@@ -145,8 +145,9 @@ export function documentsTuteur(catalogue, id, langue, origine, nombre = 2) {
       passages.push({ id: `P${numero}`, ...p });
     }
     if (!passages.length) continue;
+    const relue = m.relecture?.date && m.relecture.version === m.version ? { relue: m.relecture.date } : {};
     documents.push({
-      id: m.id, titre: m.titre, version: m.version, langue: langueSource, role: rang === 0 ? "page" : "prerequis",
+      ...relue, id: m.id, titre: m.titre, version: m.version, langue: langueSource, role: rang === 0 ? "page" : "prerequis",
       url: `${origine}/maquettes/${encodeURIComponent(m.id)}?lang=${langueSource}`, passages
     });
   }
@@ -175,6 +176,7 @@ export function sourcesCitees(documents, segments, langue) {
     const lieu = [libelles[p.onglet] ?? p.onglet, p.titre].filter(Boolean).join(" · ");
     return {
       type: "maquette", id: d.id, titre: d.titre, version: d.version, langue: d.langue, note: i + 1, passage: c, onglet: p.onglet,
+      ...(d.relue ? { relue: d.relue } : {}),
       description: `${lieu} — v${d.version}`, url: d.url
     };
   });

@@ -15,7 +15,8 @@ export const TROPHEES = Object.freeze([
   { id: "lia-eclaireur", icone: "🔭", cible: 3 },
   { id: "lia-visionnaire", icone: "💼", cible: 3 },
   { id: "lia-sphinx", icone: "🧩", cible: 5 },
-  { id: "lia-detective", icone: "🕵️", cible: 3 }
+  { id: "lia-detective", icone: "🕵️", cible: 3 },
+  { id: "lia-boussole", icone: "🎯", cible: 1 }
 ]);
 /** Énigmes et chasses réussies gardées au plus (identifiants « notion-rang »). */
 export const MAX_REUSSITES = 200;
@@ -79,11 +80,11 @@ export function avancement(etapes, acquise) {
  * découvertes dans plusieurs matières), Visionnaire (métiers découverts depuis « À quoi ça sert ? », V3), Sphinx (énigmes
  * résolues, V5), Détective (chasses aux sources réussies, V5). `textes(id)` → { nom, description } dans la langue courante.
  */
-export function badges(etat, { acquise, matieres }, textes) {
+export function badges(etat, { acquise, matieres, positionnements = 0 }, textes) {
   const e = normaliserEtat(etat);
   const terminees = Object.values(e.expeditions).filter((etapes) => avancement(etapes, acquise).faites === etapes.length).length;
   const valeurs = { "lia-enqueteur": e.sources.length, "lia-cartographe": terminees, "lia-eclaireur": new Set(matieres).size, "lia-visionnaire": e.metiers.length,
-    "lia-sphinx": e.enigmes.length, "lia-detective": e.chasses.length };
+    "lia-sphinx": e.enigmes.length, "lia-detective": e.chasses.length, "lia-boussole": Number.isSafeInteger(positionnements) ? positionnements : 0 };
   return TROPHEES.map(({ id, icone, cible }) => ({
     id, icone, ...textes(id), actuel: Math.min(valeurs[id], cible), cible, obtenu: valeurs[id] >= cible
   }));
