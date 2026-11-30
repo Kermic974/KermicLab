@@ -74,6 +74,10 @@ PETITS_PAS_PLANS_OPUS_JOUR = "2"
 # Hors registre
 GITHUB_REPO = "kermic974/KermicLab"
 ORIGINES_AUTORISEES = "https://www.kermiclab.online,https://kermiclab.online,https://kermiclab.pages.dev,http://localhost:8788"
+# Aperçus Cloudflare Pages (https://<déploiement ou branche>.kermiclab.pages.dev) : désactivés par défaut. Les activer
+# (ORIGINES_APERCU = "kermiclab.pages.dev") permet de tester une PR sur son aperçu, mais tout aperçu du projet, y compris
+# d'une branche non relue, peut alors appeler l'API avec les cookies du visiteur. Décision du propriétaire.
+# ORIGINES_APERCU = "kermiclab.pages.dev"
 AUTH_CALLBACK_URL = "https://kermiclab.online/auth/callback"
 
 [[d1_databases]]

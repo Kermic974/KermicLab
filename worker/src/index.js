@@ -22,7 +22,7 @@ import { intentionConversation, intentionGuide } from "./conversation.js";
 import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
-import { injecterOriginesParent, originesParent } from "./origines-pages.js";
+import { domaineApercu, estOrigineApercu, injecterOriginesParent, originesParent } from "./origines-pages.js";
 import { analyserRequete } from "./analyse-requete.js";
 import { noterQualite } from "./telemetrie.js";
 import { cibleDuMessage, intentionPositionnement } from "./positionnement-cible.js";
@@ -74,7 +74,7 @@ function json(donnees, statut, cors) {
 function enTetesCors(requete, env) {
   const origine = requete.headers.get("origin");
   const autorisees = String(env.ORIGINES_AUTORISEES || "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (origine && (autorisees.includes(origine) || autorisees.includes("*"))) {
+  if (origine && (autorisees.includes(origine) || autorisees.includes("*") || estOrigineApercu(origine, env))) {
     return { "access-control-allow-origin": origine, "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-allow-credentials": "true", vary: "origin" };
   }
   return {};
@@ -652,7 +652,9 @@ function servirPage(requete, env, id) {
   const demandee = langueValide(new URL(requete.url).searchParams.get("lang"));
   const langue = m.langues.includes(demandee) ? demandee : "fr";
   const html = injecterOriginesParent(CATALOGUE.pages[id][langue], originesParent(env));
-  const ancetres = ["'self'", ...String(env.ORIGINES_AUTORISEES || "").split(",").map((s) => s.trim()).filter((s) => s && s !== "*")].join(" ");
+  const apercu = domaineApercu(env);
+  const ancetres = ["'self'", ...String(env.ORIGINES_AUTORISEES || "").split(",").map((s) => s.trim()).filter((s) => s && s !== "*"),
+    ...(apercu ? [`https://*.${apercu}`] : [])].join(" ");
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",

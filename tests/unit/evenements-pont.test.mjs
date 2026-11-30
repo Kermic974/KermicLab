@@ -74,3 +74,21 @@ test("Worker : origines autorisées tirées de ORIGINES_AUTORISEES et écrites d
   assert.equal(injecterOriginesParent(html, []), html);
   assert.equal(injecterOriginesParent("<p>sans métadonnées</p>", [WWW]), "<p>sans métadonnées</p>");
 });
+
+test("aperçus Pages (ORIGINES_APERCU) : sous-domaines d'un niveau du projet, en https, seulement si l'option est réglée", async () => {
+  const { domaineApercu, estOrigineApercu } = await import("../../worker/src/origines-pages.js");
+  const env = { ORIGINES_APERCU: "kermiclab.pages.dev" };
+  assert.equal(domaineApercu(env), "kermiclab.pages.dev");
+  for (const o of ["https://c9f7b425.kermiclab.pages.dev", "https://claude-charming-hamilton-xp7.kermiclab.pages.dev"]) assert.equal(estOrigineApercu(o, env), true, o);
+  for (const o of ["http://c9f7b425.kermiclab.pages.dev", "https://kermiclab.pages.dev", "https://a.b.kermiclab.pages.dev", "https://x.autre.pages.dev",
+    "https://xkermiclab.pages.dev", "https://c9f7b425.kermiclab.pages.dev:8443", "https://c9f7b425.kermiclab.pages.dev/chemin", "null"]) {
+    assert.equal(estOrigineApercu(o, env), false, o);
+  }
+  assert.equal(estOrigineApercu("https://c9f7b425.kermiclab.pages.dev", {}), false, "désactivé par défaut");
+  assert.equal(domaineApercu({ ORIGINES_APERCU: "*.pages.dev" }), null);
+  const { default: worker } = await import("../../worker/src/index.js");
+  const r = await worker.fetch(new Request("https://api.kermiclab.test/maquettes/pythagore"), { ...env, ORIGINES_AUTORISEES: "https://kermiclab.online" }, { waitUntil() {} });
+  assert.match(r.headers.get("content-security-policy") ?? "", /frame-ancestors 'self' https:\/\/kermiclab\.online https:\/\/\*\.kermiclab\.pages\.dev/);
+  const cors = await worker.fetch(new Request("https://api.kermiclab.test/api/chat", { method: "OPTIONS", headers: { origin: "https://c9f7b425.kermiclab.pages.dev" } }), env, { waitUntil() {} });
+  assert.equal(cors.headers.get("access-control-allow-origin"), "https://c9f7b425.kermiclab.pages.dev");
+});

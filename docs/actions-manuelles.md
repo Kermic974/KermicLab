@@ -2,6 +2,12 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Aperçus Cloudflare Pages et API (sprint « Lia et l'équipe », lot 0)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Décider d'ouvrir l'API aux aperçus des PR (`ORIGINES_APERCU = "kermiclab.pages.dev"`) | `worker/wrangler.toml` (ligne commentée) ou Cloudflare › Workers › kermiclab-api › Variables | Sur un aperçu `https://<branche>.kermiclab.pages.dev`, le chat affiche « Impossible de joindre le service » : l'API de production refuse les origines non listées (CORS). L'ouverture permet de tester une PR, mais tout aperçu du projet, même d'une branche non relue, peut alors appeler l'API avec les cookies du visiteur | Sur un aperçu, le chat répond ; sur une autre origine `*.pages.dev`, l'API reste refusée | à faire |
+
 ## Tests de positionnement — données personnelles (ADR 0048)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
