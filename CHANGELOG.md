@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- Huit micro-skills transversaux partagés dans le labo À petits pas 2.3.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.
+
 - **Espace Métiers : import de la tension de recrutement préparé** (ADR 0045, lot 8) : `npm run import:marche` lit les réponses de l'API « Marché du travail » de France Travail enregistrées depuis francetravail.io et affichera, dans les perspectives d'un métier, sa difficulté à recruter (de très faible à très élevée). Aucune donnée réelle tant que le compte francetravail.io n'est pas créé. / Careers space: labour market API import prepared (hiring difficulty), pending a francetravail.io account.
 
 - **Espace Métiers : perspectives de recrutement** (ADR 0045, lot 9) : l'enquête « Besoins en main-d'œuvre » 2026 de France Travail (`npm run import:bmo`, Licence Ouverte) indique pour 888 des 1 131 métiers si les employeurs prévoient beaucoup, moyennement ou peu de recrutements, avec le nombre de projets en France et la part jugée difficile, pour le groupe de métiers concerné (rattachement par le métier ou par sa famille ROME, `referentiel/regles-bmo.json`, à relire ; métiers recrutés par concours publics exclus). / Careers space: hiring outlook from France Travail's labour needs survey.
