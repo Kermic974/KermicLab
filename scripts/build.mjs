@@ -8,12 +8,13 @@ import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelect
 import { collectionTrophees } from "./lib/trophees.mjs";
 import { ajouterBoiteIdees } from "./lib/idees.mjs";
 import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
-import { genererSeoStatique } from "./lib/seo.mjs";
+import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
+import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
@@ -64,7 +65,18 @@ await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTroph
   // Couverture (chantier Métiers, docs/chantiers/metiers.md) : information, jamais bloquante.
   const c = couvertureMetiers(metiers, Object.values(projection.notions));
   const statuts = (s) => Object.entries(s).map(([k, n]) => `${k} ${n}`).join(", ");
-  console.log(`Couverture métiers : ${c.notions.reliees}/${c.notions.total} notions reliées ; ONISEP ${c.avecOnisep}/${c.metiers}, ROME ${c.avecRome}/${c.metiers}, niveau d'accès ${c.avecNiveau}/${c.metiers} ; correspondances métiers (${statuts(c.correspondances.metiers)}), disciplines (${statuts(c.correspondances.disciplines)}).`);
+  console.log(`Couverture métiers : ${c.notions.reliees}/${c.notions.total} notions reliées ; ONISEP ${c.avecOnisep}/${c.metiers}, ROME ${c.avecRome}/${c.metiers}, niveau d'accès ${c.avecNiveau}/${c.metiers}, contextes de travail ROME 4.0 ${c.avecContextes}/${c.metiers}, métiers proches ${c.avecProches}/${c.metiers}, perspectives BMO ${c.avecPerspectives}/${c.metiers}, tension (API Marché du travail) ${c.avecTension}/${c.metiers} ; correspondances métiers (${statuts(c.correspondances.metiers)}), disciplines (${statuts(c.correspondances.disciplines)}).`);
+}
+// Sources ouvertes (ADR 0044) : repères nationaux (tableau de bord Professeur) et calendrier scolaire.
+{
+  const lire = async (nom) => JSON.parse(await readFile(`${racine}referentiel/sources-ouvertes/${nom}`, "utf8"));
+  const publie = reperesNationaux(await lire("correspondances-evaluations.json"), (await lire("evaluations-nationales.json")).evaluations);
+  await writeFile(`${racine}dist/reperes-nationaux.json`, `${JSON.stringify(publie)}\n`);
+  console.log(`Repères nationaux : ${Object.keys(publie.reperes).length} notions (statut ${publie.statut}).`);
+  // Calendrier scolaire (ADR 0044) : préremplit les dates du cahier de vacances selon la zone choisie (jamais envoyée).
+  const calendrier = await lire("calendrier-scolaire.json");
+  await writeFile(`${racine}dist/calendrier-scolaire.json`, `${JSON.stringify({ licence: calendrier.source.licence, periodes: calendrier.periodes })}\n`);
+  console.log(`Calendrier scolaire : ${calendrier.periodes.length} périodes de vacances.`);
 }
 await versionnerRessources(`${racine}dist`);
 // Blog (issue #277) : écrit après la boîte à idées et le versionnement, qui ne parcourent que les pages de la racine
@@ -134,9 +146,21 @@ await writeFile(`${racine}dist/_redirects`, "/dashboard/* / 301\n/dashboard / 30
 // Labs publiés hors catalogue (page autonome, CSP propre en meta, contrôlée par check:pages) : /labs/<id>/.
 // Écrits avant la génération SEO pour recevoir l'adresse canonique et figurer dans le sitemap.
 const LABS_PUBLIES = [{ id: "systeme-solaire", source: "Sample/lab/systeme-solaire.html" }, { id: "business-plan", source: "Sample/lab/business-plan.html" }, { id: "remediation-tdah", source: "Sample/lab/remediation-tdah.html" }];
+// Repères éditoriaux publics, embarqués au build pour rester lisibles hors ligne.
+const reperesPetitsPas = await Promise.all(["problemes-a-etapes-cm", "algorithmes-programmation-cm"].map(async id => {
+  const notion = catalogue.index.maquettes.find(notion => notion.id === id);
+  const contenu = JSON.parse(await readFile(`${racine}catalogue/${id}/contenu.json`, "utf8"));
+  const repere = contenu.niveaux[0]?.aRetenir;
+  if (!notion || typeof repere !== "string" || !repere.trim()) throw new Error(`Repère À petits pas absent : ${id}`);
+  return `<li data-notion="${id}"><strong>${echapperXml(notion.titre)}</strong> — ${echapperXml(repere)}</li>`;
+}));
 for (const lab of [...LABS_PUBLIES, ...LABS_EXPERIENCES]) {
   await mkdir(`${racine}dist/labs/${lab.id}`, { recursive: true });
-  await writeFile(`${racine}dist/labs/${lab.id}/index.html`, appliquerCsp(await readFile(`${racine}${lab.source}`, "utf8")));
+  const source = await readFile(`${racine}${lab.source}`, "utf8");
+  const page = lab.id === "remediation-tdah"
+    ? source.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
+    : source;
+  await writeFile(`${racine}dist/labs/${lab.id}/index.html`, appliquerCsp(page));
 }
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
@@ -170,8 +194,8 @@ async function versionnerRessources(dossier) {
     app = app.replaceAll(`from "./${module}"`, `from "./${module}?v=${versions[module]}"`);
     if (app === avant) throw new Error(`versionnerRessources : import de ${module} introuvable dans app.js`);
   }
-  // Données chargées par app.js (Espace Métiers, ADR 0041) : leur URL porte aussi l'empreinte de leur contenu.
-  for (const donnees of ["metiers.json", "referentiel-graphe.json"]) {
+  // Données chargées par app.js (Espace Métiers, ADR 0041 ; repères nationaux, ADR 0044) : leur URL porte aussi l'empreinte de leur contenu.
+  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json"]) {
     const avant = app;
     app = app.replaceAll(`fetch("${donnees}")`, `fetch("${donnees}?v=${empreinte(await readFile(`${dossier}/${donnees}`))}")`);
     if (app === avant) throw new Error(`versionnerRessources : chargement de ${donnees} introuvable dans app.js`);
