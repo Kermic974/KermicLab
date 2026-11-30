@@ -11,7 +11,7 @@
   "id": "absorbance-et-dosages",
   "titre": "Absorbance et dosages",
   "sujet": "physique-chimie/absorbance-et-dosages",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "date": "2026-11-01",
   "langue": "fr",
   "onglets": [
@@ -152,42 +152,42 @@
   "situation": {
     "titre": "Le sirop de menthe",
     "histoire": [
-      "Un laboratoire contrôle la quantité de colorant dans un sirop de menthe. Une solution étalon contenant **2 g/L** de colorant a une absorbance de **0,30**.",
+      "Un laboratoire contrôle la quantité de colorant dans un sirop de menthe. Une solution étalon contenant **2 mg/L** de colorant a une absorbance de **0,30**.",
       "On a dilué **10 fois** le sirop avant de mesurer son absorbance : **0,45**."
     ],
     "etapes": [
       {
         "type": "nombre",
         "titre": "Le coefficient",
-        "question": "Quel est le coefficient k de la loi A = k × C (en L/g) ?",
+        "question": "Quel est le coefficient k de la loi A = k × C (en L/mg) ?",
         "reponse": 0.15,
-        "unite": "L/g",
+        "unite": "L/mg",
         "indices": [
           "k = A / C = 0,30 / 2."
         ],
-        "solution": "k = 0,15 L/g."
+        "solution": "k = 0,15 L/mg."
       },
       {
         "type": "nombre",
         "titre": "Le sirop dilué",
-        "question": "Quelle est la concentration en colorant du sirop dilué, en g/L ?",
+        "question": "Quelle est la concentration en colorant du sirop dilué, en mg/L ?",
         "reponse": 3,
-        "unite": "g/L",
+        "unite": "mg/L",
         "indices": [
           "C = A / k = 0,45 / 0,15."
         ],
-        "solution": "0,45 / 0,15 = 3 g/L."
+        "solution": "0,45 / 0,15 = 3 mg/L."
       },
       {
         "type": "nombre",
         "titre": "Le sirop pur",
         "question": "Quelle est la concentration en colorant du sirop pur ?",
         "reponse": 30,
-        "unite": "g/L",
+        "unite": "mg/L",
         "indices": [
           "Le sirop a été dilué 10 fois."
         ],
-        "solution": "3 × 10 = 30 g/L."
+        "solution": "3 × 10 = 30 mg/L."
       }
     ],
     "conclusion": "Bravo ! Le contrôle qualité des boissons, des médicaments et de l'eau potable repose sur ces dosages."
@@ -447,7 +447,7 @@ const Evenements = (() => {
 <header>
   <div>
     <h1>Absorbance et dosages</h1>
-    <div class="meta">absorbance-et-dosages · v1.0.0</div>
+    <div class="meta">absorbance-et-dosages · v1.0.1</div>
   </div>
   <div class="entete-actions">
     <span id="etoiles" class="etoiles" role="status"></span>

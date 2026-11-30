@@ -2,7 +2,7 @@
 id: adn-et-division-cellulaire
 titre: L'ADN, sa réplication et la mitose
 sujet: svt/adn-et-division-cellulaire
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: premiere
 langues: fr

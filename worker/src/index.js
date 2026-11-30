@@ -13,12 +13,13 @@ import { estRouteRelecture, gererApiRelectures, reinitialiserRelectures } from "
 import { compteDeSession, estRouteCompteLocal, gererApiCompteLocal, purgerCompteLocal } from "./compte-local.js";
 import { estRouteFamille, gererApiFamille, noterConsommationDeRequete, purgerFamille } from "./famille.js";
 import { estRouteProfesseur, gererApiProfesseur, purgerProfesseur } from "./professeur.js";
-import { questionDeSuivi, relancesContexte, sourceContexte } from "./contexte-llm.js";
+import { documentsTuteur, questionDeSuivi, relancesContexte, sourcesCitees } from "./contexte-llm.js";
 import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmActive, purgerSessionsLlm, sessionPourIdee, sessionSansPage } from "./session-llm.js";
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
-import { intentionConversation } from "./conversation.js";
+import { intentionConversation, intentionGuide } from "./conversation.js";
+import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
@@ -159,13 +160,16 @@ export function listeCatalogue(index, enAvant = new Set()) {
 const jourCourant = () => Math.floor(Date.now() / 86400000);
 
 /** Réponse quand aucune page ne correspond et qu'aucun modèle ne peut répondre : on oriente vers ce qui existe. */
-function reponseHorsCatalogue(env, langue) {
+function reponseHorsCatalogue(env, langue, origine) {
   const index = catalogueDe(env).index;
   const maquettes = index.maquettes;
   const decalage = jourCourant();
   const exemples = [...maquettes].sort((a, b) => a.id.localeCompare(b.id));
-  const titres = Array.from({ length: Math.min(3, exemples.length) }, (_, i) => exemples[(decalage + i) % exemples.length].titre);
-  return { type: "hors-catalogue", texte: messages(langue).horsCatalogue(titres, maquettes.length), suggestions: suggestionsCatalogue(index, langue, { decalage }) };
+  const cites = Array.from({ length: Math.min(3, exemples.length) }, (_, i) => exemples[(decalage + i) % exemples.length]);
+  const suggestions = suggestionsCatalogue(index, langue, { decalage });
+  // Sources : les notions nommées dans le texte, puis les pages des questions proposées (contrat de citation).
+  const sources = sourcesDePages(index, [...cites.map((m) => m.id), ...idsDesSuggestions(index, suggestions)], langue, origine);
+  return { type: "hors-catalogue", texte: messages(langue).horsCatalogue(cites.map((m) => m.titre), maquettes.length), suggestions, sources };
 }
 
 /**
@@ -181,7 +185,7 @@ export function reponseConversation(intention, langue, { index = CATALOGUE.index
   const exemples = (max, source = index) => suggestionsCatalogue(source, langue, { decalage, max });
   const premiere = (m) => { const q = (m.questions ?? [])[0]; return q ? q.charAt(0).toUpperCase() + q.slice(1) : null; };
   const reponses = {
-    salutation: () => ({ suggestions: [t.suggestionAide, ...exemples(MAX_RELANCES)] }),
+    salutation: () => ({ suggestions: [t.suggestionAide, t.suggestionEnigme, ...exemples(MAX_RELANCES - 1)] }),
     aide: () => ({ suggestions: [t.suggestionJeux, t.suggestionProgression, ...exemples(2)], actions: ["jeux", "labs", "progression"] }),
     jeux: () => ({
       texte: texte(jeux.slice(0, 5).map((m) => m.titre), jeux.length),
@@ -208,8 +212,57 @@ function urlMaquette(requete, id, langue) {
   return `${new URL(requete.url).origin}/maquettes/${id}?lang=${langue}`;
 }
 
+/**
+ * « Le savais-tu ? » (Lia V3) : repère national réservé aux profils adultes. `profil` est une préférence d'affichage
+ * choisie sur l'appareil (pas une autorisation : la donnée est publique) ; un élève ne voit pas ces pourcentages.
+ */
+function avecRepereAdulte(donnees, id, profil, langue) {
+  if (profil !== "adulte") return donnees;
+  const r = carteRepere(id);
+  if (!r) return donnees;
+  return { ...donnees, cartes: [...(donnees.cartes ?? []), r.carte], sources: [...(donnees.sources ?? []), sourceDonnees(r.source, langue)] };
+}
+
+/**
+ * Repérage (Lia V2) sur la notion que le navigateur indique comme ouverte. Cet identifiant ne sert qu'à choisir des
+ * fiches publiques de l'index visible : il n'autorise rien (ni IA, ni donnée). Inconnu ou absent → invitation à ouvrir
+ * une notion, avec des questions du catalogue.
+ */
+function reponseGuide(env, langue, origine, intention, notion, profil) {
+  const t = messages(langue);
+  const index = catalogueDe(env).index;
+  const id = typeof notion === "string" && /^[a-z0-9-]{1,80}$/.test(notion) ? notion : null;
+  // V5 : énigme et chasse aux sources, sur la notion ouverte ou « du jour » ; elles citent la page dont elles viennent.
+  if (intention === "enigme" || intention === "chasse") {
+    const catalogue = catalogueDe(env);
+    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant()) : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart);
+    if (carte) {
+      const relancesJeu = [intention === "enigme" ? t.suggestionChasse : t.suggestionEnigme, t.suggestionExpedition];
+      return {
+        type: "conversation", intention: `guide-${intention}`, texte: t.guide[intention](carte.notion.titre, carte.duJour), cartes: [carte],
+        suggestions: relancesJeu, sources: sourcesDePages(index, [carte.notion.id], langue, origine)
+      };
+    }
+  }
+  const r = id ? reperage(index, intention, id) : null;
+  if (!r) {
+    const suggestions = suggestionsCatalogue(index, langue, { decalage: jourCourant(), max: MAX_RELANCES });
+    return { type: "conversation", intention: `guide-${intention}`, texte: t.guide.sansNotion, suggestions, sources: sourcesDePages(index, idsDesSuggestions(index, suggestions), langue, origine) };
+  }
+  const carte = r.cartes[0];
+  const texte = !r.trouve ? t.guide.vide[intention](r.notion.titre)
+    : intention === "expedition" ? t.guide.expedition(r.notion.titre, carte.etapes.length) : t.guide[intention](r.notion.titre);
+  const relances = { "a-quoi-ca-sert": t.suggestionMetiers, apres: t.suggestionApres, expedition: t.suggestionExpedition, avant: t.suggestionAvant, "jeu-lie": t.suggestionJeuLie };
+  const donnees = {
+    type: "conversation", intention: `guide-${intention}`, texte, cartes: r.cartes,
+    suggestions: Object.entries(relances).filter(([cle]) => cle !== intention).map(([, q]) => q).slice(0, MAX_RELANCES),
+    sources: [...sourcesDePages(index, r.ids, langue, origine), ...r.donnees.map((s) => sourceDonnees(s, langue))]
+  };
+  return intention === "a-quoi-ca-sert" ? avecRepereAdulte(donnees, r.notion.id, profil, langue) : donnees;
+}
+
 /** Réponse "maquette servie" + signalement éventuel d'une traduction manquante. */
-async function servirMaquette(requete, env, ctx, { id, langue, question, routage }) {
+async function servirMaquette(requete, env, ctx, { id, langue, question, routage, profil }) {
   const m = maquetteParId(env, id);
   const traduite = m.langues.includes(langue);
   ctx.waitUntil(journaliser(env, { type: "maquette_servie", maquetteId: id, sujet: m.sujet, langue, routage }));
@@ -222,18 +275,37 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
     }).catch((e) => console.error("issue traduction", e.message)));
   }
   const t = messages(langue);
-  return {
+  const index = catalogueDe(env).index;
+  // Lia, guide d'expédition (V1) : cartes de repérage et sources, déterministes, tirées de l'index visible.
+  const cartes = cartesMaquette(index, id);
+  // V2 : une notion qui a un chemin propose d'abord de lancer une expédition vers elle (reconnue sans modèle).
+  const relanceGuide = [
+    ...(expedition(index, id)?.etapes.length > 1 ? [t.suggestionExpedition] : []),
+    ...(carteDestination(index, id) ? [t.suggestionMetiers] : [])
+  ].slice(0, MAX_RELANCES - 1);
+  return avecRepereAdulte({
     type: "maquette",
-    suggestions: suggestionsCatalogue(catalogueDe(env).index, langue, { exclure: id, max: MAX_RELANCES }),
+    cartes,
+    sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin),
+    suggestions: [...relanceGuide, ...suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES - relanceGuide.length })],
     texte: traduite ? t.maquette(m.titre) : `${t.traductionManquante} ${t.maquette(m.titre)}`,
     maquette: { id: m.id, titre: m.titre, version: m.version, langue: traduite ? langue : "fr", url: urlMaquette(requete, m.id, traduite ? langue : "fr") }
-  };
+  }, id, profil, langue);
 }
 
+/** Contrat de citation : toute réponse du chat porte au moins une source (hors erreur technique), voir guide.js. */
 async function traiterChat(requete, env, ctx) {
+  const contexte = { langue: "fr" };
+  const resultat = await traiterChatBrut(requete, env, ctx, contexte);
+  return { ...resultat, donnees: garantirSources(resultat.statut, resultat.donnees, contexte.langue) };
+}
+
+async function traiterChatBrut(requete, env, ctx, contexte) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { type: "erreur", texte: messages("fr").erreur } }; }
   let langue = langueValide(corps?.langue);
+  contexte.langue = langue;
+  const origine = new URL(requete.url).origin;
   const t = () => messages(langue);
   const message = String(corps?.message ?? "").trim();
   const utiliserLlm = corps?.utiliserLlm === true;
@@ -257,7 +329,7 @@ async function traiterChat(requete, env, ctx) {
   // 1. Routage déterministe par mots-clés (zéro token).
   const idLocal = routerLocal(message, catalogueDe(env).index);
   if (idLocal) {
-    const donnees = await servirMaquette(requete, env, ctx, { id: idLocal, langue, question: message, routage: "mots-cles" });
+    const donnees = await servirMaquette(requete, env, ctx, { id: idLocal, langue, question: message, routage: "mots-cles", profil: corps?.profil });
     let cookie;
     if (tuteurActif) {
       try {
@@ -278,11 +350,27 @@ async function traiterChat(requete, env, ctx) {
     return { statut: 200, donnees, entetes: cookie ? { "set-cookie": cookie } : {} };
   }
 
-  // 2. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.
+  // 2. Repérage sur la notion ouverte (Lia V2) : avant, après, jeu lié, expédition ; sans modèle.
+  const demandeGuide = intentionGuide(message);
+  if (demandeGuide) {
+    ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: `guide-${demandeGuide}` }));
+    return { statut: 200, donnees: reponseGuide(env, langue, origine, demandeGuide, corps?.notion, corps?.profil) };
+  }
+
+  // 3. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.
   const intention = intentionConversation(message);
   if (intention) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: intention }));
-    return { statut: 200, donnees: reponseConversation(intention, langue, { index: catalogueDe(env).index }) };
+    const index = catalogueDe(env).index;
+    const donnees = reponseConversation(intention, langue, { index });
+    // Sources : les pages des questions proposées ; les labs citent le cercle trigonométrique qu'ils décrivent ;
+    // la progression, calculée sur l'appareil, cite aussi la page de confidentialité.
+    const ids = [...(intention === "labs" ? ["trigo-cercle"] : []), ...idsDesSuggestions(index, donnees.suggestions)];
+    donnees.sources = [
+      ...sourcesDePages(index, ids, langue, origine),
+      ...(intention === "progression" ? [sourceKermiclab("confidentialite", langue)] : [])
+    ];
+    return { statut: 200, donnees };
   }
 
   // Seules des relances fermées sur une page déjà servie sont admises : un ID ou
@@ -290,35 +378,46 @@ async function traiterChat(requete, env, ctx) {
   const suivi = questionDeSuivi(message);
   if (!suivi) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "hors-perimetre-llm" }));
-    return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue), texte: t().perimetreLlm } };
+    return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
   }
   if (!utiliserLlm || !tuteurActif || (!env.AI?.run && !claudeViaGatewayDisponible(env))) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "sans-modele" }));
-    return { statut: 200, donnees: reponseHorsCatalogue(env, langue) };
+    return { statut: 200, donnees: reponseHorsCatalogue(env, langue, origine) };
   }
   let reponse;
-  let source;
+  let documents;
   try {
     const session = await lireSessionLlm(requete, env);
     if (!session) {
       return { statut: 428, donnees: { type: "refus", texte: t().sessionLlmRequise } };
     }
-    source = sourceContexte(catalogueDe(env), session.maquette_id, langue, new URL(requete.url).origin);
-    if (!source) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue), texte: t().perimetreLlm } };
-    reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, source }, clientClaude);
+    // Lia V4 : la page de la session et ses prérequis, en passages numérotés que le modèle doit citer.
+    documents = documentsTuteur(catalogueDe(env), session.maquette_id, langue, origine, lireConfiguration(env).DOCUMENTS_TUTEUR);
+    if (!documents) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
+    reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, documents }, clientClaude);
   } catch {
     console.error("llm contrôle de quota ou fournisseur indisponible");
     ctx.waitUntil(journaliser(env, { type: "erreur", langue, detail: "llm" }));
     return { statut: 503, donnees: { type: "erreur", texte: t().indisponible } };
   }
+  const page = documents[0];
   if (reponse.erreur) {
     const quota = reponse.erreur === "quota-ou-en-cours";
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : "llm-indisponible" }));
-    return { statut: quota ? 429 : 503, donnees: { type: "refus", texte: quota ? t().quotaLlm : t().indisponible } };
+    if (quota) return { statut: 429, donnees: { type: "refus", texte: t().quotaLlm } };
+    // Lia V4 : sortie invalide ou fournisseurs indisponibles → repli déterministe sur la page et ses repères.
+    const cartes = cartesMaquette(catalogueDe(env).index, page.id);
+    return {
+      statut: 200,
+      donnees: {
+        type: "conversation", intention: "tuteur-repli", texte: t().tuteurRepli(page.titre), cartes,
+        suggestions: relancesContexte(langue, suivi), sources: sourcesDePages(catalogueDe(env).index, idsDesCartes(cartes), langue, origine)
+      }
+    };
   }
   const { resultat: r, llm } = reponse;
-  const { contenu, ...reference } = source;
-  const finReponse = { sources: [reference], llm };
+  const { passages, ...reference } = page;
+  const finReponse = { sources: [{ type: "maquette", ...reference, description: `${page.titre} · v${page.version}` }], llm };
   if (r.refus || r.intention === "inapproprie") {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: r.refus ? "refus-modele" : "intention-inappropriee" }));
     return { statut: 200, donnees: { type: "refus", texte: t().inapproprie, ...finReponse } };
@@ -327,13 +426,15 @@ async function traiterChat(requete, env, ctx) {
     return { statut: 200, donnees: { type: "refus", texte: t().perimetreLlm, ...finReponse } };
   }
 
-  const texte = r.reponse.trim();
+  // Chaque segment porte ses notes ; les sources (une par passage cité) sont construites ici, jamais par le modèle.
+  const { segments, sources } = sourcesCitees(documents, r.segments, langue);
+  const texte = segments.map((s) => s.texte).join(" ");
   if (!texte || !analyser(texte).ok) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "sortie-filtree" }));
     return { statut: 200, donnees: { type: "refus", texte: t().inapproprie, ...finReponse } };
   }
-  ctx.waitUntil(journaliser(env, { type: "reponse", maquetteId: source.id, langue, routage: "modele" }));
-  return { statut: 200, donnees: { type: "reponse", texte, suggestions: relancesContexte(langue), ...finReponse } };
+  ctx.waitUntil(journaliser(env, { type: "reponse", maquetteId: page.id, langue, routage: "modele" }));
+  return { statut: 200, donnees: { type: "reponse", texte, segments, suggestions: relancesContexte(langue, suivi), ...finReponse, sources } };
 }
 
 async function traiterSupport(requete, env, ctx) {
@@ -978,9 +1079,11 @@ export default {
       const maxParMinute = lireConfiguration(env).LIMITE_PAR_MINUTE;
       if (!limiteur || limiteurMax !== maxParMinute) { limiteur = creerLimiteur({ maxParMinute }); limiteurMax = maxParMinute; }
       const ip = requete.headers.get("cf-connecting-ip") || "inconnue";
+      // Contrat de citation du chat (guide.js) : même les refus de protection citent les règles de l'assistant.
+      const citer = (statut, donnees) => (url.pathname === "/api/chat" ? garantirSources(statut, donnees, "fr") : donnees);
       if (!limiteur(ip)) {
         ctx.waitUntil(journaliser(env, { type: "refus", detail: "limite-debit" }));
-        return json({ type: "refus", texte: messages("fr").tropDeDemandes }, 429, cors);
+        return json(citer(429, { type: "refus", texte: messages("fr").tropDeDemandes }), 429, cors);
       }
       // Signaux de sécurité et analyse comportementale (ADR 0026) : catégories et compteurs seulement, jamais de texte.
       const profil = await profilDeLaRequete(requete, env);
@@ -993,7 +1096,7 @@ export default {
         // Suspendu : plus de demande, sauf le signalement d'un problème. Restreint : le catalogue reste, l'IA est coupée.
         if (etat === "suspendu" && url.pathname !== "/api/support") {
           ctx.waitUntil(journaliser(env, { type: "refus", detail: "profil-suspendu" }));
-          return json({ type: "refus", ok: false, texte: messages("fr").profilSuspendu }, 403, cors);
+          return json(citer(403, { type: "refus", ok: false, texte: messages("fr").profilSuspendu }), 403, cors);
         }
         if (etat === "restreint") env = envAvecReglages(envDeploiement, reglagesDe(env), { LLM_ACTIF: "false" });
       }

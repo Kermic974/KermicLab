@@ -11,34 +11,34 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "On reconnaît un être **vivant** parce qu'il naît, se nourrit, grandit, se reproduit et meurt. Pour s'y retrouver, on les classe : les animaux, les plantes, les champignons…",
-        "Chez les **animaux**, on distingue ceux qui ont un squelette interne avec une colonne vertébrale, les **vertébrés** (poissons, amphibiens, reptiles, oiseaux, mammifères), et ceux qui n'en ont pas, les **invertébrés** (insectes, escargots, araignées)."
+        "Pour classer, on regarde **ce que les êtres vivants ont** en commun (leurs **attributs**), jamais ce qu'ils n'ont pas. Les groupes s'**emboîtent** : les animaux qui ont une **colonne vertébrale** forment les **vertébrés** ; parmi eux, ceux qui ont des **poils** et des **mamelles** forment les **mammifères**, ceux qui ont des **plumes** forment les **oiseaux**. D'autres groupes se définissent aussi par ce qu'ils ont : six pattes et des antennes (les **insectes**), huit pattes (les araignées et les scorpions), une coquille (l'escargot et la moule, des **mollusques**)."
       ],
       "exemple": {
         "titre": "Exemple",
         "etapes": [
           "Le chat a des poils et allaite ses petits : mammifère.",
           "Le moineau a des plumes et pond des œufs : oiseau.",
-          "La fourmi a six pattes : insecte."
+          "La fourmi a six pattes et des antennes : insecte."
         ]
       },
-      "aRetenir": "Vertébrés : colonne vertébrale. Invertébrés : pas de colonne."
+      "aRetenir": "On classe selon ce que les êtres vivants ont en commun : les groupes s'emboîtent."
     },
     {
-      "titre": "Critères et clés de détermination",
+      "titre": "Groupes emboîtés et clés de détermination",
       "niveau": "CM1 / CM2",
       "paragraphes": [
-        "Une **espèce** regroupe des individus qui se ressemblent et peuvent avoir des petits qui se reproduisent. On classe selon des **caractères communs** : peau (poils, plumes, écailles), mode de reproduction (œufs ou petits vivants), respiration (poumons, branchies).",
-        "Une **clé de détermination** est une suite de questions oui/non qui permet d'identifier un être vivant : « A-t-il des plumes ? — oui → oiseau ; non → question suivante »."
+        "Une **espèce** regroupe des individus qui se ressemblent et peuvent avoir des petits qui se reproduisent. Pour classer, on liste les **attributs** observables que des espèces partagent (poils, plumes, mamelles, nombre de pattes, antennes, coquille, colonne vertébrale…) et on forme des **groupes emboîtés** : le groupe « poils et mamelles » est rangé dans le groupe plus grand « colonne vertébrale ».",
+        "Une **clé de détermination** sert à trouver le **nom** d'un être vivant, pas à le classer : c'est une suite de questions oui/non. « A-t-il des plumes ? — oui → oiseau ; non → question suivante »."
       ],
       "exemple": {
         "titre": "Exemple : une clé simple",
         "etapes": [
           "A-t-il des poils ? Oui : mammifère.",
           "A-t-il des plumes ? Oui : oiseau.",
-          "A-t-il des écailles et vit dans l'eau ? Oui : poisson."
+          "A-t-il six pattes et des antennes ? Oui : insecte."
         ]
       },
-      "aRetenir": "On classe par caractères communs observables."
+      "aRetenir": "Classer : des groupes emboîtés, selon ce qu'ils ont. Déterminer : trouver le nom avec une clé."
     }
   ],
   "application": {
@@ -73,15 +73,15 @@
       {
         "type": "qcm",
         "titre": "Exercice 3",
-        "question": "Un escargot est un…",
+        "question": "Quel attribut l'escargot et la moule ont-ils en commun ?",
         "choix": [
-          "oiseau",
-          "invertébré",
-          "vertébré",
-          "mammifère"
+          "des plumes",
+          "une coquille",
+          "des poils",
+          "une colonne vertébrale"
         ],
         "bonne": 1,
-        "explication": "Il n'a pas de colonne vertébrale."
+        "explication": "Ils ont tous les deux une coquille : on les range ensemble (les mollusques)."
       }
     ]
   },
@@ -94,28 +94,28 @@
       {
         "type": "qcm",
         "titre": "Exercice 1",
-        "question": "Le serpent a des écailles et pond des œufs. C'est un…",
+        "question": "Le serpent a des écailles et une colonne vertébrale. Dans quel groupe le ranges-tu ?",
         "choix": [
-          "reptile",
-          "mammifère",
-          "oiseau",
-          "poisson"
+          "les vertébrés",
+          "les mammifères",
+          "les oiseaux",
+          "les insectes"
         ],
         "bonne": 0,
-        "explication": "Écailles et œufs : reptile."
+        "explication": "Il a une colonne vertébrale : vertébrés. Il n'a ni poils ni plumes."
       },
       {
         "type": "qcm",
         "titre": "Exercice 2",
-        "question": "Une araignée a 8 pattes. C'est un…",
+        "question": "L'araignée a huit pattes. Avec quel animal la ranges-tu ?",
         "choix": [
-          "mammifère à huit pattes",
-          "reptile à huit pattes",
-          "invertébré (arachnide)",
-          "insecte à huit pattes"
+          "la fourmi",
+          "le scorpion",
+          "le moineau",
+          "le chat"
         ],
-        "bonne": 2,
-        "explication": "Les araignées ne sont pas des insectes."
+        "bonne": 1,
+        "explication": "L'araignée et le scorpion ont huit pattes ; la fourmi en a six : les araignées ne sont pas des insectes."
       }
     ],
     "conclusion": "Animaux classés !"

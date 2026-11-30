@@ -2,7 +2,7 @@
 id: thales
 titre: Le théorème de Thalès
 sujet: mathematiques/theoreme-de-thales
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: college
 classes: 4e, 3e

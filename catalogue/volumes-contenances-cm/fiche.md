@@ -2,7 +2,7 @@
 id: volumes-contenances-cm
 titre: Volumes et contenances
 sujet: mathematiques/volumes-contenances-cm
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CM2

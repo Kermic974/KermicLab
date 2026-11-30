@@ -2,7 +2,7 @@
 id: roman
 titre: Le roman
 sujet: francais/roman
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: college
 langues: fr

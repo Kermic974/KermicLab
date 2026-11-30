@@ -2,7 +2,7 @@
 id: symetrie-et-reperage-c2
 titre: Symétrie et repérage sur quadrillage
 sujet: mathematiques/symetrie-et-reperage-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE1, CE2

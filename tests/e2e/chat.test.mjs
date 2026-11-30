@@ -206,7 +206,7 @@ test("chat : une question sur le sinus affiche la maquette dans le fil", async (
   await page.goto(serveur.url);
   await page.click("#ouvrir-chat");
   await page.locator("#fil li").first().waitFor();
-  assert.match(await page.locator("#fil li").first().textContent(), /Kermiclab/);
+  assert.match(await page.locator("#fil li").first().textContent(), /Je suis Lia/);
   assert.equal(await page.locator("#entree-famille").isVisible(), false);
   await page.fill("#question", "c'est quoi le sinus ?");
   await page.keyboard.press("Enter");
@@ -481,6 +481,272 @@ test("IA : un lien non issu du catalogue n'est pas rendu comme source cliquable"
   await page.keyboard.press("Enter");
   await page.locator(".references-llm").waitFor();
   assert.equal(await page.locator(".references-llm a").count(), 0);
+  await contexte.close();
+});
+
+test("Lia (V1) : cartes de repérage cliquables et sources citées sur chaque réponse, y compris un refus", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const source = (id, titre) => ({ type: "maquette", id, titre, version: "1.0.0", langue: "fr", description: `${titre} — mathematiques/${id} · v1.0.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => {
+    const { message } = route.request().postDataJSON();
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify(/pythagore/i.test(message)
+        ? {
+          type: "maquette", texte: "Voici la page « Le théorème de Pythagore ».", suggestions: [],
+          maquette: { id: "pythagore", titre: "Le théorème de Pythagore", version: "1.0.0", langue: "fr", url: `${api}/maquettes/pythagore?lang=fr` },
+          cartes: [
+            { type: "lieu", id: "pythagore", titre: "Le théorème de Pythagore", version: "1.0.0", onglets: 4, duree: 25, classes: ["4e"] },
+            { type: "tu-es-ici", amont: [{ id: "fractions", titre: "Les fractions" }], aval: [{ id: "trigo-cercle", titre: "Le cercle trigonométrique" }] },
+            { type: "entrainement", sens: "jeux", liens: [{ id: "<script>", titre: "Injection" }] }
+          ],
+          sources: [source("pythagore", "Le théorème de Pythagore"), source("fractions", "Les fractions"), source("trigo-cercle", "Le cercle trigonométrique")]
+        }
+        : {
+          type: "refus", texte: "Attention : ne partage jamais ton nom.",
+          sources: [
+            { type: "kermiclab", id: "confidentialite", titre: "Règles de l'assistant et confidentialité", description: "Ce que l'assistant accepte.", chemin: "confidentialite.html" },
+            { type: "kermiclab", id: "pirate", titre: "Page pirate", description: "À refuser.", chemin: "https://exemple.invalid/x.html" }
+          ]
+        })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil li").first().waitFor();
+  await page.fill("#question", "c'est quoi pythagore ?");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li.maquette").last();
+  await bulle.locator(".cartes-guide").waitFor();
+  assert.equal(await bulle.locator(".carte-lieu").textContent(), "25 min · 4 onglets · 4e");
+  assert.equal(await bulle.locator(".carte-tu-es-ici h3").textContent(), "Tu es ici");
+  assert.equal(await bulle.locator("[data-guide-notion]").count(), 2, "identifiant invalide ignoré");
+  assert.equal(await bulle.locator(".carte-entrainement").count(), 0, "carte sans lien valide masquée");
+  const sources = bulle.locator(".references-guide");
+  assert.equal(await sources.locator("summary").textContent(), "Sources citées (3)");
+  assert.equal(await sources.locator("details").evaluate((n) => n.open), false, "repliées au-delà de deux sources");
+  await sources.locator("summary").click();
+  assert.equal(await sources.locator("a").first().getAttribute("href"), `${api}/maquettes/pythagore?lang=fr`);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-cartes-sources");
+  await bulle.locator("[data-guide-notion=fractions]").click();
+  await page.locator("#bulle-lab[open]").waitFor();
+  assert.equal(await page.locator("#bulle-titre").textContent(), "Les fractions");
+  await page.click("#fermer-bulle");
+  await page.fill("#question", "une question hors sujet");
+  await page.keyboard.press("Enter");
+  const refus = page.locator("#fil > li").last().locator(".references-guide");
+  await refus.waitFor();
+  assert.equal(await refus.locator("details").evaluate((n) => n.open), true);
+  assert.equal(await refus.locator("a").count(), 1, "chemin hors liste fermée refusé");
+  assert.equal(await refus.locator("summary").textContent(), "Sources citées (1)", "seules les sources affichées sont comptées");
+  assert.equal(new URL(await refus.locator("a").getAttribute("href"), serveur.url).pathname, "/confidentialite.html");
+  assert.deepEqual(erreurs.filter((e) => !/source non autorisée/.test(e)), []);
+  await contexte.close();
+});
+
+test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophées d'explorateur", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const demandes = [];
+  const source = (id, titre) => ({ type: "maquette", id, titre, version: "1.0.0", langue: "fr", description: `${titre} · v1.0.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => {
+    const corps = route.request().postDataJSON();
+    demandes.push(corps);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify(/pythagore/i.test(corps.message)
+        ? {
+          type: "maquette", texte: "Voici la page « Le théorème de Pythagore ».", suggestions: ["Lance une expédition"],
+          maquette: { id: "pythagore", titre: "Le théorème de Pythagore", version: "1.0.0", langue: "fr", url: `${api}/maquettes/pythagore?lang=fr` },
+          sources: [source("pythagore", "Le théorème de Pythagore")]
+        }
+        : {
+          type: "conversation", intention: "guide-expedition", texte: "Expédition vers « Le théorème de Pythagore » : 3 étapes.",
+          cartes: [{ type: "expedition", cible: { id: "pythagore", titre: "Le théorème de Pythagore" }, etapes: [
+            { id: "fractions", titre: "Les fractions" }, { id: "trigo-cercle", titre: "Le cercle trigonométrique" }, { id: "pythagore", titre: "Le théorème de Pythagore" }] }],
+          suggestions: ["Et après ?"], sources: [source("pythagore", "Le théorème de Pythagore"), source("fractions", "Les fractions")]
+        })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil > li").first().waitFor();
+  assert.equal(await page.locator("#fil > li .avatar-lia svg").first().count(), 1, "visage de Lia dans le fil");
+  assert.equal(await page.locator("#fil > li .auteur").first().textContent(), "Lia");
+  await page.fill("#question", "c'est quoi pythagore ?");
+  await page.keyboard.press("Enter");
+  await page.locator("#fil > li.maquette").waitFor();
+  await page.fill("#question", "Lance une expédition");
+  await page.keyboard.press("Enter");
+  const carte = page.locator("#fil .carte-expedition").last();
+  await carte.waitFor();
+  assert.equal(demandes.at(-1).notion, "pythagore", "la notion ouverte accompagne la demande de repérage");
+  assert.equal(demandes[0].notion, undefined, "aucune notion avant d'en ouvrir une");
+  assert.equal(await carte.locator("h3").textContent(), "Expédition vers « Le théorème de Pythagore »");
+  assert.equal(await carte.locator(".etapes-expedition li").count(), 3);
+  assert.equal(await carte.locator(".etape-prochaine").count(), 1);
+  assert.match(await carte.textContent(), /0 \/ 3 étapes maîtrisées/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-expedition");
+  const suivre = carte.locator("[data-suivre-expedition]");
+  await suivre.click();
+  assert.equal(await suivre.isDisabled(), true);
+  const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
+  assert.deepEqual(lia.etat.expeditions, { pythagore: ["fractions", "trigo-cercle", "pythagore"] });
+  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur", "lia-visionnaire", "lia-sphinx", "lia-detective"]);
+  // Une source citée ouverte compte pour le trophée Enquêteur (une seule fois par source).
+  const references = page.locator("#fil > li").last().locator(".references-guide");
+  await references.locator("a").first().click({ modifiers: ["Control"] });
+  await references.locator("a").first().click({ modifiers: ["Control"] });
+  const sources = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia.etat.sources);
+  assert.deepEqual(sources, ["pythagore"]);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Lia (V3) : « À quoi ça sert ? » ouvre le métier ; profil adulte envoyé et repère national affiché", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await simulerApi(page);
+  const demandes = [];
+  await page.route(`${api}/api/chat`, (route) => {
+    const corps = route.request().postDataJSON();
+    demandes.push(corps);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify({
+        type: "conversation", intention: "guide-a-quoi-ca-sert", texte: "« Les fractions » sert dans de vrais métiers !",
+        cartes: [
+          { type: "destination", notion: { id: "fractions", titre: "Les fractions" }, metiers: [
+            { id: "data-analyst", nom: "Data Analyst", discipline: "Statistiques", geste: "Requêtage SQL", proposition: true },
+            { id: "<x>", nom: "Invalide" }] },
+          { type: "repere", taux: 38.7, niveau: "CM2", competence: "Comparer des fractions", annee: "2025", proposition: true }
+        ],
+        suggestions: [],
+        sources: [
+          { type: "donnees-ouvertes", id: "onisep-ideo-fiches-metiers", titre: "Onisep — Idéo-Fiches métiers", description: "Licence ODbL 1.0 · extrait du 2026-11-24", url: "https://www.data.gouv.fr/datasets/ideo-fiches-metiers" },
+          { type: "donnees-ouvertes", id: "piege", titre: "Faux portail", description: "À refuser", url: "https://exemple.invalid/x" }
+        ]
+      })
+    });
+  });
+  await page.goto(serveur.url);
+  await ouvrirConfiguration(page);
+  await page.locator("#lia-adulte").check();
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil > li").first().waitFor();
+  await page.fill("#question", "À quoi ça sert ?");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li").last();
+  await bulle.locator(".carte-destination").waitFor();
+  assert.equal(demandes[0].profil, "adulte");
+  assert.equal(await bulle.locator("[data-guide-metier]").count(), 1, "identifiant de métier invalide ignoré");
+  assert.match(await bulle.locator(".carte-destination").textContent(), /Requêtage SQL · Statistiques.*lien à relire/);
+  assert.match(await bulle.locator(".carte-repere").textContent(), /CM2 2025 : 38,7 % des élèves maîtrisent « Comparer des fractions »/);
+  assert.equal(await bulle.locator(".references-guide a").count(), 1, "portail hors liste refusé");
+  assert.equal(await bulle.locator(".references-guide a").getAttribute("href"), "https://www.data.gouv.fr/datasets/ideo-fiches-metiers");
+  await capturer(page, "chat-lia-destination");
+  await bulle.locator("[data-guide-metier=data-analyst]").click();
+  await page.waitForFunction(() => location.hash === "#metiers");
+  const detail = page.locator("#metiers-detail");
+  await detail.waitFor({ state: "visible" });
+  assert.equal(await detail.locator("h3").textContent(), "Data Analyst");
+  const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
+  assert.deepEqual(lia.etat.metiers, ["data-analyst"]);
+  assert.deepEqual(erreurs.filter((e) => !/source non autorisée/.test(e)), []);
+  await contexte.close();
+});
+
+test("Lia (V4) : réponse du tuteur annotée [1] [2], sources numérotées par passage", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const passage = (note, id, titre, lieu) => ({ type: "maquette", id, titre, version: "1.2.0", langue: "fr", note, passage: `P${note}`, onglet: "explication", description: `${lieu} — v1.2.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({
+      type: "reponse", texte: "Le grand côté s'appelle l'hypoténuse. Il fait face à l'angle droit.",
+      segments: [{ texte: "Le grand côté s'appelle l'hypoténuse.", notes: [1] }, { texte: "Il fait face à l'angle droit.", notes: [1, 2] }],
+      suggestions: ["Relie à la vraie vie", "Pose-moi une question piège"],
+      sources: [passage(1, "pythagore", "Le théorème de Pythagore", "Explication · Le théorème"), passage(2, "pythagore", "Le théorème de Pythagore", "S'entraîner · Vocabulaire")],
+      llm: {
+        fournisseur: "cloudflare-workers-ai", modele: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        harness: { nom: "KermicLab", version: "2.0.0", prompt: "tuteur-catalogue-v2", perimetre: "catalogue-kermiclab" },
+        quota: { limite: 1000, consommes: 220, restants: 780 }, repli: false, appels: []
+      }
+    })
+  }));
+  await page.goto(serveur.url);
+  await ouvrirConfiguration(page);
+  await page.locator("#llm-actif").check();
+  await page.click("#ouvrir-chat");
+  await page.fill("#question", "Explique plus simplement");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li").last();
+  await bulle.locator(".references-llm").waitFor();
+  assert.deepEqual(await bulle.locator(".texte .note-source").allTextContents(), ["[1]", "[1]", "[2]"]);
+  assert.equal(await bulle.locator(".texte").textContent(), "Le grand côté s'appelle l'hypoténuse.[1] Il fait face à l'angle droit.[1][2]");
+  assert.deepEqual(await bulle.locator(".references-llm .numero-source").allTextContents(), ["[1] ", "[2] "]);
+  assert.match(await bulle.locator(".references-llm li").nth(1).textContent(), /S'entraîner · Vocabulaire — v1\.2\.0/);
+  assert.deepEqual(await bulle.locator(".relances .puce").allTextContents(), ["Relie à la vraie vie", "Pose-moi une question piège"]);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-tuteur-notes");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Lia (V5) : énigme vérifiée sur l'appareil, chasse aux sources verrouillée tant que la page n'est pas ouverte", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const source = { type: "maquette", id: "fractions", titre: "Les fractions", version: "1.0.0", langue: "fr", description: "Les fractions · v1.0.0", url: `${api}/maquettes/fractions?lang=fr` };
+  await page.route(`${api}/api/chat`, (route) => {
+    const { message } = route.request().postDataJSON();
+    const enigme = /énigme/.test(message);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify({
+        type: "conversation", intention: enigme ? "guide-enigme" : "guide-chasse", texte: enigme ? "Énigme du jour !" : "Chasse aux sources !",
+        cartes: [enigme
+          ? { type: "enigme", cle: "fractions-0", duJour: true, notion: { id: "fractions", titre: "Les fractions" }, onglet: "application", titre: "Q1", question: "La moitié de 1 ?", choix: ["1/2", "2"], bonne: 0, explication: "Une part sur deux." }
+          : { type: "chasse", cle: "fractions-1", duJour: false, notion: { id: "fractions", titre: "Les fractions" }, onglet: "explication", phrase: "Pour additionner deux fractions, on les met au même dénominateur.", choix: ["Intuition", "Le calcul", "Nulle part sur la page"], bonne: 1 }],
+        suggestions: [], sources: [source]
+      })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil > li").first().waitFor();
+  await page.fill("#question", "Une énigme");
+  await page.keyboard.press("Enter");
+  const enigme = page.locator("#fil .carte-enigme").last();
+  await enigme.waitFor();
+  assert.equal(await enigme.locator("h3").textContent(), "Énigme du jour");
+  await enigme.locator("[data-choix='1']").click();
+  assert.match(await enigme.locator(".jeu-lia-retour").textContent(), /Pas tout à fait : la bonne réponse est « 1\/2 ». Une part sur deux\./);
+  assert.equal(await enigme.locator("[data-choix]:not([disabled])").count(), 0, "une seule tentative");
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:trophees")), null, "pas de trophée sans réussite");
+  await page.fill("#question", "Une chasse aux sources");
+  await page.keyboard.press("Enter");
+  const chasse = page.locator("#fil .carte-chasse").last();
+  await chasse.waitFor();
+  assert.equal(await chasse.locator("[data-choix]:disabled").count(), 3, "verrouillé avant d'ouvrir la source");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-chasse-verrouillee");
+  await chasse.locator("[data-chasse-ouvrir=fractions]").click();
+  await page.locator("#bulle-lab[open]").waitFor();
+  assert.equal(await page.locator("#bulle-titre").textContent(), "Les fractions");
+  await page.click("#fermer-bulle");
+  await chasse.locator("[data-choix='1']").click();
+  assert.equal(await chasse.locator(".jeu-lia-retour").textContent(), "Bravo, c'est juste !");
+  const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia.etat);
+  assert.deepEqual(lia.chasses, ["fractions-1"]);
+  assert.deepEqual(lia.enigmes, []);
+  assert.deepEqual(erreurs, []);
   await contexte.close();
 });
 

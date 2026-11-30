@@ -72,7 +72,7 @@
       },
       {
         "type": "nombre",
-        "question": "y' = 2y avec y(0) = 3. Valeur de y(0) ? (donne C)",
+        "question": "y' = 2y avec y(0) = 3 ; les solutions s'écrivent y = C e²ˣ. Quelle est la valeur de C ?",
         "reponse": 3,
         "indices": [
           "e⁰ = 1."

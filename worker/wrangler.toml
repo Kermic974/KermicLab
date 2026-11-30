@@ -27,6 +27,7 @@ MODELE_WORKERS_AI = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 MODELE_CHAT = "claude-haiku-5-5"
 LIMITE_TOKENS_SESSION = "1000" # 200 à 4000
 MAX_TOKENS_APPEL = "500"       # 100 à 1000, jamais plus que LIMITE_TOKENS_SESSION
+DOCUMENTS_TUTEUR = "2"         # 1 à 3 : la page ouverte, puis ses prérequis, en passages numérotés (ADR 0046)
 # Défi express (ADR 0018) : alias de modèle AI Gateway et générations IA par session de 24 h.
 MODELE_DEFI = "custom/haiku"
 DEFI_GENERATIONS_JOUR = "3"    # 0 à 10

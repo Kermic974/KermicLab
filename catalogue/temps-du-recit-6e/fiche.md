@@ -2,7 +2,7 @@
 id: temps-du-recit-6e
 titre: Les temps du récit : passé simple et imparfait
 sujet: francais/temps-du-recit-6e
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: college
 classes: 6e

@@ -2,7 +2,7 @@
 id: lettres-et-sons-c2
 titre: Les lettres et les sons
 sujet: francais/lettres-et-sons-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CP

@@ -61,7 +61,7 @@
         "question": "Écris 3/4 sous forme décimale.",
         "reponse": 0.75,
         "indices": [
-          "3/4 = 75/100."
+          "Cherche une fraction égale à 3/4 avec 100 au dénominateur."
         ],
         "solution": "3/4 = 75/100 = 0,75.",
         "titre": "Exercice 2"
@@ -102,7 +102,7 @@
         "question": "Écris 1/4 en décimal.",
         "reponse": 0.25,
         "indices": [
-          "Un quart = 25 centièmes."
+          "Pense à 4 × 25 = 100."
         ],
         "solution": "1/4 = 25/100.",
         "titre": "Exercice 2"

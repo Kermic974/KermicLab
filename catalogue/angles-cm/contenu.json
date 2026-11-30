@@ -10,14 +10,14 @@
       "titre": "Intuition : l'angle de la porte",
       "niveau": "pour démarrer",
       "paragraphes": [
-        "Quand tu ouvres une porte, l'écart entre la porte et le mur est un **angle**. À moitié ouverte, l'angle est **droit** (comme le coin d'une feuille).",
+        "Quand tu ouvres une porte, l'écart entre la porte et le mur est un **angle**. Quand la porte fait avec le mur un coin comme celui d'une feuille, l'angle est **droit**.",
         "Un angle plus petit que l'angle droit est **aigu** ; plus grand mais inférieur à l'angle plat, il est **obtus**. L'angle plat est une ligne droite."
       ],
       "exemple": {
         "titre": "Exemple",
         "etapes": [
           "Coin d'une feuille : angle droit (90°).",
-          "Pointe d'un toit : angle aigu.",
+          "Pointe d'une part de pizza : angle aigu.",
           "Bras très écartés : angle obtus."
         ]
       },

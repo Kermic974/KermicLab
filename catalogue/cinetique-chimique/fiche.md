@@ -2,7 +2,7 @@
 id: cinetique-chimique
 titre: La cinétique chimique
 sujet: physique-chimie/cinetique-chimique
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: terminale
 langues: fr

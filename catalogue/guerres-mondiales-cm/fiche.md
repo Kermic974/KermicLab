@@ -2,7 +2,7 @@
 id: guerres-mondiales-cm
 titre: Les deux guerres mondiales
 sujet: histoire/guerres-mondiales-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM2

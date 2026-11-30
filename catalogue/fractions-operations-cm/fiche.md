@@ -2,7 +2,7 @@
 id: fractions-operations-cm
 titre: Fractions : décimales, sommes et comparaisons
 sujet: mathematiques/fractions-operations-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM2

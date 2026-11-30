@@ -27,7 +27,7 @@ beforeEach(() => {
     AI: {
       run: async (modele, parametres) => {
         appelsIa.push({ modele, parametres });
-        return { response: JSON.stringify({ langue: "fr", intention: "apprendre", reponse: "Le sinus est la hauteur du point sur le cercle.", source_ids: ["trigo-cercle"] }), usage: { prompt_tokens: 900, completion_tokens: 40 } };
+        return { response: JSON.stringify({ langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus est la hauteur du point sur le cercle.", citations: ["P1"] }] }), usage: { prompt_tokens: 900, completion_tokens: 40 } };
       }
     }
   };

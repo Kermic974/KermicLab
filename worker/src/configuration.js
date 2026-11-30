@@ -15,7 +15,7 @@ export const TAILLE_MAX_INSTRUCTIONS = 2000;
  * Leur description sert de « harness » dans les métadonnées de fin de réponse.
  */
 export const SKILLS = Object.freeze({
-  tuteur: Object.freeze({ module: "tuteur", version: "1.0.0", prompt: "tuteur-catalogue-v1", perimetre: "catalogue-kermiclab" }),
+  tuteur: Object.freeze({ module: "tuteur", version: "2.0.0", prompt: "tuteur-catalogue-v2", perimetre: "catalogue-kermiclab" }),
   "cadrage-idee": Object.freeze({ module: "tuteur", version: "1.0.0", prompt: "cadrage-idee-v1", perimetre: "boite-a-idees" }),
   "defi-express": Object.freeze({ module: "defi", version: "1.1.0", prompt: "defi-express-v2", perimetre: "catalogue-kermiclab" }),
   "constructeur-cahier": Object.freeze({ module: "cahiers", version: "2.0.0", prompt: "constructeur-cahier-v2", perimetre: "catalogue-kermiclab" }),
@@ -49,6 +49,8 @@ export const PARAMETRES = Object.freeze([
   { cle: "MODELE_CHAT", module: "tuteur", type: "alias", defaut: "claude-haiku-5-5" },
   { cle: "LIMITE_TOKENS_SESSION", module: "tuteur", type: "entier", defaut: 1000, min: 200, max: 4000 },
   { cle: "MAX_TOKENS_APPEL", module: "tuteur", type: "entier", defaut: 500, min: 100, max: 1000 },
+  // Lia V4 (ADR 0046) : documents fournis au tuteur, la page ouverte puis ses prérequis (1 = la page seule).
+  { cle: "DOCUMENTS_TUTEUR", module: "tuteur", type: "entier", defaut: 2, min: 1, max: 3 },
   { cle: "MODELE_DEFI", module: "defi", type: "alias", defaut: "custom/haiku" },
   { cle: "DEFI_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 3, min: 0, max: 10 },
   { cle: "MAX_TOKENS_DEFI", module: "defi", type: "entier", defaut: 1500, min: 500, max: 3000 },

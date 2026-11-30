@@ -2,7 +2,7 @@
 id: singulier-pluriel-masculin-feminin-c2
 titre: Pluriel, féminin et accords
 sujet: francais/singulier-pluriel-masculin-feminin-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE1, CE2

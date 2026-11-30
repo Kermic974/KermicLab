@@ -10,17 +10,17 @@
       "titre": "Mélanger les couleurs",
       "niveau": "pour démarrer",
       "paragraphes": [
-        "Les trois **couleurs primaires** sont le **jaune**, le **rouge** et le **bleu**. En les mélangeant, on obtient les autres : jaune + bleu = **vert** ; jaune + rouge = **orange** ; rouge + bleu = **violet**. Avec du blanc, la couleur devient plus claire."
+        "Au quotidien, on dit souvent « rouge » et « bleu », mais les trois **couleurs primaires** des peintres et des imprimantes sont le **magenta** (un rose vif), le **cyan** (un bleu clair) et le **jaune**. En les mélangeant deux par deux, on obtient d'autres couleurs : cyan + jaune = **vert** ; magenta + jaune = **rouge** ; magenta + cyan = **bleu violet**. Beaucoup de jaune avec un peu de magenta donne de l'**orange**. Avec du blanc, la couleur devient plus claire."
       ],
       "exemple": {
         "titre": "Exemple",
         "etapes": [
           "Un peu de jaune.",
-          "Un peu de bleu.",
+          "Un peu de cyan.",
           "Je mélange : j'obtiens du vert."
         ]
       },
-      "aRetenir": "Jaune + bleu = vert."
+      "aRetenir": "Primaires : magenta, cyan, jaune. Cyan + jaune = vert."
     },
     {
       "titre": "Dessiner, coller, regarder",
@@ -46,7 +46,7 @@
       {
         "type": "qcm",
         "titre": "Exercice 1",
-        "question": "Jaune + bleu =",
+        "question": "Cyan + jaune =",
         "choix": [
           "violet",
           "rose",
@@ -54,20 +54,20 @@
           "orange"
         ],
         "bonne": 2,
-        "explication": "Vert."
+        "explication": "Cyan + jaune donne du vert."
       },
       {
         "type": "qcm",
         "titre": "Exercice 2",
         "question": "Quelle couleur est primaire ?",
         "choix": [
-          "le rouge",
+          "le magenta",
           "le vert",
           "l'orange",
           "le violet"
         ],
         "bonne": 0,
-        "explication": "Rouge, jaune, bleu."
+        "explication": "Les couleurs primaires sont le magenta, le cyan et le jaune."
       },
       {
         "type": "qcm",
@@ -95,13 +95,13 @@
         "titre": "Exercice 1",
         "question": "Pour l'orange du soleil, tu mélanges…",
         "choix": [
-          "rouge et jaune",
-          "bleu et jaune",
-          "bleu et rouge",
+          "beaucoup de jaune et un peu de magenta",
+          "cyan et jaune",
+          "magenta et cyan",
           "blanc et noir"
         ],
         "bonne": 0,
-        "explication": "Orange."
+        "explication": "Beaucoup de jaune avec un peu de magenta donne de l'orange."
       },
       {
         "type": "qcm",
