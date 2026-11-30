@@ -936,6 +936,18 @@ main.equipe { max-width: 960px; }
 .equipe-badge { display: inline-block; margin: 0; }
 .equipe-fermer { font-size: 1.5rem; line-height: 1; min-width: 44px; min-height: 44px; }
 .equipe-suggestion h4 { margin: .75rem 0 .25rem; }
+.equipe-conversation { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--bord); }
+.equipe-conversation h4 { margin: 0 0 4px; }
+.equipe-fil { display: flex; flex-direction: column; gap: 8px; margin: .75rem 0; padding: 0; list-style: none; max-height: 420px; overflow-y: auto; }
+.equipe-message { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--bord); }
+.equipe-message.eleve { align-self: flex-end; background: var(--accent-doux); color: var(--accent-doux-texte); border-color: transparent; }
+.equipe-message p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.equipe-auteur { font-size: .8rem; font-weight: 700; }
+.equipe-choix, .equipe-rapides { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.equipe-formulaire { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+.equipe-formulaire textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; padding: 8px 10px; border: 1px solid var(--bord-fort); border-radius: 10px; background: var(--surface); color: var(--texte); }
+.equipe-etat { min-height: 1.2em; margin: 6px 0 0; }
+.equipe-effacer { margin-top: 4px; }
 .equipe-bientot { margin: 1rem 0 0; padding: 10px 12px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface-2); }
 @media (max-width: 480px) {
   .equipe-fiche-tete { grid-template-columns: 1fr auto; }

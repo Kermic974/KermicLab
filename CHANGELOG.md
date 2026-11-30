@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Équipe professorale, phase 1 (désactivée)** (ADR 0046) : conversation avec un professeur numérique, réservée aux souscriptions incluant « ia.equipe » (Solo, Parent, Professeur), avec Claude Haiku. Route `POST /api/equipe-professorale`, quota par compte et par jour (migration 0011), réponses validées strictement, historique gardé dans le navigateur, jeux d'évaluation des deux pilotes (`prof-cm2`, `prof-college-maths`). Désactivée par défaut (`EQUIPE_PROFESSORALE_ACTIVE`). / Teaching team, phase 1 (disabled): subscriber-only conversation with a digital teacher.
+
 - **Équipe professorale, phase 0** (ADR 0046) : 22 professeurs numériques (un par classe du CP au CM2, un par matière au collège et au lycée) présentés dans l'écran Éducation et sur la page `/equipe`, avec des avatars dessinés. La fiche d'un professeur liste ses notions du catalogue et propose la prochaine à explorer, sans IA (zéro token). Fiches dans `referentiel/equipe-professorale/`, contrôlées par `npm run check:equipe`. La conversation avec un professeur (abonnement, Claude Haiku) viendra en phase 1. / Teaching team, phase 0: 22 digital teachers with drawn avatars, listing their catalogue topics (no AI yet).
 
 - Huit micro-skills transversaux partagés dans le labo À petits pas 2.3.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.

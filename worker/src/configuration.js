@@ -4,7 +4,7 @@
 // Aucun secret ici : les secrets (clés, jetons) ne sont jamais lus ni exposés par ce module.
 
 /** Modules fonctionnels, dans l'ordre d'affichage de l'écran Configuration. */
-export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers"]);
+export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe"]);
 /** Modules réservés au back-office (ADR 0026) : jamais exposés par `/api/llm/status`. */
 export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas"]);
 /** Taille maximale des instructions complémentaires d'un harness (caractères). */
@@ -18,8 +18,20 @@ export const SKILLS = Object.freeze({
   tuteur: Object.freeze({ module: "tuteur", version: "1.0.0", prompt: "tuteur-catalogue-v1", perimetre: "catalogue-kermiclab" }),
   "cadrage-idee": Object.freeze({ module: "tuteur", version: "1.0.0", prompt: "cadrage-idee-v1", perimetre: "boite-a-idees" }),
   "defi-express": Object.freeze({ module: "defi", version: "1.1.0", prompt: "defi-express-v2", perimetre: "catalogue-kermiclab" }),
-  "constructeur-cahier": Object.freeze({ module: "cahiers", version: "2.0.0", prompt: "constructeur-cahier-v2", perimetre: "catalogue-kermiclab" })
+  "constructeur-cahier": Object.freeze({ module: "cahiers", version: "2.0.0", prompt: "constructeur-cahier-v2", perimetre: "catalogue-kermiclab" }),
+  // Équipe professorale (ADR 0046) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
+  "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" })
 });
+
+/** Identifiants des professeurs numériques (fiches de referentiel/equipe-professorale/, vérifié par un test). */
+export const AGENTS_EQUIPE = Object.freeze([
+  "prof-cp", "prof-ce1", "prof-ce2", "prof-cm1",
+  "prof-cm2", "prof-college-maths", "prof-college-francais", "prof-college-histoire-geo",
+  "prof-college-svt", "prof-college-physique-chimie", "prof-college-technologie", "prof-college-anglais",
+  "prof-college-arts", "prof-college-eps", "prof-lycee-maths", "prof-lycee-francais",
+  "prof-lycee-philosophie", "prof-lycee-histoire-geo", "prof-lycee-ses", "prof-lycee-svt",
+  "prof-lycee-physique-chimie", "prof-lycee-anglais"
+]);
 
 const ALIAS_VALIDE = /^[A-Za-z0-9@][A-Za-z0-9@/._:-]{0,99}$/;
 
@@ -49,6 +61,16 @@ export const PARAMETRES = Object.freeze([
   { cle: "INSTRUCTIONS_CADRAGE", module: "tuteur", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   { cle: "INSTRUCTIONS_DEFI", module: "defi", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   { cle: "INSTRUCTIONS_CAHIERS", module: "cahiers", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  // Équipe professorale (ADR 0046) : Claude Haiku directement (alias AI Gateway), réservée à une souscription incluant
+  // « ia.equipe ». Désactivée par défaut ; pilote limité aux professeurs de EQUIPE_AGENTS_ACTIFS.
+  { cle: "EQUIPE_PROFESSORALE_ACTIVE", module: "equipe", type: "booleen", defaut: false },
+  { cle: "EQUIPE_AGENTS_ACTIFS", module: "equipe", type: "liste", defaut: ["prof-cm2", "prof-college-maths"], valeurs: AGENTS_EQUIPE },
+  { cle: "MODELE_EQUIPE", module: "equipe", type: "alias", defaut: "custom/haiku" },
+  { cle: "MAX_TOKENS_EQUIPE", module: "equipe", type: "entier", defaut: 400, min: 150, max: 1000 },
+  { cle: "EQUIPE_ECHANGES_JOUR", module: "equipe", type: "entier", defaut: 30, min: 0, max: 100 },
+  { cle: "EQUIPE_HISTORIQUE_MAX", module: "equipe", type: "entier", defaut: 6, min: 0, max: 12 },
+  { cle: "EQUIPE_SAISIE_MAX_CP_CE1", module: "equipe", type: "entier", defaut: 120, min: 40, max: 300 },
+  { cle: "INSTRUCTIONS_EQUIPE", module: "equipe", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   // Rôles et stratégies d'accès (ADR 0026) : préparés, non appliqués pendant la bêta.
   { cle: "CONTROLE_ACCES_ACTIF", module: "acces", type: "booleen", defaut: false, prive: true },
   // Phase de développement (ADR 0034) : un compte change de souscription depuis « Mon compte » sans paiement (paiement
@@ -166,7 +188,8 @@ function vueConfiguration(env, modules, garder) {
         ...(p.type === "liste" ? { valeurs: p.valeurs } : {})
       })),
       skills: Object.entries(SKILLS).filter(([, s]) => s.module === id).map(([skill, s]) => ({
-        id: skill, prompt: s.prompt, version: s.version, actif: config.LLM_ACTIF && config.SKILLS_ACTIFS.includes(skill)
+        id: skill, prompt: s.prompt, version: s.version,
+        actif: config.LLM_ACTIF && config.SKILLS_ACTIFS.includes(skill) && (!s.interrupteur || config[s.interrupteur] === true)
       }))
     }))
   };

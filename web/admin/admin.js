@@ -30,7 +30,7 @@ const LIBELLES = {
   categories: { requete: "Requêtes", "donnees-personnelles": "Données personnelles", sexuel: "Contenu sexuel", "contenu-dangereux": "Contenu dangereux", detresse: "Détresse", "injection-directe": "Injection directe", "injection-indirecte": "Injection indirecte" },
   comportements: { "messages-personnels": "Messages à caractère personnel", "contenu-sexuel": "Contenu sexuel", "contenu-dangereux": "Contenu dangereux", detresse: "Détresse", "injection-directe": "Tentative d'injection directe", "injection-indirecte": "Tentative d'injection indirecte", "consommation-elevee": "Consommation élevée", surconsommation: "Surconsommation" },
   etats: { normal: "Normal", surveille: "Surveillé", restreint: "Restreint (IA coupée)", suspendu: "Suspendu" },
-  fonctionnalites: { chat: "Poser une question", "ia.tuteur": "Tuteur IA", "ia.defi": "Défi express généré par l'IA", "ia.cahiers": "Cahiers enrichis par l'IA", "ia.idees": "Cadrage d'idée par l'IA", jeux: "Jeux", cahiers: "Mes cahiers", defi: "Défi express", "contributions.proposer": "Proposer une contribution", "contributions.relire": "Relire les contributions", "relecture.humaine": "Confirmer une relecture humaine", famille: "Espace famille", synchronisation: "Compte et synchronisation", professeur: "Expérience Professeur (classes et élèves)", "admin.utilisateurs": "Back-office : utilisateurs", "admin.roles": "Back-office : rôles et accès", "admin.securite": "Back-office : sécurité", "admin.donnees": "Back-office : données personnelles", "admin.telemetrie": "Back-office : télémétrie", "admin.theme": "Back-office : charte graphique", "admin.contenus": "Back-office : contenus", "admin.harness": "Back-office : harness" },
+  fonctionnalites: { chat: "Poser une question", "ia.tuteur": "Tuteur IA", "ia.defi": "Défi express généré par l'IA", "ia.cahiers": "Cahiers enrichis par l'IA", "ia.idees": "Cadrage d'idée par l'IA", "ia.equipe": "Équipe professorale (conversation avec un professeur numérique)", jeux: "Jeux", cahiers: "Mes cahiers", defi: "Défi express", "contributions.proposer": "Proposer une contribution", "contributions.relire": "Relire les contributions", "relecture.humaine": "Confirmer une relecture humaine", famille: "Espace famille", synchronisation: "Compte et synchronisation", professeur: "Expérience Professeur (classes et élèves)", "admin.utilisateurs": "Back-office : utilisateurs", "admin.roles": "Back-office : rôles et accès", "admin.securite": "Back-office : sécurité", "admin.donnees": "Back-office : données personnelles", "admin.telemetrie": "Back-office : télémétrie", "admin.theme": "Back-office : charte graphique", "admin.contenus": "Back-office : contenus", "admin.harness": "Back-office : harness" },
   modes: { tous: "Tous les utilisateurs", roles: "Rôles ou niveaux choisis", personne: "Fermée" },
   types: { cours: "Cours", jeu: "Jeu", blog: "Article de blog", parcours: "Parcours", lab: "Lab" },
   statuts: { brouillon: "Brouillon", propose: "Proposé en revue", publie: "Publié", archive: "Archivé" },
@@ -91,7 +91,7 @@ function annoncer(texte, { erreur = false } = {}) {
   zone.hidden = !texte;
 }
 const CHAMPS_BORNES = {
-  tokensSession: "tokens par session", tokensAppel: "tokens par réponse", defisJour: "défis IA par jour", cahiersJour: "cahiers IA par jour", cahiersMois: "cahiers IA par mois", enfantsMax: "enfants rattachés",
+  tokensSession: "tokens par session", tokensAppel: "tokens par réponse", defisJour: "défis IA par jour", cahiersJour: "cahiers IA par jour", cahiersMois: "cahiers IA par mois", equipeJour: "échanges avec l'équipe professorale par jour", enfantsMax: "enfants rattachés",
   classesMax: "classes", elevesMax: "élèves suivis", joursActifsMois: "jours d'usage par mois", tauxUtilisation: "part du quota consommée", prixMensuelHT: "prix mensuel HT",
   margeCible: "marge visée", remiseAnnuelle: "remise annuelle", tauxTva: "TVA", coutsFixesMensuels: "coûts fixes", utilisateursEstimes: "utilisateurs estimés",
   fraisPaiementPourcent: "frais de paiement (%)", fraisPaiementFixe: "frais de paiement fixes"
@@ -750,7 +750,7 @@ const monnaie = (n, devise, decimales = 2) => (n === null || n === undefined ? "
   : new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise, minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n));
 const pourcentage = (n) => (n === null || n === undefined ? "—" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(n)} %`);
 const LIMITES_LIBELLES = {
-  tokensSession: "Tokens par session", tokensAppel: "Tokens par réponse", defisJour: "Défis IA par jour", cahiersJour: "Cahiers IA par jour", cahiersMois: "Cahiers IA par mois (0 = sans plafond)",
+  tokensSession: "Tokens par session", tokensAppel: "Tokens par réponse", defisJour: "Défis IA par jour", cahiersJour: "Cahiers IA par jour", cahiersMois: "Cahiers IA par mois (0 = sans plafond)", equipeJour: "Échanges avec l'équipe professorale par jour",
   enfantsMax: "Enfants rattachés", classesMax: "Classes", elevesMax: "Élèves suivis"
 };
 const STATUTS_SOUSCRIPTION = { projet: "En projet", active: "Active" };
@@ -932,7 +932,7 @@ async function ecranSouscriptions() {
   const finances = copie(etat.finances);
   const bornes = etat.bornes;
   const consommation = ["tokensSession", "tokensAppel", "defisJour", "cahiersJour"];
-  const mensuel = ["cahiersMois"];
+  const mensuel = ["cahiersMois", "equipeJour"];
   const structure = ["enfantsMax", "classesMax", "elevesMax"];
   const nombreSaisi = (valeur) => (valeur === "" ? NaN : Number(valeur));
   // Abonnés visés par offre (ADR 0036) : ils pondèrent la répartition des coûts fixes et alimentent la finance

@@ -12,7 +12,7 @@ export const MODELE_DEFI_PAR_DEFAUT = defaut("MODELE_DEFI");
 
 /** Paramètre du registre qui porte les instructions complémentaires de chaque skill (ADR 0026). */
 const INSTRUCTIONS_SKILL = Object.freeze({
-  tuteur: "INSTRUCTIONS_TUTEUR", "cadrage-idee": "INSTRUCTIONS_CADRAGE", "defi-express": "INSTRUCTIONS_DEFI", "constructeur-cahier": "INSTRUCTIONS_CAHIERS"
+  tuteur: "INSTRUCTIONS_TUTEUR", "cadrage-idee": "INSTRUCTIONS_CADRAGE", "defi-express": "INSTRUCTIONS_DEFI", "constructeur-cahier": "INSTRUCTIONS_CAHIERS", "equipe-professorale": "INSTRUCTIONS_EQUIPE"
 });
 
 /**
@@ -191,7 +191,7 @@ export async function appelerClaude(env, { system, message: brut, schema, maxTok
 }
 
 /** Module de télémétrie (et d'instructions complémentaires) de chaque alias AI Gateway. */
-const SKILL_DU_MODELE = Object.freeze({ MODELE_DEFI: "defi-express", MODELE_CAHIERS: "constructeur-cahier", MODELE_ASSISTANT: "assistant-utilisateurs" });
+const SKILL_DU_MODELE = Object.freeze({ MODELE_DEFI: "defi-express", MODELE_CAHIERS: "constructeur-cahier", MODELE_ASSISTANT: "assistant-utilisateurs", MODELE_EQUIPE: "equipe-professorale" });
 
 /** Au-delà de ce budget de sortie, l'appel passe en streaming : l'API d'Anthropic refuse (400) un appel simple. */
 export const SEUIL_STREAMING = 16000;

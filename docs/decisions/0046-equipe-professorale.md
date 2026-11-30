@@ -29,8 +29,12 @@ au collège et au lycée. La spécification proposait six points à arbitrer.
 ## Conséquences
 
 - AGENTS.md §4 mentionne l'exception de modèle de l'équipe professorale.
-- Nouveaux paramètres du registre (`EQUIPE_PROFESSORALE_ACTIVE`, `EQUIPE_AGENTS_ACTIFS`, `MODELE_EQUIPE`, `MAX_TOKENS_EQUIPE`,
-  `EQUIPE_ECHANGES_JOUR`, `EQUIPE_HISTORIQUE_MAX`, `EQUIPE_SAISIE_MAX_CP_CE1`, `INSTRUCTIONS_EQUIPE`), à ajouter lors de
-  l'implémentation, avec `wrangler.toml`, `.env.example` et les libellés i18n.
+- Paramètres du registre (module `equipe`) : `EQUIPE_PROFESSORALE_ACTIVE` (false), `EQUIPE_AGENTS_ACTIFS` (pilote
+  `prof-cm2`, `prof-college-maths`), `MODELE_EQUIPE` (`custom/haiku`), `MAX_TOKENS_EQUIPE`, `EQUIPE_ECHANGES_JOUR`,
+  `EQUIPE_HISTORIQUE_MAX`, `EQUIPE_SAISIE_MAX_CP_CE1`, `INSTRUCTIONS_EQUIPE` (privé). Le skill `equipe-professorale` exige
+  en plus son interrupteur dédié.
+- Nouvelle table `equipe_llm` (migration 0011) : compteurs d'échanges par compte local et par jour, purgés après 48 heures.
+- Les souscriptions déjà enregistrées dans le back-office n'incluent pas `ia.equipe` : à cocher, avec la limite
+  `equipeJour`, avant l'ouverture (sinon tous les comptes reçoivent `abonnement-requis`).
 - Coût par échange supérieur à Workers AI : à suivre dans l'écran Finance (ADR 0036) et à refléter dans le prix des offres.
 - Le public mineur impose une transparence renforcée sur les portraits : vérification juridique avant publication.

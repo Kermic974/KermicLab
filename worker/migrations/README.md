@@ -23,3 +23,8 @@ chacune ne s'exécute qu'une fois.
 `0001_schema_initial.sql` réunit les trois schémas appliqués jusqu'ici (`schema.sql` par la CI, `schema-comptes.sql` et
 `schema-compte-local.sql` à la main). Uniquement des `CREATE … IF NOT EXISTS` : sur la base de production existante,
 elle ne crée que les tables éventuellement manquantes et ne modifie aucune donnée.
+
+## 0011 : équipe professorale
+
+`0011_equipe_professorale.sql` crée `equipe_llm` (ADR 0046) : nombre d'échanges avec un professeur numérique par compte
+local et par jour, sans aucun texte, purgé après 48 heures par le cron quotidien.

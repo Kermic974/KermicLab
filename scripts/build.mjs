@@ -14,7 +14,7 @@ import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
-import { publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
+import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
 import { lireFiches as lireFichesEquipe } from "./check-equipe.mjs";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
@@ -78,6 +78,11 @@ await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTroph
   if (erreurs.length) throw new Error(`referentiel/equipe-professorale :\n- ${erreurs.join("\n- ")}`);
   const equipe = publierEquipe(fiches);
   await writeFile(`${racine}dist/equipe-professorale.json`, `${JSON.stringify(equipe)}\n`);
+  // Worker (phase 1) : fiches complètes (consignes du modèle comprises) et intitulés dans chaque langue.
+  const textesParLangue = Object.fromEntries(await Promise.all(["fr", "en"].map(async (l) => [l, JSON.parse(await readFile(`${racine}web/i18n/${l}.json`, "utf8"))])));
+  const pourWorker = fiches.map((f) => ({ ...f, intitules: Object.fromEntries(Object.entries(textesParLangue).map(([l, tx]) => [l, intituleEquipe(f, tx)])) }));
+  await writeFile(`${racine}worker/src/generated/equipe-professorale.js`,
+    `// Généré par npm run build depuis referentiel/equipe-professorale/ : ne pas modifier.\nexport const EQUIPE = ${JSON.stringify(pourWorker, null, 2)};\n`);
   const chemin = `${racine}dist/equipe.html`;
   let html = await readFile(chemin, "utf8");
   for (const [langue, niveauTitre] of [["fr", 2], ["en", 3]]) {

@@ -4,6 +4,24 @@ Statut : **arbitrée par le propriétaire le 2026-11-30** ([ADR 0046](../decisio
 configuration de production modifiés à ce stade.
 Espace concerné : onglet **Éducation** (`web/app.js`, destination `education`).
 
+## État au 2026-11-30 — phase 1 prête, désactivée
+
+Le code de la conversation est livré et **désactivé** (`EQUIPE_PROFESSORALE_ACTIVE=false`) :
+
+- Route `POST /api/equipe-professorale` (`worker/src/equipe-llm.js`) : compte local obligatoire, souscription incluant
+  `ia.equipe` vérifiée même contrôle d'accès inactif, modération, détresse → ressources fixes sans modèle, quota par compte
+  et par jour (table `equipe_llm`, migration 0011), Claude Haiku par l'alias `MODELE_EQUIPE`, sortie JSON validée
+  strictement (périmètre, collègue actif, longueur, balises, choix au CP et au CE1). Rien n'est conservé hors compteurs.
+- Souscriptions : `ia.equipe` dans Solo, Parent et Professeur ; limite `equipeJour` (20, 30, 40 ; 0 pour Gratuit),
+  plafonnée par `EQUIPE_ECHANGES_JOUR`. Libellés ajoutés au back-office.
+- Interface : conversation dans la fiche d'un professeur actif (fil en texte brut, boutons « Un indice », « Un exemple »,
+  « J'ai compris », choix proposés, notion à ouvrir, passage à un collègue confirmé par l'élève, effacement). Historique
+  gardé dans le navigateur ; seuls les `EQUIPE_HISTORIQUE_MAX` derniers échanges partent au Worker.
+- Jeux d'évaluation des deux pilotes (`referentiel/equipe-professorale/evaluations/`, 20 cas chacun) et lanceur
+  `scripts/evaluer-equipe.mjs` à exécuter contre le Worker réel avant toute ouverture.
+- Écarts : le coût de l'équipe n'est pas encore intégré à l'estimation financière du back-office (`financier.js`) ; la liste
+  de détection de la détresse (`analyse-requete.js`, partagée) ne reconnaît pas toutes les formulations (« je veux mourir »).
+
 ## État au 2026-11-30 — phase 0 livrée
 
 - 22 fiches dans `referentiel/equipe-professorale/` (schéma `referentiel/equipe-professorale.schema.json`), contrôlées par

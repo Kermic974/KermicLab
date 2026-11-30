@@ -4,7 +4,7 @@ import { lireConfiguration } from "./configuration.js";
 
 /** Fonctionnalités du site soumises à une stratégie d'accès. */
 export const FONCTIONNALITES = Object.freeze([
-  "chat", "ia.tuteur", "ia.defi", "ia.cahiers", "ia.idees", "jeux", "cahiers", "defi",
+  "chat", "ia.tuteur", "ia.defi", "ia.cahiers", "ia.idees", "ia.equipe", "jeux", "cahiers", "defi",
   "contributions.proposer", "contributions.relire", "relecture.humaine", "famille", "synchronisation", "professeur"
 ]);
 
@@ -15,7 +15,8 @@ export const PERMISSIONS_ADMIN = Object.freeze([
 ]);
 export const PERMISSIONS = Object.freeze([...FONCTIONNALITES, ...PERMISSIONS_ADMIN]);
 
-const BASE = ["chat", "ia.tuteur", "ia.defi", "ia.cahiers", "ia.idees", "jeux", "cahiers", "defi", "synchronisation"];
+// « ia.equipe » (ADR 0046) : permise par les rôles, réservée par les offres (souscriptions.js) et contrôlée par sa route.
+const BASE = ["chat", "ia.tuteur", "ia.defi", "ia.cahiers", "ia.idees", "ia.equipe", "jeux", "cahiers", "defi", "synchronisation"];
 
 /** Rôles système : toujours présents, non supprimables. Une ligne de la table `roles` peut surcharger leurs permissions. */
 export const ROLES_SYSTEME = Object.freeze({

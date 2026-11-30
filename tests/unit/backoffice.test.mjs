@@ -335,6 +335,7 @@ test("non-conservation : aucun fragment d'une requête n'est stocké, quelle que
       await poster("/api/support", { message, langue: "fr" }, { cookie });
       await poster("/api/defi", { langue: "fr", matiere: message, niveau: message }, { cookie });
       await poster("/api/cahier", { langue: "fr", titre: message, notions: [message] }, { cookie });
+      await poster("/api/equipe-professorale", { agent: "prof-cm2", langue: "fr", message, historique: [{ de: "eleve", texte: message }], notion: message }, { cookie });
       await poster("/api/relectures", { notion_id: "pythagore", decision: "conforme", commentaire: message, criteres: { exactitude: message }, empreinte: message, version: message });
       await worker.fetch(new Request("https://api.kermiclab.test/api/relectures", {
         method: "POST",
@@ -484,9 +485,9 @@ test("parcours : listes ordonnées de contenus publiés, publiées à chaud et s
 
 test("harness : modèles, budgets et quotas modifiés à chaud, dans les bornes, tout ou rien", async () => {
   const harness = (await admin("GET", "/harness")).donnees;
-  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "acces", "securite", "assistant", "petits-pas"]);
+  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "acces", "securite", "assistant", "petits-pas"]);
   assert.deepEqual(harness.surcharges, []);
-  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier"]);
+  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale"]);
 
   const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 5000, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
   assert.equal(refus.statut, 400);
@@ -536,7 +537,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
   assert.equal(etat.parDefaut, true);
   assert.equal(etat.controleActif, false);
   assert.deepEqual(etat.souscriptions.map((s) => [s.id, s.role, s.statut]), [["gratuit", "visiteur", "projet"], ["solo", "visiteur", "projet"], ["parent", "parent", "projet"], ["professeur", "prof", "projet"]]);
-  assert.deepEqual(etat.souscriptions[0].limites, { tokensSession: 1000, tokensAppel: 500, defisJour: 3, cahiersJour: 2, cahiersMois: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
+  assert.deepEqual(etat.souscriptions[0].limites, { tokensSession: 1000, tokensAppel: 500, defisJour: 3, cahiersJour: 2, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
   assert.equal(etat.souscriptions[0].estimation.prixMensuelHT, 0);
   assert.ok(etat.souscriptions[0].estimation.marge < 0, "le gratuit coûte : marge négative");
   const prof = etat.souscriptions[3];

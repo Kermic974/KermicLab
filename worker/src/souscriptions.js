@@ -27,6 +27,11 @@ export const LIMITES_STRUCTURE = Object.freeze({ enfantsMax: [0, 10], classesMax
  * pas encore appliqués (nouvelle table de quota, ADR 0031).
  */
 export const LIMITES_MENSUELLES = Object.freeze({ cahiersMois: [0, 155] });
+/**
+ * Équipe professorale (ADR 0046) : échanges par jour avec un professeur numérique, appliqués par sa route (plafonnés
+ * par EQUIPE_ECHANGES_JOUR). Une offre enregistrée avant cette limite prend la valeur de l'offre pressentie, sinon 0.
+ */
+export const LIMITES_EQUIPE = Object.freeze({ equipeJour: [0, 100] });
 
 const ID_SOUSCRIPTION = /^[a-z][a-z0-9-]{1,20}$/;
 const texteCourt = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -37,40 +42,41 @@ export function bornesLimites() {
   return {
     ...Object.fromEntries(Object.keys(LIMITES_CONSOMMATION).map((c) => [c, bornesConsommation(c)])),
     ...LIMITES_MENSUELLES,
+    ...LIMITES_EQUIPE,
     ...LIMITES_STRUCTURE
   };
 }
 
 const BASE = ["chat", "ia.tuteur", "jeux", "cahiers", "defi", "synchronisation"];
-const IA = ["ia.defi", "ia.cahiers", "ia.idees"];
+const IA = ["ia.defi", "ia.cahiers", "ia.idees", "ia.equipe"];
 
 /** Offres pressenties, proposées tant qu'aucune n'a été enregistrée. Toutes au statut « projet ». */
 export const SOUSCRIPTIONS_PAR_DEFAUT = Object.freeze([
   {
     id: SOUSCRIPTION_GRATUITE, libelle: "Gratuit", description: "Découverte : catalogue, jeux et tuteur IA dans la limite du quota gratuit.",
     statut: "projet", role: "visiteur", fonctionnalites: BASE,
-    limites: { cahiersMois: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
+    limites: { cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
     usage: { joursActifsMois: 6, tauxUtilisation: 40, utilisateursCibles: 150 },
     prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0 }
   },
   {
     id: "solo", libelle: "Solo", description: "Un apprenant : tuteur IA étendu, défis et cahiers générés.",
     statut: "projet", role: "visiteur", fonctionnalites: [...BASE, ...IA],
-    limites: { tokensSession: 2000, tokensAppel: 500, defisJour: 5, cahiersJour: 1, cahiersMois: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
+    limites: { tokensSession: 2000, tokensAppel: 500, defisJour: 5, cahiersJour: 1, cahiersMois: 0, equipeJour: 20, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
     usage: { joursActifsMois: 12, tauxUtilisation: 30, utilisateursCibles: 25 },
     prix: { mode: "prix", prixMensuelHT: 4.99, margeCible: 60, remiseAnnuelle: 17 }
   },
   {
     id: "parent", libelle: "Parent", description: "Une famille : Espace famille, profils des enfants, suivi et cahiers assignés.",
     statut: "projet", role: "parent", fonctionnalites: [...BASE, ...IA, "famille"],
-    limites: { tokensSession: 2000, tokensAppel: 500, defisJour: 8, cahiersJour: 1, cahiersMois: 5, enfantsMax: 4, classesMax: 0, elevesMax: 0 },
+    limites: { tokensSession: 2000, tokensAppel: 500, defisJour: 8, cahiersJour: 1, cahiersMois: 5, equipeJour: 30, enfantsMax: 4, classesMax: 0, elevesMax: 0 },
     usage: { joursActifsMois: 15, tauxUtilisation: 30, utilisateursCibles: 20 },
     prix: { mode: "prix", prixMensuelHT: 7.99, margeCible: 60, remiseAnnuelle: 17 }
   },
   {
     id: "professeur", libelle: "Professeur", description: "Un enseignant : classes, liens d'invitation, suivi des élèves et relecture des contributions.",
     statut: "projet", role: "prof", fonctionnalites: [...BASE, ...IA, "professeur", "contributions.proposer", "contributions.relire"],
-    limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 3, cahiersMois: 0, enfantsMax: 0, classesMax: 8, elevesMax: 240 },
+    limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 3, cahiersMois: 0, equipeJour: 40, enfantsMax: 0, classesMax: 8, elevesMax: 240 },
     usage: { joursActifsMois: 18, tauxUtilisation: 30, utilisateursCibles: 5 },
     prix: { mode: "marge", prixMensuelHT: 0, margeCible: 60, remiseAnnuelle: 17 }
   }
@@ -106,8 +112,9 @@ export function validerSouscription(id, brut, { roles = [] } = {}) {
     if (!entierDans(v, bornesConsommation(champ))) return { ok: false, code: `hors-bornes:${champ}` };
     limites[champ] = v;
   }
-  for (const [champ, bornes] of Object.entries({ ...LIMITES_MENSUELLES, ...LIMITES_STRUCTURE })) {
-    const v = nombre(brut?.limites?.[champ] ?? 0);
+  for (const [champ, bornes] of Object.entries({ ...LIMITES_MENSUELLES, ...LIMITES_EQUIPE, ...LIMITES_STRUCTURE })) {
+    const pressentie = champ in LIMITES_EQUIPE ? SOUSCRIPTIONS_PAR_DEFAUT.find((x) => x.id === id)?.limites[champ] : undefined;
+    const v = nombre(brut?.limites?.[champ] ?? pressentie ?? 0);
     if (!entierDans(v, bornes)) return { ok: false, code: `hors-bornes:${champ}` };
     limites[champ] = v;
   }
@@ -155,7 +162,7 @@ export function depuisNiveaux(niveaux) {
   const gratuite = SOUSCRIPTIONS_PAR_DEFAUT[0];
   return [gratuite, ...niveaux.map((n) => ({
     id: n.id, libelle: n.libelle, description: "", statut: "projet", role: "visiteur", fonctionnalites: [...FONCTIONNALITES],
-    limites: { tokensSession: n.tokensSession, tokensAppel: n.tokensAppel, defisJour: n.defisJour, cahiersJour: n.cahiersJour, cahiersMois: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
+    limites: { tokensSession: n.tokensSession, tokensAppel: n.tokensAppel, defisJour: n.defisJour, cahiersJour: n.cahiersJour, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
     usage: { joursActifsMois: 12, tauxUtilisation: 50, utilisateursCibles: 0 },
     prix: { mode: "prix", prixMensuelHT: 0, margeCible: 60, remiseAnnuelle: 0 }
   }))];
