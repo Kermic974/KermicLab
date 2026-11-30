@@ -1322,6 +1322,18 @@
           <h3 id="classes-liste-titre" data-i18n="profMesClasses"></h3>
           <p id="classes-vide" class="doux" data-i18n="profAucuneClasse" hidden></p>
           <div id="classes-liste" class="ef-enfants grille-cartes"></div>
+          <!-- Équipe professorale, phase 3 (ADR 0047) : lien vers un professeur numérique, à donner à la classe ; aucun suivi des conversations. -->
+          <section id="classes-equipe" class="prof-lien carte" aria-labelledby="classes-equipe-titre" hidden>
+            <h4 id="classes-equipe-titre" data-i18n="equipeRecommanderTitre"></h4>
+            <p class="doux petit" data-i18n="equipeRecommanderAide"></p>
+            <label for="classes-equipe-choix" class="etiquette-champ" data-i18n="equipeRecommanderChoix"></label>
+            <select id="classes-equipe-choix"></select>
+            <div class="champ-ligne">
+              <input id="classes-equipe-url" type="text" readonly aria-labelledby="classes-equipe-titre">
+              <button type="button" class="bouton" id="classes-equipe-copier" data-i18n="profCopier"></button>
+            </div>
+            <p class="doux petit" id="classes-equipe-etat" role="status"></p>
+          </section>
           <details id="classes-ajout" class="famille-ajout">
             <summary data-i18n="profNouvelleClasse"></summary>
             <form id="formulaire-classe" class="formulaire-profil formulaire-prof" novalidate>
@@ -1526,6 +1538,7 @@
     <div class="bulle-actions">
       <button type="button" class="secondaire petit-bouton" id="bulle-relecture-ouvrir" aria-controls="bulle-relecture" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span data-i18n="relectureBouton"></span></button>
       <button type="button" class="secondaire petit-bouton" id="bulle-editer" aria-controls="bulle-edition" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg><span data-i18n="editionBouton"></span><span class="edition-compteur" id="bulle-editer-compteur" hidden></span></button>
+      <button type="button" class="secondaire petit-bouton" id="bulle-professeur" hidden><span data-i18n="equipeDemanderProfesseur"></span></button>
       <a class="bouton-lien" id="bulle-plein-ecran" target="_blank" rel="noopener" data-i18n-title="ouvrirPage"><span data-i18n="pleinEcran"></span></a>
       <button type="button" class="fermer-croix" id="fermer-bulle"><span class="visuellement-cache" data-i18n="fermer"></span></button>
     </div>

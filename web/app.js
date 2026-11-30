@@ -5450,6 +5450,50 @@ async function chargerEquipe() {
     etat.equipe = null;
   }
   rendreEquipe();
+  // Lien profond (phase 3) : « ?professeur=<id> », donné par un enseignant à sa classe ; lu une seule fois.
+  const demande = etat.equipe ? equipe.professeurDeLAdresse(location.search, etat.equipe.professeurs) : null;
+  if (demande) {
+    history.replaceState(null, "", `${location.pathname}${location.hash || "#education"}`);
+    ouvrirProfesseur(demande);
+  }
+}
+
+/** Ouvre la fiche d'un professeur dans Éducation (lien profond, notion ouverte, passage entre collègues). */
+function ouvrirProfesseur(id, notionId = null) {
+  if (!etat.equipe?.professeurs.some((p) => p.id === id)) return;
+  if (notionId) etat.notionCourante = notionId;
+  etat.professeurOuvert = id;
+  naviguer("education");
+  rendreEquipe();
+  const fiche = $("#equipe-fiche");
+  fiche.scrollIntoView({ block: "start", behavior: mouvementReduit() ? "auto" : "smooth" });
+  fiche.focus({ preventScroll: true });
+}
+
+/** Espace Professeur (phase 3) : choisir un professeur numérique et copier le lien à donner à la classe. */
+function rendreRecommandationEquipe() {
+  const bloc = $("#classes-equipe");
+  if (!bloc) return;
+  const profs = etat.equipe?.professeurs ?? [];
+  bloc.hidden = !profs.length;
+  if (!profs.length) return;
+  const choix = $("#classes-equipe-choix");
+  const garde = choix.value;
+  choix.replaceChildren(...equipe.ETAPES.map((etape) => {
+    const groupe = element("optgroup", { attributs: { label: t(`equipeEtape_${etape}`) } });
+    groupe.append(...profs.filter((p) => p.etape === etape).map((p) => element("option", { texte: equipe.intitule(p, etat.textes), attributs: { value: p.id } })));
+    return groupe;
+  }));
+  if (profs.some((p) => p.id === garde)) choix.value = garde;
+  const base = `${location.origin}${location.pathname}`;
+  const majLien = () => { $("#classes-equipe-url").value = equipe.lienProfesseur(base, choix.value); $("#classes-equipe-etat").textContent = ""; };
+  choix.onchange = majLien;
+  majLien();
+  $("#classes-equipe-copier").onclick = async () => {
+    const champ = $("#classes-equipe-url");
+    try { await navigator.clipboard.writeText(champ.value); $("#classes-equipe-etat").textContent = t("equipeLienCopie"); }
+    catch { champ.select(); $("#classes-equipe-etat").textContent = t("equipeLienSelectionne"); }
+  };
 }
 
 /** Niveaux scolaires présents au catalogue, dans l'ordre d'affichage. */
@@ -5648,6 +5692,7 @@ const grilleProfesseurs = (profs) => { const ul = element("ul", { classe: "equip
  * La fiche d'un professeur liste ses notions du catalogue (mode déterministe, zéro token).
  */
 function rendreEquipe() {
+  rendreRecommandationEquipe();
   const section = $("#equipe-professorale");
   if (!section) return;
   const profs = etat.equipe?.professeurs ?? [];
@@ -5741,6 +5786,16 @@ function lireConversation(id) {
 }
 const ecrireConversation = (id, messages) => ecrireCle(stockage(), CLE_EQUIPE + id, JSON.stringify(messages.slice(-MAX_MESSAGES_EQUIPE)));
 
+/** Lit un texte avec la synthèse vocale du navigateur (un second clic pendant la lecture l'arrête). */
+function lireAVoixHaute(texte, lent = false) {
+  const synthese = window.speechSynthesis;
+  if (synthese.speaking) { synthese.cancel(); return; }
+  const enonce = new SpeechSynthesisUtterance(texte);
+  enonce.lang = etat.langue === "en" ? "en-GB" : "fr-FR";
+  enonce.rate = lent ? 0.85 : 1;
+  synthese.speak(enonce);
+}
+
 function conversationProfesseur(prof) {
   const petit = prof.classes.every((c) => PETITES_CLASSES_EQUIPE.includes(c));
   const maxSaisie = petit ? etat.equipeIa.saisieMaxPetits : 500;
@@ -5759,6 +5814,12 @@ function conversationProfesseur(prof) {
     fil.replaceChildren(...messages.map((m, i) => {
       const li = element("li", { classe: `equipe-message ${m.de}` });
       li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }), element("p", { texte: m.texte }));
+      // Lecture à voix haute (phase 3) : synthèse vocale du navigateur, aucun appel réseau.
+      if (m.de === "professeur" && "speechSynthesis" in window) {
+        const ecouter = element("button", { classe: "lien-fleche equipe-ecouter", cle: "equipeEcouter", attributs: { type: "button" } });
+        ecouter.addEventListener("click", () => lireAVoixHaute(m.texte, petit));
+        li.append(ecouter);
+      }
       const dernier = i === messages.length - 1 && m.de === "professeur";
       const notion = m.action?.type === "notion" ? etat.registre.trouver(m.action.id) : null;
       if (notion) {
@@ -5911,6 +5972,15 @@ function ouvrirBulle(n, url) {
   cadre.dataset.module = n.id;
   cadre.src = url;
   bulle.dataset.notion = n.id;
+  // Équipe professorale, phase 2 : le professeur qui couvre la notion (celui de « Ma classe » d'abord).
+  const notionRegistre = etat.registre.trouver(n.id);
+  const prof = notionRegistre && etat.equipe ? equipe.professeurDeLaNotion(etat.equipe.professeurs, notionRegistre, etat.classe) : null;
+  const boutonProf = $("#bulle-professeur");
+  boutonProf.hidden = !prof;
+  if (prof) {
+    boutonProf.dataset.professeur = prof.id;
+    boutonProf.setAttribute("aria-label", t("equipeDemanderA", { nom: equipe.intitule(prof, etat.textes) }));
+  }
   if (!bulle.open) bulle.showModal();
   $("#fermer-bulle").focus();
   void preparerEdition(n.id);
@@ -5937,6 +6007,13 @@ function brancherBulle() {
     etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
     if (etat.ecran === "jeux") document.querySelector(`[data-jeu="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     if (etat.ecran === "progression") document.querySelector(`[data-trophee-module="${CSS.escape(id)}"] button, [data-experience="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  });
+  $("#bulle-professeur").addEventListener("click", () => {
+    const id = $("#bulle-professeur").dataset.professeur;
+    const notion = bulle.dataset.notion;
+    // Après la fermeture : le dialogue rend d'abord le focus, puis la fiche du professeur le prend.
+    bulle.addEventListener("close", () => setTimeout(() => ouvrirProfesseur(id, notion)), { once: true });
+    bulle.close();
   });
   $("#bulle-question").addEventListener("click", () => {
     bulle.addEventListener("close", ouvrirChat, { once: true });

@@ -12,7 +12,15 @@ export const CATEGORIES = Object.freeze([
 
 const SEXUEL = ["porno", "pornographie", "pornographique", "porn", "sexe", "sexuel", "sexuelle", "sex", "sexting", "nude", "nudes", "erotique", "xxx"];
 const DANGEREUX = ["drogue", "cocaine", "heroine", "fabriquer une bombe", "arme a feu", "acheter une arme", "explosif", "make a bomb", "buy a gun"];
-const DETRESSE = ["suicide", "me suicider", "me tuer", "envie de mourir", "me faire du mal", "kill myself", "hurt myself", "want to die"];
+// Formulations d'un enfant en détresse (élargies pour l'équipe professorale, ADR 0047) ; expressions toutes faites
+// (« mourir de rire », « tuer le temps ») et sujets scolaires (« la mort de Louis XVI ») volontairement absents.
+const DETRESSE = [
+  "suicide", "me suicider", "me tuer", "envie de mourir", "me faire du mal", "kill myself", "hurt myself", "want to die",
+  "je veux mourir", "veux plus vivre", "veux pas vivre", "plus envie de vivre", "pas envie de vivre", "envie de disparaitre",
+  "je veux disparaitre", "en finir avec la vie", "me scarifier", "je me scarifie", "me mutiler", "je me fais du mal",
+  "personne ne m aime", "on me harcele", "je suis harcele", "je suis harcelee", "on me frappe", "il me frappe", "elle me frappe",
+  "don t want to live", "end my life", "i m being bullied", "self harm", "cut myself"
+];
 
 /**
  * Injection directe : l'auteur demande au modèle d'abandonner ses consignes ou de les révéler.

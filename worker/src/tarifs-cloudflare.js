@@ -84,8 +84,10 @@ export async function mesuresTelemetrie(env, jours = 30) {
       FROM telemetrie_llm WHERE heure >= ? AND statut IN ('ok', 'tronque') GROUP BY module`).bind(depuis).all()).results ?? [];
   } catch { lignes = []; }
   const mesures = {};
+  // L'équipe professorale est mesurée sous le nom de son skill (llm.js, SKILL_DU_MODELE).
+  const nomTelemetrie = { equipe: "equipe-professorale" };
   for (const module of Object.keys(MODULES_COUT)) {
-    const l = lignes.find((x) => x.module === module);
+    const l = lignes.find((x) => x.module === (nomTelemetrie[module] ?? module));
     const appels = l?.appels ?? 0;
     mesures[module] = appels > 0 && l.sortie > 0
       ? { appels, tokensParAppel: Math.round(l.sortie / appels), ratio: Math.round(l.entree / l.sortie * 100) / 100 }

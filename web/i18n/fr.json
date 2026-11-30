@@ -1855,5 +1855,13 @@
   "equipeErreur_equipe-indisponible": "La conversation n'est pas disponible pour le moment.",
   "equipeErreur_professeur-inactif": "Ce professeur n'est pas encore ouvert à la conversation.",
   "equipeErreur_reseau": "Connexion impossible. Vérifie ta connexion et réessaie.",
-  "equipeDetresse": "Ce que tu ressens est important. Parles-en à un adulte de confiance. Tu peux aussi appeler le 119 (enfance en danger) ou le 3018 (harcèlement et violences numériques) : c'est gratuit et anonyme."
+  "equipeDetresse": "Ce que tu ressens est important. Parles-en à un adulte de confiance. Tu peux aussi appeler le 119 (enfance en danger) ou le 3018 (harcèlement et violences numériques) : c'est gratuit et anonyme.",
+  "equipeDemanderProfesseur": "Demander au professeur",
+  "equipeDemanderA": "Demander à {nom}",
+  "equipeEcouter": "Écouter",
+  "equipeRecommanderTitre": "Recommander un professeur numérique",
+  "equipeRecommanderAide": "Choisis un professeur et donne ce lien à ta classe : il ouvre directement sa fiche. Tu ne vois jamais les conversations des élèves.",
+  "equipeRecommanderChoix": "Professeur numérique",
+  "equipeLienCopie": "Lien copié.",
+  "equipeLienSelectionne": "Lien sélectionné : copie-le avec Ctrl+C."
 }

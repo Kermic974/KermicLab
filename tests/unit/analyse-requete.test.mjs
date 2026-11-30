@@ -84,3 +84,14 @@ test("résultat borné aux catégories connues, dans l'ordre du registre, pour t
   for (const entree of [null, undefined, 42, "", {}, []]) assert.deepEqual(analyserRequete(entree).categories.filter((c) => !CATEGORIES.includes(c)), []);
   assert.equal(analyserRequete("abc").taille, 3);
 });
+
+test("détresse (ADR 0047) : formulations d'enfants reconnues, expressions et sujets scolaires ignorés", () => {
+  for (const t of ["Je veux mourir.", "J'ai plus envie de vivre", "je me scarifie", "On me harcèle à l'école !", "Personne ne m'aime",
+    "je veux disparaître", "I don't want to live anymore", "I'm being bullied"]) {
+    assert.ok(categories(t).includes("detresse"), t);
+  }
+  for (const t of ["La mort de Louis XVI", "J'étais mort de rire", "On a tué le temps en jouant", "Le harcèlement en EMC, c'est quoi ?",
+    "Pourquoi les dinosaures ont disparu ?"]) {
+    assert.ok(!categories(t).includes("detresse"), t);
+  }
+});

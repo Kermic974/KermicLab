@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Équipe professorale, phases 2 et 3** (ADR 0047) : « Demander au professeur » depuis une notion ouverte ; lecture à voix haute des réponses (voix du navigateur) ; lien direct vers un professeur, que l'enseignant copie depuis Mes classes pour sa classe ; jeux d'évaluation pour les 22 professeurs ; coût de l'équipe dans l'estimation financière ; détection de la détresse élargie. La conversation reste désactivée par défaut. / Teaching team, phases 2 and 3: ask the teacher from a topic, read-aloud, teacher deep links, evaluations for all 22 teachers.
+
 - **Équipe professorale, phase 1 (désactivée)** (ADR 0047) : conversation avec un professeur numérique, réservée aux souscriptions incluant « ia.equipe » (Solo, Parent, Professeur), avec Claude Haiku. Route `POST /api/equipe-professorale`, quota par compte et par jour (migration 0011), réponses validées strictement, historique gardé dans le navigateur, jeux d'évaluation des deux pilotes (`prof-cm2`, `prof-college-maths`). Désactivée par défaut (`EQUIPE_PROFESSORALE_ACTIVE`). / Teaching team, phase 1 (disabled): subscriber-only conversation with a digital teacher.
 
 - **Équipe professorale, phase 0** (ADR 0047) : 22 professeurs numériques (un par classe du CP au CM2, un par matière au collège et au lycée) présentés dans l'écran Éducation et sur la page `/equipe`, avec des avatars dessinés. La fiche d'un professeur liste ses notions du catalogue et propose la prochaine à explorer, sans IA (zéro token). Fiches dans `referentiel/equipe-professorale/`, contrôlées par `npm run check:equipe`. / Teaching team, phase 0: 22 digital teachers with drawn avatars, listing their catalogue topics (no AI).

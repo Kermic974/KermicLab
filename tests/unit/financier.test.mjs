@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FINANCES_PAR_DEFAUT, bilanPortefeuille, estimerSouscription, repartitionFixes, validerFinances } from "../../web/admin/financier.js";
+import { FINANCES_PAR_DEFAUT, bilanPortefeuille, coutVariable, estimerSouscription, repartitionFixes, validerFinances } from "../../web/admin/financier.js";
 import { SOUSCRIPTIONS_PAR_DEFAUT, validerListe, validerSouscription } from "../../worker/src/souscriptions.js";
 import { ROLES_SYSTEME } from "../../worker/src/roles.js";
 
@@ -106,9 +106,9 @@ test("coût par token : entrée lue en cache au prix du cache, puis frais de pla
 
 test("taille d'une génération : moyenne saisie, sinon le maximum du registre", () => {
   const f = JSON.parse(JSON.stringify(FINANCES_PAR_DEFAUT));
-  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000 }), { defi: 1500, cahiers: 100000 });
+  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000 }), { defi: 1500, cahiers: 100000, equipe: 0 });
   f.modeles.cahiers.tokensParAppel = 12000;
-  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000 }), { defi: 1500, cahiers: 12000 });
+  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000, equipe: 400 }), { defi: 1500, cahiers: 12000, equipe: 400 });
   const offre = { limites: { tokensSession: 0, tokensAppel: 0, defisJour: 0, cahiersJour: 1, cahiersMois: 0 }, usage: { joursActifsMois: 10, tauxUtilisation: 100 }, prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0 } };
   assert.equal(estimerSouscription(offre, f, { defi: 1500, cahiers: 100000 }).coutVariable.parModule.cahiers.tokensMoisPlafond, 120000);
 });
@@ -191,4 +191,21 @@ test("un module IA n'est compté que si l'offre inclut sa fonctionnalité", () =
   const sansIa = estimerSouscription({ ...base, fonctionnalites: ["chat", "ia.tuteur", "jeux"] }, prix, generation).coutVariable.parModule;
   assert.deepEqual([sansIa.tuteur.tokensMoisPlafond, sansIa.defi.tokensMoisPlafond, sansIa.cahiers.tokensMoisPlafond], [10000, 0, 0]);
   assert.deepEqual([sansIa.defi.inclus, sansIa.cahiers.inclus], [false, false]);
+});
+
+test("équipe professorale (ADR 0047) : échanges par jour × taille d'une réponse, seulement si l'offre inclut « ia.equipe »", () => {
+  const offre = (fonctionnalites) => ({
+    fonctionnalites, limites: { tokensSession: 0, tokensAppel: 0, defisJour: 0, cahiersJour: 0, cahiersMois: 0, equipeJour: 20 },
+    usage: { joursActifsMois: 10, tauxUtilisation: 100 }
+  });
+  const avec = coutVariable(offre(["ia.equipe"]), FINANCES_PAR_DEFAUT, { defi: 1500, cahiers: 100000, equipe: 400 });
+  assert.equal(avec.parModule.equipe.tokensMoisPlafond, 10 * 20 * 400);
+  assert.ok(avec.parModule.equipe.plafond > 0);
+  assert.equal(coutVariable(offre(["chat"]), FINANCES_PAR_DEFAUT, { equipe: 400 }).parModule.equipe.plafond, 0);
+  // Hypothèses enregistrées avant l'équipe : validées avec ses prix par défaut.
+  const anciennes = JSON.parse(JSON.stringify(FINANCES_PAR_DEFAUT));
+  delete anciennes.modeles.equipe;
+  const v = validerFinances(anciennes);
+  assert.equal(v.ok, true);
+  assert.equal(v.finances.modeles.equipe.modele, "anthropic/claude-haiku-5.5");
 });
