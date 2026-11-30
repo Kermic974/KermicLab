@@ -484,6 +484,69 @@ test("IA : un lien non issu du catalogue n'est pas rendu comme source cliquable"
   await contexte.close();
 });
 
+test("Lia (V1) : cartes de repérage cliquables et sources citées sur chaque réponse, y compris un refus", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const source = (id, titre) => ({ type: "maquette", id, titre, version: "1.0.0", langue: "fr", description: `${titre} — mathematiques/${id} · v1.0.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => {
+    const { message } = route.request().postDataJSON();
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify(/pythagore/i.test(message)
+        ? {
+          type: "maquette", texte: "Voici la page « Le théorème de Pythagore ».", suggestions: [],
+          maquette: { id: "pythagore", titre: "Le théorème de Pythagore", version: "1.0.0", langue: "fr", url: `${api}/maquettes/pythagore?lang=fr` },
+          cartes: [
+            { type: "lieu", id: "pythagore", titre: "Le théorème de Pythagore", version: "1.0.0", onglets: 4, duree: 25, classes: ["4e"] },
+            { type: "tu-es-ici", amont: [{ id: "fractions", titre: "Les fractions" }], aval: [{ id: "trigo-cercle", titre: "Le cercle trigonométrique" }] },
+            { type: "entrainement", sens: "jeux", liens: [{ id: "<script>", titre: "Injection" }] }
+          ],
+          sources: [source("pythagore", "Le théorème de Pythagore"), source("fractions", "Les fractions"), source("trigo-cercle", "Le cercle trigonométrique")]
+        }
+        : {
+          type: "refus", texte: "Attention : ne partage jamais ton nom.",
+          sources: [
+            { type: "kermiclab", id: "confidentialite", titre: "Règles de l'assistant et confidentialité", description: "Ce que l'assistant accepte.", chemin: "confidentialite.html" },
+            { type: "kermiclab", id: "pirate", titre: "Page pirate", description: "À refuser.", chemin: "https://exemple.invalid/x.html" }
+          ]
+        })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil li").first().waitFor();
+  await page.fill("#question", "c'est quoi pythagore ?");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li.maquette").last();
+  await bulle.locator(".cartes-guide").waitFor();
+  assert.equal(await bulle.locator(".carte-lieu").textContent(), "25 min · 4 onglets · 4e");
+  assert.equal(await bulle.locator(".carte-tu-es-ici h3").textContent(), "Tu es ici");
+  assert.equal(await bulle.locator("[data-guide-notion]").count(), 2, "identifiant invalide ignoré");
+  assert.equal(await bulle.locator(".carte-entrainement").count(), 0, "carte sans lien valide masquée");
+  const sources = bulle.locator(".references-guide");
+  assert.equal(await sources.locator("summary").textContent(), "Sources citées (3)");
+  assert.equal(await sources.locator("details").evaluate((n) => n.open), false, "repliées au-delà de deux sources");
+  await sources.locator("summary").click();
+  assert.equal(await sources.locator("a").first().getAttribute("href"), `${api}/maquettes/pythagore?lang=fr`);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-cartes-sources");
+  await bulle.locator("[data-guide-notion=fractions]").click();
+  await page.locator("#bulle-lab[open]").waitFor();
+  assert.equal(await page.locator("#bulle-titre").textContent(), "Les fractions");
+  await page.click("#fermer-bulle");
+  await page.fill("#question", "une question hors sujet");
+  await page.keyboard.press("Enter");
+  const refus = page.locator("#fil > li").last().locator(".references-guide");
+  await refus.waitFor();
+  assert.equal(await refus.locator("details").evaluate((n) => n.open), true);
+  assert.equal(await refus.locator("a").count(), 1, "chemin hors liste fermée refusé");
+  assert.equal(await refus.locator("summary").textContent(), "Sources citées (1)", "seules les sources affichées sont comptées");
+  assert.equal(new URL(await refus.locator("a").getAttribute("href"), serveur.url).pathname, "/confidentialite.html");
+  assert.deepEqual(erreurs.filter((e) => !/source non autorisée/.test(e)), []);
+  await contexte.close();
+});
+
 test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche sans accents, ouverture directe", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 800 } });
   const requetes = await simulerApi(page);

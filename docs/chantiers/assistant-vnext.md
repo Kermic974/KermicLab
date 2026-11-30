@@ -1,6 +1,7 @@
 # Assistant KermicLab vNext — « Lia, guide d'expédition »
 
-Statut : **proposition à arbitrer** (aucun code modifié). Niveau de maturité : cadrage.
+Statut : **propositions validées** par le propriétaire le 2026-11-30 ([ADR 0046](../decisions/0046-assistant-lia-guide-expedition.md)).
+Niveau de maturité : **V1 livrée** (sources partout, cartes Lieu, Tu es ici, Terrain d'entraînement) ; V2 à V5 à faire.
 Date : 2026-11-30. Périmètre : l'assistant public du chat (`/api/chat`), pas l'assistant administrateur (ADR 0035)
 ni l'agent À petits pas (`agent-petits-pas.md`).
 
@@ -143,7 +144,7 @@ Aucune nouvelle dépendance, aucune nouvelle table D1 : la progression reste loc
 
 | Tranche | Contenu | Tokens | Risque |
 |---|---|---|---|
-| **V1 — Sources partout** | contrat de citation sur toutes les réponses, cartes **Lieu**, **Tu es ici**, **Terrain d'entraînement**, test d'invariant | 0 | faible |
+| **V1 — Sources partout** (livrée) | contrat de citation sur toutes les réponses, cartes **Lieu**, **Tu es ici**, **Terrain d'entraînement**, test d'invariant | 0 | faible |
 | **V2 — Expéditions** | intentions étendues, expéditions déterministes, boussole, trophées d'explorateur, compagnon visuel | 0 | faible |
 | **V3 — Destinations et données ouvertes** | carte **Destination** (métiers), **Le savais-tu ?** réservé aux profils adultes | 0 | moyen : correspondances à relire |
 | **V4 — Tuteur IA v2** | passages numérotés, citations par segment, nouvelles relances fermées | quota existant | moyen : validation stricte des sorties |
@@ -156,14 +157,21 @@ Aucune nouvelle dépendance, aucune nouvelle table D1 : la progression reste loc
 - Part des échanges servis sans modèle (objectif ≥ 90 %), tokens moyens par session.
 - Tous mesurés en compteurs agrégés (`kpi.js`, `telemetrie.js`), sans texte ni identifiant.
 
-## 7. Points à arbitrer par le propriétaire
+## 7. Points arbitrés
 
-1. Nom du compagnon : **Lia** (décidé par le propriétaire le 2026-11-30). Reste à valider : persona et métaphore de l'expédition.
+Le propriétaire a validé l'ensemble des propositions ci-dessous le 2026-11-30.
+
+1. Nom du compagnon : **Lia** ; métaphore de l'expédition retenue.
 2. Tranche d'âge choisie sur l'appareil (proposé) ou déduite du niveau des notions ouvertes.
 3. Repères nationaux DEPP : réservés aux adultes (proposé) pour ne pas décourager les élèves.
 4. Affichage des correspondances métiers au statut `proposition` avant relecture humaine, ou attente de la relecture.
 5. Liste des nouvelles relances IA fermées (§2.4).
 6. Ordre des tranches (V1 d'abord recommandé : elle répond directement à l'exigence de citation).
 
-Après arbitrage : un ADR « assistant guide d'expédition » et une issue par tranche dans le projet de la feuille de
-route (`docs/projets.md`).
+## 8. V1 livrée : écarts avec le cadrage
+
+- Badge « relue par l'équipe » de la carte **Lieu** reporté : l'index du catalogue ne porte pas encore les champs de
+  relecture (aucune notion relue à ce jour).
+- Pas de paramètre `GUIDE_ACTIF` : les cartes sont déterministes et sans coût ; un interrupteur sera ajouté avec la
+  première tranche qui consomme des tokens (V4).
+- La progression (« où j'en suis ? ») cite la page de confidentialité, puisque ses chiffres sont calculés sur l'appareil.

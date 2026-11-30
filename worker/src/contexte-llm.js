@@ -43,7 +43,7 @@ export function sourceContexte(catalogue, id, langue, origine) {
   const contenu = textePedagogique(catalogue.pages[id][langueSource]);
   if (!contenu) return null;
   return {
-    id, titre: maquette.titre, version: maquette.version, langue: langueSource,
+    type: "maquette", id, titre: maquette.titre, version: maquette.version, langue: langueSource,
     description: `${maquette.titre} — ${maquette.sujet} · v${maquette.version}`,
     url: `${origine}/maquettes/${encodeURIComponent(id)}?lang=${langueSource}`,
     contenu

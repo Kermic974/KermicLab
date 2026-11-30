@@ -4626,22 +4626,31 @@ function ajouterRelances(bulle, questions, cleTitre) {
   bulle.append(bloc);
 }
 
-function referencesLlm(sources, llm) {
-  const bloc = element("footer", { classe: "references-llm" });
-  bloc.append(element("strong", { cle: "llmSources" }));
+/** Pages du site citables par l'assistant (liste fermée, comme PAGES_KERMICLAB dans worker/src/guide.js). */
+const PAGES_SOURCES = new Set(["confidentialite.html"]);
+
+/**
+ * Adresse d'une source citée, ou null si elle n'est pas autorisée : une page du catalogue servie par l'API
+ * (/maquettes/<id>) ou une page du site de la liste fermée. Le serveur construit les sources ; on vérifie quand même.
+ */
+function urlSource(source) {
+  try {
+    if (source?.type === "kermiclab") {
+      return PAGES_SOURCES.has(source.chemin) ? new URL(source.chemin, document.baseURI) : null;
+    }
+    const url = new URL(source.url, etat.config.apiUrl || location.origin);
+    const origineApi = new URL(etat.config.apiUrl || location.origin).origin;
+    return ["http:", "https:"].includes(url.protocol) && url.origin === origineApi && /^\/maquettes\/[a-z0-9-]+$/.test(url.pathname) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function listeSources(sources) {
   const liste = element("ul");
   for (const source of sources) {
-    let url;
-    try { url = new URL(source.url, etat.config.apiUrl || location.origin); } catch {
-      console.error("source LLM invalide");
-      continue;
-    }
-    const origineApi = new URL(etat.config.apiUrl || location.origin).origin;
-    if (!["http:", "https:"].includes(url.protocol) || url.origin !== origineApi
-      || !/^\/maquettes\/[a-z0-9-]+$/.test(url.pathname)) {
-      console.error("source LLM non autorisée");
-      continue;
-    }
+    const url = urlSource(source);
+    if (!url) { console.error("source non autorisée"); continue; }
     const ligne = element("li");
     ligne.append(
       element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } }),
@@ -4649,7 +4658,73 @@ function referencesLlm(sources, llm) {
     );
     liste.append(ligne);
   }
-  bloc.append(liste);
+  return liste;
+}
+
+/**
+ * Sources citées d'une réponse sans modèle (contrat de citation, chantier assistant-vnext) : visibles, repliables
+ * quand elles sont nombreuses pour ne pas allonger le fil.
+ */
+function referencesGuide(sources) {
+  const liste = listeSources(sources);
+  const nombre = liste.childElementCount;
+  if (!nombre) return null;
+  const bloc = element("footer", { classe: "references-guide" });
+  const details = element("details", { classe: "details-sources" });
+  details.open = nombre <= 2;
+  const resume = element("summary");
+  resume.append(element("strong", { cle: "guideSources" }), element("span", { classe: "compte-sources", texte: ` (${nombre})` }));
+  details.append(resume, liste);
+  bloc.append(details);
+  return bloc;
+}
+
+/** Cartes de repérage de Lia (V1) : la notion, avant / après, et le jeu qui l'entraîne. Ouvertes sans appel au chat. */
+function cartesGuide(cartes) {
+  const valides = (Array.isArray(cartes) ? cartes : []).filter((c) => c && typeof c === "object");
+  if (!valides.length) return null;
+  const bloc = element("div", { classe: "cartes-guide" });
+  const boutons = (liens) => {
+    const rangee = element("div", { classe: "puces" });
+    for (const l of (Array.isArray(liens) ? liens : []).slice(0, 3)) {
+      if (typeof l?.id !== "string" || !/^[a-z0-9-]+$/.test(l.id) || typeof l.titre !== "string") continue;
+      const b = element("button", { classe: "puce puce-guide", texte: l.titre, attributs: { type: "button", "data-guide-notion": l.id } });
+      b.addEventListener("click", () => ouvrirNotion(notionParId(l.id) ?? { id: l.id, titre: l.titre }));
+      rangee.append(b);
+    }
+    return rangee;
+  };
+  for (const c of valides) {
+    if (c.type === "lieu") {
+      const infos = [
+        Number.isSafeInteger(c.duree) ? t("guideDuree", { n: c.duree }) : null,
+        Number.isSafeInteger(c.onglets) && c.onglets > 0 ? t("guideOnglets", { n: c.onglets }) : null,
+        Array.isArray(c.classes) ? c.classes.filter((x) => typeof x === "string").join(", ") : null
+      ].filter(Boolean);
+      if (infos.length) bloc.append(element("p", { classe: "carte-guide carte-lieu", texte: infos.join(" · ") }));
+    } else if (c.type === "tu-es-ici") {
+      const carte = element("section", { classe: "carte-guide carte-tu-es-ici" });
+      carte.append(element("h3", { cle: "guideTuEsIci" }));
+      for (const [cle, liens] of [["guideAvant", c.amont], ["guideApres", c.aval]]) {
+        const rangee = boutons(liens);
+        if (rangee.childElementCount) carte.append(element("p", { classe: "carte-guide-etiquette", cle }), rangee);
+      }
+      if (carte.childElementCount > 1) bloc.append(carte);
+    } else if (c.type === "entrainement") {
+      const rangee = boutons(c.liens);
+      if (!rangee.childElementCount) continue;
+      const carte = element("section", { classe: "carte-guide carte-entrainement" });
+      carte.append(element("h3", { cle: c.sens === "notions" ? "guideNotionsJeu" : "guideJeux" }), rangee);
+      bloc.append(carte);
+    }
+  }
+  return bloc.childElementCount ? bloc : null;
+}
+
+function referencesLlm(sources, llm) {
+  const bloc = element("footer", { classe: "references-llm" });
+  bloc.append(element("strong", { cle: "llmSources" }));
+  bloc.append(listeSources(sources));
   // Métadonnées techniques repliées derrière un chevron : présentes (ADR 0016) sans surcharger le fil.
   const details = element("details", { classe: "details-llm" });
   details.append(element("summary", { cle: "llmDetails" }));
@@ -4722,7 +4797,7 @@ function resumeProgression() {
   return liste;
 }
 
-function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume }) {
+function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes }) {
   const { li, bulle } = creerMessage();
   if (conversation) li.classList.add("conversation");
   bulle.append(element("p", { classe: "texte", texte }));
@@ -4738,11 +4813,17 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
     li.classList.add("maquette");
     li.dataset.maquette = maquette.id;
     bulle.append(carteMaquette(maquette));
+    const reperes = cartesGuide(cartes);
+    if (reperes) bulle.append(reperes);
   }
   const questions = pucesValides(suggestions);
   if (horsCatalogue) li.classList.add("hors-catalogue");
   if (questions.length) ajouterRelances(bulle, questions, horsCatalogue ? "horsCatalogueTitre" : conversation ? "conversationTitre" : "relancesTitre");
   if (llm && Array.isArray(sources)) bulle.append(referencesLlm(sources, llm));
+  else if (Array.isArray(sources) && sources.length) {
+    const references = referencesGuide(sources);
+    if (references) bulle.append(references);
+  }
   defiler(li, maquette ? "start" : "end");
   return li;
 }

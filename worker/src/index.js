@@ -19,6 +19,7 @@ import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
 import { intentionConversation } from "./conversation.js";
+import { cartesMaquette, garantirSources, idsDesCartes, idsDesSuggestions, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
@@ -155,13 +156,16 @@ export function listeCatalogue(index, enAvant = new Set()) {
 const jourCourant = () => Math.floor(Date.now() / 86400000);
 
 /** Réponse quand aucune page ne correspond et qu'aucun modèle ne peut répondre : on oriente vers ce qui existe. */
-function reponseHorsCatalogue(env, langue) {
+function reponseHorsCatalogue(env, langue, origine) {
   const index = catalogueDe(env).index;
   const maquettes = index.maquettes;
   const decalage = jourCourant();
   const exemples = [...maquettes].sort((a, b) => a.id.localeCompare(b.id));
-  const titres = Array.from({ length: Math.min(3, exemples.length) }, (_, i) => exemples[(decalage + i) % exemples.length].titre);
-  return { type: "hors-catalogue", texte: messages(langue).horsCatalogue(titres, maquettes.length), suggestions: suggestionsCatalogue(index, langue, { decalage }) };
+  const cites = Array.from({ length: Math.min(3, exemples.length) }, (_, i) => exemples[(decalage + i) % exemples.length]);
+  const suggestions = suggestionsCatalogue(index, langue, { decalage });
+  // Sources : les notions nommées dans le texte, puis les pages des questions proposées (contrat de citation).
+  const sources = sourcesDePages(index, [...cites.map((m) => m.id), ...idsDesSuggestions(index, suggestions)], langue, origine);
+  return { type: "hors-catalogue", texte: messages(langue).horsCatalogue(cites.map((m) => m.titre), maquettes.length), suggestions, sources };
 }
 
 /**
@@ -218,18 +222,32 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
     }).catch((e) => console.error("issue traduction", e.message)));
   }
   const t = messages(langue);
+  const index = catalogueDe(env).index;
+  // Lia, guide d'expédition (V1) : cartes de repérage et sources, déterministes, tirées de l'index visible.
+  const cartes = cartesMaquette(index, id);
   return {
     type: "maquette",
-    suggestions: suggestionsCatalogue(catalogueDe(env).index, langue, { exclure: id, max: MAX_RELANCES }),
+    cartes,
+    sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin),
+    suggestions: suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES }),
     texte: traduite ? t.maquette(m.titre) : `${t.traductionManquante} ${t.maquette(m.titre)}`,
     maquette: { id: m.id, titre: m.titre, version: m.version, langue: traduite ? langue : "fr", url: urlMaquette(requete, m.id, traduite ? langue : "fr") }
   };
 }
 
+/** Contrat de citation : toute réponse du chat porte au moins une source (hors erreur technique), voir guide.js. */
 async function traiterChat(requete, env, ctx) {
+  const contexte = { langue: "fr" };
+  const resultat = await traiterChatBrut(requete, env, ctx, contexte);
+  return { ...resultat, donnees: garantirSources(resultat.statut, resultat.donnees, contexte.langue) };
+}
+
+async function traiterChatBrut(requete, env, ctx, contexte) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { type: "erreur", texte: messages("fr").erreur } }; }
   let langue = langueValide(corps?.langue);
+  contexte.langue = langue;
+  const origine = new URL(requete.url).origin;
   const t = () => messages(langue);
   const message = String(corps?.message ?? "").trim();
   const utiliserLlm = corps?.utiliserLlm === true;
@@ -278,7 +296,16 @@ async function traiterChat(requete, env, ctx) {
   const intention = intentionConversation(message);
   if (intention) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: intention }));
-    return { statut: 200, donnees: reponseConversation(intention, langue, { index: catalogueDe(env).index }) };
+    const index = catalogueDe(env).index;
+    const donnees = reponseConversation(intention, langue, { index });
+    // Sources : les pages des questions proposées ; les labs citent le cercle trigonométrique qu'ils décrivent ;
+    // la progression, calculée sur l'appareil, cite aussi la page de confidentialité.
+    const ids = [...(intention === "labs" ? ["trigo-cercle"] : []), ...idsDesSuggestions(index, donnees.suggestions)];
+    donnees.sources = [
+      ...sourcesDePages(index, ids, langue, origine),
+      ...(intention === "progression" ? [sourceKermiclab("confidentialite", langue)] : [])
+    ];
+    return { statut: 200, donnees };
   }
 
   // Seules des relances fermées sur une page déjà servie sont admises : un ID ou
@@ -286,11 +313,11 @@ async function traiterChat(requete, env, ctx) {
   const suivi = questionDeSuivi(message);
   if (!suivi) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "hors-perimetre-llm" }));
-    return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue), texte: t().perimetreLlm } };
+    return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
   }
   if (!utiliserLlm || !tuteurActif || (!env.AI?.run && !claudeViaGatewayDisponible(env))) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "sans-modele" }));
-    return { statut: 200, donnees: reponseHorsCatalogue(env, langue) };
+    return { statut: 200, donnees: reponseHorsCatalogue(env, langue, origine) };
   }
   let reponse;
   let source;
@@ -300,7 +327,7 @@ async function traiterChat(requete, env, ctx) {
       return { statut: 428, donnees: { type: "refus", texte: t().sessionLlmRequise } };
     }
     source = sourceContexte(catalogueDe(env), session.maquette_id, langue, new URL(requete.url).origin);
-    if (!source) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue), texte: t().perimetreLlm } };
+    if (!source) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
     reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, source }, clientClaude);
   } catch {
     console.error("llm contrôle de quota ou fournisseur indisponible");
@@ -959,9 +986,11 @@ export default {
       const maxParMinute = lireConfiguration(env).LIMITE_PAR_MINUTE;
       if (!limiteur || limiteurMax !== maxParMinute) { limiteur = creerLimiteur({ maxParMinute }); limiteurMax = maxParMinute; }
       const ip = requete.headers.get("cf-connecting-ip") || "inconnue";
+      // Contrat de citation du chat (guide.js) : même les refus de protection citent les règles de l'assistant.
+      const citer = (statut, donnees) => (url.pathname === "/api/chat" ? garantirSources(statut, donnees, "fr") : donnees);
       if (!limiteur(ip)) {
         ctx.waitUntil(journaliser(env, { type: "refus", detail: "limite-debit" }));
-        return json({ type: "refus", texte: messages("fr").tropDeDemandes }, 429, cors);
+        return json(citer(429, { type: "refus", texte: messages("fr").tropDeDemandes }), 429, cors);
       }
       // Signaux de sécurité et analyse comportementale (ADR 0026) : catégories et compteurs seulement, jamais de texte.
       const profil = await profilDeLaRequete(requete, env);
@@ -974,7 +1003,7 @@ export default {
         // Suspendu : plus de demande, sauf le signalement d'un problème. Restreint : le catalogue reste, l'IA est coupée.
         if (etat === "suspendu" && url.pathname !== "/api/support") {
           ctx.waitUntil(journaliser(env, { type: "refus", detail: "profil-suspendu" }));
-          return json({ type: "refus", ok: false, texte: messages("fr").profilSuspendu }, 403, cors);
+          return json(citer(403, { type: "refus", ok: false, texte: messages("fr").profilSuspendu }), 403, cors);
         }
         if (etat === "restreint") env = envAvecReglages(envDeploiement, reglagesDe(env), { LLM_ACTIF: "false" });
       }

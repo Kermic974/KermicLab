@@ -709,3 +709,41 @@ test("GET /api/catalogue : toutes les notions, rangées par niveau scolaire puis
   assert.equal(cleDeTri("Les angles et les triangles"), "angles et les triangles");
   assert.equal(cleDeTri("Lecture"), "Lecture");
 });
+
+// Contrat de citation (Lia, guide d'expédition V1, ADR 0046) : toute réponse du chat cite au moins une source valide,
+// sauf les erreurs techniques. Chaque chemin de traiterChat est parcouru.
+test("contrat de citation : chaque réponse du chat cite au moins une source du catalogue ou des règles", async () => {
+  const versions = new Map((await import("../../worker/src/generated/catalogue.js")).CATALOGUE.index.maquettes.map((m) => [m.id, m.version]));
+  const verifier = (r, cas) => {
+    assert.ok(r.donnees.type !== "erreur" && r.statut < 500, `${cas} : réponse technique inattendue`);
+    assert.ok(Array.isArray(r.donnees.sources) && r.donnees.sources.length > 0, `${cas} : aucune source`);
+    for (const s of r.donnees.sources) {
+      if (s.type === "kermiclab") { assert.equal(s.chemin, "confidentialite.html", cas); continue; }
+      assert.equal(s.type, "maquette", cas);
+      assert.match(s.url, /^https:\/\/api\.kermiclab\.test\/maquettes\/[a-z0-9-]+\?lang=(fr|en)$/, cas);
+      assert.equal(s.version, versions.get(s.id), `${cas} : ${s.id}`);
+    }
+    return r;
+  };
+  env.AI = creerWorkersAI({ langue: "fr", intention: "apprendre", reponse: "Le sinus donne la hauteur du point.", source_ids: ["trigo-cercle"] });
+  _reinitialiser({ client: creerClaude({}) });
+  const page = verifier(await chat({ message: "c'est quoi le théorème de Pythagore ?", langue: "fr" }), "maquette");
+  assert.equal(page.donnees.sources[0].id, "pythagore", "la page servie est citée en premier");
+  assert.ok(page.donnees.cartes.some((c) => c.type === "tu-es-ici"));
+  for (const message of ["bonjour", "que sais-tu faire ?", "merci", "au revoir", "quels jeux as-tu ?", "c'est quoi les labs ?", "où j'en suis ?"]) {
+    verifier(await chat({ message, langue: "fr" }), message);
+  }
+  verifier(await chat({ message: "parle-moi des dinosaures du crétacé", langue: "fr" }), "hors catalogue");
+  verifier(await chat({ message: "Explique plus simplement", langue: "en" }), "relance sans IA");
+  verifier(await chat({ message: "", langue: "fr" }), "vide");
+  verifier(await chat({ message: "a".repeat(600), langue: "fr" }), "trop long");
+  verifier(await chat({ message: "je m'appelle Léa et j'habite 3 rue des Lilas", langue: "fr" }), "données personnelles");
+  verifier(await chat({ message: "c'est quoi le sinus ?", langue: "fr", utiliserLlm: true }), "page avec IA");
+  const ia = verifier(await chat({ message: "Explique plus simplement", langue: "fr", utiliserLlm: true }), "réponse IA");
+  assert.equal(ia.donnees.type, "reponse");
+  assert.equal(ia.donnees.sources[0].id, "trigo-cercle");
+  let limite;
+  for (let i = 0; i < 25 && limite?.statut !== 429; i += 1) limite = await chat({ message: "merci", langue: "fr" }, "9.9.9.9");
+  assert.equal(limite.statut, 429);
+  verifier(limite, "limite de débit");
+});

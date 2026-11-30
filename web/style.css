@@ -1621,3 +1621,16 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .ef-vue #ef-selection-enfants { gap: 6px; }
 .ef-vue .prof-case { min-height: 40px; padding: 4px 14px 4px 10px; border-radius: 999px; border: 1px solid var(--bord); background: var(--surface-2); cursor: pointer; }
 .ef-vue .prof-case:has(input:checked) { border-color: var(--espace); background: color-mix(in srgb, var(--espace) 10%, var(--surface)); }
+/* Lia, guide d'expédition (V1) : cartes de repérage et sources citées des réponses sans modèle. */
+.cartes-guide { display: grid; gap: 10px; margin-top: 12px; }
+.carte-guide { margin: 0; padding: 10px 12px; border-radius: var(--rayon-petit); background: var(--surface); border: 1px solid var(--bord); }
+.carte-guide h3 { margin: 0 0 6px; font-size: .78rem; font-weight: 700; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.carte-lieu { color: var(--doux); font-size: .88rem; font-weight: 650; }
+.carte-guide-etiquette { margin: 8px 0 6px; font-size: .82rem; font-weight: 650; }
+.carte-guide-etiquette:first-of-type { margin-top: 0; }
+.puce-guide { font-size: .86rem; padding: 6px 12px; }
+.references-guide { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bord); font-size: .82rem; }
+.references-guide ul { margin: 6px 0 4px; padding-left: 20px; }
+.details-sources > summary { cursor: pointer; color: var(--doux); border-radius: 8px; padding: 2px 4px; margin-left: -4px; }
+.details-sources > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.compte-sources { font-weight: 400; }

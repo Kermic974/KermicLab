@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Assistant : Lia, guide d'expédition, tranche V1** (ADR 0046) : chaque réponse du chat cite désormais ses sources (pages du catalogue ou règles de l'assistant), pas seulement les réponses de l'IA ; une page ouverte par le chat affiche des cartes de repérage cliquables (« Tu es ici » : à connaître avant, pour aller plus loin ; le jeu qui entraîne la notion), sans modèle ni donnée envoyée. / Assistant: every chat reply now cites its sources; pages opened from the chat show clickable orientation cards.
+
 - Huit micro-skills transversaux partagés dans le labo À petits pas 2.3.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.
 
 - **Espace Métiers : import de la tension de recrutement préparé** (ADR 0045, lot 8) : `npm run import:marche` lit les réponses de l'API « Marché du travail » de France Travail enregistrées depuis francetravail.io et affichera, dans les perspectives d'un métier, sa difficulté à recruter (de très faible à très élevée). Aucune donnée réelle tant que le compte francetravail.io n'est pas créé. / Careers space: labour market API import prepared (hiring difficulty), pending a francetravail.io account.
