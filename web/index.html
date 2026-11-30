@@ -196,6 +196,11 @@
           <h3 id="une-titre" data-i18n="uneTitre"></h3>
           <ul id="une-liste" class="une-liste"></ul>
         </section>
+        <!-- Mon cap (ADR 0047) : expéditions, test ou plan de positionnement en cours, défi du jour, réunis en un endroit. -->
+        <section class="carte mon-cap" id="mon-cap" aria-labelledby="mon-cap-titre" hidden>
+          <h3 id="mon-cap-titre" data-i18n="monCapTitre"></h3>
+          <ul id="mon-cap-liste" class="mon-cap-liste"></ul>
+        </section>
         <section class="carte parcours" id="parcours" aria-labelledby="parcours-titre" hidden>
           <h3 id="parcours-titre" data-i18n="parcoursTitre"></h3>
           <div id="parcours-liste" class="parcours-liste"></div>
@@ -256,6 +261,11 @@
               <p class="doux" data-i18n="activiteDefiTexte"></p>
               <p class="meta"><span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-horloge"/></svg><span data-i18n="activiteDefiDuree"></span></span><span class="xp" id="meta-defi"></span></p>
               <button type="button" class="bouton" data-nav="defi" id="lancer-defi"><svg class="ico" aria-hidden="true"><use href="#i-eclair"/></svg><span data-i18n="activiteDefiBouton"></span></button>
+            </article>
+            <article class="carte outil" data-espace-carte="education">
+              <h3 data-i18n="positionnementOutilTitre"></h3>
+              <p class="doux" data-i18n="positionnementOutilTexte"></p>
+              <button type="button" class="bouton" data-nav="positionnement" id="lancer-positionnement"><svg class="ico" aria-hidden="true"><use href="#i-graphique"/></svg><span data-i18n="positionnementOutilBouton"></span></button>
             </article>
             <article class="carte outil" data-espace-carte="labs">
               <h3 data-i18n="educationLabsTitre"></h3>
@@ -545,6 +555,10 @@
           </div>
           <div class="graphique" id="graphique-semaine" role="img"></div>
           <p class="doux petit" id="semaine-vide" data-i18n="semaineVide" hidden></p>
+        </section>
+        <section id="bloc-positionnement" class="carte" aria-labelledby="bloc-positionnement-titre" hidden>
+          <h3 id="bloc-positionnement-titre" data-i18n="positionnementHistorique"></h3>
+          <ul id="historique-positionnement" class="historique-positionnement"></ul>
         </section>
         <section id="decouvertes" class="carte" aria-labelledby="decouvertes-titre" hidden>
           <h2 id="decouvertes-titre" data-i18n="progressionDecouvertes"></h2>
@@ -1512,11 +1526,14 @@
       <h2 id="bulle-titre"></h2>
       <div id="bulle-labs-associes" class="outil-actions" hidden></div>
       <p id="bulle-relecture-badge" class="relecture-badge" hidden></p>
+      <!-- Navigation entre notions sans quitter la bulle : retour, ce qui vient avant, ce qui vient après. -->
+      <nav id="bulle-navigation" class="bulle-navigation" data-i18n-aria="bulleNavigationAria" hidden></nav>
     </div>
     <div class="bulle-actions">
       <button type="button" class="secondaire petit-bouton" id="bulle-relecture-ouvrir" aria-controls="bulle-relecture" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span data-i18n="relectureBouton"></span></button>
       <button type="button" class="secondaire petit-bouton" id="bulle-editer" aria-controls="bulle-edition" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg><span data-i18n="editionBouton"></span><span class="edition-compteur" id="bulle-editer-compteur" hidden></span></button>
-      <a class="bouton-lien" id="bulle-plein-ecran" target="_blank" rel="noopener" data-i18n-title="ouvrirPage"><span data-i18n="pleinEcran"></span></a>
+      <!-- La page reste dans KermicLab : « Agrandir » occupe tout l'écran, sans nouvel onglet. -->
+      <button type="button" class="secondaire petit-bouton" id="bulle-plein-ecran" aria-pressed="false" data-i18n-title="ouvrirPage"><span data-i18n="pleinEcran"></span></button>
       <button type="button" class="fermer-croix" id="fermer-bulle"><span class="visuellement-cache" data-i18n="fermer"></span></button>
     </div>
   </div>
@@ -1617,6 +1634,17 @@
   </div>
   <p id="defi-source" class="doux petit"></p>
   <div id="defi-corps"></div>
+</section>
+
+<section id="positionnement" class="carte ecran-personnel" data-ecrans="positionnement" aria-labelledby="positionnement-titre" hidden>
+  <div class="dialogue-entete">
+    <div>
+      <p class="sur-titre" data-i18n="positionnementSurTitre"></p>
+      <h2 id="positionnement-titre" data-i18n="positionnementTitre"></h2>
+    </div>
+    <button type="button" class="secondaire" data-nav="education" data-i18n="retourEducation"></button>
+  </div>
+  <div id="positionnement-corps"></div>
 </section>
 
 <section id="progres" class="carte ecran-personnel" data-ecrans="progression" aria-labelledby="progres-titre" hidden>

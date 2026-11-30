@@ -17,6 +17,7 @@ import * as trophees from "./trophees.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
+import * as positionnement from "./positionnement.js";
 import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
 import * as vacances from "./cahier-vacances.js";
@@ -33,7 +34,7 @@ import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe
 
 const $ = (s) => document.querySelector(s);
 const etat = {
-  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [],
+  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], retourBulle: false,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -426,6 +427,14 @@ function brancherFamille() {
 // facultative : écartée si l'instantané devient trop grand, et jamais effacée par un instantané qui ne la contient pas.
 const CLES_FACULTATIVES = [evenements.CLE_STOCKAGE];
 const CLES_SYNCHRONISEES = [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, CLE_CAHIERS, ...CLES_FACULTATIVES];
+/**
+ * Clés de l'instantané chiffré envoyé (ADR 0024) : les données de positionnement n'y entrent qu'après acceptation des
+ * conditions d'utilisation des données et choix de la synchronisation (ADR 0047). Retrait : absentes du prochain envoi.
+ */
+const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : [])];
+/** À la récupération, une copie en ligne de ces données (venue d'un appareil qui a consenti) est reprise ; absente, la valeur locale reste. */
+const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE];
+const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE];
 // `provisoire` : mot de passe donné par le support, gardé en mémoire seulement le temps de le remplacer.
 const compteEtat = { enregistrement: null, session: null, occupe: false, provisoire: null, minuteurAppairage: null };
 const bornesCompte = {
@@ -839,7 +848,7 @@ async function envoyerInstantane() {
   const { synchro } = compteEtat.session;
   const e = compteEtat.enregistrement;
   sauverSession();
-  const instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), CLES_SYNCHRONISEES), CLES_FACULTATIVES);
+  const instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), clesAEnvoyer()), CLES_FACULTATIVES);
   const boite = await compteLocal.chiffrer(synchro.cle, synchro.pseudonyme, instant);
   const r = await apiCompte("donnees", { methode: "PUT", jeton: synchro.jetonServeur, corps: { ...preuveSynchro(), versionAttendue: e.synchro.version, ...boite } });
   if (r.statut === 200) {
@@ -1041,7 +1050,7 @@ async function migrerSynchro(ev) {
     const ancienne = compteEtat.session.synchro;
     const lu = await apiCompte("donnees/lire", { jeton: ancienne.jetonServeur, corps: preuveSynchro() });
     if (lu.statut !== 200) { messageSynchro(erreurServeur(lu)); return; }
-    let instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), CLES_SYNCHRONISEES), CLES_FACULTATIVES);
+    let instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), clesAEnvoyer()), CLES_FACULTATIVES);
     if (lu.donnees?.version > 0) {
       try { instant = await compteLocal.dechiffrer(ancienne.cle, ancienne.pseudonyme, lu.donnees); } catch { messageSynchro("synchroIllisible"); return; }
     }
@@ -1147,7 +1156,7 @@ async function recupererSynchro(ev) {
     if (!(lu.donnees?.version > 0)) { messageSynchro("synchroAucuneDonnee"); return; }
     let instant;
     try { instant = await compteLocal.dechiffrer(synchro.cle, synchro.pseudonyme, lu.donnees); } catch { messageSynchro("synchroIllisible"); return; }
-    if (!compteLocal.restaurer(instant, CLES_SYNCHRONISEES, (cle, v) => ecrireCle(stockage(), cle, v), (cle) => effacerCle(stockage(), cle), CLES_FACULTATIVES)) {
+    if (!compteLocal.restaurer(instant, CLES_RECUPEREES, (cle, v) => ecrireCle(stockage(), cle, v), (cle) => effacerCle(stockage(), cle), CLES_FACULTATIVES_RECUPERATION)) {
       messageSynchro("synchroIllisible");
       return;
     }
@@ -4624,6 +4633,14 @@ function carteMaquette(maquette) {
   const actions = element("div", { classe: "carte-actions" });
   const lien = element("a", { classe: "bouton-lien plein-ecran", attributs: { href: maquette.url, target: "_blank", rel: "noopener" } });
   lien.append(element("span", { cle: "pleinEcran" }));
+  // Ouvrir en grand reste dans KermicLab : la bulle agrandie (clic du milieu ou Ctrl : nouvel onglet, comme d'habitude).
+  lien.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    ouvrirNotion(notionParId(maquette.id) ?? { id: maquette.id, titre: maquette.titre });
+    $("#bulle-lab").classList.add("agrandie");
+    $("#bulle-plein-ecran").setAttribute("aria-pressed", "true");
+  });
   lien.title = t("ouvrirPage");
   lien.dataset.i18nTitle = "ouvrirPage";
   const bascule = element("button", { classe: "secondaire petit-bouton", cle: "reduire", attributs: { type: "button", "aria-expanded": "true" } });
@@ -4691,7 +4708,13 @@ function listeSources(sources) {
     if (Number.isSafeInteger(source.note)) ligne.append(element("span", { classe: "numero-source", texte: `[${source.note}] ` }));
     const lienSource = element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } });
     // Trophée Enquêteur (Lia V2) : une source citée ouverte compte une fois, sur l'appareil seulement.
-    lienSource.addEventListener("click", () => modifierLia((e) => lia.noterSource(e, source.id)));
+    lienSource.addEventListener("click", (e) => {
+      modifierLia((x) => lia.noterSource(x, source.id));
+      // Une page du catalogue s'ouvre dans la bulle, sans quitter KermicLab (Ctrl ou clic du milieu : nouvel onglet).
+      if (source.type === "kermiclab" || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      ouvrirNotion(notionParId(source.id) ?? { id: source.id, titre: source.titre });
+    });
     ligne.append(lienSource, element("span", { classe: "source-description", texte: source.description }));
     // Lot F1 : relecture humaine de la page citée, dans sa version publiée.
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(source.relue))) ligne.append(element("span", { classe: "pastille ok pastille-relue", texte: t("guideRelue", { date: dateCourte(source.relue) }) }));
@@ -4754,6 +4777,9 @@ function cartesGuide(cartes) {
         if (rangee.childElementCount) carte.append(element("p", { classe: "carte-guide-etiquette", cle }), rangee);
       }
       if (carte.childElementCount > 1) bloc.append(carte);
+    } else if (c.type === "positionnement") {
+      const carte = cartePositionnementChat(c);
+      if (carte) bloc.append(carte);
     } else if (c.type === "enigme" || c.type === "chasse") {
       const carte = carteJeuLia(c);
       if (carte) bloc.append(carte);
@@ -4785,7 +4811,7 @@ const IDENTIFIANT_NOTION = /^[a-z0-9-]{1,80}$/;
 const acquise = (id) => ["maitrisee", "a-revoir"].includes(maitriseDe(id));
 
 /** Actions de Lia sous une page du chat (lot D) : formules fermées déjà reconnues par le Worker, sans modèle. */
-const ACTIONS_LIA = ["liaActionAvant", "liaActionApres", "liaActionMetiers", "liaActionExpedition", "liaActionEnigme", "liaActionChasse"];
+const ACTIONS_LIA = ["liaActionAvant", "liaActionApres", "liaActionMetiers", "liaActionExpedition", "liaActionEnigme", "liaActionChasse", "liaActionPositionner"];
 
 function barreLia(notion) {
   const barre = element("div", { classe: "barre-lia", attributs: { role: "group", "aria-label": t("liaActionsAria") } });
@@ -4793,6 +4819,8 @@ function barreLia(notion) {
     const b = element("button", { classe: "puce puce-guide", cle, attributs: { type: "button", "data-action-lia": cle } });
     b.addEventListener("click", () => {
       if (etat.envoiEnCours) return;
+      // « Me positionner » : test sur cette notion et ses voisines, préparé sur l'appareil, sans appel au chat.
+      if (cle === "liaActionPositionner") { ouvrirPositionnementAvec({ notions: [notion] }); return; }
       // L'action porte sur cette page, même si une autre a été ouverte depuis.
       etat.notionCourante = notion;
       envoyer(t(cle));
@@ -4870,6 +4898,32 @@ function carteDestination(c) {
  * restent verrouillées tant que la page citée n'a pas été ouverte (apprendre à vérifier une source). Une réussite
  * compte pour les trophées Sphinx et Détective.
  */
+/** Carte « Me positionner » (ADR 0047) : cible repérée dans le message, à vérifier dans le configurateur sur l'appareil. */
+function cartePositionnementChat(c) {
+  const brut = c.cible && typeof c.cible === "object" ? c.cible : {};
+  const cible = Object.fromEntries(Object.keys(CIBLE_VIDE()).map((k) => [k, (Array.isArray(brut[k]) ? brut[k] : [])
+    .filter((x) => typeof x === "string" && /^[A-Za-z0-9][A-Za-z0-9-]{0,79}$/.test(x)).slice(0, 6)]));
+  const noms = {};
+  for (const type of ["metiers", "disciplines", "notions"]) {
+    noms[type] = (Array.isArray(c.noms?.[type]) ? c.noms[type] : []).filter((x) => typeof x?.id === "string" && typeof x.nom === "string").slice(0, 6);
+  }
+  const carte = element("section", { classe: "carte-guide carte-positionnement" });
+  carte.append(element("h3", { cle: "positionnementCarteChat" }));
+  const libelles = libellesCible(cible, noms);
+  if (libelles.length) {
+    const zone = element("div", { classe: "puces" });
+    zone.append(...libelles.map((l) => element("span", { classe: "pastille", texte: l })));
+    carte.append(zone);
+  }
+  const b = element("button", { classe: "bouton petit-bouton", cle: libelles.length ? "positionnementPreparer" : "positionnementChoisirCible", attributs: { type: "button", "data-positionnement": "ouvrir" } });
+  b.addEventListener("click", () => {
+    if ($("#panneau-chat").classList.contains("plein-ecran") || window.matchMedia?.("(max-width: 720px)").matches) fermerChat();
+    ouvrirPositionnementAvec(cible);
+  });
+  carte.append(b);
+  return carte;
+}
+
 /** Méthode figée de correction des réponses numériques (S7, evaluations/methodes.json). */
 const METHODE_NOMBRE = Object.freeze({ id: "catalogue-number", version: 1, mode: "deterministic" });
 
@@ -4970,10 +5024,11 @@ function matieresDecouvertes() {
  * une première interaction avec Lia (source ouverte, expédition suivie) : les autres écrans gardent leur état vide.
  */
 function actualiserLia(etatSuivant = etatLia(), { annoncer = true } = {}) {
+  const positionnements = (etat.positionnement?.tests ?? []).filter((x) => x.termine).length;
   if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length && !etatSuivant.metiers.length
-    && !etatSuivant.enigmes.length && !etatSuivant.chasses.length) return;
+    && !etatSuivant.enigmes.length && !etatSuivant.chasses.length && !positionnements) return;
   const avant = new Set((etat.trophees[lia.MODULE]?.badges ?? []).filter((b) => b.obtenu).map((b) => b.id));
-  const module = lia.instantane(etatSuivant, { acquise, matieres: matieresDecouvertes() },
+  const module = lia.instantane(etatSuivant, { acquise, matieres: matieresDecouvertes(), positionnements },
     (id) => ({ nom: t(`badge_${id}`), description: t(`badge_${id}_desc`) }));
   etat.trophees[lia.MODULE] = module;
   trophees.sauver(stockage(), etat.trophees);
@@ -5360,7 +5415,7 @@ function activiteNotion(id) {
 /** Clé de stockage de chaque champ du fichier de progression. */
 const CLES_FICHIER = {
   pseudo: profil.CLE_PSEUDO, progression: progression.CLE_STOCKAGE, trophees: trophees.CLE_STOCKAGE,
-  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS
+  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE
 };
 const estObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** Zone de stockage en mémoire qui ne contient qu'une valeur : réutilise les fonctions de chargement de chaque module. */
@@ -5370,7 +5425,8 @@ const NORMALISEURS_FICHIER = {
   progression: (v) => (estObjet(v) ? progression.charger(zoneUnique(progression.CLE_STOCKAGE, v)) : null),
   trophees: (v) => (estObjet(v) ? trophees.charger(zoneUnique(trophees.CLE_STOCKAGE, v)) : null),
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zoneUnique(evenements.CLE_STOCKAGE, v)) : null),
-  cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null)
+  cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null),
+  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null)
 };
 
 function brancherFichierProgression() {
@@ -5679,6 +5735,10 @@ function decouvrirEnSilence(type, id) {
  * la page, sans l'ajouter au fil du chat ni appeler le chat (zéro token, comme le routage par mots-clés).
  */
 function ouvrirNotion(n) {
+  // Navigation dans la bulle : la notion affichée rejoint l'historique du bouton « Retour ».
+  const bulleOuverte = $("#bulle-lab").open ? $("#bulle-lab").dataset.notion : null;
+  if (bulleOuverte && bulleOuverte !== n.id && !etat.retourBulle) historiqueBulle.push(bulleOuverte);
+  etat.retourBulle = false;
   etat.notionCourante = n.id;
   const type = etat.registre.typeDe(n.id) ?? "notion";
   const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}`;
@@ -5707,7 +5767,8 @@ function ouvrirBulle(n, url) {
     attributs: { href: carte.querySelector("a").getAttribute("href") },
   })));
   labsAssocies.hidden = !cartes.length;
-  $("#bulle-plein-ecran").href = url;
+  $("#bulle-plein-ecran").dataset.url = url;
+  rendreNavigationBulle(n);
   const cadre = $("#bulle-cadre");
   // Même origine que le chat : pas d'allow-same-origin, pour que la page reste isolée (comme dans le fil).
   cadre.title = n.titre;
@@ -5720,7 +5781,40 @@ function ouvrirBulle(n, url) {
   void preparerRelecture(n);
 }
 
+/** Historique des notions ouvertes dans la bulle (bouton « Retour »), vidé à la fermeture. */
+const historiqueBulle = [];
+
+/**
+ * Navigation dans la bulle (sans nouvel onglet) : retour à la notion précédente, puis prérequis (« Avant ») et notions
+ * qui en dépendent (« Après »), d'après le catalogue chargé.
+ */
+function rendreNavigationBulle(n) {
+  const nav = $("#bulle-navigation");
+  const courante = notionParId(n.id);
+  const lien = (cle, cible) => {
+    const b = element("button", { classe: "puce puce-guide", texte: `${t(cle)} ${cible.titre}`, attributs: { type: "button", "data-bulle-vers": cible.id } });
+    b.addEventListener("click", () => ouvrirNotion(cible));
+    return b;
+  };
+  const elements = [];
+  const precedente = notionParId(historiqueBulle.at(-1));
+  if (precedente) {
+    const retour = element("button", { classe: "secondaire petit-bouton", texte: `← ${precedente.titre}`, attributs: { type: "button", id: "bulle-retour", "aria-label": t("bulleRetour", { titre: precedente.titre }) } });
+    retour.addEventListener("click", () => { historiqueBulle.pop(); etat.retourBulle = true; ouvrirNotion(precedente); });
+    elements.push(retour);
+  }
+  // La notion précédente a déjà son bouton « Retour » : pas de doublon dans « Avant » ni « Après ».
+  for (const id of (courante?.prerequis ?? []).filter((x) => x !== precedente?.id).slice(0, 2)) { const p = notionParId(id); if (p) elements.push(lien("bulleAvant", p)); }
+  for (const suite of etat.notions.filter((x) => (x.prerequis ?? []).includes(n.id) && x.id !== precedente?.id).slice(0, 2)) elements.push(lien("bulleApres", suite));
+  nav.replaceChildren(...elements);
+  nav.hidden = !elements.length;
+}
+
 function brancherBulle() {
+  $("#bulle-plein-ecran").addEventListener("click", (e) => {
+    const agrandie = $("#bulle-lab").classList.toggle("agrandie");
+    e.currentTarget.setAttribute("aria-pressed", String(agrandie));
+  });
   for (const bouton of document.querySelectorAll("[data-lab-notion]")) {
     bouton.addEventListener("click", () => {
       const id = bouton.dataset.labNotion;
@@ -5732,6 +5826,9 @@ function brancherBulle() {
   // Fermée : on décharge la page pour arrêter ses animations et libérer la mémoire.
   bulle.addEventListener("close", () => {
     const id = bulle.dataset.notion;
+    historiqueBulle.length = 0;
+    bulle.classList.remove("agrandie");
+    $("#bulle-plein-ecran").setAttribute("aria-pressed", "false");
     $("#bulle-cadre").removeAttribute("src");
     fermerEdition();
     fermerRelecture();
@@ -5908,13 +6005,14 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();
   initialiserSession();
   etat.trophees = trophees.charger(stockage());
   etat.evenements = evenements.charger(stockage());
+  etat.positionnement = positionnement.charger(stockage());
   brancherTrophees();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
@@ -6220,7 +6318,7 @@ function changerMemoire(active) {
   if (active) document.cookie = profil.cookieMemoire({ securise: cookieSecurise() });
   else document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
   etat.memoire = active;
-  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
   if (!active) effacerCle(preferences(), progression.CLE_STOCKAGE);
   sauverSession();
   if (cahiers) ecrireCle(stockage(), CLE_CAHIERS, cahiers);
@@ -6232,6 +6330,7 @@ function sauverSession() {
   progression.sauver(stockage(), etat.progres);
   trophees.sauver(stockage(), etat.trophees);
   evenements.sauver(stockage(), etat.evenements);
+  positionnement.sauver(stockage(), etat.positionnement);
 }
 
 function messageErreurPseudo(erreur) {
@@ -6295,7 +6394,7 @@ function brancherProfil() {
     }
     document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
     for (const zone of [preferences(), (() => { try { return window.sessionStorage; } catch { return null; } })()]) {
-      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
     }
     location.reload();
   });
@@ -6370,9 +6469,9 @@ function rafraichirTheme() {
 /** Les destinations de la navigation, puis les sous-écrans (rattachés à une destination). */
 const DESTINATIONS = ["accueil", "education", "labs", "metiers", "jeux", "progression", "profil"];
 /** « tableau-de-bord » n'est pas un écran : il ouvre l'une de ses vues (web/navigation.js, vueTableauDeBord). */
-const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "compte", "apropos", "connexion-en-cours"];
+const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "compte", "apropos", "connexion-en-cours"];
 const PARENTS = {
-  defi: "education", apropos: "profil",
+  defi: "education", positionnement: "education", apropos: "profil",
   // Vues de « Mon tableau de bord » : l'entrée de navigation est marquée page courante quand l'une d'elles est affichée.
   ...Object.fromEntries(navigation.VUES_TABLEAU_DE_BORD.map((vue) => [vue, "tableau-de-bord"])),
 };
@@ -6388,7 +6487,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -6433,6 +6532,7 @@ function afficherEcran(cle, { focus = true } = {}) {
   etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
   decouvrirEnSilence("section", sectionDe(etat.ecran));
   if (etat.ecran === "defi" && changement) ouvrirDefi();
+  if (etat.ecran === "positionnement" && changement) void ouvrirPositionnement();
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
   if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }
@@ -8003,6 +8103,7 @@ function rafraichirTableau() {
   document.querySelectorAll("[data-profil=pseudo]").forEach((n) => { n.textContent = pseudo || t("anonyme"); });
   document.querySelectorAll("[data-profil=niveau]").forEach((n) => { n.textContent = t("niveauLong", { n: niveau }); });
   rendreReprendre();
+  rendreMonCap();
   rendreSuggestion();
   rendreEntrees();
   rendreApercu();
@@ -8324,6 +8425,7 @@ function jourRelatif(jour) {
 /* ---------- Progression : tableau de bord personnel, qui grandit avec l'usage ---------- */
 
 function rendreProgression() {
+  rendreHistoriquePositionnement();
   const p = etat.progres;
   if (!p || !etat.textes.titre) return;
   rendreProgressionSuivie();
@@ -8821,6 +8923,424 @@ function terminerDefi() {
   bloc.append(actions);
   $("#defi-corps").replaceChildren(bloc);
   terminer.focus();
+}
+
+/* ---------- Tests de positionnement (ADR 0047) ---------- */
+
+/** État de l'écran : banque chargée à la demande, cible en cours de réglage, test affiché, contenus et questions IA en cache. */
+const posi = { banque: null, chargement: null, cible: null, duree: "standard", test: null, contenus: new Map(), ia: new Map(), resultat: null };
+const CIBLE_VIDE = () => ({ matieres: [], classes: [], disciplines: [], metiers: [], notions: [] });
+const CLASSES_POSITIONNEMENT = ["CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e", "4e", "3e", "seconde", "premiere", "terminale"];
+const METHODE_QCM = Object.freeze({ id: "catalogue-qcm", version: 1, mode: "deterministic" });
+
+const libelleClasse = (c) => (["seconde", "premiere", "terminale"].includes(c) ? t(`niveau_${c}`) : c);
+
+/** Libellés lisibles d'une cible (matières, classes, disciplines, métiers, notions), pour les résumés et les cartes. */
+function libellesCible(cible, noms = {}) {
+  const b = posi.banque;
+  const nom = (type, id) => noms[type]?.find((x) => x.id === id)?.nom ?? b?.[type]?.[id]?.nom ?? b?.notions?.[id]?.titre ?? id;
+  return [
+    ...cible.matieres.map((m) => t(`matiere_${m}`)), ...cible.classes.map(libelleClasse),
+    ...cible.disciplines.map((d) => nom("disciplines", d)), ...cible.metiers.map((m) => nom("metiers", m)),
+    ...cible.notions.map((n) => noms.notions?.find((x) => x.id === n)?.nom ?? b?.notions?.[n]?.titre ?? n)
+  ];
+}
+
+async function chargerBanquePositionnement() {
+  if (posi.banque) return posi.banque;
+  posi.chargement ??= chargerJson("positionnement.json").then((b) => { posi.banque = b; return b; }).finally(() => { posi.chargement = null; });
+  return posi.chargement;
+}
+
+async function contenuPositionnement(id) {
+  if (!posi.contenus.has(id)) {
+    try { posi.contenus.set(id, await chargerJson(`contenus/${encodeURIComponent(id)}.json`)); } catch { posi.contenus.set(id, null); }
+  }
+  return posi.contenus.get(id);
+}
+
+function sauverPositionnement(etatSuivant) {
+  etat.positionnement = etatSuivant;
+  positionnement.sauver(stockage(), etat.positionnement);
+  rendreMonCap();
+}
+
+/** Ouvre l'écran (depuis la navigation, l'accueil ou une carte de Lia) ; `cible` préremplit le configurateur. */
+function ouvrirPositionnementAvec(cible) {
+  posi.cible = { ...CIBLE_VIDE(), ...(cible ?? {}) };
+  posi.test = null;
+  if (etat.ecran === "positionnement") void ouvrirPositionnement(); else naviguer("positionnement");
+}
+
+async function ouvrirPositionnement() {
+  const corps = $("#positionnement-corps");
+  corps.replaceChildren(element("p", { classe: "doux", cle: "chargement", attributs: { role: "status" } }));
+  try { await chargerBanquePositionnement(); } catch {
+    corps.replaceChildren(element("p", { classe: "doux", cle: "positionnementIndisponible" }));
+    return;
+  }
+  const enCours = positionnement.testEnCours(etat.positionnement);
+  if (posi.test && !posi.test.termine) { void questionPositionnement(); return; }
+  if (!posi.cible && enCours) { posi.test = enCours; void questionPositionnement(); return; }
+  posi.cible ??= CIBLE_VIDE();
+  configurateurPositionnement();
+}
+
+/** Bloc de consentement : stockage sur l'appareil par défaut, synchronisation chiffrée seulement si acceptée. */
+function blocConsentement() {
+  const bloc = element("details", { classe: "positionnement-donnees" });
+  bloc.append(element("summary", { cle: "positionnementDonneesTitre" }),
+    element("p", { cle: "positionnementDonneesLocal" }), element("p", { cle: "positionnementCgu" }), element("p", { classe: "doux petit", cle: "positionnementMineurs" }));
+  const c = etat.positionnement.consentement;
+  const etiquette = element("label", { classe: "case-memoire" });
+  const caseSynchro = element("input", { attributs: { type: "checkbox", id: "positionnement-synchro" } });
+  caseSynchro.checked = c.synchro;
+  etiquette.append(caseSynchro, element("span", { cle: "positionnementSynchroLabel" }));
+  caseSynchro.addEventListener("change", () => {
+    sauverPositionnement(caseSynchro.checked
+      ? positionnement.consentir(etat.positionnement, { synchro: true, jour: progression.jourLocal() })
+      : positionnement.retirerSynchro(etat.positionnement));
+    etatConsentement.textContent = t(caseSynchro.checked ? "positionnementSynchroOui" : "positionnementSynchroNon");
+  });
+  const etatConsentement = element("p", { classe: "doux petit", texte: t(c.synchro ? "positionnementSynchroOui" : "positionnementSynchroNon"), attributs: { "aria-live": "polite" } });
+  bloc.append(etiquette, etatConsentement);
+  return bloc;
+}
+
+function configurateurPositionnement() {
+  const b = posi.banque;
+  const corps = $("#positionnement-corps");
+  const cible = posi.cible;
+  const puceCible = (type, id, texte) => {
+    const actif = cible[type].includes(id);
+    const bouton = element("button", { classe: "puce-niveau", texte, attributs: { type: "button", "aria-pressed": String(actif), "data-cible": `${type}:${id}` } });
+    bouton.addEventListener("click", () => {
+      cible[type] = actif ? cible[type].filter((x) => x !== id) : [...cible[type], id].slice(0, positionnement.MAX_CIBLES);
+      configurateurPositionnement();
+    });
+    return bouton;
+  };
+  const groupe = (cle, puces) => {
+    const g = element("fieldset", { classe: "positionnement-groupe" });
+    g.append(element("legend", { cle }));
+    const zone = element("div", { classe: "puces-niveaux" });
+    zone.append(...puces);
+    g.append(zone);
+    return g;
+  };
+  const matieres = [...new Set(Object.values(b.notions).map((n) => n.matiere))].sort((x, y) => t(`matiere_${x}`).localeCompare(t(`matiere_${y}`)));
+  // Métiers et disciplines : recherche dans la liste du référentiel, puis ajout comme cible.
+  const recherche = element("div", { classe: "positionnement-recherche" });
+  const champ = element("input", { attributs: { type: "search", id: "positionnement-recherche", list: "positionnement-options", autocomplete: "off", "aria-label": t("positionnementRechercheAria") } });
+  champ.placeholder = t("positionnementRecherche");
+  const options = element("datalist", { attributs: { id: "positionnement-options" } });
+  const entrees = [
+    ...Object.entries(b.disciplines).map(([id, d]) => ["disciplines", id, d.nom]),
+    ...Object.entries(b.metiers).map(([id, m]) => ["metiers", id, m.nom])
+  ];
+  for (const [, , nom] of entrees) options.append(element("option", { attributs: { value: nom } }));
+  const ajouter = element("button", { classe: "secondaire petit-bouton", cle: "positionnementAjouter", attributs: { type: "button" } });
+  ajouter.addEventListener("click", () => {
+    const trouve = entrees.find(([, , nom]) => nom.toLowerCase() === champ.value.trim().toLowerCase());
+    if (!trouve) { champ.setCustomValidity(t("positionnementInconnu")); champ.reportValidity(); return; }
+    const [type, id] = trouve;
+    if (!cible[type].includes(id)) cible[type] = [...cible[type], id].slice(0, positionnement.MAX_CIBLES);
+    configurateurPositionnement();
+  });
+  champ.addEventListener("input", () => champ.setCustomValidity(""));
+  recherche.append(champ, options, ajouter);
+  const choisis = element("div", { classe: "puces-niveaux positionnement-choisis" });
+  for (const type of ["disciplines", "metiers", "notions"]) {
+    for (const id of cible[type]) choisis.append(puceCible(type, id, `${libellesCible({ ...CIBLE_VIDE(), [type]: [id] })[0]} ×`));
+  }
+  // Durée et résumé : nombre de notions ciblées, et plan en plusieurs sessions si nécessaire.
+  const durees = element("div", { classe: "puces-niveaux", attributs: { role: "radiogroup", "aria-label": t("positionnementDuree") } });
+  for (const d of Object.keys(positionnement.DUREES)) {
+    const bouton = element("button", { classe: "puce-niveau", texte: t(`positionnementDuree_${d}`, { n: positionnement.DUREES[d] }), attributs: { type: "button", role: "radio", "aria-checked": String(posi.duree === d), "data-duree": d } });
+    bouton.addEventListener("click", () => { posi.duree = d; configurateurPositionnement(); });
+    durees.append(bouton);
+  }
+  const notions = positionnement.notionsDeCible(b, cible);
+  const { plan, ecartees } = positionnement.planifier(b, cible, posi.duree, { id: "apercu", jour: progression.jourLocal() });
+  const resume = element("p", { classe: "positionnement-resume", attributs: { role: "status", "aria-live": "polite" } });
+  resume.textContent = !notions.length ? t("positionnementResumeVide")
+    : plan.sessions.length > 1 ? t("positionnementResumePlan", { n: notions.length, k: plan.sessions.length }) + (ecartees ? ` ${t("positionnementEcartees", { n: ecartees })}` : "")
+      : t("positionnementResumeSession", { n: notions.length });
+  const commencer = element("button", { classe: "bouton", cle: plan.sessions.length > 1 ? "positionnementCommencerPlan" : "positionnementCommencer", attributs: { type: "button", id: "positionnement-commencer" } });
+  commencer.disabled = !notions.length;
+  commencer.addEventListener("click", () => demarrerPositionnement());
+  const intro = element("p", { classe: "doux", cle: "positionnementConfigIntro" });
+  corps.replaceChildren(intro,
+    groupe("positionnementMatieres", matieres.map((m) => puceCible("matieres", m, t(`matiere_${m}`)))),
+    groupe("positionnementClasses", CLASSES_POSITIONNEMENT.map((c) => puceCible("classes", c, libelleClasse(c)))),
+    groupe("positionnementMetiers", [recherche, choisis]),
+    groupe("positionnementDuree", [durees]),
+    resume, commencer, blocConsentement());
+}
+
+function demarrerPositionnement() {
+  const jour = progression.jourLocal();
+  const id = `p${Date.now().toString(36)}`;
+  const { plan } = positionnement.planifier(posi.banque, posi.cible, posi.duree, { id, jour });
+  let etatSuivant = etat.positionnement;
+  if (plan.sessions.length > 1) etatSuivant = positionnement.enregistrerPlan(etatSuivant, plan);
+  const session = plan.sessions[0];
+  posi.test = positionnement.creerTest({ id: `${id}-1`, jour, cible: posi.cible, duree: posi.duree, notions: session.notions, plan: plan.sessions.length > 1 ? id : null });
+  sauverPositionnement(positionnement.enregistrerTest(etatSuivant, posi.test));
+  posi.cible = null;
+  void questionPositionnement();
+}
+
+/** Question IA (complément du catalogue) : un défi de la notion, demandé une fois puis gardé en mémoire ; null sinon. */
+async function questionIaPositionnement(notion) {
+  if (!etat.llmDisponible || !etat.llmActif) return null;
+  if (!posi.ia.has(notion)) {
+    posi.ia.set(notion, []);
+    try {
+      const r = await fetch(`${etat.config.apiUrl}/api/defi`, {
+        method: "POST", credentials: "include", headers: { "content-type": "application/json", ...enteteFamille() },
+        body: JSON.stringify({ langue: etat.langue, usage: "positionnement", notion, utiliserLlm: true })
+      });
+      const d = await r.json();
+      if (d.source === "ia" && Array.isArray(d.defis)) posi.ia.set(notion, d.defis.filter((x) => x.notion === notion && Array.isArray(x.choix) && Number.isInteger(x.bonne)));
+    } catch { console.error("positionnement : question IA indisponible"); }
+  }
+  return posi.ia.get(notion).shift() ?? null;
+}
+
+async function questionPositionnement() {
+  const test = posi.test;
+  const corps = $("#positionnement-corps");
+  const q = positionnement.prochaine(test, posi.banque);
+  if (!q) { terminerPositionnement(); return; }
+  let question = null, source = "catalogue", exercice = q.exercice;
+  if (q.exercice) {
+    const contenu = await contenuPositionnement(q.notion);
+    const ex = positionnement.exerciceParRef(contenu, q.exercice);
+    if (ex) question = ex;
+  } else {
+    const ia = await questionIaPositionnement(q.notion);
+    if (ia) {
+      question = { type: "qcm", question: ia.enonce, choix: ia.choix, bonne: ia.bonne, explication: ia.explication };
+      source = "ia";
+      exercice = `ia-${test.items.filter((i) => i.source === "ia").length + 1}`;
+    }
+  }
+  if (posi.test !== test) return;
+  if (!question) {
+    // Notion impossible à évaluer (ni exercice, ni IA) : notée « non évaluée », on passe à la suite.
+    posi.test = positionnement.repondre(test, { notion: q.notion, exercice: null, source: "aucune", juste: null });
+    sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+    void questionPositionnement();
+    return;
+  }
+  const notion = posi.banque.notions[q.notion];
+  const haut = element("div", { classe: "defi-haut" });
+  haut.append(element("span", { classe: "pastille", cle: `positionnementEtape_${q.etape}` }),
+    element("span", { classe: "doux petit math", texte: t("positionnementProgression", { n: test.items.length + 1, m: positionnement.DUREES[test.duree] }) }));
+  const etiquette = element("p", { classe: "defi-etiquette doux petit", texte: `${t(`matiere_${notion.matiere}`)} · ${notion.titre}` });
+  if (source === "ia") etiquette.append(element("span", { classe: "pastille pastille-proposition", cle: "positionnementIa" }));
+  const enonce = element("p", { classe: "defi-question", texte: String(question.question), attributs: { id: "positionnement-question" } });
+  const retour = element("div", { attributs: { id: "positionnement-retour", "aria-live": "assertive" } });
+  const noter = (juste, explication) => {
+    posi.test = positionnement.repondre(posi.test, { notion: q.notion, exercice, source, juste });
+    sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+    const bloc = element("div", { classe: `retour-defi ${juste ? "juste" : "faux"}` });
+    bloc.append(element("strong", { cle: juste ? "defiJuste" : "defiFaux" }), element("span", { texte: explication ?? "" }));
+    const suite = element("div", { classe: "defi-suite" });
+    const arreter = element("button", { classe: "bouton secondaire-bouton", cle: "positionnementArreter", attributs: { type: "button" } });
+    arreter.addEventListener("click", terminerPositionnement);
+    const suivant = element("button", { classe: "bouton", cle: "defiSuivante", attributs: { type: "button", id: "positionnement-suivant" } });
+    suivant.addEventListener("click", () => void questionPositionnement());
+    suite.append(arreter, suivant);
+    retour.replaceChildren(bloc, suite);
+    suivant.focus();
+  };
+  let saisie;
+  if (question.type === "qcm") {
+    saisie = element("div", { classe: "reponses", attributs: { role: "group", "aria-labelledby": "positionnement-question" } });
+    question.choix.forEach((c, i) => {
+      const bouton = element("button", { classe: "reponse", attributs: { type: "button", "data-choix": String(i) } });
+      bouton.append(element("span", { classe: "lettre", texte: "ABCDEF"[i], attributs: { "aria-hidden": "true" } }), element("span", { texte: String(c) }));
+      bouton.addEventListener("click", () => {
+        const r = corrigerCritere({ method: METHODE_QCM }, { type: "qcm", choix: question.choix, bonne: question.bonne }, { responseState: "provided", value: i });
+        const juste = r.outcome === "success";
+        saisie.querySelectorAll(".reponse").forEach((x, j) => { x.disabled = true; x.classList.add(j === question.bonne ? "juste" : j === i ? "faux" : "estompee"); });
+        noter(juste, question.explication);
+      });
+      saisie.append(bouton);
+    });
+  } else {
+    saisie = element("form", { classe: "jeu-lia-nombre" });
+    const champ = element("input", { attributs: { type: "text", inputmode: "decimal", autocomplete: "off", maxlength: "40", "aria-label": t("guideReponseNombre") } });
+    const valider = element("button", { classe: "bouton petit-bouton", cle: "guideValider", attributs: { type: "submit" } });
+    const aide = element("p", { classe: "doux petit", attributs: { "aria-live": "polite" } });
+    saisie.append(champ, ...(typeof question.unite === "string" ? [element("span", { classe: "doux", texte: question.unite })] : []), valider, aide);
+    saisie.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const valeur = champ.value.trim();
+      const r = corrigerCritere({ method: METHODE_NOMBRE }, { type: "nombre", reponse: question.reponse, tolerance: question.tolerance, fractionIrreductible: question.fractionIrreductible === true },
+        { responseState: valeur ? "provided" : "empty", value: valeur });
+      if (r.outcome !== "success" && r.outcome !== "failure") { aide.textContent = t("guideNombreIllisible"); return; }
+      champ.disabled = true; valider.disabled = true;
+      const juste = r.outcome === "success";
+      const attendu = `${String(question.reponse).replace(".", etat.langue === "fr" ? "," : ".")}${typeof question.unite === "string" ? ` ${question.unite}` : ""}`;
+      noter(juste, `${juste ? "" : `${t("positionnementReponseAttendue", { reponse: attendu })} `}${question.solution ?? ""}`.trim());
+    });
+  }
+  corps.replaceChildren(haut, etiquette, enonce, saisie, retour);
+  corps.querySelector(".reponse, .jeu-lia-nombre input")?.focus();
+}
+
+function terminerPositionnement() {
+  posi.test = positionnement.terminer(posi.test);
+  sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+  actualiserLia();
+  resultatsPositionnement(posi.test);
+}
+
+/** Carte de positionnement : synthèse par matière, notions par état, plan de travail, sources (pages des questions). */
+function resultatsPositionnement(test) {
+  const b = posi.banque;
+  const r = positionnement.classer(test, b);
+  const corps = $("#positionnement-corps");
+  const bloc = element("div", { classe: "positionnement-resultat" });
+  bloc.append(element("h3", { cle: "positionnementCarte" }), element("p", { classe: "score", texte: `${r.justes}/${r.total}` }));
+  const matieres = element("ul", { classe: "positionnement-matieres" });
+  for (const [m, n] of Object.entries(r.parMatiere)) {
+    const total = n.acquis + n.fragile + n["a-travailler"];
+    const li = element("li");
+    const barre = element("span", { classe: "positionnement-barre", attributs: { "aria-hidden": "true" } });
+    for (const e of positionnement.ETATS) if (n[e]) barre.append(element("span", { classe: `etat-${e}`, attributs: { style: `flex: ${n[e]}` } }));
+    li.append(element("strong", { texte: t(`matiere_${m}`) }), barre,
+      element("span", { classe: "doux petit", texte: t("positionnementCompte", { acquis: n.acquis, fragile: n.fragile, travailler: n["a-travailler"], total }) }));
+    matieres.append(li);
+  }
+  bloc.append(matieres);
+  const notion = (id) => {
+    const bouton = element("button", { classe: "puce puce-guide", texte: b.notions[id]?.titre ?? id, attributs: { type: "button", "data-guide-notion": id } });
+    bouton.addEventListener("click", () => ouvrirNotion(notionParId(id) ?? { id, titre: b.notions[id]?.titre ?? id }));
+    return bouton;
+  };
+  for (const e of positionnement.ETATS) {
+    const ids = Object.keys(r.notions).filter((id) => r.notions[id] === e);
+    if (!ids.length) continue;
+    const zone = element("div", { classe: "puces" });
+    zone.append(...ids.map(notion));
+    bloc.append(element("h4", { cle: `positionnementEtat_${e}` }), zone);
+  }
+  if (r.plan.length) {
+    bloc.append(element("h4", { cle: "positionnementPlanTravail" }));
+    const ol = element("ol", { classe: "positionnement-plan" });
+    for (const id of r.plan.slice(0, 8)) { const li = element("li"); li.append(notion(id)); ol.append(li); }
+    const suivre = element("button", { classe: "bouton secondaire-bouton", cle: "positionnementSuivrePlan", attributs: { type: "button", id: "positionnement-suivre" } });
+    suivre.addEventListener("click", () => {
+      const etapes = r.plan.slice(0, lia.MAX_ETAPES).map((id) => ({ id }));
+      modifierLia((x) => lia.suivre(x, { cible: etapes.at(-1), etapes }));
+      suivre.disabled = true;
+      notifier(t("positionnementPlanSuivi"), "🧭");
+    });
+    bloc.append(ol, suivre);
+  }
+  // Sources : les pages d'où viennent les questions ; les questions IA sont signalées comme telles.
+  const pages = [...new Set(test.items.filter((i) => i.source === "catalogue").map((i) => i.notion))];
+  const sources = element("footer", { classe: "references-guide" });
+  const details = element("details", { classe: "details-sources" });
+  details.append(element("summary", { texte: `${t("guideSources")} (${pages.length})` }));
+  const liste = element("ul");
+  for (const id of pages) {
+    const li = element("li");
+    const lien = element("a", { texte: b.notions[id]?.titre ?? id, attributs: { href: `${etat.config.apiUrl}/maquettes/${encodeURIComponent(id)}?lang=${encodeURIComponent(etat.langue)}`, target: "_blank", rel: "noopener noreferrer" } });
+    lien.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      ouvrirNotion(notionParId(id) ?? { id, titre: b.notions[id]?.titre ?? id });
+    });
+    li.append(lien);
+    liste.append(li);
+  }
+  details.append(liste);
+  if (test.items.some((i) => i.source === "ia")) details.append(element("p", { classe: "doux petit", cle: "positionnementSourcesIa" }));
+  sources.append(details);
+  bloc.append(sources);
+  const actions = element("div", { classe: "defi-suite" });
+  const plan = etat.positionnement.plans.find((p) => p.id === test.plan);
+  const prochaine = plan ? positionnement.prochaineSession(etat.positionnement, plan) : null;
+  if (prochaine) {
+    const suite = element("button", { classe: "bouton", texte: t("positionnementSessionSuivante", { n: plan.sessions.indexOf(prochaine) + 1, k: plan.sessions.length }), attributs: { type: "button", id: "positionnement-session-suivante" } });
+    suite.addEventListener("click", () => {
+      posi.test = positionnement.creerTest({ id: `${plan.id}-${plan.sessions.indexOf(prochaine) + 1}`, jour: progression.jourLocal(), cible: plan.cible, duree: plan.duree, notions: prochaine.notions, plan: plan.id });
+      sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+      void questionPositionnement();
+    });
+    actions.append(suite);
+  }
+  const nouveau = element("button", { classe: "bouton secondaire-bouton", cle: "positionnementNouveau", attributs: { type: "button" } });
+  nouveau.addEventListener("click", () => ouvrirPositionnementAvec(null));
+  actions.append(nouveau);
+  bloc.append(actions);
+  corps.replaceChildren(bloc, blocConsentement());
+}
+
+/* ---------- Mon cap : expéditions, positionnement, parcours et défis réunis à l'accueil ---------- */
+
+function rendreMonCap() {
+  const zone = $("#mon-cap-liste");
+  if (!zone || !etat.positionnement) return;
+  const lignes = [];
+  const ligne = (icone, texte, cle, action, attributs = {}) => {
+    const li = element("li", { classe: "mon-cap-ligne" });
+    const b = element("button", { classe: "secondaire petit-bouton", cle, attributs: { type: "button", ...attributs } });
+    b.addEventListener("click", action);
+    li.append(element("span", { classe: "mon-cap-icone", texte: icone, attributs: { "aria-hidden": "true" } }), element("span", { classe: "mon-cap-texte", texte }), b);
+    lignes.push(li);
+  };
+  const enCours = positionnement.testEnCours(etat.positionnement);
+  if (enCours) {
+    ligne("🎯", t("monCapTestEnCours", { n: enCours.items.length, m: positionnement.DUREES[enCours.duree] }), "monCapReprendre", () => { posi.cible = null; posi.test = enCours; naviguer("positionnement"); }, { "data-cap": "test" });
+  }
+  for (const plan of etat.positionnement.plans) {
+    const session = positionnement.prochaineSession(etat.positionnement, plan);
+    if (session && !enCours) {
+      ligne("🗺️", t("monCapPlan", { n: plan.sessions.indexOf(session) + 1, k: plan.sessions.length }), "monCapContinuer", () => {
+        posi.cible = null;
+        posi.test = positionnement.creerTest({ id: `${plan.id}-${plan.sessions.indexOf(session) + 1}`, jour: progression.jourLocal(), cible: plan.cible, duree: plan.duree, notions: session.notions, plan: plan.id });
+        sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+        naviguer("positionnement");
+      }, { "data-cap": "plan" });
+    }
+  }
+  for (const [cible, etapes] of Object.entries(etatLia().expeditions)) {
+    const { faites, total, prochaine } = lia.avancement(etapes, acquise);
+    const titre = notionParId(cible)?.titre ?? cible;
+    if (!prochaine) continue;
+    ligne("🧭", t("monCapExpedition", { titre, n: faites, m: total }), "monCapContinuer", () => ouvrirNotion(notionParId(prochaine) ?? { id: prochaine, titre: prochaine }), { "data-cap": "expedition" });
+  }
+  if (!enCours) ligne("🎯", t("monCapPositionner"), "monCapCommencer", () => ouvrirPositionnementAvec(null), { "data-cap": "positionner" });
+  if (etat.progres && etat.progres.defiJour !== progression.jourLocal()) ligne("⚡", t("monCapDefi"), "monCapJouer", () => naviguer("defi"), { "data-cap": "defi" });
+  zone.replaceChildren(...lignes.slice(0, 6));
+  $("#mon-cap").hidden = !lignes.length;
+}
+
+/** Progression : historique des tests de positionnement terminés, avec leur carte. */
+function rendreHistoriquePositionnement() {
+  const zone = $("#historique-positionnement");
+  if (!zone || !etat.positionnement) return;
+  const termines = [...etat.positionnement.tests].filter((x) => x.termine).reverse().slice(0, 6);
+  $("#bloc-positionnement").hidden = !termines.length;
+  zone.replaceChildren(...termines.map((x) => {
+    const justes = x.items.filter((i) => i.juste).length, total = x.items.filter((i) => i.juste !== null).length;
+    const li = element("li");
+    const voir = element("button", { classe: "lien-fleche", cle: "positionnementVoirCarte", attributs: { type: "button" } });
+    voir.addEventListener("click", async () => {
+      naviguer("positionnement");
+      try { await chargerBanquePositionnement(); } catch { return; }
+      posi.test = x;
+      resultatsPositionnement(x);
+    });
+    li.append(element("span", { texte: `${dateCourte(x.cree)} · ${libellesCible(x.cible).slice(0, 3).join(", ") || t("positionnementSansCible")} · ${justes}/${total}` }), voir);
+    return li;
+  }));
 }
 
 demarrer();

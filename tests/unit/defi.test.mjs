@@ -291,3 +291,18 @@ test("fiabilité : vérification interne demandée avant la bonne réponse, jama
   const vf = { format: "vrai-faux", choix: ["Vrai", "Faux"], bonne: 1 };
   assert.deepEqual(melangerChoix(vf), vf);
 });
+
+test("positionnement (ADR 0047) : défis IA sur une seule notion, QCM ou vrai-faux, quota séparé de celui du défi", async () => {
+  env.POSITIONNEMENT_GENERATIONS_JOUR = "1";
+  const r = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement", notion: "pythagore", matiere: "svt" });
+  assert.equal(r.donnees.source, "ia");
+  assert.ok(r.donnees.defis.every((d) => d.notion === "pythagore" && ["qcm", "vrai-faux"].includes(d.format)), "notion seule, formats fermés");
+  assert.deepEqual(r.donnees.quota, { limite: 1, utilisees: 1, restantes: 0 });
+  const epuise = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement", notion: "pythagore" });
+  assert.equal(epuise.donnees.raison, "quota");
+  const normal = await defi({ langue: "fr", utiliserLlm: true });
+  assert.equal(normal.donnees.source, "ia", "le quota du défi express n'est pas entamé");
+  assert.equal(normal.donnees.quota.utilisees, 1);
+  const sansNotion = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement" });
+  assert.equal(sansNotion.donnees.raison, "perimetre-vide");
+});

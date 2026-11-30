@@ -33,7 +33,7 @@ test("trophées : Enquêteur, Cartographe, Éclaireur, Visionnaire ; instantané
   const acquises = new Set(["a"]);
   const contexte = { acquise: (id) => acquises.has(id), matieres: ["maths", "svt", "maths"] };
   const avant = lia.badges(e, contexte, textes);
-  assert.deepEqual(avant.map((b) => [b.id, b.actuel, b.obtenu]), [["lia-enqueteur", 10, true], ["lia-cartographe", 0, false], ["lia-eclaireur", 2, false], ["lia-visionnaire", 0, false], ["lia-sphinx", 0, false], ["lia-detective", 0, false]]);
+  assert.deepEqual(avant.map((b) => [b.id, b.actuel, b.obtenu]), [["lia-enqueteur", 10, true], ["lia-cartographe", 0, false], ["lia-eclaireur", 2, false], ["lia-visionnaire", 0, false], ["lia-sphinx", 0, false], ["lia-detective", 0, false], ["lia-boussole", 0, false]]);
   for (const cle of ["a-1", "a-1", "b-2", "c-0"]) e = lia.noterReussite(e, "chasses", cle);
   assert.deepEqual(e.chasses, ["a-1", "b-2", "c-0"]);
   assert.equal(lia.badges(e, contexte, textes)[5].obtenu, true, "Détective : 3 chasses");
@@ -45,5 +45,6 @@ test("trophées : Enquêteur, Cartographe, Éclaireur, Visionnaire ; instantané
   assert.equal(lia.badges(e, contexte, textes)[1].obtenu, true, "toutes les étapes maîtrisées");
   assert.deepEqual(lia.avancement(["a", "c", "d"], (id) => acquises.has(id)), { faites: 2, total: 3, prochaine: "d" });
   const module = lia.instantane(e, contexte, textes);
-  assert.deepEqual(normaliserTrophees(module)?.badges.length, 6);
+  assert.deepEqual(normaliserTrophees(module)?.badges.length, 7);
+  assert.equal(lia.badges(e, { ...contexte, positionnements: 1 }, textes)[6].obtenu, true, "Boussole : un test terminé");
 });

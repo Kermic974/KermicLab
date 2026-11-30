@@ -925,7 +925,12 @@ test("bulle : les pages ouvertes depuis le tableau de bord s'affichent par-dessu
   await page.frameLocator("#bulle-cadre").locator("[role=tab]").first().waitFor();
   assert.equal(await texte(page, "#bulle-titre"), "Le cercle trigonométrique");
   assert.equal(await texte(page, "#bulle-contexte"), "Maths · Seconde");
-  assert.match(await page.getAttribute("#bulle-plein-ecran", "href"), /\/maquettes\/trigo-cercle\?lang=fr$/);
+  // « Agrandir » occupe tout l'écran sans ouvrir d'onglet.
+  assert.equal(await page.locator("#bulle-plein-ecran").evaluate((n) => n.tagName), "BUTTON");
+  await page.click("#bulle-plein-ecran");
+  assert.equal(await page.locator("#bulle-lab.agrandie").count(), 1);
+  assert.equal(await page.getAttribute("#bulle-plein-ecran", "aria-pressed"), "true");
+  assert.equal(contexte.pages().length, 1, "aucun nouvel onglet");
   assert.equal(await page.getAttribute("#bulle-cadre", "sandbox"), "allow-scripts allow-popups allow-popups-to-escape-sandbox");
   assert.equal(await page.locator("#fil li[data-maquette]").count(), 0, "rien n'est ajouté au fil du chat");
   // Fermer décharge la page ; « Rouvrir la page » la rouvre dans la bulle.

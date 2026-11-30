@@ -2,6 +2,13 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Tests de positionnement — données personnelles (ADR 0047)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider juridiquement les conditions d'utilisation des données de positionnement `cgu-donnees-v1` (mineurs, consentement parental avant 15 ans) | Texte `positionnementCgu` de `web/i18n/fr.json`, section de `web/confidentialite.html`, [ADR 0047](decisions/0047-tests-de-positionnement-donnees-locales.md) | Les résultats d'un élève sont des données personnelles ; la synchronisation chiffrée n'est proposée qu'après acceptation de ces conditions | Texte validé ou corrigé (une nouvelle version devient `cgu-donnees-v2`) ; statut de l'ADR passé à « accepté » | à faire |
+| Valider l'ADR 0047 | [ADR 0047](decisions/0047-tests-de-positionnement-donnees-locales.md) | Nouvelle fonction et nouveau modèle de données personnelles | Statut « accepté » | à faire |
+
 ## Lia, guide d'expédition — tuteur IA à citations (ADR 0046, V4)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

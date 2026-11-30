@@ -15,6 +15,7 @@ import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
+import { banquePositionnement } from "./lib/positionnement-banque.mjs";
 import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
 import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
@@ -77,6 +78,17 @@ for (const m of catalogue.index.maquettes) {
   const publie = enrichirMetiers(metiers, projection, titres, await libellesMicroskills(`${racine}referentiel/objets`));
   await writeFile(`${racine}dist/metiers.json`, `${JSON.stringify(publie)}\n`);
   guideDonnees.destinations = destinationsParNotion(metiers, projection);
+  // Tests de positionnement (ADR 0047) : banque publiée, lue à la demande par le site.
+  const contenus = new Map(catalogue.index.maquettes.map((m) => [m.id, contenuDePage(catalogue.pages[m.id]?.fr)]));
+  const banque = banquePositionnement({ maquettes: catalogue.index.maquettes, contenus, metiers, projection });
+  await writeFile(`${racine}dist/positionnement.json`, `${JSON.stringify(banque)}\n`);
+  const nbExercices = Object.values(banque.notions).reduce((s, n) => s + n.exercices.length, 0);
+  // Noms des métiers et disciplines ciblables : le Worker les repère dans « Me positionner pour devenir … ».
+  guideDonnees.ciblage = {
+    metiers: Object.fromEntries(Object.entries(banque.metiers).map(([id, m]) => [id, m.nom])),
+    disciplines: Object.fromEntries(Object.entries(banque.disciplines).map(([id, d]) => [id, d.nom]))
+  };
+  console.log(`Positionnement : ${Object.keys(banque.notions).length} notions, ${nbExercices} exercices corrigés, ${Object.keys(banque.disciplines).length} disciplines, ${Object.keys(banque.metiers).length} métiers ciblables.`);
   guideDonnees.sourcesMetiers = sourcesMetiers(metiers);
   console.log(`Espace Métiers : ${metiers.metiers.length} métiers, ${metiers.disciplines.length} disciplines, ${Object.keys(publie.notions).length} notions reliées.`);
   // Couverture (chantier Métiers, docs/chantiers/metiers.md) : information, jamais bloquante.
@@ -210,7 +222,7 @@ console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
   const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "evaluation-correction-v1.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
+  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "positionnement.js", "evaluation-correction-v1.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
   for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
   const appSource = await readFile(`${dossier}/app.js`, "utf8");
   let app = appSource;

@@ -582,7 +582,7 @@ test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophé
   await page.locator("#fil > li.maquette").waitFor();
   // Barre d'actions de Lia (lot D) : six formules fermées sous la page, envoyées telles quelles.
   const barre = page.locator("#fil > li.maquette .barre-lia").last();
-  assert.deepEqual(await barre.locator("button").allTextContents(), ["Qu'est-ce que je dois savoir avant ?", "Et après ?", "À quoi ça sert ?", "Lance une expédition", "Une énigme", "Une chasse aux sources"]);
+  assert.deepEqual(await barre.locator("button").allTextContents(), ["Qu'est-ce que je dois savoir avant ?", "Et après ?", "À quoi ça sert ?", "Lance une expédition", "Une énigme", "Une chasse aux sources", "Me positionner"]);
   await barre.locator("[data-action-lia=liaActionExpedition]").click();
   const carte = page.locator("#fil .carte-expedition").last();
   await carte.waitFor();
@@ -600,7 +600,7 @@ test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophé
   assert.equal(await suivre.isDisabled(), true);
   const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
   assert.deepEqual(lia.etat.expeditions, { pythagore: ["fractions", "trigo-cercle", "pythagore"] });
-  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur", "lia-visionnaire", "lia-sphinx", "lia-detective"]);
+  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur", "lia-visionnaire", "lia-sphinx", "lia-detective", "lia-boussole"]);
   // Une source citée ouverte compte pour le trophée Enquêteur (une seule fois par source).
   const references = page.locator("#fil > li").last().locator(".references-guide");
   await references.locator("a").first().click({ modifiers: ["Control"] });
@@ -812,6 +812,118 @@ test("Lia (lot G) : énigme à réponse numérique corrigée sur l'appareil, sai
   assert.equal(await champ.isDisabled(), true);
   const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia.etat);
   assert.deepEqual(lia.enigmes, ["pythagore-1"]);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("positionnement (ADR 0047) : cible, questions du catalogue, carte, consentement ; rien n'est envoyé sans accord", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  const requetes = await simulerApi(page);
+  const envois = [];
+  page.on("request", (r) => { if (/\/api\/(compte-local|famille)/.test(r.url())) envois.push(r.url()); });
+  await page.goto(serveur.url);
+  await page.locator("#mon-cap button[data-cap=positionner]").waitFor();
+  await page.locator("#mon-cap button[data-cap=positionner]").click();
+  await page.waitForFunction(() => location.hash === "#positionnement");
+  const corps = page.locator("#positionnement-corps");
+  await corps.locator("[data-cible='classes:4e']").click();
+  await corps.locator("[data-cible='matieres:mathematiques']").click();
+  await corps.locator("[data-duree=court]").click();
+  assert.match(await corps.locator(".positionnement-resume").textContent(), /notions ciblées|notion\(s\) ciblée\(s\)/);
+  assert.equal(await corps.locator(".positionnement-donnees").evaluate((n) => n.open), false);
+  await capturer(page, "positionnement-configurateur");
+  await corps.locator("#positionnement-commencer").click();
+  for (let i = 0; i < 12; i += 1) {
+    await corps.locator(".reponse, .jeu-lia-nombre input, .positionnement-resultat").first().waitFor();
+    if (await corps.locator(".positionnement-resultat").count()) break;
+    if (i === 0) {
+      assert.match(await corps.locator(".defi-haut").textContent(), /Étape 1 · Balayage/);
+      await capturer(page, "positionnement-question");
+    }
+    if (await corps.locator(".reponse").count()) await corps.locator(".reponse").first().click();
+    else { await corps.locator(".jeu-lia-nombre input").fill("1"); await corps.locator(".jeu-lia-nombre button").click(); }
+    await corps.locator("#positionnement-suivant").click();
+    await corps.locator("#positionnement-suivant").waitFor({ state: "detached" });
+  }
+  await corps.locator(".positionnement-resultat").waitFor();
+  assert.match(await corps.locator(".positionnement-resultat .score").textContent(), /^\d+\/\d+$/);
+  assert.ok(await corps.locator(".references-guide li").count() > 0, "les pages des questions sont citées");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "positionnement-carte", { pleinePage: true });
+  const donnees = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:positionnement")));
+  assert.equal(donnees.tests.length, 1);
+  assert.equal(donnees.tests[0].termine, true);
+  assert.ok(donnees.tests[0].items.every((i) => !("reponse" in i)), "la saisie n'est jamais gardée");
+  assert.equal(donnees.consentement.synchro, false);
+  // Consentement explicite : enregistré sur l'appareil, versionné.
+  await corps.locator(".positionnement-donnees summary").click();
+  await corps.locator("#positionnement-synchro").check();
+  const consenti = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:positionnement")).consentement);
+  assert.equal(consenti.version, "cgu-donnees-v1");
+  assert.equal(consenti.synchro, true);
+  assert.deepEqual(envois, [], "aucune synchronisation sans compte déverrouillé");
+  assert.ok(!requetes.some((r) => /positionnement/i.test(JSON.stringify(r))), "rien envoyé au chat");
+  await page.locator(".nav-mobile [data-nav=progression]").click();
+  await page.locator("#bloc-positionnement:not([hidden]) li").first().waitFor();
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("notions sans nouvel onglet : une source s'ouvre dans la bulle, navigation Avant / Après et retour", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await simulerApi(page);
+  const source = (id, titre) => ({ type: "maquette", id, titre, version: "1.0.0", langue: "fr", description: `${titre} · v1.0.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({ type: "conversation", intention: "guide-avant", texte: "Avant Pythagore…", sources: [source("fractions", "Les fractions")] })
+  }));
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.fill("#question", "Qu'est-ce que je dois savoir avant ?");
+  await page.keyboard.press("Enter");
+  await page.locator("#fil .references-guide a").first().click();
+  const bulle = page.locator("#bulle-lab[open]");
+  await bulle.waitFor();
+  assert.equal(await page.locator("#bulle-titre").textContent(), "Les fractions");
+  assert.equal(contexte.pages().length, 1, "aucun nouvel onglet");
+  await page.locator("#bulle-navigation [data-bulle-vers=pythagore]").click();
+  await page.locator("#bulle-lab[data-notion=pythagore]").waitFor();
+  assert.equal(await page.locator("#bulle-titre").textContent(), "Le théorème de Pythagore");
+  assert.match(await page.locator("#bulle-retour").textContent(), /← Les fractions/);
+  await capturer(page, "bulle-navigation");
+  await page.click("#bulle-retour");
+  await page.locator("#bulle-lab[data-notion=fractions]").waitFor();
+  assert.equal(await page.locator("#bulle-retour").count(), 0, "retour au début de l'historique");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Lia : « Me positionner pour devenir infirmier » prépare le test avec la cible repérée", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await simulerApi(page);
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({
+      type: "conversation", intention: "positionnement", texte: "Je te prépare un test de positionnement.",
+      cartes: [{ type: "positionnement", cible: { matieres: [], classes: ["4e"], disciplines: [], metiers: ["infirmier"], notions: [] }, noms: { metiers: [{ id: "infirmier", nom: "Infirmier" }], disciplines: [], notions: [] } }],
+      sources: [{ type: "kermiclab", id: "confidentialite", titre: "Règles", description: "…", chemin: "confidentialite.html" }]
+    })
+  }));
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.fill("#question", "Test de positionnement pour devenir infirmier en 4e");
+  await page.keyboard.press("Enter");
+  const carte = page.locator("#fil .carte-positionnement").last();
+  await carte.waitFor();
+  assert.deepEqual(await carte.locator(".pastille").allTextContents(), ["4e", "Infirmier"]);
+  await carte.locator("[data-positionnement=ouvrir]").click();
+  await page.waitForFunction(() => location.hash === "#positionnement");
+  const corps = page.locator("#positionnement-corps");
+  await corps.locator("[data-cible='classes:4e'][aria-pressed=true]").waitFor();
+  assert.equal(await corps.locator("[data-cible='metiers:infirmier']").textContent(), "Infirmier ×");
+  assert.match(await corps.locator(".positionnement-resume").textContent(), /ciblée/);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

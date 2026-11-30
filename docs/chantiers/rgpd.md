@@ -9,6 +9,9 @@
   et la page Confidentialité ; signaux publicitaires désactivés ; jamais dans les pages du catalogue. Exception
   explicite au principe « aucune donnée personnelle collectée », limitée aux visiteurs qui acceptent.
 - Stockage local uniquement dans le navigateur (scores, langue, onglet).
+- Tests de positionnement (ADR 0047) : résultats stockés sur l'appareil par défaut, minimisés (jamais la saisie),
+  synchronisés chiffrés avec le compte local **seulement** après acceptation des conditions d'utilisation
+  `cgu-donnees-v1` ; validation juridique de ces conditions (mineurs) : **point de contrôle humain / juridique**.
 
 Prochaines étapes (phase 3) :
 - Validation juridique de Google Analytics (base légale, mineurs de moins de 15 ans, transfert hors UE) —

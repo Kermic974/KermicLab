@@ -42,6 +42,8 @@ export const PARAMETRES = Object.freeze([
   { cle: "MODELE_DEFI", module: "defi", type: "alias", defaut: "custom/haiku" },
   { cle: "DEFI_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 3, min: 0, max: 10 },
   { cle: "MAX_TOKENS_DEFI", module: "defi", type: "entier", defaut: 1500, min: 500, max: 3000 },
+  // Tests de positionnement (ADR 0047) : questions IA en complément du catalogue, quota séparé de celui du défi.
+  { cle: "POSITIONNEMENT_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 2, min: 0, max: 5 },
   // Mes cahiers : alias AI Gateway Sonnet 5.5, budget de sortie large (plafond de 128 000 tokens du modèle).
   { cle: "MODELE_CAHIERS", module: "cahiers", type: "alias", defaut: "custom/sonnet-5-5" },
   { cle: "CAHIERS_GENERATIONS_JOUR", module: "cahiers", type: "entier", defaut: 2, min: 0, max: 5 },
