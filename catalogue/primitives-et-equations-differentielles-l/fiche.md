@@ -2,7 +2,7 @@
 id: primitives-et-equations-differentielles-l
 titre: Primitives et équations différentielles
 sujet: mathematiques/primitives-et-equations-differentielles-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: terminale
 duree: 30

@@ -21,7 +21,7 @@
           "x + 2y − z + 1 = 0."
         ]
       },
-      "aRetenir": "Normal : u⃗·v⃗ = 0 pour tout vecteur du plan."
+      "aRetenir": "Normal : n⃗·v⃗ = 0 pour tout vecteur v⃗ du plan."
     },
     {
       "titre": "Positions et distances",

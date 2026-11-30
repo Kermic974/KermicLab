@@ -2,7 +2,7 @@
 id: orthogonalite-et-espace-l
 titre: Géométrie dans l'espace : orthogonalité, droites et plans
 sujet: mathematiques/orthogonalite-et-espace-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: terminale
 duree: 30
