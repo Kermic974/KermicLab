@@ -5,6 +5,38 @@
 const nettoyer = (t) => String(t ?? "").replace(/\*\*|__|`/g, "").replace(/\s+/g, " ").trim();
 const texteValide = (t, max = 400) => typeof t === "string" && nettoyer(t).length > 0 && t.length <= max;
 
+const nombreValide = (v) => typeof v === "number" && Number.isFinite(v);
+
+/**
+ * Énigmes d'une page (sprint « Lia, cap et positionnement », lot G) : les QCM et les exercices à réponse numérique
+ * publiés, dans l'ordre des onglets. Un exercice numérique garde sa réponse, sa tolérance, son unité et sa solution :
+ * il est corrigé sur l'appareil par la méthode figée `catalogue-number` (web/evaluation-correction-v1.js).
+ */
+export function exercicesEnigme(contenu) {
+  const sources = [
+    ...(Array.isArray(contenu?.application?.exercices) ? contenu.application.exercices.map((e) => ["application", e]) : []),
+    ...(Array.isArray(contenu?.situation?.etapes) ? contenu.situation.etapes.map((e) => ["mise-en-situation", e]) : [])
+  ];
+  const qcm = new Set(exercicesQcm(contenu).map((e) => e.question));
+  const sortie = [];
+  for (const [onglet, e] of sources) {
+    if (e?.type === "qcm") {
+      const q = exercicesQcm({ application: { exercices: [e] } })[0];
+      if (q && qcm.has(q.question)) sortie.push({ ...q, onglet, format: "qcm" });
+    } else if (e?.type === "nombre" && texteValide(e.question) && nombreValide(e.reponse)
+      && (e.tolerance === undefined || (nombreValide(e.tolerance) && e.tolerance >= 0))) {
+      sortie.push({
+        onglet, format: "nombre", titre: nettoyer(e.titre), question: nettoyer(e.question), reponse: e.reponse,
+        ...(e.tolerance !== undefined ? { tolerance: e.tolerance } : {}),
+        ...(texteValide(e.unite, 40) ? { unite: nettoyer(e.unite) } : {}),
+        ...(texteValide(e.solution, 600) ? { solution: nettoyer(e.solution) } : {}),
+        ...(e.fractionIrreductible === true ? { fractionIrreductible: true } : {})
+      });
+    }
+  }
+  return sortie;
+}
+
 /** Longueurs acceptées d'une phrase de chasse : assez longue pour être reconnue, assez courte pour une bulle. */
 export const PHRASE_MIN = 40;
 export const PHRASE_MAX = 220;

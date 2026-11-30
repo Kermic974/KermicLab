@@ -5,6 +5,7 @@ import {
   appelerClaude, appelerWorkersAI, claudeViaGatewayDisponible, normaliserResultat, promptSysteme
 } from "./llm.js";
 import { reserverTokens, solderTokens } from "./session-llm.js";
+import { noterQualite } from "./telemetrie.js";
 
 /**
  * Workers AI puis repli Claude. Tous les essais, y compris les échecs et le repli, passent par le même
@@ -46,13 +47,17 @@ export async function interrogerFournisseurs(env, session, demande, clientClaude
       tokensSortie: quota.tokens, comptage: quota.comptage
     });
     if (!generation) continue;
+    const qualite = { module: demande.skill ?? "tuteur", fournisseur: fournisseur.nom, modele: fournisseur.modele };
     let resultat;
     try {
       resultat = generation.refus ? { refus: true } : demande.normaliser(generation.contenu);
-    } catch {
+    } catch (e) {
       console.error("llm sortie ou sources invalides", fournisseur.nom);
+      // Lot E : une citation inventée ou absente se distingue d'une sortie illisible (compteurs seulement).
+      await noterQualite(env, { ...qualite, statut: /citation/.test(String(e?.message)) ? "citation-refusee" : "sortie-invalide" });
       continue;
     }
+    await noterQualite(env, { ...qualite, statut: generation.refus ? "refus-modele" : "valide" });
     return {
       resultat,
       llm: {

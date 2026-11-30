@@ -807,7 +807,7 @@ dialog.bulle-lab[open] { display: flex; }
 .bulle-pied .bouton { min-height: 40px; }
 
 /* Défi express */
-#defi, #profil, #compte { max-width: 760px; }
+#defi, #positionnement, #profil, #compte { max-width: 760px; }
 .navigation-personnelle { margin: 0 0 14px; }
 .navigation-personnelle[data-une-vue], .navigation-personnelle [data-autre-espace] { display: none !important; }
 .navigation-personnelle [aria-current="page"] { background: var(--accent-doux); color: var(--accent-doux-texte); border-color: transparent; }
@@ -1725,3 +1725,46 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .jeu-lia-retour { margin: 6px 0 0; font-size: .9rem; }
 .jeu-lia-retour:empty { display: none; }
 .carte-chasse > .petit-bouton { margin: 0 0 4px; }
+/* Lot A (sprint « Lia, cap et positionnement ») : la saisie reste visible au-dessus des réponses. */
+.chat .zone-saisie { border-top: 0; border-bottom: 1px solid var(--bord); }
+#formulaire-accueil { position: sticky; top: calc(var(--haut-barre, 0px) + 8px); z-index: 6; box-shadow: var(--ombre); }
+.fil-accueil .message, #fil .message { scroll-margin-top: calc(var(--haut-barre, 0px) + 88px); }
+.chat #fil .message { scroll-margin-top: 12px; }
+.barre-lia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.barre-lia .puce { font-size: .82rem; padding: 6px 10px; }
+.jeu-lia-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.jeu-lia-nombre input { width: 9em; min-height: 40px; }
+.jeu-lia-nombre input.juste { border-color: var(--succes); background: var(--succes-doux); }
+.jeu-lia-nombre input.faux { border-color: var(--alerte-bord, var(--bord-fort)); }
+.pastille-relue { margin-left: 6px; font-size: .72rem; vertical-align: middle; }
+.source-description + .pastille-relue { margin: 2px 0 0; }
+/* Tests de positionnement et « Mon cap » (ADR 0047). */
+.positionnement-groupe { border: 0; padding: 0; margin: 14px 0 0; }
+.positionnement-groupe legend { font-weight: 700; margin-bottom: 8px; }
+.positionnement-recherche { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.positionnement-recherche input { flex: 1 1 220px; min-width: 0; min-height: 40px; }
+.positionnement-resume { margin: 16px 0 10px; font-weight: 650; }
+.positionnement-donnees { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--bord); border-radius: var(--rayon-petit); background: var(--surface-2); }
+.positionnement-donnees summary { cursor: pointer; font-weight: 700; }
+.positionnement-donnees p { margin: 8px 0; font-size: .92rem; }
+.positionnement-resultat .score { font-size: 40px; font-weight: 800; letter-spacing: -.04em; margin: 4px 0 10px; }
+.positionnement-matieres { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.positionnement-matieres li { display: grid; gap: 4px; }
+.positionnement-barre { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.positionnement-barre .etat-acquis { background: var(--succes); }
+.positionnement-barre .etat-fragile { background: var(--accent); opacity: .55; }
+.positionnement-barre .etat-a-travailler { background: var(--danger); }
+.positionnement-resultat h4 { margin: 14px 0 6px; }
+.positionnement-plan { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 6px; }
+.mon-cap-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.mon-cap-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mon-cap-icone { font-size: 1.2rem; }
+.mon-cap-texte { flex: 1 1 180px; min-width: 0; }
+.historique-positionnement { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.historique-positionnement li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.carte-positionnement .puces { margin-bottom: 8px; }
+/* Notions sans nouvel onglet : bulle agrandie et navigation entre notions. */
+dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; border-radius: 0; margin: 0; }
+.bulle-navigation { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bulle-navigation[hidden] { display: none; }
+.bulle-navigation .puce { font-size: .8rem; padding: 4px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

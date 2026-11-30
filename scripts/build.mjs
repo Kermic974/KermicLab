@@ -17,7 +17,8 @@ import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/meti
 import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
 import { lireFiches as lireFichesEquipe } from "./check-equipe.mjs";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
-import { exercicesQcm, phrasesChasse } from "../worker/src/enigmes.js";
+import { banquePositionnement } from "./lib/positionnement-banque.mjs";
+import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
 import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
@@ -59,7 +60,7 @@ const guideDonnees = { destinations: {}, sourcesMetiers: [], reperes: {}, enigme
 for (const m of catalogue.index.maquettes) {
   const contenu = contenuDePage(catalogue.pages[m.id]?.fr);
   if (!contenu) continue;
-  const enigmes = exercicesQcm(contenu).length;
+  const enigmes = exercicesEnigme(contenu).length;
   const chasses = phrasesChasse(contenu).phrases.length;
   if (enigmes) guideDonnees.enigmes[m.id] = enigmes;
   if (chasses) guideDonnees.chasses[m.id] = chasses;
@@ -79,6 +80,17 @@ for (const m of catalogue.index.maquettes) {
   const publie = enrichirMetiers(metiers, projection, titres, await libellesMicroskills(`${racine}referentiel/objets`));
   await writeFile(`${racine}dist/metiers.json`, `${JSON.stringify(publie)}\n`);
   guideDonnees.destinations = destinationsParNotion(metiers, projection);
+  // Tests de positionnement (ADR 0048) : banque publiée, lue à la demande par le site.
+  const contenus = new Map(catalogue.index.maquettes.map((m) => [m.id, contenuDePage(catalogue.pages[m.id]?.fr)]));
+  const banque = banquePositionnement({ maquettes: catalogue.index.maquettes, contenus, metiers, projection });
+  await writeFile(`${racine}dist/positionnement.json`, `${JSON.stringify(banque)}\n`);
+  const nbExercices = Object.values(banque.notions).reduce((s, n) => s + n.exercices.length, 0);
+  // Noms des métiers et disciplines ciblables : le Worker les repère dans « Me positionner pour devenir … ».
+  guideDonnees.ciblage = {
+    metiers: Object.fromEntries(Object.entries(banque.metiers).map(([id, m]) => [id, m.nom])),
+    disciplines: Object.fromEntries(Object.entries(banque.disciplines).map(([id, d]) => [id, d.nom]))
+  };
+  console.log(`Positionnement : ${Object.keys(banque.notions).length} notions, ${nbExercices} exercices corrigés, ${Object.keys(banque.disciplines).length} disciplines, ${Object.keys(banque.metiers).length} métiers ciblables.`);
   guideDonnees.sourcesMetiers = sourcesMetiers(metiers);
   console.log(`Espace Métiers : ${metiers.metiers.length} métiers, ${metiers.disciplines.length} disciplines, ${Object.keys(publie.notions).length} notions reliées.`);
   // Couverture (chantier Métiers, docs/chantiers/metiers.md) : information, jamais bloquante.

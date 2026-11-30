@@ -215,3 +215,13 @@ Le propriétaire a validé l'ensemble des propositions ci-dessous le 2026-11-30.
 
 Les cinq tranches sont livrées. Toutes les réponses du chat citent leurs sources (test d'invariant). Seul le tuteur IA
 (V4) consomme des tokens ; tout le reste est déterministe et gratuit.
+
+## 13. Sprint « Lia, cap et positionnement »
+
+Plan approuvé le 2026-11-30, livré en trois PR :
+
+| PR | Contenu | État |
+|---|---|---|
+| PR 1 | Saisie toujours visible, barre d'actions de Lia, énigmes numériques et langue, qualité du tuteur IA dans le back-office, badge « relue » | livrée ([#464](https://github.com/Kermic974/KermicLab/pull/464)) |
+| PR 2 | Tests de positionnement en étapes (cible métier, discipline, matière, classe ou mélange ; plan en plusieurs sessions), banque catalogue + IA, données locales par défaut et synchronisation sur consentement (ADR 0048), carte « Mon cap » et visibilité des parcours ; **notions sans nouvel onglet** (demande du 2026-11-30) : bulle agrandie, navigation Avant / Après / Retour, sources et « Plein écran » ouverts dans la bulle | livrée |
+| PR 3 | Sources au passage près : ancre d'onglet et de bloc dans le gabarit des pages | à faire |

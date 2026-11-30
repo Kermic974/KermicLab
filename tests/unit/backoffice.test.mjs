@@ -395,7 +395,21 @@ test("télémétrie : tokens entrants et sortants, modèle, durée, agrégés sa
   assert.ok(t.requetes.parJour.some((l) => l.type === "maquette_servie"));
   const colonnes = env.DB.sqlite.prepare("PRAGMA table_info(telemetrie_llm)").all().map((c) => c.name);
   assert.ok(!colonnes.some((c) => /session|profil|compte|ip|message|texte/.test(c)), "aucune colonne d'identité ni de contenu");
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM telemetrie_llm").get().n, 1, "une ligne par heure, module, modèle et statut");
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM telemetrie_llm WHERE module NOT LIKE '%-qualite'").get().n, 1, "une ligne par heure, module, modèle et statut");
+  // Lot E : qualité des réponses en compteurs séparés, exclus des totaux d'appels.
+  assert.deepEqual(t.llm.qualite.map((l) => [l.module, l.modele, l.statut, l.n]), [["tuteur", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "valide", 2]]);
+});
+
+test("télémétrie (lot E) : citation inventée et repli sans IA comptés, sans texte, hors totaux d'appels", async () => {
+  env.AI.run = async () => ({ response: JSON.stringify({ langue: "fr", intention: "apprendre", segments: [{ texte: "Phrase inventée.", citations: ["P99"] }] }), usage: { completion_tokens: 30 } });
+  const ouverture = await poster("/api/chat", { message: "c'est quoi le sinus ?", langue: "fr", utiliserLlm: true });
+  const r = await poster("/api/chat", { message: "Explique plus simplement", langue: "fr", utiliserLlm: true }, { cookie: ouverture.cookie });
+  assert.equal(r.donnees.intention, "tuteur-repli");
+  await ctx.attendre();
+  const t = (await admin("GET", "/telemetrie?jours=7")).donnees;
+  assert.deepEqual(t.llm.qualite.map((l) => [l.module, l.statut, l.n]).sort(), [["tuteur", "citation-refusee", 1], ["tuteur", "repli", 1]]);
+  assert.equal(t.llm.total.appels, 1, "les compteurs de qualité ne sont pas des appels");
+  assert.ok(!JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM telemetrie_llm").all()).includes("Phrase inventée"));
 });
 
 // ---------- Charte graphique ----------

@@ -555,6 +555,19 @@ async function ecranTelemetrie() {
     bloc("Modèles", tableau("Par fournisseur et modèle", [{ titre: "Fournisseur", cellule: (l) => l.fournisseur }, { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) }, ...colonnesTokens], t.llm.parModele, "Aucun appel à un modèle sur la période.")),
     bloc("Harness", tableau("Par module", [{ titre: "Module", cellule: (l) => l.module }, ...colonnesTokens], t.llm.parModule, "Aucun appel à un modèle sur la période."),
       tableau("Par résultat", [{ titre: "Résultat", cellule: (l) => l.statut }, { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) }], t.llm.parStatut, "")),
+    // Lot E (sprint « Lia, cap et positionnement ») : qualité des réponses validées par le serveur, part par module et modèle.
+    bloc("Qualité des réponses", (() => {
+      const lignes = t.llm.qualite ?? [];
+      const totaux = new Map();
+      for (const l of lignes) totaux.set(`${l.module}|${l.modele}`, (totaux.get(`${l.module}|${l.modele}`) ?? 0) + l.n);
+      return tableau("Réponses valides, citations refusées, sorties invalides et replis sans IA", [
+        { titre: "Module", cellule: (l) => l.module },
+        { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) },
+        { titre: "Résultat", cellule: (l) => l.statut },
+        { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) },
+        { titre: "Part", nombre: true, cellule: (l) => `${Math.round((100 * l.n) / Math.max(1, totaux.get(`${l.module}|${l.modele}`)))} %` }
+      ], lignes, "Aucune réponse de modèle sur la période.");
+    })()),
     bloc("Tokens par jour", tableau("Tokens entrants et sortants", [
       { titre: "Jour", cellule: (l) => l.jour },
       { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CATALOGUE } from "../../worker/src/generated/catalogue.js";
 import { GUIDE_DONNEES } from "../../worker/src/generated/guide-donnees.js";
-import { carteChasse, choisir, exercicesQcm, phrasesChasse, PHRASE_MAX, PHRASE_MIN } from "../../worker/src/enigmes.js";
+import { carteChasse, choisir, exercicesEnigme, exercicesQcm, phrasesChasse, PHRASE_MAX, PHRASE_MIN } from "../../worker/src/enigmes.js";
 import { carteChasseSources, carteEnigme } from "../../worker/src/guide.js";
 
 const contenu = {
@@ -52,7 +52,8 @@ test("catalogue réel : chaque notion annoncée a bien ses énigmes et chasses, 
     const e = carteEnigme(CATALOGUE, id, n - 1);
     assert.equal(e.notion.id, id);
     assert.equal(e.cle, `${id}-${n - 1}`);
-    assert.ok(e.bonne < e.choix.length);
+    if (e.format === "qcm") assert.ok(e.bonne < e.choix.length);
+    else assert.ok(Number.isFinite(e.reponse), id);
   }
   for (const id of Object.keys(GUIDE_DONNEES.chasses).slice(0, 60)) {
     const c = carteChasseSources(CATALOGUE, id, 0, "Nulle part");
@@ -60,4 +61,27 @@ test("catalogue réel : chaque notion annoncée a bien ses énigmes et chasses, 
     assert.ok(c.choix.length >= 3 && c.bonne < c.choix.length, id);
   }
   assert.equal(carteEnigme(CATALOGUE, null, 12).duJour, true);
+});
+
+test("énigmes numériques (lot G) : réponse, tolérance, unité et solution gardées, dans l'ordre des onglets", () => {
+  const c = { ...contenu, application: { exercices: [
+    contenu.application.exercices[0],
+    { type: "nombre", titre: "Hypoténuse", question: "Combien ?", reponse: 15, unite: "cm", solution: "√225 = **15**", tolerance: 0.1 },
+    { type: "nombre", question: "Sans réponse" },
+    { type: "nombre", question: "Tolérance négative", reponse: 1, tolerance: -1 }
+  ] } };
+  const e = exercicesEnigme(c);
+  assert.deepEqual(e.map((x) => [x.onglet, x.format]), [["application", "qcm"], ["application", "nombre"], ["mise-en-situation", "qcm"]]);
+  assert.deepEqual(e[1], { onglet: "application", format: "nombre", titre: "Hypoténuse", question: "Combien ?", reponse: 15, tolerance: 0.1, unite: "cm", solution: "√225 = 15" });
+});
+
+test("langue (lot G) : notions de la langue demandée, sinon contenu français signalé", () => {
+  const maquettes = [{ id: "a", titre: "A", sujet: "m/a", version: "1.0.0", langues: ["fr"] }, { id: "b", titre: "B", sujet: "m/b", version: "1.0.0", langues: ["fr", "en"] }];
+  const page = `<script type="application/json" id="kermiclab-contenu">${JSON.stringify(contenu)}</script>`;
+  const catalogue = { index: { maquettes }, pages: { a: { fr: page }, b: { fr: page, en: page } } };
+  const donnees = { enigmes: { a: 2, b: 2 } };
+  for (const jour of [0, 1, 2, 3]) assert.equal(carteEnigme(catalogue, null, jour, donnees, "en").notion.id, "b", `jour ${jour}`);
+  assert.equal(carteEnigme(catalogue, null, 0, donnees, "en").traduite, true);
+  const francais = { index: { maquettes: [maquettes[0]] }, pages: { a: { fr: page } } };
+  assert.equal(carteEnigme(francais, null, 0, donnees, "en").traduite, false);
 });
