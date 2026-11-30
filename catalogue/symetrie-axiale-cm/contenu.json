@@ -50,7 +50,7 @@
         "question": "Combien d'axes de symétrie possède un carré ?",
         "reponse": 4,
         "indices": [
-          "Pense aux deux diagonales et aux deux médiatrices."
+          "Plie un carré de papier de toutes les façons possibles pour que les deux moitiés se superposent."
         ],
         "solution": "2 axes passant par les milieux des côtés et 2 diagonales : 4.",
         "titre": "Exercice 1"
