@@ -2,7 +2,7 @@
 id: fonctions-de-reference
 titre: Les fonctions de référence
 sujet: mathematiques/fonctions-de-reference
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: seconde
 duree: 35

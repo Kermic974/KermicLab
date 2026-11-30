@@ -2,7 +2,7 @@
 id: transformations
 titre: Les transformations
 sujet: mathematiques/transformations
-version: 1.1.0
+version: 1.1.1
 date: 2026-11-01
 niveau: college
 classes: 6e, 5e, 4e, 3e
