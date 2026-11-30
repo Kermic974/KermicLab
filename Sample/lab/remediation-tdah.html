@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lYTRJyixjGFzcbHa3HCoa8Nv68WKJuQGzooSaQMn2SE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3EfVD0piZofFkeSp8kQFKDW8k2H5OUBZZwUMWkTTyHQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
@@ -689,6 +689,7 @@ function afficherPlanLocal(message = '') {
           afficherPlanLocal('Les priorités ont changé.');
         } else {
           tache.priorities.push(date);
+          if (date === day()) signalerPratique('priorite');
           save();
           render();
           afficherPlanLocal('Priorité ajoutée.');
@@ -986,6 +987,7 @@ $('dechargePropositions').onsubmit = evenement => {
   afficherContexte();
   fermerDecharge();
   $('dechargeTexte').value = '';
+  signalerPratique('depot');
   $('dechargeStatut').textContent = 'Sélection enregistrée dans ta pochette.';
 };
 afficherContexte();
@@ -1047,7 +1049,7 @@ const rendreActionSansReferences=renderAction;
 renderAction=function(){rendreActionSansReferences();const form=$('stepForm');if(form){const ajouter=form.onsubmit;form.onsubmit=e=>{const avant=state.tasks.find(t=>t.id===selected)?.steps.length;ajouter(e);if(state.tasks.find(t=>t.id===selected)?.steps.length>avant)signalerPratique('decoupage')}}};
 document.addEventListener('change',e=>{if(e.target.dataset.step&&e.target.checked)signalerPratique('etape');if(e.target.matches('#action .card.soft input[type=checkbox]')&&[...document.querySelectorAll('#action .card.soft input[type=checkbox]')].every(c=>c.checked))signalerPratique('monotache')});
 const enregistrerSeanceSansReferences=recordSession;
-recordSession=function(mode){enregistrerSeanceSansReferences(mode);signalerPratique(mode==='5'?'demarrage':mode==='25'?'concentration':'pause')};
+recordSession=function(mode){enregistrerSeanceSansReferences(mode);signalerPratique(mode==='25'?'concentration':['2','5','15'].includes(mode)?'demarrage':'pause')};
 const ressentirSansReferences=$('feeling').onchange;$('feeling').onchange=()=>{ressentirSansReferences();if($('feeling').value)signalerPratique('ajustement')};
 const energieSansReferences=$('dailyEnergy').onchange;$('dailyEnergy').onchange=()=>{energieSansReferences();if($('dailyEnergy').value)signalerPratique('energie')};
 $('win').addEventListener('input',()=>{if($('reviewDate').value===day()&&$('win').value.trim())signalerPratique('bilan')});

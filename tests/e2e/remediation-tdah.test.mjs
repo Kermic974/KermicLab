@@ -265,3 +265,32 @@ test("Micro-skills : rebond contextualisé vers les mémos et les notions sans g
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("Micro-skills : décharge, priorité de l’assistant et démarrages courts enregistrent la bonne pratique", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${serveur.url}/labs/remediation-tdah/`);
+    const signaux = () => page.evaluate(() => (state.pratiquesMicroSkills || []).filter(p => p.jour === day()).map(p => p.signal).sort());
+    await page.locator("[data-tab=brain]").click();
+    await page.locator("#dechargeTexte").fill("Préparer le dossier");
+    await page.getByRole("button", { name: "Préparer le tri" }).click();
+    await page.getByRole("button", { name: "Enregistrer la sélection" }).click();
+    assert.ok((await signaux()).includes("depot"), "La décharge mentale externalise les tâches");
+
+    await page.locator("[data-tab=home]").click();
+    await page.locator("#dailyEnergy").selectOption("2");
+    await page.locator("#brain [data-plan], #localPlan").first().click();
+    await page.locator("#localPlanResults .task").first().getByRole("button", { name: "Choisir cette priorité" }).click();
+    assert.ok((await signaux()).includes("priorite"), "La priorité choisie dans l’assistant est une pratique");
+
+    await page.evaluate(() => { recordSession("15"); recordSession("2"); });
+    const apres = await signaux();
+    assert.ok(apres.includes("demarrage"), "Un démarrage court est un démarrage");
+    assert.equal(apres.includes("pause"), false, "Un démarrage court n’est pas une pause");
+    await page.evaluate(() => recordSession("break"));
+    assert.ok((await signaux()).includes("pause"));
+    assert.deepEqual(erreurs, []);
+  } finally {
+    await contexte.close();
+  }
+});
