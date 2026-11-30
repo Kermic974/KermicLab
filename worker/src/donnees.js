@@ -18,6 +18,7 @@ export const REGISTRE = Object.freeze([
   { table: "profils_securite", finalite: "Garde-fous", contenu: "État d'un profil pseudonyme et comportements retenus", donnees: "pseudonyme", conservation: "Jusqu'à l'expiration de l'état (7 jours par défaut)", controle: true },
   { table: "sessions_llm", finalite: "Quota de tokens par session", contenu: "Identifiant aléatoire, notion ouverte, tokens consommés", donnees: "pseudonyme", conservation: "24 heures", controle: true },
   { table: "defis_llm", finalite: "Quota du défi express", contenu: "Identifiant de session, nombre de générations", donnees: "pseudonyme", conservation: "24 heures", controle: true },
+  { table: "equipe_llm", finalite: "Quota de l'équipe professorale (ADR 0047)", contenu: "Identifiant du compte local, jour, nombre d'échanges ; aucun message", donnees: "pseudonyme", conservation: "48 heures", controle: true },
   { table: "cahiers_llm", finalite: "Quota des cahiers", contenu: "Identifiant de session, nombre de générations", donnees: "pseudonyme", conservation: "24 heures", controle: true },
   { table: "journal_admin", finalite: "Traçabilité du back-office", contenu: "Action, cible, date ; jamais le contenu modifié", donnees: "aucune", conservation: "Sans limite pendant la bêta", controle: true },
   { table: "comptes", finalite: "Compte famille", contenu: "Empreinte SHA-256 de l'e-mail, rôle, dates, version du consentement", donnees: "pseudonyme", conservation: "Jusqu'à la suppression du compte" },

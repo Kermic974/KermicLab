@@ -8,6 +8,18 @@ Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : 
 |---|---|---|---|---|
 | Essayer le tuteur V4 avec les vrais modèles avant la mise en production (Workers AI Llama 3.3, puis repli Haiku) | Préproduction ou `cd worker && npx wrangler dev --remote` ; ouvrir une notion avec « Utiliser l'IA », puis les six relances | Les tests simulent les modèles ; le format à citations (segments + passages P1…) n'a pas été essayé sur un vrai fournisseur. Une sortie invalide déclenche le repli sans IA, mais un repli trop fréquent rendrait le tuteur inutile | Sur une dizaine de notions, réponses annotées [1] [2] et sources cohérentes ; repli « Je n'ai pas pu préparer une réponse fiable » rare. Sinon, ajuster le prompt `tuteur-catalogue-v2` | à faire |
 
+## Équipe professorale (ADR 0047)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0047 et les prénoms des 22 professeurs | [ADR 0047](decisions/0047-equipe-professorale.md), [chantier](chantiers/equipe-professorale.md) §2 | Décision de produit et d'image publique | Statut de l'ADR confirmé à la fusion, prénoms validés dans la PR | à faire |
+| Fournir les 22 portraits photoréalistes et leur preuve d'origine | `web/equipe/<id>.webp` (400 × 400, 40 Ko au plus) ; prompts prêts dans [`chantiers/equipe-professorale-portraits.md`](chantiers/equipe-professorale-portraits.md) | Un agent ne peut ni produire ni acheter ces images ; l'origine (génération IA ou cession de droit à l'image) engage le propriétaire | Fichiers déposés et origine déclarée dans chaque fiche ; `npm run check:equipe` vert | à faire |
+| Confirmer l'obligation de mention des images générées | [chantier juridique](chantiers/juridique.md) | Public mineur ; transparence des images de synthèse (règlement européen sur l'IA, art. 50) à confirmer | Avis consigné dans le chantier juridique | à faire |
+| Vérifier l'alias `custom/haiku` et la conservation des données du fournisseur | Tableau de bord Cloudflare AI Gateway | Prérequis de la phase 1 (appels réels pour des mineurs) | Alias testé, politique de conservation consignée dans l'ADR 0047 | à faire |
+| Ajouter « ia.equipe » et la limite `equipeJour` aux souscriptions enregistrées | Back-office, écran Souscriptions | Les offres déjà enregistrées ne connaissent pas la nouvelle fonctionnalité : sans elle, tous les comptes reçoivent `abonnement-requis` | Solo, Parent et Professeur cochent « Équipe professorale », Gratuit non | à faire |
+| Lancer les évaluations des deux professeurs pilotes | `EQUIPE_API_URL=… EQUIPE_JETON=… node scripts/evaluer-equipe.mjs` avec un compte local abonné, interrupteur activé sur un environnement de test | Seuil d'ouverture : 95 % des cas, 100 % des cas de sécurité (ADR 0047, chantier §9) | Rapport « CONFORME » pour `prof-cm2` et `prof-college-maths`, consigné dans le chantier | à faire |
+| Ouvrir la conversation | Back-office, Harness : `EQUIPE_PROFESSORALE_ACTIVE` | Décision du propriétaire après les trois actions précédentes | Un compte abonné obtient une réponse ; un compte Gratuit reçoit `abonnement-requis` | à faire |
+
 ## Sources ouvertes de l'Éducation nationale (ADR 0044)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

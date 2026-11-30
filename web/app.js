@@ -29,6 +29,7 @@ import * as navigation from "./navigation.js";
 import * as metiers from "./metiers.js";
 import * as grapheRef from "./graphe-referentiel.js";
 import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe-vue.js";
+import * as equipe from "./equipe-professorale.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -45,7 +46,11 @@ const etat = {
   defiIa: { ia: false, generationsParJour: 0, restantesServeur: null },
   cahiersIa: { ia: false, generationsParJour: 0, restantesServeur: null, modele: "" },
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
-  configurationServeur: null, skills: {}
+  configurationServeur: null, skills: {},
+  // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
+  equipe: null, professeurOuvert: null,
+  // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
+  equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
 const NIVEAUX = ["primaire", "college", "seconde", "premiere", "terminale", "autres"];
 const MATIERES = ["mathematiques", "physique-chimie", "svt", "histoire", "geographie", "emc", "philosophie", "francais", "ses", "technologie", "anglais", "arts-plastiques", "musique", "eps", "jeux"];
@@ -5429,6 +5434,22 @@ async function chargerCatalogue() {
   etat.classe = parcours.classeValide(lireCle(preferences(), CLE_CLASSE), niveauxDuCatalogue());
   rendreCatalogue();
   rafraichirTableau();
+  chargerEquipe();
+}
+
+/**
+ * Équipe professorale (ADR 0047, phase 0) : données publiées par le build (fiches de referentiel/equipe-professorale/).
+ * Sans réponse, la section reste masquée ; rien n'est appelé d'autre (aucun modèle en phase 0).
+ */
+async function chargerEquipe() {
+  try {
+    const r = await fetch("equipe-professorale.json");
+    const donnees = r.ok ? await r.json() : null;
+    etat.equipe = Array.isArray(donnees?.professeurs) ? donnees : null;
+  } catch {
+    etat.equipe = null;
+  }
+  rendreEquipe();
 }
 
 /** Niveaux scolaires présents au catalogue, dans l'ordre d'affichage. */
@@ -5599,6 +5620,248 @@ function rendreCatalogue() {
   const scolaires = etat.registre.deType("notion");
   $("#catalogue-compteur").textContent = scolaires.length
     ? t("notionsExplorees", { n: scolaires.filter((n) => explorees.has(n.id)).length, m: scolaires.length }) : "";
+  rendreEquipe();
+}
+
+/** Carte d'un professeur : un bouton qui ouvre sa fiche sous la grille. */
+function carteProfesseur(prof) {
+  const bouton = element("button", { classe: "equipe-carte", attributs: { type: "button", "data-professeur": prof.id, "aria-controls": "equipe-fiche", "aria-expanded": String(etat.professeurOuvert === prof.id) } });
+  bouton.append(
+    element("img", { attributs: { src: prof.portrait, alt: "", width: "72", height: "72", loading: "lazy", decoding: "async" } }),
+    element("span", { classe: "equipe-carte-nom", texte: equipe.intitule(prof, etat.textes) }),
+    element("span", { classe: "equipe-carte-accroche doux", cle: prof.accroche })
+  );
+  bouton.addEventListener("click", () => {
+    etat.professeurOuvert = etat.professeurOuvert === prof.id ? null : prof.id;
+    rendreEquipe();
+    if (etat.professeurOuvert) $("#equipe-fiche").focus({ preventScroll: false });
+  });
+  const li = element("li");
+  li.append(bouton);
+  return li;
+}
+
+const grilleProfesseurs = (profs) => { const ul = element("ul", { classe: "equipe-grille" }); ul.append(...profs.map(carteProfesseur)); return ul; };
+
+/**
+ * Éducation, « L'équipe professorale » : les professeurs de « Ma classe » d'abord, puis toute l'équipe par étape.
+ * La fiche d'un professeur liste ses notions du catalogue (mode déterministe, zéro token).
+ */
+function rendreEquipe() {
+  const section = $("#equipe-professorale");
+  if (!section) return;
+  const profs = etat.equipe?.professeurs ?? [];
+  // L'écran gère l'attribut hidden (data-ecrans) ; data-vide masque la section tant qu'il n'y a rien à montrer.
+  const vide = !profs.length || !etat.registre || !etat.textes.titre;
+  section.toggleAttribute("data-vide", vide);
+  if (vide) return;
+  $("#equipe-mention").textContent = t(equipe.mentionImage(etat.equipe));
+  const groupes = $("#equipe-groupes");
+  groupes.replaceChildren();
+  const pourMoi = equipe.professeursDeLaClasse(profs, etat.classe);
+  if (pourMoi.length) groupes.append(element("h3", { classe: "equipe-groupe-titre", cle: "equipePourTaClasse" }), grilleProfesseurs(pourMoi));
+  const parEtape = (panneau) => panneau.append(...equipe.ETAPES.flatMap((etape) => {
+    const liste = profs.filter((p) => p.etape === etape);
+    return liste.length ? [element("h4", { classe: "equipe-groupe-titre", cle: `equipeEtape_${etape}` }), grilleProfesseurs(liste)] : [];
+  }));
+  if (pourMoi.length) {
+    groupes.append(accordeon({ id: "equipe-toute", niveauTitre: 3, titre: t("equipeTouteLEquipe"), detail: String(profs.length), remplir: parEtape }));
+  } else {
+    // Sans classe choisie, une étape par accordéon fermé : la section reste courte et les notions restent visibles.
+    groupes.append(...equipe.ETAPES.map((etape) => {
+      const liste = profs.filter((p) => p.etape === etape);
+      return liste.length ? accordeon({ id: `equipe-${etape}`, niveauTitre: 3, titre: t(`equipeEtape_${etape}`), detail: String(liste.length), remplir: (panneau) => panneau.append(grilleProfesseurs(liste)) }) : null;
+    }).filter(Boolean));
+  }
+  rendreFicheProfesseur(profs.find((p) => p.id === etat.professeurOuvert));
+}
+
+function rendreFicheProfesseur(prof) {
+  const fiche = $("#equipe-fiche");
+  fiche.hidden = !prof;
+  if (!prof) { fiche.replaceChildren(); return; }
+  const explorees = new Set(etat.progres.notions);
+  const notions = equipe.notionsDuProfesseur(prof, etat.registre.entrees);
+  const tete = element("div", { classe: "equipe-fiche-tete" });
+  const textes = element("div");
+  textes.append(
+    element("p", { classe: "pastille equipe-badge", cle: "equipeBadge" }),
+    element("h3", { texte: equipe.intitule(prof, etat.textes), attributs: { id: "equipe-fiche-titre" } }),
+    element("p", { cle: prof.accroche })
+  );
+  const fermer = element("button", { classe: "bouton-icone equipe-fermer", texte: "×", attributs: { type: "button", "aria-label": t("equipeFermer") } });
+  fermer.addEventListener("click", () => {
+    const id = etat.professeurOuvert;
+    etat.professeurOuvert = null;
+    rendreEquipe();
+    document.querySelector(`[data-professeur="${CSS.escape(id)}"]`)?.focus();
+  });
+  tete.append(element("img", { attributs: { src: prof.portrait, alt: "", width: "112", height: "112" } }), textes, fermer);
+  fiche.replaceChildren(tete);
+  if (!notions.length) {
+    fiche.append(element("p", { classe: "doux", cle: "equipeAucuneNotion" }));
+  } else {
+    fiche.append(element("p", { classe: "doux", texte: t("equipeNotions", { n: notions.length, m: notions.filter((n) => explorees.has(n.id)).length }) }));
+    const suivante = notions.find((n) => !explorees.has(n.id));
+    if (suivante) {
+      const bloc = element("div", { classe: "equipe-suggestion" });
+      const ul = element("ul", { classe: "liste-notions" });
+      ul.append(boutonNotion(suivante, explorees));
+      bloc.append(element("h4", { cle: "equipeSuggestion" }), ul);
+      fiche.append(bloc);
+    }
+    const matieres = [...new Set(notions.map((n) => n.matiere))].sort(ordreMatiere);
+    fiche.append(...matieres.map((matiere) => {
+      const liste = notions.filter((n) => n.matiere === matiere);
+      return accordeon({
+        id: `equipe-${prof.id}-${matiere}`, niveauTitre: 4, titre: t(`matiere_${matiere}`), ouvert: matieres.length === 1,
+        detail: t("exploreesSur", { n: liste.filter((n) => explorees.has(n.id)).length, m: liste.length }),
+        remplir: (panneau) => { const ul = element("ul", { classe: "liste-notions" }); ul.append(...liste.map((n) => boutonNotion(n, explorees))); panneau.append(ul); }
+      });
+    }));
+  }
+  if (etat.equipeIa.ia && etat.equipeIa.agents.includes(prof.id)) fiche.append(conversationProfesseur(prof));
+  else fiche.append(element("p", { classe: "equipe-bientot", cle: "equipeBientot" }));
+  for (const cartes of document.querySelectorAll("[data-professeur]")) cartes.setAttribute("aria-expanded", String(cartes.dataset.professeur === prof.id));
+}
+
+/*
+ * Équipe professorale, phase 1 (ADR 0047) : conversation avec un professeur numérique. L'historique reste dans le
+ * navigateur (stockage de l'élève, effaçable) ; seuls les derniers échanges sont renvoyés au Worker, qui ne garde rien.
+ */
+const CLE_EQUIPE = "kermiclab:equipe:";
+const MAX_MESSAGES_EQUIPE = 30;
+const PETITES_CLASSES_EQUIPE = ["CP", "CE1"];
+
+function lireConversation(id) {
+  try {
+    const l = JSON.parse(lireCle(stockage(), CLE_EQUIPE + id) ?? "[]");
+    return Array.isArray(l) ? l.filter((m) => m && (m.de === "eleve" || m.de === "professeur") && typeof m.texte === "string").slice(-MAX_MESSAGES_EQUIPE) : [];
+  } catch { return []; }
+}
+const ecrireConversation = (id, messages) => ecrireCle(stockage(), CLE_EQUIPE + id, JSON.stringify(messages.slice(-MAX_MESSAGES_EQUIPE)));
+
+function conversationProfesseur(prof) {
+  const petit = prof.classes.every((c) => PETITES_CLASSES_EQUIPE.includes(c));
+  const maxSaisie = petit ? etat.equipeIa.saisieMaxPetits : 500;
+  const bloc = element("section", { classe: "equipe-conversation", attributs: { "aria-labelledby": "equipe-conversation-titre" } });
+  const fil = element("ol", { classe: "equipe-fil", attributs: { "aria-live": "polite" } });
+  const etatTexte = element("p", { classe: "doux equipe-etat", attributs: { role: "status" } });
+  const formulaire = element("form", { classe: "equipe-formulaire" });
+  const champ = element("textarea", { attributs: { id: "equipe-saisie", rows: "2", maxlength: String(maxSaisie), autocomplete: "off" } });
+  const envoyer = element("button", { classe: "bouton", cle: "equipeEnvoyer", attributs: { type: "submit" } });
+  formulaire.append(element("label", { classe: "visuellement-cache", cle: "equipeSaisie", attributs: { for: "equipe-saisie" } }), champ, envoyer);
+  const rapides = element("div", { classe: "equipe-rapides" });
+  let messages = lireConversation(prof.id);
+  let enCours = false;
+
+  const afficher = () => {
+    fil.replaceChildren(...messages.map((m, i) => {
+      const li = element("li", { classe: `equipe-message ${m.de}` });
+      li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }), element("p", { texte: m.texte }));
+      const dernier = i === messages.length - 1 && m.de === "professeur";
+      const notion = m.action?.type === "notion" ? etat.registre.trouver(m.action.id) : null;
+      if (notion) {
+        const b = element("button", { classe: "lien-fleche", texte: t("equipeOuvrirNotion", { titre: notion.titre }), attributs: { type: "button" } });
+        b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
+        li.append(b);
+      }
+      const collegue = m.passageA ? etat.equipe?.professeurs.find((p) => p.id === m.passageA) : null;
+      if (collegue && dernier) {
+        const nom = equipe.intitule(collegue, etat.textes);
+        const b = element("button", { classe: "secondaire", texte: t("equipePasserA", { nom }), attributs: { type: "button" } });
+        b.addEventListener("click", () => {
+          // Passage confirmé par l'élève : seule la dernière question suit, préremplie chez le collègue.
+          const question = [...messages].reverse().find((x) => x.de === "eleve")?.texte ?? "";
+          etat.professeurOuvert = collegue.id;
+          rendreEquipe();
+          const saisie = $("#equipe-saisie");
+          if (saisie) { saisie.value = question.slice(0, Number(saisie.maxLength) || 500); saisie.focus(); }
+        });
+        li.append(element("p", { classe: "doux", texte: t("equipePassage", { nom }) }), b);
+      }
+      if (dernier && Array.isArray(m.choix) && m.choix.length) {
+        const choix = element("div", { classe: "equipe-choix" });
+        choix.append(...m.choix.map((c) => {
+          const b = element("button", { classe: "puce", texte: c, attributs: { type: "button" } });
+          b.addEventListener("click", () => poser(c));
+          return b;
+        }));
+        li.append(choix);
+      }
+      return li;
+    }));
+    effacer.hidden = !messages.length;
+  };
+
+  const poser = async (texte) => {
+    const question = String(texte ?? "").trim().slice(0, maxSaisie);
+    if (!question || enCours) return;
+    const jeton = jetonCompte();
+    if (!jeton) { etatTexte.textContent = t("equipeErreur_non-connecte"); return; }
+    enCours = true;
+    envoyer.disabled = true;
+    etatTexte.textContent = t("equipeReflechit");
+    const historique = messages.slice(-etat.equipeIa.historiqueMax * 2).map((m) => ({ de: m.de, texte: m.texte }));
+    messages = [...messages, { de: "eleve", texte: question }];
+    afficher();
+    champ.value = "";
+    let statut = 0, donnees = null;
+    try {
+      const r = await fetch(urlApi("/api/equipe-professorale"), {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
+        body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "" })
+      });
+      statut = r.status;
+      try { donnees = await r.json(); } catch { donnees = null; }
+    } catch { statut = 0; }
+    enCours = false;
+    envoyer.disabled = false;
+    if (statut === 200 && typeof donnees?.reponse === "string") {
+      messages = [...messages, {
+        de: "professeur", texte: donnees.reponse.slice(0, 2000),
+        ...(donnees.action?.type === "notion" && typeof donnees.action.id === "string" ? { action: { type: "notion", id: donnees.action.id } } : {}),
+        ...(typeof donnees.passageA === "string" ? { passageA: donnees.passageA } : {}),
+        ...(Array.isArray(donnees.choix) ? { choix: donnees.choix.filter((c) => typeof c === "string").slice(0, 4).map((c) => c.slice(0, 60)) } : {})
+      }];
+      ecrireConversation(prof.id, messages);
+      afficher();
+      etatTexte.textContent = Number.isInteger(donnees.quota?.restantes) ? t("equipeRestants", { n: donnees.quota.restantes }) : "";
+      return;
+    }
+    // Pas de réponse du professeur : la question ne reste pas dans l'historique, elle revient dans le champ.
+    messages = messages.slice(0, -1);
+    afficher();
+    if (statut !== 200 || donnees?.type !== "ressources") champ.value = question;
+    const code = donnees?.type === "ressources" ? "detresse" : donnees?.type === "refus" ? "inapproprie" : donnees?.erreur;
+    etatTexte.textContent = code === "detresse" ? t("equipeDetresse")
+      : etat.textes[`equipeErreur_${code}`] ? t(`equipeErreur_${code}`) : t("equipeErreur_reseau");
+  };
+
+  const effacer = element("button", { classe: "lien-fleche equipe-effacer", cle: "equipeEffacer", attributs: { type: "button" } });
+  effacer.addEventListener("click", () => {
+    messages = [];
+    effacerCle(stockage(), CLE_EQUIPE + prof.id);
+    afficher();
+    champ.focus();
+  });
+  for (const [cle, demande] of [["equipeIndice", "equipeDemandeIndice"], ["equipeExemple", "equipeDemandeExemple"], ["equipeCompris", "equipeDemandeCompris"]]) {
+    const b = element("button", { classe: "puce", cle, attributs: { type: "button" } });
+    b.addEventListener("click", () => poser(t(demande)));
+    rapides.append(b);
+  }
+  formulaire.addEventListener("submit", (e) => { e.preventDefault(); poser(champ.value); });
+  champ.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); poser(champ.value); }
+  });
+  bloc.append(
+    element("h4", { cle: "equipeConversationTitre", attributs: { id: "equipe-conversation-titre" } }),
+    element("p", { classe: "doux petit", cle: "equipeAvertissement" }),
+    fil, rapides, formulaire, etatTexte, effacer
+  );
+  afficher();
+  return bloc;
 }
 
 /** Découverte d'une section ou d'une matière : enregistrée sans XP ni notification (aucun accomplissement inventé). */
@@ -5822,6 +6085,15 @@ async function chargerStatutLlm() {
     etat.cahiersIa.modele = typeof modele === "string" ? modele : "";
     etat.skills = statut.skills && typeof statut.skills === "object" ? statut.skills : {};
     etat.configurationServeur = statut.configuration && Array.isArray(statut.configuration.modules) ? statut.configuration : false;
+    const e = statut.equipe;
+    const entier = (v, min, max, defaut) => (Number.isInteger(v) ? Math.max(min, Math.min(max, v)) : defaut);
+    etat.equipeIa = {
+      ia: e?.ia === true,
+      agents: Array.isArray(e?.agents) ? e.agents.filter((id) => typeof id === "string").slice(0, 30) : [],
+      historiqueMax: entier(e?.historiqueMax, 0, 12, 0),
+      saisieMaxPetits: entier(e?.saisieMaxPetits, 40, 300, 120)
+    };
+    rendreEquipe();
   } catch {
     etat.llmDisponible = false;
     etat.defiIa.ia = false;

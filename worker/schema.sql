@@ -31,6 +31,17 @@ CREATE TABLE IF NOT EXISTS defis_llm (
 );
 CREATE INDEX IF NOT EXISTS idx_defis_llm_expiration ON defis_llm (expire_a);
 
+-- Quota de l'équipe professorale (ADR 0047, migration 0011) : échanges par compte local et par jour, sans aucun texte.
+CREATE TABLE IF NOT EXISTS equipe_llm (
+  compte_id TEXT NOT NULL,
+  jour TEXT NOT NULL CHECK (length(jour) = 10),
+  echanges INTEGER NOT NULL DEFAULT 0 CHECK (echanges BETWEEN 0 AND 100),
+  en_cours INTEGER NOT NULL DEFAULT 0 CHECK (en_cours IN (0, 1)),
+  expire_a INTEGER NOT NULL,
+  PRIMARY KEY (compte_id, jour)
+);
+CREATE INDEX IF NOT EXISTS idx_equipe_llm_expiration ON equipe_llm (expire_a);
+
 -- Quota du constructeur de cahiers enrichi par l'IA : générations par session de 24 h, sans aucun texte.
 CREATE TABLE IF NOT EXISTS cahiers_llm (
   session_id TEXT PRIMARY KEY,

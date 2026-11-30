@@ -228,6 +228,17 @@
         </p>
       </section>
 
+      <!-- Équipe professorale (ADR 0047) : professeurs numériques ; la fiche d'un professeur liste ses notions. Section
+           sœur de #catalogue (l'arbre des notions) ; data-vide la masque tant que les données ne sont pas chargées. -->
+      <section id="equipe-professorale" class="ecran education equipe-education" data-ecrans="education" aria-labelledby="equipe-education-titre" data-vide hidden>
+        <div class="tete-section">
+          <h2 id="equipe-education-titre" data-i18n="equipeTitre"></h2>
+        </div>
+        <p class="doux"><span data-i18n="equipePresentation"></span> <span id="equipe-mention"></span></p>
+        <div id="equipe-groupes"></div>
+        <div id="equipe-fiche" class="carte equipe-fiche" role="region" aria-labelledby="equipe-fiche-titre" tabindex="-1" hidden></div>
+      </section>
+
       <section id="catalogue" class="ecran education" data-ecrans="education" aria-labelledby="catalogue-titre" hidden>
         <!-- Lot 4 (ADR 0039) : grand écran en deux colonnes, notions à gauche, « Pour s'entraîner » à droite. -->
         <div class="education-colonnes">

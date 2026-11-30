@@ -28,6 +28,10 @@ import { actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } 
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
 import { parcoursPublies } from "./contenus.js";
+import { purgerEquipeLlm, statutEquipe, traiterEquipe } from "./equipe-llm.js";
+import { attributionDuCompte } from "./attributions.js";
+import { accesAutorise, listerRoles, listerStrategies } from "./roles.js";
+import { creerRegistre } from "../../web/experiences.js";
 import {
   HARNESS_DEFI, SCHEMA_DEFI, codeErreurFournisseur, melangerChoix, perimetreDefi, generationsDefiParJour, generationsDefiUtilisees, libererGenerationDefi,
   messageDefi, normaliserDefis, promptDefi, purgerDefisLlm, reserverGenerationDefi, tirerDefis
@@ -806,7 +810,20 @@ async function lireCompteDepuisCookie(requete, env) {
 }
 
 /** Modules des routes POST, pour les compteurs de signaux. */
-const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier" };
+const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier", "/api/equipe-professorale": "equipe" };
+
+/**
+ * Équipe professorale (ADR 0047) : conversation avec un professeur numérique, réservée à une souscription. Les
+ * dépendances sont passées explicitement (testables) ; le catalogue est celui de l'`env` de la requête.
+ */
+function traiterEquipeProfessorale(requete, env, ctx) {
+  return traiterEquipe(requete, env, {
+    compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies,
+    appeler: appelerAliasGateway,
+    catalogue: creerRegistre(listeCatalogue(catalogueDe(env).index)).entrees,
+    journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement))
+  });
+}
 
 /**
  * Catégories de signal d'une requête POST (ADR 0026). Le message est analysé comme une saisie d'utilisateur ; les
@@ -1022,7 +1039,9 @@ export default {
         tuteur: actif && skillActif(env, "tuteur"), "cadrage-idee": actif && skillActif(env, "cadrage-idee"),
         "defi-express": defi.ia, "constructeur-cahier": cahiers.ia
       };
-      return json({ actif, defi, cahiers, skills, configuration: configurationPublique(env) }, 200, { ...cors, "cache-control": "no-store" });
+      const equipe = statutEquipe(env);
+      skills["equipe-professorale"] = equipe.ia;
+      return json({ actif, defi, cahiers, equipe, skills, configuration: configurationPublique(env) }, 200, { ...cors, "cache-control": "no-store" });
     }
     if (requete.method === "GET" && url.pathname === "/api/catalogue") {
       return new Response(JSON.stringify({ notions: listeCatalogue(catalogueDe(env).index, reglagesDe(env).enAvant) }), {
@@ -1052,7 +1071,7 @@ export default {
     const page = url.pathname.match(/^\/maquettes\/([a-z0-9-]+)$/);
     if ((requete.method === "GET" || requete.method === "HEAD") && page) return servirPage(requete, env, page[1]);
 
-    if (requete.method === "POST" && ["/api/chat", "/api/support", "/api/idee", "/api/idee/cadrage", "/api/defi", "/api/cahier"].includes(url.pathname)) {
+    if (requete.method === "POST" && Object.hasOwn(MODULES_ROUTES, url.pathname)) {
       if (requete.headers.has("origin") && !cors["access-control-allow-origin"]) {
         return json({ type: "refus", texte: messages("fr").inapproprie }, 403, {});
       }
@@ -1082,7 +1101,7 @@ export default {
         if (etat === "restreint") env = envAvecReglages(envDeploiement, reglagesDe(env), { LLM_ACTIF: "false" });
       }
       try {
-        const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier }[url.pathname];
+        const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier, "/api/equipe-professorale": traiterEquipeProfessorale }[url.pathname];
         const { statut, donnees, entetes = {} } = await traiter(requete, env, ctx);
         // Consommation d'IA d'un membre d'une famille (ADR 0029) : compteurs seulement, si la réponse vient d'un modèle.
         if (donnees?.llm && typeof donnees.llm === "object") {
@@ -1111,6 +1130,9 @@ export default {
       .catch(() => console.error("purge défis llm indisponible")));
     ctx.waitUntil(purgerCahiersLlm(env, evenement.scheduledTime)
       .catch(() => console.error("purge cahiers llm indisponible")));
+    // Équipe professorale (ADR 0047) : compteurs d'échanges expirés (48 heures).
+    ctx.waitUntil(purgerEquipeLlm(env, evenement.scheduledTime)
+      .catch(() => console.error("purge équipe llm indisponible")));
     // Compte local (ADR 0024) : sessions expirées et données pseudonymisées inactives depuis 365 jours ; compteurs seuls.
     ctx.waitUntil(purgerCompteLocal(env, evenement.scheduledTime)
       .then((r) => r && console.log("purge compte local", JSON.stringify(r)))
