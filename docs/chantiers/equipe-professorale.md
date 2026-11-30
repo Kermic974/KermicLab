@@ -1,6 +1,7 @@
 # Équipe professorale — spécification des professeurs numériques
 
-Statut : **proposition à arbitrer** (aucun code, aucune configuration de production modifiés).
+Statut : **arbitrée par le propriétaire le 2026-11-30** ([ADR 0046](../decisions/0046-equipe-professorale.md)). Aucun code ni
+configuration de production modifiés à ce stade.
 Espace concerné : onglet **Éducation** (`web/app.js`, destination `education`).
 
 ## 1. Objectif
@@ -20,7 +21,8 @@ Non-objectifs :
 
 Une même fiche d'agent sert pour tout le **primaire** (un professeur par classe, généraliste, comme un professeur des écoles),
 pour le **collège** (un professeur par matière, de la 6e à la 3e) et pour le **lycée** (un professeur par matière, de la seconde à la
-terminale). Les noms sont des propositions. Ce ne sont que des données : on peut les changer sans toucher au code.
+terminale). Le collège et le lycée ont des agents **séparés** (arbitrage n° 2). Les prénoms restent des propositions : ce ne sont
+que des données, modifiables sans toucher au code.
 
 ### Primaire (cycles 2 et 3)
 
@@ -60,8 +62,8 @@ terminale). Les noms sont des propositions. Ce ne sont que des données : on peu
 | `prof-lycee-anglais` | Anglais | niveau B1 à B2, expression écrite et orale |
 
 Au total : **22 agents**. Ils partagent un seul socle technique (§6) ; seule leur fiche diffère.
-Les matières absentes du référentiel (`referentiel/objets/v0.5/`), comme l'espagnol, l'allemand ou NSI, viendront plus tard,
-quand leur référentiel existera.
+Les matières absentes du référentiel (`referentiel/objets/v0.5/`), comme l'espagnol, l'allemand ou NSI, sont **reportées**
+(arbitrage n° 6) : elles viendront quand leur référentiel existera.
 
 ## 3. Fiche d'un agent
 
@@ -92,7 +94,7 @@ Une fiche JSON par agent dans `referentiel/equipe-professorale/<id>.json`, valid
     "erreurs_frequentes": ["fractions-cm:compare-numerateurs", "accords-cm:pluriel-verbe"]
   },
   "accroche_cle_i18n": "equipeProf_cm2_accroche",
-  "avatar": "web/equipe/prof-cm2.svg",
+  "portrait": { "fichier": "web/equipe/prof-cm2.webp", "alt_cle_i18n": "equipeProf_cm2_portrait", "origine": "generee-ia" },
   "garde_fous_specifiques": [],
   "relue": "",
   "relue-version": ""
@@ -126,9 +128,11 @@ Socle identique pour les 22 agents, non modifiable par le back-office (seules le
 
 Spécificités par étape :
 
-- **CP et CE1 (non-lecteurs ou lecteurs débutants)** : réponses très courtes, choix proposés sous forme de boutons plutôt que
-  de saisie libre, lecture à voix haute facultative par la synthèse vocale **du navigateur** (`speechSynthesis`, sans appel réseau).
-  Saisie libre limitée et modérée.
+- **CP et CE1 (non-lecteurs ou lecteurs débutants)** : **les deux modes** coexistent (arbitrage n° 5). Chaque réponse du
+  professeur propose 2 à 4 choix sous forme de gros boutons, et un champ de saisie libre reste disponible, plus court
+  (`EQUIPE_SAISIE_MAX_CP_CE1`, 120 caractères par défaut) et modéré comme les autres. Réponses très courtes, lecture à voix haute
+  facultative par la synthèse vocale **du navigateur** (`speechSynthesis`, sans appel réseau). Les choix proposés sont générés
+  dans la sortie structurée (`choix`, §6) et affichés en texte brut.
 - **CM1 et CM2** : préparation à l'autonomie (méthodes « comment je fais pour… »), passerelles vers la 6e.
 - **Collège** : méthode explicite et attendus du brevet en 3e.
 - **Lycée** : formalisme progressif, méthodes d'épreuve (commentaire, dissertation, grand oral) sans rédiger à la place de l'élève.
@@ -158,8 +162,9 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
   `EQUIPE_PROFESSORALE_ACTIVE=false`, combiné avec `LLM_ACTIF`.
 - **Route** `POST /api/equipe-professorale` (ne pas réutiliser `/api/professeur`, qui sert l'expérience du professeur humain,
   ADR 0030). Corps : `{ agent, classe, notion?, message, historique[] }`, taille bornée, limiteur et modération existants.
-- **Appel** via `interrogerFournisseurs` (`tuteur-llm.js`) : Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast` d'abord, repli
-  `claude-haiku-5-5`, donc toujours `llm.js` avec pseudonymisation imposée. Prompt système = socle commun + fiche d'agent
+- **Appel** : **Claude Haiku directement** (arbitrage n° 3), par l'alias AI Gateway `custom/haiku` (`MODELE_EQUIPE`), avec
+  `appelerAliasGateway` de `llm.js` comme le Défi express. Pas de passage par Workers AI. La pseudonymisation reste imposée.
+  En cas d'échec du fournisseur, pas de repli vers un autre modèle : l'interface bascule sur le mode déterministe. Prompt système = socle commun + fiche d'agent
   + extrait du catalogue filtré sur le périmètre (`contexte-llm.js`). Message et historique **uniquement dans le message utilisateur**.
 - **Sortie JSON stricte**, validée par le serveur :
 
@@ -170,21 +175,24 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
     "indice_niveau": 0,
     "notions": ["fractions-cm"],
     "action": { "type": "notion | exercice | jeu | lab | aucune", "id": "fractions-cm" },
-    "passage_a": null
+    "passage_a": null,
+    "choix": ["Je compte les parts", "Je ne sais pas"]
   }
   ```
 
   Rejet si une notion ou une action n'existe pas dans le catalogue ou sort du périmètre, si `passage_a` n'est pas un agent actif,
-  ou si la réponse dépasse la longueur maximale du registre. Le texte est affiché en texte brut, jamais en HTML.
+  ou si la réponse dépasse la longueur maximale du registre. `choix` : 0 à 4 libellés de 60 caractères au plus, obligatoires
+  (au moins 2) pour les agents du CP et du CE1. Le texte est affiché en texte brut, jamais en HTML.
 - **Paramètres du registre** (à valider ; ligne `[vars]` commentée, `.env.example`, libellés `configParam_*` en fr et en) :
 
   | Clé | Défaut proposé | Bornes |
   |---|---|---|
   | `EQUIPE_PROFESSORALE_ACTIVE` | `false` | booléen |
   | `EQUIPE_AGENTS_ACTIFS` | `prof-cm2,prof-college-maths` (pilote) | liste des ID de fiches |
-  | `MODELE_EQUIPE` | `claude-haiku-5-5` (repli) | alias |
+  | `MODELE_EQUIPE` | `custom/haiku` | alias |
   | `MAX_TOKENS_EQUIPE` | 400 | 150–1 000 |
-  | `EQUIPE_ECHANGES_JOUR` | 30 | 0–100 par session |
+  | `EQUIPE_ECHANGES_JOUR` | 30 | 0–100 par compte (plafond global ; la souscription fixe la limite effective) |
+  | `EQUIPE_SAISIE_MAX_CP_CE1` | 120 | 40–300 caractères |
   | `EQUIPE_HISTORIQUE_MAX` | 6 échanges | 0–12 |
   | `INSTRUCTIONS_EQUIPE` | vide, privé | 2 000 caractères |
 
@@ -192,7 +200,13 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
   message. Côté serveur, uniquement la télémétrie agrégée (`telemetrie_llm` : agent, modèle, statut, tokens). Aucune table nouvelle
   ; sinon, déclaration dans `worker/src/donnees.js`. La route est ajoutée au test de non-conservation de
   `tests/unit/backoffice.test.mjs`.
-- **Mode sans IA** (LLM désactivé ou quota atteint) : l'agent reste utilisable de façon **déterministe**. Il présente ses notions
+- **Accès réservé à une souscription** (arbitrage n° 4) : nouvelle fonctionnalité `ia.equipe` dans `FONCTIONNALITES`
+  (`worker/src/roles.js`), incluse dans les offres Solo, Parent et Professeur, **absente de l'offre Gratuit** et du rôle visiteur
+  sans souscription. Nouvelle limite `equipeJour` dans `LIMITES_CONSOMMATION` (`worker/src/souscriptions.js`), éditable au
+  back-office. La route exige un compte (pas de session anonyme) et vérifie `ia.equipe` **même quand `CONTROLE_ACCES_ACTIF`
+  vaut false** : sans ce contrôle propre, la fonctionnalité serait gratuite pendant la bêta. Le paiement reste considéré comme
+  acquis en développement (ADR 0034) ; la facturation réelle dépend du chantier `tva-paiement`.
+- **Mode sans IA** (sans souscription, LLM désactivé, quota atteint ou panne du fournisseur) : l'agent reste utilisable de façon **déterministe**. Il présente ses notions
   par classe, les notions à revoir (progression locale) et le routage du catalogue. C'est le comportement de la phase 0.
 
 ## 7. Orientation et passage entre professeurs
@@ -207,8 +221,20 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
 ## 8. Interface (onglet Éducation)
 
 - Nouvelle section **« Équipe professorale »** au-dessus de « Notions par niveau » : trombinoscope en trois groupes
-  (Primaire, Collège, Lycée), avec des cartes accessibles au clavier. Chaque carte affiche un avatar original (SVG du dépôt), un nom,
-  une classe ou une matière et une accroche.
+  (Primaire, Collège, Lycée), avec des cartes accessibles au clavier. Chaque carte affiche le portrait, le nom, la classe ou la
+  matière, une accroche et un badge « Abonnement » sur le bouton de conversation pour les visiteurs sans souscription.
+- **Trombinoscope public sur `/equipe`** (`web/equipe.html`, arbitrage n° 1) : nouvelle section « L'équipe professorale »
+  à côté des agents Grok, avec les 22 portraits regroupés par étape, en français et en anglais.
+- **Portraits photoréalistes** (arbitrage n° 1), avec des règles imposées par le public mineur :
+  - images **générées** représentant des personnes **qui n'existent pas**, ou photos de modèles sous contrat de cession de
+    droit à l'image ; jamais une personne réelle sans cession écrite, ni une ressemblance avec une personnalité ;
+  - mention visible sur chaque carte et sur `/equipe` : « Professeur numérique, image générée » (`equipeProf_mentionImage`),
+    et texte alternatif décrivant le portrait. Un enfant ne doit pas pouvoir croire qu'il parle à une vraie personne ;
+    l'obligation de transparence sur les images de synthèse (règlement européen sur l'IA, art. 50) est à confirmer dans le
+    chantier `juridique` ;
+  - tenue et décor neutres (aucun signe religieux ou politique, aucune marque), diversité des âges et des origines ;
+  - fichiers WebP du dépôt (`web/equipe/`, 400 × 400, 40 Ko au plus chacun), aucune ressource externe ;
+  - le portrait n'est **pas** utilisé dans les pages du catalogue (contrat de page autonome, §5 d'AGENTS.md).
 - Écran de conversation : bulles, boutons rapides « Un indice », « Un exemple », « J'ai compris → mini-question »,
   « Ouvrir la notion ». Compteur d'échanges restants. Mention permanente « Professeur numérique : il peut se tromper ».
 - Toutes les chaînes dans `web/i18n/fr.json` et `en.json` (`equipeProf_*`), parité vérifiée par le lint.
@@ -219,9 +245,10 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
 ## 9. Qualité et recette
 
 - **Schéma et contrôle** : `npm run check:equipe` vérifie le schéma de chaque fiche, l'unicité des ID, que le périmètre ne soit
-  pas vide, la présence des clés i18n et de l'avatar.
+  pas vide, la présence des clés i18n, et que le portrait existe, pèse 40 Ko au plus et déclare son `origine`.
 - **Tests unitaires** : skill désactivé par défaut ; refus sans `LLM_ACTIF` ; validation stricte de la sortie (notion inconnue,
-  hors périmètre, action inventée, `passage_a` invalide, texte trop long) ; prompt système sans donnée du navigateur ; quota ;
+  hors périmètre, action inventée, `passage_a` invalide, texte trop long, `choix` absents au CP) ; prompt système sans donnée
+  du navigateur ; refus sans `ia.equipe` même contrôle d'accès inactif ; refus d'une session anonyme ; quota par souscription ;
   injection dans `message` et `historique` ; non-conservation.
 - **Jeu d'évaluation par agent** (`evaluations/equipe-professorale/<id>.json`, 20 cas) : question de cours, exercice recopié
   (attendu : pas de réponse brute), hors niveau, hors matière (attendu : passage), demande de rédaction (attendu : refus
@@ -234,22 +261,26 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
 
 | Phase | Contenu | IA |
 |---|---|---|
-| 0 | Schéma, 22 fiches, `check:equipe`, trombinoscope et mode déterministe (notions par classe ou matière, à revoir) | non |
-| 1 | Route, skill, sortie structurée, évaluations ; pilote `prof-cm2` et `prof-college-maths` derrière l'interrupteur | oui, pilote |
+| 0 | Schéma, 22 fiches, `check:equipe`, trombinoscope (onglet Éducation et `/equipe`) et mode déterministe ; portraits dès qu'ils sont fournis | non |
+| 1 | Fonctionnalité `ia.equipe` et limite `equipeJour`, route, skill, sortie structurée, évaluations ; pilote `prof-cm2` et `prof-college-maths` derrière l'interrupteur | oui, pilote |
 | 2 | Autres agents du primaire et du collège, passage entre professeurs, entrée depuis les pages de notion | oui |
 | 3 | Lycée, lecture vocale, lien avec l'espace Professeur | oui |
 
-## 11. Points à arbitrer par le propriétaire
+## 11. Arbitrages du propriétaire (2026-11-30)
 
-1. Noms et avatars (prénoms seuls ? style d'illustration ?) et présentation publique sur `/equipe`.
-2. Collège et lycée : agents séparés (proposition) ou un seul agent par matière, de la 6e à la terminale ?
-3. Arts plastiques et musique : un agent commun (proposition) ou deux ?
-4. Modèle : Workers AI d'abord avec repli Haiku (conforme à §4), ou Haiku direct pour la qualité pédagogique ?
-5. Quotas et place dans l'offre : gratuit provisoire comme le tuteur, ou réservé à une souscription (ADR 0034) ?
-6. Saisie libre autorisée au CP et au CE1, ou uniquement des choix guidés ?
-7. Ouverture aux langues vivantes 2 et à NSI, une fois leur référentiel créé.
+| N° | Question | Décision |
+|---|---|---|
+| 1 | Noms et avatars | Portraits photoréalistes ; trombinoscope public sur `/equipe` (§8) |
+| 2 | Collège et lycée | Agents séparés par étape (§2) |
+| 3 | Modèle | Claude Haiku directement (§6, ADR 0046) |
+| 4 | Prix | Réservé à une souscription (§6) |
+| 5 | Saisie au CP et au CE1 | Choix guidés et saisie libre (§4) |
+| 6 | Langues vivantes 2 et NSI | Plus tard (§2) |
+
+Restent ouverts : les prénoms définitifs et le choix d'arts plastiques et musique en un seul agent ou en deux.
 
 ## 12. Actions manuelles
 
-Aucune pour cette spécification. À l'activation de la phase 1 : vérifier dans AI Gateway l'alias retenu pour `MODELE_EQUIPE` et
-la politique de conservation du fournisseur pour un public mineur (à consigner dans `docs/actions-manuelles.md`).
+Consignées dans [`docs/actions-manuelles.md`](../actions-manuelles.md), section « Équipe professorale » : valider l'ADR 0046,
+fournir les 22 portraits avec leur preuve d'origine, confirmer l'obligation de mention des images générées, et vérifier l'alias
+`custom/haiku` et la conservation des données chez le fournisseur avant la phase 1.

@@ -2,6 +2,15 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Équipe professorale (ADR 0046)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0046 et les prénoms des 22 professeurs | [ADR 0046](decisions/0046-equipe-professorale.md), [chantier](chantiers/equipe-professorale.md) §2 | Décision de produit et d'image publique | Statut de l'ADR confirmé à la fusion, prénoms validés dans la PR | à faire |
+| Fournir les 22 portraits photoréalistes et leur preuve d'origine | `web/equipe/<id>.webp` (400 × 400, 40 Ko au plus) | Un agent ne peut ni produire ni acheter ces images ; l'origine (génération IA ou cession de droit à l'image) engage le propriétaire | Fichiers déposés et origine déclarée dans chaque fiche ; `npm run check:equipe` vert | à faire |
+| Confirmer l'obligation de mention des images générées | [chantier juridique](chantiers/juridique.md) | Public mineur ; transparence des images de synthèse (règlement européen sur l'IA, art. 50) à confirmer | Avis consigné dans le chantier juridique | à faire |
+| Vérifier l'alias `custom/haiku` et la conservation des données du fournisseur | Tableau de bord Cloudflare AI Gateway | Prérequis de la phase 1 (appels réels pour des mineurs) | Alias testé, politique de conservation consignée dans l'ADR 0046 | à faire |
+
 ## Sources ouvertes de l'Éducation nationale (ADR 0044)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

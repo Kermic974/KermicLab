@@ -1,0 +1,34 @@
+# ADR 0046 — Équipe professorale : professeurs numériques de l'onglet Éducation
+
+- Date : 2026-11-30 — Statut : **accepté par le propriétaire** (arbitrages du 2026-11-30), à confirmer à la fusion
+- Spécification : [chantier « Équipe professorale »](../chantiers/equipe-professorale.md)
+
+## Contexte
+
+Le propriétaire veut une équipe de professeurs numériques dans l'onglet Éducation : un par classe du CP au CM2, un par matière
+au collège et au lycée. La spécification proposait six points à arbitrer.
+
+## Décision
+
+1. **22 agents** décrits par des fiches JSON (`referentiel/equipe-professorale/`) et servis par un seul skill
+   `equipe-professorale`. Le collège et le lycée ont des agents séparés. Les langues vivantes 2 et NSI sont reportées
+   jusqu'à l'existence de leur référentiel.
+2. **Modèle** : Claude Haiku directement (alias AI Gateway `custom/haiku`, paramètre `MODELE_EQUIPE`), sans passage par
+   Workers AI. Cela déroge à la règle générale d'AGENTS.md §4 (Workers AI pour les relances pédagogiques, Haiku en repli),
+   pour la qualité pédagogique d'un échange suivi avec un élève. Les appels restent dans `llm.js`, pseudonymisation comprise.
+   Pas de repli vers un autre modèle : en cas d'échec, mode déterministe.
+3. **Accès réservé à une souscription** : fonctionnalité `ia.equipe` incluse dans Solo, Parent et Professeur, exclue de
+   Gratuit, avec la limite `equipeJour`. La route vérifie ce droit même tant que `CONTROLE_ACCES_ACTIF` vaut false. Sans
+   souscription, le trombinoscope et le mode déterministe restent accessibles.
+4. **CP et CE1** : choix guidés (boutons) et saisie libre courte, tous deux disponibles.
+5. **Portraits photoréalistes** et trombinoscope public sur `/equipe`. Images générées de personnes qui n'existent pas, ou
+   modèles sous cession de droit à l'image ; mention « Professeur numérique, image générée » sur chaque portrait.
+
+## Conséquences
+
+- AGENTS.md §4 mentionne l'exception de modèle de l'équipe professorale.
+- Nouveaux paramètres du registre (`EQUIPE_PROFESSORALE_ACTIVE`, `EQUIPE_AGENTS_ACTIFS`, `MODELE_EQUIPE`, `MAX_TOKENS_EQUIPE`,
+  `EQUIPE_ECHANGES_JOUR`, `EQUIPE_HISTORIQUE_MAX`, `EQUIPE_SAISIE_MAX_CP_CE1`, `INSTRUCTIONS_EQUIPE`), à ajouter lors de
+  l'implémentation, avec `wrangler.toml`, `.env.example` et les libellés i18n.
+- Coût par échange supérieur à Workers AI : à suivre dans l'écran Finance (ADR 0036) et à refléter dans le prix des offres.
+- Le public mineur impose une transparence renforcée sur les portraits : vérification juridique avant publication.
