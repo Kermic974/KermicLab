@@ -1,21 +1,21 @@
 {
-  "version": "1.116.11",
+  "version": "1.116.12",
   "site": "https://kermiclab.online/",
   "api": "https://kermiclab-api.kermic.workers.dev",
   "artefacts": {
     "index.html": {
-      "version": "1.116.11",
+      "version": "1.116.12",
       "date": "2026-11-30",
-      "revision": "1ef941f2a66bf635bf0201eb617766faaa04bc81",
+      "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
       "squeletteSha256": "b150c9d73de989f70fdbcdc4d38e5133a30484a8fce0d02257386c355c0e5c26",
-      "sourcesSha256": "30cef5f6b530b25da45a23d3e1d68832aa9cd338258b0933c9c65411996e9718"
+      "sourcesSha256": "1146978e15e8fa824839996ef46fb3e35e1d6a538cc4263c905166d6fcbc1aac"
     },
     "notion.html": {
-      "version": "1.116.11",
+      "version": "1.116.12",
       "date": "2026-11-30",
-      "revision": "1ef941f2a66bf635bf0201eb617766faaa04bc81",
+      "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
       "squeletteSha256": "a531572b6e8a821179102d3f980f987b082f33c5fafb0ee828f8cb0d09dfc4ba",
-      "sourcesSha256": "7e83c845845de6c22c302874f5da5bb82bdb5dc6ef24992c30d5e72bd97308d8"
+      "sourcesSha256": "6d9059accfbbced51608f7c50ec524dce7a38f8809ac027c13d3f970c511ee2d"
     },
     "cercle.html": {
       "version": "1.33.1",
@@ -25,11 +25,11 @@
       "sourcesSha256": "1ea9419d8e2adf64c4895405b09f95345d9c7e723863f7753136a1111566e590"
     },
     "jeux.html": {
-      "version": "1.116.11",
+      "version": "1.116.12",
       "date": "2026-11-30",
-      "revision": "1ef941f2a66bf635bf0201eb617766faaa04bc81",
+      "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
       "squeletteSha256": "b93f54604872804c23441737931db265ef21b91a676f47f5abdfb822a7383226",
-      "sourcesSha256": "750a7261e762f82ad0a2a0acd22f755cb4b380310ca2bd1b55217d2c51323f08"
+      "sourcesSha256": "977c2495a184ec9049fc2a116cc1aa182134dbf1a04aa9fe41ed1ce7d1ec3b4f"
     },
     "editorial.html": {
       "version": "1.94.0",
@@ -39,11 +39,11 @@
       "sourcesSha256": "cb3108c033a58621d6b916f89dd6e1ff69b16dd2481e14e108ccad4d507a53c3"
     },
     "inventaire.html": {
-      "version": "1.116.11",
+      "version": "1.116.12",
       "date": "2026-11-30",
-      "revision": "1ef941f2a66bf635bf0201eb617766faaa04bc81",
-      "squeletteSha256": "495f12d2dbc6e5972ddaecc781a4417dd028817973ef3fddf3dc1d2132e2ffd9",
-      "sourcesSha256": "8970ce3574db46916936aadf25a565d6dc573671409ac47e0eeb7220ed87a71a"
+      "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
+      "squeletteSha256": "a27a0fc1e87656b85bbcd53c6d1b1edd5a4cef01b78bea3dad5063c3eb4d9e15",
+      "sourcesSha256": "73c5c9a52a3dbff873507fc8d2928f8d4077133c6eea6ed342ec9f434e2b3e77"
     }
   },
   "historique": [
@@ -5726,6 +5726,47 @@
           "revision": "1ef941f2a66bf635bf0201eb617766faaa04bc81",
           "squeletteSha256": "495f12d2dbc6e5972ddaecc781a4417dd028817973ef3fddf3dc1d2132e2ffd9",
           "sourcesSha256": "8970ce3574db46916936aadf25a565d6dc573671409ac47e0eeb7220ed87a71a"
+        }
+      }
+    },
+    {
+      "version": "1.116.12",
+      "date": "2026-11-30",
+      "modifies": [
+        "index.html",
+        "notion.html",
+        "jeux.html",
+        "inventaire.html"
+      ],
+      "precedente": "1.116.11",
+      "artefacts": {
+        "index.html": {
+          "version": "1.116.12",
+          "date": "2026-11-30",
+          "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
+          "squeletteSha256": "b150c9d73de989f70fdbcdc4d38e5133a30484a8fce0d02257386c355c0e5c26",
+          "sourcesSha256": "1146978e15e8fa824839996ef46fb3e35e1d6a538cc4263c905166d6fcbc1aac"
+        },
+        "notion.html": {
+          "version": "1.116.12",
+          "date": "2026-11-30",
+          "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
+          "squeletteSha256": "a531572b6e8a821179102d3f980f987b082f33c5fafb0ee828f8cb0d09dfc4ba",
+          "sourcesSha256": "6d9059accfbbced51608f7c50ec524dce7a38f8809ac027c13d3f970c511ee2d"
+        },
+        "jeux.html": {
+          "version": "1.116.12",
+          "date": "2026-11-30",
+          "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
+          "squeletteSha256": "b93f54604872804c23441737931db265ef21b91a676f47f5abdfb822a7383226",
+          "sourcesSha256": "977c2495a184ec9049fc2a116cc1aa182134dbf1a04aa9fe41ed1ce7d1ec3b4f"
+        },
+        "inventaire.html": {
+          "version": "1.116.12",
+          "date": "2026-11-30",
+          "revision": "e7250eded253f9a7e76f2c64a083a584508b5d61",
+          "squeletteSha256": "a27a0fc1e87656b85bbcd53c6d1b1edd5a4cef01b78bea3dad5063c3eb4d9e15",
+          "sourcesSha256": "73c5c9a52a3dbff873507fc8d2928f8d4077133c6eea6ed342ec9f434e2b3e77"
         }
       }
     }
