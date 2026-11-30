@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3EfVD0piZofFkeSp8kQFKDW8k2H5OUBZZwUMWkTTyHQ='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OxW50vxgnH/mJDsyBUOuiWNvpyJBMedcVPZvajGWhCU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
@@ -1009,21 +1009,42 @@ function signalerPratique(signal){
 function pratiqueCeJour(m){return pratiquesLabo().some(p=>p.jour===day()&&m.signaux.includes(p.signal))}
 enregistrerOnglet({id:'memo',type:'memo',titre:'À retenir',rendu:()=>$('memo'),actif:true});
 const boutonMemo=document.createElement('button');boutonMemo.dataset.tab='memo';boutonMemo.textContent='À retenir';boutonMemo.onclick=()=>go('memo');document.querySelector('header nav').append(boutonMemo);
-const panneauMemo=document.createElement('section');panneauMemo.id='memo';panneauMemo.className='hidden';panneauMemo.innerHTML=`<h2>Mes micro-skills · À retenir</h2><p class="muted">Relie ce que tu pratiques aux repères du plan et aux notions du catalogue. « Pratiqué aujourd’hui » décrit une activité, sans certifier une maîtrise ni une amélioration clinique.</p><div class="card soft"><label for="filtreMicroSkill">Le repère que je veux revoir</label><select id="filtreMicroSkill"><option value="">Tous les repères</option>${referencesLabo.microskills.map(m=>`<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('')}</select><p><small>Références partagées éditoriales, proposées à la relecture. Les liens de proximité permettent un transfert de méthode ; ils ne rendent pas les compétences équivalentes.</small></p></div><div id="listeMicroSkills"></div>`;
+// Rendu par l'API DOM : les textes embarqués ne passent jamais par innerHTML.
+function noeud(tag,props={},...enfants){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='text')n.textContent=v;else if(k==='data')Object.assign(n.dataset,v);else if(k==='class')n.className=v;else n.setAttribute(k,v)}n.append(...enfants.filter(e=>e!==null&&e!==undefined&&e!==false));return n}
+function urlNotion(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:null}catch{return null}}
+const filtreMicroSkill=noeud('select',{id:'filtreMicroSkill'},new Option('Tous les repères',''),...referencesLabo.microskills.map(m=>new Option(m.label,m.id)));
+const panneauMemo=noeud('section',{id:'memo',class:'hidden'},
+ noeud('h2',{text:'Mes micro-skills · À retenir'}),
+ noeud('p',{class:'muted',text:'Relie ce que tu pratiques aux repères du plan et aux notions du catalogue. « Pratiqué aujourd’hui » décrit une activité, sans certifier une maîtrise ni une amélioration clinique.'}),
+ noeud('div',{class:'card soft'},noeud('label',{for:'filtreMicroSkill',text:'Le repère que je veux revoir'}),filtreMicroSkill,noeud('p',{},noeud('small',{text:'Références partagées éditoriales, proposées à la relecture. Les liens de proximité permettent un transfert de méthode ; ils ne rendent pas les compétences équivalentes.'}))),
+ noeud('div',{id:'listeMicroSkills'}));
 $('home').before(panneauMemo);
-const contexteMicroSkills=document.createElement('section');contexteMicroSkills.id='contexteMicroSkills';contexteMicroSkills.className='card soft';contexteMicroSkills.innerHTML='<h3>Micro-skills mobilisés ici</h3><p class="muted">Un repère à revoir pour soutenir la prochaine petite action.</p><div id="liensMicroSkills" class="tools"></div>';
+const contexteMicroSkills=noeud('section',{id:'contexteMicroSkills',class:'card soft'},noeud('h3',{text:'Micro-skills mobilisés ici'}),noeud('p',{class:'muted',text:'Un repère à revoir pour soutenir la prochaine petite action.'}),noeud('div',{id:'liensMicroSkills',class:'tools'}));
 document.querySelector('main').insertBefore(contexteMicroSkills,document.querySelector('main > section.card'));
-function urlNotion(u){try{const x=new URL(u);return x.protocol==='https:'?x.href:'#'}catch{return '#'}}
 let ongletCourant='home';
+function carteNotion(l){
+ const n=referencesLabo.notions.find(n=>n.id===l.notion),r=n.retenir[l.niveau],url=urlNotion(n.url);
+ return noeud('div',{class:'notion-connexe'},noeud('strong',{text:n.titre}),noeud('p',{class:'muted',text:l.raison}),
+  noeud('p',{},noeud('strong',{text:'À retenir · '+r.titre}),noeud('br'),r.texte),
+  url&&noeud('a',{href:url,target:'_blank',rel:'noopener noreferrer',data:{notionConnexe:n.id},text:'Ouvrir la notion complète (en ligne) ↗'}),
+  noeud('details',{},noeud('summary',{text:'Voir les références'}),noeud('small',{},n.reference,noeud('br'),l.microskill,noeud('br'),`Extrait de ${n.source} · niveau ${l.niveau+1}`)));
+}
+function carteMicroSkill(m){
+ const titre=noeud('h3',{tabindex:'-1',text:m.label});
+ return noeud('article',{class:'card memo-competence',id:'retenir-'+m.slug,data:{competence:m.id}},
+  noeud('div',{class:'row'},titre,noeud('span',{class:'energy',text:pratiqueCeJour(m)?'✓ Pratiqué aujourd’hui':'À pratiquer à ton rythme'})),
+  noeud('p',{text:m.retenir}),
+  noeud('button',{class:'primary',data:{pratiquer:m.pratique},text:'Reprendre la pratique →'}),
+  noeud('details',{style:'margin-top:16px'},noeud('summary',{text:'Référence et action observable'}),noeud('p',{},noeud('code',{text:m.id})),noeud('p',{text:m.observable}),
+   noeud('small',{text:`Référence éditoriale partagée · ${m.statut==='draft'?'proposition à relire':m.statut}. Aucun résultat de maîtrise n’est déduit des points du labo.`})),
+  noeud('h3',{style:'margin-top:24px',text:'Rebond vers le catalogue'}),...m.connexions.map(carteNotion));
+}
 function rendreMicroSkills(){
- const filtre=$('filtreMicroSkill').value;
- $('listeMicroSkills').innerHTML=referencesLabo.microskills.filter(m=>!filtre||m.id===filtre).map(m=>`<article class="card memo-competence" id="retenir-${esc(m.slug)}" data-competence="${esc(m.id)}"><div class="row"><h3 tabindex="-1">${esc(m.label)}</h3><span class="energy">${pratiqueCeJour(m)?'✓ Pratiqué aujourd’hui':'À pratiquer à ton rythme'}</span></div><p>${esc(m.retenir)}</p><button class="primary" data-pratiquer="${esc(m.pratique)}">Reprendre la pratique →</button><details style="margin-top:16px"><summary>Référence et action observable</summary><p><code>${esc(m.id)}</code></p><p>${esc(m.observable)}</p><small>Référence éditoriale partagée · ${m.statut==='draft'?'proposition à relire':esc(m.statut)}. Aucun résultat de maîtrise n’est déduit des points du labo.</small></details><h3 style="margin-top:24px">Rebond vers le catalogue</h3>${m.connexions.map(l=>{
- const n=referencesLabo.notions.find(n=>n.id===l.notion),r=n.retenir[l.niveau];
- return `<div class="notion-connexe"><strong>${esc(n.titre)}</strong><p class="muted">${esc(l.raison)}</p><p><strong>À retenir · ${esc(r.titre)}</strong><br>${esc(r.texte)}</p><a href="${esc(urlNotion(n.url))}" target="_blank" rel="noopener noreferrer" data-notion-connexe="${esc(n.id)}">Ouvrir la notion complète (en ligne) ↗</a><details><summary>Voir les références</summary><small>${esc(n.reference)}<br>${esc(l.microskill)}<br>Extrait de ${esc(n.source)} · niveau ${l.niveau+1}</small></details></div>`;
- }).join('')}</article>`).join('');
+ const filtre=filtreMicroSkill.value;
+ $('listeMicroSkills').replaceChildren(...referencesLabo.microskills.filter(m=>!filtre||m.id===filtre).map(carteMicroSkill));
  const contextes=ongletCourant==='journey'?referencesLabo.microskills:referencesLabo.microskills.filter(m=>m.contextes.includes(ongletCourant));
  contexteMicroSkills.classList.toggle('hidden',ongletCourant==='memo'||contextes.length===0);
- $('liensMicroSkills').innerHTML=contextes.map(m=>`<button data-retenir="${esc(m.id)}">${pratiqueCeJour(m)?'✓ ':''}${esc(m.label)} → À retenir</button>`).join('');
+ $('liensMicroSkills').replaceChildren(...contextes.map(m=>noeud('button',{data:{retenir:m.id},text:`${pratiqueCeJour(m)?'✓ ':''}${m.label} → À retenir`})));
 }
 const changerVueSansReferences=go;
 go=function(id){changerVueSansReferences(id);ongletCourant=id;rendreMicroSkills()};
