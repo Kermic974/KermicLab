@@ -4686,6 +4686,7 @@ function listeSources(sources) {
     const url = urlSource(source);
     if (!url) { console.error("source non autorisée"); continue; }
     const ligne = element("li");
+    if (Number.isSafeInteger(source.note)) ligne.append(element("span", { classe: "numero-source", texte: `[${source.note}] ` }));
     const lienSource = element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } });
     // Trophée Enquêteur (Lia V2) : une source citée ouverte compte une fois, sur l'appareil seulement.
     lienSource.addEventListener("click", () => modifierLia((e) => lia.noterSource(e, source.id)));
@@ -4976,10 +4977,29 @@ function boussoleLia() {
   return bloc;
 }
 
-function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes }) {
+/**
+ * Texte d'une réponse du tuteur (Lia V4) : chaque segment suivi de ses notes [1], [2] qui renvoient aux passages cités
+ * dans la liste des sources. Sans segments valides, le texte brut.
+ */
+function texteAvecNotes(texte, segments, sources) {
+  const p = element("p", { classe: "texte" });
+  const notesConnues = new Set((Array.isArray(sources) ? sources : []).map((s) => s?.note).filter(Number.isSafeInteger));
+  const valides = Array.isArray(segments) && segments.length && segments.every((s) => typeof s?.texte === "string" && Array.isArray(s.notes)
+    && s.notes.every((n) => notesConnues.has(n)));
+  if (!valides) { p.textContent = texte; return p; }
+  for (const [i, s] of segments.entries()) {
+    p.append(document.createTextNode(`${i ? " " : ""}${s.texte}`));
+    for (const n of s.notes.slice(0, 3)) {
+      p.append(element("sup", { classe: "note-source", texte: `[${n}]`, attributs: { "aria-label": t("noteSource", { n }) } }));
+    }
+  }
+  return p;
+}
+
+function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments }) {
   const { li, bulle } = creerMessage();
   if (conversation) li.classList.add("conversation");
-  bulle.append(element("p", { classe: "texte", texte }));
+  bulle.append(llm ? texteAvecNotes(texte, segments, sources) : element("p", { classe: "texte", texte }));
   if (conversation && resume === "progression") {
     const carte = resumeProgression();
     if (carte) bulle.append(carte);

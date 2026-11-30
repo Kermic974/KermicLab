@@ -13,7 +13,7 @@ import { estRouteRelecture, gererApiRelectures, reinitialiserRelectures } from "
 import { compteDeSession, estRouteCompteLocal, gererApiCompteLocal, purgerCompteLocal } from "./compte-local.js";
 import { estRouteFamille, gererApiFamille, noterConsommationDeRequete, purgerFamille } from "./famille.js";
 import { estRouteProfesseur, gererApiProfesseur, purgerProfesseur } from "./professeur.js";
-import { questionDeSuivi, relancesContexte, sourceContexte } from "./contexte-llm.js";
+import { documentsTuteur, questionDeSuivi, relancesContexte, sourcesCitees } from "./contexte-llm.js";
 import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmActive, purgerSessionsLlm, sessionPourIdee, sessionSansPage } from "./session-llm.js";
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
@@ -369,28 +369,39 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     return { statut: 200, donnees: reponseHorsCatalogue(env, langue, origine) };
   }
   let reponse;
-  let source;
+  let documents;
   try {
     const session = await lireSessionLlm(requete, env);
     if (!session) {
       return { statut: 428, donnees: { type: "refus", texte: t().sessionLlmRequise } };
     }
-    source = sourceContexte(catalogueDe(env), session.maquette_id, langue, new URL(requete.url).origin);
-    if (!source) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
-    reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, source }, clientClaude);
+    // Lia V4 : la page de la session et ses prérequis, en passages numérotés que le modèle doit citer.
+    documents = documentsTuteur(catalogueDe(env), session.maquette_id, langue, origine, lireConfiguration(env).DOCUMENTS_TUTEUR);
+    if (!documents) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
+    reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, documents }, clientClaude);
   } catch {
     console.error("llm contrôle de quota ou fournisseur indisponible");
     ctx.waitUntil(journaliser(env, { type: "erreur", langue, detail: "llm" }));
     return { statut: 503, donnees: { type: "erreur", texte: t().indisponible } };
   }
+  const page = documents[0];
   if (reponse.erreur) {
     const quota = reponse.erreur === "quota-ou-en-cours";
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : "llm-indisponible" }));
-    return { statut: quota ? 429 : 503, donnees: { type: "refus", texte: quota ? t().quotaLlm : t().indisponible } };
+    if (quota) return { statut: 429, donnees: { type: "refus", texte: t().quotaLlm } };
+    // Lia V4 : sortie invalide ou fournisseurs indisponibles → repli déterministe sur la page et ses repères.
+    const cartes = cartesMaquette(catalogueDe(env).index, page.id);
+    return {
+      statut: 200,
+      donnees: {
+        type: "conversation", intention: "tuteur-repli", texte: t().tuteurRepli(page.titre), cartes,
+        suggestions: relancesContexte(langue, suivi), sources: sourcesDePages(catalogueDe(env).index, idsDesCartes(cartes), langue, origine)
+      }
+    };
   }
   const { resultat: r, llm } = reponse;
-  const { contenu, ...reference } = source;
-  const finReponse = { sources: [reference], llm };
+  const { passages, ...reference } = page;
+  const finReponse = { sources: [{ type: "maquette", ...reference, description: `${page.titre} · v${page.version}` }], llm };
   if (r.refus || r.intention === "inapproprie") {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: r.refus ? "refus-modele" : "intention-inappropriee" }));
     return { statut: 200, donnees: { type: "refus", texte: t().inapproprie, ...finReponse } };
@@ -399,13 +410,15 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     return { statut: 200, donnees: { type: "refus", texte: t().perimetreLlm, ...finReponse } };
   }
 
-  const texte = r.reponse.trim();
+  // Chaque segment porte ses notes ; les sources (une par passage cité) sont construites ici, jamais par le modèle.
+  const { segments, sources } = sourcesCitees(documents, r.segments, langue);
+  const texte = segments.map((s) => s.texte).join(" ");
   if (!texte || !analyser(texte).ok) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "sortie-filtree" }));
     return { statut: 200, donnees: { type: "refus", texte: t().inapproprie, ...finReponse } };
   }
-  ctx.waitUntil(journaliser(env, { type: "reponse", maquetteId: source.id, langue, routage: "modele" }));
-  return { statut: 200, donnees: { type: "reponse", texte, suggestions: relancesContexte(langue), ...finReponse } };
+  ctx.waitUntil(journaliser(env, { type: "reponse", maquetteId: page.id, langue, routage: "modele" }));
+  return { statut: 200, donnees: { type: "reponse", texte, segments, suggestions: relancesContexte(langue, suivi), ...finReponse, sources } };
 }
 
 async function traiterSupport(requete, env, ctx) {

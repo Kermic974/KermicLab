@@ -185,8 +185,7 @@ test("question hors périmètre : aucun appel LLM ni issue automatique", async (
 
 test("Workers AI est le moteur principal et demande une sortie JSON structurée", async () => {
   const ai = creerWorkersAI({
-    langue: "fr", intention: "apprendre", reponse: "Le sinus donne la hauteur du point.",
-    source_ids: ["trigo-cercle"]
+    langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus donne la hauteur du point.", citations: ["P1"] }]
   });
   const claude = creerClaude({});
   env.AI = ai;
@@ -199,7 +198,13 @@ test("Workers AI est le moteur principal et demande une sortie JSON structurée"
   assert.equal(ai.appels[0].parametres.messages.at(-1).content, "Explique plus simplement (fr)");
   assert.equal(ai.appels[0].parametres.max_tokens, 500);
   assert.deepEqual(ai.appels[0].options.gateway, { id: "kermiclab-gateway", skipCache: true, collectLog: false });
-  assert.match(ai.appels[0].parametres.messages[0].content, /Document de référence/);
+  assert.match(ai.appels[0].parametres.messages[0].content, /Documents de référence/);
+  assert.match(ai.appels[0].parametres.messages[0].content, /"id":"P1"/, "passages numérotés");
+  assert.deepEqual(r.donnees.segments, [{ texte: "Le sinus donne la hauteur du point.", notes: [1] }]);
+  assert.equal(r.donnees.sources[0].note, 1);
+  assert.equal(r.donnees.sources[0].passage, "P1");
+  assert.equal(r.donnees.llm.harness.prompt, "tuteur-catalogue-v2");
+  assert.equal(r.donnees.suggestions[0], "Donne-moi un exemple", "relances suivantes, sans celle qui vient d'être posée");
   assert.equal(r.donnees.sources[0].url, "https://api.kermiclab.test/maquettes/trigo-cercle?lang=fr");
   assert.equal(r.donnees.llm.modele, ai.appels[0].modele);
   assert.equal(r.donnees.llm.quota.consommes, 100);
@@ -207,7 +212,7 @@ test("Workers AI est le moteur principal et demande une sortie JSON structurée"
 });
 
 test("échec Workers AI : repli Anthropic avec quota partagé et métadonnées exactes", async () => {
-  const claude = creerClaude({ langue: "fr", intention: "apprendre", source_ids: ["trigo-cercle"], reponse: "Le sinus est une hauteur." });
+  const claude = creerClaude({ langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus est une hauteur.", citations: ["P1"] }] });
   _reinitialiser({ client: claude });
   await chat({ message: "sinus", langue: "fr", utiliserLlm: true });
   const r = await chat({ message: "Donne-moi un exemple", langue: "fr", utiliserLlm: true });
@@ -220,13 +225,17 @@ test("échec Workers AI : repli Anthropic avec quota partagé et métadonnées e
   assert.equal(claude.appels[0].model, "claude-haiku-5-5");
 });
 
-test("une source inventée n'est jamais publiée", async () => {
+test("une citation inventée n'est jamais publiée : repli déterministe sur la page et ses repères", async () => {
   delete env.ANTHROPIC_API_KEY;
-  env.AI = creerWorkersAI({ langue: "fr", intention: "apprendre", source_ids: ["invente"], reponse: "Fausse réponse." });
+  env.AI = creerWorkersAI({ langue: "fr", intention: "apprendre", segments: [{ texte: "Fausse réponse.", citations: ["P99"] }] });
   await chat({ message: "sinus", langue: "fr", utiliserLlm: true });
   const r = await chat({ message: "Donne-moi un exemple", langue: "fr", utiliserLlm: true });
-  assert.equal(r.statut, 503);
-  assert.equal(r.donnees.sources, undefined);
+  assert.equal(r.statut, 200);
+  assert.equal(r.donnees.type, "conversation");
+  assert.equal(r.donnees.intention, "tuteur-repli");
+  assert.equal(r.donnees.cartes[0].type, "lieu");
+  assert.ok(r.donnees.sources.every((s) => s.type === "maquette"));
+  assert.equal(r.donnees.llm, undefined);
   assert.doesNotMatch(JSON.stringify(r.donnees), /Fausse réponse/);
 });
 
@@ -315,7 +324,7 @@ test("historique et contexte fournis par le client n'autorisent pas une question
 });
 
 test("quota 1 000 tokens persistant malgré un rechargement et une réinitialisation d'isolat", async () => {
-  const ai = creerWorkersAI({ langue: "fr", intention: "apprendre", source_ids: ["trigo-cercle"], reponse: "Le sinus donne la hauteur du point." }, 500);
+  const ai = creerWorkersAI({ langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus donne la hauteur du point.", citations: ["P1"] }] }, 500);
   env.AI = ai;
   await chat({ message: "sinus", langue: "fr", utiliserLlm: true });
   assert.equal((await chat({ message: "un exemple", langue: "fr", utiliserLlm: true })).donnees.llm.quota.consommes, 500);
@@ -331,7 +340,7 @@ test("quota 1 000 tokens persistant malgré un rechargement et une réinitialisa
 test("configuration : budget de session et budget par appel réglés par LIMITE_TOKENS_SESSION et MAX_TOKENS_APPEL", async () => {
   env.LIMITE_TOKENS_SESSION = "400";
   env.MAX_TOKENS_APPEL = "300";
-  const ai = creerWorkersAI({ langue: "fr", intention: "apprendre", source_ids: ["trigo-cercle"], reponse: "Le sinus donne la hauteur du point." }, 300);
+  const ai = creerWorkersAI({ langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus donne la hauteur du point.", citations: ["P1"] }] }, 300);
   env.AI = ai;
   await chat({ message: "sinus", langue: "fr", utiliserLlm: true });
   const premiere = await chat({ message: "un exemple", langue: "fr", utiliserLlm: true });
@@ -726,7 +735,7 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
     }
     return r;
   };
-  env.AI = creerWorkersAI({ langue: "fr", intention: "apprendre", reponse: "Le sinus donne la hauteur du point.", source_ids: ["trigo-cercle"] });
+  env.AI = creerWorkersAI({ langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus donne la hauteur du point.", citations: ["P1"] }] });
   _reinitialiser({ client: creerClaude({}) });
   const page = verifier(await chat({ message: "c'est quoi le théorème de Pythagore ?", langue: "fr" }), "maquette");
   assert.equal(page.donnees.sources[0].id, "pythagore", "la page servie est citée en premier");

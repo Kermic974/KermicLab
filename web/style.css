@@ -1659,3 +1659,6 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .pastille.pastille-proposition { background: var(--surface-2); color: var(--doux); border: 1px solid var(--bord); }
 .carte-repere p { margin: 0 0 4px; }
 .lia-reglage { margin: 12px 0; }
+/* Lia V4 : notes vers les passages cités. */
+.note-source { font-size: .7em; font-weight: 700; color: var(--accent); margin-left: 1px; }
+.numero-source { font-weight: 700; color: var(--accent); }

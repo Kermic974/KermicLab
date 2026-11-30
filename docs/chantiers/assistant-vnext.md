@@ -1,7 +1,7 @@
 # Assistant KermicLab vNext — « Lia, guide d'expédition »
 
 Statut : **propositions validées** par le propriétaire le 2026-11-30 ([ADR 0046](../decisions/0046-assistant-lia-guide-expedition.md)).
-Niveau de maturité : **V1 à V3 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia ; métiers et repères nationaux) ; V4 et V5 à faire.
+Niveau de maturité : **V1 à V4 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia ; métiers et repères nationaux ; tuteur IA à citations par passage) ; V5 à faire.
 Date : 2026-11-30. Périmètre : l'assistant public du chat (`/api/chat`), pas l'assistant administrateur (ADR 0035)
 ni l'agent À petits pas (`agent-petits-pas.md`).
 
@@ -147,7 +147,7 @@ Aucune nouvelle dépendance, aucune nouvelle table D1 : la progression reste loc
 | **V1 — Sources partout** (livrée) | contrat de citation sur toutes les réponses, cartes **Lieu**, **Tu es ici**, **Terrain d'entraînement**, test d'invariant | 0 | faible |
 | **V2 — Expéditions** (livrée) | intentions étendues, expéditions déterministes, boussole, trophées d'explorateur, compagnon visuel | 0 | faible |
 | **V3 — Destinations et données ouvertes** (livrée) | carte **Destination** (métiers), **Le savais-tu ?** réservé aux profils adultes | 0 | moyen : correspondances à relire |
-| **V4 — Tuteur IA v2** | passages numérotés, citations par segment, nouvelles relances fermées | quota existant | moyen : validation stricte des sorties |
+| **V4 — Tuteur IA v2** (livrée) | passages numérotés, citations par segment, nouvelles relances fermées | quota existant | moyen : validation stricte des sorties |
 | **V5 — Énigmes et chasse aux sources** | énigme du jour, chasse aux sources | 0 | faible |
 
 ## 6. Indicateurs
@@ -193,3 +193,11 @@ Le propriétaire a validé l'ensemble des propositions ci-dessous le 2026-11-30.
 - 1 093 des 1 131 métiers et 37 des 51 disciplines sont encore au statut `proposition` : la plupart des cartes portent
   « lien à relire ». La relecture du référentiel des métiers (chantier Métiers) les fera disparaître sans changer le code.
 - Trophée Visionnaire ajouté aux trophées d'explorateur (3 métiers découverts depuis le chat).
+
+## 11. V4 livrée : écarts avec le cadrage
+
+- Paramètre nommé `DOCUMENTS_TUTEUR` (et non `MAX_SOURCES_GUIDE`) : il fixe le nombre de documents fournis au tuteur.
+- Les sources citées pointent vers la page (sans ancre d'onglet : les pages n'en exposent pas encore) ; l'onglet et le
+  titre du passage figurent dans la description.
+- Découverte : le tuteur v1 ne recevait que le titre des pages du gabarit. La V4 corrige ce défaut.
+- Non essayé sur les vrais modèles depuis la session de développement : action manuelle consignée.

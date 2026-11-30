@@ -12,6 +12,7 @@ export const MESSAGES = {
     sessionLlmRequise: "Ouvre d'abord une notion depuis le chat. Le cookie technique de session doit être autorisé pour appliquer le quota IA.",
     quotaLlm: "La limite de tokens générés pour cette session est atteinte, ou une réponse est encore en cours. Les pages du catalogue restent accessibles.",
     indisponible: "Je ne peux pas répondre à cette question pour le moment. Essaie une question sur une notion de maths, par exemple le sinus ou le cosinus.",
+    tuteurRepli: (titre) => `Je n'ai pas pu préparer une réponse fiable, appuyée sur la page. Reprends « ${titre} » avec ces repères, ou choisis une autre relance.`,
     horsCatalogue: (titres, total = titres.length) => titres.length
       ? `Je n'ai pas encore de page sur ce sujet. Je sais déjà t'expliquer ${total > 1 ? `${total} notions, par exemple ` : ""}: ${titres.join(", ")}. Choisis une question ci-dessous pour commencer !`
       : "Je n'ai pas encore de page sur ce sujet. Reviens bientôt, de nouvelles notions arrivent !",
@@ -67,6 +68,7 @@ export const MESSAGES = {
     sessionLlmRequise: "First open a concept through the chat. The technical session cookie must be allowed to enforce the AI quota.",
     quotaLlm: "This session's limit of generated tokens has been reached, or a reply is still in progress. Catalogue pages remain available.",
     indisponible: "I can't answer that right now. Try a maths question, for example about sine or cosine.",
+    tuteurRepli: (titre) => `I couldn't prepare a reliable answer backed by the page. Go back to "${titre}" with these landmarks, or pick another follow-up.`,
     horsCatalogue: (titres, total = titres.length) => titres.length
       ? `I don't have a page on this topic yet. I can already explain ${total > 1 ? `${total} ideas, for example` : ""}: ${titres.join(", ")}. Pick a question below to get started!`
       : "I don't have a page on this topic yet. Come back soon, new ideas are on the way!",

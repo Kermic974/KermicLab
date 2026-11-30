@@ -73,3 +73,27 @@ Toujours aucune table, aucun texte conservé, aucune dépendance ni paramètre d
 
 Toujours aucune table ni texte conservé ; le champ `profil` n'est ni journalisé ni stocké. La page de confidentialité
 décrit les deux identifiants envoyés (notion ouverte, profil adulte).
+
+## Tranche V4 — tuteur IA à citations par passage (2026-11-30)
+
+Constat : pour les pages générées par le gabarit (presque tout le catalogue), le tuteur v1 ne recevait que le titre de
+la page, le contenu étant dans un script JSON retiré par `textePedagogique`.
+
+1. **Passages numérotés** (`documentsTuteur`, `worker/src/contexte-llm.js`) : le contenu embarqué
+   (`kermiclab-contenu`) est découpé onglet par onglet (niveaux d'explication, mémo, exercices, mise en situation ;
+   figures et réponses codées exclues) en passages de 600 caractères au plus, numérotés P1, P2… La page ouverte reçoit
+   6 000 caractères, chaque prérequis 1 500. Une page écrite à la main est découpée à partir de son texte publié.
+   Nombre de documents : paramètre `DOCUMENTS_TUTEUR` (1 à 3, défaut 2 : la page et un prérequis).
+2. **Prompt `tuteur-catalogue-v2`** (skill `tuteur` 2.0.0) : Lia se présente ; sortie JSON en `segments`
+   ({ texte, citations }) ; chaque segment cite 1 à 3 passages fournis. Le serveur rejette toute citation inconnue, tout
+   segment sans citation, tout lien, plus de 5 segments ; il construit lui-même une source par passage cité (page, onglet,
+   titre du passage, version) et numérote les notes dans l'ordre de première citation.
+3. **Trois nouvelles relances fermées** : « Raconte-moi une histoire », « Relie à la vraie vie », « Pose-moi une question
+   piège » (et l'anglais), avec une consigne chacune. Quatre relances sont proposées à la fois ; après une relance, les
+   quatre suivantes. Aucun texte libre n'atteint le modèle.
+4. **Repli sans IA** : sortie invalide ou fournisseurs indisponibles → réponse de type `conversation`
+   (`tuteur-repli`) avec les cartes de repérage et les sources de la page, au lieu d'une erreur 503. Le quota épuisé
+   garde sa réponse 429.
+
+Modèles, quotas, pseudonymisation et télémétrie inchangés. À essayer avec les vrais fournisseurs avant la production
+(`docs/actions-manuelles.md`).

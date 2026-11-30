@@ -661,6 +661,44 @@ test("Lia (V3) : « À quoi ça sert ? » ouvre le métier ; profil adulte envoy
   await contexte.close();
 });
 
+test("Lia (V4) : réponse du tuteur annotée [1] [2], sources numérotées par passage", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 800 } });
+  await simulerApi(page);
+  const passage = (note, id, titre, lieu) => ({ type: "maquette", id, titre, version: "1.2.0", langue: "fr", note, passage: `P${note}`, onglet: "explication", description: `${lieu} — v1.2.0`, url: `${api}/maquettes/${id}?lang=fr` });
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({
+      type: "reponse", texte: "Le grand côté s'appelle l'hypoténuse. Il fait face à l'angle droit.",
+      segments: [{ texte: "Le grand côté s'appelle l'hypoténuse.", notes: [1] }, { texte: "Il fait face à l'angle droit.", notes: [1, 2] }],
+      suggestions: ["Relie à la vraie vie", "Pose-moi une question piège"],
+      sources: [passage(1, "pythagore", "Le théorème de Pythagore", "Explication · Le théorème"), passage(2, "pythagore", "Le théorème de Pythagore", "S'entraîner · Vocabulaire")],
+      llm: {
+        fournisseur: "cloudflare-workers-ai", modele: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        harness: { nom: "KermicLab", version: "2.0.0", prompt: "tuteur-catalogue-v2", perimetre: "catalogue-kermiclab" },
+        quota: { limite: 1000, consommes: 220, restants: 780 }, repli: false, appels: []
+      }
+    })
+  }));
+  await page.goto(serveur.url);
+  await ouvrirConfiguration(page);
+  await page.locator("#llm-actif").check();
+  await page.click("#ouvrir-chat");
+  await page.fill("#question", "Explique plus simplement");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li").last();
+  await bulle.locator(".references-llm").waitFor();
+  assert.deepEqual(await bulle.locator(".texte .note-source").allTextContents(), ["[1]", "[1]", "[2]"]);
+  assert.equal(await bulle.locator(".texte").textContent(), "Le grand côté s'appelle l'hypoténuse.[1] Il fait face à l'angle droit.[1][2]");
+  assert.deepEqual(await bulle.locator(".references-llm .numero-source").allTextContents(), ["[1] ", "[2] "]);
+  assert.match(await bulle.locator(".references-llm li").nth(1).textContent(), /S'entraîner · Vocabulaire — v1\.2\.0/);
+  assert.deepEqual(await bulle.locator(".relances .puce").allTextContents(), ["Relie à la vraie vie", "Pose-moi une question piège"]);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await capturer(page, "chat-lia-tuteur-notes");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche sans accents, ouverture directe", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 800 } });
   const requetes = await simulerApi(page);
