@@ -719,6 +719,7 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
     assert.ok(Array.isArray(r.donnees.sources) && r.donnees.sources.length > 0, `${cas} : aucune source`);
     for (const s of r.donnees.sources) {
       if (s.type === "kermiclab") { assert.equal(s.chemin, "confidentialite.html", cas); continue; }
+      if (s.type === "donnees-ouvertes") { assert.match(s.url, /^https:\/\/(?:www\.)?data\.(?:gouv|education\.gouv)\.fr\//, cas); assert.match(s.description, /Licence/, cas); continue; }
       assert.equal(s.type, "maquette", cas);
       assert.match(s.url, /^https:\/\/api\.kermiclab\.test\/maquettes\/[a-z0-9-]+\?lang=(fr|en)$/, cas);
       assert.equal(s.version, versions.get(s.id), `${cas} : ${s.id}`);
@@ -733,6 +734,10 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
   for (const message of ["bonjour", "que sais-tu faire ?", "merci", "au revoir", "quels jeux as-tu ?", "c'est quoi les labs ?", "où j'en suis ?"]) {
     verifier(await chat({ message, langue: "fr" }), message);
   }
+  verifier(await chat({ message: "À quoi ça sert ?", langue: "fr", notion: "pythagore" }), "destination");
+  verifier(await chat({ message: "À quoi ça sert ?", langue: "fr", notion: "calcul-mental-cm", profil: "adulte" }), "destination adulte");
+  verifier(await chat({ message: "Lance une expédition", langue: "fr", notion: "pythagore" }), "expédition");
+  verifier(await chat({ message: "Et après ?", langue: "fr" }), "repérage sans notion");
   verifier(await chat({ message: "parle-moi des dinosaures du crétacé", langue: "fr" }), "hors catalogue");
   verifier(await chat({ message: "Explique plus simplement", langue: "en" }), "relance sans IA");
   verifier(await chat({ message: "", langue: "fr" }), "vide");
@@ -773,4 +778,29 @@ test("Lia (V2) : repérage sur la notion ouverte, sans modèle, avec sources ; i
   }
   assert.equal(claude.appels.length, 0);
   assert.equal(github.issues.length, 0);
+});
+
+test("Lia (V3) : « À quoi ça sert ? » cite les métiers et leurs sources ; repère national seulement pour un adulte", async () => {
+  const { GUIDE_DONNEES } = await import("../../worker/src/generated/guide-donnees.js");
+  const r = await chat({ message: "À quoi ça sert ?", langue: "fr", notion: "pythagore" });
+  assert.equal(r.donnees.intention, "guide-a-quoi-ca-sert");
+  const carte = r.donnees.cartes[0];
+  assert.equal(carte.type, "destination");
+  assert.deepEqual(carte.metiers, GUIDE_DONNEES.destinations.pythagore);
+  assert.deepEqual(r.donnees.sources.filter((s) => s.type === "donnees-ouvertes").map((s) => s.id), GUIDE_DONNEES.sourcesMetiers.map((s) => s.id));
+  assert.ok(r.donnees.sources.some((s) => s.type === "donnees-ouvertes" && /Onisep/.test(s.titre) && /ODbL/.test(s.description)), "attribution ODbL");
+  assert.equal(r.donnees.cartes.some((c) => c.type === "repere"), false, "pas de repère sans profil adulte");
+  const id = Object.keys(GUIDE_DONNEES.reperes).find((n) => GUIDE_DONNEES.destinations[n]);
+  const question = (await import("../../worker/src/generated/catalogue.js")).CATALOGUE.index.maquettes.find((m) => m.id === id).questions[0];
+  assert.equal((await chat({ message: question, langue: "fr" })).donnees.cartes.some((c) => c.type === "repere"), false, "élève : pas de pourcentage");
+  const page = (await chat({ message: question, langue: "fr", profil: "adulte" })).donnees;
+  assert.equal(page.maquette.id, id);
+  const repere = page.cartes.find((c) => c.type === "repere");
+  assert.equal(repere.taux, GUIDE_DONNEES.reperes[id].taux);
+  assert.ok(page.sources.some((s) => s.type === "donnees-ouvertes" && s.url === GUIDE_DONNEES.reperes[id].source.url), "source DEPP du repère");
+  const en = await chat({ message: "What is it for?", langue: "en", notion: "pythagore" });
+  assert.match(en.donnees.texte, /is used in real jobs/);
+  assert.ok(en.donnees.sources.some((s) => /licence · extracted on/.test(s.description)));
+  const page2 = await chat({ message: "c'est quoi le théorème de Pythagore ?", langue: "fr" });
+  assert.deepEqual(page2.donnees.suggestions.slice(0, 2), ["Lance une expédition", "À quoi ça sert ?"]);
 });

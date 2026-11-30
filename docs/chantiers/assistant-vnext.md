@@ -1,7 +1,7 @@
 # Assistant KermicLab vNext — « Lia, guide d'expédition »
 
 Statut : **propositions validées** par le propriétaire le 2026-11-30 ([ADR 0046](../decisions/0046-assistant-lia-guide-expedition.md)).
-Niveau de maturité : **V1 et V2 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia) ; V3 à V5 à faire.
+Niveau de maturité : **V1 à V3 livrées** (sources partout, cartes de repérage ; expéditions, boussole, trophées d'explorateur, visage de Lia ; métiers et repères nationaux) ; V4 et V5 à faire.
 Date : 2026-11-30. Périmètre : l'assistant public du chat (`/api/chat`), pas l'assistant administrateur (ADR 0035)
 ni l'agent À petits pas (`agent-petits-pas.md`).
 
@@ -146,7 +146,7 @@ Aucune nouvelle dépendance, aucune nouvelle table D1 : la progression reste loc
 |---|---|---|---|
 | **V1 — Sources partout** (livrée) | contrat de citation sur toutes les réponses, cartes **Lieu**, **Tu es ici**, **Terrain d'entraînement**, test d'invariant | 0 | faible |
 | **V2 — Expéditions** (livrée) | intentions étendues, expéditions déterministes, boussole, trophées d'explorateur, compagnon visuel | 0 | faible |
-| **V3 — Destinations et données ouvertes** | carte **Destination** (métiers), **Le savais-tu ?** réservé aux profils adultes | 0 | moyen : correspondances à relire |
+| **V3 — Destinations et données ouvertes** (livrée) | carte **Destination** (métiers), **Le savais-tu ?** réservé aux profils adultes | 0 | moyen : correspondances à relire |
 | **V4 — Tuteur IA v2** | passages numérotés, citations par segment, nouvelles relances fermées | quota existant | moyen : validation stricte des sorties |
 | **V5 — Énigmes et chasse aux sources** | énigme du jour, chasse aux sources | 0 | faible |
 
@@ -184,3 +184,12 @@ Le propriétaire a validé l'ensemble des propositions ci-dessous le 2026-11-30.
 - Le trophée Éclaireur compte les matières des notions découvertes (progression locale), pas seulement celles ouvertes
   depuis le chat.
 - Le bouton flottant du chat garde son robot (repère connu des utilisateurs) ; le visage de Lia apparaît dans le fil.
+
+## 10. V3 livrée : écarts avec le cadrage
+
+- Programmes officiels non affichés : le jeu DGESCO publié s'arrête aux textes de 2020-2021 pour l'école et le
+  collège ; les citer induirait en erreur. À reprendre quand le jeu sera à jour.
+- Destinations calculées pour 370 notions sur 477 ; repères nationaux pour 40 notions (primaire, CP à CM2).
+- 1 093 des 1 131 métiers et 37 des 51 disciplines sont encore au statut `proposition` : la plupart des cartes portent
+  « lien à relire ». La relecture du référentiel des métiers (chantier Métiers) les fera disparaître sans changer le code.
+- Trophée Visionnaire ajouté aux trophées d'explorateur (3 métiers découverts depuis le chat).

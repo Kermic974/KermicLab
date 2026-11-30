@@ -98,3 +98,35 @@ test("repérage (V2) : avant, après, jeu lié, expédition ; notion inconnue �
   if (sansPrerequis) assert.equal(reperage(index, "avant", sansPrerequis.id).trouve, false);
   assert.equal(reperage(index, "avant", "inconnue"), null);
 });
+
+test("données de Lia (V3) : destinations bornées, statut proposition, repères avec leur source DEPP", async () => {
+  const { destinationsParNotion, reperesAvecSources, slugSource, MAX_METIERS } = await import("../../scripts/lib/guide-donnees.mjs");
+  const donnees = {
+    disciplines: [{ id: "geo", nom: "Géométrie", notions: ["notion.m.pythagore"], correspondance: "v5" }, { id: "x", nom: "X", notions: ["notion.m.pythagore"], correspondance: "proposition" }],
+    metiers: [
+      { id: "b", nom: "Bêta", disciplines: ["x"], correspondance: "v5" },
+      { id: "a", nom: "Alpha", disciplines: ["geo"], correspondance: "v5", gestes: ["Mesurer"], perspectives: { palier: "faible" } },
+      { id: "c", nom: "Gamma", disciplines: ["geo"], correspondance: "v5", perspectives: { palier: "fort" } },
+      { id: "d", nom: "Delta", disciplines: ["geo", "x"], correspondance: "proposition" }
+    ]
+  };
+  const r = destinationsParNotion(donnees, { notions: { pythagore: "notion.m.pythagore" } });
+  assert.deepEqual(r.pythagore.map((m) => m.id), ["c", "a", "b"].slice(0, MAX_METIERS));
+  assert.deepEqual(r.pythagore[1], { id: "a", nom: "Alpha", discipline: "Géométrie", geste: "Mesurer", proposition: false });
+  assert.equal(r.pythagore[2].proposition, true);
+  assert.equal(slugSource("France Travail-Enquête Besoins en main-d'œuvre"), "france-travail-enquete-besoins-en-main-d-oeuvre");
+  const reperes = reperesAvecSources({ statut: "proposition", licence: "LO", reperes: { n: { taux: 40, niveau: "CM2", competence: "c", annee: "2025" }, sansJeu: { taux: 1, niveau: "6e" } } },
+    { extrait_le: "2026-11-27", jeux: [{ id: "fr-en-evaluations_nationales_cm2_region", url: "https://data.education.gouv.fr/x/" }] });
+  assert.deepEqual(Object.keys(reperes), ["n"]);
+  assert.equal(reperes.n.source.url, "https://data.education.gouv.fr/x/");
+  assert.equal(reperes.n.proposition, true);
+});
+
+test("« À quoi ça sert ? » (V3) : carte de destination issue des données générées", async () => {
+  const { carteDestination, reperage } = await import("../../worker/src/guide.js");
+  const donnees = { destinations: { pythagore: [{ id: "m", nom: "M", proposition: false }] } };
+  assert.deepEqual(carteDestination(index, "pythagore", donnees), { type: "destination", notion: { id: "pythagore", titre: parId.get("pythagore").titre }, metiers: donnees.destinations.pythagore });
+  assert.equal(carteDestination(index, "fractions", donnees), null);
+  const r = reperage(index, "a-quoi-ca-sert", "pythagore");
+  assert.ok(r.donnees.length > 0, "sources du référentiel des métiers");
+});

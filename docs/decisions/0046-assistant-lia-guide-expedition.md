@@ -50,3 +50,26 @@
    l'assistant se présente sous le nom de Lia. Le prompt du tuteur IA est inchangé (V4).
 
 Toujours aucune table, aucun texte conservé, aucune dépendance ni paramètre de configuration.
+
+## Tranche V3 — destinations métiers et repères nationaux (2026-11-30)
+
+1. **Données calculées au build** (`scripts/lib/guide-donnees.mjs` → `worker/src/generated/guide-donnees.js`, non
+   versionné) : pour chaque notion, au plus 3 métiers reliés par la chaîne notion → discipline → métier du référentiel
+   (ADR 0041, 0042, 0045), correspondances relues d'abord, puis perspectives BMO les plus fortes ; les sources du
+   référentiel (ONISEP Idéo, ODbL ; France Travail ROME 4.0 et BMO, Licence Ouverte) ; les repères nationaux DEPP
+   (ADR 0044) avec l'adresse du jeu de leur niveau.
+2. **« À quoi ça sert ? »** (nouvelle intention de repérage) : carte `destination` (métier, discipline, un geste
+   professionnel, mention « lien à relire » si une des deux correspondances est au statut `proposition`), sources de
+   type `donnees-ouvertes` (producteur, jeu, licence, date d'extraction, adresse). Le navigateur n'affiche que les
+   adresses https de `www.data.gouv.fr`, `data.gouv.fr` et `data.education.gouv.fr`. Un clic ouvre le métier dans
+   l'Espace Métiers et compte pour le trophée **Visionnaire** (3 métiers découverts).
+3. **« Le savais-tu ? »** réservé aux adultes (arbitrage du propriétaire) : l'interrupteur « Je suis un adulte (parent,
+   enseignant) » de l'écran Profil, gardé sur l'appareil, ajoute `profil: "adulte"` à la demande. Ce n'est pas une
+   autorisation (la donnée est publique) mais un choix pédagogique : un élève ne voit pas ces pourcentages. La carte
+   `repere` (taux, niveau, compétence, année) accompagne la page servie et « À quoi ça sert ? », avec sa source DEPP et,
+   tant que la table de correspondance n'est pas relue, la mention « proposé par KermicLab, à relire ».
+4. **Écarté** : les programmes officiels (le jeu DGESCO s'arrête aux textes de 2020-2021 pour l'école et le collège,
+   ADR 0044) ; le ton adapté à l'âge, reporté.
+
+Toujours aucune table ni texte conservé ; le champ `profil` n'est ni journalisé ni stocké. La page de confidentialité
+décrit les deux identifiants envoyés (notion ouverte, profil adulte).

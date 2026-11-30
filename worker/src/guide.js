@@ -3,6 +3,7 @@
 // ce qui vient avant, ce qui vient après, le jeu qui l'entraîne). Tout vient de l'index du catalogue visible ; rien
 // ne vient du navigateur. Les sources sont toujours construites ici, jamais par un modèle.
 import { routerLocal } from "./router.js";
+import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
 
 /** Plafonds d'affichage des cartes (V1) : peu d'éléments, pour rester lisible sur mobile. */
 export const MAX_AMONT = 3;
@@ -39,6 +40,34 @@ export function sourceMaquette(maquette, langue, origine) {
 export function sourceKermiclab(id, langue) {
   const [titre, description] = (TITRES_KERMICLAB[langue] ?? TITRES_KERMICLAB.fr)[id];
   return { type: "kermiclab", id, titre, description, chemin: PAGES_KERMICLAB[id] };
+}
+
+/**
+ * Source « données ouvertes » (V3) : jeu publié par un producteur public (ONISEP, France Travail, DEPP), avec sa
+ * licence et sa date d'extraction, comme l'exigent l'ODbL et la Licence Ouverte. Adresse construite au build.
+ */
+export function sourceDonnees(s, langue) {
+  const description = langue === "en" ? `${s.licence} licence · extracted on ${s.date}` : `Licence ${s.licence} · extrait du ${s.date}`;
+  return { type: "donnees-ouvertes", id: s.id, titre: `${s.producteur} — ${s.nom}`, description, url: s.url };
+}
+
+/** « À quoi ça sert ? » (V3) : métiers reliés à la notion par le référentiel des métiers, ou null. */
+export function carteDestination(index, id, donnees = GUIDE_DONNEES) {
+  const m = relations(index).parId.get(id);
+  const metiers = donnees.destinations?.[id];
+  if (!m || !metiers?.length) return null;
+  return { type: "destination", notion: lien(m), metiers };
+}
+
+/**
+ * « Le savais-tu ? » (V3, profils adultes seulement) : repère national de maîtrise de la compétence la moins maîtrisée
+ * qui vise la notion (ADR 0044), et sa source DEPP. Rien pour une notion sans repère.
+ */
+export function carteRepere(id, donnees = GUIDE_DONNEES) {
+  const r = donnees.reperes?.[id];
+  if (!r) return null;
+  const { source, ...repere } = r;
+  return { carte: { type: "repere", ...repere }, source };
 }
 
 /** Accès par identifiant et prérequis inverses (« ce qui vient après »), calculés une fois par index. */
@@ -95,7 +124,8 @@ export function cartesMaquette(index, id) {
 
 /** Identifiants des fiches citées par des cartes, dans l'ordre d'apparition. */
 export function idsDesCartes(cartes) {
-  const liens = (c) => (c.type === "lieu" ? [c.id] : c.type === "tu-es-ici" ? [...c.amont, ...c.aval] : c.type === "expedition" ? c.etapes : c.liens ?? []);
+  const liens = (c) => (c.type === "lieu" ? [c.id] : c.type === "tu-es-ici" ? [...c.amont, ...c.aval] : c.type === "expedition" ? c.etapes
+    : c.type === "destination" ? [c.notion] : c.liens ?? []);
   return cartes.flatMap((c) => liens(c).map((x) => x.id ?? x));
 }
 
@@ -200,6 +230,9 @@ export function reperage(index, intention, id) {
   else if (intention === "apres" && ici?.aval.length) carte = { ...ici, amont: [] };
   else if (intention === "jeu-lie" && entrainement) carte = entrainement;
   else if (intention === "expedition") carte = expedition(index, id);
+  else if (intention === "a-quoi-ca-sert") carte = carteDestination(index, id);
   const choisies = carte ? [carte] : [];
-  return { notion: lien(m), cartes: choisies, ids: [m.id, ...idsDesCartes(choisies)], trouve: Boolean(carte) };
+  // Une destination cite le référentiel des métiers (ONISEP, France Travail) en plus de la page.
+  const donnees = carte?.type === "destination" ? GUIDE_DONNEES.sourcesMetiers ?? [] : [];
+  return { notion: lien(m), cartes: choisies, ids: [m.id, ...idsDesCartes(choisies)], donnees, trouve: Boolean(carte) };
 }

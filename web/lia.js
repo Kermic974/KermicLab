@@ -12,8 +12,10 @@ const IDENTIFIANT = /^[a-z0-9][a-z0-9-]{0,79}$/;
 export const TROPHEES = Object.freeze([
   { id: "lia-enqueteur", icone: "🔎", cible: 10 },
   { id: "lia-cartographe", icone: "🗺️", cible: 1 },
-  { id: "lia-eclaireur", icone: "🔭", cible: 3 }
+  { id: "lia-eclaireur", icone: "🔭", cible: 3 },
+  { id: "lia-visionnaire", icone: "💼", cible: 3 }
 ]);
+export const MAX_METIERS = 100;
 
 const ids = (v, max) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && IDENTIFIANT.test(x)))].slice(0, max) : []);
 
@@ -26,7 +28,7 @@ export function normaliserEtat(brut) {
     const liste = ids(etapes, MAX_ETAPES);
     if (IDENTIFIANT.test(cible) && liste.length) expeditions[cible] = liste;
   }
-  return { sources: ids(b.sources, MAX_SOURCES), expeditions };
+  return { sources: ids(b.sources, MAX_SOURCES), expeditions, metiers: ids(b.metiers, MAX_METIERS) };
 }
 
 /** Une source citée ouverte par l'utilisateur (identifiant de page ou de règle) : comptée une seule fois. */
@@ -34,6 +36,13 @@ export function noterSource(etat, id) {
   const e = normaliserEtat(etat);
   if (!IDENTIFIANT.test(String(id)) || e.sources.includes(id) || e.sources.length >= MAX_SOURCES) return e;
   return { ...e, sources: [...e.sources, id] };
+}
+
+/** Un métier découvert depuis « À quoi ça sert ? » (trophée Visionnaire, V3) : compté une seule fois. */
+export function noterMetier(etat, id) {
+  const e = normaliserEtat(etat);
+  if (!IDENTIFIANT.test(String(id)) || e.metiers.includes(id) || e.metiers.length >= MAX_METIERS) return e;
+  return { ...e, metiers: [...e.metiers, id] };
 }
 
 /** Suivre une expédition (carte renvoyée par le chat) : ses étapes, dans l'ordre, la cible en dernier. */
@@ -56,12 +65,12 @@ export function avancement(etapes, acquise) {
 
 /**
  * Trophées d'explorateur : Enquêteur (sources citées ouvertes), Cartographe (expédition terminée), Éclaireur (notions
- * découvertes dans plusieurs matières). `textes(id)` → { nom, description } dans la langue courante.
+ * découvertes dans plusieurs matières), Visionnaire (métiers découverts depuis « À quoi ça sert ? », V3). `textes(id)` → { nom, description } dans la langue courante.
  */
 export function badges(etat, { acquise, matieres }, textes) {
   const e = normaliserEtat(etat);
   const terminees = Object.values(e.expeditions).filter((etapes) => avancement(etapes, acquise).faites === etapes.length).length;
-  const valeurs = { "lia-enqueteur": e.sources.length, "lia-cartographe": terminees, "lia-eclaireur": new Set(matieres).size };
+  const valeurs = { "lia-enqueteur": e.sources.length, "lia-cartographe": terminees, "lia-eclaireur": new Set(matieres).size, "lia-visionnaire": e.metiers.length };
   return TROPHEES.map(({ id, icone, cible }) => ({
     id, icone, ...textes(id), actuel: Math.min(valeurs[id], cible), cible, obtenu: valeurs[id] >= cible
   }));

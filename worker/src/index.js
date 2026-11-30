@@ -19,7 +19,7 @@ import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
 import { intentionConversation, intentionGuide } from "./conversation.js";
-import { cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceKermiclab, sourcesDePages } from "./guide.js";
+import { carteDestination, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { injecterOriginesParent, originesParent } from "./origines-pages.js";
@@ -209,11 +209,22 @@ function urlMaquette(requete, id, langue) {
 }
 
 /**
+ * « Le savais-tu ? » (Lia V3) : repère national réservé aux profils adultes. `profil` est une préférence d'affichage
+ * choisie sur l'appareil (pas une autorisation : la donnée est publique) ; un élève ne voit pas ces pourcentages.
+ */
+function avecRepereAdulte(donnees, id, profil, langue) {
+  if (profil !== "adulte") return donnees;
+  const r = carteRepere(id);
+  if (!r) return donnees;
+  return { ...donnees, cartes: [...(donnees.cartes ?? []), r.carte], sources: [...(donnees.sources ?? []), sourceDonnees(r.source, langue)] };
+}
+
+/**
  * Repérage (Lia V2) sur la notion que le navigateur indique comme ouverte. Cet identifiant ne sert qu'à choisir des
  * fiches publiques de l'index visible : il n'autorise rien (ni IA, ni donnée). Inconnu ou absent → invitation à ouvrir
  * une notion, avec des questions du catalogue.
  */
-function reponseGuide(env, langue, origine, intention, notion) {
+function reponseGuide(env, langue, origine, intention, notion, profil) {
   const t = messages(langue);
   const index = catalogueDe(env).index;
   const id = typeof notion === "string" && /^[a-z0-9-]{1,80}$/.test(notion) ? notion : null;
@@ -225,16 +236,17 @@ function reponseGuide(env, langue, origine, intention, notion) {
   const carte = r.cartes[0];
   const texte = !r.trouve ? t.guide.vide[intention](r.notion.titre)
     : intention === "expedition" ? t.guide.expedition(r.notion.titre, carte.etapes.length) : t.guide[intention](r.notion.titre);
-  const relances = { avant: t.suggestionAvant, apres: t.suggestionApres, "jeu-lie": t.suggestionJeuLie, expedition: t.suggestionExpedition };
-  return {
+  const relances = { "a-quoi-ca-sert": t.suggestionMetiers, apres: t.suggestionApres, expedition: t.suggestionExpedition, avant: t.suggestionAvant, "jeu-lie": t.suggestionJeuLie };
+  const donnees = {
     type: "conversation", intention: `guide-${intention}`, texte, cartes: r.cartes,
     suggestions: Object.entries(relances).filter(([cle]) => cle !== intention).map(([, q]) => q).slice(0, MAX_RELANCES),
-    sources: sourcesDePages(index, r.ids, langue, origine)
+    sources: [...sourcesDePages(index, r.ids, langue, origine), ...r.donnees.map((s) => sourceDonnees(s, langue))]
   };
+  return intention === "a-quoi-ca-sert" ? avecRepereAdulte(donnees, r.notion.id, profil, langue) : donnees;
 }
 
 /** Réponse "maquette servie" + signalement éventuel d'une traduction manquante. */
-async function servirMaquette(requete, env, ctx, { id, langue, question, routage }) {
+async function servirMaquette(requete, env, ctx, { id, langue, question, routage, profil }) {
   const m = maquetteParId(env, id);
   const traduite = m.langues.includes(langue);
   ctx.waitUntil(journaliser(env, { type: "maquette_servie", maquetteId: id, sujet: m.sujet, langue, routage }));
@@ -251,15 +263,18 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
   // Lia, guide d'expédition (V1) : cartes de repérage et sources, déterministes, tirées de l'index visible.
   const cartes = cartesMaquette(index, id);
   // V2 : une notion qui a un chemin propose d'abord de lancer une expédition vers elle (reconnue sans modèle).
-  const relanceGuide = expedition(index, id)?.etapes.length > 1 ? [t.suggestionExpedition] : [];
-  return {
+  const relanceGuide = [
+    ...(expedition(index, id)?.etapes.length > 1 ? [t.suggestionExpedition] : []),
+    ...(carteDestination(index, id) ? [t.suggestionMetiers] : [])
+  ].slice(0, MAX_RELANCES - 1);
+  return avecRepereAdulte({
     type: "maquette",
     cartes,
     sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin),
     suggestions: [...relanceGuide, ...suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES - relanceGuide.length })],
     texte: traduite ? t.maquette(m.titre) : `${t.traductionManquante} ${t.maquette(m.titre)}`,
     maquette: { id: m.id, titre: m.titre, version: m.version, langue: traduite ? langue : "fr", url: urlMaquette(requete, m.id, traduite ? langue : "fr") }
-  };
+  }, id, profil, langue);
 }
 
 /** Contrat de citation : toute réponse du chat porte au moins une source (hors erreur technique), voir guide.js. */
@@ -298,7 +313,7 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   // 1. Routage déterministe par mots-clés (zéro token).
   const idLocal = routerLocal(message, catalogueDe(env).index);
   if (idLocal) {
-    const donnees = await servirMaquette(requete, env, ctx, { id: idLocal, langue, question: message, routage: "mots-cles" });
+    const donnees = await servirMaquette(requete, env, ctx, { id: idLocal, langue, question: message, routage: "mots-cles", profil: corps?.profil });
     let cookie;
     if (tuteurActif) {
       try {
@@ -323,7 +338,7 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   const demandeGuide = intentionGuide(message);
   if (demandeGuide) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: `guide-${demandeGuide}` }));
-    return { statut: 200, donnees: reponseGuide(env, langue, origine, demandeGuide, corps?.notion) };
+    return { statut: 200, donnees: reponseGuide(env, langue, origine, demandeGuide, corps?.notion, corps?.profil) };
   }
 
   // 3. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.

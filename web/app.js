@@ -55,6 +55,8 @@ const CLE_THEME = "kermiclab:theme";
 const CLE_CAHIERS = "kermiclab:cahiers";
 const TYPES_CAHIERS = ["brouillon", "fiches", "vacances", "exercices"];
 const CLE_LLM = "kermiclab:llm:actif";
+/** Lia V3 : profil d'affichage « adulte » (parent, enseignant), choisi sur l'appareil, jamais une autorisation. */
+const CLE_LIA_ADULTE = "kermiclab:lia:adulte";
 const DEFI_BONNES = [1, 0, 1, 0, 0];
 const CLE_DEFI_IA = "kermiclab:defi:ia-par-jour";
 const CLE_DEFI_COMPTE = "kermiclab:defi:ia-generations";
@@ -4654,6 +4656,8 @@ function ajouterRelances(bulle, questions, cleTitre) {
 
 /** Pages du site citables par l'assistant (liste fermée, comme PAGES_KERMICLAB dans worker/src/guide.js). */
 const PAGES_SOURCES = new Set(["confidentialite.html"]);
+/** Portails de données ouvertes citables (Lia V3 : ONISEP et France Travail sur data.gouv.fr, DEPP sur data.education). */
+const HOTES_DONNEES = new Set(["www.data.gouv.fr", "data.gouv.fr", "data.education.gouv.fr"]);
 
 /**
  * Adresse d'une source citée, ou null si elle n'est pas autorisée : une page du catalogue servie par l'API
@@ -4663,6 +4667,10 @@ function urlSource(source) {
   try {
     if (source?.type === "kermiclab") {
       return PAGES_SOURCES.has(source.chemin) ? new URL(source.chemin, document.baseURI) : null;
+    }
+    if (source?.type === "donnees-ouvertes") {
+      const url = new URL(source.url);
+      return url.protocol === "https:" && HOTES_DONNEES.has(url.hostname) ? url : null;
     }
     const url = new URL(source.url, etat.config.apiUrl || location.origin);
     const origineApi = new URL(etat.config.apiUrl || location.origin).origin;
@@ -4736,6 +4744,16 @@ function cartesGuide(cartes) {
         if (rangee.childElementCount) carte.append(element("p", { classe: "carte-guide-etiquette", cle }), rangee);
       }
       if (carte.childElementCount > 1) bloc.append(carte);
+    } else if (c.type === "destination") {
+      const carte = carteDestination(c);
+      if (carte) bloc.append(carte);
+    } else if (c.type === "repere") {
+      if (!Number.isFinite(c.taux) || typeof c.competence !== "string" || typeof c.niveau !== "string") continue;
+      const carte = element("section", { classe: "carte-guide carte-repere" });
+      carte.append(element("h3", { cle: "guideSavaisTu" }),
+        element("p", { texte: t("guideRepere", { niveau: c.niveau, annee: String(c.annee ?? ""), taux: String(c.taux).replace(".", etat.langue === "fr" ? "," : "."), competence: c.competence }) }));
+      if (c.proposition) carte.append(element("p", { classe: "doux petit", cle: "guideCorrespondanceProposee" }));
+      bloc.append(carte);
     } else if (c.type === "expedition") {
       const carte = carteExpedition(c);
       if (carte) bloc.append(carte);
@@ -4791,6 +4809,39 @@ function carteExpedition(c) {
   return carte;
 }
 
+/**
+ * « À quoi ça sert ? » (Lia V3) : métiers reliés à la notion. Un clic ouvre le métier dans l'Espace Métiers et compte
+ * pour le trophée Visionnaire. Les correspondances non relues sont signalées « à relire ».
+ */
+function carteDestination(c) {
+  const metiersValides = (Array.isArray(c.metiers) ? c.metiers : [])
+    .filter((m) => typeof m?.id === "string" && IDENTIFIANT_NOTION.test(m.id) && typeof m.nom === "string").slice(0, 3);
+  if (!metiersValides.length) return null;
+  const carte = element("section", { classe: "carte-guide carte-destination" });
+  carte.append(element("h3", { cle: "guideDestination" }));
+  const liste = element("ul", { classe: "destinations" });
+  for (const m of metiersValides) {
+    const li = element("li");
+    const b = element("button", { classe: "puce puce-guide", texte: m.nom, attributs: { type: "button", "data-guide-metier": m.id } });
+    b.addEventListener("click", () => void ouvrirMetierDepuisChat(m.id));
+    li.append(b);
+    const details = [typeof m.geste === "string" ? m.geste : null, typeof m.discipline === "string" ? m.discipline : null].filter(Boolean).join(" · ");
+    if (details) li.append(element("span", { classe: "doux petit", texte: details }));
+    if (m.proposition === true) li.append(element("span", { classe: "pastille pastille-proposition", cle: "guideARelire" }));
+    liste.append(li);
+  }
+  carte.append(liste);
+  return carte;
+}
+
+async function ouvrirMetierDepuisChat(id) {
+  modifierLia((e) => lia.noterMetier(e, id));
+  if ($("#panneau-chat").classList.contains("plein-ecran") || window.matchMedia?.("(max-width: 720px)").matches) fermerChat();
+  naviguer("metiers");
+  await ouvrirMetiers();
+  if (espaceMetiers.carte?.donnees.metiers.some((m) => m.id === id) && espaceMetiers.selection?.id !== id) choisirMetiers({ type: "metier", id });
+}
+
 /** État local de Lia (module « lia » des trophées). */
 const etatLia = () => lia.normaliserEtat(etat.trophees?.[lia.MODULE]?.etat);
 
@@ -4804,7 +4855,7 @@ function matieresDecouvertes() {
  * une première interaction avec Lia (source ouverte, expédition suivie) : les autres écrans gardent leur état vide.
  */
 function actualiserLia(etatSuivant = etatLia(), { annoncer = true } = {}) {
-  if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length) return;
+  if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length && !etatSuivant.metiers.length) return;
   const avant = new Set((etat.trophees[lia.MODULE]?.badges ?? []).filter((b) => b.obtenu).map((b) => b.id));
   const module = lia.instantane(etatSuivant, { acquise, matieres: matieresDecouvertes() },
     (id) => ({ nom: t(`badge_${id}`), description: t(`badge_${id}_desc`) }));
@@ -5581,7 +5632,9 @@ async function envoyer(question, { dejaAffichee = false } = {}) {
       headers: { "content-type": "application/json", ...enteteFamille() },
       // La notion ouverte sert seulement au repérage de Lia (« Et après ? », expédition) : un identifiant public.
       body: JSON.stringify({ message: question, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
-        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        // Lia V3 : un profil adulte reçoit aussi les repères nationaux (« Le savais-tu ? »).
+        ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
     });
     const donnees = await r.json();
     attente.remove();
@@ -5745,6 +5798,8 @@ async function demarrer() {
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });
+  $("#lia-adulte").checked = lireCle(preferences(), CLE_LIA_ADULTE) === "true";
+  $("#lia-adulte").addEventListener("change", (e) => ecrireCle(preferences(), CLE_LIA_ADULTE, String(e.currentTarget.checked)));
   $("#defi-ia-par-jour").addEventListener("change", (e) => {
     ecrireCle(preferences(), CLE_DEFI_IA, e.currentTarget.value);
     rafraichirReglageDefi();

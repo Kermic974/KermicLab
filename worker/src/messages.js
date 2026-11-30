@@ -19,7 +19,7 @@ export const MESSAGES = {
     traductionManquante: "Cette page n'existe pas encore dans ta langue : voici la version française.",
     conversation: {
       salutation: "Bonjour ! Je suis Lia, et je t'accompagne pour explorer KermicLab. Écris ce que tu veux comprendre (maths, sciences, histoire, jeux…) : je t'ouvre une page interactive et je te montre d'où vient la notion et où elle mène. Choisis une idée ci-dessous ou pose ta propre question !",
-      aide: (total) => `Je connais ${total} notion${total > 1 ? "s" : ""}. Écris simplement ce que tu veux comprendre, par exemple « c'est quoi le sinus ? » : je t'ouvre une page avec une explication, un jeu et une mise en situation. Sur une notion ouverte, demande-moi « Qu'est-ce que je dois savoir avant ? », « Et après ? » ou « Lance une expédition ». Si l'IA est activée dans ton profil, tu peux aussi me demander « Explique plus simplement », « Donne-moi un exemple » ou « Propose un petit défi ». Je peux enfin te parler des jeux, des labs et de ta progression.`,
+      aide: (total) => `Je connais ${total} notion${total > 1 ? "s" : ""}. Écris simplement ce que tu veux comprendre, par exemple « c'est quoi le sinus ? » : je t'ouvre une page avec une explication, un jeu et une mise en situation. Sur une notion ouverte, demande-moi « Qu'est-ce que je dois savoir avant ? », « Et après ? », « À quoi ça sert ? » ou « Lance une expédition ». Si l'IA est activée dans ton profil, tu peux aussi me demander « Explique plus simplement », « Donne-moi un exemple » ou « Propose un petit défi ». Je peux enfin te parler des jeux, des labs et de ta progression.`,
       remerciement: "Avec plaisir ! On continue avec une autre notion ?",
       "au-revoir": "À bientôt ! Reviens quand tu veux pour garder ta série.",
       jeux: (titres, total) => `J'ai ${total} jeu${total > 1 ? "x" : ""} pour t'entraîner en t'amusant : ${titres.join(", ")}. Chacun a son Académie avec des leçons, de l'XP, des étoiles et des trophées. Choisis-en un ci-dessous ou ouvre l'écran Jeux !`,
@@ -30,12 +30,14 @@ export const MESSAGES = {
       avant: (titre) => `Avant « ${titre} », voici ce qu'il vaut mieux connaître. Touche une notion pour l'ouvrir.`,
       apres: (titre) => `Après « ${titre} », tu peux continuer par là. Touche une notion pour l'ouvrir.`,
       "jeu-lie": (titre) => `Pour t'entraîner sur « ${titre} » en jouant, essaie ce jeu.`,
+      "a-quoi-ca-sert": (titre) => `« ${titre} » sert dans de vrais métiers ! En voici quelques-uns, avec un geste qu'ils font au quotidien. Touche un métier pour le découvrir.`,
       expedition: (titre, n) => `Expédition vers « ${titre} » : ${n} étape${n > 1 ? "s" : ""}, des bases jusqu'au sommet. Chaque étape maîtrisée fait avancer ta carte. Bonne route !`,
       vide: {
         avant: (titre) => `« ${titre} » est un point de départ : le catalogue ne lui connaît pas de prérequis. Tu peux t'y lancer directement !`,
         apres: (titre) => `Je ne connais pas encore de notion qui prolonge « ${titre} ». Essaie une expédition ou une autre question.`,
         "jeu-lie": (titre) => `Je n'ai pas encore de jeu qui entraîne « ${titre} ». Les jeux de l'écran Jeux travaillent d'autres notions.`,
-        expedition: (titre) => `Je ne peux pas tracer d'expédition vers « ${titre} ». Choisis une notion du catalogue pour en lancer une.`
+        expedition: (titre) => `Je ne peux pas tracer d'expédition vers « ${titre} ». Choisis une notion du catalogue pour en lancer une.`,
+        "a-quoi-ca-sert": (titre) => `Je n'ai pas encore relié « ${titre} » à des métiers. L'écran Métiers en présente plus de mille !`
       },
       sansNotion: "Ouvre d'abord une notion : je te montrerai ce qu'il faut savoir avant, où elle mène, et je pourrai lancer une expédition vers elle. Choisis une question ci-dessous !"
     },
@@ -43,6 +45,7 @@ export const MESSAGES = {
     suggestionApres: "Et après ?",
     suggestionJeuLie: "Un jeu sur cette notion",
     suggestionExpedition: "Lance une expédition",
+    suggestionMetiers: "À quoi ça sert ?",
     suggestionAide: "Que sais-tu faire ?",
     suggestionJeux: "Quels jeux as-tu ?",
     suggestionLabs: "C'est quoi les labs ?",
@@ -71,7 +74,7 @@ export const MESSAGES = {
     traductionManquante: "This page isn't available in your language yet: here is the French version.",
     conversation: {
       salutation: "Hello! I'm Lia, and I'll guide you around KermicLab. Tell me what you want to understand (maths, science, history, games…): I'll open an interactive page and show you where the concept comes from and where it leads. Pick an idea below or ask your own question!",
-      aide: (total) => `I know ${total} concept${total > 1 ? "s" : ""}. Just write what you want to understand, for example "what is the sine?": I'll open a page with an explanation, a game and a real-life situation. On an open concept, ask me "What should I know first?", "What next?" or "Start an expedition". If AI is enabled in your profile, you can also ask me to "Explain more simply", "Give me an example" or "Suggest a small challenge". I can also tell you about games, labs and your progress.`,
+      aide: (total) => `I know ${total} concept${total > 1 ? "s" : ""}. Just write what you want to understand, for example "what is the sine?": I'll open a page with an explanation, a game and a real-life situation. On an open concept, ask me "What should I know first?", "What next?", "What is it for?" or "Start an expedition". If AI is enabled in your profile, you can also ask me to "Explain more simply", "Give me an example" or "Suggest a small challenge". I can also tell you about games, labs and your progress.`,
       remerciement: "You're welcome! Shall we carry on with another concept?",
       "au-revoir": "See you soon! Come back whenever you like to keep your streak going.",
       jeux: (titres, total) => `I have ${total} game${total > 1 ? "s" : ""} to practise while having fun: ${titres.join(", ")}. Each one has its Academy with lessons, XP, stars and trophies. Pick one below or open the Games screen!`,
@@ -82,12 +85,14 @@ export const MESSAGES = {
       avant: (titre) => `Before "${titre}", here is what is good to know. Tap a concept to open it.`,
       apres: (titre) => `After "${titre}", you can carry on this way. Tap a concept to open it.`,
       "jeu-lie": (titre) => `To practise "${titre}" while playing, try this game.`,
+      "a-quoi-ca-sert": (titre) => `"${titre}" is used in real jobs! Here are a few, with something they do every day. Tap a job to discover it.`,
       expedition: (titre, n) => `Expedition to "${titre}": ${n} step${n > 1 ? "s" : ""}, from the basics to the summit. Every step you master moves your map forward. Have a good trip!`,
       vide: {
         avant: (titre) => `"${titre}" is a starting point: the catalogue lists no prerequisite for it. You can dive right in!`,
         apres: (titre) => `I don't know a concept that follows "${titre}" yet. Try an expedition or another question.`,
         "jeu-lie": (titre) => `I don't have a game that trains "${titre}" yet. The games on the Games screen train other concepts.`,
-        expedition: (titre) => `I can't map an expedition to "${titre}". Pick a concept from the catalogue to start one.`
+        expedition: (titre) => `I can't map an expedition to "${titre}". Pick a concept from the catalogue to start one.`,
+        "a-quoi-ca-sert": (titre) => `I haven't linked "${titre}" to jobs yet. The Careers screen shows more than a thousand!`
       },
       sansNotion: "Open a concept first: I'll show you what to know before, where it leads, and I can start an expedition to it. Pick a question below!"
     },
@@ -95,6 +100,7 @@ export const MESSAGES = {
     suggestionApres: "What next?",
     suggestionJeuLie: "A game about this",
     suggestionExpedition: "Start an expedition",
+    suggestionMetiers: "What is it for?",
     suggestionAide: "What can you do?",
     suggestionJeux: "What games do you have?",
     suggestionLabs: "What are the labs?",

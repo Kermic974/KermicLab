@@ -597,7 +597,7 @@ test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophé
   assert.equal(await suivre.isDisabled(), true);
   const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
   assert.deepEqual(lia.etat.expeditions, { pythagore: ["fractions", "trigo-cercle", "pythagore"] });
-  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur"]);
+  assert.deepEqual(lia.badges.map((b) => b.id), ["lia-enqueteur", "lia-cartographe", "lia-eclaireur", "lia-visionnaire"]);
   // Une source citée ouverte compte pour le trophée Enquêteur (une seule fois par source).
   const references = page.locator("#fil > li").last().locator(".references-guide");
   await references.locator("a").first().click({ modifiers: ["Control"] });
@@ -605,6 +605,59 @@ test("Lia (V2) : avatar, notion ouverte transmise, expédition suivie et trophé
   const sources = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia.etat.sources);
   assert.deepEqual(sources, ["pythagore"]);
   assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Lia (V3) : « À quoi ça sert ? » ouvre le métier ; profil adulte envoyé et repère national affiché", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await simulerApi(page);
+  const demandes = [];
+  await page.route(`${api}/api/chat`, (route) => {
+    const corps = route.request().postDataJSON();
+    demandes.push(corps);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify({
+        type: "conversation", intention: "guide-a-quoi-ca-sert", texte: "« Les fractions » sert dans de vrais métiers !",
+        cartes: [
+          { type: "destination", notion: { id: "fractions", titre: "Les fractions" }, metiers: [
+            { id: "data-analyst", nom: "Data Analyst", discipline: "Statistiques", geste: "Requêtage SQL", proposition: true },
+            { id: "<x>", nom: "Invalide" }] },
+          { type: "repere", taux: 38.7, niveau: "CM2", competence: "Comparer des fractions", annee: "2025", proposition: true }
+        ],
+        suggestions: [],
+        sources: [
+          { type: "donnees-ouvertes", id: "onisep-ideo-fiches-metiers", titre: "Onisep — Idéo-Fiches métiers", description: "Licence ODbL 1.0 · extrait du 2026-11-24", url: "https://www.data.gouv.fr/datasets/ideo-fiches-metiers" },
+          { type: "donnees-ouvertes", id: "piege", titre: "Faux portail", description: "À refuser", url: "https://exemple.invalid/x" }
+        ]
+      })
+    });
+  });
+  await page.goto(serveur.url);
+  await ouvrirConfiguration(page);
+  await page.locator("#lia-adulte").check();
+  await page.click("#ouvrir-chat");
+  await page.locator("#fil > li").first().waitFor();
+  await page.fill("#question", "À quoi ça sert ?");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li").last();
+  await bulle.locator(".carte-destination").waitFor();
+  assert.equal(demandes[0].profil, "adulte");
+  assert.equal(await bulle.locator("[data-guide-metier]").count(), 1, "identifiant de métier invalide ignoré");
+  assert.match(await bulle.locator(".carte-destination").textContent(), /Requêtage SQL · Statistiques.*lien à relire/);
+  assert.match(await bulle.locator(".carte-repere").textContent(), /CM2 2025 : 38,7 % des élèves maîtrisent « Comparer des fractions »/);
+  assert.equal(await bulle.locator(".references-guide a").count(), 1, "portail hors liste refusé");
+  assert.equal(await bulle.locator(".references-guide a").getAttribute("href"), "https://www.data.gouv.fr/datasets/ideo-fiches-metiers");
+  await capturer(page, "chat-lia-destination");
+  await bulle.locator("[data-guide-metier=data-analyst]").click();
+  await page.waitForFunction(() => location.hash === "#metiers");
+  const detail = page.locator("#metiers-detail");
+  await detail.waitFor({ state: "visible" });
+  assert.equal(await detail.locator("h3").textContent(), "Data Analyst");
+  const lia = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees")).lia);
+  assert.deepEqual(lia.etat.metiers, ["data-analyst"]);
+  assert.deepEqual(erreurs.filter((e) => !/source non autorisée/.test(e)), []);
   await contexte.close();
 });
 
