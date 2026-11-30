@@ -50,6 +50,14 @@ CONSERVATION_TELEMETRIE_JOURS = "90"  # 7 à 365
 ASSISTANT_UTILISATEURS_ACTIF = "true" # assistant IA de l'écran Utilisateurs (ADR 0035) : propose, l'administrateur applique
 MODELE_ASSISTANT = "custom/haiku"     # alias de modèle AI Gateway de l'assistant
 MAX_TOKENS_ASSISTANT = "2000"         # 500 à 4000 tokens par proposition
+# Équipe professorale (ADR 0047) : désactivée par défaut ; Claude Haiku via l'alias AI Gateway, réservée à une souscription.
+EQUIPE_PROFESSORALE_ACTIVE = "false"
+EQUIPE_AGENTS_ACTIFS = "prof-cm2,prof-college-maths"  # pilote : professeurs ouverts à la conversation
+MODELE_EQUIPE = "custom/haiku"        # alias de modèle AI Gateway
+MAX_TOKENS_EQUIPE = "400"             # 150 à 1000 tokens par réponse
+EQUIPE_ECHANGES_JOUR = "30"           # 0 à 100 échanges par compte et par jour (plafond ; l'offre fixe la limite)
+EQUIPE_HISTORIQUE_MAX = "6"           # 0 à 12 échanges précédents renvoyés au modèle
+EQUIPE_SAISIE_MAX_CP_CE1 = "120"      # 40 à 300 caractères au CP et au CE1
 # À petits pas : configuration uniquement, aucun appel distant activé.
 PETITS_PAS_IA_ACTIF = "false"
 PETITS_PAS_OPUS_ACTIF = "false"
