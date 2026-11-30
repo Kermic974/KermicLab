@@ -18,7 +18,7 @@ const FIL = /^(?:[a-z0-9][a-z0-9-]{0,40}|groupe:[a-z0-9-]{1,30})$/;
 const AUTEUR = /^(?:moi|[a-z0-9][a-z0-9-]{0,40})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
-const TYPES = Object.freeze(["reponse", "maquette", "conversation", "hors-catalogue", "refus", "moderation", "erreur", "equipe", "ressources"]);
+const TYPES = Object.freeze(["reponse", "lia", "maquette", "conversation", "hors-catalogue", "refus", "moderation", "erreur", "equipe", "ressources"]);
 
 const objet = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const chaine = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").slice(0, max) : "");

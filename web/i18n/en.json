@@ -2022,5 +2022,15 @@
   "conversationsSynchroOui": "Conversation sync turned on.",
   "conversationsSynchroNon": "Conversations kept on this device only.",
   "conversationsExporter": "Export the log",
-  "conversationsEffacerTout": "Delete all my conversations"
+  "conversationsEffacerTout": "Delete all my conversations",
+  "configSkill_lia-orchestratrice": "Lia orchestrator",
+  "configParam_INSTRUCTIONS_LIA": "Lia's additional instructions",
+  "liaRepli": "I couldn't prepare a reliable answer. Here is the page and the advice from the team I consulted.",
+  "liaHorsPerimetre": "KermicLab's pages aren't enough to answer that. Here is the closest thing I found.",
+  "liaConsultations": "I consulted the team",
+  "liaAvisDe": "Advice from {nom}",
+  "liaRappelOrientation": "Your path is yours to choose: talk about it with your family, your form teacher, the school guidance psychologist or a guidance centre too.",
+  "liaIndisponibles": "Not available for consultation yet: {noms}.",
+  "liaDetails": "Model {modele} · {appels} call(s) · {restants} AI exchange(s) left today",
+  "conversationsType_lia": "Lia's answer after consulting"
 }

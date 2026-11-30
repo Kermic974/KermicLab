@@ -63,9 +63,12 @@ test("vue publique : chaque paramètre appartient à un module affiché, skills 
   assert.ok(vue.modules.flatMap((m) => m.skills).every((s) => s.actif === false));
   // L'équipe professorale (ADR 0047) a en plus son interrupteur, désactivé par défaut.
   const skills = (env) => configurationPublique(env).modules.flatMap((m) => m.skills);
-  assert.ok(skills({ LLM_ACTIF: "true" }).filter((s) => s.id !== "equipe-professorale").every((s) => s.actif));
+  // Lia orchestratrice (ADR 0049) aussi.
+  const interrupteurs = ["equipe-professorale", "lia-orchestratrice"];
+  assert.ok(skills({ LLM_ACTIF: "true" }).filter((s) => !interrupteurs.includes(s.id)).every((s) => s.actif));
   assert.equal(skills({ LLM_ACTIF: "true" }).find((s) => s.id === "equipe-professorale").actif, false);
-  assert.ok(skills({ LLM_ACTIF: "true", EQUIPE_PROFESSORALE_ACTIVE: "true" }).every((s) => s.actif));
+  assert.equal(skills({ LLM_ACTIF: "true" }).find((s) => s.id === "lia-orchestratrice").actif, false);
+  assert.ok(skills({ LLM_ACTIF: "true", EQUIPE_PROFESSORALE_ACTIVE: "true", LIA_IA_ACTIVE: "true" }).every((s) => s.actif));
 });
 
 test("paramètres privés (ADR 0026) : absents de la vue publique, présents dans la vue du back-office", () => {

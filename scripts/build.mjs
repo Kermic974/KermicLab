@@ -93,6 +93,22 @@ for (const m of catalogue.index.maquettes) {
   };
   console.log(`Positionnement : ${Object.keys(banque.notions).length} notions, ${nbExercices} exercices corrigés, ${Object.keys(banque.disciplines).length} disciplines, ${Object.keys(banque.metiers).length} métiers ciblables.`);
   guideDonnees.sourcesMetiers = sourcesMetiers(metiers);
+  // Agent Métiers (sprint « Lia et l'équipe », lot 4) : fiche compacte de chaque métier, texte du serveur cité ONISEP /
+  // France Travail ; ses notions du catalogue viennent de ses disciplines (mêmes liens que le positionnement).
+  const fichesMetiers = Object.fromEntries(publie.metiers.map((m) => {
+    const disciplines = (banque.metiers[m.id]?.disciplines ?? []).filter((d) => banque.disciplines[d]);
+    const p = m.perspectives;
+    return [m.id, {
+      nom: m.nom, contexte: m.contexte ?? "", gestes: (m.gestes ?? []).slice(0, 4),
+      disciplines: disciplines.map((d) => banque.disciplines[d].nom),
+      notions: [...new Set(disciplines.flatMap((d) => banque.disciplines[d].notions))].filter((id) => titres.has(id)).slice(0, 8),
+      ...(m.niveauAcces ? { niveauAcces: m.niveauAcces } : {}),
+      ...(m.transitions?.length ? { transitions: m.transitions } : {}),
+      ...(p ? { perspectives: { annee: p.annee, palier: p.palier, projets: p.projets, partDifficile: p.partDifficile } } : {})
+    }];
+  }));
+  await writeFile(`${racine}worker/src/generated/metiers-agents.js`,
+    `// Généré par npm run build depuis referentiel/metiers-v0.json : ne pas modifier.\nexport const METIERS_AGENTS = ${JSON.stringify(fichesMetiers)};\n`);
   console.log(`Espace Métiers : ${metiers.metiers.length} métiers, ${metiers.disciplines.length} disciplines, ${Object.keys(publie.notions).length} notions reliées.`);
   // Couverture (chantier Métiers, docs/chantiers/metiers.md) : information, jamais bloquante.
   const c = couvertureMetiers(metiers, Object.values(projection.notions));

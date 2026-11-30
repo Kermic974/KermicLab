@@ -2022,5 +2022,15 @@
   "conversationsSynchroOui": "Synchronisation des conversations activée.",
   "conversationsSynchroNon": "Conversations gardées sur cet appareil seulement.",
   "conversationsExporter": "Exporter le journal",
-  "conversationsEffacerTout": "Effacer toutes mes conversations"
+  "conversationsEffacerTout": "Effacer toutes mes conversations",
+  "configSkill_lia-orchestratrice": "Lia orchestratrice",
+  "configParam_INSTRUCTIONS_LIA": "Instructions complémentaires de Lia",
+  "liaRepli": "Je n'ai pas pu préparer une réponse fiable. Voici la page et les avis de l'équipe que j'ai consultée.",
+  "liaHorsPerimetre": "Les pages de KermicLab ne suffisent pas pour répondre à ça. Voici ce que j'ai trouvé de plus proche.",
+  "liaConsultations": "J'ai consulté l'équipe",
+  "liaAvisDe": "Avis de {nom}",
+  "liaRappelOrientation": "Ton orientation t'appartient : parles-en aussi avec ta famille, ton professeur principal, le psychologue de l'Éducation nationale ou le CIO.",
+  "liaIndisponibles": "Pas encore disponible pour être consulté : {noms}.",
+  "liaDetails": "Modèle {modele} · {appels} appel(s) · {restants} échange(s) IA restant(s) aujourd'hui",
+  "conversationsType_lia": "Réponse de Lia après consultation"
 }

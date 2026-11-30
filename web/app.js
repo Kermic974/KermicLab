@@ -53,7 +53,7 @@ const etat = {
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
   // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
-  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [], conversations: null, filOuvert: null,
+  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] },
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
@@ -5843,6 +5843,113 @@ function blocDonneesConversations() {
   return bloc;
 }
 
+/* ---------- Lia orchestratrice (sprint « Lia et l'équipe », lot 3, ADR 0049) ---------- */
+
+/** Lia peut-elle répondre avec l'IA pour ce visiteur : service ouvert, compte local connecté, « Utiliser l'IA » coché ? */
+const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true && Boolean(jetonCompte());
+
+/**
+ * Question envoyée à Lia (POST /api/lia, jeton du compte local) : la réponse si elle est exploitable, sinon null et le
+ * chat garde sa réponse sans IA (abonnement requis, quota, service indisponible, aucune source).
+ */
+async function demanderLia(message, destinataires) {
+  try {
+    const r = await fetch(urlApi("/api/lia"), {
+      method: "POST", credentials: "omit", cache: "no-store",
+      headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
+      body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
+    });
+    const donnees = await r.json().catch(() => null);
+    if (!r.ok || !donnees || donnees.erreur) return null;
+    return ["lia", "moderation"].includes(donnees.type) || donnees.code === "lia-repli" ? donnees : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
+function afficherReponseLia(question, donnees) {
+  noterEchange(question, { ...donnees, texte: donnees.texte ?? t("liaRepli") });
+  if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
+  ajouterReponseLia(donnees);
+  appliquerResultat(progression.enregistrerQuestion(etat.progres));
+}
+
+/** Sources d'une réponse de Lia : pages (liens), fiches métiers (Espace Métiers), avis (nom de l'agent), données ouvertes. */
+function sourcesLia(sources) {
+  const liste = element("ul", { classe: "sources-lia" });
+  for (const s of Array.isArray(sources) ? sources : []) {
+    if (s?.type === "avis" || s?.type === "metier") {
+      const ligne = element("li");
+      if (Number.isSafeInteger(s.note)) ligne.append(element("span", { classe: "numero-source", texte: `[${s.note}] ` }));
+      if (s.type === "metier" && IDENTIFIANT_NOTION.test(String(s.id))) {
+        const b = element("button", { classe: "lien-fleche", texte: s.titre, attributs: { type: "button", "data-guide-metier": s.id } });
+        b.addEventListener("click", () => void ouvrirMetierDepuisChat(s.id));
+        ligne.append(b);
+      } else ligne.append(element("strong", { texte: t("liaAvisDe", { nom: s.titre }) }));
+      ligne.append(element("span", { classe: "source-description", texte: s.type === "metier" ? s.description : "" }));
+      liste.append(ligne);
+    } else if (urlSource(s)) {
+      liste.append(...listeSources([s]).children);
+    }
+  }
+  return liste;
+}
+
+/**
+ * Réponse de Lia après consultation (présentation immersive) : sa réponse annotée [1] [2], puis « Lia a consulté » avec
+ * l'avatar, le nom et l'avis cité de chaque agent, le rappel d'orientation, les sources et le détail technique replié.
+ */
+function ajouterReponseLia(donnees) {
+  const { li, bulle } = creerMessage();
+  li.classList.add("reponse-lia");
+  const repli = donnees.type !== "lia";
+  bulle.append(repli ? element("p", { classe: "texte", cle: donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli" })
+    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
+  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => typeof a?.agent === "string" && typeof a.texte === "string").slice(0, 3);
+  if (avis.length) {
+    const bloc = element("section", { classe: "avis-equipe", attributs: { "aria-label": t("liaConsultations") } });
+    bloc.append(element("h3", { classe: "avis-titre", cle: "liaConsultations" }));
+    const notes = new Map((donnees.sources ?? []).filter((s) => s?.type === "avis").map((s) => [s.id, s.note]));
+    for (const a of avis) {
+      const figure = element("figure", { classe: "avis-agent", attributs: { "data-agent": a.agent } });
+      figure.append(avatarAuteur(a.agent));
+      const corps = element("div");
+      const legende = element("figcaption");
+      legende.append(element("strong", { texte: libelleMention({ type: "agent", id: a.agent }).nom || a.nom }));
+      if (notes.has(a.id)) legende.append(element("span", { classe: "numero-source", texte: ` [${notes.get(a.id)}]` }));
+      corps.append(legende, element("blockquote", { texte: a.texte }));
+      figure.append(corps);
+      bloc.append(figure);
+    }
+    bulle.append(bloc);
+  }
+  if (donnees.rappelOrientation) bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
+  const indisponibles = (donnees.destinataires?.indisponibles ?? []).filter((id) => typeof id === "string");
+  if (indisponibles.length) bulle.append(element("p", { classe: "doux petit", texte: t("liaIndisponibles", { noms: indisponibles.map((id) => libelleMention({ type: "agent", id }).nom).join(", ") }) }));
+  const liste = sourcesLia(donnees.sources);
+  if (liste.childElementCount) {
+    const pied = element("footer", { classe: "references-guide" });
+    const details = element("details", { classe: "details-sources" });
+    details.open = true;
+    const resume = element("summary");
+    resume.append(element("strong", { cle: "guideSources" }), element("span", { classe: "compte-sources", texte: ` (${liste.childElementCount})` }));
+    details.append(resume, liste);
+    pied.append(details);
+    bulle.append(pied);
+  }
+  if (donnees.llm?.modele) {
+    const d = element("details", { classe: "details-llm" });
+    d.append(element("summary", { cle: "llmDetails" }), element("p", { classe: "doux petit", texte: t("liaDetails", {
+      modele: String(donnees.llm.modele), appels: Number(donnees.llm.appels) || 0, restants: Number(donnees.quota?.restantes) || 0
+    }) }));
+    bulle.append(d);
+  }
+  defiler(li);
+  return li;
+}
+
 /** Libellé d'une suggestion de mention : nom, rôle ou effectif, avatar. */
 function libelleMention({ type, id }) {
   if (type === "groupe") {
@@ -6450,6 +6557,11 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
   $("#nouvelle-conversation").disabled = true;
   $("#nouvelle-conversation-accueil").disabled = true;
   try {
+    // Lia orchestratrice (lot 3) : directement pour une mention explicite, sinon après une réponse sans page.
+    if (Array.isArray(destinataires) && destinataires.length && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires);
+      if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
+    }
     const r = await fetch(`${etat.config.apiUrl}/api/chat`, {
       method: "POST",
       credentials: "include",
@@ -6463,6 +6575,10 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
         ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
     });
     const donnees = await r.json();
+    if (donnees.type === "hors-catalogue" && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires);
+      if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
+    }
     attente.remove();
     noterEchange(question, donnees);
     if (donnees.type === "moderation") {
@@ -6591,6 +6707,8 @@ async function chargerStatutLlm() {
       historiqueMax: entier(e?.historiqueMax, 0, 12, 0),
       saisieMaxPetits: entier(e?.saisieMaxPetits, 40, 300, 120)
     };
+    // Lia orchestratrice (ADR 0049) : disponible pour les comptes abonnés, quand « Utiliser l'IA » est coché.
+    etat.liaIa = { ia: statut.lia?.ia === true, agents: Array.isArray(statut.lia?.agents) ? statut.lia.agents.filter((id) => typeof id === "string").slice(0, 40) : [] };
     rendreEquipe();
   } catch {
     etat.llmDisponible = false;

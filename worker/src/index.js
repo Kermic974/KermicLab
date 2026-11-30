@@ -35,6 +35,7 @@ import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, regl
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
 import { parcoursPublies } from "./contenus.js";
 import { purgerEquipeLlm, statutEquipe, traiterEquipe } from "./equipe-llm.js";
+import { statutLia, traiterLia } from "./lia-llm.js";
 import { attributionDuCompte } from "./attributions.js";
 import { accesAutorise, listerRoles, listerStrategies } from "./roles.js";
 import { creerRegistre } from "../../web/experiences.js";
@@ -876,7 +877,7 @@ async function lireCompteDepuisCookie(requete, env) {
 }
 
 /** Modules des routes POST, pour les compteurs de signaux. */
-const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier", "/api/equipe-professorale": "equipe" };
+const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier", "/api/equipe-professorale": "equipe", "/api/lia": "lia" };
 
 /**
  * Équipe professorale (ADR 0047) : conversation avec un professeur numérique, réservée à une souscription. Les
@@ -888,6 +889,20 @@ function traiterEquipeProfessorale(requete, env, ctx) {
     appeler: appelerAliasGateway,
     catalogue: creerRegistre(listeCatalogue(catalogueDe(env).index)).entrees,
     journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement))
+  });
+}
+
+/** Lia orchestratrice (ADR 0049) : consultations des agents puis réponse citée ; mêmes outils que l'équipe. */
+function traiterLiaRoute(requete, env, ctx) {
+  const index = catalogueDe(env).index;
+  return traiterLia(requete, env, {
+    compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies,
+    appeler: appelerAliasGateway, catalogue: catalogueDe(env),
+    entrees: creerRegistre(listeCatalogue(index)).entrees,
+    routerLocal: (message) => routerLocal(message, index),
+    origine: new URL(requete.url).origin,
+    journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
+    noterQualite: (q) => ctx.waitUntil(noterQualite(env, { fournisseur: "cloudflare-ai-gateway", modele: lireConfiguration(env).MODELE_LIA, ...q }))
   });
 }
 
@@ -1107,7 +1122,9 @@ export default {
       };
       const equipe = statutEquipe(env);
       skills["equipe-professorale"] = equipe.ia;
-      return json({ actif, defi, cahiers, equipe, skills, configuration: configurationPublique(env) }, 200, { ...cors, "cache-control": "no-store" });
+      const lia = statutLia(env);
+      skills["lia-orchestratrice"] = lia.ia;
+      return json({ actif, defi, cahiers, equipe, lia, skills, configuration: configurationPublique(env) }, 200, { ...cors, "cache-control": "no-store" });
     }
     if (requete.method === "GET" && url.pathname === "/api/catalogue") {
       return new Response(JSON.stringify({ notions: listeCatalogue(catalogueDe(env).index, reglagesDe(env).enAvant) }), {
@@ -1146,7 +1163,7 @@ export default {
       if (!limiteur || limiteurMax !== maxParMinute) { limiteur = creerLimiteur({ maxParMinute }); limiteurMax = maxParMinute; }
       const ip = requete.headers.get("cf-connecting-ip") || "inconnue";
       // Contrat de citation du chat (guide.js) : même les refus de protection citent les règles de l'assistant.
-      const citer = (statut, donnees) => (url.pathname === "/api/chat" ? garantirSources(statut, donnees, "fr") : donnees);
+      const citer = (statut, donnees) => (["/api/chat", "/api/lia"].includes(url.pathname) ? garantirSources(statut, donnees, "fr") : donnees);
       if (!limiteur(ip)) {
         ctx.waitUntil(journaliser(env, { type: "refus", detail: "limite-debit" }));
         return json(citer(429, { type: "refus", texte: messages("fr").tropDeDemandes }), 429, cors);
@@ -1167,7 +1184,7 @@ export default {
         if (etat === "restreint") env = envAvecReglages(envDeploiement, reglagesDe(env), { LLM_ACTIF: "false" });
       }
       try {
-        const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier, "/api/equipe-professorale": traiterEquipeProfessorale }[url.pathname];
+        const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier, "/api/equipe-professorale": traiterEquipeProfessorale, "/api/lia": traiterLiaRoute }[url.pathname];
         const { statut, donnees, entetes = {} } = await traiter(requete, env, ctx);
         // Consommation d'IA d'un membre d'une famille (ADR 0029) : compteurs seulement, si la réponse vient d'un modèle.
         if (donnees?.llm && typeof donnees.llm === "object") {
@@ -1176,7 +1193,7 @@ export default {
             || (Array.isArray(donnees.llm.appels) ? donnees.llm.appels.reduce((n, a) => n + entier(a?.tokensSortie), 0) : 0);
           ctx.waitUntil(noterConsommationDeRequete(requete, env, MODULES_ROUTES[url.pathname], { appels: 1, tokens }).catch(() => {}));
         }
-        return json(donnees, statut, { ...cors, ...entetes });
+        return json(url.pathname === "/api/lia" && !donnees?.erreur ? garantirSources(statut, donnees, "fr") : donnees, statut, { ...cors, ...entetes });
       } catch (e) {
         console.error("erreur", e?.message);
         ctx.waitUntil(journaliser(env, { type: "erreur", detail: "interne" }));

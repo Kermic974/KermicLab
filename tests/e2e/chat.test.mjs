@@ -1518,3 +1518,74 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("Lia orchestratrice : réponse citée, avis des agents consultés avec avatar, rappel d'orientation, journal", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  const JETON = "L".repeat(43);
+  await page.addInitScript((jeton) => {
+    try {
+      sessionStorage.setItem("kermiclab:pseudo", "Testeur");
+      sessionStorage.setItem("kermiclab:llm:actif", "true");
+      sessionStorage.setItem("kermiclab:compte-local", JSON.stringify({ v: 1, identifiant: "eleve-test", sel: "c2Vs", verificateur: "dmVy", iterations: 100000, serveur: true }));
+      sessionStorage.setItem("kermiclab:compte-local:session", JSON.stringify({ identifiant: "eleve-test", serveur: { jeton, expire: Date.now() / 1000 + 3600 } }));
+    } catch { /* iframe sandboxée */ }
+  }, JETON);
+  await simulerApi(page, { pseudo: null });
+  await page.route(`${api}/api/llm/status`, (route) => route.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify({ actif: true, defi: { ia: false, generationsParJour: 0 }, cahiers: { ia: false, generationsParJour: 0 }, skills: {},
+      equipe: { ia: false, agents: [], historiqueMax: 6, saisieMaxPetits: 120 }, lia: { ia: true, agents: ["metiers", "orientation"], consultations: 2 } })
+  }));
+  // Requêtes annexes d'un compte connecté (souscription, famille) : sans objet ici.
+  for (const chemin of ["/api/compte-local/souscription", "/api/famille/moi", "/api/professeur/moi", "/api/professeur/mes-professeurs"]) {
+    await page.route(`${api}${chemin}`, (route) => route.fulfill({ status: 404, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url }, body: "{}" }));
+  }
+  const appels = [];
+  await page.route(`${api}/api/lia`, (route) => {
+    appels.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
+    return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({
+        type: "lia", agent: "lia", texte: "Un data analyst transforme des données en indicateurs. Mehdi t'invite à regarder les statistiques.",
+        segments: [{ texte: "Un data analyst transforme des données en indicateurs.", notes: [1] }, { texte: "Mehdi t'invite à regarder les statistiques.", notes: [2] }],
+        sources: [
+          { type: "metier", id: "data-analyst", titre: "Data Analyst", note: 1, description: "Fiche métier — ONISEP, France Travail" },
+          { type: "avis", id: "A1", agent: "metiers", titre: "Mehdi, expert des métiers", note: 2, description: "…" },
+          { type: "avis", id: "A2", agent: "orientation", titre: "Clara", note: 3, description: "…" }
+        ],
+        avis: [{ id: "A1", agent: "metiers", nom: "Mehdi", texte: "Les statistiques et l'informatique sont les disciplines clés." },
+          { id: "A2", agent: "orientation", nom: "Clara", texte: "L'élève peut se demander s'il aime chercher dans des données." }],
+        destinataires: { agents: [], groupes: ["avenir"], consultes: ["metiers", "orientation"], indisponibles: [] }, rappelOrientation: true,
+        quota: { limite: 20, utilisees: 1, restantes: 19 }, llm: { fournisseur: "cloudflare-ai-gateway", modele: "custom/haiku", appels: 3, harness: { prompt: "lia-orchestratrice-v1", version: "1.0.0" } }
+      })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "@avenir je veux devenir data analyst");
+  await page.press("#question-accueil", "Escape");
+  await page.press("#question-accueil", "Enter");
+  const reponse = page.locator("#fil li.reponse-lia");
+  await reponse.waitFor();
+  assert.equal(appels.length, 1, "mention explicite : Lia directement, sans passer par /api/chat");
+  assert.equal(appels[0].autorisation, `Bearer ${JETON}`);
+  assert.deepEqual(appels[0].corps.destinataires, ["avenir"]);
+  assert.equal(appels[0].corps.message, "je veux devenir data analyst");
+  assert.equal(await reponse.locator(".note-source").count(), 2);
+  const avis = reponse.locator(".avis-agent");
+  assert.deepEqual(await avis.evaluateAll((l) => l.map((f) => f.dataset.agent)), ["metiers", "orientation"]);
+  assert.equal(await avis.first().locator("img").getAttribute("src"), "agents/metiers.svg");
+  assert.match(await avis.first().textContent(), /Mehdi[\s\S]*\[2\][\s\S]*statistiques/);
+  assert.match(await reponse.locator(".rappel-orientation").textContent(), /professeur principal/);
+  assert.equal(await reponse.locator('.sources-lia [data-guide-metier="data-analyst"]').count(), 1);
+  // Journal : la réponse de Lia est notée avec les agents consultés.
+  const journal = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:conversations")));
+  const audit = journal.fils[0].messages[1].audit;
+  assert.equal(audit.type, "lia");
+  assert.deepEqual(audit.consultes, ["metiers", "orientation"]);
+  assert.equal(audit.llm.modele, "custom/haiku");
+  await capturer(page, "chat-lia-consultations");
+  assert.deepEqual(erreurs.filter((e) => !/status of 404/.test(e)), []);
+  await contexte.close();
+});

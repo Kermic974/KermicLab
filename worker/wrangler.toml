@@ -19,7 +19,7 @@ crons = ["17 2 * * *"]
 [vars]
 # Général
 LLM_ACTIF = "true"
-SKILLS_ACTIFS = "tuteur,cadrage-idee,defi-express,constructeur-cahier"
+SKILLS_ACTIFS = "tuteur,cadrage-idee,defi-express,constructeur-cahier,lia-orchestratrice"
 TAILLE_MAX_MESSAGE = "500"     # 50 à 2000
 LIMITE_PAR_MINUTE = "20"       # 1 à 120
 # Tuteur et boîte à idées (ADR 0016)

@@ -20,7 +20,9 @@ export const SKILLS = Object.freeze({
   "defi-express": Object.freeze({ module: "defi", version: "1.1.0", prompt: "defi-express-v2", perimetre: "catalogue-kermiclab" }),
   "constructeur-cahier": Object.freeze({ module: "cahiers", version: "2.0.0", prompt: "constructeur-cahier-v2", perimetre: "catalogue-kermiclab" }),
   // Équipe professorale (ADR 0047) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
-  "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" })
+  "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" }),
+  // Lia orchestratrice (ADR 0049) : consulte 1 à 2 agents puis répond en citant pages et avis ; interrupteur dédié.
+  "lia-orchestratrice": Object.freeze({ module: "lia", version: "1.0.0", prompt: "lia-orchestratrice-v1", perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" })
 });
 
 /** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
@@ -87,6 +89,7 @@ export const PARAMETRES = Object.freeze([
   { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 600, min: 200, max: 1500 },
   { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
   { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: 100 },
+  { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   // Rôles et stratégies d'accès (ADR 0026) : préparés, non appliqués pendant la bêta.
   { cle: "CONTROLE_ACCES_ACTIF", module: "acces", type: "booleen", defaut: false, prive: true },
   // Phase de développement (ADR 0034) : un compte change de souscription depuis « Mon compte » sans paiement (paiement

@@ -424,7 +424,7 @@ test("GET /api/llm/status expose la disponibilité effective et sans cache", asy
   const inactif = await lire();
   const corpsInactif = await inactif.json();
   assert.deepEqual(resumeStatut(corpsInactif), { actif: false, defi: { ia: false, generationsParJour: 3 } });
-  assert.deepEqual(corpsInactif.skills, { tuteur: false, "cadrage-idee": false, "defi-express": false, "constructeur-cahier": false, "equipe-professorale": false });
+  assert.deepEqual(corpsInactif.skills, { tuteur: false, "cadrage-idee": false, "defi-express": false, "constructeur-cahier": false, "equipe-professorale": false, "lia-orchestratrice": false });
   assert.deepEqual(corpsInactif.equipe, { ia: false, agents: ["prof-cm2", "prof-college-maths"], historiqueMax: 6, saisieMaxPetits: 120 });
   assert.deepEqual(corpsInactif.cahiers, { ia: false, generationsParJour: 2 });
   assert.equal(inactif.headers.get("cache-control"), "no-store");
