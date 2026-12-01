@@ -764,7 +764,9 @@ test("contrat de citation : chaque réponse du chat cite au moins une source du 
   assert.equal(ia.donnees.type, "reponse");
   assert.equal(ia.donnees.sources[0].id, "trigo-cercle");
   let limite;
-  for (let i = 0; i < 25 && limite?.statut !== 429; i += 1) limite = await chat({ message: "merci", langue: "fr" }, "9.9.9.9");
+  // Fenêtre fixe d'une minute (plafond 20) : 60 essais franchissent le plafond même si un changement de minute
+  // remet le compteur à zéro pendant la boucle (échec intermittent en CI avec 25 essais).
+  for (let i = 0; i < 60 && limite?.statut !== 429; i += 1) limite = await chat({ message: "merci", langue: "fr" }, "9.9.9.9");
   assert.equal(limite.statut, 429);
   verifier(limite, "limite de débit");
 });
