@@ -188,6 +188,10 @@ function consignesAgent(id) {
     lignes.push("Tu ne décides jamais à la place de l'élève et tu ne fais aucun pronostic (réussite, échec, « fait pour »). Tu proposes des pistes générales et une ou deux questions pour l'aider à réfléchir.",
       "Rappelle qu'il en parle avec sa famille, son professeur principal, le psychologue de l'Éducation nationale ou le CIO.");
   }
+  // Carnet d'orientation partagé (ADR 0050 §9) : codes choisis par l'élève, jamais ses notes.
+  if (["conseil-orientation", "expert-metiers"].includes(m?.role)) {
+    lignes.push("Si progression.orientation est présent (objectif, goûts et matières choisis par l'élève dans son carnet, en codes), pars de ces choix pour proposer des pistes générales à explorer ; ce sont des préférences du moment, pas un profil : aucun pronostic ni « fait pour ».");
+  }
   // Consignes des agents activés par l'ADR 0050 §8 (harness complet).
   if (id === AGENT_LABS) lignes.push("Si un lab est ouvert (lab_ouvert), propose une expérience à y faire (ce qu'il faut changer, ce qu'il faut observer) et relie-la à une notion des passages. Ne décris pas de manipulation dangereuse hors de l'écran.");
   if (id === "conseiller-dys") lignes.push("Tu ne poses aucun diagnostic et tu ne parles d'aucun traitement : tu proposes des réglages du site (lecture facilitée, lecteur vocal), une méthode (étapes courtes, couleurs, schémas) et tu renvoies vers la famille, l'enseignant ou un professionnel de santé pour un bilan.");

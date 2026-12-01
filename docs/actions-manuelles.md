@@ -2,6 +2,12 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Carnet d'orientation et entretien guidé (ADR 0050 §9)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Relire la liste des goûts, les questions de l'entretien et leur correspondance avec les familles de métiers | `web/carnet.js` (`GOUTS`), `web/entretien-orientation.js`, textes `entretien*` et `gout_*` de `web/i18n/` | Formulations adressées à des mineurs ; pistes proposées à partir de ces choix | Validation consignée dans l'ADR 0050 | à faire |
+
 ## Coût du garde-fou d'AI Gateway (ADR 0034, addendum du 2026-12-01)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
