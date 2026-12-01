@@ -2038,5 +2038,18 @@
   "configParam_TEST_CHARGE_DEBUT": "Campaign start (YYYY-MM-DD)",
   "configParam_TEST_CHARGE_FIN": "Campaign end (YYYY-MM-DD, 30 days at most)",
   "configParam_TEST_CHARGE_BUDGET": "Campaign budget (finance currency)",
-  "configParam_TEST_CHARGE_PART_TEMOIN": "Control group share at × 1 (%)"
+  "configParam_TEST_CHARGE_PART_TEMOIN": "Control group share at × 1 (%)",
+  "suiviProposer": "Add to my follow-up?",
+  "suiviAjouter": "Add",
+  "suiviAnnuler": "Added · undo",
+  "suiviFait": "Done",
+  "suiviRevoir": "Review “{titre}”",
+  "suiviPlan": "Add “{titre}” to my plan",
+  "suiviObjectif": "Goal: {texte}",
+  "suiviMetier": "Follow the job “{nom}”",
+  "suiviJournalAjout": "Added to my follow-up: {action}",
+  "suiviJournalRetrait": "Removed from my follow-up: {action}",
+  "suiviJamaisValider": "These actions help you organise yourself: only a correct answer to an exercise validates a notion.",
+  "conversationsPartageProgression": "Share my progress with the team for tailored answers",
+  "conversationsPartageAide": "Only notion and job identifiers are sent with your question (mastered, to review, last placement test, expeditions); each teacher only sees their own notions and the server keeps nothing."
 }

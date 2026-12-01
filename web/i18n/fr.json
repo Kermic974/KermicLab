@@ -2038,5 +2038,18 @@
   "configParam_TEST_CHARGE_DEBUT": "Début de la campagne (AAAA-MM-JJ)",
   "configParam_TEST_CHARGE_FIN": "Fin de la campagne (AAAA-MM-JJ, 30 jours au plus)",
   "configParam_TEST_CHARGE_BUDGET": "Budget de la campagne (devise des finances)",
-  "configParam_TEST_CHARGE_PART_TEMOIN": "Part du groupe témoin à × 1 (%)"
+  "configParam_TEST_CHARGE_PART_TEMOIN": "Part du groupe témoin à × 1 (%)",
+  "suiviProposer": "Ajouter à mon suivi ?",
+  "suiviAjouter": "Ajouter",
+  "suiviAnnuler": "Ajouté · annuler",
+  "suiviFait": "Fait",
+  "suiviRevoir": "Revoir « {titre} »",
+  "suiviPlan": "Ajouter « {titre} » à mon plan",
+  "suiviObjectif": "Objectif : {texte}",
+  "suiviMetier": "Suivre le métier « {nom} »",
+  "suiviJournalAjout": "Ajouté à mon suivi : {action}",
+  "suiviJournalRetrait": "Retiré de mon suivi : {action}",
+  "suiviJamaisValider": "Ces actions t'aident à t'organiser : seule une bonne réponse à un exercice valide une notion.",
+  "conversationsPartageProgression": "Partager ma progression avec l'équipe pour des réponses adaptées",
+  "conversationsPartageAide": "Seuls des identifiants de notions et de métiers sont envoyés avec ta question (maîtrisées, à revoir, dernier test de positionnement, expéditions) ; chaque professeur ne voit que ses notions et le serveur ne garde rien."
 }

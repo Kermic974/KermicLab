@@ -1556,6 +1556,7 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
         avis: [{ id: "A1", agent: "metiers", nom: "Mehdi", texte: "Les statistiques et l'informatique sont les disciplines clés." },
           { id: "A2", agent: "orientation", nom: "Clara", texte: "L'élève peut se demander s'il aime chercher dans des données." }],
         destinataires: { agents: [], groupes: ["avenir"], consultes: ["metiers", "orientation"], indisponibles: [] }, rappelOrientation: true,
+        actions: [{ type: "metier", id: "data-analyst", texte: "" }, { type: "objectif", id: "", texte: "Découvrir les statistiques cette semaine" }],
         quota: { limite: 20, utilisees: 1, restantes: 19 }, llm: { fournisseur: "cloudflare-ai-gateway", modele: "custom/haiku", appels: 3, harness: { prompt: "lia-orchestratrice-v1", version: "1.0.0" } }
       })
     });
@@ -1585,6 +1586,15 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.equal(audit.type, "lia");
   assert.deepEqual(audit.consultes, ["metiers", "orientation"]);
   assert.equal(audit.llm.modele, "custom/haiku");
+  // Lot 9 : actions de suivi proposées, ajoutées d'un clic, annulables, notées au journal et visibles dans Mon cap.
+  const actions = reponse.locator(".actions-suivi li");
+  assert.equal(await actions.count(), 2);
+  assert.match(await actions.first().textContent(), /Suivre le métier « Data Analyst »/);
+  await actions.nth(1).locator("button").click();
+  assert.equal(await actions.nth(1).locator("button").getAttribute("aria-pressed"), "true");
+  const suivi = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:suivi")));
+  assert.deepEqual(suivi.actions.map((a) => [a.type, a.texte, a.agent, a.etat]), [["objectif", "Découvrir les statistiques cette semaine", "lia", "active"]]);
+  assert.match(await page.locator('#mon-cap [data-cap="suivi"]').first().evaluate((b) => b.closest("li").textContent), /Objectif : Découvrir les statistiques/);
   await capturer(page, "chat-lia-consultations");
   assert.deepEqual(erreurs.filter((e) => !/status of 404/.test(e)), []);
   await contexte.close();

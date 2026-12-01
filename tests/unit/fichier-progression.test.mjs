@@ -7,6 +7,7 @@ import * as evenements from "../../web/evenements.js";
 import * as profil from "../../web/profil.js";
 import * as positionnement from "../../web/positionnement.js";
 import * as conversations from "../../web/conversations.js";
+import * as suivi from "../../web/suivi.js";
 
 // Export et import de la progression en fichier (feuille de route, phase 2 ; issue #189), avec les vraies fonctions de
 // chargement du tableau de bord comme normaliseurs (mêmes règles que dans web/app.js).
@@ -19,7 +20,8 @@ const normaliser = {
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zone(evenements.CLE_STOCKAGE, v)) : null),
   cahiers: (v) => (Array.isArray(v) ? v : null),
   positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
-  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null)
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null)
 };
 
 /** Un appareil : un stockage en mémoire, avec une progression réaliste produite par les modules eux-mêmes. */
@@ -50,6 +52,7 @@ function remplir(a) {
     { auteur: "moi", texte: "c'est quoi le sinus ?", date: "2026-11-07T10:00:00.000Z" },
     { auteur: "lia", texte: "Voici la page.", date: "2026-11-07T10:00:01.000Z", audit: { type: "maquette", sources: [{ type: "maquette", id: "trigo-cercle" }] } }
   ])));
+  a.ecrire("suivi", JSON.stringify(suivi.accepter(suivi.etatInitial(), { type: "revoir", id: "pythagore", texte: "" }, { agent: "lia", jour: "2026-11-07" })));
 }
 
 test("fichier : aller-retour export → import sans perte, d'un appareil à l'autre", () => {

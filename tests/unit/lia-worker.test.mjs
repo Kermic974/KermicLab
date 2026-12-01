@@ -221,3 +221,24 @@ test("campagne de charge (lot 8) : budget de sortie × 50 pour la tranche, tél�
   assert.ok(parametres.includes("lia@x50-qualite"));
   assert.equal((await demander({ message: "les fractions", langue: "fr" })).statut, 429, "le quota d'échanges n'est pas multiplié");
 });
+
+test("progression partagée (lot 9) : identifiants validés, part de chaque agent, actions de suivi filtrées", async () => {
+  await preparer({ ai: creerAI({
+    lia: { intention: "apprendre", segments: [{ texte: "Une fraction partage une unité.", citations: ["P1"] }, { texte: "Revois-la avec ton prof.", citations: ["A1"] }],
+      actions: [{ type: "revoir", id: "fractions", texte: "" }, { type: "valider", id: "fractions", texte: "" }, { type: "plan", id: "inexistante", texte: "" }, { type: "objectif", id: "", texte: "Deux exercices par jour" }] }
+  }) });
+  const progression = { notions: { aRevoir: ["fractions", "photosynthese", "inexistante"], maitrisees: ["pythagore"] }, metiers: ["data-analyst"], serie: 2 };
+  const r = await demander({ message: "les fractions", langue: "fr", progression });
+  assert.equal(r.donnees.progressionPartagee, true);
+  assert.deepEqual(r.donnees.actions, [{ type: "revoir", id: "fractions", texte: "" }, { type: "objectif", id: "", texte: "Deux exercices par jour" }]);
+  const [avis, synthese] = env.AI.appels;
+  const progAvis = JSON.parse(avis.user).progression;
+  assert.deepEqual(progAvis.notions.aRevoir, ["fractions"], "le professeur de maths du collège ne voit que ses notions");
+  assert.deepEqual(progAvis.metiers, []);
+  const progLia = JSON.parse(synthese.user).progression;
+  assert.deepEqual(progLia.notions.aRevoir, ["fractions", "photosynthese"], "identifiant inconnu écarté");
+  assert.deepEqual(progLia.metiers, ["data-analyst"]);
+  assert.doesNotMatch(avis.system + synthese.system, /photosynthese/, "la progression ne va jamais dans le prompt système");
+  const sans = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(sans.donnees.progressionPartagee, false);
+});

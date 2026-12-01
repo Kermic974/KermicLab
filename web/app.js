@@ -35,6 +35,8 @@ import * as equipe from "./equipe-professorale.js";
 import * as agentsModule from "./agents.js";
 import { brancherMentions } from "./mentions-ui.js";
 import * as conversations from "./conversations.js";
+import * as progressionAgents from "./progression-agents.js";
+import * as suivi from "./suivi.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -53,7 +55,7 @@ const etat = {
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
   // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
-  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] },
+  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] }, suivi: null,
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
@@ -441,10 +443,10 @@ const CLES_SYNCHRONISEES = [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophee
  */
 const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : []),
   // Conversations avec les agents (lot 6) : seulement après acceptation de cgu-donnees-v2 et choix de la synchronisation.
-  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE] : [])];
+  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE] : [])];
 /** À la récupération, une copie en ligne de ces données (venue d'un appareil qui a consenti) est reprise ; absente, la valeur locale reste. */
-const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE];
-const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE];
+const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE];
+const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE];
 // `provisoire` : mot de passe donné par le support, gardé en mémoire seulement le temps de le remplacer.
 const compteEtat = { enregistrement: null, session: null, occupe: false, provisoire: null, minuteurAppairage: null };
 const bornesCompte = {
@@ -5493,7 +5495,7 @@ function activiteNotion(id) {
 const CLES_FICHIER = {
   pseudo: profil.CLE_PSEUDO, progression: progression.CLE_STOCKAGE, trophees: trophees.CLE_STOCKAGE,
   evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE,
-  conversations: conversations.CLE_STOCKAGE
+  conversations: conversations.CLE_STOCKAGE, suivi: suivi.CLE_STOCKAGE
 };
 const estObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** Zone de stockage en mémoire qui ne contient qu'une valeur : réutilise les fonctions de chargement de chaque module. */
@@ -5505,7 +5507,8 @@ const NORMALISEURS_FICHIER = {
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zoneUnique(evenements.CLE_STOCKAGE, v)) : null),
   cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null),
   positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
-  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null)
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null)
 };
 
 function brancherFichierProgression() {
@@ -5839,7 +5842,13 @@ function blocDonneesConversations() {
     etatConsentement.textContent = t(caseSynchro.checked ? "conversationsSynchroOui" : "conversationsSynchroNon");
   });
   etiquette.append(caseSynchro, element("span", { cle: "conversationsSynchroLabel" }));
-  bloc.append(actions, etiquette, etatConsentement);
+  // Lot 9 : partage de la progression avec les agents (identifiants publics, jamais conservés par le serveur).
+  const partage = element("label", { classe: "case-memoire" });
+  const casePartage = element("input", { attributs: { type: "checkbox", id: "conversations-partage-progression" } });
+  casePartage.checked = partageProgression();
+  casePartage.addEventListener("change", () => ecrireCle(preferences(), progressionAgents.CLE_PARTAGE, String(casePartage.checked)));
+  partage.append(casePartage, element("span", { cle: "conversationsPartageProgression" }));
+  bloc.append(actions, etiquette, etatConsentement, partage, element("p", { classe: "doux petit", cle: "conversationsPartageAide" }));
   return bloc;
 }
 
@@ -5858,6 +5867,7 @@ async function demanderLia(message, destinataires) {
       method: "POST", credentials: "omit", cache: "no-store",
       headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
       body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
+        ...progressionAPartager(),
         ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
     });
     const donnees = await r.json().catch(() => null);
@@ -5866,6 +5876,74 @@ async function demanderLia(message, destinataires) {
   } catch {
     return null;
   }
+}
+
+/* ---------- Progression partagée avec les agents et Mon suivi (lot 9) ---------- */
+
+/** Partage activé (par défaut) ? Réglage de l'appareil, dans « Mes conversations ». */
+const partageProgression = () => lireCle(preferences(), progressionAgents.CLE_PARTAGE) !== "false";
+
+/**
+ * Résumé de la progression joint à une question pour un agent : identifiants publics seulement (notions maîtrisées,
+ * en cours, à revoir, dernier test de positionnement, expéditions et métiers suivis). Rien si le partage est coupé.
+ */
+function progressionAPartager() {
+  if (!partageProgression()) return {};
+  const jour = progression.jourLocal();
+  const notionsSuivies = etat.evenements?.notions ?? {};
+  const dernier = [...(etat.positionnement?.tests ?? [])].filter((x) => x.termine).at(-1);
+  const resume = progressionAgents.resumeProgression({
+    notions: Object.keys(notionsSuivies), maitrise: (id) => evenements.maitriseNotion(notionsSuivies[id], jour).etat,
+    decouvertes: Object.keys(etat.progres?.decouvertes?.notion ?? {}).reverse(),
+    dernierTest: dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : null,
+    lia: etatLia(), serie: etat.progres ? progression.serieCourante(etat.progres) : 0, niveau: etat.progres ? progression.niveau(etat.progres).niveau : 1
+  });
+  return progressionAgents.resumeVide(resume) ? {} : { progression: resume };
+}
+
+function sauverSuivi(e) {
+  etat.suivi = suivi.normaliser(e);
+  suivi.sauver(stockage(), etat.suivi);
+  rendreMonCap();
+}
+
+/** Libellé d'une action de suivi : « Revoir « Les fractions » », « Objectif : … », « Suivre le métier … ». */
+function libelleAction(a) {
+  if (a.type === "objectif") return t("suiviObjectif", { texte: a.texte });
+  if (a.type === "metier") return t("suiviMetier", { nom: a.texte || String(a.id).replace(/-/g, " ") });
+  return t(a.type === "plan" ? "suiviPlan" : "suiviRevoir", { titre: notionParId(a.id)?.titre ?? a.id });
+}
+
+/** Carte « Ajouter à mon suivi ? » : chaque action proposée s'ajoute (ou s'annule) d'un clic, notée au journal. */
+function carteActionsSuivi(actions, agent, sources = []) {
+  // Un métier proposé prend le nom de sa fiche citée.
+  const noms = new Map((Array.isArray(sources) ? sources : []).filter((x) => x?.type === "metier").map((x) => [x.id, x.titre]));
+  const valides = (Array.isArray(actions) ? actions : []).filter((a) => progressionAgents.TYPES_ACTION.includes(a?.type)).slice(0, progressionAgents.MAX_ACTIONS)
+    .map((a) => (a.type === "metier" && !a.texte && noms.has(a.id) ? { ...a, texte: noms.get(a.id) } : a));
+  if (!valides.length) return null;
+  const bloc = element("section", { classe: "actions-suivi", attributs: { "aria-label": t("suiviProposer") } });
+  bloc.append(element("h3", { classe: "avis-titre", cle: "suiviProposer" }));
+  const liste = element("ul");
+  for (const a of valides) {
+    const li = element("li");
+    const bouton = element("button", { classe: "secondaire petit-bouton", attributs: { type: "button", "data-action-suivi": `${a.type}:${a.id}` } });
+    const majBouton = () => {
+      const suivie = suivi.estSuivie(etat.suivi, a);
+      bouton.textContent = t(suivie ? "suiviAnnuler" : "suiviAjouter");
+      bouton.setAttribute("aria-pressed", String(suivie));
+    };
+    bouton.addEventListener("click", () => {
+      const ajout = !suivi.estSuivie(etat.suivi, a);
+      sauverSuivi(ajout ? suivi.accepter(etat.suivi, a, { agent, jour: progression.jourLocal() }) : suivi.retirer(etat.suivi, a));
+      enregistrerFil("lia", [{ auteur: "moi", texte: t(ajout ? "suiviJournalAjout" : "suiviJournalRetrait", { action: libelleAction(a) }) }]);
+      majBouton();
+    });
+    majBouton();
+    li.append(element("span", { texte: libelleAction(a) }), bouton);
+    liste.append(li);
+  }
+  bloc.append(liste, element("p", { classe: "doux petit", cle: "suiviJamaisValider" }));
+  return bloc;
 }
 
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
@@ -5926,6 +6004,8 @@ function ajouterReponseLia(donnees) {
     bulle.append(bloc);
   }
   if (donnees.rappelOrientation) bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
+  const actionsSuivi = carteActionsSuivi(donnees.actions, "lia", donnees.sources);
+  if (actionsSuivi) bulle.append(actionsSuivi);
   const indisponibles = (donnees.destinataires?.indisponibles ?? []).filter((id) => typeof id === "string");
   if (indisponibles.length) bulle.append(element("p", { classe: "doux petit", texte: t("liaIndisponibles", { noms: indisponibles.map((id) => libelleMention({ type: "agent", id }).nom).join(", ") }) }));
   const liste = sourcesLia(donnees.sources);
@@ -6364,7 +6444,7 @@ function conversationProfesseur(prof) {
       const r = await fetch(urlApi("/api/equipe-professorale"), {
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
-        body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "" })
+        body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "", ...progressionAPartager() })
       });
       statut = r.status;
       try { donnees = await r.json(); } catch { donnees = null; }
@@ -6739,6 +6819,7 @@ async function demarrer() {
   etat.evenements = evenements.charger(stockage());
   etat.positionnement = positionnement.charger(stockage());
   chargerConversations();
+  etat.suivi = suivi.charger(stockage());
   brancherTrophees();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
@@ -7054,8 +7135,10 @@ function changerMemoire(active) {
   else document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
   etat.memoire = active;
   const fils = lireCle(ancien, conversations.CLE_STOCKAGE);
-  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  const actionsSuivi = lireCle(ancien, suivi.CLE_STOCKAGE);
+  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
   if (fils) ecrireCle(stockage(), conversations.CLE_STOCKAGE, fils);
+  if (actionsSuivi) ecrireCle(stockage(), suivi.CLE_STOCKAGE, actionsSuivi);
   if (!active) effacerCle(preferences(), progression.CLE_STOCKAGE);
   sauverSession();
   if (cahiers) ecrireCle(stockage(), CLE_CAHIERS, cahiers);
@@ -7131,7 +7214,7 @@ function brancherProfil() {
     }
     document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
     for (const zone of [preferences(), (() => { try { return window.sessionStorage; } catch { return null; } })()]) {
-      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
       // Historiques de l'équipe professorale (un par professeur).
       for (const cle of clesEquipe(zone)) effacerCle(zone, cle);
     }
@@ -10055,6 +10138,10 @@ function rendreMonCap() {
     const titre = notionParId(cible)?.titre ?? cible;
     if (!prochaine) continue;
     ligne("🧭", t("monCapExpedition", { titre, n: faites, m: total }), "monCapContinuer", () => ouvrirNotion(notionParId(prochaine) ?? { id: prochaine, titre: prochaine }), { "data-cap": "expedition" });
+  }
+  // Mon suivi (lot 9) : actions acceptées depuis une réponse d'agent ; « Fait » les retire de la liste.
+  for (const a of suivi.actives(etat.suivi ?? suivi.etatInitial()).slice(-3).reverse()) {
+    ligne("📌", libelleAction(a), "suiviFait", () => sauverSuivi(suivi.changerEtat(etat.suivi, a, "faite")), { "data-cap": "suivi" });
   }
   if (!enCours) ligne("🎯", t("monCapPositionner"), "monCapCommencer", () => ouvrirPositionnementAvec(null), { "data-cap": "positionner" });
   if (etat.progres && etat.progres.defiJour !== progression.jourLocal()) ligne("⚡", t("monCapDefi"), "monCapJouer", () => naviguer("defi"), { "data-cap": "defi" });
