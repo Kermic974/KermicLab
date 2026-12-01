@@ -169,6 +169,9 @@ for (const m of catalogue.index.maquettes) {
   // Labs (branche B) : publiés pour le site (« Tester dans le lab », missions guidées).
   const labsPublies = JSON.parse(await readFile(`${racine}referentiel/ressources/labs.json`, "utf8")).labs.map(({ id, cle_titre: titre, url, notions }) => ({ id, titre, url, notions }));
   await writeFile(`${racine}dist/labs.json`, `${JSON.stringify({ labs: labsPublies })}\n`);
+  // Tuteur Labs (ADR 0050 §8) : le Worker reçoit l'identifiant du lab ouvert ; titre (français et anglais) et notions.
+  const textesLabs = Object.fromEntries(await Promise.all(["fr", "en"].map(async (l) => [l, JSON.parse(await readFile(`${racine}web/i18n/${l}.json`, "utf8"))])));
+  await writeFile(`${racine}worker/src/generated/labs.js`, `// Généré par npm run build depuis referentiel/ressources/labs.json : ne pas modifier.\nexport const LABS = ${JSON.stringify(Object.fromEntries(labsPublies.map((l) => [l.id, { titre: { fr: textesLabs.fr[l.titre] ?? l.id, en: textesLabs.en[l.titre] ?? l.id }, notions: l.notions }])))};\n`);
   // Hub Lia & 12 univers (ADR 0050, lot G) : sphères publiées pour l'accueil (numéro, titre, couleur).
   const spheresPubliees = JSON.parse(await readFile(`${racine}referentiel/ontologie/spheres.json`, "utf8")).spheres.map(({ id, num, titre, couleur }) => ({ id, num, titre, couleur }));
   await writeFile(`${racine}dist/spheres.json`, `${JSON.stringify({ spheres: spheresPubliees })}\n`);

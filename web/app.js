@@ -4946,6 +4946,19 @@ async function chargerLabs() {
 
 const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
 
+/* Tuteur Labs (ADR 0050 §8) : dernier lab ouvert depuis le site, gardé en mémoire 30 minutes (jamais stocké) et joint
+   aux questions posées à Lia, qui consulte alors le Tuteur des labs. */
+const DUREE_LAB_RECENT = 30 * 60 * 1000;
+const labRecent = () => (etat.labOuvert && Date.now() - etat.labOuvert.depuis < DUREE_LAB_RECENT ? etat.labOuvert.id : null);
+function noterLabOuvert(e) {
+  const lien = e.target.closest?.("a[href]");
+  if (!lien) return;
+  const chemin = new URL(lien.getAttribute("href"), location.href).pathname;
+  const lab = (etat.labs ?? []).find((l) => l.id === lien.dataset.lab || new URL(l.url, location.href).pathname === chemin);
+  if (lab) etat.labOuvert = { id: lab.id, depuis: Date.now() };
+}
+document.addEventListener("click", noterLabOuvert, true);
+
 /**
  * Mission guidée (branche B) : sur la carte d'un lab, Lia lance l'expédition vers la notion que le lab fait pratiquer
  * (ses prérequis d'abord), puis le lab. Rien de nouveau côté serveur : c'est l'expédition de Lia.
@@ -6024,7 +6037,8 @@ async function demanderLia(message, destinataires) {
       headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
       body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...progressionAPartager(),
-        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        ...(labRecent() ? { lab: labRecent() } : {}) })
     });
     const donnees = await r.json().catch(() => null);
     if (!r.ok || !donnees || donnees.erreur) return null;

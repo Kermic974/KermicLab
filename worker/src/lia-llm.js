@@ -11,6 +11,7 @@ import { AGENTS_A_VALIDER, clesAgent, lireConfiguration, skillActif, skillAgent 
 import { EQUIPE } from "./generated/equipe-professorale.js";
 import { MISSIONS_AGENTS, REGISTRE_AGENTS } from "./generated/agents.js";
 import { METIERS_AGENTS } from "./generated/metiers-agents.js";
+import { LABS } from "./generated/labs.js";
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
 import { documentsTuteur, ancrePassage, LIBELLES_ONGLETS } from "./contexte-llm.js";
 import { cibleDuMessage } from "./positionnement-cible.js";
@@ -82,7 +83,7 @@ export const cleQuotaLia = (compteId) => `lia:${compteId}`;
  * question porte sur l'avenir. Seuls les agents consultables actifs sont retenus ; au plus `max`.
  * @returns {{ consultes: string[], indisponibles: string[] }}
  */
-export function choisirConsultations({ destinataires, notion = null, metiers = [], avenir = false }, { actifs, max, registre = REGISTRE_AGENTS }) {
+export function choisirConsultations({ destinataires, notion = null, metiers = [], avenir = false, lab = null }, { actifs, max, registre = REGISTRE_AGENTS }) {
   const actif = new Set(actifs);
   const parId = new Map(registre.agents.map((a) => [a.id, a]));
   const consultes = [];
@@ -99,6 +100,8 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
     if (!actif.has(id) && parId.get(id)?.consultable) indisponibles.push(id);
     ajouter(id);
   }
+  // Lab ouvert (ADR 0050 §8) : le Tuteur des labs est consulté en priorité, après les agents mentionnés.
+  if (lab) ajouter(AGENT_LABS);
   for (const g of destinataires.groupes) {
     const membres = membresDuGroupe(registre, g).filter((id) => actif.has(id));
     const candidats = g === GROUPE_DEFAUT ? membres.filter((id) => pertinence(id) <= 2) : membres;
@@ -106,6 +109,12 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
   }
   return { consultes, indisponibles: [...new Set(indisponibles)] };
 }
+
+/** Agent consulté quand un lab est ouvert. */
+export const AGENT_LABS = "tuteur-labs";
+
+/** Lab ouvert (identifiant public du référentiel), ou null pour un identifiant inconnu. */
+export const labConnu = (id) => (typeof id === "string" && Object.hasOwn(LABS, id) ? id : null);
 
 /** Question tournée vers l'avenir (orientation, études, métiers), sans modèle. */
 export const questionAvenir = (message) => AVENIR.test(` ${normaliserTexte(message)} `);
@@ -179,6 +188,10 @@ function consignesAgent(id) {
     lignes.push("Tu ne décides jamais à la place de l'élève et tu ne fais aucun pronostic (réussite, échec, « fait pour »). Tu proposes des pistes générales et une ou deux questions pour l'aider à réfléchir.",
       "Rappelle qu'il en parle avec sa famille, son professeur principal, le psychologue de l'Éducation nationale ou le CIO.");
   }
+  // Consignes des agents activés par l'ADR 0050 §8 (harness complet).
+  if (id === AGENT_LABS) lignes.push("Si un lab est ouvert (lab_ouvert), propose une expérience à y faire (ce qu'il faut changer, ce qu'il faut observer) et relie-la à une notion des passages. Ne décris pas de manipulation dangereuse hors de l'écran.");
+  if (id === "conseiller-dys") lignes.push("Tu ne poses aucun diagnostic et tu ne parles d'aucun traitement : tu proposes des réglages du site (lecture facilitée, lecteur vocal), une méthode (étapes courtes, couleurs, schémas) et tu renvoies vers la famille, l'enseignant ou un professionnel de santé pour un bilan.");
+  if (id === "epi") lignes.push("Propose un croisement entre deux matières au plus à partir des passages (une notion et un métier ou une autre notion), sous forme de piste de projet courte ; ne fais pas le travail à la place de l'élève.");
   return lignes;
 }
 
@@ -368,12 +381,15 @@ export async function traiterLia(requete, env, outils) {
   // Contexte, sans modèle : notion routée par mots-clés ou notion ouverte (identifiant public), métiers repérés.
   const destinataires = validerDestinataires(corps?.destinataires, REGISTRE_AGENTS);
   const ids = new Set(entrees.map((e) => e.id));
-  const notionId = routerLocal(question) ?? (typeof corps?.notion === "string" && ids.has(corps.notion) ? corps.notion : null);
+  // Lab ouvert (Tuteur Labs) : à défaut de notion, sa première notion publiée sert de source.
+  const labId = labConnu(corps?.lab);
+  const notionLab = labId ? LABS[labId].notions.find((x) => ids.has(x)) ?? null : null;
+  const notionId = routerLocal(question) ?? (typeof corps?.notion === "string" && ids.has(corps.notion) ? corps.notion : notionLab);
   const notion = notionId ? entrees.find((e) => e.id === notionId) : null;
   const metiers = cibleDuMessage(question, GUIDE_DONNEES.ciblage ?? {}).metiers.filter((id) => METIERS_AGENTS[id]);
   const documents = documentsLia(catalogue, { notion: notionId, metiers, langue, origine, nombre: config.DOCUMENTS_TUTEUR });
   const { consultes: choisis, indisponibles } = choisirConsultations(
-    { destinataires, notion, metiers, avenir: questionAvenir(question) },
+    { destinataires, notion, metiers, avenir: questionAvenir(question), lab: labId },
     { actifs: agentsConsultables(env, offre), max: config.MAX_CONSULTATIONS }
   );
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles };
@@ -425,7 +441,7 @@ export async function traiterLia(requete, env, outils) {
       try {
         const g = await generer({
           system: promptAvis(id, documents, langue),
-          message: JSON.stringify({ question, notion_ouverte: notionId ?? "", ...(progression ? { progression: progressionPour(id) } : {}) }),
+          message: JSON.stringify({ question, notion_ouverte: notionId ?? "", ...(labId ? { lab_ouvert: LABS[labId].titre[langue], notions_du_lab: LABS[labId].notions } : {}), ...(progression ? { progression: progressionPour(id) } : {}) }),
           schema: SCHEMA_AVIS, maxTokens: harnessAvis(id).maxTokens, nomSchema: "avis_agent"
         }, harnessAvis(id).cleModele);
         observer.passage({ source: "lia", cible: id, type: "HANDOFF_TO" });

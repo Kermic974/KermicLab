@@ -290,3 +290,20 @@ test("offre « test » (ADR 0050 §8) : toutes les fonctionnalités, 100 échang
   assert.equal(r.statut, 200, JSON.stringify(r.donnees));
   assert.deepEqual(r.donnees.destinataires.consultes, ["orientation"], "Clara, à valider, est servie à l'offre de test");
 });
+
+test("Tuteur Labs (ADR 0050 §8) : lab ouvert → tuteur consulté, notion du lab citée ; lab inconnu ignoré", async () => {
+  await preparer({ extra: { AGENTS_ACTIFS: "tuteur-labs" },
+    ai: creerAI({ avis: { avis: "L'élève peut faire varier l'angle et observer le sinus.", citations: ["P1"] },
+      lia: { intention: "apprendre", segments: [{ texte: "Dans le lab, fais tourner le point et observe sa hauteur.", citations: ["P1"] }] } }) });
+  const r = await demander({ message: "qu'est-ce que je peux essayer ici ?", langue: "fr", lab: "cercle" });
+  assert.equal(r.statut, 200, JSON.stringify(r.donnees));
+  assert.deepEqual(r.donnees.destinataires.consultes, ["tuteur-labs"]);
+  assert.equal(r.donnees.sources[0].id, "trigo-cercle", "la notion du lab sert de source");
+  const avis = env.AI.appels.find((a) => a.nom === "avis_agent");
+  assert.match(avis.user, /"lab_ouvert":"Le cercle trigonométrique"/);
+  assert.match(avis.system, /Si un lab est ouvert/);
+  env.AI.appels.length = 0;
+  const inconnu = await demander({ message: "qu'est-ce que je peux essayer ici ?", langue: "fr", lab: "../secret" });
+  assert.equal(inconnu.donnees.code, "lia-sans-source", "identifiant de lab inconnu : aucun contexte inventé");
+  assert.equal(env.AI.appels.length, 0);
+});
