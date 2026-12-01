@@ -3,6 +3,7 @@
 import { THEME_PERSONNALISE, deriverVariables } from "../theme.js";
 import { bilanPortefeuille, estimerSouscription, repartitionFixes } from "./financier.js";
 import { csvCampagne } from "./charge.js";
+import { decompacterGrapheType, revueSpheres } from "../graphe-type.js";
 import { cheminLePlusCourt, decompacter, filtrer, indicateurs, notionsDemandees } from "../graphe-referentiel.js";
 import { COULEUR_METIER, COULEUR_TRANS, couleurs, creerVue } from "../graphe-vue.js";
 
@@ -1631,6 +1632,157 @@ async function ecranGraphe() {
   ];
 }
 
+/* ---------- Cartographie des 12 sphères (ADR 0050, lot D4) ---------- */
+
+let carteChargee = null;
+let vueCarte = null;
+const filtreCarte = { categorie: "principal", implementation: "tous", masquees: new Set(), recherche: "", selection: null, rotation: false };
+/** Catégories affichées : « principal » = agents, notions, labs et jeux (les métiers et exercices se choisissent). */
+const CATEGORIES_CARTE = [["principal", "Agents, notions, labs et jeux"], ["agent", "Agents"], ["notion", "Notions"], ["lab", "Labs"], ["jeu", "Jeux"], ["metier", "Métiers et disciplines"], ["exercice", "Exercices"], ["tout", "Tout (lent)"]];
+const TYPES_PRINCIPAUX = new Set(["sphere", "agent", "notion", "lab", "jeu"]);
+const NOMS_TYPES = { sphere: "Sphère", agent: "Agent", notion: "Notion", page: "Page", exercice: "Exercice", lab: "Lab", jeu: "Jeu", metier: "Métier", discipline: "Discipline", microskill: "MicroSkill", matiere: "Matière", classe: "Classe", capacite: "Capacité", politique: "Politique" };
+
+async function ecranCartographie() {
+  const generation = affichage;
+  if (!carteChargee) {
+    let reponse;
+    try { reponse = await fetch("graphe-type.json"); } catch { throw Object.assign(new Error("reseau"), { code: "reseau" }); }
+    if (!reponse.ok) throw Object.assign(new Error("graphe-absent"), { code: "graphe-absent" });
+    const brut = await reponse.json();
+    carteChargee = { ...decompacterGrapheType(brut), branches: brut.branches ?? [] };
+  }
+  if (generation !== affichage) return [];
+  const g = carteChargee;
+  const f = filtreCarte;
+  const couleurSphere = new Map(g.spheres.map((x) => [x.id, x.couleur]));
+  const nomSphere = new Map(g.spheres.map((x) => [x.id, x.titre]));
+  // Vue adaptée au moteur 3D du graphe du référentiel (web/graphe-vue.js) : sphères et agents en grand, ressources en petit.
+  const vueG = {
+    noeuds: g.noeuds.map((n) => ({ ...n, type: ["sphere", "agent"].includes(n.type) ? "notion" : n.type === "metier" ? "metier" : "microskill", libelle: n.titre, disciplines: [n.sphere] })),
+    liens: g.aretes.map((l) => ({ a: l.a, b: l.b, type: l.relationType === "PREREQUISITE" ? "prerequis" : "microskill", transdisciplinaire: l.implementation === "suggere" }))
+  };
+  const garde = (n) => {
+    if (f.masquees.has(n.sphere)) return false;
+    if (f.categorie === "tout") return true;
+    if (f.categorie === "principal") return TYPES_PRINCIPAUX.has(n.type);
+    if (f.categorie === "metier") return ["sphere", "metier", "discipline"].includes(n.type);
+    return n.type === "sphere" || n.type === f.categorie;
+  };
+  let visibles = new Set();
+  let liens = [];
+  const etat = h("p", { class: "doux petit", id: "carte-etat", role: "status", "aria-live": "polite" });
+  const resultats = h("div", { class: "admin-pastilles", id: "carte-resultats" });
+  const details = h("aside", { class: "carte graphe-details", id: "carte-details", "aria-live": "polite", hidden: true });
+  function actualiser({ recadrer = false } = {}) {
+    visibles = new Set(g.noeuds.filter(garde).map((n) => n.i));
+    liens = [];
+    g.aretes.forEach((l, k) => {
+      if (!visibles.has(l.a) || !visibles.has(l.b)) return;
+      if (f.implementation !== "tous" && l.implementation !== f.implementation) return;
+      liens.push(k);
+    });
+    const suggerees = liens.filter((k) => g.aretes[k].implementation === "suggere").length;
+    etat.textContent = `Affichés : ${nombre(visibles.size)} nœud(s), ${nombre(liens.length)} relation(s) dont ${nombre(suggerees)} suggérée(s).`;
+    const q = f.recherche.trim().toLowerCase();
+    const trouves = q ? g.noeuds.filter((n) => visibles.has(n.i) && `${n.titre} ${n.id}`.toLowerCase().includes(q)) : [];
+    resultats.replaceChildren(...trouves.slice(0, 12).map((n) => h("button", { type: "button", class: "admin-pastille graphe-lien", onclick: () => choisir(n.i, { viser: true }) }, n.titre)),
+      ...(trouves.length > 12 ? [h("span", { class: "doux petit", text: `+ ${trouves.length - 12} autre(s)` })] : []));
+    if (recadrer) vueCarte?.centrer(); else vueCarte?.dessiner();
+  }
+  function choisir(i, { viser = false } = {}) {
+    f.selection = i;
+    renduDetails();
+    if (viser && i !== null) vueCarte?.viser(i); else vueCarte?.dessiner();
+  }
+  function renduDetails() {
+    const i = f.selection;
+    details.hidden = i === null;
+    if (i === null) { details.replaceChildren(); return; }
+    const n = g.noeuds[i];
+    const sortants = new Map();
+    const entrants = new Map();
+    for (const k of g.voisins[i]) {
+      const l = g.aretes[k];
+      const groupe = l.a === i ? sortants : entrants;
+      const cle = `${l.relationType}${l.implementation === "suggere" ? " (suggéré)" : ""}`;
+      if (!groupe.has(cle)) groupe.set(cle, []);
+      groupe.get(cle).push({ j: l.a === i ? l.b : l.a, l });
+    }
+    const listes = (titre, groupes) => [...groupes].map(([cle, liste]) => h("div", { class: "graphe-voisins" }, h("h4", { text: `${titre} ${cle} (${liste.length})` }),
+      h("div", { class: "admin-pastilles" }, liste.slice(0, 30).map(({ j, l }) => h("button", { type: "button", class: `admin-pastille graphe-lien${l.implementation === "suggere" ? " carte-suggere" : ""}`, title: `Provenance : ${l.provenance} · poids ${l.poids} · confiance ${l.confiance}`, onclick: () => choisir(j, { viser: true }) }, g.noeuds[j].titre)),
+        liste.length > 30 ? h("span", { class: "doux petit", text: `+ ${liste.length - 30}` }) : null)));
+    details.replaceChildren(
+      h("div", { class: "admin-ligne graphe-details-entete" }, h("h3", { text: n.titre }),
+        h("button", { type: "button", class: "secondaire petit-bouton", "aria-label": "Fermer les détails", onclick: () => choisir(null) }, "×")),
+      h("div", { class: "admin-pastilles" }, pastille(NOMS_TYPES[n.type] ?? n.type, "accent"), pastille(nomSphere.get(n.sphere) ?? n.sphere),
+        n.statut ? pastille(`statut : ${n.statut}`, n.statut === "suggere" ? "attention" : "") : null, n.nature ? pastille(n.nature) : null),
+      h("p", { class: "petit" }, h("code", { text: n.id })),
+      ...listes("→", sortants), ...listes("←", entrants));
+  }
+  const choixCategorie = selecteur(CATEGORIES_CARTE, f.categorie, { id: "carte-categorie" });
+  choixCategorie.addEventListener("change", () => { f.categorie = choixCategorie.value; actualiser({ recadrer: true }); });
+  const choixImpl = selecteur([["tous", "Liens actifs et suggérés"], ["existant", "Liens actifs"], ["suggere", "Ponts suggérés"]], f.implementation, { id: "carte-implementation" });
+  choixImpl.addEventListener("change", () => { f.implementation = choixImpl.value; actualiser(); });
+  const recherche = h("input", { type: "search", id: "carte-recherche", value: f.recherche, placeholder: "Agent, notion, lab…", autocomplete: "off" });
+  recherche.addEventListener("input", () => { f.recherche = recherche.value; actualiser(); });
+  const rotation = h("input", { type: "checkbox", id: "carte-rotation", checked: f.rotation });
+  rotation.addEventListener("change", () => { f.rotation = vueCarte?.rotationAuto(rotation.checked) ?? false; rotation.checked = f.rotation; });
+  const legende = h("div", { class: "admin-pastilles graphe-legende", role: "group", "aria-label": "Afficher ou masquer une sphère" },
+    g.spheres.map((x) => {
+      const b = h("button", { type: "button", class: "admin-pastille graphe-discipline", "aria-pressed": String(!f.masquees.has(x.id)), "data-sphere": x.id },
+        h("span", { class: "graphe-pastille", "aria-hidden": "true", style: { background: x.couleur } }), `${x.num}. ${x.titre}`);
+      b.addEventListener("click", () => {
+        if (f.masquees.has(x.id)) f.masquees.delete(x.id); else f.masquees.add(x.id);
+        b.setAttribute("aria-pressed", String(!f.masquees.has(x.id)));
+        actualiser({ recadrer: true });
+      });
+      return b;
+    }), h("span", { class: "admin-pastille" }, h("span", { class: "graphe-pastille", "aria-hidden": "true", style: { background: COULEUR_TRANS } }), "Pont suggéré"));
+  const canvas = h("canvas", { class: "graphe-canvas", id: "carte-canvas", tabindex: "0", role: "img",
+    "aria-label": "Cartographie 3D des 12 sphères. Flèches : tourner ; plus et moins : zoomer. Les détails d'un nœud s'ouvrent au clic ou depuis la recherche." });
+  vueCarte?.detruire();
+  vueCarte = creerVue(canvas, vueG, {
+    etat: () => ({ visibles, liens, chemin: new Set(), selection: f.selection, couleurs: couleurSphere, nommerNotions: visibles.size < 160 }),
+    onSelection: (i) => choisir(i)
+  });
+  actualiser();
+  renduDetails();
+  requestAnimationFrame(() => { vueCarte?.centrer(); if (f.rotation) vueCarte?.rotationAuto(true); });
+
+  const revue = revueSpheres(g);
+  const agents = g.noeuds.filter((n) => n.type === "agent");
+  const parStatut = (st) => agents.filter((a) => a.statut === st).length;
+  const idAgent = new Map(agents.map((a) => [a.id.slice("agent:".length), a]));
+  return [
+    h("div", { class: "admin-grille" },
+      tuile(nombre(g.noeuds.length), "nœuds"), tuile(nombre(g.aretes.length), "relations typées"),
+      tuile(nombre(g.aretes.filter((l) => l.implementation === "suggere").length), "ponts suggérés"),
+      tuile(`${revue.couvertes} / ${revue.total}`, "paires de sphères reliées"),
+      tuile(`${nombre(parStatut("actif"))} / ${nombre(agents.length)}`, "agents actifs")),
+    bloc("Explorer la cartographie",
+      h("p", { class: "doux", text: "Source : dist/admin/graphe-type.json, construit au build depuis le catalogue, le référentiel, les métiers, l'équipe et le registre des agents (ADR 0050). Clic sur un nœud : relations, sens, provenance, poids et confiance." }),
+      h("div", { class: "admin-ligne graphe-controles" },
+        h("label", { class: "admin-champ" }, h("span", { text: "Catégorie" }), choixCategorie),
+        h("label", { class: "admin-champ" }, h("span", { text: "Liens" }), choixImpl),
+        h("label", { class: "admin-champ graphe-recherche" }, h("span", { text: "Rechercher" }), recherche)),
+      h("div", { class: "admin-ligne graphe-options" }, h("label", {}, rotation, "Rotation"),
+        h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => vueCarte?.centrer() }, "Centrer")),
+      resultats, legende, etat, h("div", { class: "graphe-scene" }, canvas, details)),
+    bloc("Plan des 6 branches", tableau("Agents de chaque branche et leur statut (fiches de referentiel/agents/)", [
+      { titre: "Branche", cellule: (b) => `${b.id} · ${b.titre}` },
+      { titre: "Agents", cellule: (b) => h("div", { class: "admin-pastilles" }, b.agents.map((id) => {
+        const a = idAgent.get(id);
+        return pastille(`${a?.titre ?? id} · ${a?.statut ?? "?"}`, a?.statut === "actif" ? "ok" : a?.statut === "suggere" ? "attention" : "");
+      })) },
+      { titre: "Actifs", nombre: true, cellule: (b) => `${b.agents.filter((id) => idAgent.get(id)?.statut === "actif").length} / ${b.agents.length}` }
+    ], g.branches, "Aucune branche.")),
+    bloc("Revue des 12 sphères", tableau("Relations entre sphères (actives et suggérées)", [
+      { titre: "Sphère", cellule: (x) => `${x.num}. ${x.titre}` },
+      ...g.spheres.map((y) => ({ titre: String(y.num), nombre: true, cellule: (x) => (x.id === y.id ? "—" : nombre(revue.matrice[x.id][y.id])) }))
+    ], g.spheres))
+  ];
+}
+
 const ECRANS = {
   apercu: { titre: "Vue d'ensemble", intro: "L'état du site, de la sécurité et des données, d'un coup d'œil.", rendre: ecranApercu },
   utilisateurs: { titre: "Utilisateurs", intro: "Les comptes, leur rôle, leur niveau, leurs données.", rendre: ecranUtilisateurs },
@@ -1642,6 +1794,7 @@ const ECRANS = {
   contenus: { titre: "Contenus", intro: "Blog, cours, parcours, labs et jeux.", rendre: ecranContenus },
   graphe: { titre: "Graphe du référentiel", intro: "Les notions, leurs MicroSkills et leurs prérequis, en 3D : filtrer, isoler un voisinage, tracer un chemin.", rendre: ecranGraphe },
   souscriptions: { titre: "Souscriptions", intro: "Composer les offres à partir des rôles, des fonctionnalités et des limites, et en estimer le coût et la marge.", rendre: ecranSouscriptions },
+  cartographie: { titre: "Cartographie", intro: "Les 12 sphères, les agents et les ressources reliés par des relations typées : tout vient du graphe construit au build depuis les données réelles.", rendre: ecranCartographie },
   agents: { titre: "Agents", intro: "Le registre des agents par sphère : nature, statut, version, capacités, ouverture, exécutions et passages de relais.", rendre: ecranAgents },
   harness: { titre: "Harness", intro: "Modèles, budgets de tokens, quotas et instructions.", rendre: ecranHarness },
   journal: { titre: "Journal", intro: "La trace des actions du back-office.", rendre: ecranJournal }

@@ -35,6 +35,12 @@
       "cible": "metiers",
       "type": "HANDOFF_TO",
       "statut": "suggere"
+    },
+    {
+      "cible": "tuteur-labs",
+      "type": "HANDOFF_TO",
+      "statut": "suggere",
+      "libelle": "Un projet passe par une expérience de lab"
     }
   ],
   "correspondance_v4": [

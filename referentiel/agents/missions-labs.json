@@ -31,6 +31,36 @@
       "cible": "tuteur-labs",
       "type": "RELATED_TO",
       "statut": "suggere"
+    },
+    {
+      "cible": "constructeur-cahiers",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Une mission de lab devient un cahier"
+    },
+    {
+      "cible": "jour-metier",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Une mission de lab tirée d'un geste métier"
+    },
+    {
+      "cible": "micro-quiz",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Une question après la mission"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Prolonger la mission par un jeu"
+    },
+    {
+      "cible": "copilote-enseignant",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Suivi des TP par le professeur"
     }
   ],
   "correspondance_v4": [

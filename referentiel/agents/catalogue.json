@@ -35,6 +35,12 @@
       "cible": "lia",
       "type": "RELATED_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "copilote-enseignant",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Les notions données en activité à une classe"
     }
   ],
   "correspondance_v4": [

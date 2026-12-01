@@ -45,6 +45,12 @@
       "cible": "jour-metier",
       "type": "RECOMMENDS",
       "statut": "suggere"
+    },
+    {
+      "cible": "positionnement",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Se positionner pour devenir … (cible métier)"
     }
   ],
   "correspondance_v4": [

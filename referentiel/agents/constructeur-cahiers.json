@@ -31,6 +31,18 @@
       "cible": "catalogue",
       "type": "RELATED_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "metiers",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Un cahier sur l'univers d'un métier"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Un parent assigne un cahier à son enfant (ADR 0029)"
     }
   ],
   "correspondance_v4": [

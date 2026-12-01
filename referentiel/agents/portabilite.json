@@ -31,6 +31,18 @@
       "cible": "export-bilan",
       "type": "RELATED_TO",
       "statut": "suggere"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "La progression des jeux suit l'export et l'effacement"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Export et effacement des données de la famille"
     }
   ],
   "correspondance_v4": [

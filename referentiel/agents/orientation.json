@@ -40,6 +40,12 @@
       "cible": "metiers",
       "type": "HANDOFF_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "L'orientation se discute en famille"
     }
   ],
   "correspondance_v4": [

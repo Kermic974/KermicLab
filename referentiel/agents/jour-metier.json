@@ -31,6 +31,18 @@
       "cible": "metiers",
       "type": "RELATED_TO",
       "statut": "suggere"
+    },
+    {
+      "cible": "defi-express",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Chaque mise en situation renvoie à un exercice corrigé"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Un jeu pour s'entraîner au geste"
     }
   ],
   "correspondance_v4": [

@@ -31,6 +31,18 @@
       "cible": "micro-quiz",
       "type": "RELATED_TO",
       "statut": "suggere"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Réviser en jouant"
+    },
+    {
+      "cible": "xp-series",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Les révisions réussies comptent pour la progression"
     }
   ],
   "correspondance_v4": [

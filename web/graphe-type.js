@@ -218,3 +218,91 @@ export function pairesDeSpheres(graphe) {
   }
   return paires;
 }
+
+/* ---------- Disposition par sphère et format compact (lot D4, écran Cartographie) ---------- */
+
+/** Centres des 12 sphères (repris de la cartographie v4), en unités de la vue. */
+const CENTRES = Object.freeze({
+  accueil: [0, 0, 0], professeurs: [-3.2, 2.35, 1.55], education: [3.1, 2.4, 1.4], cahiers: [-3.45, 0.35, -2], harness: [-1.65, -2.55, -2.45],
+  labs: [3.45, 0.1, -1.75], metiers: [2.95, -2.35, 1.6], defis: [-2.9, -1.85, 2.2], jeux: [0, -3.15, 2.15], progression: [0, 3.35, -0.95],
+  espaces: [-1.5, 2.9, -2.55], gouvernance: [1.55, -2.9, -2.35]
+});
+const ECHELLE = 320;
+/** Sphère par défaut d'un type de nœud sans sphère déclarée. */
+const SPHERE_DU_TYPE = Object.freeze({
+  notion: "education", page: "education", microskill: "education", matiere: "education", classe: "education", exercice: "defis",
+  lab: "labs", jeu: "jeux", discipline: "metiers", metier: "metiers", capacite: "harness", politique: "gouvernance"
+});
+export const sphereDe = (n) => (n.type === "sphere" ? n.id.slice("sphere:".length) : n.sphere ?? SPHERE_DU_TYPE[n.type] ?? "accueil");
+
+/**
+ * Position 3D déterministe de chaque nœud : le centre de sa sphère, puis une spirale de Fibonacci (agents au plus près
+ * du centre, ressources autour), dans l'ordre stable des identifiants.
+ */
+export function disposerParSphere(graphe) {
+  const parSphere = new Map();
+  for (const n of graphe.noeuds) {
+    const s = sphereDe(n);
+    if (!parSphere.has(s)) parSphere.set(s, []);
+    parSphere.get(s).push(n);
+  }
+  const positions = new Map();
+  const rang = (n) => (n.type === "sphere" ? 0 : n.type === "agent" ? 1 : 2);
+  for (const [s, noeuds] of parSphere) {
+    const c = (CENTRES[s] ?? [0, 0, 0]).map((v) => v * ECHELLE);
+    const tries = [...noeuds].sort((a, b) => rang(a) - rang(b) || a.id.localeCompare(b.id));
+    const total = tries.length;
+    tries.forEach((n, i) => {
+      if (n.type === "sphere") { positions.set(n.id, c); return; }
+      const rayon = n.type === "agent" ? 70 : 90 + Math.sqrt(total) * 3.2;
+      const y = 1 - (2 * (i + 0.5)) / total;
+      const r = Math.sqrt(1 - y * y);
+      const phi = i * Math.PI * (3 - Math.sqrt(5));
+      positions.set(n.id, [c[0] + Math.cos(phi) * r * rayon, c[1] + y * rayon, c[2] + Math.sin(phi) * r * rayon].map((v) => Math.round(v)));
+    });
+  }
+  return positions;
+}
+
+/**
+ * Format compact publié (dist/admin/graphe-type.json) : tables de types, relations et provenances, nœuds
+ * [id, type, titre, sphère, statut, nature, x, y, z] et arêtes [source, cible, relation, suggérée (0/1), poids,
+ * confiance, provenance]. `decompacterGrapheType` en refait des objets.
+ */
+export function compacterGrapheType(graphe, { ontologie, spheres }) {
+  const positions = disposerParSphere(graphe);
+  const types = [...new Set(graphe.noeuds.map((n) => n.type))];
+  const relations = [...new Set(graphe.aretes.map((a) => a.relationType))];
+  const provenances = [...new Set(graphe.aretes.map((a) => a.provenance))];
+  const index = new Map(graphe.noeuds.map((n, i) => [n.id, i]));
+  return {
+    version: VERSION_GRAPHE_TYPE, ontologie: ontologie.version, spheres, types, relations, provenances,
+    noeuds: graphe.noeuds.map((n) => [n.id, types.indexOf(n.type), n.titre ?? n.id, sphereDe(n), n.statut ?? "", n.nature ?? "", ...positions.get(n.id)]),
+    aretes: graphe.aretes.map((a) => [index.get(a.source), index.get(a.target), relations.indexOf(a.relationType), a.implementation === "suggere" ? 1 : 0, a.poids, a.confiance, provenances.indexOf(a.provenance)])
+  };
+}
+
+export function decompacterGrapheType(d) {
+  if (d?.version !== VERSION_GRAPHE_TYPE || !Array.isArray(d.noeuds) || !Array.isArray(d.aretes)) throw new Error("graphe-type-invalide");
+  const noeuds = d.noeuds.map(([id, t, titre, sphere, statut, nature, x, y, z], i) => ({ i, id, type: d.types[t], titre, sphere, statut, nature, x, y, z }));
+  const aretes = d.aretes.filter(([s, c]) => noeuds[s] && noeuds[c]).map(([s, c, r, sug, poids, confiance, p]) => ({
+    a: s, b: c, relationType: d.relations[r], implementation: sug ? "suggere" : "existant", poids, confiance, provenance: d.provenances[p]
+  }));
+  const voisins = noeuds.map(() => []);
+  aretes.forEach((l, k) => { voisins[l.a].push(k); voisins[l.b].push(k); });
+  return { spheres: d.spheres, noeuds, aretes, voisins };
+}
+
+/** Revue des 12 sphères : nombre d'arêtes entre chaque paire de sphères (graphe décompacté), et paires couvertes. */
+export function revueSpheres(g) {
+  const ids = g.spheres.map((s) => s.id);
+  const matrice = Object.fromEntries(ids.map((a) => [a, Object.fromEntries(ids.map((b) => [b, 0]))]));
+  for (const l of g.aretes) {
+    const a = g.noeuds[l.a].sphere, b = g.noeuds[l.b].sphere;
+    if (a === b || !matrice[a] || !matrice[b]) continue;
+    matrice[a][b] += 1; matrice[b][a] += 1;
+  }
+  let couvertes = 0;
+  for (let i = 0; i < ids.length; i += 1) for (let j = i + 1; j < ids.length; j += 1) if (matrice[ids[i]][ids[j]] > 0) couvertes += 1;
+  return { matrice, couvertes, total: (ids.length * (ids.length - 1)) / 2 };
+}

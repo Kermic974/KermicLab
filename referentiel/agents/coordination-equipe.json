@@ -35,6 +35,30 @@
       "cible": "lia",
       "type": "RELATED_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "positionnement",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Les professeurs reçoivent la synthèse du dernier test de positionnement"
+    },
+    {
+      "cible": "defi-express",
+      "type": "RECOMMENDS",
+      "statut": "suggere",
+      "libelle": "Un professeur propose un défi sur sa notion"
+    },
+    {
+      "cible": "jeux",
+      "type": "RECOMMENDS",
+      "statut": "suggere",
+      "libelle": "Un professeur propose un jeu relié à sa notion"
+    },
+    {
+      "cible": "copilote-enseignant",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Synthèse de classe pour le professeur réel"
     }
   ],
   "correspondance_v4": [

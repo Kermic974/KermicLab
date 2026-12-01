@@ -31,6 +31,12 @@
       "cible": "xp-series",
       "type": "RELATED_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "La famille voit la régularité, pas les réponses"
     }
   ],
   "correspondance_v4": [

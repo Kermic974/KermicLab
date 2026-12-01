@@ -40,6 +40,18 @@
       "cible": "moderateur",
       "type": "RELATED_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "tuteur-labs",
+      "type": "GOVERNS",
+      "statut": "suggere",
+      "libelle": "Pseudonymisation avant tout modèle"
+    },
+    {
+      "cible": "defi-express",
+      "type": "GOVERNS",
+      "statut": "actif",
+      "libelle": "Pseudonymisation des générations du défi"
     }
   ],
   "correspondance_v4": [

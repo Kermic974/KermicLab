@@ -35,6 +35,18 @@
       "cible": "lab:cercle",
       "type": "RECOMMENDS",
       "statut": "suggere"
+    },
+    {
+      "cible": "coordination-equipe",
+      "type": "HANDOFF_TO",
+      "statut": "suggere",
+      "libelle": "Le tuteur des labs consulte un professeur"
+    },
+    {
+      "cible": "xp-series",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Les trophées des labs comptent dans la progression"
     }
   ],
   "correspondance_v4": [

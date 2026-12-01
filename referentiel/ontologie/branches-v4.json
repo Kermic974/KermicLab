@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "description": "Les 6 branches de recommandations de la cartographie « KermicLab v4 » et les agents qui les portent (ADR 0050). L'avancement se lit dans le statut des fiches d'agents.",
+  "branches": [
+    { "id": "A", "titre": "Accueil, accessibilité et lecture facilitée", "agents": ["boussole", "conseiller-dys", "lecteur-vocal", "cahiers-dys"] },
+    { "id": "B", "titre": "Labs et pédagogie active", "agents": ["tuteur-labs", "missions-labs"] },
+    { "id": "C", "titre": "Rétention, défis et jeux collectifs", "agents": ["micro-quiz", "quetes-tournois", "radar", "passeport", "curateur-prerequis"] },
+    { "id": "D", "titre": "Orientation et métiers", "agents": ["jour-metier", "orientation", "metiers", "auditeur-qualite"] },
+    { "id": "E", "titre": "Co-éducation famille et classe", "agents": ["copilote-enseignant", "groupes-besoin", "liaison", "copilote-famille"] },
+    { "id": "F", "titre": "Gouvernance, données des mineurs et sobriété", "agents": ["gardien-rgpd", "eco-sobriete", "export-bilan", "banc-tests"] }
+  ]
+}

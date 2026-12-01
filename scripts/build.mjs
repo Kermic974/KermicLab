@@ -17,7 +17,7 @@ import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/meti
 import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
 import { lireFiches as lireFichesEquipe, lireFichesAgents } from "./check-equipe.mjs";
 import { construireRegistre, verifierAgents } from "../web/agents.js";
-import { statistiques, verifierGraphe } from "../web/graphe-type.js";
+import { compacterGrapheType, statistiques, verifierGraphe } from "../web/graphe-type.js";
 import { grapheDuDepot } from "./lib/graphe-type.mjs";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
 import { banquePositionnement } from "./lib/positionnement-banque.mjs";
@@ -165,7 +165,8 @@ for (const m of catalogue.index.maquettes) {
   const erreurs = verifierGraphe(graphe, ontologie);
   if (erreurs.length) throw new Error(`graphe typé :\n- ${erreurs.slice(0, 20).join("\n- ")}`);
   await mkdir(`${racine}dist/admin`, { recursive: true });
-  await writeFile(`${racine}dist/admin/graphe-type.json`, `${JSON.stringify({ ...graphe, ontologie: ontologie.version, spheres })}\n`);
+  const branches = JSON.parse(await readFile(`${racine}referentiel/ontologie/branches-v4.json`, "utf8")).branches;
+  await writeFile(`${racine}dist/admin/graphe-type.json`, `${JSON.stringify({ ...compacterGrapheType(graphe, { ontologie, spheres }), branches })}\n`);
   const s = statistiques(graphe);
   console.log(`Graphe typé : ${s.noeuds} nœuds, ${s.aretes} arêtes, ${Object.keys(s.parRelation).length} types de relation.`);
 }

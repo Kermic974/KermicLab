@@ -31,6 +31,12 @@
       "cible": "catalogue",
       "type": "RELATED_TO",
       "statut": "actif"
+    },
+    {
+      "cible": "xp-series",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Les jeux donnent des trophées et de l'XP"
     }
   ],
   "correspondance_v4": [
