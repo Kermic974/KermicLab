@@ -3,10 +3,15 @@
 // `worker/wrangler.toml` [vars] ; toute valeur absente, invalide ou hors bornes est ramenée au défaut ou bornée.
 // Aucun secret ici : les secrets (clés, jetons) ne sont jamais lus ni exposés par ce module.
 
+import { appliquerTranche } from "../../web/admin/charge.js";
+
+/** Clé interne (hors registre) de la tranche de campagne de charge d'une requête. */
+export const CLE_TRANCHE = "__CHARGE_TRANCHE";
+
 /** Modules fonctionnels, dans l'ordre d'affichage de l'écran Configuration. */
 export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe", "lia"]);
 /** Modules réservés au back-office (ADR 0026) : jamais exposés par `/api/llm/status`. */
-export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas"]);
+export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas", "charge"]);
 /** Taille maximale des instructions complémentaires d'un harness (caractères). */
 export const TAILLE_MAX_INSTRUCTIONS = 2000;
 
@@ -90,6 +95,13 @@ export const PARAMETRES = Object.freeze([
   { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
   { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: 100 },
   { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  // Campagne de charge (ADR 0049, lot 8) : budgets de tokens multipliés pendant une période bornée, avec un budget et un
+  // groupe témoin. Inactive par défaut (multiplicateur 1) ; réglée à chaud dans le back-office (Harness).
+  { cle: "TEST_CHARGE_MULTIPLICATEUR", module: "charge", type: "entier", defaut: 1, min: 1, max: 50, prive: true },
+  { cle: "TEST_CHARGE_DEBUT", module: "charge", type: "texte", defaut: "", max: 10, prive: true },
+  { cle: "TEST_CHARGE_FIN", module: "charge", type: "texte", defaut: "", max: 10, prive: true },
+  { cle: "TEST_CHARGE_BUDGET", module: "charge", type: "entier", defaut: 0, min: 0, max: 100000, prive: true },
+  { cle: "TEST_CHARGE_PART_TEMOIN", module: "charge", type: "entier", defaut: 20, min: 0, max: 90, prive: true },
   // Rôles et stratégies d'accès (ADR 0026) : préparés, non appliqués pendant la bêta.
   { cle: "CONTROLE_ACCES_ACTIF", module: "acces", type: "booleen", defaut: false, prive: true },
   // Phase de développement (ADR 0034) : un compte change de souscription depuis « Mon compte » sans paiement (paiement
@@ -161,7 +173,9 @@ export function lireConfiguration(env = {}) {
   // La restriction ne peut pas arriver avant la surveillance, ni la surconsommation avant la consommation élevée.
   config.SEUIL_RESTRICTION = Math.max(config.SEUIL_RESTRICTION, config.SEUIL_SURVEILLANCE);
   config.SEUIL_SURCONSOMMATION = Math.max(config.SEUIL_SURCONSOMMATION, config.SEUIL_CONSO_ELEVEE);
-  return Object.freeze(config);
+  // Campagne de charge (lot 8) : la tranche du visiteur, posée par le Worker sur l'env de la requête, multiplie les
+  // budgets de tokens après les bornes du registre (plafonds absolus dans web/admin/charge.js).
+  return Object.freeze(appliquerTranche(config, env?.[CLE_TRANCHE]));
 }
 
 export const parametre = (env, cle) => {

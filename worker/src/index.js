@@ -21,7 +21,7 @@ import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pist
 import { intentionConversation, intentionGuide } from "./conversation.js";
 import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
-import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
+import { CLE_TRANCHE, configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
 import { domaineApercu, estOrigineApercu, injecterOriginesParent, originesParent } from "./origines-pages.js";
 import { analyserRequete } from "./analyse-requete.js";
 import { interventionEntree, reponseModerateur } from "./moderateur.js";
@@ -30,8 +30,9 @@ import { cibleDuMessage, intentionPositionnement } from "./positionnement-cible.
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
 import { REGISTRE_AGENTS } from "./generated/agents.js";
 import { GROUPE_DEFAUT, validerDestinataires } from "../../web/agents.js";
-import { actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
+import { PROFIL_ANONYME, actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
+import { depenseCampagne, etatCampagne, trancheDe } from "../../web/admin/charge.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
 import { parcoursPublies } from "./contenus.js";
 import { purgerEquipeLlm, statutEquipe, traiterEquipe } from "./equipe-llm.js";
@@ -66,6 +67,8 @@ const LIMITE_PROFESSEUR = 20;
 const LIMITE_ESSAIS_ADMIN = 10;
 /** Inscriptions et connexions au compte local par IP et par minute (anti force brute, en mémoire, sans IP stockée). */
 const LIMITE_CONNEXIONS_COMPTE_LOCAL = 10;
+// Campagne de charge (ADR 0049, lot 8) : dépense déjà mesurée, relue au plus une fois par minute et par isolat.
+let depenseCharge = { cle: null, valeur: 0, expire: 0 };
 let clientClaude = null; // injecté par les tests ; sinon créé par llm.js
 
 function json(donnees, statut, cors) {
@@ -892,6 +895,23 @@ function traiterEquipeProfessorale(requete, env, ctx) {
   });
 }
 
+/**
+ * Campagne de charge (lot 8) : état d'après la configuration et la dépense des appels étiquetés par une tranche depuis
+ * le début de la campagne (hypothèses de prix des finances). Une erreur de lecture coupe la campagne.
+ */
+async function campagneDeCharge(env, maintenant = Date.now()) {
+  const config = lireConfiguration(env);
+  const avant = etatCampagne(config, maintenant, 0);
+  if (!avant.active || !env.DB) return avant;
+  const cle = `${avant.debut}|${avant.fin}|${avant.budget}`;
+  if (depenseCharge.cle !== cle || depenseCharge.expire < maintenant) {
+    const lignes = (await env.DB.prepare(`SELECT module, sum(tokens_entree) AS tokensEntree, sum(tokens_sortie) AS tokensSortie FROM telemetrie_llm
+      WHERE heure >= ? AND module LIKE '%@x%' AND module NOT LIKE '%-qualite' GROUP BY module`).bind(`${avant.debut}T00`).all()).results ?? [];
+    depenseCharge = { cle, valeur: depenseCampagne(lignes, reglagesDe(env).finances), expire: maintenant + 60000 };
+  }
+  return etatCampagne(config, maintenant, depenseCharge.valeur);
+}
+
 /** Lia orchestratrice (ADR 0049) : consultations des agents puis réponse citée ; mêmes outils que l'équipe. */
 function traiterLiaRoute(requete, env, ctx) {
   const index = catalogueDe(env).index;
@@ -1183,6 +1203,10 @@ export default {
         }
         if (etat === "restreint") env = envAvecReglages(envDeploiement, reglagesDe(env), { LLM_ACTIF: "false" });
       }
+      // Campagne de charge (lot 8) : tranche stable par profil pseudonyme (ou session du compte local), jamais conservée.
+      const campagne = await campagneDeCharge(env).catch(() => ({ active: false }));
+      const tranche = trancheDe(profil && profil !== PROFIL_ANONYME ? profil : (requete.headers.get("authorization") ?? ip), campagne);
+      if (tranche) env = envAvecReglages(env, reglagesDe(env), { [CLE_TRANCHE]: tranche });
       try {
         const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier, "/api/equipe-professorale": traiterEquipeProfessorale, "/api/lia": traiterLiaRoute }[url.pathname];
         const { statut, donnees, entetes = {} } = await traiter(requete, env, ctx);
@@ -1239,4 +1263,4 @@ export default {
 };
 
 /** Réinitialise l'état en mémoire (tests). */
-export function _reinitialiser({ client = null } = {}) { limiteur = null; limiteurMax = null; limiteurCompteLocal = null; limiteurAdmin = null; limiteurFamille = null; limiteurProfesseur = null; clientClaude = client; invaliderReglages(); reinitialiserRelectures(); }
+export function _reinitialiser({ client = null } = {}) { depenseCharge = { cle: null, valeur: 0, expire: 0 }; limiteur = null; limiteurMax = null; limiteurCompteLocal = null; limiteurAdmin = null; limiteurFamille = null; limiteurProfesseur = null; clientClaude = client; invaliderReglages(); reinitialiserRelectures(); }

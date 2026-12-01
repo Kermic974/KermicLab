@@ -21,7 +21,8 @@ import {
 } from "./souscriptions.js";
 import { BORNES_FINANCES, DEVISES, MODULES_COUT } from "../../web/admin/financier.js";
 import { REGISTRE, controlerNonConservation, volumes } from "./donnees.js";
-import { purgerTelemetrie, syntheseTelemetrie } from "./telemetrie.js";
+import { heureCourante, purgerTelemetrie, syntheseTelemetrie } from "./telemetrie.js";
+import { depenseCampagne, etatCampagne, rapportCampagne } from "../../web/admin/charge.js";
 import {
   LABEL_PROPOSITION, STATUTS_BROUILLON, TYPES_BROUILLON, corpsIssueBrouillon, inventaireCatalogue, validerBrouillon, versBrouillon
 } from "./contenus.js";
@@ -324,6 +325,20 @@ async function etatTelemetrie(env, jours) {
   return { jours, llm, requetes: { parJour, refus, routages } };
 }
 
+// ---------- Campagne de charge (ADR 0049, lot 8) ----------
+
+async function etatCharge(env, finances, maintenant = Date.now()) {
+  const config = lireConfiguration(env);
+  const sansDepense = etatCampagne(config, maintenant, 0);
+  const debut = /^\d{4}-\d{2}-\d{2}$/.test(sansDepense.debut) ? `${sansDepense.debut}T00` : heureCourante(maintenant - 30 * 86400000);
+  const lignes = await tenter(() => toutes(env, `SELECT module, statut, sum(appels) AS appels, sum(tokens_entree) AS tokensEntree, sum(tokens_sortie) AS tokensSortie,
+    sum(duree_ms) AS dureeMs FROM telemetrie_llm WHERE heure >= ? AND module LIKE '%@x%' GROUP BY module, statut`, debut), []);
+  const appels = lignes.filter((l) => !String(l.module).endsWith("-qualite"));
+  const qualite = lignes.filter((l) => String(l.module).endsWith("-qualite")).map((l) => ({ module: l.module, statut: l.statut, n: l.appels }));
+  const depense = depenseCampagne(appels, finances);
+  return { campagne: etatCampagne(config, maintenant, depense), depense: Math.round(depense * 10000) / 10000, rapport: rapportCampagne(appels, qualite, finances) };
+}
+
 // ---------- Charte graphique ----------
 
 function decrireTheme(theme) {
@@ -617,6 +632,8 @@ export async function gererApiAdmin(requete, env, { index, autoriser = () => tru
   }
 
   if (est("GET", "/telemetrie")) return json(await etatTelemetrie(env, entierBorne(url.searchParams.get("jours"), 7, 1, 90)));
+  // Campagne de charge (ADR 0049, lot 8) : état, dépense et rapport par tranche (compteurs seulement).
+  if (est("GET", "/charge")) return json(await etatCharge(envEffectif, reglages.finances));
 
   if (est("GET", "/theme")) {
     return json({

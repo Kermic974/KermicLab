@@ -2,6 +2,7 @@
 // Tout le contenu est construit par le DOM (jamais innerHTML) ; aucune donnée n'est gardée hors de l'onglet.
 import { THEME_PERSONNALISE, deriverVariables } from "../theme.js";
 import { bilanPortefeuille, estimerSouscription, repartitionFixes } from "./financier.js";
+import { csvCampagne } from "./charge.js";
 import { cheminLePlusCourt, decompacter, filtrer, indicateurs, notionsDemandees } from "../graphe-referentiel.js";
 import { COULEUR_METIER, COULEUR_TRANS, couleurs, creerVue } from "../graphe-vue.js";
 
@@ -529,8 +530,55 @@ async function ecranDonnees() {
 }
 
 let periodeTelemetrie = 7;
+/** Libellés de l'état d'une campagne de charge (ADR 0049, lot 8). */
+const RAISONS_CHARGE = {
+  active: "Campagne en cours", "multiplicateur-1": "Aucune campagne (multiplicateur 1)", "dates-invalides": "Dates de début et de fin à renseigner",
+  "duree-depassee": "Durée supérieure à 30 jours : campagne refusée", "pas-commencee": "Campagne programmée, pas encore commencée",
+  terminee: "Campagne terminée", "budget-absent": "Budget à renseigner", "budget-atteint": "Budget atteint : retour automatique à × 1"
+};
+
+/** Campagne de charge : état, dépense, tableau par module et tranche, qualité, recommandation et export CSV. */
+function blocCharge(c) {
+  const { campagne, depense, rapport } = c;
+  const devise = rapport.devise;
+  const exporter = h("button", { type: "button", class: "secondaire", text: "Exporter le rapport (CSV)", onclick: () => {
+    const url = URL.createObjectURL(new Blob([csvCampagne(rapport)], { type: "text/csv;charset=utf-8" }));
+    const a = h("a", { href: url, download: `kermiclab-campagne-charge-${campagne.debut || "sans-date"}.csv` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } });
+  return bloc("Campagne de charge",
+    h("p", { class: `admin-bandeau${campagne.active ? "" : " ok"}`, text: `${RAISONS_CHARGE[campagne.raison] ?? campagne.raison}. Réglages dans Harness › Campagne de charge : multiplicateur (1 à 50), dates (30 jours au plus), budget, part du groupe témoin. Seuls les budgets de tokens sont multipliés, jamais les quotas d'échanges.` }),
+    h("div", { class: "admin-grille" },
+      tuile(`× ${campagne.multiplicateur}`, "multiplicateur"),
+      tuile(campagne.debut && campagne.fin ? `${campagne.debut} → ${campagne.fin}` : "—", "période"),
+      tuile(`${depense.toFixed(2)} / ${campagne.budget} ${devise}`, "dépense estimée / budget"),
+      tuile(`${campagne.partTemoin} %`, "groupe témoin (× 1)")),
+    tableau("Par module et tranche (appels étiquetés pendant la campagne)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
+      { titre: "Tokens sortants", nombre: true, cellule: (l) => nombre(l.tokensSortie) },
+      { titre: `Coût par appel (${devise})`, nombre: true, cellule: (l) => l.coutParAppel.toFixed(5) },
+      { titre: "Durée moyenne", nombre: true, cellule: (l) => `${nombre(l.dureeMoyenneMs)} ms` },
+      { titre: "Tronqués", nombre: true, cellule: (l) => `${Math.round(l.partTronques * 100)} %` }
+    ], rapport.lignes, "Aucun appel étiqueté par une tranche."),
+    tableau("Qualité par tranche (réponses validées par le serveur)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Réponses", nombre: true, cellule: (l) => nombre(l.total) },
+      { titre: "Valides", nombre: true, cellule: (l) => `${Math.round(l.partValides * 100)} %` }
+    ], rapport.qualites, "Aucune mesure de qualité pendant la campagne."),
+    tableau("Recommandation : la plus petite tranche dont la qualité égale la meilleure à 2 points près (20 réponses au moins)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche recommandée", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Valides", nombre: true, cellule: (l) => `${Math.round(l.partValides * 100)} %` },
+      { titre: "Meilleure", nombre: true, cellule: (l) => `${Math.round(l.meilleure * 100)} %` },
+      { titre: "Échantillon", nombre: true, cellule: (l) => nombre(l.echantillon) }
+    ], rapport.recommandations, "Pas encore assez de réponses pour recommander une tranche."),
+    h("p", { class: "doux", text: "Pour dimensionner les tarifs : reportez le coût par appel de la tranche recommandée dans les hypothèses de l'écran Souscriptions (tokens par appel), puis relevez les plafonds de tokens des offres en conséquence." }),
+    exporter);
+}
+
 async function ecranTelemetrie() {
   const t = await api("GET", `/telemetrie?jours=${periodeTelemetrie}`);
+  const charge = await api("GET", "/charge").catch(() => null);
   const total = t.llm.total;
   const maxTokens = Math.max(1, ...t.llm.parJour.map((j) => j.tokensEntree + j.tokensSortie));
   const types = new Map();
@@ -546,6 +594,7 @@ async function ecranTelemetrie() {
   return [
     h("p", { class: "admin-bandeau ok", text: "Télémétrie anonyme : compteurs agrégés à l'heure par module et par modèle. Aucun identifiant de session, de profil ou de requête, aucun texte." }),
     h("div", { class: "admin-ligne" }, h("label", { class: "admin-champ" }, h("span", { text: "Période" }), periode)),
+    ...(charge?.campagne ? [blocCharge(charge)] : []),
     h("div", { class: "admin-grille" },
       tuile(nombre(total.appels), "appels aux modèles"),
       tuile(nombre(total.tokensEntree), "tokens entrants"),

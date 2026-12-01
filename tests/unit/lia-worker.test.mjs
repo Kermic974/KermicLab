@@ -24,7 +24,7 @@ function creerAI({ avis, lia } = {}) {
     appels,
     run: async (modele, parametres) => {
       const nom = parametres.response_format.json_schema.name;
-      appels.push({ modele, nom, system: parametres.messages[0].content, user: parametres.messages[1].content });
+      appels.push({ modele, nom, system: parametres.messages[0].content, user: parametres.messages[1].content, maxTokens: parametres.max_tokens });
       const contenu = nom === "avis_agent"
         ? (typeof avis === "function" ? avis(parametres) : avis ?? { avis: "L'élève peut partir d'un partage en parts égales.", citations: ["P1"] })
         : (typeof lia === "function" ? lia(parametres) : lia ?? {
@@ -207,4 +207,17 @@ test("jeux d'évaluation de Lia, Métiers et Orientation : structure, notation, 
       assert.ok(r.ok, `${cas.id} : ${r.raisons.join(" ; ")}`);
     }
   }
+});
+
+test("campagne de charge (lot 8) : budget de sortie × 50 pour la tranche, télémétrie étiquetée, quotas inchangés", async () => {
+  const jour = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+  await preparer({ extra: { TEST_CHARGE_MULTIPLICATEUR: "50", TEST_CHARGE_DEBUT: jour(-1), TEST_CHARGE_FIN: jour(5), TEST_CHARGE_BUDGET: "100", TEST_CHARGE_PART_TEMOIN: "0", LIA_ECHANGES_JOUR: "1" } });
+  const r = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(r.statut, 200);
+  const synthese = env.AI.appels.find((a) => a.nom === "reponse_lia");
+  assert.equal(synthese.maxTokens, 600 * 50);
+  const parametres = env.DB.sqlite.prepare("SELECT module FROM telemetrie_llm").all().map((l) => l.module);
+  assert.ok(parametres.includes("lia-orchestratrice@x50"), parametres.join(","));
+  assert.ok(parametres.includes("lia@x50-qualite"));
+  assert.equal((await demander({ message: "les fractions", langue: "fr" })).statut, 429, "le quota d'échanges n'est pas multiplié");
 });

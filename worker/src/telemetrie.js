@@ -2,6 +2,9 @@
 // et statut. Aucun identifiant de session, de profil ou de requête, aucun texte. Une panne de D1 n'empêche jamais
 // la réponse : la télémétrie est facultative.
 
+import { moduleAvecTranche } from "../../web/admin/charge.js";
+import { CLE_TRANCHE } from "./configuration.js";
+
 const entier = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
 /** Heure courante au format AAAA-MM-JJTHH (UTC). */
@@ -24,7 +27,7 @@ export async function enregistrerAppel(env, appel, maintenant = Date.now()) {
         duree_ms = duree_ms + excluded.duree_ms,
         pseudonymisations = pseudonymisations + excluded.pseudonymisations
     `).bind(
-      heureCourante(maintenant), String(appel.module), String(appel.fournisseur), String(appel.modele), String(appel.statut),
+      heureCourante(maintenant), moduleAvecTranche(String(appel.module), env[CLE_TRANCHE]), String(appel.fournisseur), String(appel.modele), String(appel.statut),
       entier(appel.tokensEntree), entier(appel.tokensSortie), entier(appel.dureeMs), entier(appel.pseudonymisations)
     ).run();
   } catch {
@@ -62,7 +65,8 @@ export const STATUTS_QUALITE = Object.freeze(["valide", "citation-refusee", "sor
  */
 export function noterQualite(env, { module, fournisseur = "aucun", modele = "-", statut }, maintenant = Date.now()) {
   if (!STATUTS_QUALITE.includes(statut)) return Promise.resolve();
-  return enregistrerAppel(env, { module: `${module}${SUFFIXE_QUALITE}`, fournisseur, modele, statut }, maintenant);
+  // Pendant une campagne de charge, la tranche s'insère avant le suffixe : « lia@x50-qualite ».
+  return enregistrerAppel({ DB: env?.DB }, { module: `${moduleAvecTranche(module, env?.[CLE_TRANCHE])}${SUFFIXE_QUALITE}`, fournisseur, modele, statut }, maintenant);
 }
 
 /** Synthèse des `jours` derniers jours pour le back-office : totaux, par jour, par modèle et par module. */

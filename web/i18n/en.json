@@ -2032,5 +2032,11 @@
   "liaRappelOrientation": "Your path is yours to choose: talk about it with your family, your form teacher, the school guidance psychologist or a guidance centre too.",
   "liaIndisponibles": "Not available for consultation yet: {noms}.",
   "liaDetails": "Model {modele} · {appels} call(s) · {restants} AI exchange(s) left today",
-  "conversationsType_lia": "Lia's answer after consulting"
+  "conversationsType_lia": "Lia's answer after consulting",
+  "configModule_charge": "Load campaign",
+  "configParam_TEST_CHARGE_MULTIPLICATEUR": "Token budget multiplier (1 = no campaign)",
+  "configParam_TEST_CHARGE_DEBUT": "Campaign start (YYYY-MM-DD)",
+  "configParam_TEST_CHARGE_FIN": "Campaign end (YYYY-MM-DD, 30 days at most)",
+  "configParam_TEST_CHARGE_BUDGET": "Campaign budget (finance currency)",
+  "configParam_TEST_CHARGE_PART_TEMOIN": "Control group share at × 1 (%)"
 }

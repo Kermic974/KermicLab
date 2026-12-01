@@ -2032,5 +2032,11 @@
   "liaRappelOrientation": "Ton orientation t'appartient : parles-en aussi avec ta famille, ton professeur principal, le psychologue de l'Éducation nationale ou le CIO.",
   "liaIndisponibles": "Pas encore disponible pour être consulté : {noms}.",
   "liaDetails": "Modèle {modele} · {appels} appel(s) · {restants} échange(s) IA restant(s) aujourd'hui",
-  "conversationsType_lia": "Réponse de Lia après consultation"
+  "conversationsType_lia": "Réponse de Lia après consultation",
+  "configModule_charge": "Campagne de charge",
+  "configParam_TEST_CHARGE_MULTIPLICATEUR": "Multiplicateur des budgets de tokens (1 = aucune campagne)",
+  "configParam_TEST_CHARGE_DEBUT": "Début de la campagne (AAAA-MM-JJ)",
+  "configParam_TEST_CHARGE_FIN": "Fin de la campagne (AAAA-MM-JJ, 30 jours au plus)",
+  "configParam_TEST_CHARGE_BUDGET": "Budget de la campagne (devise des finances)",
+  "configParam_TEST_CHARGE_PART_TEMOIN": "Part du groupe témoin à × 1 (%)"
 }
