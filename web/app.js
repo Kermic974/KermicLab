@@ -6984,6 +6984,9 @@ async function demarrer() {
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
   $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
+  $("#ouvrir-carnet").addEventListener("click", ouvrirCarnet);
+  $("#fermer-carnet").addEventListener("click", () => $("#carnet-orientation").close());
+  $("#imprimer-carnet").addEventListener("click", () => window.print());
   $("#fermer-passeport").addEventListener("click", () => $("#passeport").close());
   $("#imprimer-passeport").addEventListener("click", () => window.print());
 
@@ -8190,6 +8193,31 @@ function rendreDetailMetiers(actifs) {
       li.append(ouvrir);
     }
     listeNotions.append(li);
+  }
+  // Un jour dans ce métier (ADR 0050, branche D) : chaque geste, un moment de la journée et une notion à pratiquer.
+  if (selection.type === "metier") {
+    // Notions du métier : celles du catalogue s'ouvrent ; les autres sont nommées seulement.
+    const candidates = notions.map((id) => {
+      const n = carte.notions.get(id);
+      const entree = etat.registre?.trouver(n.slug);
+      return { id: n.slug, titre: entree?.titre ?? n.titre, entree };
+    });
+    const journee = metiers.journeeMetier(metier, candidates);
+    if (journee.length) {
+      const liste = element("ol", { classe: "journee-metier" });
+      for (const j of journee) {
+        const li = element("li");
+        li.append(element("strong", { texte: t(`metiersMoment_${j.moment}`) }), element("span", { texte: ` ${j.geste}. ` }),
+          element("span", { classe: "doux", texte: t("metiersJourneeNotion", { titre: j.notion.titre }) }));
+        if (j.notion.entree) {
+          const pratiquer = element("button", { classe: "lien-fleche", cle: "metiersJourneePratiquer", attributs: { type: "button", "data-journee-notion": j.notion.id } });
+          pratiquer.addEventListener("click", () => ouvrirNotion(j.notion.entree, { ancre: "#onglet=application" }));
+          li.append(pratiquer);
+        }
+        liste.append(li);
+      }
+      blocs.append(bloc("metiersBlocJournee", liste, element("p", { classe: "doux petit", cle: "metiersJourneeNote" })));
+    }
   }
   const propositions = disciplines.filter((d) => carte.disciplines.get(d).correspondance === "proposition").map((d) => carte.disciplines.get(d).nom);
   const blocNotions = bloc("metiersBlocNotions", notions.length ? listeNotions : element("p", { classe: "doux", cle: "metiersSansNotion" }));
@@ -10049,6 +10077,28 @@ function ouvrirPasseport() {
     element("h3", { cle: "passeportNotions" }), p.notions.length ? notions : element("p", { classe: "doux", cle: "passeportAucuneNotion" }),
     element("p", { classe: "doux petit", texte: t("passeportNote", { date: dateCourte(progression.jourLocal()) }) })].filter(Boolean));
   $("#passeport").showModal();
+}
+
+/**
+ * Carnet d'orientation (ADR 0050, branche D) : métiers découverts et suivis, objectif de la boussole, rappel des
+ * personnes à qui en parler. Sur l'appareil, imprimable ; jamais une décision ni un pronostic.
+ */
+function ouvrirCarnet() {
+  const carte = espaceMetiers.carte;
+  const nom = (id) => carte?.metiers.get(id)?.nom ?? String(id).replace(/-/g, " ");
+  const decouverts = etatLia().metiers ?? [];
+  const suivis = suivi.actives(etat.suivi ?? suivi.etatInitial()).filter((a) => a.type === "metier").map((a) => a.id);
+  const liste = (ids) => { const ul = element("ul"); for (const id of ids) ul.append(element("li", { texte: nom(id) })); return ul; };
+  const objectif = objectifBoussole();
+  $("#carnet-corps").replaceChildren(...[
+    etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null,
+    objectif ? element("p", { texte: t(`monCapObjectif_${objectif}`) }) : null,
+    element("h3", { cle: "carnetSuivis" }), suivis.length ? liste(suivis) : element("p", { classe: "doux", cle: "carnetAucunSuivi" }),
+    element("h3", { cle: "carnetDecouverts" }), decouverts.length ? liste(decouverts.slice(-20)) : element("p", { classe: "doux", cle: "carnetAucunDecouvert" }),
+    element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }),
+    element("p", { classe: "doux petit", texte: t("carnetNote", { date: dateCourte(progression.jourLocal()) }) })
+  ].filter(Boolean));
+  $("#carnet-orientation").showModal();
 }
 
 /* ---------- Tests de positionnement (ADR 0048) ---------- */

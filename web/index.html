@@ -473,6 +473,7 @@
       <section id="ecran-metiers" class="ecran" data-ecrans="metiers" aria-labelledby="metiers-titre" hidden>
         <div class="tete-section">
           <h2 id="metiers-titre" data-i18n="metiersTitre"></h2>
+          <button type="button" class="secondaire petit-bouton" id="ouvrir-carnet" data-i18n="carnetOuvrir"></button>
         </div>
         <p class="doux" data-i18n="metiersSeparation"></p>
         <div class="recherche-education">
@@ -697,7 +698,18 @@
 <div id="toasts" role="status" aria-live="polite"></div>
 
 <!-- Premier lancement : choix du pseudo et de la mémorisation (ADR 0012) -->
-<dialog id="passeport" class="dialogue passeport" aria-labelledby="passeport-titre">
+<dialog id="carnet-orientation" class="dialogue passeport imprimable" aria-labelledby="carnet-titre">
+  <div class="dialogue-entete">
+    <h2 id="carnet-titre" data-i18n="carnetTitre"></h2>
+    <button type="button" class="bouton-icone fermer-croix" id="fermer-carnet" data-i18n-aria="fermer"></button>
+  </div>
+  <div id="carnet-corps"></div>
+  <div class="actions-ligne">
+    <button type="button" class="bouton" id="imprimer-carnet" data-i18n="passeportImprimer"></button>
+  </div>
+</dialog>
+
+<dialog id="passeport" class="dialogue passeport imprimable" aria-labelledby="passeport-titre">
   <div class="dialogue-entete">
     <h2 id="passeport-titre" data-i18n="passeportTitre"></h2>
     <button type="button" class="bouton-icone fermer-croix" id="fermer-passeport" data-i18n-aria="fermer"></button>

@@ -2151,5 +2151,20 @@
   "monCapObjectif_reviser": "Ton objectif : réviser un peu chaque jour",
   "monCapObjectif_metiers": "Ton objectif : découvrir des métiers",
   "labTester": "🧪 Tester dans le lab : {lab}",
-  "labMission": "Mission guidée : prépare « {titre} » avec Lia"
+  "labMission": "Mission guidée : prépare « {titre} » avec Lia",
+  "metiersBlocJournee": "Un jour dans ce métier",
+  "metiersMoment_matin": "Le matin :",
+  "metiersMoment_midi": "En fin de matinée :",
+  "metiersMoment_apres-midi": "L'après-midi :",
+  "metiersMoment_soir": "En fin de journée :",
+  "metiersJourneeNotion": "Notion utile : « {titre} ».",
+  "metiersJourneePratiquer": "S'entraîner",
+  "metiersJourneeNote": "Journée imaginée à partir des gestes de la fiche (ONISEP, France Travail) et des notions des disciplines du métier : un aperçu, pas une description complète.",
+  "carnetOuvrir": "Mon carnet d'orientation",
+  "carnetTitre": "Mon carnet d'orientation",
+  "carnetSuivis": "Métiers que je suis",
+  "carnetDecouverts": "Métiers découverts",
+  "carnetAucunSuivi": "Aucun métier suivi pour l'instant.",
+  "carnetAucunDecouvert": "Aucun métier découvert pour l'instant : explore l'Espace Métiers ou demande « À quoi ça sert ? » sur une notion.",
+  "carnetNote": "Établi le {date} sur cet appareil. Ce carnet t'aide à réfléchir : il ne décide rien à ta place."
 }

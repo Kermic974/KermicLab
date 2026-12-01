@@ -1853,9 +1853,9 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .passeport { max-width: 640px; width: calc(100% - 32px); }
 .passeport-nom { font-size: 1.2rem; font-weight: 700; }
 @media print {
-  body:has(#passeport[open]) > *:not(#passeport) { display: none !important; }
-  #passeport[open] { position: static; border: 0; box-shadow: none; max-width: none; width: auto; }
-  #passeport .actions-ligne, #passeport .fermer-croix { display: none; }
+  body:has(dialog.imprimable[open]) > *:not(dialog.imprimable[open]) { display: none !important; }
+  dialog.imprimable[open] { position: static; border: 0; box-shadow: none; max-width: none; width: auto; }
+  dialog.imprimable .actions-ligne, dialog.imprimable .fermer-croix { display: none; }
 }
 /* Lecture facilitée (ADR 0050, branche A) : espacements et interligne, police système sans italique. */
 :root[data-lecture-facilitee] body { letter-spacing: .035em; word-spacing: .14em; line-height: 1.75; font-family: ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif; }
@@ -1864,3 +1864,5 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .ecouter { margin-top: 6px; min-height: 36px; }
 .boussole-formulaire { display: grid; gap: 8px; max-width: 520px; }
 .boussole-formulaire select { min-height: 44px; }
+.journee-metier { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
+.journee-metier li { overflow-wrap: anywhere; }

@@ -2151,5 +2151,20 @@
   "monCapObjectif_reviser": "Your goal: review a little every day",
   "monCapObjectif_metiers": "Your goal: discover jobs",
   "labTester": "🧪 Try it in the lab: {lab}",
-  "labMission": "Guided mission: prepare “{titre}” with Lia"
+  "labMission": "Guided mission: prepare “{titre}” with Lia",
+  "metiersBlocJournee": "A day in this job",
+  "metiersMoment_matin": "In the morning:",
+  "metiersMoment_midi": "Late morning:",
+  "metiersMoment_apres-midi": "In the afternoon:",
+  "metiersMoment_soir": "At the end of the day:",
+  "metiersJourneeNotion": "Useful notion: “{titre}”.",
+  "metiersJourneePratiquer": "Practise",
+  "metiersJourneeNote": "A day imagined from the job sheet's tasks (ONISEP, France Travail) and the notions of its subjects: a glimpse, not a full description.",
+  "carnetOuvrir": "My guidance notebook",
+  "carnetTitre": "My guidance notebook",
+  "carnetSuivis": "Jobs I follow",
+  "carnetDecouverts": "Jobs discovered",
+  "carnetAucunSuivi": "No job followed yet.",
+  "carnetAucunDecouvert": "No job discovered yet: explore the Careers space or ask “What is it for?” on a notion.",
+  "carnetNote": "Issued on {date} on this device. This notebook helps you think: it decides nothing for you."
 }

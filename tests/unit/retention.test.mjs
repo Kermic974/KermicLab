@@ -42,3 +42,18 @@ test("professeur : classement anonymisé de la semaine et groupes de besoin par 
   assert.deepEqual(groupesDeBesoin(eleves), [{ notion: "fractions", eleves: ["e1", "e2"] }]);
   assert.deepEqual(groupesDeBesoin(eleves, { minimum: 1 }).map((g) => g.notion), ["fractions", "pythagore"]);
 });
+
+test("métiers (branche D) : journée type sans invention, auditeur qualité des fiches", async () => {
+  const { journeeMetier, auditerMetiers } = await import("../../web/metiers.js");
+  const notions = [{ id: "statistiques", titre: "Statistiques" }, { id: "probabilites", titre: "Probabilités" }];
+  const j = journeeMetier({ gestes: ["Requêtage SQL", "Nettoyage données", "Datavisualisation"] }, notions);
+  assert.deepEqual(j.map((x) => [x.moment, x.geste, x.notion.id]), [["matin", "Requêtage SQL", "statistiques"], ["midi", "Nettoyage données", "probabilites"], ["apres-midi", "Datavisualisation", "statistiques"]]);
+  assert.deepEqual(journeeMetier({ gestes: [] }, notions), []);
+  assert.deepEqual(journeeMetier({ gestes: ["x"] }, []), []);
+  const audit = auditerMetiers({ metiers: [
+    { id: "a", nom: "Puériculteur", contexte: "Un métier de femme, dit-on.", gestes: [], onisep: "MET.1" },
+    { id: "b", nom: "Ébéniste", contexte: "Travail du bois massif.", gestes: ["Assembler"] }
+  ] });
+  assert.deepEqual(audit.erreurs, ["a : terme stéréotypé « metier de femme »"]);
+  assert.deepEqual(audit.avertissements, ["b : aucune source ONISEP ni ROME"]);
+});

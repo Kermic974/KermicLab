@@ -169,3 +169,26 @@ test("métiers (lot 8, données factices) : tension de recrutement de l'API Marc
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("métiers (ADR 0050, branche D) : un jour dans ce métier relié aux notions, carnet d'orientation imprimable", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await preparer(page);
+  await page.goto(serveur.url);
+  await page.locator(".barre-laterale [data-nav=metiers]").click();
+  await page.locator("#metiers-liste .metiers-item").first().waitFor();
+  await page.fill("#metiers-recherche", "data analyst");
+  await page.locator("#metiers-liste [data-metier=data-analyst]").click();
+  const journee = page.locator("#metiers-detail .journee-metier li");
+  await journee.first().waitFor();
+  assert.equal(await journee.count(), 3, "un moment par geste de la fiche");
+  assert.match(await journee.first().textContent(), /Le matin : Requêtage SQL\. Notion utile : « .+ »\./);
+  await page.click("#ouvrir-carnet");
+  const carnet = page.locator("#carnet-orientation[open]");
+  await carnet.waitFor();
+  assert.match(await carnet.textContent(), /il ne décide rien à ta place/);
+  assert.match(await carnet.textContent(), /professeur principal/);
+  await capturer(page, "metiers-journee-carnet");
+  await page.click("#fermer-carnet");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

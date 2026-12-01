@@ -280,3 +280,40 @@ export function metiersDesAnneaux(carte, visibles, seuil = SEUIL_ANNEAUX) {
   if (carte.donnees.metiers.length <= seuil) return { metiers: carte.donnees.metiers, limites: false };
   return { metiers: visibles.slice(0, seuil), limites: visibles.length > seuil };
 }
+
+/* ---------- Un jour dans ce métier (ADR 0050, branche D) ---------- */
+
+export const MOMENTS = Object.freeze(["matin", "midi", "apres-midi", "soir"]);
+
+/**
+ * Journée type d'un métier, sans IA : chaque geste de la fiche (4 au plus) devient un moment de la journée, relié à une
+ * notion du catalogue utile pour ce métier (dans l'ordre, en boucle). `notions` : [{ slug, titre }] ouvrables.
+ * Une fiche sans geste ou sans notion ne produit rien : rien n'est inventé.
+ */
+export function journeeMetier(metier, notions) {
+  const gestes = (metier?.gestes ?? []).filter((g) => typeof g === "string" && g.trim()).slice(0, MOMENTS.length);
+  if (!gestes.length || !notions.length) return [];
+  return gestes.map((geste, i) => ({ moment: MOMENTS[i], geste, notion: notions[i % notions.length] }));
+}
+
+/** Termes qui figent un métier dans un genre ou une origine : refusés dans les fiches (auditeur qualité, branche D). */
+export const TERMES_STEREOTYPES = Object.freeze([
+  "metier de femme", "metier d homme", "metier feminin", "metier masculin", "reserve aux hommes", "reserve aux femmes",
+  "pour les filles", "pour les garcons", "pas pour les filles", "pas pour les garcons", "travail d homme", "travail de femme"
+]);
+const normaliserTexte = (t) => sansAccents(t).replace(/[^a-z0-9]+/g, " ");
+
+/**
+ * Audit des fiches métiers (auditeur qualité) : termes stéréotypés (erreur), métiers sans source ONISEP ni ROME
+ * (avertissement).
+ */
+export function auditerMetiers(donnees) {
+  const erreurs = [];
+  const avertissements = [];
+  for (const m of donnees?.metiers ?? []) {
+    const texte = ` ${normaliserTexte([m.nom, m.contexte, ...(m.gestes ?? [])].join(" "))} `;
+    for (const terme of TERMES_STEREOTYPES) if (texte.includes(` ${terme} `)) erreurs.push(`${m.id} : terme stéréotypé « ${terme} »`);
+    if (!m.onisep && !(m.rome ?? []).length) avertissements.push(`${m.id} : aucune source ONISEP ni ROME`);
+  }
+  return { erreurs, avertissements };
+}
