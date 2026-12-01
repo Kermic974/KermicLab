@@ -33,6 +33,10 @@ export async function controlerAgents(base = racine) {
   }
   const fiches = lues.map((l) => l.fiche);
   erreurs.push(...verifierAgents(fiches));
+  // Activation (ADR 0050 §8) : un agent actif dont la validation humaine est requise doit figurer, par son
+  // identifiant entre accents graves, dans docs/actions-manuelles.md (sinon la validation serait oubliée).
+  const actions = await readFile(new URL("docs/actions-manuelles.md", base), "utf8");
+  for (const f of fiches) if (f.validation_requise && !actions.includes(`\`${f.id}\``)) erreurs.push(`${f.id} : validation requise absente de docs/actions-manuelles.md`);
   // Cartographie « KermicLab v4 » (ADR 0050) : chaque agent du document est repris par une fiche, chaque sphère a un agent.
   const v4 = JSON.parse(await readFile(new URL("referentiel/ontologie/agents-v4.json", base), "utf8")).agents;
   for (const id of absentsDeLaCartographie(fiches, v4)) erreurs.push(`cartographie v4 : ${id} repris par aucune fiche`);

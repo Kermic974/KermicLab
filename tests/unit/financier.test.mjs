@@ -66,7 +66,7 @@ test("hypothèses : défauts valides, bornes refusées", () => {
 
 test("offres pressenties : Gratuit, Solo, Parent, Professeur, toutes valides et rôles existants", () => {
   const roles = Object.keys(ROLES_SYSTEME);
-  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((s) => s.id), ["gratuit", "solo", "parent", "professeur"]);
+  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((s) => s.id), ["gratuit", "solo", "parent", "professeur", "test"]);
   assert.equal(validerListe(SOUSCRIPTIONS_PAR_DEFAUT, { roles }).ok, true);
   for (const s of SOUSCRIPTIONS_PAR_DEFAUT) {
     // Une offre n'inclut que des fonctionnalités que son rôle permet (sinon elles seraient refusées, contrôle activé).
@@ -86,7 +86,8 @@ test("offres pressenties payantes : rentables avec les hypothèses par défaut, 
   const generation = { defi: 1500, cahiers: 100000 };
   // Coûts fixes répartis sur tout le portefeuille, au prorata des abonnés visés (ADR 0036).
   const repartition = repartitionFixes(SOUSCRIPTIONS_PAR_DEFAUT, FINANCES_PAR_DEFAUT);
-  for (const s of SOUSCRIPTIONS_PAR_DEFAUT.filter((x) => x.id !== "gratuit")) {
+  // L'offre « test » (ADR 0050 §8) est interne et gratuite : hors du contrôle de rentabilité.
+  for (const s of SOUSCRIPTIONS_PAR_DEFAUT.filter((x) => !["gratuit", "test"].includes(x.id))) {
     const e = estimerSouscription(s, FINANCES_PAR_DEFAUT, generation, repartition);
     assert.ok(e.marge > 0, `${s.id} : marge mensuelle ${e.marge}`);
     assert.ok(e.margeAnnuelle > 0, `${s.id} : marge annuelle ${e.margeAnnuelle}`);
@@ -175,7 +176,7 @@ test("finance simplifiée : compte de résultat par offre, totaux, point mort et
 });
 
 test("offres pressenties : abonnés visés par défaut, et 0 si une offre enregistrée n'en a pas", () => {
-  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((x) => x.usage.utilisateursCibles), [150, 25, 20, 5]);
+  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((x) => x.usage.utilisateursCibles), [150, 25, 20, 5, 0]);
   const roles = Object.keys(ROLES_SYSTEME);
   const { utilisateursCibles, ...ancienUsage } = SOUSCRIPTIONS_PAR_DEFAUT[1].usage;
   assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], usage: ancienUsage }, { roles }).souscription.usage.utilisateursCibles, 25, "repris de l'offre pressentie");

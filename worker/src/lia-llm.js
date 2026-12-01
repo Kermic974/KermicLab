@@ -7,10 +7,11 @@
 // réservés aux comptes locaux dont la souscription inclut « ia.equipe » ; quota par compte et par jour dans la table
 // equipe_llm, sous une clé distincte (« lia:<compte> »), sans texte. Le prompt système ne contient que du texte du
 // serveur ; la question, les avis et la progression vont dans le message utilisateur, sérialisés en JSON.
-import { lireConfiguration, skillActif } from "./configuration.js";
+import { AGENTS_A_VALIDER, clesAgent, lireConfiguration, skillActif, skillAgent } from "./configuration.js";
 import { EQUIPE } from "./generated/equipe-professorale.js";
 import { MISSIONS_AGENTS, REGISTRE_AGENTS } from "./generated/agents.js";
 import { METIERS_AGENTS } from "./generated/metiers-agents.js";
+import { LABS } from "./generated/labs.js";
 import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
 import { documentsTuteur, ancrePassage, LIBELLES_ONGLETS } from "./contexte-llm.js";
 import { cibleDuMessage } from "./positionnement-cible.js";
@@ -45,11 +46,17 @@ export function liaIaPossible(env) {
   return c.LLM_ACTIF && c.LIA_IA_ACTIVE && skillActif(env, "lia-orchestratrice") && !!env.AI?.run && !!env.DB;
 }
 
-/** Agents que Lia peut consulter : professeurs pilotes (EQUIPE_AGENTS_ACTIFS) et agents ouverts (AGENTS_ACTIFS). */
-export function agentsConsultables(env) {
+/**
+ * Agents que Lia peut consulter : professeurs ouverts (EQUIPE_AGENTS_ACTIFS) et agents ouverts (AGENTS_ACTIFS) dont la
+ * skill d'avis est active. Avec une offre (ADR 0050 §8) : une offre au statut « active » ne reçoit pas les agents dont
+ * la validation humaine n'est pas consignée dans AGENTS_VALIDES ; une offre « projet » (offre de test) les reçoit tous.
+ */
+export function agentsConsultables(env, offre = null) {
   const c = lireConfiguration(env);
   // Capacités bornées (ADR 0050) : seul un agent qui a la capacité « avis » peut être consulté.
-  return [...c.EQUIPE_AGENTS_ACTIFS.filter((id) => PROFS.has(id)), ...c.AGENTS_ACTIFS.filter((id) => MISSIONS_AGENTS[id]?.capacites?.includes("avis"))];
+  const agents = c.AGENTS_ACTIFS.filter((id) => MISSIONS_AGENTS[id]?.capacites?.includes("avis") && skillActif(env, skillAgent(id)));
+  const ouverts = offre?.statut === "active" ? agents.filter((id) => !AGENTS_A_VALIDER.includes(id) || c.AGENTS_VALIDES.includes(id)) : agents;
+  return [...c.EQUIPE_AGENTS_ACTIFS.filter((id) => PROFS.has(id)), ...ouverts];
 }
 
 /** État public (`/api/llm/status`) : disponibilité, agents consultables, nombre de consultations par message. */
@@ -76,7 +83,7 @@ export const cleQuotaLia = (compteId) => `lia:${compteId}`;
  * question porte sur l'avenir. Seuls les agents consultables actifs sont retenus ; au plus `max`.
  * @returns {{ consultes: string[], indisponibles: string[] }}
  */
-export function choisirConsultations({ destinataires, notion = null, metiers = [], avenir = false }, { actifs, max, registre = REGISTRE_AGENTS }) {
+export function choisirConsultations({ destinataires, notion = null, metiers = [], avenir = false, lab = null }, { actifs, max, registre = REGISTRE_AGENTS }) {
   const actif = new Set(actifs);
   const parId = new Map(registre.agents.map((a) => [a.id, a]));
   const consultes = [];
@@ -93,6 +100,8 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
     if (!actif.has(id) && parId.get(id)?.consultable) indisponibles.push(id);
     ajouter(id);
   }
+  // Lab ouvert (ADR 0050 §8) : le Tuteur des labs est consulté en priorité, après les agents mentionnés.
+  if (lab) ajouter(AGENT_LABS);
   for (const g of destinataires.groupes) {
     const membres = membresDuGroupe(registre, g).filter((id) => actif.has(id));
     const candidats = g === GROUPE_DEFAUT ? membres.filter((id) => pertinence(id) <= 2) : membres;
@@ -100,6 +109,12 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
   }
   return { consultes, indisponibles: [...new Set(indisponibles)] };
 }
+
+/** Agent consulté quand un lab est ouvert. */
+export const AGENT_LABS = "tuteur-labs";
+
+/** Lab ouvert (identifiant public du référentiel), ou null pour un identifiant inconnu. */
+export const labConnu = (id) => (typeof id === "string" && Object.hasOwn(LABS, id) ? id : null);
 
 /** Question tournée vers l'avenir (orientation, études, métiers), sans modèle. */
 export const questionAvenir = (message) => AVENIR.test(` ${normaliserTexte(message)} `);
@@ -173,6 +188,10 @@ function consignesAgent(id) {
     lignes.push("Tu ne décides jamais à la place de l'élève et tu ne fais aucun pronostic (réussite, échec, « fait pour »). Tu proposes des pistes générales et une ou deux questions pour l'aider à réfléchir.",
       "Rappelle qu'il en parle avec sa famille, son professeur principal, le psychologue de l'Éducation nationale ou le CIO.");
   }
+  // Consignes des agents activés par l'ADR 0050 §8 (harness complet).
+  if (id === AGENT_LABS) lignes.push("Si un lab est ouvert (lab_ouvert), propose une expérience à y faire (ce qu'il faut changer, ce qu'il faut observer) et relie-la à une notion des passages. Ne décris pas de manipulation dangereuse hors de l'écran.");
+  if (id === "conseiller-dys") lignes.push("Tu ne poses aucun diagnostic et tu ne parles d'aucun traitement : tu proposes des réglages du site (lecture facilitée, lecteur vocal), une méthode (étapes courtes, couleurs, schémas) et tu renvoies vers la famille, l'enseignant ou un professionnel de santé pour un bilan.");
+  if (id === "epi") lignes.push("Propose un croisement entre deux matières au plus à partir des passages (une notion et un métier ou une autre notion), sous forme de piste de projet courte ; ne fais pas le travail à la place de l'élève.");
   return lignes;
 }
 
@@ -362,13 +381,16 @@ export async function traiterLia(requete, env, outils) {
   // Contexte, sans modèle : notion routée par mots-clés ou notion ouverte (identifiant public), métiers repérés.
   const destinataires = validerDestinataires(corps?.destinataires, REGISTRE_AGENTS);
   const ids = new Set(entrees.map((e) => e.id));
-  const notionId = routerLocal(question) ?? (typeof corps?.notion === "string" && ids.has(corps.notion) ? corps.notion : null);
+  // Lab ouvert (Tuteur Labs) : à défaut de notion, sa première notion publiée sert de source.
+  const labId = labConnu(corps?.lab);
+  const notionLab = labId ? LABS[labId].notions.find((x) => ids.has(x)) ?? null : null;
+  const notionId = routerLocal(question) ?? (typeof corps?.notion === "string" && ids.has(corps.notion) ? corps.notion : notionLab);
   const notion = notionId ? entrees.find((e) => e.id === notionId) : null;
   const metiers = cibleDuMessage(question, GUIDE_DONNEES.ciblage ?? {}).metiers.filter((id) => METIERS_AGENTS[id]);
   const documents = documentsLia(catalogue, { notion: notionId, metiers, langue, origine, nombre: config.DOCUMENTS_TUTEUR });
   const { consultes: choisis, indisponibles } = choisirConsultations(
-    { destinataires, notion, metiers, avenir: questionAvenir(question) },
-    { actifs: agentsConsultables(env), max: config.MAX_CONSULTATIONS }
+    { destinataires, notion, metiers, avenir: questionAvenir(question), lab: labId },
+    { actifs: agentsConsultables(env, offre), max: config.MAX_CONSULTATIONS }
   );
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles };
   // Progression partagée (lot 9) : identifiants publics connus seulement, jamais conservés ; filtrée par rôle pour les avis.
@@ -395,16 +417,19 @@ export async function traiterLia(requete, env, outils) {
   const quota = { limite, utilisees: utilises, restantes: Math.max(0, limite - utilises) };
   const connusDocuments = new Set(documents.flatMap((d) => d.passages.map((p) => p.id)));
   const appels = [];
-  const generer = async (demande) => {
+  const generer = async (demande, cleModele = "MODELE_LIA") => {
     const debut = Date.now();
-    const g = await appeler(env, { ...demande, cleModele: "MODELE_LIA" });
+    const g = await appeler(env, { ...demande, cleModele });
     appels.push({ tokensSortie: entier(g?.tokensSortie), pseudonymisations: entier(g?.pseudonymisations), dureeMs: Date.now() - debut });
     return g;
   };
   // Observation (ADR 0050) : exécution par agent et version, passage Lia → agent consulté ; compteurs sans texte.
+  // Harness par agent (ADR 0050 §8) : un agent consultable a son modèle et son budget ; un professeur suit Lia.
+  const harnessAvis = (id) => (PROFS.has(id) ? { cleModele: "MODELE_LIA", maxTokens: Math.min(300, config.MAX_TOKENS_LIA) }
+    : { cleModele: clesAgent(id).modele, maxTokens: config[clesAgent(id).maxTokens] });
   const executer = (agent, statut) => {
     const a = appels.at(-1) ?? {};
-    observer.execution({ agent, modele: config.MODELE_LIA, statut, tokensSortie: a.tokensSortie, dureeMs: a.dureeMs });
+    observer.execution({ agent, modele: config[harnessAvis(agent).cleModele] ?? config.MODELE_LIA, statut, tokensSortie: a.tokensSortie, dureeMs: a.dureeMs });
   };
   let avis = [];
   let actions = [];
@@ -416,9 +441,9 @@ export async function traiterLia(requete, env, outils) {
       try {
         const g = await generer({
           system: promptAvis(id, documents, langue),
-          message: JSON.stringify({ question, notion_ouverte: notionId ?? "", ...(progression ? { progression: progressionPour(id) } : {}) }),
-          schema: SCHEMA_AVIS, maxTokens: Math.min(300, config.MAX_TOKENS_LIA), nomSchema: "avis_agent"
-        });
+          message: JSON.stringify({ question, notion_ouverte: notionId ?? "", ...(labId ? { lab_ouvert: LABS[labId].titre[langue], notions_du_lab: LABS[labId].notions } : {}), ...(progression ? { progression: progressionPour(id) } : {}) }),
+          schema: SCHEMA_AVIS, maxTokens: harnessAvis(id).maxTokens, nomSchema: "avis_agent"
+        }, harnessAvis(id).cleModele);
         observer.passage({ source: "lia", cible: id, type: "HANDOFF_TO" });
         if (g?.refus) { executer(id, "refus"); return null; }
         const a = normaliserAvis(g.contenu, connusDocuments);

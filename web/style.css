@@ -1896,3 +1896,11 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .univers-num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: var(--univers, var(--accent)); color: #111; font-weight: 700; font-size: 0.85rem; }
 .univers-textes { display: flex; flex-direction: column; min-width: 0; }
+
+/* Discussions (ADR 0050 §8) : la question à Lia et l'équipe quittent l'accueil pour leur onglet. */
+.discussions-tete { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+.discussions-tete[hidden] { display: none; }
+.entree-discussions { display: flex; align-items: center; gap: 14px; padding: 18px 22px; flex-wrap: wrap; }
+.entree-discussions-textes { flex: 1 1 220px; min-width: 0; }
+.entree-discussions h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.entree-discussions p { margin: 0; }

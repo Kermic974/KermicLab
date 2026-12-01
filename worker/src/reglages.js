@@ -5,7 +5,7 @@
 import { PARAMETRES, parametreDuRegistre } from "./configuration.js";
 import { THEME_PAR_DEFAUT, validerTheme } from "../../web/theme.js";
 import {
-  FINANCES_PAR_DEFAUT, SOUSCRIPTIONS_PAR_DEFAUT, depuisNiveaux, niveauxDe, validerFinances, validerListe
+  FINANCES_PAR_DEFAUT, SOUSCRIPTIONS_PAR_DEFAUT, avecOffreTest, depuisNiveaux, niveauxDe, validerFinances, validerListe
 } from "./souscriptions.js";
 
 const DUREE_CACHE = 15000;
@@ -117,7 +117,7 @@ function interpreterLignes(lignes, etats) {
   }
   // Les souscriptions enregistrées priment ; à défaut, reprise des anciens niveaux, puis offres pressenties.
   const parDefaut = !souscriptions && !anciensNiveaux;
-  souscriptions ??= anciensNiveaux ? depuisNiveaux(anciensNiveaux) : SOUSCRIPTIONS_PAR_DEFAUT;
+  souscriptions = avecOffreTest(souscriptions ?? (anciensNiveaux ? depuisNiveaux(anciensNiveaux) : SOUSCRIPTIONS_PAR_DEFAUT));
   return {
     parametres, theme, souscriptions, souscriptionsParDefaut: parDefaut, niveaux: niveauxDe(souscriptions), finances,
     masques: new Set(etats.filter((e) => !e.en_ligne).map((e) => e.id)),

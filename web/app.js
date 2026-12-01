@@ -4946,6 +4946,19 @@ async function chargerLabs() {
 
 const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
 
+/* Tuteur Labs (ADR 0050 §8) : dernier lab ouvert depuis le site, gardé en mémoire 30 minutes (jamais stocké) et joint
+   aux questions posées à Lia, qui consulte alors le Tuteur des labs. */
+const DUREE_LAB_RECENT = 30 * 60 * 1000;
+const labRecent = () => (etat.labOuvert && Date.now() - etat.labOuvert.depuis < DUREE_LAB_RECENT ? etat.labOuvert.id : null);
+function noterLabOuvert(e) {
+  const lien = e.target.closest?.("a[href]");
+  if (!lien) return;
+  const chemin = new URL(lien.getAttribute("href"), location.href).pathname;
+  const lab = (etat.labs ?? []).find((l) => l.id === lien.dataset.lab || new URL(l.url, location.href).pathname === chemin);
+  if (lab) etat.labOuvert = { id: lab.id, depuis: Date.now() };
+}
+document.addEventListener("click", noterLabOuvert, true);
+
 /**
  * Mission guidée (branche B) : sur la carte d'un lab, Lia lance l'expédition vers la notion que le lab fait pratiquer
  * (ses prérequis d'abord), puis le lab. Rien de nouveau côté serveur : c'est l'expédition de Lia.
@@ -5774,7 +5787,7 @@ function rendreUnivers() {
   $("#univers-accueil").hidden = false;
 }
 
-/** Équipe disponible (agents mentionnables) et conversations récentes, sous la question de l'accueil. */
+/** Équipe disponible (agents mentionnables), sous la question de l'onglet Discussions (ADR 0050 §8). */
 function rendreHub() {
   const zone = $("#hub-equipe");
   if (!zone) return;
@@ -5793,19 +5806,7 @@ function rendreHub() {
     });
     return b;
   }));
-  const recentes = univers.conversationsRecentes(conversations.resume(etat.conversations));
-  $("#hub-recentes-bloc").hidden = !recentes.length;
-  $("#hub-recentes").replaceChildren(...recentes.map((f) => {
-    const li = element("li");
-    const b = element("button", { classe: "fil-entree hub-fil", attributs: { type: "button", "data-hub-fil": f.id } });
-    const textes = element("span", { classe: "fil-textes" });
-    textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: f.apercu }));
-    b.append(avatarAuteur(f.id), textes);
-    b.addEventListener("click", () => { etat.filOuvert = f.id; naviguer("conversations"); });
-    li.append(b);
-    return li;
-  }));
-  $("#hub-lia").hidden = !zone.childElementCount && !recentes.length;
+  $("#hub-lia").hidden = !zone.childElementCount;
 }
 
 /* ---------- Conversations avec les agents (sprint « Lia et l'équipe », lot 6, ADR 0049) ---------- */
@@ -5834,6 +5835,8 @@ function sauverConversations(c) {
 /** Ajoute des messages datés à un fil. */
 function enregistrerFil(filId, messages) {
   const date = new Date().toISOString();
+  // Discussions (ADR 0050 §8) : le fil qui vient d'avancer s'ouvre sous la question.
+  etat.filOuvert = filId;
   sauverConversations(conversations.ajouter(etat.conversations, filId, messages.map((m) => ({ ...m, date }))));
 }
 
@@ -5905,10 +5908,12 @@ function avatarAuteur(id) {
 
 /** Continuer un fil : Lia dans le chat ; un autre agent, dans le chat avec sa mention prête. */
 function continuerFil(id) {
-  ouvrirChat();
-  if (id === "lia") return;
+  // Dans Discussions (ADR 0050 §8), la saisie est au centre : on y reste au lieu d'ouvrir le chat flottant.
+  const ici = etat.ecran === "conversations";
+  if (!ici) ouvrirChat();
+  const champ = $(ici ? "#question-accueil" : "#question");
+  if (id === "lia") { if (ici) champ.focus(); return; }
   const fiche = etat.agents?.agents.find((a) => a.id === id);
-  const champ = $("#question");
   if (fiche?.mentionnable && champ) {
     champ.value = `@${fiche.mention} `;
     champ.dispatchEvent(new Event("input", { bubbles: true }));
@@ -6024,7 +6029,8 @@ async function demanderLia(message, destinataires) {
       headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
       body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...progressionAPartager(),
-        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        ...(labRecent() ? { lab: labRecent() } : {}) })
     });
     const donnees = await r.json().catch(() => null);
     if (!r.ok || !donnees || donnees.erreur) return null;
@@ -7045,7 +7051,7 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#conversations"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#discussions-tete"), $("#conversations"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();
@@ -7161,6 +7167,8 @@ async function demarrer() {
   // En capture : le fil est en place avant que la puce n'envoie sa question.
   $("#puces-accueil").addEventListener("click", (e) => { if (e.target.closest(".puce") && !etat.envoiEnCours) incrusterFil(); }, { capture: true });
   $("#nouvelle-conversation-accueil").addEventListener("click", nouvelleConversation);
+  // Accueil → Discussions : la saisie prend le focus une fois l'onglet affiché.
+  $("#ouvrir-discussions").addEventListener("click", () => requestAnimationFrame(() => $("#question-accueil").focus({ preventScroll: true })));
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
   $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
@@ -7551,7 +7559,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "conversationsTitre", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "navDiscussions", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -7598,6 +7606,9 @@ function afficherEcran(cle, { focus = true } = {}) {
   if (etat.ecran === "defi" && changement) ouvrirDefi();
   if (etat.ecran === "positionnement" && changement) void ouvrirPositionnement();
   if (etat.ecran === "conversations") rendreConversations();
+  // Discussions (ADR 0050 §8) : la question est au centre ; le chat flottant se replie et son bouton s'efface.
+  if (etat.ecran === "conversations" && !$("#panneau-chat").hidden) fermerChat({ rendreFocus: false });
+  $("#ouvrir-chat").hidden = etat.ecran === "conversations";
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
   if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }
@@ -7669,7 +7680,7 @@ function ordonnerNavigation() {
 // Six destinations fixes ; au-delà, les entrées « Ma famille », « Contributions » et « Suivi » (affichées selon le compte
 // et le rôle) iraient sous 44 px à 320 px de large. Une seule visible : elle reste dans la barre. Deux ou plus : elles
 // passent dans le panneau « Plus », ouvert au-dessus de la barre.
-const NAV_MOBILE_EXTRAS = ["#nav-mobile-famille", "#nav-mobile-contributions", "#nav-mobile-suivi"];
+const NAV_MOBILE_EXTRAS = ["#nav-mobile-discussions", "#nav-mobile-famille", "#nav-mobile-contributions", "#nav-mobile-suivi"];
 
 function agencerNavMobile() {
   const barre = $(".nav-mobile");

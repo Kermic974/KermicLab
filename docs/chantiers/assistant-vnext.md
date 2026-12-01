@@ -266,3 +266,23 @@ d'apprentissage sur l'appareil. Demande associée : un lot complet de visuels à
 partie sur des ponts « suggérés », affichés comme tels. Restent « suggérés » : EPI et Tuteur Labs (Lia ne reçoit pas
 encore le lab ouvert comme contexte) ; « préparés » (fonction livrée, validation attendue) : Conseiller DYS, Orientation,
 Copilote enseignant, Médiateur, Quêtes et tournois, Cahiers DYS, Métiers, Coordination.
+
+## 16. Activation de tous les agents (ADR 0050 §8)
+
+Demande du 2026-12-01 : « Prépare l'activation de tous les agents : harness complet + statut activé et disponible dans
+les souscriptions test ». Arbitrages : offre « Test » **et** offres en projet ; agents à valider actifs, validation
+suivie en action manuelle et réservés aux offres « projet » ; harness complet (skill, réglages, jeux d'évaluation,
+contexte lab). Demande associée : la carte de chat de l'accueil passe dans un onglet dédié aux discussions.
+
+| Lot | Contenu | État |
+|---|---|---|
+| 1 | 40 fiches actives, conversationnels actifs par défaut, `check:equipe` exige l'action manuelle des agents à valider | livré sur la branche |
+| 2 | Skills `avis-<agent>`, module Harness « Agents », interrupteurs allumés dans `wrangler.toml` | livré sur la branche |
+| 3 | Offre « Test », règle `projet` / `active` + `AGENTS_VALIDES` | livré sur la branche |
+| 4 | Lab ouvert → Tuteur des labs (`generated/labs.js`) | livré sur la branche |
+| 5 | Jeux d'évaluation : Conseiller accessibilité, projets, Tuteur des labs, équipe professorale | livré sur la branche |
+| 6 | Onglet « Discussions » : question, équipe disponible, journal ; entrée « Discuter avec Lia » sur l'accueil | livré sur la branche |
+
+Écart : `/api/llm/status` reste public (sans compte) et liste tous les agents ouverts ; un agent retiré d'une offre
+« active » est signalé dans `destinataires.indisponibles` de la réponse.
+

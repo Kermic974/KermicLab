@@ -38,13 +38,24 @@
    sont calculées sur l'appareil (aucun texte libre, aucune nouvelle donnée envoyée) ; le classement de classe est
    anonymisé et désactivé par défaut. L'accueil expose les 12 univers, chacun menant à un écran réel (`web/univers.js`,
    contrôlé par un test contre `spheres.json`).
+8. **Activation de tous les agents** (2026-12-01, demande du propriétaire) : les 40 fiches sont « actives » ; les 6
+   agents conversationnels sont actifs par défaut (mentionnables). Harness complet : une skill versionnée par agent
+   consultable (`avis-<agent>`), un module « Agents » du Harness (modèle, budget d'avis, instructions complémentaires
+   par agent, `AGENTS_VALIDES`), un jeu d'évaluation par agent conversationnel et pour l'équipe professorale, le lab
+   ouvert transmis au Tuteur des labs. `wrangler.toml` allume Lia, l'équipe (22 professeurs) et les 5 agents
+   consultables ; le coût reste borné par les souscriptions (« ia.equipe ») et les quotas. Nouvelle offre **Test**
+   (statut « projet », toutes les fonctionnalités, 100 échanges par jour, gratuite) ; un agent dont la validation
+   humaine est requise n'est servi qu'aux offres « projet » tant qu'il n'est pas dans `AGENTS_VALIDES`. La question à
+   Lia et l'équipe disponible quittent l'accueil pour l'onglet **Discussions** (écran `#conversations`, entrée de
+   navigation « Discussions »), au-dessus du journal des conversations.
 
 ## Conséquences
 
 - Critère du rapport respecté pour ce qui est affiché : aucune notion, relation, ressource ou agent de la cartographie
   n'existe seulement dans le JavaScript de présentation.
 - Le statut des agents dit honnêtement l'avancement : 18 actifs sur 62 au moment de la décision ; après les PR E à G,
-  30 fiches d'agents sur 40 sont actives, 8 préparées et 2 suggérées (EPI, Tuteur Labs), plus les 22 professeurs.
+  30 fiches d'agents sur 40 sont actives, 8 préparées et 2 suggérées (EPI, Tuteur Labs), plus les 22 professeurs ;
+  après l'activation (§8), les 40 sont actives, les validations humaines restant suivies dans `docs/actions-manuelles.md`.
 - Pas de nouveau service ni de nouvelle base : coût et conformité inchangés.
 
 ## Alternatives écartées

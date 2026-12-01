@@ -1,6 +1,6 @@
 {
   "id": "epi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Projets interdisciplinaires",
   "role": "accompagnement",
   "mention": "epi",
@@ -16,10 +16,10 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_epi",
-  "active_par_defaut": false,
+  "active_par_defaut": true,
   "sphere": "professeurs",
   "nature": "conversationnel",
-  "statut": "suggere",
+  "statut": "actif",
   "capacites": [
     {
       "code": "avis",
