@@ -8,6 +8,7 @@ import { BORNES_FINANCES, FINANCES_PAR_DEFAUT, estimerSouscription, repartitionF
 
 export { FINANCES_PAR_DEFAUT, validerFinances };
 export const SOUSCRIPTION_GRATUITE = "gratuit";
+export const SOUSCRIPTION_TEST = "test";
 export const MAX_SOUSCRIPTIONS = 8;
 export const STATUTS_SOUSCRIPTION = Object.freeze(["projet", "active"]);
 export const MODES_PRIX = Object.freeze(["prix", "marge"]);
@@ -79,8 +80,26 @@ export const SOUSCRIPTIONS_PAR_DEFAUT = Object.freeze([
     limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 3, cahiersMois: 0, equipeJour: 40, enfantsMax: 0, classesMax: 8, elevesMax: 240 },
     usage: { joursActifsMois: 18, tauxUtilisation: 30, utilisateursCibles: 5 },
     prix: { mode: "marge", prixMensuelHT: 0, margeCible: 60, remiseAnnuelle: 17 }
+  },
+  {
+    // Offre de test (ADR 0050 §8) : toutes les fonctionnalités et tous les agents, limites hautes ; toujours « en
+    // projet », donc choisie seulement pendant la phase de libre choix (SOUSCRIPTIONS_LIBRE_CHOIX) et jamais facturée.
+    id: SOUSCRIPTION_TEST, libelle: "Test", description: "Offre de test : toutes les fonctionnalités et tous les agents, pour l'équipe et les testeurs.",
+    statut: "projet", role: "prof", fonctionnalites: [...FONCTIONNALITES],
+    limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 5, cahiersMois: 0, equipeJour: 100, enfantsMax: 10, classesMax: 30, elevesMax: 1000 },
+    usage: { joursActifsMois: 10, tauxUtilisation: 20, utilisateursCibles: 0 }, // offre interne : aucune part des coûts fixes
+    prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0 }
   }
 ].map((s) => Object.freeze(s)));
+
+/**
+ * L'offre de test s'ajoute aux souscriptions enregistrées avant elle (ADR 0050 §8), tant qu'il reste de la place ;
+ * une offre « test » enregistrée (modifiée dans le back-office) prime.
+ */
+export function avecOffreTest(souscriptions) {
+  if (souscriptions.some((s) => s.id === SOUSCRIPTION_TEST) || souscriptions.length >= MAX_SOUSCRIPTIONS) return souscriptions;
+  return [...souscriptions, SOUSCRIPTIONS_PAR_DEFAUT.find((s) => s.id === SOUSCRIPTION_TEST)];
+}
 
 const nombre = (v) => (v === "" || v === null || v === undefined ? NaN : Number(v));
 const entierDans = (v, [min, max]) => Number.isInteger(v) && v >= min && v <= max;

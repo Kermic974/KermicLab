@@ -166,7 +166,7 @@ test("réglages : une valeur stockée devenue invalide est ignorée ; sans table
   const reglages = await chargerReglages(env);
   assert.deepEqual(reglages.parametres, {});
   assert.deepEqual(reglages.theme, { id: "indigo" });
-  assert.deepEqual(reglages.niveaux.map((n) => n.id), ["solo", "parent", "professeur"], "liste illisible : offres pressenties");
+  assert.deepEqual(reglages.niveaux.map((n) => n.id), ["solo", "parent", "professeur", "test"], "liste illisible : offres pressenties");
   assert.equal(reglages.souscriptionsParDefaut, true);
   invaliderReglages();
   const sansTable = await chargerReglages({ DB: { prepare: () => { throw new Error("no such table"); } } });
@@ -189,12 +189,13 @@ test("anciens niveaux repris en souscriptions ; les souscriptions enregistrées 
   const niveau = { id: "famille", libelle: "Famille", tokensSession: 1000, tokensAppel: 500, defisJour: 6, cahiersJour: 3 };
   env.DB.sqlite.prepare("INSERT INTO reglages (cle, valeur) VALUES ('niveaux', ?)").run(JSON.stringify([niveau]));
   let reglages = await chargerReglages(env);
-  assert.deepEqual(reglages.niveaux, [{ id: "famille", libelle: "Famille" }]);
+  // L'offre de test (ADR 0050 §8) s'ajoute aux listes enregistrées avant elle.
+  assert.deepEqual(reglages.niveaux, [{ id: "famille", libelle: "Famille" }, { id: "test", libelle: "Test" }]);
   assert.deepEqual(reglages.souscriptions[1].limites, { ...niveau.limites, tokensSession: 1000, tokensAppel: 500, defisJour: 6, cahiersJour: 3, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
   assert.equal(reglages.souscriptionsParDefaut, false);
   await ecrireSouscriptions(env, reglages.souscriptions.slice(0, 1));
   reglages = await chargerReglages(env);
-  assert.deepEqual(reglages.souscriptions.map((s) => s.id), ["gratuit"]);
+  assert.deepEqual(reglages.souscriptions.map((s) => s.id), ["gratuit", "test"]);
   assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM reglages WHERE cle = 'niveaux'").get().n, 0, "la clé historique est retirée");
 });
 

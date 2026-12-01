@@ -276,3 +276,17 @@ test("activation (ADR 0050 §8) : skill et réglages par agent ; agents à valid
   assert.match(avis.system, /Instructions complémentaires[\s\S]*Tutoie l'élève\./);
   assert.equal(env.AI.appels.find((a) => a.nom === "reponse_lia").modele, "custom/haiku", "Lia garde son modèle");
 });
+
+test("offre « test » (ADR 0050 §8) : toutes les fonctionnalités, 100 échanges par jour, agents à valider servis", async () => {
+  const { SOUSCRIPTIONS_PAR_DEFAUT } = await import("../../worker/src/souscriptions.js");
+  const { FONCTIONNALITES } = await import("../../worker/src/roles.js");
+  const offreTest = SOUSCRIPTIONS_PAR_DEFAUT.find((s) => s.id === "test");
+  assert.deepEqual(offreTest.fonctionnalites, [...FONCTIONNALITES]);
+  assert.equal(offreTest.statut, "projet");
+  assert.equal(limiteLia(offreTest, { LIA_ECHANGES_JOUR: 100 }), 100);
+  await preparer({ niveau: "test", extra: { AGENTS_ACTIFS: "metiers,orientation,conseiller-dys,epi,tuteur-labs" },
+    ai: creerAI({ avis: { avis: "Piste utile pour l'élève.", citations: ["M1"] }, lia: { intention: "apprendre", segments: [{ texte: "Plusieurs voies mènent à ce métier.", citations: ["M1"] }] } }) });
+  const r = await demander({ message: "je veux devenir data analyst, quelles études ?", langue: "fr", destinataires: ["orientation"] });
+  assert.equal(r.statut, 200, JSON.stringify(r.donnees));
+  assert.deepEqual(r.donnees.destinataires.consultes, ["orientation"], "Clara, à valider, est servie à l'offre de test");
+});

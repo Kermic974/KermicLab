@@ -551,7 +551,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
   const etat = (await admin("GET", "/souscriptions")).donnees;
   assert.equal(etat.parDefaut, true);
   assert.equal(etat.controleActif, false);
-  assert.deepEqual(etat.souscriptions.map((s) => [s.id, s.role, s.statut]), [["gratuit", "visiteur", "projet"], ["solo", "visiteur", "projet"], ["parent", "parent", "projet"], ["professeur", "prof", "projet"]]);
+  assert.deepEqual(etat.souscriptions.map((s) => [s.id, s.role, s.statut]), [["gratuit", "visiteur", "projet"], ["solo", "visiteur", "projet"], ["parent", "parent", "projet"], ["professeur", "prof", "projet"], ["test", "prof", "projet"]]);
   assert.deepEqual(etat.souscriptions[0].limites, { tokensSession: 1000, tokensAppel: 500, defisJour: 3, cahiersJour: 2, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
   assert.equal(etat.souscriptions[0].estimation.prixMensuelHT, 0);
   assert.ok(etat.souscriptions[0].estimation.marge < 0, "le gratuit coûte : marge négative");
@@ -627,7 +627,7 @@ test("coûts fixes répartis entre les offres au prorata des abonnés visés ; m
   let offres = parId(etat.souscriptions);
   // 30 de coûts fixes pour 150 + 25 + 20 + 5 = 200 abonnés visés : 0,15 par abonné, 22,50 portés par « Gratuit ».
   assert.deepEqual(etat.souscriptions.map((x) => [x.id, x.usage.utilisateursCibles, x.estimation.partFixe, x.estimation.fixesAlloues]),
-    [["gratuit", 150, 0.15, 22.5], ["solo", 25, 0.15, 3.75], ["parent", 20, 0.15, 3], ["professeur", 5, 0.15, 0.75]]);
+    [["gratuit", 150, 0.15, 22.5], ["solo", 25, 0.15, 3.75], ["parent", 20, 0.15, 3], ["professeur", 5, 0.15, 0.75], ["test", 0, 0.15, 0]]);
   const { estimation, comptes, ...solo } = offres.solo;
   assert.equal((await admin("PUT", "/souscriptions/solo", { ...solo, usage: { ...solo.usage, utilisateursCibles: 225 } })).statut, 200);
   assert.equal((await admin("PUT", "/souscriptions/solo", { ...solo, usage: { ...solo.usage, utilisateursCibles: 2e7 } })).donnees.erreur, "hors-bornes:utilisateursCibles");
