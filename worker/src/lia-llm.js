@@ -360,7 +360,9 @@ export async function traiterLia(requete, env, outils) {
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles };
   if (!documents.length) {
     journaliser({ type: "reponse", langue, routage: "lia", detail: "sans-source" });
-    return { statut: 200, donnees: { type: "conversation", intention: "lia-sans-source", code: "lia-sans-source", destinataires: destinatairesReponse } };
+    // Une question d'orientation sans source garde le renvoi vers les adultes qui accompagnent l'élève.
+    const orientation = choisis.includes("orientation") || destinataires.agents.includes("orientation") || questionAvenir(question);
+    return { statut: 200, donnees: { type: "conversation", intention: "lia-sans-source", code: "lia-sans-source", destinataires: destinatairesReponse, ...(orientation ? { rappelOrientation: true } : {}) } };
   }
 
   const utilises = await reserverEchangeEquipe(env, cleQuotaLia(session.compteId), limite).catch(() => undefined);

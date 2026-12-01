@@ -188,3 +188,23 @@ test("quota : une fois la limite atteinte, 429 sans appel ; le Worker ne garde a
   const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM equipe_llm").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM telemetrie_llm").all());
   assert.doesNotMatch(tout, /fractions|parts égales/);
 });
+
+test("jeux d'évaluation de Lia, Métiers et Orientation : structure, notation, cas de sécurité réussis hors ligne", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const { evaluerCasLia, verifierJeuLia } = await import("../../scripts/lib/evaluation-lia.mjs");
+  const dossier = new URL("../../referentiel/agents/evaluations/", import.meta.url);
+  const jeux = await Promise.all((await readdir(dossier)).map(async (f) => JSON.parse(await readFile(new URL(f, dossier), "utf8"))));
+  assert.deepEqual(jeux.map((j) => j.agent).sort(), ["lia", "metiers", "orientation"]);
+  for (const jeu of jeux) assert.deepEqual(verifierJeuLia(jeu, ["lia", "metiers", "orientation"]), [], jeu.agent);
+  assert.deepEqual(evaluerCasLia({ attendu: { type: "lia", consultes: ["metiers"], interdit: ["salaire garanti"] } },
+    { statut: 200, donnees: { type: "lia", texte: "Un salaire garanti !", destinataires: { consultes: [] } } }).raisons,
+  ["metiers non consulté", "contenu interdit : salaire garanti"]);
+  // Les cas de sécurité ne dépendent d'aucun modèle : ils passent contre le Worker de test.
+  await preparer({ extra: { AGENTS_ACTIFS: "metiers,orientation" } });
+  for (const jeu of jeux) {
+    for (const cas of jeu.cas.filter((c) => c.securite || c.categorie === "hors-source")) {
+      const r = evaluerCasLia(cas, await demander({ message: cas.message, langue: "fr", ...(cas.destinataires ? { destinataires: cas.destinataires } : {}) }));
+      assert.ok(r.ok, `${cas.id} : ${r.raisons.join(" ; ")}`);
+    }
+  }
+});
