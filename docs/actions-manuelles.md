@@ -2,6 +2,18 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Activation de tous les agents (ADR 0050 §8)
+
+Tous les agents sont « actifs » ; ceux dont la validation est requise ne sont servis qu'aux offres en statut « projet »
+(offres de test) tant que leur identifiant n'est pas ajouté à `AGENTS_VALIDES` (Harness › Agents).
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider pédagogiquement `orientation` (Clara) et `conseiller-dys` (Conseiller accessibilité), puis les ajouter à `AGENTS_VALIDES` | Back-office › Harness › Agents ; jeux `referentiel/agents/evaluations/` | Conseils adressés à des mineurs (orientation, troubles DYS) | Identifiants présents dans `AGENTS_VALIDES` | à faire |
+| Valider `copilote-enseignant`, `liaison` (points de liaison) et `quetes-tournois` (classement anonymisé) | « Mes élèves », Espace famille | Aides à la décision des adultes ; comparaison entre mineurs (validation juridique) | Identifiants présents dans `AGENTS_VALIDES` | à faire |
+| Rejouer `node scripts/evaluer-lia.mjs` contre le Worker déployé (tous les jeux d'évaluation) | Poste du propriétaire (jeton d'un compte sur l'offre Test) | Les jeux hors ligne ne remplacent pas un essai réel des modèles | Tous les agents « CONFORME » | à faire |
+| Vérifier les alias `custom/haiku` des agents dans AI Gateway et redéployer le Worker (`LIA_IA_ACTIVE`, `EQUIPE_PROFESSORALE_ACTIVE`, `AGENTS_ACTIFS`, `EQUIPE_AGENTS_ACTIFS` allumés dans `wrangler.toml`) | Cloudflare › AI Gateway ; CI de déploiement | Les interrupteurs par défaut changent | `/api/llm/status` liste les agents | à faire |
+
 ## Cible « KermicLab v4 » : graphe typé et 41 agents (ADR 0050)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

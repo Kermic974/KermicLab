@@ -1,6 +1,6 @@
 {
   "id": "tuteur-labs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Tuteur des labs",
   "role": "accompagnement",
   "mention": "tuteur-labs",
@@ -16,10 +16,10 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_tuteur-labs",
-  "active_par_defaut": false,
+  "active_par_defaut": true,
   "sphere": "labs",
   "nature": "conversationnel",
-  "statut": "suggere",
+  "statut": "actif",
   "capacites": [
     {
       "code": "avis",

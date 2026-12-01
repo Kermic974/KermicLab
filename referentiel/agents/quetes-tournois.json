@@ -1,6 +1,6 @@
 {
   "id": "quetes-tournois",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "nom": "Quêtes et défis de classe",
   "role": "service",
   "mention": "quetes-tournois",
@@ -19,7 +19,7 @@
   "active_par_defaut": false,
   "sphere": "jeux",
   "nature": "service",
-  "statut": "prepare",
+  "statut": "actif",
   "capacites": [
     {
       "code": "defi-classe",

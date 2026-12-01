@@ -1,6 +1,6 @@
 {
   "id": "conseiller-dys",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Conseiller accessibilité",
   "role": "accompagnement",
   "mention": "conseiller-dys",
@@ -16,10 +16,10 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_conseiller-dys",
-  "active_par_defaut": false,
+  "active_par_defaut": true,
   "sphere": "professeurs",
   "nature": "conversationnel",
-  "statut": "prepare",
+  "statut": "actif",
   "capacites": [
     {
       "code": "avis",

@@ -1,6 +1,6 @@
 {
   "id": "cahiers-dys",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "nom": "Cahiers en lecture facilitée",
   "role": "service",
   "mention": "cahiers-dys",
@@ -19,7 +19,7 @@
   "active_par_defaut": false,
   "sphere": "cahiers",
   "nature": "service",
-  "statut": "prepare",
+  "statut": "actif",
   "capacites": [
     {
       "code": "mise-en-forme-accessible",
