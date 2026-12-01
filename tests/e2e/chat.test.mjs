@@ -1013,6 +1013,8 @@ test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche
   // Les accordéons ouverts restent ouverts après un rendu (ici, le changement de langue), et sont traduits.
   await page.selectOption("#langue", "en");
   await page.waitForFunction(() => document.documentElement.lang === "en");
+  // Le rendu traduit suit le changement d'attribut : on attend le libellé plutôt que de le lire aussitôt.
+  await page.waitForFunction(() => [...document.querySelectorAll("#edu-college .accordeon-libelle")].some((e) => e.textContent === "Physics & chemistry"));
   assert.equal(await niveaux.first().getAttribute("aria-expanded"), "true");
   assert.deepEqual(await page.locator("#edu-college .accordeon-libelle").allTextContents(), ["Maths", "Physics & chemistry"]);
   assert.deepEqual(erreurs, []);
