@@ -228,6 +228,18 @@ test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et
   // Repère national (ADR 0044) : les notions à revoir visées par une évaluation nationale portent son taux.
   await page.locator("#eleves-a-revoir", { hasText: "repère national" }).waitFor();
   assert.match(await page.locator("#eleves-a-revoir").textContent(), /Les fractions \(\d+\) — repère national CM2 : 58 %/);
+  // Copilote de classe (ADR 0050, branche E) : constats et groupes de besoin sans IA ; points de liaison par élève.
+  assert.match(await page.locator("#copilote-constats").textContent(), /actif\(s\) cette semaine sur 4/);
+  assert.equal(await page.locator("[data-eleve] .points-liaison li").first().isVisible(), true);
+  const pseudos = await page.locator("[data-eleve] h4").allTextContents();
+  // Classement anonymisé : masqué par défaut, aucun pseudo quand il est activé.
+  assert.equal(await page.locator("#classement-liste").isHidden(), true);
+  await page.locator("#classement-bloc summary").click();
+  await page.check("#classement-actif");
+  await page.locator("#classement-liste li").first().waitFor();
+  const classement = await page.locator("#classement-liste").textContent();
+  assert.ok(pseudos.every((p) => !classement.includes(p)), "aucun pseudo dans le classement");
+  await capturer(page, "professeur-copilote");
   // Le profil professeur est dans l'écran Profil.
   await page.click('.nav-mobile [data-nav="profil"]');
   await page.locator("#profil-prof").waitFor();

@@ -57,3 +57,19 @@ test("métiers (branche D) : journée type sans invention, auditeur qualité des
   assert.deepEqual(audit.erreurs, ["a : terme stéréotypé « metier de femme »"]);
   assert.deepEqual(audit.avertissements, ["b : aucune source ONISEP ni ROME"]);
 });
+
+test("co-éducation (branche E) : points de liaison et copilote de classe, sans texte libre", async () => {
+  const { pointsDeLiaison } = await import("../../web/famille.js");
+  const { copiloteClasse } = await import("../../web/professeur.js");
+  const jour = "2026-12-01";
+  const bilan = { dernierJour: jour, jours: ["2026-11-29", "2026-11-30", jour].map((j) => ({ jour: j, xp: 10, min: 5, q: 2 })),
+    notions: { fractions: { etat: "maitrisee", tentes: 4, reussis: 4 }, aires: { etat: "a-revoir", tentes: 3, reussis: 0 } } };
+  assert.deepEqual(pointsDeLiaison(bilan, jour), [{ code: "regularite", n: 3 }, { code: "feliciter", notion: "fractions" }, { code: "expliquer", notion: "aires" }]);
+  assert.deepEqual(pointsDeLiaison(null, jour), [{ code: "premier-pas" }]);
+  assert.deepEqual(pointsDeLiaison({ dernierJour: "2026-11-01", jours: [], notions: {} }, jour), [{ code: "relancer" }]);
+  const eleves = [{ id: "e1", bilan }, { id: "e2", bilan: { ...bilan, notions: { aires: { etat: "a-revoir", tentes: 1, reussis: 0 } } } }, { id: "e3", bilan: null }];
+  const c = copiloteClasse(eleves, jour);
+  assert.deepEqual(c.constats, [{ code: "actifs", n: 2, total: 3 }, { code: "priorite", notion: "aires", n: 2 }, { code: "relancer", n: 1 }]);
+  assert.deepEqual(c.groupes, [{ notion: "aires", eleves: ["e1", "e2"] }]);
+  assert.ok(!JSON.stringify(c).match(/pseudo/), "aucun pseudo dans la synthèse");
+});

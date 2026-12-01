@@ -1866,3 +1866,11 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .boussole-formulaire select { min-height: 44px; }
 .journee-metier { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
 .journee-metier li { overflow-wrap: anywhere; }
+
+/* Copilote de classe et points de liaison (ADR 0050, branche E). */
+.copilote-constats, .copilote-groupes, .points-liaison ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.copilote-groupes li { margin: 0.25rem 0; }
+.classement-liste { margin: 0.5rem 0 0; padding-left: 1.6rem; }
+.points-liaison { margin-top: 0.6rem; }
+.points-liaison h5 { margin: 0 0 0.2rem; }
+.points-liaison li { font-size: 0.92rem; }

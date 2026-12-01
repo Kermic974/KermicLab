@@ -1817,6 +1817,17 @@ function barresSemaine(bilan, jour) {
 /** Pastille décorative à l'initiale d'un enfant ou d'un élève (lot 6, ADR 0039), aux couleurs de l'espace. */
 const pastilleInitiale = (nom) => element("span", { classe: "pastille-initiale", texte: profil.initiale(String(nom ?? "")), attributs: { "aria-hidden": "true" } });
 
+/** Points de liaison (Médiateur co-éducation) : repères générés depuis le bilan, sans texte libre ni stockage. */
+function blocLiaison(bilan, jour) {
+  const bloc = element("div", { classe: "points-liaison" });
+  bloc.append(element("h5", { cle: "liaisonTitre" }));
+  const ul = element("ul");
+  ul.append(...familleModule.pointsDeLiaison(bilan, jour).map((p) =>
+    element("li", { attributs: { "data-liaison": p.code }, texte: t(`liaison_${p.code}`, { n: p.n ?? "", notion: p.notion ? notionParId(p.notion)?.titre ?? p.notion : "" }) })));
+  bloc.append(ul);
+  return bloc;
+}
+
 function carteEnfant(e) {
   const carte = element("article", { classe: "carte ef-enfant", attributs: { "data-enfant": e.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
@@ -1841,6 +1852,7 @@ function carteEnfant(e) {
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
   }
+  carte.append(blocLiaison(b, jour));
   // Cahiers assignés.
   const cahiers = element("div", { classe: "ef-cahiers" });
   cahiers.append(element("h5", { cle: "efCahiersAssignes" }));
@@ -2489,6 +2501,28 @@ function rendreEleves() {
   $("#eleves-alertes").replaceChildren(...s.alertes.map((a) => element("li", { texte: t(`profAlerte_${a.type}`, { pseudo: pseudoDe(a.eleve), n: a.n ?? a.jours ?? "" }) })));
   $("#eleves-vide").hidden = liste.length > 0;
   $("#eleves-liste").replaceChildren(...liste.map(carteEleve));
+  rendreCopilote(liste, jour, pseudoDe);
+}
+
+/* Copilote enseignant et classement anonymisé (ADR 0050, branche E) : calculés ici, sans IA, à partir des bilans
+   déjà partagés ; le classement n'est affiché que si le professeur l'active (préférence de l'appareil). */
+const CLE_CLASSEMENT = "kermiclab:classement-classe";
+function rendreCopilote(liste, jour, pseudoDe) {
+  const c = professeur.copiloteClasse(liste, jour);
+  const titre = (id) => notionParId(id)?.titre ?? id;
+  $("#copilote-constats").replaceChildren(...c.constats.map((x) =>
+    element("li", { texte: t(`copilote_${x.code}`, { n: x.n, total: x.total ?? "", notion: x.notion ? titre(x.notion) : "" }) })));
+  $("#copilote-groupes-vide").hidden = c.groupes.length > 0;
+  $("#copilote-groupes").replaceChildren(...c.groupes.map((g) => {
+    const li = element("li", { attributs: { "data-groupe-notion": g.notion } });
+    li.append(element("strong", { texte: titre(g.notion) }), element("span", { classe: "doux", texte: ` · ${t("copiloteMembres", { n: g.eleves.length })} : ${g.eleves.map(pseudoDe).join(", ")}` }));
+    return li;
+  }));
+  const actif = lireCle(preferences(), CLE_CLASSEMENT) === "1";
+  $("#classement-actif").checked = actif;
+  const lignes = actif ? professeur.classementAnonyme(liste, jour) : [];
+  $("#classement-liste").hidden = !actif;
+  $("#classement-liste").replaceChildren(...lignes.map((l) => element("li", { texte: t("classementLigne", { alias: l.alias, xp: l.xp }) })));
 }
 
 function carteEleve(e) {
@@ -2515,6 +2549,7 @@ function carteEleve(e) {
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
   }
+  carte.append(blocLiaison(b, jour));
   const activitesBloc = activitesDeLEleve(e);
   if (activitesBloc) carte.append(activitesBloc);
   const agir = element("div", { classe: "actions" });
@@ -2541,6 +2576,7 @@ function carteEleve(e) {
 function brancherEleves() {
   $("#eleves-actualiser").addEventListener("click", () => void ouvrirEleves());
   $("#eleves-filtre").addEventListener("change", (e) => { profEtat.filtre = e.currentTarget.value; rendreEleves(); });
+  $("#classement-actif").addEventListener("change", (e) => { ecrireCle(preferences(), CLE_CLASSEMENT, e.currentTarget.checked ? "1" : "0"); rendreEleves(); });
   const zone = $("#eleves-liste");
   const message = (id) => (m) => { const p = document.querySelector(`[data-eleve-message="${id}"]`); if (p) p.textContent = m; };
   zone.addEventListener("submit", (ev) => {

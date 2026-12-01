@@ -507,3 +507,20 @@ export function groupesDeBesoin(eleves, { minimum = 2, limite = 6 } = {}) {
   return [...parNotion].filter(([, l]) => l.length >= minimum).map(([notion, membres]) => ({ notion, eleves: membres }))
     .sort((a, b) => b.eleves.length - a.eleves.length || a.notion.localeCompare(b.notion)).slice(0, limite);
 }
+
+/**
+ * Copilote enseignant (ADR 0050, branche E) : synthèse de classe sans IA, à partir des bilans déjà partagés.
+ * Rend des codes et des nombres (traduits à l'affichage) : priorité de remédiation, groupes de besoin, élèves à
+ * relancer et part d'élèves actifs.
+ */
+export function copiloteClasse(eleves, aujourdhui) {
+  const liste = Array.isArray(eleves) ? eleves : [];
+  const s = syntheseEleves(liste, aujourdhui);
+  const groupes = groupesDeBesoin(liste);
+  const relancer = s.alertes.filter((a) => a.type === "inactif" || a.type === "jamais").map((a) => a.eleve);
+  const constats = [];
+  if (s.eleves) constats.push({ code: "actifs", n: s.actifs, total: s.eleves });
+  if (groupes[0]) constats.push({ code: "priorite", notion: groupes[0].notion, n: groupes[0].eleves.length });
+  if (relancer.length) constats.push({ code: "relancer", n: relancer.length });
+  return { constats, groupes, relancer };
+}

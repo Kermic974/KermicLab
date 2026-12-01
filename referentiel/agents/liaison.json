@@ -1,6 +1,6 @@
 {
   "id": "liaison",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Points de liaison",
   "role": "service",
   "mention": "liaison",
@@ -19,7 +19,7 @@
   "active_par_defaut": false,
   "sphere": "espaces",
   "nature": "service",
-  "statut": "suggere",
+  "statut": "prepare",
   "capacites": [
     {
       "code": "liaison",
