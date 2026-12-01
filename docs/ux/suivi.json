@@ -1,13 +1,13 @@
 {
-  "version": "1.131.0",
+  "version": "1.131.1",
   "site": "https://kermiclab.online/",
   "api": "https://kermiclab-api.kermic.workers.dev",
   "artefacts": {
     "index.html": {
-      "version": "1.131.0",
+      "version": "1.131.1",
       "date": "2026-12-01",
       "revision": "497b4164c646bc0c17b9d68a93d9bb1b3e75d2ea",
-      "squeletteSha256": "f86171c3002f69bd4108accf4aa15ccf32111a9cd927e3b92b5b978df64c81d9",
+      "squeletteSha256": "206b2c2bc41dbd8c8b55626fbf0676eedeb42fa1aa2de2edcd53b94d044a0bbd",
       "sourcesSha256": "50f76085c5120e3279f34749c44f085ffc3ee01728f6a1727f4efa0913c24437"
     },
     "notion.html": {
@@ -5807,6 +5807,23 @@
           "revision": "497b4164c646bc0c17b9d68a93d9bb1b3e75d2ea",
           "squeletteSha256": "27095c29b1e2a0619c6db0a8ab73994dc22585fb2c9e4f30f4aab9374fbed6e4",
           "sourcesSha256": "947f025e5f4ae0d8bc950afb438599360a7c19128e77967413384e29295c981e"
+        }
+      }
+    },
+    {
+      "version": "1.131.1",
+      "date": "2026-12-01",
+      "modifies": [
+        "index.html"
+      ],
+      "precedente": "1.131.0",
+      "artefacts": {
+        "index.html": {
+          "version": "1.131.1",
+          "date": "2026-12-01",
+          "revision": "497b4164c646bc0c17b9d68a93d9bb1b3e75d2ea",
+          "squeletteSha256": "206b2c2bc41dbd8c8b55626fbf0676eedeb42fa1aa2de2edcd53b94d044a0bbd",
+          "sourcesSha256": "50f76085c5120e3279f34749c44f085ffc3ee01728f6a1727f4efa0913c24437"
         }
       }
     }
