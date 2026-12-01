@@ -77,3 +77,21 @@ crédits Unified Billing) et **taille moyenne d'une génération** (0 = maximum 
   les espaces déjà gardés par une permission (Espace famille, Professeur, contributions), qui lisent les rôles cumulés.
 - Limites connues : le paiement, la facturation et la TVA par pays restent à faire ; le passage d'une offre à l'autre
   est immédiat (pas de prorata) ; les comptes famille OAuth (`comptes`) n'ont pas encore d'écran « Mon abonnement ».
+
+## Addendum du 2026-12-01 — grille de prix et garde-fou d'AI Gateway
+
+- **Grille de prix** (`web/admin/tarifs-modeles.js`, seule source des prix par défaut, affichée dans le back-office avec
+  « Rétablir les prix de la grille ») : Claude Haiku 5.5 — contexte court (≤ 100 000 tokens) 0,100 $ en entrée,
+  0,010 $ en lecture du cache, 0,125 $ en écriture du cache, 0,500 $ en sortie ; contexte long 0,500 / 0,050 / 0,625 /
+  2,500 $ ; Claude Sonnet 5.5 — 2,00 / 0,10 / 2,50 / 10,00 $ (tarifs fournis par le propriétaire) ; Llama Guard 3 8B —
+  0,484 $ en entrée, 0,03 $ en sortie. Corrections : lecture du cache de Sonnet 5.5 à 0,10 $ (au lieu de 0,2) ;
+  l'**écriture du cache** est modélisée (`ecritureCache`, `partEcritureCache`, 0 % par défaut).
+- **Garde-fou d'AI Gateway** : l'export des journaux d'AI Gateway du 2026-12-01 (138 entrées, 27 nov. → 1er déc.)
+  ne contient que des évaluations Guardrails par Llama Guard 3 8B : une par appel, sur le prompt seulement (750 à
+  3 700 tokens), 28 % servies gratuitement par le cache de la passerelle, ≈ 1,8 s de latence ; prix ajustés sans
+  résidu (0,1226 $ pour 253 268 tokens). Le coût d'un token généré devient
+  `(sortie + ratio × entrée moyenne) × (1 + frais) + ratio × prixGarde × (1 − cacheGarde)` (sans frais de plateforme
+  sur le garde-fou, facturé par Workers AI). Effet par million de tokens générés : tuteur 3,41 → 4,80 $ (+41 %),
+  défi 0,60 → 0,95 $ (+58 %), cahiers 10,40 → 10,47 $, équipe et Lia 1,10 → 3,19 $ (× 2,9). Les offres pressenties
+  restent rentables avec ces hypothèses (test). Le garde-fou se désactive dans les hypothèses s'il est retiré de la
+  passerelle.

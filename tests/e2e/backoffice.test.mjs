@@ -301,12 +301,29 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   // Tarifs Cloudflare : indisponibles sans identifiant de compte ni jeton ; cache et frais de plateforme saisissables.
   assert.equal(await page.locator("#ecran button", { hasText: "Charger les tarifs Cloudflare" }).isDisabled(), true);
   await page.fill('[data-modele="cahiers.partCache"]', "50");
+  // Grille de prix (2026-12-01) : Haiku 5.5 (deux paliers), Sonnet 5.5, Llama Guard ; « Rétablir » ne touche qu'aux prix.
+  const grille = page.locator(".admin-bloc table", { hasText: "Claude Sonnet 5.5" });
+  assert.match(await grille.textContent(), /Claude Haiku 5\.5[^]*> 100\s?000 tokens[^]*Llama Guard/);
+  await page.fill('[data-modele="cahiers.cache"]', "0.2");
+  await page.click("#retablir-grille");
+  assert.equal(await page.inputValue('[data-modele="cahiers.cache"]'), "0.1", "lecture du cache de Sonnet 5.5");
+  assert.equal(await page.inputValue('[data-modele="cahiers.partCache"]'), "50", "les parts de cache ne bougent pas");
+  // Garde-fou de la passerelle : décoché, le coût de revient baisse ; recoché, il revient.
+  // Offre Professeur : usage assez fort pour que l'écart se voie au centime.
+  const coutGratuit = () => comparaison.locator("tbody tr", { hasText: /^\s*Professeur/ }).locator("td").nth(4).textContent();
+  const avecGarde = await coutGratuit();
+  await page.uncheck("#garde-actif");
+  assert.notEqual(await coutGratuit(), avecGarde);
+  await page.check("#garde-actif");
+  assert.equal(await coutGratuit(), avecGarde);
   await page.locator("#ecran button", { hasText: "Enregistrer les hypothèses" }).click();
   await page.locator("#message", { hasText: "Hypothèses financières enregistrées." }).waitFor();
   const finances = JSON.parse(env.DB.sqlite.prepare("SELECT valeur FROM reglages WHERE cle = 'finances'").get().valeur);
   assert.equal(finances.coutsFixesMensuels, 3000);
   assert.equal(finances.coutsFixes.at(-1).libelle, "Bureaux");
   assert.equal(finances.modeles.cahiers.partCache, 50);
+  assert.equal(finances.modeles.cahiers.cache, 0.1);
+  assert.deepEqual([finances.garde.actif, finances.garde.entree, finances.garde.partCache], [true, 0.484, 28]);
   assert.deepEqual(erreurs.filter((e) => !/status of 400/.test(e)), []);
   await contexte.close();
 });

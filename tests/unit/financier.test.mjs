@@ -7,7 +7,9 @@ import { ROLES_SYSTEME } from "../../worker/src/roles.js";
 // Sous-module financier des souscriptions (ADR 0031) : calculs vérifiés à la main sur des hypothèses rondes.
 const finances = {
   devise: "EUR", tauxTva: 20, coutsFixesMensuels: 100, utilisateursEstimes: 100, fraisPaiementPourcent: 0, fraisPaiementFixe: 0,
-  modeles: { tuteur: { entree: 1, sortie: 2, ratio: 1 }, defi: { entree: 0, sortie: 0, ratio: 0 }, cahiers: { entree: 0, sortie: 0, ratio: 0 } }
+  modeles: { tuteur: { entree: 1, sortie: 2, ratio: 1 }, defi: { entree: 0, sortie: 0, ratio: 0 }, cahiers: { entree: 0, sortie: 0, ratio: 0 } },
+  // Calculs ronds vérifiés à la main : sans le garde-fou d'AI Gateway (testé à part).
+  garde: { actif: false }
 };
 const generation = { defi: 1500, cahiers: 100000 };
 const offre = (prix) => ({
@@ -209,4 +211,56 @@ test("équipe professorale (ADR 0047) : échanges par jour × taille d'une répo
   const v = validerFinances(anciennes);
   assert.equal(v.ok, true);
   assert.equal(v.finances.modeles.equipe.modele, "anthropic/claude-haiku-5.5");
+});
+
+// ---------- Grille des prix et garde-fou d'AI Gateway (addendum ADR 0034, 2026-12-01) ----------
+import { SEUIL_CONTEXTE_LONG, TARIFS_MODELES, tarifDe } from "../../web/admin/tarifs-modeles.js";
+import { coutGardeParToken } from "../../web/admin/financier.js";
+import { lireConfiguration } from "../../worker/src/configuration.js";
+
+test("grille des prix : Claude Haiku 5.5 (deux paliers), Sonnet 5.5, Llama Guard ; défauts dérivés de la grille", () => {
+  assert.deepEqual(tarifDe("anthropic/claude-haiku-5.5"), { entree: 0.1, cache: 0.01, ecritureCache: 0.125, sortie: 0.5 });
+  assert.deepEqual(tarifDe("anthropic/claude-haiku-5.5", 150_000), { entree: 0.5, cache: 0.05, ecritureCache: 0.625, sortie: 2.5 });
+  assert.deepEqual(tarifDe("anthropic/claude-sonnet-5.5"), { entree: 2, cache: 0.1, ecritureCache: 2.5, sortie: 10 });
+  assert.deepEqual(tarifDe("anthropic/claude-sonnet-5.5", 150_000), tarifDe("anthropic/claude-sonnet-5.5"), "sans palier long : même prix");
+  assert.equal(tarifDe("inconnu"), null);
+  for (const module of ["defi", "cahiers", "equipe"]) {
+    const m = FINANCES_PAR_DEFAUT.modeles[module];
+    const t = tarifDe(m.modele);
+    assert.ok(TARIFS_MODELES[m.modele], `${module} : modèle présent dans la grille`);
+    assert.deepEqual([m.entree, m.sortie, m.cache, m.ecritureCache], [t.entree, t.sortie, t.cache, t.ecritureCache], module);
+  }
+  assert.equal(FINANCES_PAR_DEFAUT.modeles.cahiers.cache, 0.1, "lecture du cache de Sonnet 5.5 à 0,10 $");
+  assert.deepEqual([FINANCES_PAR_DEFAUT.garde.entree, FINANCES_PAR_DEFAUT.garde.sortie, FINANCES_PAR_DEFAUT.garde.partCache], [0.484, 0.03, 28]);
+  // Palier long de Haiku : aucune génération de module Haiku n'approche le seuil (prompts du garde-fou ≤ 3 700 tokens).
+  const c = lireConfiguration({});
+  for (const max of [c.MAX_TOKENS_DEFI, c.MAX_TOKENS_EQUIPE, c.MAX_TOKENS_LIA]) assert.ok(max * 6 + 3_700 < SEUIL_CONTEXTE_LONG);
+});
+
+test("garde-fou d'AI Gateway : prompt évalué au prix de Llama Guard, hors cache de la passerelle, sans frais de plateforme", () => {
+  const coutMillion = (p, g) => Math.round(coutParToken(p, g) * 1e9) / 1e3;
+  const d = FINANCES_PAR_DEFAUT;
+  // Coûts mesurés par million de tokens générés, avant → après le garde-fou.
+  assert.deepEqual(Object.values(d.modeles).map((p) => [coutMillion(p, null), coutMillion(p, d.garde)]),
+    [[3.41, 4.804], [0.6, 0.948], [10.4, 10.47], [1.1, 3.191]]);
+  assert.equal(coutGardeParToken(4, { actif: false, entree: 0.484, partCache: 28 }), 0);
+  assert.equal(Math.round(coutGardeParToken(1, { actif: true, entree: 1, partCache: 0 }) * 1e6 * 1000) / 1000, 1);
+  assert.equal(coutMillion({ entree: 0, sortie: 0, ratio: 1, fraisPlateforme: 50 }, { actif: true, entree: 1, partCache: 0 }), 1, "frais de plateforme non appliqués au garde-fou");
+  // Écriture du cache : comptée au prix d'écriture pour sa part, la lecture au prix du cache.
+  assert.equal(coutMillion({ entree: 1, sortie: 0, ratio: 1, cache: 0.1, ecritureCache: 1.25, partCache: 50, partEcritureCache: 20 }, null), 0.6,
+    "0,3 × 1 + 0,5 × 0,1 + 0,2 × 1,25 = 0,6");
+  // Hypothèses enregistrées avant : garde-fou et écriture du cache repris des défauts, sans erreur.
+  const { garde, ...anciennes } = JSON.parse(JSON.stringify(FINANCES_PAR_DEFAUT));
+  for (const m of Object.values(anciennes.modeles)) { delete m.ecritureCache; delete m.partEcritureCache; }
+  const relues = validerFinances(anciennes);
+  assert.equal(relues.ok, true);
+  assert.deepEqual(relues.finances.garde, FINANCES_PAR_DEFAUT.garde);
+  assert.equal(relues.finances.modeles.defi.ecritureCache, relues.finances.modeles.defi.entree);
+  assert.equal(validerFinances({ ...FINANCES_PAR_DEFAUT, garde: { ...garde, entree: 500 } }).code, "hors-bornes:prix-garde");
+  assert.equal(validerFinances({ ...FINANCES_PAR_DEFAUT, garde: { ...garde, partCache: 120 } }).code, "hors-bornes:partCache-garde");
+  assert.equal(validerFinances({ ...FINANCES_PAR_DEFAUT, garde: { ...garde, actif: false } }).finances.garde.actif, false);
+  // Le coût variable expose la part du garde-fou par module.
+  const cv = coutVariable({ limites: { tokensSession: 1000, defisJour: 1, cahiersJour: 0, equipeJour: 0 }, usage: { joursActifsMois: 10, tauxUtilisation: 100 } }, d, { defi: 1500, cahiers: 0, equipe: 0 });
+  assert.equal(cv.parModule.tuteur.garde, 1.3939);
+  assert.equal(cv.parModule.tuteur.coutMillion, 4.8039);
 });

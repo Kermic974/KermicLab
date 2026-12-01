@@ -2,6 +2,14 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Coût du garde-fou d'AI Gateway (ADR 0034, addendum du 2026-12-01)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Confirmer que Guardrails n'évalue que les prompts (pas les réponses) | Cloudflare › AI Gateway › `kermiclab-gateway` › Guardrails | Le modèle financier suppose une évaluation par appel, sur le prompt | Réglage « Prompts » seul ; sinon ajouter l'évaluation des réponses au modèle | à faire |
+| Décider de garder Guardrails sur les modules déjà couverts par le Modérateur | AI Gateway › Guardrails | Coût × 2,9 sur l'équipe et Lia, +41 % sur le tuteur, ≈ +1,8 s par appel | Décision consignée ; décocher « Compter le garde-fou » dans les hypothèses s'il est retiré | à faire |
+| Réexporter les journaux d'AI Gateway après une semaine d'appels Claude | AI Gateway › Logs › Export | L'export du 2026-12-01 ne contient aucun appel Claude : ratios entrée / sortie et parts de cache encore supposés | Ratios et parts de cache repris dans les hypothèses | à faire |
+
 ## Activation de tous les agents (ADR 0050 §8)
 
 Tous les agents sont « actifs » ; ceux dont la validation est requise ne sont servis qu'aux offres en statut « projet »
