@@ -255,3 +255,24 @@ test("agents observés (ADR 0050) : exécutions par agent et version, passages L
   const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM executions_agents").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM passages_agents").all());
   assert.doesNotMatch(tout, /fractions|mourir|00000000-/);
 });
+
+test("activation (ADR 0050 §8) : skill et réglages par agent ; agents à valider réservés aux offres de test", async () => {
+  const lia = await import("../../worker/src/lia-llm.js");
+  const agentsConsultables = (env, offre) => lia.agentsConsultables(env, offre).filter((id) => !id.startsWith("prof-"));
+  const base = { LLM_ACTIF: "true", LIA_IA_ACTIVE: "true", AGENTS_ACTIFS: "metiers,orientation,conseiller-dys,epi,tuteur-labs" };
+  const tous = ["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"];
+  assert.deepEqual(agentsConsultables(base, { statut: "projet" }), tous, "offre de test : tous les agents");
+  assert.deepEqual(agentsConsultables(base, { statut: "active" }), ["metiers", "epi", "tuteur-labs"], "offre active : sans les agents à valider");
+  assert.deepEqual(agentsConsultables({ ...base, AGENTS_VALIDES: "orientation" }, { statut: "active" }), ["metiers", "orientation", "epi", "tuteur-labs"]);
+  assert.deepEqual(agentsConsultables({ ...base, SKILLS_ACTIFS: "lia-orchestratrice,avis-epi" }, { statut: "projet" }), ["epi"], "skill coupée : agent non consulté");
+  // Modèle et budget propres à l'agent consulté ; instructions complémentaires après le socle.
+  await preparer({ extra: { AGENTS_ACTIFS: "metiers", MODELE_AGENT_METIERS: "custom/sonnet-5-5", MAX_TOKENS_AGENT_METIERS: "450", INSTRUCTIONS_AGENT_METIERS: "Tutoie l'élève." },
+    ai: creerAI({ avis: { avis: "Fiche utile pour l'élève.", citations: ["M1"] }, lia: { intention: "apprendre", segments: [{ texte: "Un data analyst transforme des données.", citations: ["M1"] }] } }) });
+  const r = await demander({ message: "je veux devenir data analyst, c'est comment ?", langue: "fr", destinataires: ["metiers"] });
+  assert.equal(r.statut, 200, JSON.stringify(r.donnees));
+  const avis = env.AI.appels.find((a) => a.nom === "avis_agent");
+  assert.equal(avis.modele, "custom/sonnet-5-5");
+  assert.equal(avis.maxTokens, 450);
+  assert.match(avis.system, /Instructions complémentaires[\s\S]*Tutoie l'élève\./);
+  assert.equal(env.AI.appels.find((a) => a.nom === "reponse_lia").modele, "custom/haiku", "Lia garde son modèle");
+});

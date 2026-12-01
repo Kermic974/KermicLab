@@ -500,9 +500,9 @@ test("parcours : listes ordonnées de contenus publiés, publiées à chaud et s
 
 test("harness : modèles, budgets et quotas modifiés à chaud, dans les bornes, tout ou rien", async () => {
   const harness = (await admin("GET", "/harness")).donnees;
-  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "lia", "acces", "securite", "assistant", "petits-pas", "charge"]);
+  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "lia", "agents", "acces", "securite", "assistant", "petits-pas", "charge"]);
   assert.deepEqual(harness.surcharges, []);
-  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale", "lia-orchestratrice"]);
+  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale", "lia-orchestratrice", "avis-metiers", "avis-orientation", "avis-conseiller-dys", "avis-epi", "avis-tuteur-labs"]);
 
   const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 5000, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
   assert.equal(refus.statut, 400);

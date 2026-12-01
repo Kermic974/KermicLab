@@ -7,7 +7,7 @@
 // réservés aux comptes locaux dont la souscription inclut « ia.equipe » ; quota par compte et par jour dans la table
 // equipe_llm, sous une clé distincte (« lia:<compte> »), sans texte. Le prompt système ne contient que du texte du
 // serveur ; la question, les avis et la progression vont dans le message utilisateur, sérialisés en JSON.
-import { lireConfiguration, skillActif } from "./configuration.js";
+import { AGENTS_A_VALIDER, clesAgent, lireConfiguration, skillActif, skillAgent } from "./configuration.js";
 import { EQUIPE } from "./generated/equipe-professorale.js";
 import { MISSIONS_AGENTS, REGISTRE_AGENTS } from "./generated/agents.js";
 import { METIERS_AGENTS } from "./generated/metiers-agents.js";
@@ -45,11 +45,17 @@ export function liaIaPossible(env) {
   return c.LLM_ACTIF && c.LIA_IA_ACTIVE && skillActif(env, "lia-orchestratrice") && !!env.AI?.run && !!env.DB;
 }
 
-/** Agents que Lia peut consulter : professeurs pilotes (EQUIPE_AGENTS_ACTIFS) et agents ouverts (AGENTS_ACTIFS). */
-export function agentsConsultables(env) {
+/**
+ * Agents que Lia peut consulter : professeurs ouverts (EQUIPE_AGENTS_ACTIFS) et agents ouverts (AGENTS_ACTIFS) dont la
+ * skill d'avis est active. Avec une offre (ADR 0050 §8) : une offre au statut « active » ne reçoit pas les agents dont
+ * la validation humaine n'est pas consignée dans AGENTS_VALIDES ; une offre « projet » (offre de test) les reçoit tous.
+ */
+export function agentsConsultables(env, offre = null) {
   const c = lireConfiguration(env);
   // Capacités bornées (ADR 0050) : seul un agent qui a la capacité « avis » peut être consulté.
-  return [...c.EQUIPE_AGENTS_ACTIFS.filter((id) => PROFS.has(id)), ...c.AGENTS_ACTIFS.filter((id) => MISSIONS_AGENTS[id]?.capacites?.includes("avis"))];
+  const agents = c.AGENTS_ACTIFS.filter((id) => MISSIONS_AGENTS[id]?.capacites?.includes("avis") && skillActif(env, skillAgent(id)));
+  const ouverts = offre?.statut === "active" ? agents.filter((id) => !AGENTS_A_VALIDER.includes(id) || c.AGENTS_VALIDES.includes(id)) : agents;
+  return [...c.EQUIPE_AGENTS_ACTIFS.filter((id) => PROFS.has(id)), ...ouverts];
 }
 
 /** État public (`/api/llm/status`) : disponibilité, agents consultables, nombre de consultations par message. */
@@ -368,7 +374,7 @@ export async function traiterLia(requete, env, outils) {
   const documents = documentsLia(catalogue, { notion: notionId, metiers, langue, origine, nombre: config.DOCUMENTS_TUTEUR });
   const { consultes: choisis, indisponibles } = choisirConsultations(
     { destinataires, notion, metiers, avenir: questionAvenir(question) },
-    { actifs: agentsConsultables(env), max: config.MAX_CONSULTATIONS }
+    { actifs: agentsConsultables(env, offre), max: config.MAX_CONSULTATIONS }
   );
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles };
   // Progression partagée (lot 9) : identifiants publics connus seulement, jamais conservés ; filtrée par rôle pour les avis.
@@ -395,16 +401,19 @@ export async function traiterLia(requete, env, outils) {
   const quota = { limite, utilisees: utilises, restantes: Math.max(0, limite - utilises) };
   const connusDocuments = new Set(documents.flatMap((d) => d.passages.map((p) => p.id)));
   const appels = [];
-  const generer = async (demande) => {
+  const generer = async (demande, cleModele = "MODELE_LIA") => {
     const debut = Date.now();
-    const g = await appeler(env, { ...demande, cleModele: "MODELE_LIA" });
+    const g = await appeler(env, { ...demande, cleModele });
     appels.push({ tokensSortie: entier(g?.tokensSortie), pseudonymisations: entier(g?.pseudonymisations), dureeMs: Date.now() - debut });
     return g;
   };
   // Observation (ADR 0050) : exécution par agent et version, passage Lia → agent consulté ; compteurs sans texte.
+  // Harness par agent (ADR 0050 §8) : un agent consultable a son modèle et son budget ; un professeur suit Lia.
+  const harnessAvis = (id) => (PROFS.has(id) ? { cleModele: "MODELE_LIA", maxTokens: Math.min(300, config.MAX_TOKENS_LIA) }
+    : { cleModele: clesAgent(id).modele, maxTokens: config[clesAgent(id).maxTokens] });
   const executer = (agent, statut) => {
     const a = appels.at(-1) ?? {};
-    observer.execution({ agent, modele: config.MODELE_LIA, statut, tokensSortie: a.tokensSortie, dureeMs: a.dureeMs });
+    observer.execution({ agent, modele: config[harnessAvis(agent).cleModele] ?? config.MODELE_LIA, statut, tokensSortie: a.tokensSortie, dureeMs: a.dureeMs });
   };
   let avis = [];
   let actions = [];
@@ -417,8 +426,8 @@ export async function traiterLia(requete, env, outils) {
         const g = await generer({
           system: promptAvis(id, documents, langue),
           message: JSON.stringify({ question, notion_ouverte: notionId ?? "", ...(progression ? { progression: progressionPour(id) } : {}) }),
-          schema: SCHEMA_AVIS, maxTokens: Math.min(300, config.MAX_TOKENS_LIA), nomSchema: "avis_agent"
-        });
+          schema: SCHEMA_AVIS, maxTokens: harnessAvis(id).maxTokens, nomSchema: "avis_agent"
+        }, harnessAvis(id).cleModele);
         observer.passage({ source: "lia", cible: id, type: "HANDOFF_TO" });
         if (g?.refus) { executer(id, "refus"); return null; }
         const a = normaliserAvis(g.contenu, connusDocuments);

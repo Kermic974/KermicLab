@@ -9,11 +9,27 @@ import { appliquerTranche } from "../../web/admin/charge.js";
 export const CLE_TRANCHE = "__CHARGE_TRANCHE";
 
 /** Modules fonctionnels, dans l'ordre d'affichage de l'écran Configuration. */
-export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe", "lia"]);
+export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe", "lia", "agents"]);
 /** Modules réservés au back-office (ADR 0026) : jamais exposés par `/api/llm/status`. */
 export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas", "charge"]);
 /** Taille maximale des instructions complémentaires d'un harness (caractères). */
 export const TAILLE_MAX_INSTRUCTIONS = 2000;
+
+/** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
+export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"]);
+
+/**
+ * Agents dont la validation humaine est requise (fiches `validation_requise`, vérifié par un test) : servis aux seules
+ * offres en statut « projet » (offres de test) tant que leur identifiant n'est pas dans AGENTS_VALIDES (ADR 0050 §8).
+ */
+export const AGENTS_A_VALIDER = Object.freeze(["conseiller-dys", "copilote-enseignant", "liaison", "orientation", "quetes-tournois"]);
+
+/** Suffixe des paramètres d'un agent consultable : « conseiller-dys » → « CONSEILLER_DYS ». */
+export const suffixeAgent = (id) => String(id).toUpperCase().replace(/-/g, "_");
+/** Clés du harness d'un agent consultable (ADR 0050 §8) : modèle, budget de sortie, instructions complémentaires. */
+export const clesAgent = (id) => ({ modele: `MODELE_AGENT_${suffixeAgent(id)}`, maxTokens: `MAX_TOKENS_AGENT_${suffixeAgent(id)}`, instructions: `INSTRUCTIONS_AGENT_${suffixeAgent(id)}` });
+/** Skill versionnée de l'avis d'un agent consultable. */
+export const skillAgent = (id) => `avis-${id}`;
 
 /**
  * Skills LLM : une consigne système versionnée par module, activable séparément via `SKILLS_ACTIFS`.
@@ -27,11 +43,11 @@ export const SKILLS = Object.freeze({
   // Équipe professorale (ADR 0047) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
   "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" }),
   // Lia orchestratrice (ADR 0049) : consulte 1 à 2 agents puis répond en citant pages et avis ; interrupteur dédié.
-  "lia-orchestratrice": Object.freeze({ module: "lia", version: "1.0.0", prompt: "lia-orchestratrice-v1", perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" })
+  "lia-orchestratrice": Object.freeze({ module: "lia", version: "1.0.0", prompt: "lia-orchestratrice-v1", perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" }),
+  // Avis des agents consultés par Lia (ADR 0050 §8) : une skill versionnée par agent, avec ses propres réglages.
+  ...Object.fromEntries(AGENTS_CONSULTABLES.map((id) => [skillAgent(id), Object.freeze({ module: "agents", version: "1.0.0", prompt: `avis-${id}-v1`, perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" })]))
 });
 
-/** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
-export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"]);
 
 /** Identifiants des professeurs numériques (fiches de referentiel/equipe-professorale/, vérifié par un test). */
 export const AGENTS_EQUIPE = Object.freeze([
@@ -95,6 +111,17 @@ export const PARAMETRES = Object.freeze([
   { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
   { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: 100 },
   { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  // Harness par agent consultable (ADR 0050 §8) : modèle, budget de sortie de l'avis et instructions complémentaires ;
+  // AGENTS_VALIDES consigne les validations humaines (vide : les agents à valider restent réservés aux offres de test).
+  { cle: "AGENTS_VALIDES", module: "agents", type: "liste", defaut: [], valeurs: AGENTS_A_VALIDER },
+  ...AGENTS_CONSULTABLES.flatMap((id) => {
+    const c = clesAgent(id);
+    return [
+      { cle: c.modele, module: "agents", type: "alias", defaut: "custom/haiku" },
+      { cle: c.maxTokens, module: "agents", type: "entier", defaut: 300, min: 150, max: 1000 },
+      { cle: c.instructions, module: "agents", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true }
+    ];
+  }),
   // Campagne de charge (ADR 0049, lot 8) : budgets de tokens multipliés pendant une période bornée, avec un budget et un
   // groupe témoin. Inactive par défaut (multiplicateur 1) ; réglée à chaud dans le back-office (Harness).
   { cle: "TEST_CHARGE_MULTIPLICATEUR", module: "charge", type: "entier", defaut: 1, min: 1, max: 50, prive: true },
