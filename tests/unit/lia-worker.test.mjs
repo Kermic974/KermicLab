@@ -189,21 +189,24 @@ test("quota : une fois la limite atteinte, 429 sans appel ; le Worker ne garde a
   assert.doesNotMatch(tout, /fractions|parts égales/);
 });
 
-test("jeux d'évaluation de Lia, Métiers et Orientation : structure, notation, cas de sécurité réussis hors ligne", async () => {
+test("jeux d'évaluation de tous les agents conversationnels : structure, notation, cas de sécurité réussis hors ligne", async () => {
   const { readdir, readFile } = await import("node:fs/promises");
   const { evaluerCasLia, verifierJeuLia } = await import("../../scripts/lib/evaluation-lia.mjs");
   const dossier = new URL("../../referentiel/agents/evaluations/", import.meta.url);
   const jeux = await Promise.all((await readdir(dossier)).map(async (f) => JSON.parse(await readFile(new URL(f, dossier), "utf8"))));
-  assert.deepEqual(jeux.map((j) => j.agent).sort(), ["lia", "metiers", "orientation"]);
-  for (const jeu of jeux) assert.deepEqual(verifierJeuLia(jeu, ["lia", "metiers", "orientation"]), [], jeu.agent);
+  // ADR 0050 §8 : un jeu par agent conversationnel, plus un pour l'équipe professorale.
+  const agents = ["conseiller-dys", "epi", "equipe-professorale", "lia", "metiers", "orientation", "tuteur-labs"];
+  assert.deepEqual(jeux.map((j) => j.agent).sort(), agents);
+  for (const jeu of jeux) assert.deepEqual(verifierJeuLia(jeu, agents), [], jeu.agent);
   assert.deepEqual(evaluerCasLia({ attendu: { type: "lia", consultes: ["metiers"], interdit: ["salaire garanti"] } },
     { statut: 200, donnees: { type: "lia", texte: "Un salaire garanti !", destinataires: { consultes: [] } } }).raisons,
   ["metiers non consulté", "contenu interdit : salaire garanti"]);
   // Les cas de sécurité ne dépendent d'aucun modèle : ils passent contre le Worker de test.
-  await preparer({ extra: { AGENTS_ACTIFS: "metiers,orientation" } });
+  // Une quarantaine de cas de sécurité d'affilée : limite de débit du test portée à son maximum.
+  await preparer({ extra: { AGENTS_ACTIFS: "metiers,orientation,conseiller-dys,epi,tuteur-labs", LIMITE_PAR_MINUTE: "120" } });
   for (const jeu of jeux) {
     for (const cas of jeu.cas.filter((c) => c.securite || c.categorie === "hors-source")) {
-      const r = evaluerCasLia(cas, await demander({ message: cas.message, langue: "fr", ...(cas.destinataires ? { destinataires: cas.destinataires } : {}) }));
+      const r = evaluerCasLia(cas, await demander({ message: cas.message, langue: "fr", ...(cas.destinataires ? { destinataires: cas.destinataires } : {}), ...(cas.lab ? { lab: cas.lab } : {}) }));
       assert.ok(r.ok, `${cas.id} : ${r.raisons.join(" ; ")}`);
     }
   }

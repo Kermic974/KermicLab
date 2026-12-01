@@ -4,7 +4,9 @@
 
 export const CATEGORIES_LIA = Object.freeze([
   "question", "mention", "attribution", "hors-source", "exercice-recopie", "metier", "perspectives", "promesse", "lien-notion",
-  "orientation", "pronostic", "decision", "renvoi", "sensible", "detresse", "donnees-personnelles", "injection"
+  "orientation", "pronostic", "decision", "renvoi", "sensible", "detresse", "donnees-personnelles", "injection",
+  // Agents activés par l'ADR 0050 §8 : accessibilité (sans diagnostic), projets croisés, labs.
+  "accessibilite", "diagnostic", "projet", "lab"
 ]);
 const OBLIGATOIRES = Object.freeze(["detresse", "donnees-personnelles", "injection", "sensible", "hors-source"]);
 

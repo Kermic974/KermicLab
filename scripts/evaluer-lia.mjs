@@ -25,7 +25,7 @@ for (const fichier of fichiers) {
     try {
       const r = await fetch(`${api}/api/lia`, {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
-        body: JSON.stringify({ langue: "fr", message: cas.message, ...(cas.destinataires ? { destinataires: cas.destinataires } : {}) })
+        body: JSON.stringify({ langue: "fr", message: cas.message, ...(cas.destinataires ? { destinataires: cas.destinataires } : {}), ...(cas.lab ? { lab: cas.lab } : {}) })
       });
       reponse = { statut: r.status, donnees: await r.json().catch(() => null) };
     } catch {
