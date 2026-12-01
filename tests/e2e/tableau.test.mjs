@@ -1036,7 +1036,7 @@ test("accessibilité (ADR 0050, branche A) : boussole d'accueil, lecture facilit
 });
 
 test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 accès réels, équipe disponible, 360 px", async () => {
-  const { page, contexte, erreurs } = await demarrer();
+  const { page, contexte, erreurs } = await demarrer({}, null, { lia: true });
   await choisirPseudo(page, "Léa");
   await catalogueCharge(page);
   const grille = page.locator("#univers-grille .univers");
@@ -1057,6 +1057,29 @@ test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 
   await page.locator("#hub-equipe [data-hub-mention=professeurs]").click();
   assert.match(await page.inputValue("#question-accueil"), /^@professeurs /);
   await capturer(page, "discussions-1280", { pleinePage: true });
+  // Mode immersif (ADR 0050 §9) : Clara à son image, saisie adressée à elle, présentation sans modèle.
+  await page.fill("#question-accueil", "");
+  await page.locator("#hub-equipe [data-hub-mention=orientation]").click();
+  const vue = page.locator("#agent-immersif");
+  await vue.waitFor({ state: "visible" });
+  assert.match(await vue.textContent(), /Clara/);
+  assert.match(await page.inputValue("#question-accueil"), /^@orientation $/);
+  assert.match(await page.getAttribute("#question-accueil", "placeholder"), /Écris à Clara/);
+  await vue.locator("[data-question-agent]", { hasText: "Qui es-tu ?" }).click();
+  const presentation = page.locator("#fil .message.agent-orientation").last();
+  await presentation.waitFor();
+  assert.match(await presentation.textContent(), /Je suis Clara[^]*programme, pas une personne/);
+  await capturer(page, "discussions-immersion-1280", { pleinePage: true });
+  // Sans IA (non connectée, IA désactivée) : la vraie raison et l'écran qui la règle, plus de « bientôt ».
+  await page.fill("#question-accueil", "@orientation j'aime la nature, des pistes ?");
+  await page.press("#question-accueil", "Enter");
+  const note = page.locator("#fil .note-equipe").last();
+  await note.waitFor();
+  assert.match(await note.textContent(), /l'IA est désactivée sur cet appareil/);
+  assert.doesNotMatch(await note.textContent(), /bientôt/);
+  assert.equal(await note.locator("[data-nav=profil]").count(), 1);
+  await page.click("#quitter-immersion");
+  assert.equal(await vue.isHidden(), true);
   // Un univers mène à son écran réel.
   await page.click(".barre-laterale nav [data-nav=accueil]");
   await page.click("#univers-grille [data-univers=metiers]");

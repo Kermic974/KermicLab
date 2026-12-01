@@ -48,6 +48,15 @@
    humaine est requise n'est servi qu'aux offres « projet » tant qu'il n'est pas dans `AGENTS_VALIDES`. La question à
    Lia et l'équipe disponible quittent l'accueil pour l'onglet **Discussions** (écran `#conversations`, entrée de
    navigation « Discussions »), au-dessus du journal des conversations.
+9. **Carnet modifiable et immersion** (2026-12-01, demande du propriétaire) : le carnet d'orientation devient
+   modifiable (`web/carnet.js`) — objectif, goûts et matières choisis dans des listes fixes, métiers suivis (actions de
+   `web/suivi.js`), notes personnelles en texte libre **gardées sur l'appareil, jamais envoyées**. Les choix guidés
+   seuls rejoignent la progression partagée (`orientation`, pour Orientation et Métiers). Entretien guidé avec Clara
+   sans modèle (`web/entretien-orientation.js`) : il remplit le carnet et propose trois métiers du référentiel par un
+   score déterministe (familles reliées aux goûts, disciplines des matières), avec le rappel des adultes. Discussions
+   gagne un **mode immersif** par agent (portrait, rôle, accroche, suggestions, « … écrit », « Quitter l'échange »),
+   une **présentation sans modèle** (« qui es-tu ? ») et la **vraie raison** quand l'IA ne peut pas consulter
+   l'agent (IA désactivée, connexion, offre, quota), avec l'écran qui la règle.
 
 ## Conséquences
 

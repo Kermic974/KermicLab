@@ -192,3 +192,61 @@ test("métiers (ADR 0050, branche D) : un jour dans ce métier relié aux notion
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("carnet modifiable et entretien guidé avec Clara (ADR 0050 §9) : choix guidés, notes sur l'appareil, pistes réelles", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await preparer(page);
+  await page.goto(serveur.url);
+  await page.locator(".barre-laterale [data-nav=metiers]").click();
+  await page.locator("#metiers-liste .metiers-item").first().waitFor();
+  await page.click("#ouvrir-carnet");
+  const carnet = page.locator("#carnet-orientation[open]");
+  await carnet.waitFor();
+  // Modifier : objectif, goûts, matière, métier ajouté par recherche, notes.
+  await page.click("#modifier-carnet");
+  await page.selectOption("#carnet-objectif", "metiers");
+  await page.click("[data-carnet-gouts=aider]");
+  await page.click("[data-carnet-gouts=nature]");
+  await page.click("[data-carnet-matieres=svt]");
+  assert.equal(await page.getAttribute("[data-carnet-gouts=aider]", "aria-pressed"), "true");
+  await page.fill("#carnet-recherche-metier", "Data Analyst");
+  await page.click("#carnet-ajouter-metier");
+  await page.locator('[data-carnet-metier="data-analyst"]').waitFor();
+  await page.fill("#carnet-notes", "Demander au CDI des fiches sur les métiers de la nature.");
+  assert.match(await page.locator("#carnet-notes-aide").textContent(), /n'est envoyé|ne sont envoyées à personne/);
+  await capturer(page, "carnet-edition");
+  await page.click("#enregistrer-carnet");
+  await page.locator("#carnet-actions-lecture:not([hidden])").waitFor();
+  const lecture = await carnet.textContent();
+  assert.match(lecture, /Aider les autres[^]*La nature, les animaux[^]*SVT|Aider les autres[^]*La nature/);
+  assert.match(lecture, /Data Analyst/);
+  assert.match(lecture, /Demander au CDI/);
+  // Gardé sur l'appareil : relu après rechargement ; les notes ne partent pas dans le résumé partagé.
+  await page.reload();
+  await page.locator(".barre-laterale [data-nav=metiers]").click();
+  await page.click("#ouvrir-carnet");
+  await page.locator("#carnet-orientation[open]").waitFor();
+  assert.match(await page.locator("#carnet-orientation").textContent(), /Demander au CDI/);
+  // Entretien guidé avec Clara, sans IA : il remplit le carnet et propose des métiers réels.
+  await page.click("#entretien-clara");
+  await page.locator("#agent-immersif:not([hidden])").waitFor();
+  assert.match(await page.locator("#agent-immersif").textContent(), /Clara/);
+  await page.locator('[data-etape-entretien="gouts"] [data-entretien-choix="soigner"]').click();
+  await page.locator('[data-entretien-continuer="gouts"]').click();
+  await page.locator('[data-etape-entretien="matieres"] [data-entretien-choix="svt"]').click();
+  await page.locator('[data-entretien-continuer="matieres"]').click();
+  await page.locator('[data-etape-entretien="equipe"] [data-entretien-choix="equipe"]').click();
+  await page.locator('[data-etape-entretien="lieu"] [data-entretien-choix="dedans"]').click();
+  const fin = page.locator("[data-entretien-fin]");
+  await fin.waitFor();
+  assert.match(await fin.textContent(), /Tu aimes : [^]*soigner/i);
+  assert.equal(await fin.locator("[data-piste]").count(), 3, "trois métiers à explorer");
+  assert.match(await fin.textContent(), /professeur principal/);
+  await capturer(page, "entretien-clara-1280", { pleinePage: true });
+  await fin.locator("[data-piste] button").first().click();
+  await page.click("#entretien-ouvrir-carnet");
+  await page.locator("#carnet-orientation[open]").waitFor();
+  assert.match(await page.locator("#carnet-orientation").textContent(), /Soigner/);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

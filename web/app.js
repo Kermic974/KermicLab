@@ -39,6 +39,8 @@ import * as progressionAgents from "./progression-agents.js";
 import * as suivi from "./suivi.js";
 import * as retention from "./retention.js";
 import * as univers from "./univers.js";
+import * as carnetModule from "./carnet.js";
+import * as entretien from "./entretien-orientation.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -450,10 +452,11 @@ const CLES_SYNCHRONISEES = [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophee
  */
 const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : []),
   // Conversations avec les agents (lot 6) : seulement après acceptation de cgu-donnees-v2 et choix de la synchronisation.
-  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE] : [])];
+  // Carnet d'orientation (ADR 0050 §9) : même consentement que les conversations.
+  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE] : [])];
 /** À la récupération, une copie en ligne de ces données (venue d'un appareil qui a consenti) est reprise ; absente, la valeur locale reste. */
-const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE];
-const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE];
+const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE];
+const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE];
 // `provisoire` : mot de passe donné par le support, gardé en mémoire seulement le temps de le remplacer.
 const compteEtat = { enregistrement: null, session: null, occupe: false, provisoire: null, minuteurAppairage: null };
 const bornesCompte = {
@@ -4680,7 +4683,9 @@ function ajouterAttente() {
   li.classList.add("attente");
   const points = element("span", { classe: "points", attributs: { "aria-hidden": "true" } });
   points.append(element("span"), element("span"), element("span"));
-  bulle.append(points, element("span", { classe: "visuellement-cache", cle: "chargement" }));
+  // Mode immersif (ADR 0050 §9) : « Clara écrit… » plutôt qu'une attente anonyme.
+  const ecrit = etat.agentImmersif ? element("span", { classe: "ecrit doux petit", texte: t("immersionEcrit", { nom: libelleMention({ type: "agent", id: etat.agentImmersif }).nom }) }) : null;
+  bulle.append(...[points, ecrit, element("span", { classe: "visuellement-cache", cle: "chargement" })].filter(Boolean));
   defiler(li);
   return li;
 }
@@ -4701,7 +4706,12 @@ function noteDestinataires(destinataires) {
   }
   const noms = [...(destinataires.agents ?? []).map((id) => libelleMention({ type: "agent", id }).nom),
     ...(destinataires.groupes ?? []).map((id) => libelleMention({ type: "groupe", id }).nom)].join(", ");
-  bloc.append(element("span", { texte: consultes.size ? t("mentionsConsultes", { noms }) : t("mentionsLiaSeule", { noms }) }));
+  if (consultes.size) bloc.append(element("span", { texte: t("mentionsConsultes", { noms }) }));
+  else {
+    const raison = raisonSansAgent();
+    bloc.append(element("span", { texte: t("mentionsLiaSeuleRaison", { noms, raison: t(raison.cle) }) }));
+    if (raison.nav) bloc.append(element("button", { classe: "lien-fleche petit", cle: raison.bouton, attributs: { type: "button", "data-nav": raison.nav, "data-raison-agent": raison.cle } }));
+  }
   return bloc;
 }
 
@@ -5597,7 +5607,7 @@ function activiteNotion(id) {
 const CLES_FICHIER = {
   pseudo: profil.CLE_PSEUDO, progression: progression.CLE_STOCKAGE, trophees: trophees.CLE_STOCKAGE,
   evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE,
-  conversations: conversations.CLE_STOCKAGE, suivi: suivi.CLE_STOCKAGE
+  conversations: conversations.CLE_STOCKAGE, suivi: suivi.CLE_STOCKAGE, carnet: carnetModule.CLE_STOCKAGE
 };
 const estObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** Zone de stockage en mémoire qui ne contient qu'une valeur : réutilise les fonctions de chargement de chaque module. */
@@ -5610,7 +5620,8 @@ const NORMALISEURS_FICHIER = {
   cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null),
   positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
   conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
-  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null)
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null),
+  carnet: (v) => (estObjet(v) ? carnetModule.normaliser(v) : null)
 };
 
 function brancherFichierProgression() {
@@ -5798,6 +5809,8 @@ function rendreHub() {
     if (a.type === "agent") b.append(avatarAuteur(a.id));
     b.append(element("span", { texte: a.nom ?? a.id }));
     b.addEventListener("click", () => {
+      // Un agent s'ouvre en mode immersif (ADR 0050 §9) ; un groupe insère seulement sa mention.
+      if (a.type === "agent") { entrerImmersion(a.id); return; }
       const champ = $("#question-accueil");
       const mention = `@${a.mention ?? a.id} `;
       if (!champ.value.includes(mention)) champ.value = `${mention}${champ.value}`.slice(0, Number(champ.maxLength) > 0 ? champ.maxLength : 500);
@@ -5807,6 +5820,114 @@ function rendreHub() {
     return b;
   }));
   $("#hub-lia").hidden = !zone.childElementCount;
+}
+
+/* ---------- Mode immersif et présentation des agents (ADR 0050 §9) ---------- */
+
+/** Destinataires envoyés, réduits aux agents et groupes connus du registre publié (sans consultation). */
+function mentionsEnvoyees(destinataires) {
+  if (!Array.isArray(destinataires) || !destinataires.length || !etat.agents) return null;
+  const agents = destinataires.filter((id) => etat.agents.agents.some((a) => a.id === id));
+  const groupes = destinataires.filter((id) => etat.agents.groupes.some((g) => g.id === id));
+  return agents.length || groupes.length ? { agents, groupes, consultes: [] } : null;
+}
+
+const ficheAgent = (id) => etat.agents?.agents.find((a) => a.id === id && a.type === "agent") ?? null;
+const PRESENTATION = /\b(pr[ée]sente[- ]?toi|d[ée]cri[st][- ]?toi|qui es[- ]?tu|que sais[- ]?tu faire|tu fais quoi|tu sers [àa] quoi|who are you|introduce yourself|describe yourself|what can you do)\b/i;
+
+/** Agent à présenter : une seule mention d'agent (ou l'agent de la vue immersive) et une demande de présentation. */
+function agentAPresenter(message, destinataires) {
+  if (!PRESENTATION.test(String(message ?? ""))) return null;
+  const agents = (Array.isArray(destinataires) ? destinataires : []).filter((id) => ficheAgent(id));
+  if (agents.length === 1) return agents[0];
+  return !agents.length && etat.agentImmersif ? etat.agentImmersif : null;
+}
+
+/** Ce que l'agent dit de lui : nom, rôle, accroche de sa fiche, ce qu'on peut lui demander, ses limites. */
+function textePresentation(id) {
+  const fiche = ficheAgent(id);
+  const { nom, detail } = libelleMention({ type: "agent", id });
+  return [t("presentationIntro", { nom, role: detail }), fiche?.accroche ? t(fiche.accroche) : "", t("presentationLimite")].filter(Boolean);
+}
+
+function afficherPresentation(id, question) {
+  const { li, bulle } = creerMessage({ agent: id });
+  const lignes = textePresentation(id);
+  for (const ligne of lignes) bulle.append(element("p", { classe: "texte", texte: ligne }));
+  const suggestions = suggestionsAgent(id);
+  if (suggestions.length) {
+    bulle.append(element("p", { classe: "doux petit", cle: "presentationDemande" }));
+    const zone = element("div", { classe: "puces" });
+    for (const s of suggestions) zone.append(puceAgent(id, s));
+    bulle.append(zone);
+  }
+  defiler(li);
+  enregistrerFil(id, [{ auteur: "moi", texte: question }, { auteur: id, texte: lignes.join(" ") }]);
+}
+
+/** Questions types d'un agent (textes i18n « a|b|c »). */
+const suggestionsAgent = (id) => (t(`immersionSuggestions_${id}`) || "").split("|").map((x) => x.trim()).filter((x) => x && !x.startsWith("immersionSuggestions_"));
+
+/** Puce qui pose la question à l'agent depuis la saisie de Discussions (mention comprise). */
+function puceAgent(id, texte) {
+  const b = element("button", { classe: "puce", texte, attributs: { type: "button", "data-question-agent": id } });
+  b.addEventListener("click", () => {
+    if (etat.envoiEnCours) return;
+    const fiche = ficheAgent(id);
+    if (etat.ecran !== "conversations") naviguer("conversations");
+    const champ = $("#question-accueil");
+    champ.value = `@${fiche?.mention ?? id} ${texte}`;
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+    $("#formulaire-accueil").requestSubmit();
+  });
+  return b;
+}
+
+/** Entrer dans l'échange avec un agent : vue à son image, saisie adressée à lui. */
+function entrerImmersion(id) {
+  const fiche = ficheAgent(id);
+  if (!fiche) return;
+  etat.agentImmersif = id;
+  if (etat.ecran !== "conversations") naviguer("conversations");
+  rendreImmersion();
+  const champ = $("#question-accueil");
+  if (!champ.value.startsWith(`@${fiche.mention} `)) champ.value = `@${fiche.mention} `;
+  champ.dispatchEvent(new Event("input", { bubbles: true }));
+  champ.focus({ preventScroll: true });
+}
+
+function quitterImmersion() {
+  const fiche = ficheAgent(etat.agentImmersif);
+  etat.agentImmersif = null;
+  const champ = $("#question-accueil");
+  if (fiche && champ.value.startsWith(`@${fiche.mention}`)) { champ.value = champ.value.slice(fiche.mention.length + 1).trimStart(); champ.dispatchEvent(new Event("input", { bubbles: true })); }
+  rendreImmersion();
+  champ.focus({ preventScroll: true });
+}
+
+function rendreImmersion() {
+  const zone = $("#agent-immersif");
+  if (!zone) return;
+  const fiche = ficheAgent(etat.agentImmersif);
+  zone.hidden = !fiche;
+  $("#discussions-tete")?.classList.toggle("immersif", Boolean(fiche));
+  if (!fiche) { zone.replaceChildren(); $("#question-accueil")?.setAttribute("placeholder", t("placeholder")); return; }
+  const { nom, detail } = libelleMention({ type: "agent", id: fiche.id });
+  const couleur = etat.spheres?.find((x) => x.id === fiche.sphere)?.couleur;
+  if (couleur) $("#discussions-tete").style.setProperty("--agent-couleur", couleur);
+  const tete = element("div", { classe: "agent-immersif-tete" });
+  tete.append(element("img", { classe: "agent-immersif-portrait", attributs: { src: fiche.portrait, alt: "", width: "72", height: "72", decoding: "async" } }));
+  const textes = element("div", { classe: "agent-immersif-textes" });
+  textes.append(element("p", { classe: "sur-titre", texte: detail }), element("h3", { attributs: { id: "agent-immersif-nom" }, texte: nom }),
+    ...(fiche.accroche ? [element("p", { classe: "doux", texte: t(fiche.accroche) })] : []));
+  tete.append(textes);
+  const quitter = element("button", { classe: "secondaire petit-bouton", cle: "immersionQuitter", attributs: { type: "button", id: "quitter-immersion" } });
+  quitter.addEventListener("click", quitterImmersion);
+  tete.append(quitter);
+  const zonePuces = element("div", { classe: "puces" });
+  for (const s of [t("immersionQuiEsTu"), ...suggestionsAgent(fiche.id)]) zonePuces.append(puceAgent(fiche.id, s));
+  zone.replaceChildren(tete, zonePuces, element("p", { classe: "doux petit", cle: "presentationLimite" }));
+  $("#question-accueil").setAttribute("placeholder", t("immersionPlaceholder", { nom }));
 }
 
 /* ---------- Conversations avec les agents (sprint « Lia et l'équipe », lot 6, ADR 0049) ---------- */
@@ -5910,6 +6031,8 @@ function avatarAuteur(id) {
 function continuerFil(id) {
   // Dans Discussions (ADR 0050 §8), la saisie est au centre : on y reste au lieu d'ouvrir le chat flottant.
   const ici = etat.ecran === "conversations";
+  // Un agent (pas Lia ni un professeur) : échange immersif dans Discussions (ADR 0050 §9).
+  if (ficheAgent(id) && id !== "lia") { entrerImmersion(id); return; }
   if (!ici) ouvrirChat();
   const champ = $(ici ? "#question-accueil" : "#question");
   if (id === "lia") { if (ici) champ.focus(); return; }
@@ -6033,11 +6156,27 @@ async function demanderLia(message, destinataires) {
         ...(labRecent() ? { lab: labRecent() } : {}) })
     });
     const donnees = await r.json().catch(() => null);
+    // Raison d'un refus (abonnement requis, quota…), pour l'expliquer au lieu de répondre seule sans le dire.
+    etat.liaDerniereErreur = !r.ok || !donnees ? donnees?.erreur ?? "indisponible" : donnees.erreur ?? null;
     if (!r.ok || !donnees || donnees.erreur) return null;
     return ["lia", "moderation"].includes(donnees.type) || donnees.code === "lia-repli" ? donnees : null;
   } catch {
+    etat.liaDerniereErreur = "reseau";
     return null;
   }
+}
+
+/**
+ * Pourquoi Lia n'a pas pu consulter l'agent mentionné (ADR 0050 §9) : la vraie raison et l'écran qui la règle,
+ * au lieu d'un « bientôt » trompeur depuis l'activation des agents.
+ */
+function raisonSansAgent() {
+  if (!etat.liaIa?.ia) return { cle: "mentionsRaison_indisponible" };
+  if (!etat.llmActif) return { cle: "mentionsRaison_ia", nav: "profil", bouton: "mentionsAction_ia" };
+  if (!jetonCompte()) return { cle: "mentionsRaison_connexion", nav: "compte", bouton: "mentionsAction_connexion" };
+  if (etat.liaDerniereErreur === "abonnement-requis") return { cle: "mentionsRaison_offre", nav: "compte", bouton: "mentionsAction_offre" };
+  if (etat.liaDerniereErreur === "quota") return { cle: "mentionsRaison_quota" };
+  return { cle: "mentionsRaison_indisponible" };
 }
 
 /* ---------- Progression partagée avec les agents et Mon suivi (lot 9) ---------- */
@@ -6058,7 +6197,9 @@ function progressionAPartager() {
     notions: Object.keys(notionsSuivies), maitrise: (id) => evenements.maitriseNotion(notionsSuivies[id], jour).etat,
     decouvertes: Object.keys(etat.progres?.decouvertes?.notion ?? {}).reverse(),
     dernierTest: dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : null,
-    lia: etatLia(), serie: etat.progres ? progression.serieCourante(etat.progres) : 0, niveau: etat.progres ? progression.niveau(etat.progres).niveau : 1
+    lia: etatLia(), serie: etat.progres ? progression.serieCourante(etat.progres) : 0, niveau: etat.progres ? progression.niveau(etat.progres).niveau : 1,
+    // Carnet d'orientation (ADR 0050 §9) : choix guidés et métiers suivis ; les notes restent sur l'appareil.
+    carnet: etat.carnet, metiersSuivis: metiersSuivis()
   });
   return progressionAgents.resumeVide(resume) ? {} : { progression: resume };
 }
@@ -6878,6 +7019,9 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
   $("#nouvelle-conversation").disabled = true;
   $("#nouvelle-conversation-accueil").disabled = true;
   try {
+    // « Présente-toi » adressé à un agent (ADR 0050 §9) : sa fiche répond, sans modèle ni appel au Worker.
+    const presente = agentAPresenter(message, destinataires);
+    if (presente) { attente.remove(); afficherPresentation(presente, question); return; }
     // Lia orchestratrice (lot 3) : directement pour une mention explicite, sinon après une réponse sans page.
     if (Array.isArray(destinataires) && destinataires.length && liaIaPossible()) {
       const lia = await demanderLia(message, destinataires);
@@ -6908,7 +7052,8 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     }
     const reussie = donnees.type === "reponse" || donnees.type === "maquette";
     ajouterReponse({
-      ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires,
+      // Mentions renvoyées validées par le Worker ; à défaut (ancienne version du Worker), celles envoyées, connues du registre.
+      ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires ?? mentionsEnvoyees(destinataires),
       horsCatalogue: donnees.type === "hors-catalogue", conversation: donnees.type === "conversation"
     });
     if (reussie) {
@@ -7061,6 +7206,7 @@ async function demarrer() {
   etat.positionnement = positionnement.charger(stockage());
   chargerConversations();
   etat.suivi = suivi.charger(stockage());
+  etat.carnet = carnetModule.charger(stockage());
   brancherTrophees();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
@@ -7172,7 +7318,11 @@ async function demarrer() {
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
   $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
-  $("#ouvrir-carnet").addEventListener("click", ouvrirCarnet);
+  $("#ouvrir-carnet").addEventListener("click", () => void ouvrirCarnet());
+  $("#modifier-carnet").addEventListener("click", () => void ouvrirCarnet({ edition: true }));
+  $("#annuler-carnet").addEventListener("click", () => void ouvrirCarnet());
+  $("#enregistrer-carnet").addEventListener("click", enregistrerCarnet);
+  $("#entretien-clara").addEventListener("click", () => void lancerEntretien());
   $("#fermer-carnet").addEventListener("click", () => $("#carnet-orientation").close());
   $("#imprimer-carnet").addEventListener("click", () => window.print());
   $("#fermer-passeport").addEventListener("click", () => $("#passeport").close());
@@ -7386,9 +7536,11 @@ function changerMemoire(active) {
   etat.memoire = active;
   const fils = lireCle(ancien, conversations.CLE_STOCKAGE);
   const actionsSuivi = lireCle(ancien, suivi.CLE_STOCKAGE);
-  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  const carnetSauve = lireCle(ancien, carnetModule.CLE_STOCKAGE);
+  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
   if (fils) ecrireCle(stockage(), conversations.CLE_STOCKAGE, fils);
   if (actionsSuivi) ecrireCle(stockage(), suivi.CLE_STOCKAGE, actionsSuivi);
+  if (carnetSauve) ecrireCle(stockage(), carnetModule.CLE_STOCKAGE, carnetSauve);
   if (!active) effacerCle(preferences(), progression.CLE_STOCKAGE);
   sauverSession();
   if (cahiers) ecrireCle(stockage(), CLE_CAHIERS, cahiers);
@@ -7464,7 +7616,7 @@ function brancherProfil() {
     }
     document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
     for (const zone of [preferences(), (() => { try { return window.sessionStorage; } catch { return null; } })()]) {
-      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
       // Historiques de l'équipe professorale (un par professeur).
       for (const cle of clesEquipe(zone)) effacerCle(zone, cle);
     }
@@ -10278,25 +10430,249 @@ function ouvrirPasseport() {
 }
 
 /**
- * Carnet d'orientation (ADR 0050, branche D) : métiers découverts et suivis, objectif de la boussole, rappel des
- * personnes à qui en parler. Sur l'appareil, imprimable ; jamais une décision ni un pronostic.
+ * Carnet d'orientation (ADR 0050, branche D, rendu modifiable au §9) : objectif, goûts, matières préférées, métiers
+ * suivis et découverts, notes personnelles. Tout reste sur l'appareil ; seuls les choix guidés (codes) peuvent être
+ * partagés avec les agents, jamais les notes. Imprimable ; jamais une décision ni un pronostic.
  */
-function ouvrirCarnet() {
-  const carte = espaceMetiers.carte;
-  const nom = (id) => carte?.metiers.get(id)?.nom ?? String(id).replace(/-/g, " ");
+const carnetUi = { edition: false, brouillon: null, metiersSuivis: null };
+
+const nomMetier = (id) => espaceMetiers.carte?.metiers.get(id)?.nom ?? String(id).replace(/-/g, " ");
+const metiersSuivis = () => suivi.actives(etat.suivi ?? suivi.etatInitial()).filter((a) => a.type === "metier").map((a) => a.id);
+
+/** Carte des métiers (fichier statique du build), chargée une fois, sans rendre l'Espace Métiers. */
+async function chargerCarteMetiers() {
+  if (espaceMetiers.carte) return espaceMetiers.carte;
+  espaceMetiers.chargement ??= (async () => {
+    const [donnees, graphe] = await Promise.all([fetch("metiers.json"), fetch("referentiel-graphe.json")].map(async (r) => {
+      const reponse = await r;
+      if (!reponse.ok) throw new Error(String(reponse.status));
+      return reponse.json();
+    }));
+    espaceMetiers.carte = metiers.preparerCarte(donnees);
+    espaceMetiers.graphe = grapheRef.decompacter(graphe);
+    espaceMetiers.couleurs3d = couleursGraphe(grapheRef.indicateurs(espaceMetiers.graphe).disciplines.map((d) => d.discipline));
+  })();
+  try { await espaceMetiers.chargement; } catch { espaceMetiers.chargement = null; }
+  return espaceMetiers.carte;
+}
+
+/** Enregistre le carnet (et l'objectif dans la boussole, une seule valeur pour les deux). */
+function sauverCarnet(c) {
+  etat.carnet = carnetModule.normaliser(c);
+  carnetModule.sauver(stockage(), etat.carnet);
+  if (etat.carnet.objectif) ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: etat.carnet.objectif, jour: progression.jourLocal() }));
+  rendreMonCap();
+}
+
+/** Suivre ou ne plus suivre un métier (actions de web/suivi.js, source unique des métiers suivis). */
+function suivreMetier(id, suivre) {
+  const action = { type: "metier", id };
+  sauverSuivi(suivre ? suivi.accepter(etat.suivi, action, { agent: "orientation", jour: progression.jourLocal() }) : suivi.retirer(etat.suivi, action));
+}
+
+async function ouvrirCarnet({ edition = false } = {}) {
+  await chargerCarteMetiers();
+  etat.carnet ??= carnetModule.charger(stockage());
+  carnetUi.edition = edition;
+  carnetUi.brouillon = carnetModule.normaliser({ ...etat.carnet, objectif: etat.carnet.objectif ?? objectifBoussole() });
+  carnetUi.metiersSuivis = metiersSuivis();
+  rendreCarnet();
+  if (!$("#carnet-orientation").open) $("#carnet-orientation").showModal();
+}
+
+function rendreCarnet() {
+  const c = carnetUi.brouillon;
   const decouverts = etatLia().metiers ?? [];
-  const suivis = suivi.actives(etat.suivi ?? suivi.etatInitial()).filter((a) => a.type === "metier").map((a) => a.id);
-  const liste = (ids) => { const ul = element("ul"); for (const id of ids) ul.append(element("li", { texte: nom(id) })); return ul; };
-  const objectif = objectifBoussole();
-  $("#carnet-corps").replaceChildren(...[
-    etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null,
-    objectif ? element("p", { texte: t(`monCapObjectif_${objectif}`) }) : null,
-    element("h3", { cle: "carnetSuivis" }), suivis.length ? liste(suivis) : element("p", { classe: "doux", cle: "carnetAucunSuivi" }),
-    element("h3", { cle: "carnetDecouverts" }), decouverts.length ? liste(decouverts.slice(-20)) : element("p", { classe: "doux", cle: "carnetAucunDecouvert" }),
-    element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }),
-    element("p", { classe: "doux petit", texte: t("carnetNote", { date: dateCourte(progression.jourLocal()) }) })
-  ].filter(Boolean));
-  $("#carnet-orientation").showModal();
+  const suivis = carnetUi.metiersSuivis;
+  $("#carnet-actions-lecture").hidden = carnetUi.edition;
+  $("#carnet-actions-edition").hidden = !carnetUi.edition;
+  $("#carnet-orientation").classList.toggle("en-edition", carnetUi.edition);
+  const liste = (ids, action) => {
+    const ul = element("ul", { classe: "carnet-liste" });
+    for (const id of ids) {
+      const li = element("li", { attributs: { "data-carnet-metier": id } });
+      li.append(element("span", { texte: nomMetier(id) }));
+      if (action) li.append(action(id));
+      ul.append(li);
+    }
+    return ul;
+  };
+  const puces = (champ, codes, libelle) => {
+    const zone = element("div", { classe: "puces carnet-puces", attributs: { role: "group" } });
+    for (const code of codes) {
+      const choisi = c[champ].includes(code);
+      if (!carnetUi.edition && !choisi) continue;
+      const b = element(carnetUi.edition ? "button" : "span", { classe: `puce${choisi ? " choisie" : ""}`, texte: libelle(code),
+        attributs: carnetUi.edition ? { type: "button", "aria-pressed": String(choisi), [`data-carnet-${champ}`]: code } : {} });
+      if (carnetUi.edition) b.addEventListener("click", () => { carnetUi.brouillon = carnetModule.basculer(carnetUi.brouillon, champ, code); rendreCarnet(); });
+      zone.append(b);
+    }
+    return zone.childElementCount ? zone : element("p", { classe: "doux", cle: "carnetRienChoisi" });
+  };
+  const blocs = [etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null];
+  // Objectif
+  blocs.push(element("h3", { cle: "carnetObjectif" }));
+  if (carnetUi.edition) {
+    const choix = element("select", { attributs: { id: "carnet-objectif", "aria-label": t("carnetObjectif") } });
+    choix.append(option("", t("carnetObjectifAucun")), ...carnetModule.OBJECTIFS.map((o) => option(o, t(`boussoleObjectif_${o}`))));
+    choix.value = c.objectif ?? "";
+    choix.addEventListener("change", () => { carnetUi.brouillon = carnetModule.normaliser({ ...carnetUi.brouillon, objectif: choix.value || null }); });
+    blocs.push(choix);
+  } else blocs.push(c.objectif ? element("p", { texte: t(`monCapObjectif_${c.objectif}`) }) : element("p", { classe: "doux", cle: "carnetRienChoisi" }));
+  // Goûts et matières
+  blocs.push(element("h3", { cle: "carnetGouts" }), puces("gouts", Object.keys(carnetModule.GOUTS), (g) => t(`gout_${g}`)));
+  blocs.push(element("h3", { cle: "carnetMatieres" }), puces("matieres", carnetModule.MATIERES_CARNET, (m) => t(`matiere_${m}`)));
+  // Métiers suivis
+  blocs.push(element("h3", { cle: "carnetSuivis" }));
+  if (suivis.length) blocs.push(liste(suivis, carnetUi.edition ? (id) => {
+    const b = element("button", { classe: "secondaire petit-bouton", cle: "carnetRetirer", attributs: { type: "button", "data-carnet-retirer": id } });
+    b.addEventListener("click", () => { carnetUi.metiersSuivis = carnetUi.metiersSuivis.filter((x) => x !== id); rendreCarnet(); });
+    return b;
+  } : null));
+  else blocs.push(element("p", { classe: "doux", cle: "carnetAucunSuivi" }));
+  if (carnetUi.edition) {
+    const champ = element("input", { attributs: { type: "search", id: "carnet-recherche-metier", list: "carnet-metiers-liste", maxlength: "80", "aria-label": t("carnetAjouterMetier"), placeholder: t("carnetAjouterMetier") } });
+    const options = element("datalist", { attributs: { id: "carnet-metiers-liste" } });
+    for (const m of espaceMetiers.carte?.metiers.values() ?? []) options.append(element("option", { attributs: { value: m.nom } }));
+    const ajouter = element("button", { classe: "secondaire petit-bouton", cle: "carnetAjouter", attributs: { type: "button", id: "carnet-ajouter-metier" } });
+    ajouter.addEventListener("click", () => {
+      const cherche = champ.value.trim().toLowerCase();
+      const m = [...(espaceMetiers.carte?.metiers.values() ?? [])].find((x) => x.nom.toLowerCase() === cherche);
+      if (!m) { champ.setCustomValidity(t("carnetMetierInconnu")); champ.reportValidity(); return; }
+      champ.setCustomValidity("");
+      if (!carnetUi.metiersSuivis.includes(m.id)) carnetUi.metiersSuivis = [...carnetUi.metiersSuivis, m.id];
+      rendreCarnet();
+      $("#carnet-recherche-metier")?.focus();
+    });
+    const ligne = element("div", { classe: "actions-ligne carnet-ajout" });
+    ligne.append(champ, options, ajouter);
+    blocs.push(ligne);
+  }
+  // Métiers découverts
+  blocs.push(element("h3", { cle: "carnetDecouverts" }));
+  const aDecouvrir = decouverts.slice(-20).filter((id) => !suivis.includes(id));
+  if (aDecouvrir.length) blocs.push(liste(aDecouvrir, carnetUi.edition ? (id) => {
+    const b = element("button", { classe: "secondaire petit-bouton", cle: "carnetSuivre", attributs: { type: "button", "data-carnet-suivre": id } });
+    b.addEventListener("click", () => { carnetUi.metiersSuivis = [...carnetUi.metiersSuivis, id]; rendreCarnet(); });
+    return b;
+  } : null));
+  else blocs.push(element("p", { classe: "doux", cle: "carnetAucunDecouvert" }));
+  // Notes personnelles (sur l'appareil seulement)
+  blocs.push(element("h3", { cle: "carnetNotes" }));
+  if (carnetUi.edition) {
+    const zone = element("textarea", { attributs: { id: "carnet-notes", rows: "4", maxlength: String(carnetModule.MAX_NOTES), "aria-describedby": "carnet-notes-aide" } });
+    zone.value = c.notes;
+    const aide = element("p", { classe: "doux petit", attributs: { id: "carnet-notes-aide" } });
+    const majAide = () => { aide.textContent = t("carnetNotesAide", { n: zone.value.length, max: carnetModule.MAX_NOTES }); };
+    zone.addEventListener("input", () => { carnetUi.brouillon = carnetModule.normaliser({ ...carnetUi.brouillon, notes: zone.value }); majAide(); });
+    majAide();
+    blocs.push(zone, aide);
+  } else blocs.push(c.notes ? element("p", { classe: "carnet-notes", texte: c.notes }) : element("p", { classe: "doux", cle: "carnetAucuneNote" }));
+  blocs.push(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }),
+    element("p", { classe: "doux petit", texte: t("carnetNote", { date: dateCourte(progression.jourLocal()) }) }));
+  $("#carnet-corps").replaceChildren(...blocs.filter(Boolean));
+}
+
+/* ---------- Entretien guidé avec Clara (ADR 0050 §9) : sans modèle, il remplit le carnet ---------- */
+
+async function lancerEntretien() {
+  if ($("#carnet-orientation").open) $("#carnet-orientation").close();
+  await chargerCarteMetiers();
+  etat.carnet ??= carnetModule.charger(stockage());
+  etat.entretien = { carnet: carnetModule.normaliser(etat.carnet), etape: entretien.ETAPES[0].id };
+  entrerImmersion("orientation");
+  incrusterFil();
+  const { li, bulle } = creerMessage({ agent: "orientation" });
+  bulle.append(element("p", { classe: "texte", cle: "entretienAccueil" }));
+  defiler(li);
+  poserEtape(etat.entretien.etape);
+}
+
+/** Libellé d'un choix d'étape (goûts, matières, façons de travailler). */
+const libelleChoix = (etape, code) => (etape.champ === "matieres" ? t(`matiere_${code}`) : t(Object.hasOwn(carnetModule.GOUTS, code) ? `gout_${code}` : `entretienChoix_${code}`));
+
+function poserEtape(id) {
+  const etape = entretien.ETAPES.find((e) => e.id === id);
+  const { li, bulle } = creerMessage({ agent: "orientation" });
+  li.dataset.etapeEntretien = id;
+  bulle.append(element("p", { classe: "texte", cle: `entretienQ_${id}` }));
+  const choisis = new Set();
+  const zone = element("div", { classe: "puces entretien-choix", attributs: { role: "group", "aria-label": t(`entretienQ_${id}`) } });
+  const continuer = element("button", { classe: "bouton petit-bouton", cle: "entretienContinuer", attributs: { type: "button", "data-entretien-continuer": id } });
+  const passer = element("button", { classe: "secondaire petit-bouton", cle: "entretienPasser", attributs: { type: "button" } });
+  const repondre = () => {
+    for (const b of zone.querySelectorAll("button")) b.disabled = true;
+    continuer.remove(); passer.remove();
+    const reponses = [...choisis];
+    if (reponses.length) ajouterQuestion(reponses.map((c) => libelleChoix(etape, c)).join(", "));
+    etat.entretien.carnet = entretien.appliquer(etat.entretien.carnet, id, reponses);
+    const apres = entretien.suivante(id);
+    if (apres) { etat.entretien.etape = apres; poserEtape(apres); } else finirEntretien();
+  };
+  for (const code of etape.choix) {
+    const b = element("button", { classe: "puce", texte: libelleChoix(etape, code), attributs: { type: "button", "aria-pressed": "false", "data-entretien-choix": code } });
+    b.addEventListener("click", () => {
+      if (!etape.max) { choisis.clear(); choisis.add(code); repondre(); return; }
+      if (choisis.has(code)) choisis.delete(code); else if (choisis.size < etape.max) choisis.add(code);
+      for (const x of zone.querySelectorAll("button")) x.setAttribute("aria-pressed", String(choisis.has(x.dataset.entretienChoix)));
+    });
+    zone.append(b);
+  }
+  bulle.append(zone);
+  if (etape.max) bulle.append(element("p", { classe: "doux petit", texte: t("entretienMax", { n: etape.max }) }));
+  const actions = element("div", { classe: "actions-ligne" });
+  continuer.addEventListener("click", repondre);
+  passer.addEventListener("click", () => { choisis.clear(); repondre(); });
+  actions.append(...(etape.max ? [continuer] : []), passer);
+  bulle.append(actions);
+  defiler(li);
+}
+
+function finirEntretien() {
+  const c = etat.entretien.carnet;
+  sauverCarnet(c);
+  const pistes = carnetModule.pistesMetiers(espaceMetiers.carte, c, { exclure: metiersSuivis() });
+  const { li, bulle } = creerMessage({ agent: "orientation" });
+  li.dataset.entretienFin = "";
+  const resume = [
+    c.gouts.length ? t("entretienResumeGouts", { liste: c.gouts.map((g) => t(`gout_${g}`).toLowerCase()).join(", ") }) : "",
+    c.matieres.length ? t("entretienResumeMatieres", { liste: c.matieres.map((m) => t(`matiere_${m}`)).join(", ") }) : ""
+  ].filter(Boolean).join(" ");
+  bulle.append(element("p", { classe: "texte", texte: resume || t("entretienResumeVide") }));
+  if (pistes.length) {
+    bulle.append(element("p", { classe: "texte", cle: "entretienPistes" }));
+    const ul = element("ul", { classe: "carnet-liste entretien-pistes" });
+    for (const id of pistes) {
+      const ligne = element("li", { attributs: { "data-piste": id } });
+      const suivre = element("button", { classe: "secondaire petit-bouton", cle: "carnetSuivre", attributs: { type: "button" } });
+      suivre.addEventListener("click", () => { suivreMetier(id, true); suivre.disabled = true; suivre.textContent = t("entretienSuivi"); });
+      ligne.append(element("span", { texte: nomMetier(id) }), suivre);
+      ul.append(ligne);
+    }
+    bulle.append(ul);
+  }
+  bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
+  const actions = element("div", { classe: "actions-ligne" });
+  const carnetBouton = element("button", { classe: "bouton petit-bouton", cle: "entretienOuvrirCarnet", attributs: { type: "button", id: "entretien-ouvrir-carnet" } });
+  carnetBouton.addEventListener("click", () => void ouvrirCarnet());
+  actions.append(carnetBouton);
+  // Avec l'IA de Lia : l'avis de Clara, à partir des choix du carnet (jamais des notes).
+  if (liaIaPossible()) actions.append(puceAgent("orientation", t("entretienAvis")));
+  bulle.append(actions);
+  defiler(li);
+  enregistrerFil("orientation", [{ auteur: "moi", texte: t("entretienJournal") }, { auteur: "orientation", texte: [resume, pistes.map(nomMetier).join(", ")].filter(Boolean).join(" ") }]);
+  etat.entretien = null;
+}
+
+/** Enregistre la modification : carnet, puis métiers suivis ajoutés ou retirés (actions de suivi). */
+function enregistrerCarnet() {
+  const avant = new Set(metiersSuivis());
+  const apres = new Set(carnetUi.metiersSuivis);
+  for (const id of apres) if (!avant.has(id)) suivreMetier(id, true);
+  for (const id of avant) if (!apres.has(id)) suivreMetier(id, false);
+  sauverCarnet(carnetUi.brouillon);
+  notifier(t("carnetEnregistre"), "📒");
+  void ouvrirCarnet();
 }
 
 /* ---------- Tests de positionnement (ADR 0048) ---------- */

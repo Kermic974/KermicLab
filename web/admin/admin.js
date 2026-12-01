@@ -3,6 +3,7 @@
 import { bilanSobriete, HYPOTHESES } from "../sobriete.js";
 import { THEME_PERSONNALISE, deriverVariables } from "../theme.js";
 import { bilanPortefeuille, estimerSouscription, repartitionFixes } from "./financier.js";
+import { SEUIL_CONTEXTE_LONG, TARIFS_MODELES, tarifDe } from "./tarifs-modeles.js";
 import { csvCampagne } from "./charge.js";
 import { decompacterGrapheType, revueSpheres } from "../graphe-type.js";
 import { cheminLePlusCourt, decompacter, filtrer, indicateurs, notionsDemandees } from "../graphe-referentiel.js";
@@ -1148,7 +1149,8 @@ async function ecranSouscriptions() {
       tableau("Coût variable par module (tokens d'entrée compris)", [
         { titre: "Module", cellule: (l) => l.libelle },
         { titre: "Tokens générés / mois au plafond", nombre: true, cellule: (l) => nombre(l.tokensMoisPlafond) },
-        { titre: "Coût / million générés (entrée, cache et frais compris)", nombre: true, cellule: (l) => monnaie(l.coutMillion, d, 4) },
+        { titre: "Coût / million générés (entrée, cache, frais et garde-fou compris)", nombre: true, cellule: (l) => monnaie(l.coutMillion, d, 4) },
+        { titre: "dont garde-fou", nombre: true, cellule: (l) => monnaie(l.garde ?? 0, d, 4) },
         { titre: "Au plafond", nombre: true, cellule: (l) => monnaie(l.plafond, d, 4) },
         { titre: `Estimé (${s.usage.tauxUtilisation} %)`, nombre: true, cellule: (l) => monnaie(l.estime, d, 4) }
       ], Object.entries(e.coutVariable.parModule).map(([m, l]) => ({ ...l, libelle: etat.modulesCout[m].libelle }))),
@@ -1365,7 +1367,9 @@ async function ecranSouscriptions() {
   // Modèles : identifiant au catalogue Cloudflare, prix, cache, frais de plateforme, taille moyenne d'une génération.
   const CHAMPS_MODELE = [
     ["entree", "Entrée / M", "prixMillion"], ["sortie", "Sortie / M", "prixMillion"], ["cache", "Entrée en cache / M", "prixMillion"],
+    ["ecritureCache", "Écriture du cache / M", "prixMillion"],
     ["ratio", "Tokens d'entrée par token généré", "ratio"], ["partCache", "Part de l'entrée en cache (%)", "partCache"],
+    ["partEcritureCache", "Part de l'entrée écrite en cache (%)", "partEcritureCache"],
     ["fraisPlateforme", "Frais de plateforme (%)", "fraisPlateforme"], ["tokensParAppel", "Tokens par génération (0 = maximum du registre)", "tokensParAppel"]
   ];
   const mesures = etat.telemetrie?.mesures ?? {};
@@ -1377,8 +1381,17 @@ async function ecranSouscriptions() {
     if (module === "tuteur") champs.tokensParAppel.disabled = true;
     return { module, modele, champs, etat: h("span", { class: "doux petit", "aria-live": "polite" }) };
   });
+  // Garde-fou d'AI Gateway (Llama Guard) : interrupteur, prix et part servie par le cache de la passerelle.
+  finances.garde ??= { actif: true, modele: "@cf/meta/llama-guard-3-8b", entree: 0.484, sortie: 0.03, partCache: 28, tokensVerdict: 3 };
+  const champsGarde = {
+    actif: h("input", { type: "checkbox", id: "garde-actif", checked: finances.garde.actif !== false }),
+    entree: h("input", { type: "number", id: "garde-entree", value: finances.garde.entree, min: 0, max: bornes.finances.prixMillion[1], step: "any", "aria-label": "Garde-fou : entrée / M" }),
+    sortie: h("input", { type: "number", id: "garde-sortie", value: finances.garde.sortie, min: 0, max: bornes.finances.prixMillion[1], step: "any", "aria-label": "Garde-fou : sortie / M" }),
+    partCache: h("input", { type: "number", id: "garde-cache", value: finances.garde.partCache, min: 0, max: 100, step: "any", "aria-label": "Garde-fou : part servie par le cache (%)" })
+  };
   const lireFinances = () => {
     finances.devise = devise.value;
+    finances.garde = { ...finances.garde, actif: champsGarde.actif.checked, entree: nombreSaisi(champsGarde.entree.value), sortie: nombreSaisi(champsGarde.sortie.value), partCache: nombreSaisi(champsGarde.partCache.value) };
     for (const { cle, champ } of hypotheses) finances[cle] = nombreSaisi(champ.value);
     finances.coutsFixes = [...postes.querySelectorAll("[data-poste-fixe]")].map((l) => ({ libelle: l.querySelector("[data-poste=libelle]").value, montant: nombreSaisi(l.querySelector("[data-poste=montant]").value) }));
     finances.coutsFixesMensuels = finances.coutsFixes.reduce((t, p) => t + (Number.isFinite(p.montant) ? p.montant : 0), 0);
@@ -1387,7 +1400,7 @@ async function ecranSouscriptions() {
       finances.modeles[module].modele = modele.value.trim();
       for (const [cle] of CHAMPS_MODELE) finances.modeles[module][cle] = nombreSaisi(champs[cle].value);
     }
-    const valides = [...hypotheses.map((x) => finances[x.cle]), ...finances.coutsFixes.map((p) => p.montant), ...prixModeles.flatMap((m) => CHAMPS_MODELE.map(([c]) => finances.modeles[m.module][c]))].every(Number.isFinite);
+    const valides = [finances.garde.entree, finances.garde.sortie, finances.garde.partCache, ...hypotheses.map((x) => finances[x.cle]), ...finances.coutsFixes.map((p) => p.montant), ...prixModeles.flatMap((m) => CHAMPS_MODELE.map(([c]) => finances.modeles[m.module][c]))].every(Number.isFinite);
     if (valides) { dessinerComparaison(); recalculer(); dessinerFinance(); }
   };
 
@@ -1441,6 +1454,33 @@ async function ecranSouscriptions() {
           } }, "Reprendre la mesure"));
       } }
     ], prixModeles),
+    h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "secondaire", id: "retablir-grille", onclick: () => {
+      // Prix de la grille (web/admin/tarifs-modeles.js) ; ratios, parts de cache et tailles de génération inchangés.
+      for (const m of prixModeles) {
+        const t = tarifDe(m.modele.value.trim());
+        if (!t) { m.etat.textContent = "Modèle absent de la grille : prix inchangés."; continue; }
+        for (const cle of ["entree", "sortie", "cache", "ecritureCache"]) m.champs[cle].value = String(t[cle]);
+        m.etat.textContent = "Prix de la grille.";
+      }
+      lireFinances();
+    } }, "Rétablir les prix de la grille")),
+    tableau("Grille de prix des modèles (par million de tokens)", [
+      { titre: "Modèle", cellule: (l) => h("div", { class: "admin-champ" }, h("strong", { text: l.libelle }), h("code", { text: l.id })) },
+      { titre: "Palier", cellule: (l) => l.palier },
+      { titre: "Entrée", nombre: true, cellule: (l) => monnaie(l.entree, "USD", 3) },
+      { titre: "Lecture du cache", nombre: true, cellule: (l) => monnaie(l.cache, "USD", 3) },
+      { titre: "Écriture du cache", nombre: true, cellule: (l) => monnaie(l.ecritureCache, "USD", 3) },
+      { titre: "Sortie", nombre: true, cellule: (l) => monnaie(l.sortie, "USD", 3) },
+      { titre: "Source", cellule: (l) => `${l.source}, ${dateCourte(l.date)}` }
+    ], Object.entries(TARIFS_MODELES).flatMap(([id, t]) => [["court", t.long ? `≤ ${nombre(SEUIL_CONTEXTE_LONG)} tokens` : "unique"], ...(t.long ? [["long", `> ${nombre(SEUIL_CONTEXTE_LONG)} tokens`]] : [])]
+      .map(([palier, texte]) => ({ id, libelle: t.libelle, palier: texte, source: t.source, date: t.date, ...t[palier] })))),
+    h("h3", { text: "Garde-fou de la passerelle (Llama Guard)" }),
+    h("p", { class: "doux petit", text: "AI Gateway évalue chaque prompt avec Llama Guard 3 8B avant le modèle (les réponses ne le sont pas). Son coût s'ajoute à chaque module : tokens d'entrée par token généré × prix d'entrée, hors évaluations servies par le cache de la passerelle (gratuites). Mesuré sur l'export des journaux d'AI Gateway du 1er décembre 2026 : 0,484 $ / M en entrée, 28 % servis par le cache." }),
+    h("div", { class: "admin-cases" },
+      h("label", { class: "admin-ligne" }, champsGarde.actif, "Compter le garde-fou"),
+      h("label", { class: "admin-champ" }, h("span", { text: "Entrée / M" }), champsGarde.entree),
+      h("label", { class: "admin-champ" }, h("span", { text: "Sortie / M" }), champsGarde.sortie),
+      h("label", { class: "admin-champ" }, h("span", { text: "Part servie par le cache (%)" }), champsGarde.partCache)),
     h("p", { class: "doux petit", text: `Taille maximale d'une génération (registre) : défi ${nombre(etat.tokensParGeneration.defi)} tokens, cahier ${nombre(etat.tokensParGeneration.cahiers)} tokens, réponse de l'équipe professorale ${nombre(etat.tokensParGeneration.equipe ?? 0)} tokens. Le tuteur consomme le budget de tokens de la session.` }),
     h("div", { class: "admin-ligne" },
       h("button", { type: "button", class: "bouton", onclick: () => { lireFinances(); agir(() => api("PUT", "/finances", { finances }), "Hypothèses financières enregistrées."); } }, "Enregistrer les hypothèses"),

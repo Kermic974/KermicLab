@@ -84,7 +84,7 @@ export function defisIa(api, n = 5) {
   }));
 }
 
-export async function simulerApiKermiclab(page, { origine, api, htmlMaquette, jeux = false, llmActif = true, defi = null, cahier = null }) {
+export async function simulerApiKermiclab(page, { origine, api, htmlMaquette, jeux = false, llmActif = true, defi = null, cahier = null, lia = false }) {
   const requetes = [];
   await page.route(`${api}/auth/me`, (route) => route.fulfill({
     contentType: "application/json",
@@ -100,6 +100,8 @@ export async function simulerApiKermiclab(page, { origine, api, htmlMaquette, je
     body: JSON.stringify({
       actif: llmActif, defi: { ia: llmActif, generationsParJour: 3 }, cahiers: { ia: llmActif, generationsParJour: 2 },
       skills: { tuteur: llmActif, "cadrage-idee": llmActif, "defi-express": llmActif, "constructeur-cahier": llmActif },
+      // Lia et les agents (ADR 0049/0050) : ouverts seulement si le test le demande.
+      ...(lia ? { lia: { ia: true, agents: ["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"], consultations: 2 } } : {}),
       configuration: configurationPublique({ LLM_ACTIF: String(llmActif), DEFI_GENERATIONS_JOUR: "3" })
     })
   }));

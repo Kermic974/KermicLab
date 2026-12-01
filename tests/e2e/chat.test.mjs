@@ -1426,6 +1426,8 @@ test("@mentions : liste au clavier, destinataires affichés et envoyés, texte s
   assert.equal(await rangee.isHidden(), true);
   // Une mention seule vaut une salutation ; sans mention, aucun destinataire n'est envoyé.
   await champ.fill("@metiers");
+  // La liste s'ouvre à la saisie : attendre qu'elle soit affichée avant Échap (course sous charge en CI).
+  await liste.waitFor({ state: "visible" });
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#panneau-chat").isVisible(), true, "Échap ferme d'abord la liste, pas le panneau");
   await page.keyboard.press("Enter");

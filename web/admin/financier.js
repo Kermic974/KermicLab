@@ -2,6 +2,7 @@
 // marge, à partir d'un prix de vente fourni ou d'une marge visée. Fonctions pures, sans dépendance : partagées par le
 // Worker (validation, réponse de l'API) et par l'interface du back-office (recalcul immédiat pendant la saisie).
 // Ce sont des estimations sur hypothèses : elles ne facturent rien et ne remplacent pas un avis comptable.
+import { tarifDe } from "./tarifs-modeles.js";
 
 /**
  * Modules consommateurs de tokens, limite de souscription qui fixe leur volume quotidien et fonctionnalité qui les
@@ -15,6 +16,12 @@ export const MODULES_COUT = Object.freeze({
   equipe: Object.freeze({ libelle: "Équipe professorale", limite: "equipeJour", fonctionnalite: "ia.equipe" })
 });
 
+/** Prix d'un modèle de la grille (palier court) : modèle, entrée, sortie, lecture et écriture du cache. */
+function depuisGrille(modele) {
+  const t = tarifDe(modele);
+  return { modele, entree: t.entree, sortie: t.sortie, cache: t.cache, ecritureCache: t.ecritureCache };
+}
+
 /**
  * Hypothèses financières par défaut, toutes modifiables dans le back-office (ADR 0031, affinées par l'ADR 0034). Prix
  * par million de tokens relevés le 2026-11-18 (tarifs publics), rechargeables depuis le catalogue de modèles de
@@ -23,6 +30,7 @@ export const MODULES_COUT = Object.freeze({
  * - `modele` : identifiant du modèle dans le catalogue Cloudflare (sert au chargement des tarifs) ;
  * - `entree`, `sortie`, `cache` : prix par million de tokens (entrée, sortie, entrée lue en cache) ;
  * - `ratio` : tokens d'entrée envoyés par token généré (consignes, extraits du catalogue, historique) ;
+ * - `ecritureCache` : prix d'un token d'entrée écrit dans le cache ; `partEcritureCache` : part de l'entrée écrite (%) ;
  * - `partCache` : part des tokens d'entrée servie par le cache du fournisseur (%) ;
  * - `fraisPlateforme` : majoration sur le coût du modèle (%), par ex. 5 % de frais sur les crédits Unified Billing ;
  * - `tokensParAppel` : taille moyenne d'une génération (défi, cahier) ; 0 = taille maximale du registre (MAX_TOKENS_*).
@@ -34,11 +42,16 @@ export const FINANCES_PAR_DEFAUT = Object.freeze({
   devise: "USD",
   tauxTva: 20,
   modeles: Object.freeze({
-    tuteur: Object.freeze({ modele: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", entree: 0.29, sortie: 2.25, cache: 0.29, ratio: 4, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
-    defi: Object.freeze({ modele: "anthropic/claude-haiku-5.5", entree: 0.10, sortie: 0.50, cache: 0.01, ratio: 1, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
-    cahiers: Object.freeze({ modele: "anthropic/claude-sonnet-5.5", entree: 2, sortie: 10, cache: 0.2, ratio: 0.2, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
-    equipe: Object.freeze({ modele: "anthropic/claude-haiku-5.5", entree: 0.10, sortie: 0.50, cache: 0.01, ratio: 6, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 })
+    // Llama 3.3 70B (Workers AI) : tarifs Cloudflare, rechargeables ; Workers AI ne facture pas d'écriture de cache.
+    tuteur: Object.freeze({ modele: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", entree: 0.29, sortie: 2.25, cache: 0.29, ecritureCache: 0.29, ratio: 4, partCache: 0, partEcritureCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
+    // Claude : prix tirés de la grille (web/admin/tarifs-modeles.js), palier court.
+    defi: Object.freeze({ ...depuisGrille("anthropic/claude-haiku-5.5"), ratio: 1, partCache: 0, partEcritureCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
+    cahiers: Object.freeze({ ...depuisGrille("anthropic/claude-sonnet-5.5"), ratio: 0.2, partCache: 0, partEcritureCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
+    equipe: Object.freeze({ ...depuisGrille("anthropic/claude-haiku-5.5"), ratio: 6, partCache: 0, partEcritureCache: 0, fraisPlateforme: 0, tokensParAppel: 0 })
   }),
+  // Garde-fou d'AI Gateway (Guardrails, Llama Guard 3 8B) : chaque prompt envoyé par la passerelle est évalué (les
+  // réponses ne le sont pas, d'après l'export du 2026-12-01) ; 28 % des évaluations sont servies par son cache, gratuit.
+  garde: Object.freeze({ actif: true, modele: "@cf/meta/llama-guard-3-8b", entree: tarifDe("@cf/meta/llama-guard-3-8b").entree, sortie: tarifDe("@cf/meta/llama-guard-3-8b").sortie, partCache: 28, tokensVerdict: 3 }),
   coutsFixes: Object.freeze([
     Object.freeze({ libelle: "Cloudflare Workers Paid", montant: 5 }),
     Object.freeze({ libelle: "Domaine et messagerie", montant: 2 }),
@@ -56,7 +69,7 @@ export const BORNES_FINANCES = Object.freeze({
   tauxTva: [0, 30], prixMillion: [0, 200], ratio: [0, 50], coutsFixesMensuels: [0, 100000], utilisateursEstimes: [1, 10000000],
   fraisPaiementPourcent: [0, 15], fraisPaiementFixe: [0, 5], prixMensuelHT: [0, 1000], margeCible: [-100, 95], remiseAnnuelle: [0, 90],
   prixAnnuelHT: [0, 12000], joursActifsMois: [0, 31], tauxUtilisation: [0, 100], utilisateursCibles: [0, 10000000], partCache: [0, 100], fraisPlateforme: [0, 30],
-  tokensParAppel: [0, 200000], posteFixe: [0, 100000]
+  tokensParAppel: [0, 200000], posteFixe: [0, 100000], partEcritureCache: [0, 100], tokensVerdict: [0, 100]
 });
 export const DEVISES = Object.freeze(["USD", "EUR"]);
 export const MAX_POSTES_FIXES = 12;
@@ -108,17 +121,30 @@ export function validerFinances(brut) {
     const prix = {
       modele: String(m.modele ?? defaut.modele).trim(),
       entree: n(m.entree), sortie: n(m.sortie), cache: valeur("cache"), ratio: n(m.ratio),
+      // Écriture du cache (2026-12-01) : absente des hypothèses antérieures, prise au prix d'entrée (aucun effet à 0 %).
+      ecritureCache: n(m.ecritureCache ?? m.entree), partEcritureCache: n(m.partEcritureCache ?? 0),
       partCache: valeur("partCache"), fraisPlateforme: valeur("fraisPlateforme"), tokensParAppel: valeur("tokensParAppel")
     };
     if (!FORMAT_MODELE.test(prix.modele)) return { ok: false, code: `modele-invalide:${module}` };
-    if (!["entree", "sortie", "cache"].every((c) => dansBornes(prix[c], BORNES_FINANCES.prixMillion))) return { ok: false, code: `hors-bornes:prix-${module}` };
+    if (!["entree", "sortie", "cache", "ecritureCache"].every((c) => dansBornes(prix[c], BORNES_FINANCES.prixMillion))) return { ok: false, code: `hors-bornes:prix-${module}` };
     if (!dansBornes(prix.ratio, BORNES_FINANCES.ratio)) return { ok: false, code: `hors-bornes:ratio-${module}` };
-    for (const cle of ["partCache", "fraisPlateforme", "tokensParAppel"]) {
+    for (const cle of ["partCache", "partEcritureCache", "fraisPlateforme", "tokensParAppel"]) {
       if (!dansBornes(prix[cle], BORNES_FINANCES[cle])) return { ok: false, code: `hors-bornes:${cle}-${module}` };
     }
     prix.tokensParAppel = Math.round(prix.tokensParAppel);
     finances.modeles[module] = prix;
   }
+  // Garde-fou d'AI Gateway (2026-12-01) : hypothèses enregistrées avant lui → valeurs par défaut.
+  const g = brut?.garde && typeof brut.garde === "object" ? brut.garde : FINANCES_PAR_DEFAUT.garde;
+  const garde = {
+    actif: g.actif !== false, modele: String(g.modele ?? FINANCES_PAR_DEFAUT.garde.modele).trim(),
+    entree: n(g.entree), sortie: n(g.sortie), partCache: n(g.partCache ?? 0), tokensVerdict: Math.round(n(g.tokensVerdict ?? 0))
+  };
+  if (!FORMAT_MODELE.test(garde.modele)) return { ok: false, code: "modele-invalide:garde" };
+  if (!["entree", "sortie"].every((c) => dansBornes(garde[c], BORNES_FINANCES.prixMillion))) return { ok: false, code: "hors-bornes:prix-garde" };
+  if (!dansBornes(garde.partCache, BORNES_FINANCES.partCache)) return { ok: false, code: "hors-bornes:partCache-garde" };
+  if (!dansBornes(garde.tokensVerdict, BORNES_FINANCES.tokensVerdict)) return { ok: false, code: "hors-bornes:tokensVerdict-garde" };
+  finances.garde = garde;
   // Origine des tarifs (chargement depuis Cloudflare) : date et identifiants, pour l'affichage seulement.
   const t = brut?.tarifs;
   finances.tarifs = t && typeof t === "object" && /^\d{4}-\d{2}-\d{2}/.test(String(t.chargeLe ?? ""))
@@ -130,10 +156,21 @@ export function validerFinances(brut) {
  * Coût d'un token généré, entrée comprise, pour un module (devise des hypothèses) : les tokens d'entrée servis par le
  * cache sont comptés au prix du cache, puis la majoration de la plateforme s'applique.
  */
-export function coutParToken({ entree, sortie, ratio, cache = entree, partCache = 0, fraisPlateforme = 0 }) {
-  const part = partCache / 100;
-  const entreeMoyenne = (1 - part) * entree + part * cache;
-  return (sortie + ratio * entreeMoyenne) * (1 + fraisPlateforme / 100) / 1e6;
+export function coutParToken({ entree, sortie, ratio, cache = entree, partCache = 0, ecritureCache = entree, partEcritureCache = 0, fraisPlateforme = 0 }, garde = null) {
+  const lu = partCache / 100;
+  const ecrit = Math.min(partEcritureCache / 100, 1 - lu);
+  const entreeMoyenne = (1 - lu - ecrit) * entree + lu * cache + ecrit * ecritureCache;
+  return (sortie + ratio * entreeMoyenne) * (1 + fraisPlateforme / 100) / 1e6 + coutGardeParToken(ratio, garde);
+}
+
+/**
+ * Garde-fou d'AI Gateway, par token généré : le prompt (ratio tokens d'entrée par token généré) est évalué, hors
+ * évaluations servies par le cache de la passerelle (gratuites). Le verdict (quelques tokens par appel) est négligé.
+ * Les frais de plateforme ne s'y appliquent pas : Workers AI facture directement l'évaluation.
+ */
+export function coutGardeParToken(ratio, garde) {
+  if (!garde?.actif) return 0;
+  return ratio * garde.entree * (1 - (garde.partCache ?? 0) / 100) / 1e6;
 }
 
 /**
@@ -170,9 +207,12 @@ export function coutVariable({ limites, usage, fonctionnalites }, finances, toke
     const tokensMois = inclus(module) ? tokensParMois[module] : 0;
     // Hypothèses enregistrées avant l'ajout d'un module : ses prix par défaut.
     const prix = finances.modeles[module] ?? FINANCES_PAR_DEFAUT.modeles[module];
-    const cout = tokensMois * coutParToken(prix);
+    // Garde-fou d'AI Gateway : hypothèses antérieures sans lui → valeurs par défaut.
+    const garde = finances.garde ?? FINANCES_PAR_DEFAUT.garde;
+    const cout = tokensMois * coutParToken(prix, garde);
     plafond += cout;
-    parModule[module] = { inclus: inclus(module), tokensMoisPlafond: tokensMois, coutMillion: arrondi(coutParToken(prix) * 1e6, 4), plafond: arrondi(cout, 4), estime: arrondi(cout * usage.tauxUtilisation / 100, 4) };
+    parModule[module] = { inclus: inclus(module), tokensMoisPlafond: tokensMois, coutMillion: arrondi(coutParToken(prix, garde) * 1e6, 4),
+      garde: arrondi(coutGardeParToken(prix.ratio, garde) * 1e6, 4), plafond: arrondi(cout, 4), estime: arrondi(cout * usage.tauxUtilisation / 100, 4) };
   }
   return { parModule, plafond: arrondi(plafond, 4), estime: arrondi(plafond * usage.tauxUtilisation / 100, 4) };
 }

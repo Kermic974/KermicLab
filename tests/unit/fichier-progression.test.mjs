@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import * as carnet from "../../web/carnet.js";
 import assert from "node:assert/strict";
 import { FORMAT, CHAMPS, TAILLE_MAX, exporter, lireFichier, appliquer, texteFichier, nomFichier } from "../../web/fichier-progression.js";
 import * as progression from "../../web/progression.js";
@@ -21,7 +22,8 @@ const normaliser = {
   cahiers: (v) => (Array.isArray(v) ? v : null),
   positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
   conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
-  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null)
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null),
+  carnet: (v) => (estObjet(v) ? carnet.normaliser(v) : null)
 };
 
 /** Un appareil : un stockage en mémoire, avec une progression réaliste produite par les modules eux-mêmes. */
@@ -43,6 +45,7 @@ function remplir(a) {
   a.ecrire("trophees", JSON.stringify({ pythagore: { genre: "notions", etat: [1, 2], etoiles: 2, etoilesTotal: 6, badges: [] } }));
   a.ecrire("evenements", JSON.stringify(e));
   a.ecrire("cahiers", JSON.stringify([{ id: "c1", titre: "Mon cahier" }]));
+  a.ecrire("carnet", JSON.stringify({ v: 1, objectif: "metiers", gouts: ["aider"], matieres: ["svt"], notes: "Mes notes" }));
   // Tests de positionnement (ADR 0048) : exportés comme le reste, sans consentement à la synchronisation.
   const t = positionnement.repondre(positionnement.creerTest({ id: "t1", jour: "2026-11-07", cible: { matieres: ["mathematiques"] }, duree: "court", notions: ["pythagore"] }),
     { notion: "pythagore", exercice: "app-1", source: "catalogue", juste: true });

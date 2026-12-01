@@ -33,7 +33,7 @@ test("filtrage par rôle : professeur limité à ses notions, Métiers et Orient
   assert.deepEqual(prof.notions.maitrisees, []);
   assert.deepEqual(prof.metiers, []);
   const metiers = pa.pourAgent(r, "expert-metiers");
-  assert.deepEqual(Object.keys(metiers).sort(), ["expeditions", "metiers", "niveau", "serie", "synthese", "v"]);
+  assert.deepEqual(Object.keys(metiers).sort(), ["expeditions", "metiers", "niveau", "orientation", "serie", "synthese", "v"]);
   assert.deepEqual(metiers.synthese, { maitrisees: 1, aRevoir: 1, aTravailler: 1 });
   assert.deepEqual(pa.pourAgent(r, "orchestratrice"), r);
 });
@@ -65,4 +65,20 @@ test("Mon suivi : accepter, annuler, marquer fait, bornes et relecture sûre", (
   for (let i = 0; i < 40; i += 1) beaucoup = suivi.accepter(beaucoup, { type: "objectif", texte: `Objectif ${i}` }, { agent: "lia", jour: "2026-12-01" });
   assert.equal(beaucoup.actions.length, suivi.MAX_ACTIONS);
   assert.deepEqual(suivi.normaliser({ actions: [{ type: "revoir", id: "<b>", agent: "lia", date: "2026-12-01", etat: "active" }] }).actions, []);
+});
+
+test("carnet d'orientation partagé (ADR 0050 §9) : choix guidés seulement, jamais les notes ; Orientation et Métiers seuls", () => {
+  const carnet = { objectif: "metiers", gouts: ["aider", "inconnu", "nature"], matieres: ["svt"], notes: "Mon secret : je veux devenir vétérinaire" };
+  const r = pa.resumeProgression({ carnet, metiersSuivis: ["veterinaire"], lia: { metiers: ["data-analyst"] } });
+  assert.deepEqual(r.orientation, { objectif: "metiers", gouts: ["aider", "nature"], matieres: ["svt"] });
+  assert.deepEqual(r.metiers, ["veterinaire", "data-analyst"], "métiers suivis d'abord");
+  assert.ok(!JSON.stringify(r).includes("secret"), "les notes ne quittent jamais l'appareil");
+  assert.deepEqual(pa.pourAgent(r, "conseil-orientation").orientation, r.orientation);
+  assert.deepEqual(pa.pourAgent(r, "expert-metiers").orientation, r.orientation);
+  assert.equal(pa.pourAgent(r, "professeur").orientation, null);
+  assert.equal(pa.pourAgent(r, "autre").orientation, null);
+  // Relu côté serveur : codes inconnus retirés, notes absentes même si on en envoie.
+  assert.deepEqual(pa.normaliserResume({ orientation: { objectif: "pirate", gouts: ["aider"], notes: "x" } }).orientation, { objectif: null, gouts: ["aider"], matieres: [] });
+  assert.equal(pa.normaliserResume({}).orientation, null);
+  assert.equal(pa.resumeVide(pa.normaliserResume({ orientation: { gouts: ["aider"] } })), false);
 });

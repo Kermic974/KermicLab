@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Carnet d'orientation modifiable et échanges immersifs avec les agents** (ADR 0050 §9) : objectif, goûts, matières
+  préférées, métiers suivis (ajout par recherche, retrait) et notes personnelles qui restent sur l'appareil ; entretien
+  guidé avec Clara, sans IA, qui remplit le carnet et propose trois métiers à explorer ; choix guidés partagés avec
+  Clara et Mehdi (jamais les notes) ; mode immersif pour chaque agent de Discussions, présentation sans modèle, et la
+  vraie raison quand l'IA ne peut pas consulter un agent (au lieu de « bientôt »).
+
+- **Coût par token : grille de prix et garde-fou d'AI Gateway** (ADR 0034, addendum) : prix par défaut tirés d'une
+  grille unique (Claude Haiku 5.5 avec ses deux paliers de contexte, Claude Sonnet 5.5, Llama Guard 3 8B), écriture du
+  cache modélisée, lecture du cache de Sonnet 5.5 corrigée (0,10 $) ; le garde-fou Llama Guard d'AI Gateway, mesuré
+  sur l'export des journaux (0,484 $ / M, prompts seulement, 28 % en cache), est compté dans le coût de chaque module
+  et réglable dans le back-office (colonne « dont garde-fou »).
+
 - **Activation de tous les agents et onglet Discussions** (ADR 0050 §8) : les 40 agents sont actifs ; chaque agent
   consulté par Lia a sa skill versionnée et ses réglages dans le Harness (module « Agents » : modèle, tokens,
   instructions, agents validés) ; Lia, les 22 professeurs et les 5 agents consultables sont allumés par défaut. Nouvelle

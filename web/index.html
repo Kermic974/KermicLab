@@ -707,8 +707,15 @@
     <button type="button" class="bouton-icone fermer-croix" id="fermer-carnet" data-i18n-aria="fermer"></button>
   </div>
   <div id="carnet-corps"></div>
-  <div class="actions-ligne">
-    <button type="button" class="bouton" id="imprimer-carnet" data-i18n="passeportImprimer"></button>
+  <!-- Carnet modifiable (ADR 0050 §9) : lecture (imprimable) ou modification ; entretien guidé avec Clara. -->
+  <div class="actions-ligne" id="carnet-actions-lecture">
+    <button type="button" class="bouton" id="modifier-carnet" data-i18n="carnetModifier"></button>
+    <button type="button" class="secondaire" id="entretien-clara" data-i18n="carnetParlerClara"></button>
+    <button type="button" class="secondaire" id="imprimer-carnet" data-i18n="passeportImprimer"></button>
+  </div>
+  <div class="actions-ligne" id="carnet-actions-edition" hidden>
+    <button type="button" class="bouton" id="enregistrer-carnet" data-i18n="carnetEnregistrer"></button>
+    <button type="button" class="secondaire" id="annuler-carnet" data-i18n="carnetAnnuler"></button>
   </div>
 </dialog>
 
@@ -1751,6 +1758,8 @@
 <!-- Discussions (ADR 0050 §8) : la question au centre, même fil que le chat, incrusté sous le champ (le panneau flottant
      ne s'ouvre pas ici), puis l'équipe disponible ; le journal des conversations suit. -->
 <section class="discussions-tete" id="discussions-tete" data-ecrans="conversations" data-i18n-aria="navDiscussions" hidden>
+  <!-- Mode immersif (ADR 0050 §9) : l'agent choisi, à son image (portrait, rôle, ce qu'il sait faire, suggestions). -->
+  <section class="carte agent-immersif" id="agent-immersif" aria-live="polite" hidden></section>
   <!-- La question au centre : même fil que le chat, incrusté ici sous le champ (le panneau flottant ne s'ouvre pas). -->
   <section class="carte question-accueil" aria-labelledby="question-accueil-titre">
     <h3 id="question-accueil-titre" data-i18n="questionAccueilTitre"></h3>
