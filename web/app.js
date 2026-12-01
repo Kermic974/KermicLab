@@ -10108,7 +10108,14 @@ function ouvrirPasseport() {
   for (const b of p.badges) badges.append(element("li", { texte: b.nom }));
   const notions = element("ul", { classe: "passeport-notions" });
   for (const n of p.notions) notions.append(element("li", { texte: t("passeportNotion", { titre: n.titre, n: n.validations, date: dateCourte(n.date) }) }));
+  // Export bilan (ADR 0050, branche F) : niveau, série et maîtrise par matière, imprimés avec le passeport.
+  const jour = progression.jourLocal();
+  const radar = retention.radarMatieres(etat.notions, (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour).etat);
+  const bilan = element("ul", { classe: "passeport-bilan" });
+  bilan.append(element("li", { texte: t("bilanNiveau", { niveau: progression.niveau(etat.progres).niveau, xp: etat.progres.xp ?? 0, serie: progression.serieCourante(etat.progres, jour) }) }),
+    ...radar.map((m) => element("li", { texte: t("radarLigne", { matiere: t(`matiere_${m.matiere}`), maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours }) })));
   corps.replaceChildren(...[pseudo,
+    element("h3", { cle: "bilanTitre" }), bilan,
     element("h3", { cle: "passeportBadges" }), p.badges.length ? badges : element("p", { classe: "doux", cle: "passeportAucunBadge" }),
     element("h3", { cle: "passeportNotions" }), p.notions.length ? notions : element("p", { classe: "doux", cle: "passeportAucuneNotion" }),
     element("p", { classe: "doux petit", texte: t("passeportNote", { date: dateCourte(progression.jourLocal()) }) })].filter(Boolean));

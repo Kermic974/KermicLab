@@ -2185,5 +2185,7 @@
   "liaison_feliciter": "Notion maîtrisée : « {notion} ». Demandez-lui de vous l'expliquer.",
   "liaison_expliquer": "À retravailler : « {notion} ». Une question simple à la maison peut aider.",
   "liaison_relancer": "Peu d'activité récente : proposez un défi court, sans pression.",
-  "liaison_curiosite": "Demandez quelle découverte l'a le plus surpris cette semaine."
+  "liaison_curiosite": "Demandez quelle découverte l'a le plus surpris cette semaine.",
+  "bilanTitre": "Mon bilan",
+  "bilanNiveau": "Niveau {niveau} · {xp} XP · série de {serie} jour(s)."
 }

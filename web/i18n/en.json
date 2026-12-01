@@ -2185,5 +2185,7 @@
   "liaison_feliciter": "Topic mastered: “{notion}”. Ask them to explain it to you.",
   "liaison_expliquer": "To work on: “{notion}”. A simple question at home can help.",
   "liaison_relancer": "Little recent activity: suggest a short challenge, no pressure.",
-  "liaison_curiosite": "Ask which discovery surprised them most this week."
+  "liaison_curiosite": "Ask which discovery surprised them most this week.",
+  "bilanTitre": "My summary",
+  "bilanNiveau": "Level {niveau} · {xp} XP · {serie}-day streak."
 }

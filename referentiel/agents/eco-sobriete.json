@@ -1,6 +1,6 @@
 {
   "id": "eco-sobriete",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Observatoire de sobriété",
   "role": "service",
   "mention": "eco-sobriete",
@@ -19,7 +19,7 @@
   "active_par_defaut": false,
   "sphere": "gouvernance",
   "nature": "arriere-plan",
-  "statut": "suggere",
+  "statut": "actif",
   "capacites": [
     {
       "code": "mesure-sobriete",

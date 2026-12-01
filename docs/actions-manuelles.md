@@ -7,6 +7,10 @@ Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
 |---|---|---|---|---|
 | Valider l'ADR 0050, les 36 nouvelles fiches d'agents (noms, statuts) et les 28 liaisons ajoutées | [ADR 0050](decisions/0050-graphe-type-agents-12-spheres.md), `referentiel/agents/`, back-office › Cartographie | Décision de produit ; les statuts « actif / préparé / suggéré » engagent la communication | Statut de l'ADR « accepté » | à faire |
+| Valider pédagogiquement le Copilote de classe, les points de liaison et le Conseiller DYS (agents « préparés ») | « Mes élèves », Espace famille, `referentiel/agents/` | Aides à la décision adressées aux adultes ; formulations à relire | Fiches passées au statut « actif » | à faire |
+| Valider juridiquement le classement de classe anonymisé (désactivé par défaut) | « Mes élèves » › Classement de la semaine | Comparaison entre mineurs, même sous alias | Avis consigné dans `docs/chantiers/rgpd.md` | à faire |
+| Remplacer les facteurs d'énergie de l'observatoire éco-sobriété par des valeurs sourcées | `web/sobriete.js` (`HYPOTHESES`) | Les valeurs livrées (0,3 Wh / 1 000 tokens, 60 g CO₂e / kWh) sont des ordres de grandeur | Télémétrie › Éco-sobriété cite la source | à faire |
+| Fournir une police DYS sous licence libre (facultatif) | `web/fonts/` | Le mode « lecture facilitée » utilise la police système | Police chargée en mode lecture facilitée | facultatif |
 | Appliquer la migration 0012 (exécutions et passages des agents) | CI (`wrangler d1 migrations apply`) | Nouvelles tables de compteurs | Écran Agents du back-office alimenté après un échange | à faire |
 
 ## Lia et l'équipe : agents, Conversations, Modérateur (ADR 0049)

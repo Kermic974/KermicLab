@@ -86,7 +86,7 @@ test("back-office : clé refusée puis acceptée, douze écrans sans erreur ni v
 
   const attendus = {
     utilisateurs: /Aucun e-mail, aucun nom, aucune adresse IP/, roles: /Contrôle d'accès inactif/, securite: /Garde-fous en observation/,
-    donnees: /aucune donnée personnelle détectée/, telemetrie: /Télémétrie anonyme/, theme: /Trois thèmes au choix/,
+    donnees: /aucune donnée personnelle détectée/, telemetrie: /Télémétrie anonyme[^]*réponses servies sans modèle[^]*hypothèses à remplacer/, theme: /Trois thèmes au choix/,
     contenus: /Catalogue en ligne/, graphe: /Explorer le graphe/, souscriptions: /Offres pressenties/, harness: /socle de sécurité/, journal: /Journal des actions/, apercu: /État du site/
   };
   for (const [ecran, texte] of Object.entries(attendus)) {

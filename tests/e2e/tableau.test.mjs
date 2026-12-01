@@ -994,6 +994,7 @@ test("rétention (ADR 0050, lot E3) : micro-quiz J+1 depuis Mon cap, sans le dé
   const passeport = page.locator("#passeport[open]");
   await passeport.waitFor();
   assert.match(await passeport.textContent(), /Le théorème de Pythagore — validée 1 fois/);
+  assert.match(await passeport.textContent(), /Mon bilan[^]*Niveau \d+ · \d+ XP/, "export bilan (branche F)");
   await capturer(page, "passeport");
   await page.click("#fermer-passeport");
   assert.deepEqual(erreurs, []);

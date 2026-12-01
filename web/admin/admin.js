@@ -1,5 +1,6 @@
 // Back-office KermicLab (ADR 0026). Interface en français seulement, comme le blog : outil interne de l'équipe.
 // Tout le contenu est construit par le DOM (jamais innerHTML) ; aucune donnée n'est gardée hors de l'onglet.
+import { bilanSobriete, HYPOTHESES } from "../sobriete.js";
 import { THEME_PERSONNALISE, deriverVariables } from "../theme.js";
 import { bilanPortefeuille, estimerSouscription, repartitionFixes } from "./financier.js";
 import { csvCampagne } from "./charge.js";
@@ -652,6 +653,24 @@ async function ecranTelemetrie() {
         { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) },
         { titre: "Part", nombre: true, cellule: (l) => `${Math.round((100 * l.n) / Math.max(1, totaux.get(`${l.module}|${l.modele}`)))} %` }
       ], lignes, "Aucune réponse de modèle sur la période.");
+    })()),
+    // Observatoire éco-sobriété (ADR 0050, branche F) : facteurs d'énergie affichés comme hypothèses.
+    bloc("Éco-sobriété", (() => {
+      const e = bilanSobriete(t);
+      const pct = (x) => `${Math.round(100 * x)} %`;
+      const wh = (x) => `${x.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Wh`;
+      return h("div", { id: "eco-sobriete" },
+        h("div", { class: "admin-grille" },
+          tuile(pct(e.partSansModele), "réponses servies sans modèle"),
+          tuile(wh(e.wh), "énergie estimée des appels"),
+          tuile(`${e.gCo2.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} g`, "CO₂e estimé")),
+        h("p", { class: "doux", text: `Estimation d'ordre de grandeur : ${HYPOTHESES.whPar1000Tokens} Wh pour 1 000 tokens et ${HYPOTHESES.gCo2ParKwh} g CO₂e par kWh (hypothèses à remplacer par des valeurs sourcées).` }),
+        tableau("Énergie estimée par module", [
+          { titre: "Module", cellule: (l) => l.module },
+          { titre: "Tokens", nombre: true, cellule: (l) => nombre(l.tokens) },
+          { titre: "Énergie", nombre: true, cellule: (l) => wh(l.wh) },
+          { titre: "Part", nombre: true, cellule: (l) => pct(l.part) }
+        ], e.parModule, "Aucun appel à un modèle sur la période."));
     })()),
     bloc("Tokens par jour", tableau("Tokens entrants et sortants", [
       { titre: "Jour", cellule: (l) => l.jour },

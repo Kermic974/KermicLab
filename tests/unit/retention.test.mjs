@@ -73,3 +73,15 @@ test("co-éducation (branche E) : points de liaison et copilote de classe, sans 
   assert.deepEqual(c.groupes, [{ notion: "aires", eleves: ["e1", "e2"] }]);
   assert.ok(!JSON.stringify(c).match(/pseudo/), "aucun pseudo dans la synthèse");
 });
+
+test("éco-sobriété (branche F) : part des réponses sans modèle et énergie estimée par module", async () => {
+  const { bilanSobriete, HYPOTHESES } = await import("../../web/sobriete.js");
+  const e = bilanSobriete({
+    llm: { total: { tokensEntree: 8000, tokensSortie: 2000 }, parModule: [{ module: "lia", tokensEntree: 6000, tokensSortie: 1500 }, { module: "tuteur", tokensEntree: 2000, tokensSortie: 500 }] },
+    requetes: { routages: [{ routage: "mots-cles", n: 60 }, { routage: "conversation", n: 15 }, { routage: "lia", n: 20 }, { routage: "modele", n: 5 }] }
+  });
+  assert.equal(e.partSansModele, 0.75);
+  assert.equal(e.wh, 10 * HYPOTHESES.whPar1000Tokens);
+  assert.deepEqual(e.parModule.map((m) => [m.module, m.part]), [["lia", 0.75], ["tuteur", 0.25]]);
+  assert.deepEqual(bilanSobriete({}).partSansModele, 0);
+});
