@@ -1,0 +1,44 @@
+{
+  "id": "harness",
+  "version": "1.0.0",
+  "nom": "Harness des modules IA",
+  "role": "service",
+  "mention": "harness",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Consignes versionnées, interrupteurs et paramètres des modules IA, réglés dans le back-office.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/harness.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_harness",
+  "active_par_defaut": false,
+  "sphere": "harness",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "configuration-ia",
+      "niveau_risque": "eleve"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "quotas",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "banc-tests",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "orchestrateur-harness"
+  ]
+}

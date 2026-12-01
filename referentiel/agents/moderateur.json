@@ -13,5 +13,47 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_moderateur",
-  "active_par_defaut": true
+  "active_par_defaut": true,
+  "sphere": "gouvernance",
+  "nature": "arriere-plan",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "moderation-entree",
+      "niveau_risque": "eleve"
+    },
+    {
+      "code": "moderation-sortie",
+      "niveau_risque": "eleve"
+    },
+    {
+      "code": "ressources-detresse",
+      "niveau_risque": "eleve"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "metiers",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "orientation",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "coordination-equipe",
+      "type": "GOVERNS",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "gardien-rgpd-mineurs"
+  ]
 }

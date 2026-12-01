@@ -148,7 +148,7 @@ for (const m of catalogue.index.maquettes) {
   const registre = construireRegistre(fichesAgents, equipe.professeurs);
   await writeFile(`${racine}dist/agents.json`, `${JSON.stringify(registre)}\n`);
   await writeFile(`${racine}worker/src/generated/agents.js`,
-    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version }])), null, 2)};\n`);
+    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version, nature: f.nature, statut: f.statut, capacites: f.capacites.map((c) => c.code) }])), null, 2)};\n`);
   console.log(`Agents : ${registre.agents.length} (dont ${fichesAgents.length} hors équipe), ${registre.groupes.length} groupes.`);
 }
 // Graphe typé (ADR 0050) : projection explicable des données réelles, lue par la Cartographie du back-office.

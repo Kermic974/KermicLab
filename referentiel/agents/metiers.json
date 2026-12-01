@@ -17,5 +17,37 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_metiers",
-  "active_par_defaut": false
+  "active_par_defaut": false,
+  "sphere": "metiers",
+  "nature": "conversationnel",
+  "statut": "prepare",
+  "capacites": [
+    {
+      "code": "avis",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "donnees-metiers",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "citation-sources",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "orientation",
+      "type": "HANDOFF_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "jour-metier",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "conseiller-orientation"
+  ]
 }

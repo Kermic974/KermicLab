@@ -1,0 +1,39 @@
+{
+  "id": "export-bilan",
+  "version": "1.0.0",
+  "nom": "Bilan imprimable",
+  "role": "service",
+  "mention": "export-bilan",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Bilan de progression imprimable pour la famille ou le professeur, généré sur l'appareil.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/export-bilan.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_export-bilan",
+  "active_par_defaut": false,
+  "sphere": "gouvernance",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "export-bilan",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "portabilite",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "export-bilan-pdf"
+  ]
+}

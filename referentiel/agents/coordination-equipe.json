@@ -1,0 +1,50 @@
+{
+  "id": "coordination-equipe",
+  "version": "1.0.0",
+  "nom": "Coordination de l'équipe",
+  "role": "service",
+  "mention": "coordination-equipe",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Passage d'un professeur à l'autre et cohérence des réponses de l'équipe professorale (passage confirmé par l'élève).",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/coordination-equipe.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_coordination-equipe",
+  "active_par_defaut": false,
+  "sphere": "professeurs",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "routage-disciplinaire",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "passage-collegue",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "equipe-professorale",
+    "prof-maths",
+    "prof-pc",
+    "prof-svt",
+    "prof-hg",
+    "prof-lettres",
+    "prof-langues",
+    "prof-numerique"
+  ]
+}

@@ -2,7 +2,7 @@
 // Avatars vectoriels des agents hors équipe professorale (sprint « Lia et l'équipe », lot 1) : Lia, Métiers,
 // Conseillère d'orientation, Modérateur. Même gabarit que l'équipe (scripts/generer-avatars-equipe.mjs), fond et
 // pastille propres. Usage : node scripts/generer-avatars-agents.mjs
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { avatarSvg } from "./generer-avatars-equipe.mjs";
@@ -28,8 +28,44 @@ export const AGENTS = [
     peau: "p3", coiffure: "court", cheveux: "gris", haut: "#55606B", col: "zip" }
 ];
 
+// Agents conversationnels ajoutés avec la cartographie v4 (ADR 0050) : même gabarit de visage.
+AGENTS.push(
+  { id: "conseiller-dys", titre: "Conseiller accessibilité", nature: "agent numérique", fond: "#DCD6F7", pastille: "#5B4BB7", icone: ICONES.chemins,
+    peau: "p2", coiffure: "court", cheveux: "chatain", lunettes: "rect", haut: "#5B4BB7", col: "rond" },
+  { id: "epi", titre: "Projets interdisciplinaires", nature: "agent numérique", fond: "#D6E4F7", pastille: "#2F5D9E", icone: ICONES.chemins,
+    peau: "p5", coiffure: "afroCourt", cheveux: "noir", haut: "#2F5D9E", col: "v", dessous: "#F3E9DC" },
+  { id: "tuteur-labs", titre: "Tuteur des labs", nature: "agent numérique", fond: "#FAD9DE", pastille: "#C2364F", icone: ICONES.boussole,
+    peau: "p3", coiffure: "milong", cheveux: "noir", lunettes: "rond", haut: "#C2364F", col: "zip" }
+);
+
+/** Couleur de chaque sphère (referentiel/ontologie/spheres.json). */
+const COULEURS = JSON.parse(readFileSync(join(RACINE, "referentiel/ontologie/spheres.json"), "utf8")).spheres
+  .reduce((o, s) => ({ ...o, [s.id]: s.couleur }), {});
+
+/** Emblème d'un agent de service ou d'arrière-plan : initiales sur la couleur de sa sphère (pas de visage). */
+export function emblemeSvg({ id, nom, sphere }) {
+  const initiales = nom.replace(/['’]/g, " ").split(/[\s-]+/).filter((m) => m.length > 2 || /^[A-Z]/.test(m)).slice(0, 2).map((m) => m[0].toUpperCase()).join("") || nom.slice(0, 2).toUpperCase();
+  const couleur = COULEURS[sphere] ?? "#64748b";
+  const titre = `titre-${id}`;
+  const echapper = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400" role="img" aria-labelledby="${titre}">` +
+    `<title id="${titre}">${echapper(nom)} (emblème, service numérique)</title>` +
+    `<circle cx="100" cy="100" r="100" fill="${couleur}"/><circle cx="100" cy="100" r="74" fill="#FFFFFF" opacity=".22"/>` +
+    `<rect x="48" y="48" width="104" height="104" rx="28" fill="#FFFFFF" opacity=".92"/>` +
+    `<text x="100" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="52" font-weight="700" fill="${couleur}">${initiales}</text>` +
+    `</svg>\n`;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(DOSSIER, { recursive: true });
   for (const a of AGENTS) writeFileSync(join(DOSSIER, `${a.id}.svg`), avatarSvg(a));
-  console.log(`${AGENTS.length} avatars écrits dans web/agents/`);
+  const visages = new Set(AGENTS.map((a) => a.id));
+  let emblemes = 0;
+  for (const nom of readdirSync(join(RACINE, "referentiel/agents")).filter((n) => n.endsWith(".json"))) {
+    const fiche = JSON.parse(readFileSync(join(RACINE, "referentiel/agents", nom), "utf8"));
+    if (visages.has(fiche.id)) continue;
+    writeFileSync(join(DOSSIER, `${fiche.id}.svg`), emblemeSvg(fiche));
+    emblemes += 1;
+  }
+  console.log(`${AGENTS.length} avatars et ${emblemes} emblèmes écrits dans web/agents/`);
 }

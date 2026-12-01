@@ -19,5 +19,135 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_lia",
-  "active_par_defaut": true
+  "active_par_defaut": true,
+  "sphere": "accueil",
+  "nature": "conversationnel",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "dialogue",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "orchestration",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "citation-sources",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "lecture-progression",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "proposition-suivi",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "metiers",
+      "type": "HANDOFF_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "orientation",
+      "type": "HANDOFF_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "coordination-equipe",
+      "type": "HANDOFF_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "conseiller-dys",
+      "type": "HANDOFF_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "epi",
+      "type": "HANDOFF_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "tuteur-labs",
+      "type": "HANDOFF_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "positionnement",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "defi-express",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "constructeur-cahiers",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "jeux",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "compagnon",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "portabilite",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    },
+    {
+      "cible": "harness",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "micro-quiz",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "jour-metier",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "boussole",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "curateur-prerequis",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "cahiers-dys",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "missions-labs",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "lia-tuteur-accueil"
+  ]
 }

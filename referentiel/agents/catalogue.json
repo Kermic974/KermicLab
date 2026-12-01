@@ -1,0 +1,43 @@
+{
+  "id": "catalogue",
+  "version": "1.0.0",
+  "nom": "Catalogue des notions",
+  "role": "service",
+  "mention": "catalogue",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Base des notions publiées, versionnées et relues, avec leurs prérequis et leurs exercices corrigés.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/catalogue.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_catalogue",
+  "active_par_defaut": false,
+  "sphere": "education",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "routage-notions",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "citation-sources",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "catalogue-477"
+  ]
+}

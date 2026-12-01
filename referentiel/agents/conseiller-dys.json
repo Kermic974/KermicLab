@@ -1,0 +1,49 @@
+{
+  "id": "conseiller-dys",
+  "version": "1.0.0",
+  "nom": "Conseiller accessibilité",
+  "role": "accompagnement",
+  "mention": "conseiller-dys",
+  "mentionnable": true,
+  "consultable": true,
+  "mission": "Conseils d'accessibilité pour apprendre avec une dyslexie, une dyscalculie ou un trouble de l'attention : réglages du site, méthodes et rythmes, sans diagnostic ni étiquette.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/conseiller-dys.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_conseiller-dys",
+  "active_par_defaut": false,
+  "sphere": "professeurs",
+  "nature": "conversationnel",
+  "statut": "prepare",
+  "capacites": [
+    {
+      "code": "avis",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "adaptation-accessibilite",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lecteur-vocal",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "cahiers-dys",
+      "type": "RECOMMENDS",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "conseiller-dys"
+  ],
+  "validation_requise": true
+}

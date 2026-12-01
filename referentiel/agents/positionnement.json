@@ -1,0 +1,39 @@
+{
+  "id": "positionnement",
+  "version": "1.0.0",
+  "nom": "Tests de positionnement",
+  "role": "service",
+  "mention": "positionnement",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Tests en étapes sur une cible (matière, classe, discipline, métier), carte et plan de travail sur l'appareil.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/positionnement.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_positionnement",
+  "active_par_defaut": false,
+  "sphere": "progression",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "diagnostic",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "conseiller-positionnement"
+  ]
+}

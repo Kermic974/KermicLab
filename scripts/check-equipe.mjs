@@ -4,7 +4,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import Ajv2020 from "ajv/dist/2020.js";
 import { TAILLE_MAX_PORTRAIT, verifierFiches } from "../web/equipe-professorale.js";
-import { TAILLE_MAX_PORTRAIT_AGENT, verifierAgents } from "../web/agents.js";
+import { TAILLE_MAX_PORTRAIT_AGENT, absentsDeLaCartographie, verifierAgents } from "../web/agents.js";
 
 const racine = new URL("../", import.meta.url);
 const DOSSIER = "referentiel/equipe-professorale/";
@@ -33,6 +33,11 @@ export async function controlerAgents(base = racine) {
   }
   const fiches = lues.map((l) => l.fiche);
   erreurs.push(...verifierAgents(fiches));
+  // Cartographie « KermicLab v4 » (ADR 0050) : chaque agent du document est repris par une fiche, chaque sphère a un agent.
+  const v4 = JSON.parse(await readFile(new URL("referentiel/ontologie/agents-v4.json", base), "utf8")).agents;
+  for (const id of absentsDeLaCartographie(fiches, v4)) erreurs.push(`cartographie v4 : ${id} repris par aucune fiche`);
+  const spheres = JSON.parse(await readFile(new URL("referentiel/ontologie/spheres.json", base), "utf8")).spheres.map((x) => x.id);
+  for (const sphere of spheres) if (sphere !== "professeurs" && !fiches.some((f) => f.sphere === sphere)) erreurs.push(`sphère ${sphere} sans agent`);
   const langues = (await readdir(new URL("web/i18n/", base))).filter((f) => f.endsWith(".json"));
   for (const langue of langues) {
     const textes = JSON.parse(await readFile(new URL(`web/i18n/${langue}`, base), "utf8"));

@@ -1,0 +1,48 @@
+{
+  "id": "boussole",
+  "version": "1.0.0",
+  "nom": "Boussole découverte",
+  "role": "service",
+  "mention": "boussole",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Premier accueil : classe, objectifs et préférences d'accessibilité (lecture facilitée, lecteur vocal), choisis sur l'appareil.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/boussole.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_boussole",
+  "active_par_defaut": false,
+  "sphere": "accueil",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "onboarding",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "preferences-accessibilite",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lecteur-vocal",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "conseiller-dys",
+      "type": "HANDOFF_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "accueil-boussole-onboarding"
+  ]
+}

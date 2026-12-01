@@ -31,7 +31,7 @@ export const SKILLS = Object.freeze({
 });
 
 /** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
-export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation"]);
+export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"]);
 
 /** Identifiants des professeurs numériques (fiches de referentiel/equipe-professorale/, vérifié par un test). */
 export const AGENTS_EQUIPE = Object.freeze([

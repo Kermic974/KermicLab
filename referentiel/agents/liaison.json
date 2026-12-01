@@ -1,0 +1,40 @@
+{
+  "id": "liaison",
+  "version": "1.0.0",
+  "nom": "Points de liaison",
+  "role": "service",
+  "mention": "liaison",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Points de liaison générés entre l'élève, la famille et le professeur (aucun message libre, aucun texte stocké).",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/liaison.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_liaison",
+  "active_par_defaut": false,
+  "sphere": "espaces",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "liaison",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "mediateur-coeducation"
+  ],
+  "validation_requise": true
+}

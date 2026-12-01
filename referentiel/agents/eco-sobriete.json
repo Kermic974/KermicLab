@@ -1,0 +1,39 @@
+{
+  "id": "eco-sobriete",
+  "version": "1.0.0",
+  "nom": "Observatoire de sobriété",
+  "role": "service",
+  "mention": "eco-sobriete",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Part des réponses sans modèle, tokens et estimation énergétique par module, dans le back-office.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/eco-sobriete.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_eco-sobriete",
+  "active_par_defaut": false,
+  "sphere": "gouvernance",
+  "nature": "arriere-plan",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "mesure-sobriete",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "ai-gateway",
+      "type": "AUDITS",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "observatoire-ecosobriete"
+  ]
+}

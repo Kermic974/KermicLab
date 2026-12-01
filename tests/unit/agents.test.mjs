@@ -17,7 +17,7 @@ const agent = (id) => registre.agents.find((a) => a.id === id);
 test("fiches d'agents : schéma, cohérence, accroches et portraits", async () => {
   const { fiches, erreurs } = await controlerAgents();
   assert.deepEqual(erreurs, []);
-  assert.equal(fiches, 4);
+  assert.equal(fiches, 40, "4 agents du sprint « Lia et l'équipe » + 36 de la cartographie v4");
 });
 
 test("verifierAgents : doublons, rôle réservé, Lia et Modérateur obligatoires", () => {
@@ -40,9 +40,11 @@ test("configuration : agents consultables alignés sur les fiches, Lia IA désac
   assert.deepEqual(lireConfiguration({ AGENTS_ACTIFS: "metiers,inconnu" }).AGENTS_ACTIFS, ["metiers"]);
 });
 
-test("registre : 4 agents puis 22 professeurs, mentions uniques, Modérateur ni mentionnable ni consultable", () => {
-  assert.equal(registre.agents.length, 26);
+test("registre : 40 agents puis 22 professeurs, mentions uniques, Modérateur ni mentionnable ni consultable", () => {
+  assert.equal(registre.agents.length, 62);
   assert.deepEqual(registre.agents.slice(0, 4).map((a) => a.id), ["lia", "metiers", "orientation", "moderateur"]);
+  assert.ok(registre.agents.filter((a) => a.nature !== "conversationnel").every((a) => !a.mentionnable && !a.consultable), "un service ne se mentionne pas");
+  assert.equal(new Set(registre.agents.map((a) => a.sphere)).size, 12, "les 12 sphères ont un agent");
   const mentions = registre.agents.flatMap((a) => [a.mention, ...a.alias]);
   assert.equal(new Set(mentions).size, mentions.length, "mentions et alias uniques");
   assert.equal(agent("moderateur").mentionnable, false);
@@ -54,7 +56,8 @@ test("registre : 4 agents puis 22 professeurs, mentions uniques, Modérateur ni 
 
 test("groupes : tous (consultables), étapes, matières, avenir", () => {
   const tous = membresDuGroupe(registre, GROUPE_DEFAUT);
-  assert.equal(tous.length, 24, "22 professeurs + Métiers + Orientation");
+  assert.equal(tous.length, 27, "22 professeurs + Métiers, Orientation, Conseiller accessibilité, Projets, Tuteur des labs");
+  assert.equal(membresDuGroupe(registre, "professeurs").length, 24, "22 professeurs + accompagnement de la sphère");
   assert.ok(!tous.includes("lia") && !tous.includes("moderateur"));
   assert.equal(membresDuGroupe(registre, "primaire").length, 5);
   const maths = membresDuGroupe(registre, "maths");

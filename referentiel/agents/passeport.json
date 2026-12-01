@@ -1,0 +1,39 @@
+{
+  "id": "passeport",
+  "version": "1.0.0",
+  "nom": "Passeport de badges",
+  "role": "service",
+  "mention": "passeport",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Attestations imprimables des badges et notions validées par des exercices corrigés.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/passeport.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_passeport",
+  "active_par_defaut": false,
+  "sphere": "progression",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "attestation",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "export-bilan",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "passeport-badges-xp"
+  ]
+}

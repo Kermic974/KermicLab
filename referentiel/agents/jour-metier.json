@@ -1,0 +1,39 @@
+{
+  "id": "jour-metier",
+  "version": "1.0.0",
+  "nom": "Un jour dans ce métier",
+  "role": "service",
+  "mention": "jour-metier",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Mises en situation tirées des gestes d'une fiche métier, chacune reliée à une notion et à un exercice.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/jour-metier.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_jour-metier",
+  "active_par_defaut": false,
+  "sphere": "metiers",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "mise-en-situation",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "metiers",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "simulateur-jour-metier"
+  ]
+}

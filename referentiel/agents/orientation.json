@@ -16,5 +16,33 @@
     "origine": "dessin-vectoriel"
   },
   "accroche_cle_i18n": "agentAccroche_orientation",
-  "active_par_defaut": false
+  "active_par_defaut": false,
+  "sphere": "metiers",
+  "nature": "conversationnel",
+  "statut": "prepare",
+  "validation_requise": true,
+  "capacites": [
+    {
+      "code": "avis",
+      "niveau_risque": "eleve"
+    },
+    {
+      "code": "pistes-orientation",
+      "niveau_risque": "eleve"
+    },
+    {
+      "code": "renvoi-adultes",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "metiers",
+      "type": "HANDOFF_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "conseiller-orientation"
+  ]
 }

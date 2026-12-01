@@ -8,7 +8,12 @@
 
 import { ETAPES, ORDRE_MATIERES } from "./equipe-professorale.js";
 
-export const ROLES = Object.freeze(["orchestratrice", "expert-metiers", "conseil-orientation", "moderation"]);
+export const ROLES = Object.freeze(["orchestratrice", "expert-metiers", "conseil-orientation", "moderation", "accompagnement", "service"]);
+/** Rôles tenus par un seul agent (les autres rôles regroupent plusieurs agents). */
+const ROLES_UNIQUES = Object.freeze(["orchestratrice", "expert-metiers", "conseil-orientation", "moderation"]);
+/** Natures d'agents (ADR 0050) : seul un agent conversationnel peut être mentionné ou consulté. */
+export const NATURES = Object.freeze(["conversationnel", "service", "arriere-plan"]);
+export const STATUTS_AGENT = Object.freeze(["actif", "prepare", "suggere"]);
 export const GROUPE_DEFAUT = "tous";
 export const LIA = "lia";
 export const MODERATEUR = "moderateur";
@@ -41,8 +46,11 @@ export function verifierAgents(fiches) {
     ids.add(f.id);
     if (mentions.has(f.mention)) erreurs.push(`${f.id} : mention @${f.mention} en double`);
     mentions.add(f.mention);
-    if (roles.has(f.role)) erreurs.push(`${f.id} : rôle ${f.role} en double`);
+    if (ROLES_UNIQUES.includes(f.role) && roles.has(f.role)) erreurs.push(`${f.id} : rôle ${f.role} en double`);
     roles.add(f.role);
+    // ADR 0050 : un agent consulté par Lia doit en avoir la capacité ; un service ne se mentionne ni ne se consulte.
+    if (f.nature && f.nature !== "conversationnel" && (f.mentionnable || f.consultable) && f.id !== LIA) erreurs.push(`${f.id} : un agent ${f.nature} n'est ni mentionnable ni consultable`);
+    if (f.consultable && !(f.capacites ?? []).some((c) => c.code === "avis")) erreurs.push(`${f.id} : consultable sans la capacité « avis »`);
     if (f.id.startsWith("prof-")) erreurs.push(`${f.id} : le préfixe prof- est réservé à l'équipe professorale`);
     if (f.mention in MENTIONS_MATIERES || [GROUPE_DEFAUT, "avenir", ...ETAPES].includes(f.mention)) erreurs.push(`${f.id} : la mention @${f.mention} est celle d'un groupe`);
     if (f.accroche_cle_i18n !== `agentAccroche_${f.id}`) erreurs.push(`${f.id} : clé d'accroche attendue agentAccroche_${f.id}`);
@@ -54,10 +62,27 @@ export function verifierAgents(fiches) {
   const lia = fiches.find((f) => f.id === LIA);
   if (!lia || lia.role !== "orchestratrice") erreurs.push(`lia : fiche de l'orchestratrice absente`);
   else if (lia.consultable) erreurs.push(`lia : l'orchestratrice ne se consulte pas elle-même`);
+  // Liaisons : cible existante (agent du registre, professeur « prof-… » ou ressource préfixée « lab:… »).
+  for (const f of fiches) {
+    for (const l of f.liaisons ?? []) {
+      const cible = String(l.cible);
+      if (!cible.includes(":") && !ids.has(cible) && !cible.startsWith("prof-")) erreurs.push(`${f.id} : liaison vers un agent inconnu (${cible})`);
+      if (cible === f.id) erreurs.push(`${f.id} : liaison vers lui-même`);
+    }
+  }
   const mod = fiches.find((f) => f.id === MODERATEUR);
   if (!mod || mod.role !== "moderation") erreurs.push(`moderateur : fiche du Modérateur absente`);
   else if (mod.consultable || mod.mentionnable) erreurs.push(`moderateur : le Modérateur agit en arrière-plan (ni mention ni consultation)`);
   return erreurs;
+}
+
+/**
+ * Couverture de la cartographie « KermicLab v4 » : identifiants du document repris par aucune fiche (liste vide si
+ * tous le sont). `idsV4` : referentiel/ontologie/agents-v4.json.
+ */
+export function absentsDeLaCartographie(fiches, idsV4) {
+  const repris = new Set(fiches.flatMap((f) => f.correspondance_v4 ?? []));
+  return idsV4.filter((id) => !repris.has(id));
 }
 
 /** Mention d'un professeur : son identifiant sans « prof- » (« cm2 », « college-maths »), plus son prénom au primaire. */
@@ -76,11 +101,13 @@ export function construireRegistre(fiches, professeurs) {
     .sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role))
     .map((f) => ({
       id: f.id, type: "agent", nom: f.nom, role: f.role, mention: f.mention, alias: [], mentionnable: f.mentionnable,
-      consultable: f.consultable, active: f.active_par_defaut, accroche: f.accroche_cle_i18n, portrait: f.portrait.fichier
+      consultable: f.consultable, active: f.active_par_defaut, accroche: f.accroche_cle_i18n, portrait: f.portrait.fichier,
+      sphere: f.sphere ?? null, nature: f.nature ?? "conversationnel", statut: f.statut ?? "prepare"
     }));
   const profs = professeurs.map((p) => ({
     id: p.id, type: "professeur", nom: p.nom ?? null, role: "professeur", ...mentionsDuProfesseur(p), mentionnable: true,
-    consultable: true, active: false, etape: p.etape, classes: [...p.classes], matieres: [...p.matieres], accroche: p.accroche, portrait: p.portrait
+    consultable: true, active: false, etape: p.etape, classes: [...p.classes], matieres: [...p.matieres], accroche: p.accroche, portrait: p.portrait,
+    sphere: "professeurs", nature: "conversationnel", statut: "prepare"
   }));
   const consultables = [...agents, ...profs].filter((a) => a.consultable).map((a) => a.id);
   const groupes = [
@@ -89,7 +116,9 @@ export function construireRegistre(fiches, professeurs) {
     ...Object.entries(MENTIONS_MATIERES)
       .map(([mention, matieres]) => ({ id: mention, mention, membres: profs.filter((p) => p.matieres.some((m) => matieres.includes(m))).map((p) => p.id) }))
       .filter((g) => g.membres.length),
-    { id: "avenir", mention: "avenir", membres: agents.filter((a) => ["expert-metiers", "conseil-orientation"].includes(a.role)).map((a) => a.id) }
+    { id: "avenir", mention: "avenir", membres: agents.filter((a) => ["expert-metiers", "conseil-orientation"].includes(a.role)).map((a) => a.id) },
+    // Sphère « Professeurs » (ADR 0050) : les professeurs et les agents d'accompagnement qui en font partie.
+    { id: "professeurs", mention: "professeurs", membres: [...profs, ...agents.filter((a) => a.sphere === "professeurs" && a.consultable)].map((a) => a.id) }
   ];
   return { version: 1, agents: [...agents, ...profs], groupes };
 }

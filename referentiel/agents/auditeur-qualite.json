@@ -1,0 +1,44 @@
+{
+  "id": "auditeur-qualite",
+  "version": "1.0.0",
+  "nom": "Auditeur qualité",
+  "role": "service",
+  "mention": "auditeur-qualite",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Contrôles au build : formes épicènes et termes stéréotypés des fiches métiers, couverture des sources et des relectures.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/auditeur-qualite.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_auditeur-qualite",
+  "active_par_defaut": false,
+  "sphere": "gouvernance",
+  "nature": "arriere-plan",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "audit-contenus",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "metiers",
+      "type": "AUDITS",
+      "statut": "suggere"
+    },
+    {
+      "cible": "catalogue",
+      "type": "AUDITS",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "auditeur-qualite-ia"
+  ]
+}

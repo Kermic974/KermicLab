@@ -1,0 +1,39 @@
+{
+  "id": "jeux",
+  "version": "1.0.0",
+  "nom": "Jeux reliés aux notions",
+  "role": "service",
+  "mention": "jeux",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Jeux du catalogue reliés aux notions qu'ils font travailler.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/jeux.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_jeux",
+  "active_par_defaut": false,
+  "sphere": "jeux",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "pratique-ludique",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "catalogue",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "architecte-mini-jeux"
+  ]
+}

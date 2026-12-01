@@ -1,33 +1,216 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kermiclab.online/referentiel/agents.schema.json",
-  "title": "Agent de KermicLab hors équipe professorale (sprint « Lia et l'équipe », ADR 0049)",
+  "title": "Agent de KermicLab hors équipe professorale (ADR 0049, registre des 12 sphères ADR 0050)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "nom", "role", "mention", "mentionnable", "consultable", "mission", "donnees", "portrait", "accroche_cle_i18n", "active_par_defaut"],
+  "required": [
+    "id",
+    "version",
+    "nom",
+    "role",
+    "mention",
+    "mentionnable",
+    "consultable",
+    "mission",
+    "donnees",
+    "portrait",
+    "accroche_cle_i18n",
+    "active_par_defaut",
+    "sphere",
+    "nature",
+    "statut",
+    "capacites",
+    "liaisons"
+  ],
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$" },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-    "nom": { "type": "string", "minLength": 1, "maxLength": 40 },
-    "role": { "enum": ["orchestratrice", "expert-metiers", "conseil-orientation", "moderation"] },
-    "mention": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$" },
-    "mentionnable": { "type": "boolean" },
-    "consultable": { "type": "boolean" },
-    "mission": { "type": "string", "minLength": 20, "maxLength": 600 },
-    "donnees": {
-      "type": "array", "uniqueItems": true,
-      "items": { "enum": ["catalogue", "referentiel", "metiers", "sources-ouvertes", "positionnement-local"] }
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,30}$"
     },
-    "portrait": {
-      "type": "object", "additionalProperties": false, "required": ["fichier", "origine"],
-      "properties": {
-        "fichier": { "type": "string", "pattern": "^agents/[a-z0-9-]+\\.(svg|webp)$" },
-        "origine": { "enum": ["dessin-vectoriel", "generee-ia", "photo-cession"] },
-        "outil": { "type": "string" },
-        "date": { "type": "string" }
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "nom": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "role": {
+      "enum": [
+        "orchestratrice",
+        "expert-metiers",
+        "conseil-orientation",
+        "moderation",
+        "accompagnement",
+        "service"
+      ]
+    },
+    "mention": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,30}$"
+    },
+    "mentionnable": {
+      "type": "boolean"
+    },
+    "consultable": {
+      "type": "boolean"
+    },
+    "mission": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600
+    },
+    "donnees": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "catalogue",
+          "referentiel",
+          "metiers",
+          "sources-ouvertes",
+          "positionnement-local"
+        ]
       }
     },
-    "accroche_cle_i18n": { "type": "string", "pattern": "^agentAccroche_[a-z0-9-]+$" },
-    "active_par_defaut": { "type": "boolean" }
+    "portrait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fichier",
+        "origine"
+      ],
+      "properties": {
+        "fichier": {
+          "type": "string",
+          "pattern": "^agents/[a-z0-9-]+\\.(svg|webp)$"
+        },
+        "origine": {
+          "enum": [
+            "dessin-vectoriel",
+            "generee-ia",
+            "photo-cession"
+          ]
+        },
+        "outil": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        }
+      }
+    },
+    "accroche_cle_i18n": {
+      "type": "string",
+      "pattern": "^agentAccroche_[a-z0-9-]+$"
+    },
+    "active_par_defaut": {
+      "type": "boolean"
+    },
+    "sphere": {
+      "enum": [
+        "accueil",
+        "professeurs",
+        "education",
+        "cahiers",
+        "harness",
+        "labs",
+        "metiers",
+        "defis",
+        "jeux",
+        "progression",
+        "espaces",
+        "gouvernance"
+      ]
+    },
+    "nature": {
+      "enum": [
+        "conversationnel",
+        "service",
+        "arriere-plan"
+      ]
+    },
+    "statut": {
+      "enum": [
+        "actif",
+        "prepare",
+        "suggere"
+      ]
+    },
+    "capacites": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "niveau_risque"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,40}$"
+          },
+          "niveau_risque": {
+            "enum": [
+              "faible",
+              "moyen",
+              "eleve"
+            ]
+          }
+        }
+      }
+    },
+    "liaisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cible",
+          "type",
+          "statut"
+        ],
+        "properties": {
+          "cible": {
+            "type": "string",
+            "pattern": "^(?:[a-z]+:)?[a-z0-9][a-z0-9-]{0,60}$"
+          },
+          "type": {
+            "enum": [
+              "HANDOFF_TO",
+              "RECOMMENDS",
+              "GOVERNS",
+              "AUDITS",
+              "RELATED_TO"
+            ]
+          },
+          "statut": {
+            "enum": [
+              "actif",
+              "suggere"
+            ]
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "validation_requise": {
+      "type": "boolean"
+    },
+    "correspondance_v4": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      }
+    }
   }
 }

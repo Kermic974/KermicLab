@@ -1,0 +1,39 @@
+{
+  "id": "xp-series",
+  "version": "1.0.0",
+  "nom": "XP, niveaux et séries",
+  "role": "service",
+  "mention": "xp-series",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Points d'expérience, niveaux, séries de jours et badges calculés sur l'appareil.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/xp-series.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_xp-series",
+  "active_par_defaut": false,
+  "sphere": "progression",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "progression-locale",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "passeport",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "moteur-xp-series"
+  ]
+}

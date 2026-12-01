@@ -47,7 +47,8 @@ export function liaIaPossible(env) {
 /** Agents que Lia peut consulter : professeurs pilotes (EQUIPE_AGENTS_ACTIFS) et agents ouverts (AGENTS_ACTIFS). */
 export function agentsConsultables(env) {
   const c = lireConfiguration(env);
-  return [...c.EQUIPE_AGENTS_ACTIFS.filter((id) => PROFS.has(id)), ...c.AGENTS_ACTIFS.filter((id) => MISSIONS_AGENTS[id])];
+  // Capacités bornées (ADR 0050) : seul un agent qui a la capacité « avis » peut être consulté.
+  return [...c.EQUIPE_AGENTS_ACTIFS.filter((id) => PROFS.has(id)), ...c.AGENTS_ACTIFS.filter((id) => MISSIONS_AGENTS[id]?.capacites?.includes("avis"))];
 }
 
 /** État public (`/api/llm/status`) : disponibilité, agents consultables, nombre de consultations par message. */

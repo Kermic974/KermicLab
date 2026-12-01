@@ -1,0 +1,39 @@
+{
+  "id": "constructeur-cahiers",
+  "version": "1.0.0",
+  "nom": "Constructeur de cahiers",
+  "role": "service",
+  "mention": "constructeur-cahiers",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Construit des cahiers (cours, exemples, exercices) à partir des notions choisies, avec quota par jour.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/constructeur-cahiers.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_constructeur-cahiers",
+  "active_par_defaut": false,
+  "sphere": "cahiers",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "generation-cahier",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "catalogue",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "constructeur-cahier-v2"
+  ]
+}

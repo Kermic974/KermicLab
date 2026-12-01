@@ -1,0 +1,44 @@
+{
+  "id": "copilote-enseignant",
+  "version": "1.0.0",
+  "nom": "Copilote enseignant",
+  "role": "service",
+  "mention": "copilote-enseignant",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Synthèse de classe et groupes de besoin à partir des bilans partagés (notions à revoir), sans IA par défaut.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/copilote-enseignant.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_copilote-enseignant",
+  "active_par_defaut": false,
+  "sphere": "espaces",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "synthese-classe",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "groupes-besoin",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "groupes-besoin",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "copilote-enseignant"
+  ],
+  "validation_requise": true
+}

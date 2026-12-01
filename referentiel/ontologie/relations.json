@@ -30,6 +30,7 @@
     "RECOMMENDS": { "domaine": ["agent"], "portee": ["page", "lab", "jeu", "metier", "agent", "notion"], "acyclique": false, "sens": "L'agent oriente vers la cible." },
     "HANDOFF_TO": { "domaine": ["agent"], "portee": ["agent"], "acyclique": false, "sens": "L'agent peut consulter la cible ou lui passer le relais." },
     "GOVERNS": { "domaine": ["agent", "politique"], "portee": ["agent", "capacite"], "acyclique": false, "sens": "La source encadre la cible." },
+    "AUDITS": { "domaine": ["agent"], "portee": ["agent"], "acyclique": false, "sens": "La source contrôle la qualité ou la conformité de la cible." },
     "RELATED_TO": { "domaine": ["*"], "portee": ["*"], "acyclique": false, "sens": "Proximité sans orientation pédagogique." }
   }
 }

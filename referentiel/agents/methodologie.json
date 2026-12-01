@@ -1,0 +1,39 @@
+{
+  "id": "methodologie",
+  "version": "1.0.0",
+  "nom": "Méthodologie et révisions",
+  "role": "service",
+  "mention": "methodologie",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Cartes de révision et répétition espacée tirées des exercices réussis.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/methodologie.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_methodologie",
+  "active_par_defaut": false,
+  "sphere": "cahiers",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "repetition-espacee",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "micro-quiz",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "conseiller-methodologie"
+  ]
+}

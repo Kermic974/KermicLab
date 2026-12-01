@@ -1,0 +1,44 @@
+{
+  "id": "ai-gateway",
+  "version": "1.0.0",
+  "nom": "AI Gateway",
+  "role": "service",
+  "mention": "ai-gateway",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Passerelle unique vers les modèles (Cloudflare AI Gateway) : alias, journalisation désactivée, cache désactivé pour les données d'élèves.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/ai-gateway.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_ai-gateway",
+  "active_par_defaut": false,
+  "sphere": "gouvernance",
+  "nature": "arriere-plan",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "routage-modeles",
+      "niveau_risque": "eleve"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "constructeur-cahiers",
+      "type": "GOVERNS",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "ai-gateway-cloudflare"
+  ]
+}

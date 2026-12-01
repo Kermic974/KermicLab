@@ -1,0 +1,53 @@
+{
+  "id": "quotas",
+  "version": "1.0.0",
+  "nom": "Quotas et budgets",
+  "role": "service",
+  "mention": "quotas",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Quotas d'échanges par jour et budgets de tokens par offre, campagne de charge comprise.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/quotas.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_quotas",
+  "active_par_defaut": false,
+  "sphere": "harness",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "quotas",
+      "niveau_risque": "moyen"
+    },
+    {
+      "code": "budget-tokens",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "constructeur-cahiers",
+      "type": "GOVERNS",
+      "statut": "actif"
+    },
+    {
+      "cible": "defi-express",
+      "type": "GOVERNS",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "gestionnaire-quotas"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "lecteur-vocal",
+  "version": "1.0.0",
+  "nom": "Lecteur vocal",
+  "role": "service",
+  "mention": "lecteur-vocal",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Lecture à voix haute par la synthèse vocale du navigateur (aucune donnée envoyée).",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/lecteur-vocal.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_lecteur-vocal",
+  "active_par_defaut": false,
+  "sphere": "gouvernance",
+  "nature": "service",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "synthese-vocale",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "boussole",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "lecteur-vocal-tts"
+  ]
+}
