@@ -67,3 +67,26 @@ test("recommandation : raisons traduites en français et en anglais", async () =
     for (const cle of ["recoRevisionSurTitre", "recoReviser", "recoNote"]) assert.ok(textes[cle], `${langue} : ${cle}`);
   }
 });
+
+test("lacune (ADR 0050, lot E2) : prérequis non acquis d'une notion en cours ou à travailler, explication fournie", async () => {
+  const { recommander, ALGORITHME } = await import("../../web/recommandation.js");
+  const { confianceMaitrise, preuvesNotion, TAXONOMIE } = await import("../../web/evenements.js");
+  const notions = [
+    { id: "partage", titre: "Partager", matiere: "mathematiques" },
+    { id: "fractions", titre: "Les fractions", matiere: "mathematiques", prerequis: ["partage"] }
+  ];
+  const etats = { partage: "decouverte", fractions: "en-cours" };
+  const r = recommander({ notions, maitrise: (id) => ({ etat: etats[id] }), preuves: (id) => ({ niveau: "faible", id }) });
+  assert.equal(r.notion.id, "partage");
+  assert.equal(r.raison.cle, "recoLacune");
+  assert.deepEqual(r.explication, { algorithme: ALGORITHME, regle: "lacune", cible: "fractions", prerequis: "partage", etatPrerequis: "decouverte", preuves: { niveau: "faible", id: "fractions" } });
+  const viaTest = recommander({ notions, maitrise: (id) => ({ etat: id === "fractions" ? "non-commencee" : "decouverte" }), aTravailler: ["fractions"] });
+  assert.equal(viaTest.raison.cle, "recoLacune", "le positionnement suffit à viser une notion");
+  // Confiance : peu de preuves → faible ; réussites avec indice → jamais forte.
+  const n = { validations: 2, exercices: { a: { reponses: 2, reussi: true, apresIndice: false }, b: { reponses: 1, reussi: true, apresIndice: false } } };
+  assert.deepEqual(preuvesNotion(n), { reponses: 3, tentes: 2, reussis: 2, apresIndice: 0, validations: 2 });
+  assert.equal(confianceMaitrise(n).niveau, "forte");
+  assert.equal(confianceMaitrise({ exercices: { a: { reponses: 1, reussi: true, apresIndice: true } } }).niveau, "faible");
+  assert.equal(confianceMaitrise({ validations: 3, exercices: { a: { reponses: 1, reussi: true, apresIndice: true } } }).niveau, "moyenne");
+  assert.equal(TAXONOMIE.reponse, "QUESTION_ANSWERED");
+});

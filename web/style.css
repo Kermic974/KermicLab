@@ -1830,3 +1830,10 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .apercu-notion figcaption { font-size: .78rem; font-weight: 700; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
 .apercu-notion blockquote { margin: 0; }
 .carte-maquette iframe[hidden] { display: none; }
+/* Maîtrise explicable (ADR 0050, lot E2) : « Pourquoi cette suggestion ? ». */
+.explication-reco { margin-top: 6px; font-size: .88rem; }
+.explication-reco summary { cursor: pointer; color: var(--accent-doux-texte); min-height: 32px; display: flex; align-items: center; }
+.explication-reco dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 0; }
+.explication-reco dt { color: var(--doux); }
+.explication-reco dd { margin: 0; min-width: 0; }
+@media (max-width: 720px) { .explication-reco dl { grid-template-columns: 1fr; } }

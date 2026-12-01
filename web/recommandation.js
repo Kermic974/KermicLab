@@ -14,10 +14,12 @@ const rangNiveau = (n) => {
  * Règles, dans cet ordre :
  *   1. Révision due : la notion « à revoir » dont la révision est la plus ancienne (puis par identifiant).
  *      Raison : `recoRevision` { titre, date }.
- *   2. Prochaine notion : une notion pas encore acquise dont TOUS les prérequis (au moins un) sont acquis
+ *   2. Lacune (ADR 0050) : une notion en cours ou à travailler (positionnement) dont un prérequis n'est pas acquis →
+ *      ce prérequis. Raison : `recoLacune` { prerequis, titre }.
+ *   3. Prochaine notion : une notion pas encore acquise dont TOUS les prérequis (au moins un) sont acquis
  *      (maîtrisés ou à revoir). Départage : même matière que la dernière notion ouverte, puis niveau de début le plus
  *      jeune, puis ordre du catalogue. Raison : `recoPrerequis` { prerequis } (titres des prérequis).
- *   3. Sinon : null (l'accueil garde sa suggestion habituelle).
+ *   4. Sinon : null (l'accueil garde sa suggestion habituelle).
  *
  * @param {object} donnees
  * @param {Array}  donnees.notions     catalogue : { id, titre, matiere, niveaux?, prerequis? } (ordre du catalogue)
@@ -25,7 +27,9 @@ const rangNiveau = (n) => {
  * @param {string} [donnees.matiere]   matière de la dernière notion ouverte
  * @returns {{ notion: object, raison: { cle: string, variables: object } } | null}
  */
-export function recommander({ notions, maitrise: maitriseDe, matiere }) {
+export const ALGORITHME = "kermiclab-reco-v2";
+
+export function recommander({ notions, maitrise: maitriseDe, matiere, aTravailler = [], preuves = () => null }) {
   const liste = (notions ?? []).filter((n) => n && typeof n.id === "string" && n.matiere !== "jeux");
   const parId = new Map(liste.map((n) => [n.id, n]));
   const maitrise = new Map(liste.map((n) => [n.id, maitriseDe(n.id)]));
@@ -34,7 +38,22 @@ export function recommander({ notions, maitrise: maitriseDe, matiere }) {
     .sort((a, b) => maitrise.get(a.id).revision.localeCompare(maitrise.get(b.id).revision) || a.id.localeCompare(b.id));
   if (aRevoir.length) {
     const n = aRevoir[0];
-    return { notion: n, raison: { cle: "recoRevision", variables: { titre: n.titre, date: maitrise.get(n.id).revision } } };
+    return { notion: n, raison: { cle: "recoRevision", variables: { titre: n.titre, date: maitrise.get(n.id).revision } }, explication: { algorithme: ALGORITHME, regle: "revision", preuves: preuves(n.id) } };
+  }
+
+  // Règle 2 (ADR 0050, lot E2) : lacune. Une notion en cours, ou à travailler d'après le dernier test de positionnement,
+  // dont un prérequis n'est pas acquis : le prérequis d'abord (sa page remédie la notion, arête REMEDIATES).
+  const enTravail = [...new Set([...aTravailler, ...liste.filter((n) => maitrise.get(n.id).etat === "en-cours").map((n) => n.id)])]
+    .map((id) => parId.get(id)).filter(Boolean);
+  for (const cible of enTravail) {
+    const faible = (cible.prerequis ?? []).map((p) => parId.get(p)).find((p) => p && !acquise(maitrise.get(p.id).etat));
+    if (faible) {
+      return {
+        notion: faible,
+        raison: { cle: "recoLacune", variables: { prerequis: faible.titre, titre: cible.titre } },
+        explication: { algorithme: ALGORITHME, regle: "lacune", cible: cible.id, prerequis: faible.id, etatPrerequis: maitrise.get(faible.id).etat, preuves: preuves(cible.id) }
+      };
+    }
   }
 
   const ordre = new Map(liste.map((n, i) => [n.id, i]));
@@ -46,7 +65,7 @@ export function recommander({ notions, maitrise: maitriseDe, matiere }) {
     || rangNiveau(a) - rangNiveau(b) || ordre.get(a.id) - ordre.get(b.id));
   if (candidates.length) {
     const n = candidates[0];
-    return { notion: n, raison: { cle: "recoPrerequis", variables: { prerequis: n.prerequis.map((p) => parId.get(p).titre) } } };
+    return { notion: n, raison: { cle: "recoPrerequis", variables: { prerequis: n.prerequis.map((p) => parId.get(p).titre) } }, explication: { algorithme: ALGORITHME, regle: "prerequis-acquis", prerequis: n.prerequis } };
   }
   return null;
 }

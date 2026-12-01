@@ -9022,14 +9022,42 @@ function rendreReprendre() {
 function recommandationCourante() {
   const derniere = notionParId(etat.progres?.derniereNotion);
   const jour = progression.jourLocal();
+  // Lot E2 : notions à travailler d'après le dernier test de positionnement, et preuves de chaque notion.
+  const dernier = [...(etat.positionnement?.tests ?? [])].filter((x) => x.termine).at(-1);
+  const classement = dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : {};
   return recommandation.recommander({
     notions: etat.notions, matiere: derniere ? matiereDe(derniere) : undefined,
-    maitrise: (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour)
+    maitrise: (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour),
+    aTravailler: Object.keys(classement).filter((id) => classement[id] !== "acquis"),
+    preuves: (id) => evenements.confianceMaitrise(etat.evenements?.notions?.[id])
   });
+}
+
+/**
+ * « Pourquoi cette suggestion ? » (ADR 0050, lot E2) : la règle appliquée, la notion visée, l'état du prérequis et les
+ * preuves (exercices réussis, validations, aides) avec la confiance qui en découle, et la version de l'algorithme.
+ */
+function explicationReco(x) {
+  if (!x?.algorithme) return null;
+  const details = element("details", { classe: "explication-reco" });
+  details.append(element("summary", { cle: "recoPourquoi" }));
+  const dl = element("dl");
+  const ligne = (cle, valeur) => { if (valeur !== undefined && valeur !== null && valeur !== "") dl.append(element("dt", { cle }), element("dd", { texte: String(valeur) })); };
+  ligne("recoRegle", t(`recoRegle_${x.regle}`));
+  if (x.cible) ligne("recoCible", notionParId(x.cible)?.titre ?? x.cible);
+  if (x.etatPrerequis) ligne("recoEtatPrerequis", t(`maitrise_${x.etatPrerequis}`));
+  if (x.preuves) {
+    ligne("recoPreuves", t("recoPreuvesDetail", { reussis: x.preuves.reussis, validations: x.preuves.validations, aides: x.preuves.apresIndice }));
+    ligne("recoConfiance", t(`recoConfiance_${x.preuves.niveau}`));
+  }
+  ligne("recoAlgorithme", x.algorithme);
+  details.append(dl);
+  return details;
 }
 
 /** Raison affichée d'une recommandation, traduite (titres en liste naturelle, date lisible). */
 function texteRaison({ cle, variables }) {
+  if (cle === "recoLacune") return t(cle, variables);
   if (cle === "recoPrerequis") {
     const liste = new Intl.ListFormat(etat.langue, { type: "conjunction" }).format(variables.prerequis.map((p) => `« ${p} »`));
     return t(cle, { prerequis: liste });
@@ -9068,6 +9096,8 @@ function rendreSuggestion() {
     b.addEventListener("click", () => ouvrirNotion(reco.notion));
     encart.append(b);
     zone.append(encart, element("p", { classe: "doux petit", cle: "recoNote" }));
+    const explication = explicationReco(reco.explication);
+    if (explication) zone.append(explication);
     return;
   }
   const n = prochaineNotion();
