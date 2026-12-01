@@ -2215,5 +2215,13 @@
   "univers_espaces": "Mes espaces",
   "universAide_espaces": "Famille, classe et compte",
   "univers_gouvernance": "Confiance",
-  "universAide_gouvernance": "Tes données, la modération, nos engagements"
+  "universAide_gouvernance": "Tes données, la modération, nos engagements",
+  "equipeDemanderProfesseur": "Demander au professeur",
+  "equipeDemanderA": "Demander à {nom}",
+  "equipeEcouter": "Écouter",
+  "equipeRecommanderTitre": "Recommander un professeur numérique",
+  "equipeRecommanderAide": "Choisis un professeur et donne ce lien à ta classe : il ouvre directement sa fiche. Tu ne vois jamais les conversations des élèves.",
+  "equipeRecommanderChoix": "Professeur numérique",
+  "equipeLienCopie": "Lien copié.",
+  "equipeLienSelectionne": "Lien sélectionné : copie-le avec Ctrl+C."
 }

@@ -4,6 +4,25 @@ Statut : **arbitrée par le propriétaire le 2026-11-30** ([ADR 0047](../decisio
 configuration de production modifiés à ce stade.
 Espace concerné : onglet **Éducation** (`web/app.js`, destination `education`).
 
+## État au 2026-11-30 — phases 2 et 3 livrées (code), conversation toujours désactivée
+
+Les quatre phases du §10 sont livrées dans le code. L'ouverture aux élèves reste une décision du propriétaire, professeur par
+professeur (`EQUIPE_AGENTS_ACTIFS`), après la réussite de ses évaluations (actions manuelles).
+
+- **Phase 2** : chaque notion ouverte (bulle) propose « Demander au professeur » : le professeur qui la couvre, celui de
+  « Ma classe » d'abord, s'ouvre dans Éducation avec la notion transmise à la conversation. Le passage entre professeurs
+  (phase 1) reste confirmé par l'élève. Jeux d'évaluation de 20 cas pour **les 22 professeurs** (primaire, collège,
+  lycée) : `referentiel/equipe-professorale/evaluations/`.
+- **Phase 3** :
+  - lecture à voix haute de chaque réponse (« Écouter », synthèse vocale du navigateur, plus lente au CP et au CE1, aucun
+    appel réseau) ;
+  - lien profond `?professeur=<id>#education` qui ouvre la fiche d'un professeur ; dans l'espace Professeur (Mes classes),
+    l'enseignant choisit un professeur numérique et copie ce lien pour sa classe ; il ne voit jamais les conversations ;
+  - le lycée est couvert par les mêmes mécanismes (8 professeurs, jeux d'évaluation compris).
+- **Écarts comblés** : le coût de l'équipe entre dans l'estimation financière du back-office (module `equipe`, Claude Haiku,
+  ratio entrée/sortie 6, mesuré par la télémétrie du skill) ; la détection de la détresse reconnaît davantage de
+  formulations d'enfants (« je veux mourir », « personne ne m'aime », « on me harcèle »…), à relire par le propriétaire.
+
 ## État au 2026-11-30 — phase 1 prête, désactivée
 
 Le code de la conversation est livré et **désactivé** (`EQUIPE_PROFESSORALE_ACTIVE=false`) :
@@ -304,8 +323,8 @@ Conforme à AGENTS.md §4 et aux chantiers existants (ADR 0016, 0019, 0026) :
 |---|---|---|
 | 0 | Schéma, 22 fiches, `check:equipe`, trombinoscope (onglet Éducation et `/equipe`) et mode déterministe ; portraits dès qu'ils sont fournis | non |
 | 1 | Fonctionnalité `ia.equipe` et limite `equipeJour`, route, skill, sortie structurée, évaluations ; pilote `prof-cm2` et `prof-college-maths` derrière l'interrupteur | oui, pilote |
-| 2 | Autres agents du primaire et du collège, passage entre professeurs, entrée depuis les pages de notion | oui |
-| 3 | Lycée, lecture vocale, lien avec l'espace Professeur | oui |
+| 2 | Autres agents du primaire et du collège, passage entre professeurs, entrée depuis les pages de notion | oui — **livrée** |
+| 3 | Lycée, lecture vocale, lien avec l'espace Professeur | oui — **livrée** |
 
 ## 11. Arbitrages du propriétaire (2026-11-30)
 

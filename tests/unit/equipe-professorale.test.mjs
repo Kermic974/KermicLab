@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
-  couvre, etapeDe, intitule, mentionImage, notionsDuProfesseur, professeursDeLaClasse, publier, sectionEquipeHtml, verifierFiches
+  couvre, etapeDe, intitule, lienProfesseur, mentionImage, professeurDeLAdresse, professeurDeLaNotion, notionsDuProfesseur, professeursDeLaClasse, publier, sectionEquipeHtml, verifierFiches
 } from "../../web/equipe-professorale.js";
 import { controlerEquipe, lireFiches } from "../../scripts/check-equipe.mjs";
 
@@ -87,4 +87,19 @@ test("page /equipe : section statique échappée, intitulés et portraits locaux
   assert.match(html, /Leurs portraits sont des dessins\./);
   const piege = sectionEquipeHtml({ professeurs: [{ ...prof("prof-cm2"), nom: "<script>" }] }, textes);
   assert.ok(!piege.includes("<script>") && piege.includes("&lt;script&gt;"));
+});
+
+test("phases 2 et 3 : professeur d'une notion, lien profond et lecture de l'adresse", () => {
+  const notion = (niveau, matiere, classes) => ({ type: "notion", id: "n", niveau, matiere, ...(classes ? { classes } : {}) });
+  assert.equal(professeurDeLaNotion(donnees.professeurs, notion("primaire", "mathematiques", ["CM1", "CM2"]), "CM2").id, "prof-cm2", "celui de « Ma classe » d'abord");
+  assert.equal(professeurDeLaNotion(donnees.professeurs, notion("primaire", "mathematiques", ["CM1", "CM2"])).id, "prof-cm1", "sinon le premier");
+  assert.equal(professeurDeLaNotion(donnees.professeurs, notion("terminale", "philosophie")).id, "prof-lycee-philosophie");
+  assert.equal(professeurDeLaNotion(donnees.professeurs, notion("autres", "mathematiques")), null);
+  assert.equal(lienProfesseur("https://kermiclab.online/", "prof-cm2"), "https://kermiclab.online/?professeur=prof-cm2#education");
+  assert.equal(lienProfesseur("https://kermiclab.online/?x=1#jeux", "prof-cp"), "https://kermiclab.online/?professeur=prof-cp#education");
+  assert.throws(() => lienProfesseur("https://kermiclab.online/", "<script>"));
+  assert.equal(professeurDeLAdresse("?professeur=prof-cm2", donnees.professeurs), "prof-cm2");
+  assert.equal(professeurDeLAdresse("?professeur=prof-inconnu", donnees.professeurs), null);
+  assert.equal(professeurDeLAdresse("?professeur=%3Cscript%3E", donnees.professeurs), null);
+  assert.equal(professeurDeLAdresse("", donnees.professeurs), null);
 });

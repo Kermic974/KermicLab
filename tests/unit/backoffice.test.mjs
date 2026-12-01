@@ -558,7 +558,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
   const prof = etat.souscriptions[3];
   assert.equal(prof.prix.mode, "marge");
   assert.ok(Math.abs(prof.estimation.tauxMarge - 60) < 0.5, "prix calculé pour la marge visée");
-  assert.deepEqual(etat.tokensParGeneration, { defi: 1500, cahiers: 100000 });
+  assert.deepEqual(etat.tokensParGeneration, { defi: 1500, cahiers: 100000, equipe: 400 });
 
   const premium = { libelle: "Premium", statut: "projet", role: "parent", fonctionnalites: ["chat", "famille", "inconnue"],
     limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 5, enfantsMax: 6 }, usage: { joursActifsMois: 20, tauxUtilisation: 50 },
@@ -642,7 +642,7 @@ test("coûts fixes répartis entre les offres au prorata des abonnés visés ; m
 test("tarifs Cloudflare : fermé sans configuration, aperçu sans enregistrement ; télémétrie mesurée exposée", async () => {
   const etat = (await admin("GET", "/souscriptions")).donnees;
   assert.equal(etat.tarifsCloudflare, false);
-  assert.deepEqual(Object.keys(etat.telemetrie.mesures), ["tuteur", "defi", "cahiers"]);
+  assert.deepEqual(Object.keys(etat.telemetrie.mesures), ["tuteur", "defi", "cahiers", "equipe"]);
   const modeles = { tuteur: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", defi: "anthropic/claude-haiku-5.5", cahiers: "anthropic/claude-sonnet-5.5" };
   assert.deepEqual((await admin("POST", "/finances/tarifs-cloudflare", { modeles })).donnees, { erreur: "tarifs-cloudflare-non-configures" });
   Object.assign(env, { CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef", CLOUDFLARE_TARIFS_TOKEN: "jeton-de-lecture-workers-ai" });

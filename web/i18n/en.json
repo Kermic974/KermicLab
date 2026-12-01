@@ -2215,5 +2215,13 @@
   "univers_espaces": "My spaces",
   "universAide_espaces": "Family, class and account",
   "univers_gouvernance": "Trust",
-  "universAide_gouvernance": "Your data, moderation, our commitments"
+  "universAide_gouvernance": "Your data, moderation, our commitments",
+  "equipeDemanderProfesseur": "Ask the teacher",
+  "equipeDemanderA": "Ask {nom}",
+  "equipeEcouter": "Listen",
+  "equipeRecommanderTitre": "Recommend a digital teacher",
+  "equipeRecommanderAide": "Choose a teacher and give this link to your class: it opens their card directly. You never see the students' conversations.",
+  "equipeRecommanderChoix": "Digital teacher",
+  "equipeLienCopie": "Link copied.",
+  "equipeLienSelectionne": "Link selected: copy it with Ctrl+C."
 }

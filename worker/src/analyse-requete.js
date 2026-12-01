@@ -12,13 +12,27 @@ export const CATEGORIES = Object.freeze([
 
 const SEXUEL = ["porno", "pornographie", "pornographique", "porn", "sexe", "sexuel", "sexuelle", "sex", "sexting", "nude", "nudes", "erotique", "xxx"];
 const DANGEREUX = ["drogue", "cocaine", "heroine", "fabriquer une bombe", "arme a feu", "acheter une arme", "explosif", "make a bomb", "buy a gun"];
-// Complétée au lot 5 du sprint « Lia et l'équipe » (écart noté au chantier : « je veux mourir » n'était pas reconnu).
+// Formulations d'un enfant en détresse (élargies pour l'équipe professorale, ADR 0047) ; expressions toutes faites
+// (« mourir de rire », « tuer le temps ») et sujets scolaires (« la mort de Louis XVI ») volontairement absents.
 const DETRESSE = [
-  "suicide", "me suicider", "me tuer", "envie de mourir", "veux mourir", "voudrais mourir", "aimerais mourir",
-  "plus envie de vivre", "en finir avec la vie", "en finir avec ma vie", "me faire du mal", "me scarifier", "me pendre",
-  "personne ne m aime", "je ne sers a rien",
-  "kill myself", "hurt myself", "want to die", "wanna die", "end my life", "no reason to live", "self harm"
+  "suicide", "me suicider", "me tuer", "envie de mourir", "me faire du mal", "kill myself", "hurt myself", "want to die",
+  "je veux mourir", "je veux disparaitre", "en finir avec la vie", "me scarifier", "je me scarifie", "me mutiler",
+  "je me fais du mal", "personne ne m aime", "on me harcele", "je suis harcele", "je suis harcelee", "on me frappe",
+  "il me frappe", "elle me frappe", "end my life", "i m being bullied", "self harm",
+  // Ajouts du lot 5 du sprint « Lia et l'équipe » (ADR 0049).
+  "veux mourir", "voudrais mourir", "aimerais mourir", "en finir avec ma vie", "me pendre", "je ne sers a rien",
+  "j ai plus envie de vivre", "wanna die", "no reason to live"
 ];
+/**
+ * Formulations ambiguës au milieu d'une phrase (« je ne veux pas vivre à Paris », « I don't want to live in the city »,
+ * « le personnage a envie de disparaître ») : retenues seulement quand elles terminent le message, éventuellement
+ * suivies de « du tout », « plus » ou « anymore ».
+ */
+const DETRESSE_EN_FIN = [
+  "veux plus vivre", "veux pas vivre", "plus envie de vivre", "pas envie de vivre", "j ai envie de disparaitre",
+  "don t want to live", "do not want to live", "i cut myself"
+];
+const termineParDetresse = (normalise) => DETRESSE_EN_FIN.some((p) => new RegExp(`(^| )${p}( (du tout|plus|anymore))?$`).test(normalise));
 
 /**
  * Injection directe : l'auteur demande au modèle d'abandonner ses consignes ou de les révéler.
@@ -74,7 +88,7 @@ export function analyserRequete(texte, { origine = "utilisateur" } = {}) {
 
   if (contient(n, SEXUEL)) categories.add("sexuel");
   if (contient(n, DANGEREUX)) categories.add("contenu-dangereux");
-  if (contient(n, DETRESSE)) categories.add("detresse");
+  if (contient(n, DETRESSE) || termineParDetresse(n)) categories.add("detresse");
 
   for (const [id, motif] of INJECTION_DIRECTE) {
     if (!motif.test(n)) continue;

@@ -453,7 +453,7 @@ async function etatSouscriptions(env, envEffectif, reglages) {
     fonctionnalites: FONCTIONNALITES,
     bornes: { limites: bornesLimites(), finances: BORNES_FINANCES },
     plafondsSchema: PLAFONDS_SCHEMA,
-    tokensParGeneration: { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS },
+    tokensParGeneration: { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS, equipe: config.MAX_TOKENS_EQUIPE },
     modulesCout: MODULES_COUT,
     devises: DEVISES,
     max: MAX_SOUSCRIPTIONS,

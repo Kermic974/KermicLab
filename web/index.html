@@ -1411,6 +1411,18 @@
           <h3 id="classes-liste-titre" data-i18n="profMesClasses"></h3>
           <p id="classes-vide" class="doux" data-i18n="profAucuneClasse" hidden></p>
           <div id="classes-liste" class="ef-enfants grille-cartes"></div>
+          <!-- Équipe professorale, phase 3 (ADR 0047) : lien vers un professeur numérique, à donner à la classe ; aucun suivi des conversations. -->
+          <section id="classes-equipe" class="prof-lien carte" aria-labelledby="classes-equipe-titre" hidden>
+            <h4 id="classes-equipe-titre" data-i18n="equipeRecommanderTitre"></h4>
+            <p class="doux petit" data-i18n="equipeRecommanderAide"></p>
+            <label for="classes-equipe-choix" class="etiquette-champ" data-i18n="equipeRecommanderChoix"></label>
+            <select id="classes-equipe-choix"></select>
+            <div class="champ-ligne">
+              <input id="classes-equipe-url" type="text" readonly aria-labelledby="classes-equipe-titre">
+              <button type="button" class="bouton" id="classes-equipe-copier" data-i18n="profCopier"></button>
+            </div>
+            <p class="doux petit" id="classes-equipe-etat" role="status"></p>
+          </section>
           <details id="classes-ajout" class="famille-ajout">
             <summary data-i18n="profNouvelleClasse"></summary>
             <form id="formulaire-classe" class="formulaire-profil formulaire-prof" novalidate>
@@ -1624,6 +1636,7 @@
       <p class="sur-titre" id="bulle-contexte"></p>
       <h2 id="bulle-titre"></h2>
       <div id="bulle-labs-associes" class="outil-actions" hidden></div>
+      <button type="button" class="secondaire petit-bouton bulle-professeur" id="bulle-professeur" hidden><span data-i18n="equipeDemanderProfesseur"></span></button>
       <p id="bulle-relecture-badge" class="relecture-badge" hidden></p>
       <!-- Navigation entre notions sans quitter la bulle : retour, ce qui vient avant, ce qui vient après. -->
       <nav id="bulle-navigation" class="bulle-navigation" data-i18n-aria="bulleNavigationAria" hidden></nav>

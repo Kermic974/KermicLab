@@ -1441,7 +1441,7 @@ async function ecranSouscriptions() {
           } }, "Reprendre la mesure"));
       } }
     ], prixModeles),
-    h("p", { class: "doux petit", text: `Taille maximale d'une génération (registre) : défi ${nombre(etat.tokensParGeneration.defi)} tokens, cahier ${nombre(etat.tokensParGeneration.cahiers)} tokens. Le tuteur consomme le budget de tokens de la session.` }),
+    h("p", { class: "doux petit", text: `Taille maximale d'une génération (registre) : défi ${nombre(etat.tokensParGeneration.defi)} tokens, cahier ${nombre(etat.tokensParGeneration.cahiers)} tokens, réponse de l'équipe professorale ${nombre(etat.tokensParGeneration.equipe ?? 0)} tokens. Le tuteur consomme le budget de tokens de la session.` }),
     h("div", { class: "admin-ligne" },
       h("button", { type: "button", class: "bouton", onclick: () => { lireFinances(); agir(() => api("PUT", "/finances", { finances }), "Hypothèses financières enregistrées."); } }, "Enregistrer les hypothèses"),
       h("button", { type: "button", class: "secondaire", onclick: () => agir(() => api("PUT", "/finances", { reinitialiser: true }), "Hypothèses par défaut rétablies.") }, "Rétablir les valeurs par défaut")));

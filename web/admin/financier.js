@@ -10,7 +10,9 @@
 export const MODULES_COUT = Object.freeze({
   tuteur: Object.freeze({ libelle: "Tuteur IA", limite: "tokensSession", fonctionnalite: "ia.tuteur" }),
   defi: Object.freeze({ libelle: "Défi express généré", limite: "defisJour", fonctionnalite: "ia.defi" }),
-  cahiers: Object.freeze({ libelle: "Cahiers enrichis", limite: "cahiersJour", fonctionnalite: "ia.cahiers" })
+  cahiers: Object.freeze({ libelle: "Cahiers enrichis", limite: "cahiersJour", fonctionnalite: "ia.cahiers" }),
+  // Équipe professorale (ADR 0047) : un échange = une réponse de Claude Haiku, consignes et historique en entrée.
+  equipe: Object.freeze({ libelle: "Équipe professorale", limite: "equipeJour", fonctionnalite: "ia.equipe" })
 });
 
 /**
@@ -34,7 +36,8 @@ export const FINANCES_PAR_DEFAUT = Object.freeze({
   modeles: Object.freeze({
     tuteur: Object.freeze({ modele: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", entree: 0.29, sortie: 2.25, cache: 0.29, ratio: 4, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
     defi: Object.freeze({ modele: "anthropic/claude-haiku-5.5", entree: 0.10, sortie: 0.50, cache: 0.01, ratio: 1, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
-    cahiers: Object.freeze({ modele: "anthropic/claude-sonnet-5.5", entree: 2, sortie: 10, cache: 0.2, ratio: 0.2, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 })
+    cahiers: Object.freeze({ modele: "anthropic/claude-sonnet-5.5", entree: 2, sortie: 10, cache: 0.2, ratio: 0.2, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 }),
+    equipe: Object.freeze({ modele: "anthropic/claude-haiku-5.5", entree: 0.10, sortie: 0.50, cache: 0.01, ratio: 6, partCache: 0, fraisPlateforme: 0, tokensParAppel: 0 })
   }),
   coutsFixes: Object.freeze([
     Object.freeze({ libelle: "Cloudflare Workers Paid", montant: 5 }),
@@ -98,7 +101,8 @@ export function validerFinances(brut) {
   finances.coutsFixesMensuels = arrondi(finances.coutsFixes.reduce((t, p) => t + p.montant, 0));
   if (!dansBornes(finances.coutsFixesMensuels, BORNES_FINANCES.coutsFixesMensuels)) return { ok: false, code: "hors-bornes:coutsFixesMensuels" };
   for (const module of Object.keys(MODULES_COUT)) {
-    const m = brut?.modeles?.[module] ?? {};
+    // Module ajouté après l'enregistrement des hypothèses (équipe professorale) : ses valeurs par défaut.
+    const m = brut?.modeles?.[module] ?? (module === "equipe" ? FINANCES_PAR_DEFAUT.modeles.equipe : {});
     const defaut = FINANCES_PAR_DEFAUT.modeles[module];
     const valeur = (cle) => n(m[cle] ?? defaut[cle]);
     const prix = {
@@ -138,7 +142,7 @@ export function coutParToken({ entree, sortie, ratio, cache = entree, partCache 
  */
 export function taillesGeneration(finances, tokensParGeneration = {}) {
   const taille = (module) => finances.modeles[module]?.tokensParAppel > 0 ? finances.modeles[module].tokensParAppel : (tokensParGeneration[module] ?? 0);
-  return { defi: taille("defi"), cahiers: taille("cahiers") };
+  return { defi: taille("defi"), cahiers: taille("cahiers"), equipe: taille("equipe") };
 }
 
 /**
@@ -157,15 +161,18 @@ export function coutVariable({ limites, usage, fonctionnalites }, finances, toke
   const tokensParMois = {
     tuteur: jours * limites.tokensSession,
     defi: jours * limites.defisJour * tokensParGeneration.defi,
-    cahiers: cahiersMois * tokensParGeneration.cahiers
+    cahiers: cahiersMois * tokensParGeneration.cahiers,
+    equipe: jours * (limites.equipeJour ?? 0) * tokensParGeneration.equipe
   };
   const parModule = {};
   let plafond = 0;
   for (const module of Object.keys(MODULES_COUT)) {
     const tokensMois = inclus(module) ? tokensParMois[module] : 0;
-    const cout = tokensMois * coutParToken(finances.modeles[module]);
+    // Hypothèses enregistrées avant l'ajout d'un module : ses prix par défaut.
+    const prix = finances.modeles[module] ?? FINANCES_PAR_DEFAUT.modeles[module];
+    const cout = tokensMois * coutParToken(prix);
     plafond += cout;
-    parModule[module] = { inclus: inclus(module), tokensMoisPlafond: tokensMois, coutMillion: arrondi(coutParToken(finances.modeles[module]) * 1e6, 4), plafond: arrondi(cout, 4), estime: arrondi(cout * usage.tauxUtilisation / 100, 4) };
+    parModule[module] = { inclus: inclus(module), tokensMoisPlafond: tokensMois, coutMillion: arrondi(coutParToken(prix) * 1e6, 4), plafond: arrondi(cout, 4), estime: arrondi(cout * usage.tauxUtilisation / 100, 4) };
   }
   return { parModule, plafond: arrondi(plafond, 4), estime: arrondi(plafond * usage.tauxUtilisation / 100, 4) };
 }

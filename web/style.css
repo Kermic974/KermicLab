@@ -863,6 +863,7 @@ dialog.bulle-lab[open] { display: flex; }
 .bulle-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .bulle-actions .bouton-lien { padding: 7px 12px; font-size: .88rem; }
 .bulle-actions .bouton-lien::after { content: "↗"; }
+.bulle-professeur { margin-top: 6px; }
 #bulle-cadre { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; display: block; }
 .bulle-pied { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--bord); background: var(--surface-2); }
 .bulle-pied .bouton { min-height: 40px; }
@@ -1010,6 +1011,10 @@ main.equipe { max-width: 960px; }
 .equipe-formulaire textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; padding: 8px 10px; border: 1px solid var(--bord-fort); border-radius: 10px; background: var(--surface); color: var(--texte); }
 .equipe-etat { min-height: 1.2em; margin: 6px 0 0; }
 .equipe-effacer { margin-top: 4px; }
+.equipe-ecouter { margin-top: 4px; font-size: .85rem; }
+#classes-equipe { margin-top: 1rem; display: grid; gap: 8px; }
+#classes-equipe h4 { margin: 0; }
+#classes-equipe select { max-width: 100%; }
 .equipe-bientot { margin: 1rem 0 0; padding: 10px 12px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface-2); }
 @media (max-width: 480px) {
   .equipe-fiche-tete { grid-template-columns: 1fr auto; }

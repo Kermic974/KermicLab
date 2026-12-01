@@ -217,6 +217,12 @@ test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et
   const carte = page.locator(".prof-classe").first();
   await carte.waitFor();
   assert.match(await carte.textContent(), /4e B/);
+  // Équipe professorale, phase 3 (ADR 0047) : lien vers un professeur numérique, à donner à la classe.
+  const recommandation = page.locator("#classes-equipe");
+  await recommandation.waitFor();
+  assert.match(await page.locator("#classes-equipe-url").inputValue(), /\?professeur=prof-cp#education$/);
+  await page.selectOption("#classes-equipe-choix", "prof-college-maths");
+  assert.match(await page.locator("#classes-equipe-url").inputValue(), /\?professeur=prof-college-maths#education$/);
   await carte.locator("[data-classe-lien]").click();
   await page.locator("#classes-lien-simuler").waitFor();
   await page.click("#classes-lien-simuler");
