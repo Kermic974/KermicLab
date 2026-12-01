@@ -11,6 +11,7 @@ import { analyserRequete } from "./analyse-requete.js";
 import { analyser } from "./moderation.js";
 import { couvre } from "../../web/equipe-professorale.js";
 import { normaliserResume, pourAgent, resumeVide } from "../../web/progression-agents.js";
+import { versionAgent } from "./agents-observes.js";
 
 export const FONCTIONNALITE_EQUIPE = "ia.equipe";
 const TYPE_COMPTE = "compte-local";
@@ -208,7 +209,7 @@ async function offreDuCompte(env, compteId, { attributionDuCompte, chargerReglag
  * Réponses : codes stables (`erreur`) que l'interface traduit ; jamais le texte de l'élève dans un journal.
  */
 export async function traiterEquipe(requete, env, outils) {
-  const { compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies, appeler, catalogue, journaliser } = outils;
+  const { compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies, appeler, catalogue, journaliser, observer = { execution() {}, passage() {} } } = outils;
   const config = lireConfiguration(env);
   const refus = (statut, erreur, extra = {}) => ({ statut, donnees: { erreur, ...extra } });
   if (!equipeIaPossible(env)) return refus(503, "equipe-indisponible");
@@ -272,6 +273,7 @@ export async function traiterEquipe(requete, env, outils) {
     schema: SCHEMA_EQUIPE, maxTokens: config.MAX_TOKENS_EQUIPE, cleModele: "MODELE_EQUIPE", nomSchema: "reponse_professeur"
   };
   let generation, resultat;
+  const debut = Date.now();
   try {
     generation = await appeler(env, demande);
     if (!generation?.refus) resultat = normaliserReponseEquipe(generation.contenu, { fiche, perimetre, actifs });
@@ -280,6 +282,9 @@ export async function traiterEquipe(requete, env, outils) {
   } finally {
     await libererEchangeEquipe(env, session.compteId).catch(() => console.error("llm libération équipe indisponible"));
   }
+  // Observation (ADR 0050) : exécution du professeur et passage proposé vers un collègue ; compteurs sans texte.
+  observer.execution({ agent: fiche.id, modele: config.MODELE_EQUIPE, statut: generation?.refus ? "refus" : resultat ? "valide" : "invalide", tokensSortie: generation?.tokensSortie, dureeMs: Date.now() - debut });
+  if (resultat?.passageA) observer.passage({ source: fiche.id, cible: resultat.passageA, type: "HANDOFF_TO" });
   if (generation?.refus) return { statut: 200, donnees: { type: "refus", code: "inapproprie", quota } };
   if (!resultat) {
     journaliser({ type: "erreur", langue, routage: "equipe", detail: "sortie-invalide" });
@@ -291,7 +296,7 @@ export async function traiterEquipe(requete, env, outils) {
     donnees: {
       ...resultat, agent: fiche.id, quota,
       llm: {
-        fournisseur: "cloudflare-ai-gateway", modele: config.MODELE_EQUIPE,
+        fournisseur: "cloudflare-ai-gateway", modele: config.MODELE_EQUIPE, harness: { prompt: "equipe-professorale-v1", version: fiche.version, versionAgent: versionAgent(fiche.id) },
         tokensSortie: Number.isSafeInteger(generation?.tokensSortie) ? generation.tokensSortie : null,
         pseudonymisation: { appliquee: true, remplacements: generation?.pseudonymisations ?? 0 }
       }

@@ -20,6 +20,7 @@ import { normaliser as normaliserTexte } from "./texte.js";
 import { sourceDonnees } from "./guide.js";
 import { FONCTIONNALITE_EQUIPE, intituleEquipe, libererEchangeEquipe, reserverEchangeEquipe, echangesEquipeUtilises } from "./equipe-llm.js";
 import { GROUPE_DEFAUT, membresDuGroupe, validerDestinataires } from "../../web/agents.js";
+import { versionAgent } from "./agents-observes.js";
 import { couvre } from "../../web/equipe-professorale.js";
 import { TYPES_ACTION, MAX_ACTIONS, actionsValides, normaliserResume, pourAgent, resumeVide } from "../../web/progression-agents.js";
 
@@ -325,7 +326,7 @@ const entier = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
  */
 export async function traiterLia(requete, env, outils) {
   const { compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies, appeler,
-    catalogue, entrees, routerLocal, origine, journaliser, noterQualite } = outils;
+    catalogue, entrees, routerLocal, origine, journaliser, noterQualite, observer = { execution() {}, passage() {} } } = outils;
   const config = lireConfiguration(env);
   const refus = (statut, erreur, extra = {}) => ({ statut, donnees: { erreur, ...extra } });
   if (!liaIaPossible(env)) return refus(503, "lia-indisponible");
@@ -340,6 +341,7 @@ export async function traiterLia(requete, env, outils) {
   const intervention = interventionEntree(question);
   if (intervention) {
     journaliser({ type: "refus", langue, detail: `moderateur-${intervention}` });
+    observer.execution({ agent: "moderateur", modele: "regles", statut: "intervention" });
     return { statut: 200, donnees: reponseModerateur(intervention, langue) };
   }
 
@@ -394,9 +396,15 @@ export async function traiterLia(requete, env, outils) {
   const connusDocuments = new Set(documents.flatMap((d) => d.passages.map((p) => p.id)));
   const appels = [];
   const generer = async (demande) => {
+    const debut = Date.now();
     const g = await appeler(env, { ...demande, cleModele: "MODELE_LIA" });
-    appels.push({ tokensSortie: entier(g?.tokensSortie), pseudonymisations: entier(g?.pseudonymisations) });
+    appels.push({ tokensSortie: entier(g?.tokensSortie), pseudonymisations: entier(g?.pseudonymisations), dureeMs: Date.now() - debut });
     return g;
+  };
+  // Observation (ADR 0050) : exécution par agent et version, passage Lia → agent consulté ; compteurs sans texte.
+  const executer = (agent, statut) => {
+    const a = appels.at(-1) ?? {};
+    observer.execution({ agent, modele: config.MODELE_LIA, statut, tokensSortie: a.tokensSortie, dureeMs: a.dureeMs });
   };
   let avis = [];
   let actions = [];
@@ -411,11 +419,14 @@ export async function traiterLia(requete, env, outils) {
           message: JSON.stringify({ question, notion_ouverte: notionId ?? "", ...(progression ? { progression: progressionPour(id) } : {}) }),
           schema: SCHEMA_AVIS, maxTokens: Math.min(300, config.MAX_TOKENS_LIA), nomSchema: "avis_agent"
         });
-        if (g?.refus) return null;
+        observer.passage({ source: "lia", cible: id, type: "HANDOFF_TO" });
+        if (g?.refus) { executer(id, "refus"); return null; }
         const a = normaliserAvis(g.contenu, connusDocuments);
+        executer(id, "valide");
         noterQualite({ module: `lia-avis-${id}`, statut: "valide" });
         return { agent: id, nom: nomAgent(id, langue), ...a };
       } catch {
+        executer(id, "invalide");
         noterQualite({ module: `lia-avis-${id}`, statut: "sortie-invalide" });
         return null;
       }
@@ -429,8 +440,10 @@ export async function traiterLia(requete, env, outils) {
       schema: SCHEMA_LIA, maxTokens: config.MAX_TOKENS_LIA, nomSchema: "reponse_lia"
     });
     refusModele = Boolean(g?.refus);
+    let statutLia = refusModele ? "refus" : "valide";
+    if (refusModele) executer("lia", "refus");
     if (!refusModele) {
-      resultat = normaliserLia(g.contenu, connus);
+      try { resultat = normaliserLia(g.contenu, connus); } catch (e) { statutLia = "invalide"; throw e; } finally { executer("lia", statutLia); }
       // Actions de suivi : écartées une à une si invalides, jamais une raison de rejeter la réponse.
       try {
         const brut = typeof g.contenu === "string" ? JSON.parse(g.contenu) : g.contenu;
@@ -444,7 +457,7 @@ export async function traiterLia(requete, env, outils) {
   }
   const consultes = avis.map((a) => a.agent);
   const llm = {
-    fournisseur: "cloudflare-ai-gateway", modele: config.MODELE_LIA, harness: { ...HARNESS_LIA }, appels: appels.length,
+    fournisseur: "cloudflare-ai-gateway", modele: config.MODELE_LIA, harness: { ...HARNESS_LIA, versionAgent: versionAgent("lia") }, appels: appels.length,
     tokensSortie: appels.reduce((n, a) => n + a.tokensSortie, 0),
     pseudonymisation: { appliquee: true, remplacements: appels.reduce((n, a) => n + a.pseudonymisations, 0) },
     quota: { limite, consommes: utilises, restants: quota.restantes }

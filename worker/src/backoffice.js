@@ -23,6 +23,8 @@ import { BORNES_FINANCES, DEVISES, MODULES_COUT } from "../../web/admin/financie
 import { REGISTRE, controlerNonConservation, volumes } from "./donnees.js";
 import { heureCourante, purgerTelemetrie, syntheseTelemetrie } from "./telemetrie.js";
 import { depenseCampagne, etatCampagne, rapportCampagne } from "../../web/admin/charge.js";
+import { purgerExecutions, syntheseAgents } from "./agents-observes.js";
+import { MISSIONS_AGENTS, REGISTRE_AGENTS, VERSIONS_AGENTS } from "./generated/agents.js";
 import {
   LABEL_PROPOSITION, STATUTS_BROUILLON, TYPES_BROUILLON, corpsIssueBrouillon, inventaireCatalogue, validerBrouillon, versBrouillon
 } from "./contenus.js";
@@ -309,7 +311,8 @@ export async function purgerBackoffice(env, maintenant = Date.now()) {
   const config = lireConfiguration(env);
   const signaux = await tenter(() => purgerSignaux(env, config.CONSERVATION_SIGNAUX_JOURS, maintenant), { signaux: 0, profils: 0 });
   const telemetrie = await tenter(() => purgerTelemetrie(env, config.CONSERVATION_TELEMETRIE_JOURS, maintenant), 0);
-  return { ...signaux, telemetrie };
+  const executions = await tenter(() => purgerExecutions(env, config.CONSERVATION_TELEMETRIE_JOURS, maintenant), 0);
+  return { ...signaux, telemetrie, executions };
 }
 
 // ---------- Télémétrie ----------
@@ -323,6 +326,22 @@ async function etatTelemetrie(env, jours) {
     tenter(() => toutes(env, "SELECT coalesce(routage, 'sans') AS routage, count(*) AS n FROM evenements WHERE type IN ('maquette_servie', 'reponse') AND horodatage >= ? GROUP BY 1 ORDER BY 2 DESC", depuis), [])
   ]);
   return { jours, llm, requetes: { parJour, refus, routages } };
+}
+
+// ---------- Agents (ADR 0050, lot D3) ----------
+
+async function etatAgents(env, jours) {
+  const config = lireConfiguration(env);
+  const actifs = new Set([...config.AGENTS_ACTIFS, ...config.EQUIPE_AGENTS_ACTIFS]);
+  const agents = REGISTRE_AGENTS.agents.map((a) => {
+    const m = MISSIONS_AGENTS[a.id];
+    return {
+      id: a.id, nom: a.nom ?? a.mention, type: a.type, sphere: a.sphere, nature: a.nature, statut: a.statut,
+      version: VERSIONS_AGENTS[a.id] ? `${VERSIONS_AGENTS[a.id].version}+${VERSIONS_AGENTS[a.id].empreinte}` : "—",
+      capacites: m?.capacites ?? (a.type === "professeur" ? ["avis", "dialogue"] : []), ouvert: a.id === "lia" ? config.LIA_IA_ACTIVE : actifs.has(a.id)
+    };
+  });
+  return { agents, observation: await syntheseAgents(env, jours) };
 }
 
 // ---------- Campagne de charge (ADR 0049, lot 8) ----------
@@ -634,6 +653,8 @@ export async function gererApiAdmin(requete, env, { index, autoriser = () => tru
   if (est("GET", "/telemetrie")) return json(await etatTelemetrie(env, entierBorne(url.searchParams.get("jours"), 7, 1, 90)));
   // Campagne de charge (ADR 0049, lot 8) : état, dépense et rapport par tranche (compteurs seulement).
   if (est("GET", "/charge")) return json(await etatCharge(envEffectif, reglages.finances));
+  // Agents versionnés et observés (ADR 0050) : registre, versions, activation, exécutions et passages (compteurs).
+  if (est("GET", "/agents")) return json(await etatAgents(envEffectif, entierBorne(url.searchParams.get("jours"), 7, 1, 90)));
 
   if (est("GET", "/theme")) {
     return json({

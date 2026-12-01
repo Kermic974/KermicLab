@@ -37,6 +37,7 @@ import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js"
 import { parcoursPublies } from "./contenus.js";
 import { purgerEquipeLlm, statutEquipe, traiterEquipe } from "./equipe-llm.js";
 import { statutLia, traiterLia } from "./lia-llm.js";
+import { noterExecution, noterPassage } from "./agents-observes.js";
 import { attributionDuCompte } from "./attributions.js";
 import { accesAutorise, listerRoles, listerStrategies } from "./roles.js";
 import { creerRegistre } from "../../web/experiences.js";
@@ -377,6 +378,7 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   // des ressources d'aide, jamais un refus. Seules les catégories sont journalisées.
   const intervention = interventionEntree(message);
   if (intervention) {
+    ctx.waitUntil(noterExecution(env, { agent: "moderateur", modele: "regles", statut: "intervention" }));
     const moderation = analyser(message);
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: intervention === "donnees-personnelles" && !moderation.ok ? moderation.raison : `moderateur-${intervention}` }));
     return { statut: 200, donnees: reponseModerateur(intervention, langue) };
@@ -891,7 +893,8 @@ function traiterEquipeProfessorale(requete, env, ctx) {
     compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies,
     appeler: appelerAliasGateway,
     catalogue: creerRegistre(listeCatalogue(catalogueDe(env).index)).entrees,
-    journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement))
+    journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
+    observer: observateur(env, ctx)
   });
 }
 
@@ -912,6 +915,12 @@ async function campagneDeCharge(env, maintenant = Date.now()) {
   return etatCampagne(config, maintenant, depenseCharge.valeur);
 }
 
+/** Observation des agents (ADR 0050) : exécutions et passages, compteurs sans texte, écrits après la réponse. */
+const observateur = (env, ctx) => ({
+  execution: (q) => ctx.waitUntil(noterExecution(env, q)),
+  passage: (q) => ctx.waitUntil(noterPassage(env, q))
+});
+
 /** Lia orchestratrice (ADR 0049) : consultations des agents puis réponse citée ; mêmes outils que l'équipe. */
 function traiterLiaRoute(requete, env, ctx) {
   const index = catalogueDe(env).index;
@@ -922,7 +931,8 @@ function traiterLiaRoute(requete, env, ctx) {
     routerLocal: (message) => routerLocal(message, index),
     origine: new URL(requete.url).origin,
     journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
-    noterQualite: (q) => ctx.waitUntil(noterQualite(env, { fournisseur: "cloudflare-ai-gateway", modele: lireConfiguration(env).MODELE_LIA, ...q }))
+    noterQualite: (q) => ctx.waitUntil(noterQualite(env, { fournisseur: "cloudflare-ai-gateway", modele: lireConfiguration(env).MODELE_LIA, ...q })),
+    observer: observateur(env, ctx)
   });
 }
 

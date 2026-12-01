@@ -530,6 +530,41 @@ async function ecranDonnees() {
 }
 
 let periodeTelemetrie = 7;
+/** Écran Agents (ADR 0050) : registre versionné et observation (compteurs sans texte). */
+async function ecranAgents() {
+  const d = await api("GET", "/agents?jours=7");
+  const parAgent = new Map();
+  for (const e of d.observation.executions) {
+    const x = parAgent.get(e.agent) ?? { appels: 0, valides: 0, dureeMs: 0 };
+    x.appels += e.appels; x.dureeMs += e.dureeMs; if (e.statut === "valide") x.valides += e.appels;
+    parAgent.set(e.agent, x);
+  }
+  const compte = (statut) => d.agents.filter((a) => a.statut === statut).length;
+  return [
+    h("p", { class: "admin-bandeau ok", text: "Compteurs par heure, agent, version et modèle : aucun identifiant, aucun texte. Une version = version de la fiche + empreinte de la fiche et du prompt." }),
+    h("div", { class: "admin-grille" },
+      tuile(nombre(d.agents.length), "agents (professeurs compris)"), tuile(nombre(compte("actif")), "actifs"),
+      tuile(nombre(compte("prepare")), "préparés (validation ou interrupteur)"), tuile(nombre(compte("suggere")), "suggérés (cartographie v4)")),
+    bloc("Registre", tableau("Agents par sphère", [
+      { titre: "Agent", cellule: (a) => a.nom }, { titre: "Sphère", cellule: (a) => a.sphere ?? "—" }, { titre: "Nature", cellule: (a) => a.nature },
+      { titre: "Statut", cellule: (a) => a.statut }, { titre: "Ouvert", cellule: (a) => (a.ouvert ? "oui" : "non") },
+      { titre: "Version", cellule: (a) => h("code", { text: a.version }) }, { titre: "Capacités", cellule: (a) => a.capacites.join(", ") || "—" },
+      { titre: "Appels (7 j)", nombre: true, cellule: (a) => nombre(parAgent.get(a.id)?.appels ?? 0) },
+      { titre: "Valides", nombre: true, cellule: (a) => { const x = parAgent.get(a.id); return x ? `${Math.round((100 * x.valides) / Math.max(1, x.appels))} %` : "—"; } }
+    ], [...d.agents].sort((a, b) => String(a.sphere).localeCompare(String(b.sphere)) || a.nom.localeCompare(b.nom)), "Aucun agent.")),
+    bloc("Exécutions", tableau("Par agent, version, modèle et statut (7 jours)", [
+      { titre: "Agent", cellule: (l) => l.agent }, { titre: "Version", cellule: (l) => h("code", { text: l.version }) }, { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) },
+      { titre: "Statut", cellule: (l) => l.statut }, { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
+      { titre: "Tokens sortants", nombre: true, cellule: (l) => nombre(l.tokensSortie) },
+      { titre: "Durée moyenne", nombre: true, cellule: (l) => `${nombre(Math.round(l.dureeMs / Math.max(1, l.appels)))} ms` }
+    ], d.observation.executions, "Aucune exécution sur la période.")),
+    bloc("Passages de relais", tableau("Consultations et passages entre agents (7 jours)", [
+      { titre: "De", cellule: (l) => l.source }, { titre: "Vers", cellule: (l) => l.cible }, { titre: "Type", cellule: (l) => l.type },
+      { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) }
+    ], d.observation.passages, "Aucun passage sur la période."))
+  ];
+}
+
 /** Libellés de l'état d'une campagne de charge (ADR 0049, lot 8). */
 const RAISONS_CHARGE = {
   active: "Campagne en cours", "multiplicateur-1": "Aucune campagne (multiplicateur 1)", "dates-invalides": "Dates de début et de fin à renseigner",
@@ -1607,6 +1642,7 @@ const ECRANS = {
   contenus: { titre: "Contenus", intro: "Blog, cours, parcours, labs et jeux.", rendre: ecranContenus },
   graphe: { titre: "Graphe du référentiel", intro: "Les notions, leurs MicroSkills et leurs prérequis, en 3D : filtrer, isoler un voisinage, tracer un chemin.", rendre: ecranGraphe },
   souscriptions: { titre: "Souscriptions", intro: "Composer les offres à partir des rôles, des fonctionnalités et des limites, et en estimer le coût et la marge.", rendre: ecranSouscriptions },
+  agents: { titre: "Agents", intro: "Le registre des agents par sphère : nature, statut, version, capacités, ouverture, exécutions et passages de relais.", rendre: ecranAgents },
   harness: { titre: "Harness", intro: "Modèles, budgets de tokens, quotas et instructions.", rendre: ecranHarness },
   journal: { titre: "Journal", intro: "La trace des actions du back-office.", rendre: ecranJournal }
 };

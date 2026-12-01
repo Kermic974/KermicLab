@@ -147,8 +147,16 @@ for (const m of catalogue.index.maquettes) {
   if (erreursAgents.length) throw new Error(`referentiel/agents :\n- ${erreursAgents.join("\n- ")}`);
   const registre = construireRegistre(fichesAgents, equipe.professeurs);
   await writeFile(`${racine}dist/agents.json`, `${JSON.stringify(registre)}\n`);
+  // Versions d'agents (ADR 0050) : version de la fiche + empreinte de la fiche et du module qui porte son prompt.
+  const sourcePrompt = async (chemin) => readFile(`${racine}${chemin}`, "utf8");
+  const [srcLia, srcEquipe, srcModerateur] = await Promise.all(["worker/src/lia-llm.js", "worker/src/equipe-llm.js", "worker/src/moderateur.js"].map(sourcePrompt));
+  const empreinteDe = (...parties) => createHash("sha256").update(parties.join("\n")).digest("hex").slice(0, 12);
+  const versions = Object.fromEntries([
+    ...fichesAgents.map((f) => [f.id, { version: f.version, empreinte: empreinteDe(JSON.stringify(f), f.id === "moderateur" ? srcModerateur : f.nature === "conversationnel" ? srcLia : "") }]),
+    ...fiches.map((f) => [f.id, { version: f.version, empreinte: empreinteDe(JSON.stringify(f), srcEquipe) }])
+  ]);
   await writeFile(`${racine}worker/src/generated/agents.js`,
-    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version, nature: f.nature, statut: f.statut, capacites: f.capacites.map((c) => c.code) }])), null, 2)};\n`);
+    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const VERSIONS_AGENTS = ${JSON.stringify(versions)};\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version, nature: f.nature, statut: f.statut, capacites: f.capacites.map((c) => c.code) }])), null, 2)};\n`);
   console.log(`Agents : ${registre.agents.length} (dont ${fichesAgents.length} hors équipe), ${registre.groupes.length} groupes.`);
 }
 // Graphe typé (ADR 0050) : projection explicable des données réelles, lue par la Cartographie du back-office.
