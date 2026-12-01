@@ -568,6 +568,13 @@
           <div class="graphique" id="graphique-semaine" role="img"></div>
           <p class="doux petit" id="semaine-vide" data-i18n="semaineVide" hidden></p>
         </section>
+        <!-- Rétention (ADR 0050, lot E3) : radar par matière et passeport imprimable, calculés sur l'appareil. -->
+        <section id="bloc-radar" class="carte" aria-labelledby="bloc-radar-titre" hidden>
+          <h3 id="bloc-radar-titre" data-i18n="radarTitre"></h3>
+          <p class="doux petit" data-i18n="radarAide"></p>
+          <div id="radar-matieres" class="radar-matieres"></div>
+          <button type="button" class="secondaire petit-bouton" id="ouvrir-passeport" data-i18n="passeportOuvrir"></button>
+        </section>
         <section id="bloc-positionnement" class="carte" aria-labelledby="bloc-positionnement-titre" hidden>
           <h3 id="bloc-positionnement-titre" data-i18n="positionnementHistorique"></h3>
           <ul id="historique-positionnement" class="historique-positionnement"></ul>
@@ -673,6 +680,17 @@
 <div id="toasts" role="status" aria-live="polite"></div>
 
 <!-- Premier lancement : choix du pseudo et de la mémorisation (ADR 0012) -->
+<dialog id="passeport" class="dialogue passeport" aria-labelledby="passeport-titre">
+  <div class="dialogue-entete">
+    <h2 id="passeport-titre" data-i18n="passeportTitre"></h2>
+    <button type="button" class="bouton-icone fermer-croix" id="fermer-passeport" data-i18n-aria="fermer"></button>
+  </div>
+  <div id="passeport-corps"></div>
+  <div class="actions-ligne">
+    <button type="button" class="bouton" id="imprimer-passeport" data-i18n="passeportImprimer"></button>
+  </div>
+</dialog>
+
 <dialog id="dialogue-pseudo" aria-labelledby="pseudo-titre" aria-describedby="pseudo-aide">
   <form id="formulaire-pseudo" class="formulaire-profil" novalidate>
     <span class="marque-logo grand" aria-hidden="true">

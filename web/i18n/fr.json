@@ -2108,5 +2108,21 @@
   "maitrise_decouverte": "découverte",
   "maitrise_en-cours": "en cours",
   "maitrise_maitrisee": "maîtrisée",
-  "maitrise_a-revoir": "à revoir"
+  "maitrise_a-revoir": "à revoir",
+  "radarTitre": "Mon radar par matière",
+  "radarAide": "Pour chaque matière explorée : notions acquises (maîtrisées ou à revoir) sur le total, et notions en cours. Calculé sur cet appareil.",
+  "radarLigne": "{matiere} : {maitrisees} acquise(s) sur {total}, {enCours} en cours",
+  "radarLigneCourte": "{maitrisees} / {total} acquise(s) · {enCours} en cours",
+  "passeportOuvrir": "Mon passeport",
+  "passeportTitre": "Mon passeport de progrès",
+  "passeportImprimer": "Imprimer",
+  "passeportBadges": "Badges obtenus",
+  "passeportNotions": "Notions validées par des exercices corrigés",
+  "passeportNotion": "{titre} — validée {n} fois, dernière fois le {date}",
+  "passeportAucunBadge": "Pas encore de badge.",
+  "passeportAucuneNotion": "Aucune notion validée pour l'instant : termine les exercices d'une page pour la valider.",
+  "passeportNote": "Établi le {date} sur cet appareil, à partir des exercices corrigés de KermicLab. Aucune donnée n'a été envoyée.",
+  "monCapMicroQuiz": "Micro-quiz : {n} question(s) pour retenir ce que tu as appris",
+  "microQuizVide": "Rien à réviser pour l'instant : reviens après avoir validé une notion.",
+  "microQuizFin": "Bravo ! Ces questions reviendront au bon moment (J+1, J+7, J+30)."
 }

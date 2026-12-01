@@ -37,6 +37,7 @@ import { brancherMentions } from "./mentions-ui.js";
 import * as conversations from "./conversations.js";
 import * as progressionAgents from "./progression-agents.js";
 import * as suivi from "./suivi.js";
+import * as retention from "./retention.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -6927,6 +6928,9 @@ async function demarrer() {
   $("#nouvelle-conversation-accueil").addEventListener("click", nouvelleConversation);
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
+  $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
+  $("#fermer-passeport").addEventListener("click", () => $("#passeport").close());
+  $("#imprimer-passeport").addEventListener("click", () => window.print());
 
   brancherIdees();
   const ideeDemandee = lireIdeeDepuisAdresse();
@@ -9279,6 +9283,7 @@ function jourRelatif(jour) {
 
 function rendreProgression() {
   rendreHistoriquePositionnement();
+  rendreRadar();
   const p = etat.progres;
   if (!p || !etat.textes.titre) return;
   rendreProgressionSuivie();
@@ -9594,6 +9599,8 @@ function afficherConfigurateurDefi() {
 
 /** Ouverture du défi : configurateur si l'IA peut préparer des défis inédits, sinon questions fixes avec la raison. */
 function ouvrirDefi() {
+  // Micro-quiz demandé depuis Mon cap (lot E3) : même écran, autres questions.
+  if (defi.demandeMicroQuiz) { defi.demandeMicroQuiz = false; void lancerMicroQuiz(); return; }
   ++defi.jeton;
   defi.index = 0; defi.bonnes = 0; defi.resultats = [];
   defi.source = "banque";
@@ -9759,6 +9766,7 @@ function repondreDefi(choix) {
 }
 
 function terminerDefi() {
+  if (defi.source === "micro-quiz") { terminerMicroQuiz(); return; }
   const resultat = progression.enregistrerDefi(etat.progres, defi.bonnes);
   appliquerResultat(resultat);
   const bloc = element("div", { classe: "resultat-defi" });
@@ -9776,6 +9784,129 @@ function terminerDefi() {
   bloc.append(actions);
   $("#defi-corps").replaceChildren(bloc);
   terminer.focus();
+}
+
+/* ---------- Micro-quiz de rétention (ADR 0050, lot E3) ---------- */
+
+/** Jalons déjà faits (J+1, J+7, J+30 après une validation), gardés comme la progression. */
+const faitsMicroQuiz = () => { try { return retention.normaliserFaits(JSON.parse(lireCle(stockage(), retention.CLE_STOCKAGE) ?? "{}")); } catch { return {}; } };
+
+/** Sélection du jour : révisions dues, jalons non faits, prérequis à consolider (recommandation « lacune »). */
+function selectionMicroQuiz() {
+  const jour = progression.jourLocal();
+  const reco = recommandationCourante();
+  return retention.selectionMicroQuiz({
+    notions: etat.evenements?.notions ?? {}, jour, faits: faitsMicroQuiz(),
+    revisions: evenements.revisionsDues(etat.evenements, jour, ProgressionJeux.cartesDues),
+    lacunes: reco?.raison?.cle === "recoLacune" ? [reco.notion.id] : []
+  });
+}
+
+/** Premier QCM publié d'une notion (onglet S'entraîner puis Défi), ou l'exercice demandé. */
+async function qcmDeNotion(notion, exercice) {
+  if (!contenusDefi.has(notion)) {
+    try { contenusDefi.set(notion, await chargerJson(`contenus/${encodeURIComponent(notion)}.json`)); } catch { contenusDefi.set(notion, null); }
+  }
+  const contenu = contenusDefi.get(notion);
+  if (exercice) return exerciceDuContenu(contenu, exercice);
+  for (const ref of ["app-1", "app-2", "app-3", "defi-1", "defi-2"]) { const ex = exerciceDuContenu(contenu, ref); if (ex) return ex; }
+  return null;
+}
+
+async function lancerMicroQuiz() {
+  const jeton = ++defi.jeton;
+  defi.index = 0; defi.bonnes = 0; defi.resultats = []; defi.source = "micro-quiz"; defi.raison = null;
+  const selection = selectionMicroQuiz();
+  const questions = [];
+  for (const item of selection) {
+    const ex = await qcmDeNotion(item.notion, item.exercice);
+    if (!ex) continue;
+    questions.push({
+      format: "qcm", notion: item.notion, titre: notionParId(item.notion)?.titre ?? item.notion, raisonMicroQuiz: item.raison,
+      ...(item.raison === "revision" ? { revision: { notion: item.notion, exercice: item.exercice } } : {}),
+      enonce: { texte: ex.question }, explication: { texte: ex.explication ?? "" }, choix: ex.choix.map((c) => ({ texte: c })), bonne: ex.bonne
+    });
+  }
+  if (jeton !== defi.jeton) return;
+  defi.selectionMicroQuiz = selection;
+  if (!questions.length) {
+    $("#defi-corps").replaceChildren(element("p", { classe: "doux", cle: "microQuizVide" }));
+    return;
+  }
+  defi.questions = questions;
+  defi.etape = "questions";
+  rendreQuestionDefi();
+  rafraichirDefiTextes();
+}
+
+function terminerMicroQuiz() {
+  ecrireCle(stockage(), retention.CLE_STOCKAGE, JSON.stringify(retention.marquerFaits(faitsMicroQuiz(), defi.selectionMicroQuiz ?? [], etat.evenements?.notions ?? {})));
+  const bloc = element("div", { classe: "resultat-defi" });
+  bloc.append(pointsDefi(), element("div", { classe: "score", texte: `${defi.bonnes}/${defi.questions.length}` }), element("p", { cle: "microQuizFin" }));
+  const terminer = element("button", { classe: "bouton", cle: "defiTerminer", attributs: { type: "button" } });
+  terminer.addEventListener("click", () => naviguer("accueil"));
+  bloc.append(terminer);
+  $("#defi-corps").replaceChildren(bloc);
+  rendreMonCap();
+  terminer.focus();
+}
+
+/** Lance le micro-quiz depuis Mon cap (écran du défi, sans consommer le défi du jour). */
+function ouvrirMicroQuiz() {
+  defi.demandeMicroQuiz = true;
+  if (etat.ecran === "defi") ouvrirDefi(); else naviguer("defi");
+}
+
+/* ---------- Radar et passeport (lot E3) ---------- */
+
+function rendreRadar() {
+  const zone = $("#radar-matieres");
+  if (!zone) return;
+  const jour = progression.jourLocal();
+  const radar = retention.radarMatieres(etat.notions, (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour).etat);
+  $("#bloc-radar").hidden = !radar.length;
+  if (!radar.length) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const forme = (balise, attributs) => { const n = document.createElementNS(ns, balise); for (const [k, v] of Object.entries(attributs)) n.setAttribute(k, v); return n; };
+  const resume = radar.map((m) => t("radarLigne", { matiere: t(`matiere_${m.matiere}`), maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours })).join(" ; ");
+  const contenu = [];
+  if (radar.length >= 3) {
+    const pts = retention.pointsRadar(radar);
+    const svg = forme("svg", { viewBox: "0 0 240 240", width: "240", height: "240", role: "img", "aria-label": resume, class: "radar-svg" });
+    for (const f of [0.25, 0.5, 0.75, 1]) svg.append(forme("circle", { cx: "120", cy: "120", r: String(90 * f), class: "radar-grille" }));
+    for (const p of pts) svg.append(forme("line", { x1: "120", y1: "120", x2: p.xAxe, y2: p.yAxe, class: "radar-axe" }));
+    svg.append(forme("polygon", { points: pts.map((p) => `${p.x},${p.y}`).join(" "), class: "radar-zone" }));
+    contenu.push(svg);
+  }
+  const liste = element("ul", { classe: "radar-liste" });
+  for (const m of radar) {
+    const li = element("li");
+    const barre = element("span", { classe: "radar-barre", attributs: { "aria-hidden": "true" } });
+    barre.style.setProperty("--part", `${Math.round(m.part * 100)}%`);
+    li.append(element("span", { texte: t(`matiere_${m.matiere}`) }), barre,
+      element("span", { classe: "doux petit", texte: t("radarLigneCourte", { maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours }) }));
+    liste.append(li);
+  }
+  contenu.push(liste);
+  zone.replaceChildren(...contenu);
+}
+
+function ouvrirPasseport() {
+  const p = retention.passeport({
+    badges: progression.avancementBadges(etat.progres).map((b) => ({ id: b.id, nom: `${b.icone} ${t(`badge_${b.id}`)}`, obtenu: b.obtenu })),
+    notions: etat.evenements?.notions ?? {}, titre: (id) => notionParId(id)?.titre ?? id
+  });
+  const corps = $("#passeport-corps");
+  const pseudo = etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null;
+  const badges = element("ul", { classe: "passeport-badges" });
+  for (const b of p.badges) badges.append(element("li", { texte: b.nom }));
+  const notions = element("ul", { classe: "passeport-notions" });
+  for (const n of p.notions) notions.append(element("li", { texte: t("passeportNotion", { titre: n.titre, n: n.validations, date: dateCourte(n.date) }) }));
+  corps.replaceChildren(...[pseudo,
+    element("h3", { cle: "passeportBadges" }), p.badges.length ? badges : element("p", { classe: "doux", cle: "passeportAucunBadge" }),
+    element("h3", { cle: "passeportNotions" }), p.notions.length ? notions : element("p", { classe: "doux", cle: "passeportAucuneNotion" }),
+    element("p", { classe: "doux petit", texte: t("passeportNote", { date: dateCourte(progression.jourLocal()) }) })].filter(Boolean));
+  $("#passeport").showModal();
 }
 
 /* ---------- Tests de positionnement (ADR 0048) ---------- */
@@ -10169,6 +10300,9 @@ function rendreMonCap() {
     if (!prochaine) continue;
     ligne("🧭", t("monCapExpedition", { titre, n: faites, m: total }), "monCapContinuer", () => ouvrirNotion(notionParId(prochaine) ?? { id: prochaine, titre: prochaine }), { "data-cap": "expedition" });
   }
+  // Micro-quiz (lot E3) : quelques questions au bon moment (révisions, jalons J+1 / J+7 / J+30, lacunes).
+  const micro = etat.evenements ? selectionMicroQuiz() : [];
+  if (micro.length) ligne("🧠", t("monCapMicroQuiz", { n: micro.length }), "monCapJouer", ouvrirMicroQuiz, { "data-cap": "micro-quiz" });
   // Mon suivi (lot 9) : actions acceptées depuis une réponse d'agent ; « Fait » les retire de la liste.
   for (const a of suivi.actives(etat.suivi ?? suivi.etatInitial()).slice(-3).reverse()) {
     ligne("📌", libelleAction(a), "suiviFait", () => sauverSuivi(suivi.changerEtat(etat.suivi, a, "faite")), { "data-cap": "suivi" });

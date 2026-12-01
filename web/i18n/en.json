@@ -2108,5 +2108,21 @@
   "maitrise_decouverte": "discovered",
   "maitrise_en-cours": "in progress",
   "maitrise_maitrisee": "mastered",
-  "maitrise_a-revoir": "to review"
+  "maitrise_a-revoir": "to review",
+  "radarTitre": "My subject radar",
+  "radarAide": "For each explored subject: secured notions (mastered or to review) out of the total, and notions in progress. Computed on this device.",
+  "radarLigne": "{matiere}: {maitrisees} secured out of {total}, {enCours} in progress",
+  "radarLigneCourte": "{maitrisees} / {total} secured · {enCours} in progress",
+  "passeportOuvrir": "My passport",
+  "passeportTitre": "My progress passport",
+  "passeportImprimer": "Print",
+  "passeportBadges": "Badges earned",
+  "passeportNotions": "Notions validated by corrected exercises",
+  "passeportNotion": "{titre} — validated {n} time(s), last on {date}",
+  "passeportAucunBadge": "No badge yet.",
+  "passeportAucuneNotion": "No notion validated yet: finish a page's exercises to validate it.",
+  "passeportNote": "Issued on {date} on this device, from KermicLab's corrected exercises. No data was sent.",
+  "monCapMicroQuiz": "Micro-quiz: {n} question(s) to remember what you learned",
+  "microQuizVide": "Nothing to review yet: come back after validating a notion.",
+  "microQuizFin": "Well done! These questions will come back at the right time (day 1, 7, 30)."
 }

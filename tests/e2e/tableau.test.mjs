@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { servir, navigateur, ouvrir, racine, simulerApiKermiclab, defisIa } from "./outils.mjs";
+import { servir, navigateur, ouvrir, racine, simulerApiKermiclab, defisIa, capturer } from "./outils.mjs";
 import { prochainesVacances } from "../../web/cahier-vacances.js";
 
 // Tableau de bord élève (accueil) : pseudo au premier lancement, mémorisation par cookie local, données de la session.
@@ -957,6 +957,45 @@ test("bulle mobile : plein écran, sans débordement", async () => {
   assert.deepEqual(await page.locator("#bulle-lab").evaluate((d) => [d.offsetWidth, d.offsetHeight]), [360, 740]);
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(debord <= 0, `déborde de ${debord}px`);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("rétention (ADR 0050, lot E3) : micro-quiz J+1 depuis Mon cap, sans le défi du jour ; radar et passeport", async () => {
+  // Pythagore validée hier : son jalon J+1 est dû aujourd'hui.
+  const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript(() => {
+    try {
+      const jour = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+      if (sessionStorage.getItem("kermiclab:evenements")) return;
+      sessionStorage.setItem("kermiclab:evenements", JSON.stringify({ v: 1, notions: { pythagore: {
+        version: "1.1.0", ouvertures: 2, dernierJour: jour(-1), termine: true, validations: 1, derniereValidation: jour(-1),
+        exercices: { "app-1": { reponses: 1, reussi: true, indice: 0, apresIndice: false } } } } }));
+    } catch { /* iframe sandboxée */ }
+  }));
+  await choisirPseudo(page, "Sam");
+  await catalogueCharge(page);
+  const ligne = page.locator('#mon-cap [data-cap="micro-quiz"]');
+  await ligne.waitFor();
+  assert.match(await ligne.evaluate((b) => b.closest("li").textContent), /Micro-quiz : 1 question/);
+  await ligne.click();
+  const question = page.locator("#defi .reponse").first();
+  await question.waitFor();
+  await question.click();
+  await page.locator("#defi button", { hasText: "Voir mon résultat" }).click();
+  await page.locator("#defi", { hasText: /reviendront au bon moment/ }).waitFor({ timeout: 10000 });
+  const faits = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:micro-quiz")));
+  assert.deepEqual(Object.keys(faits), ["pythagore"]);
+  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:progression")).defiJour ?? null), null, "le défi du jour reste disponible");
+  await page.click(".barre-laterale [data-nav=progression]");
+  const radar = page.locator("#bloc-radar");
+  await radar.waitFor();
+  assert.match(await radar.textContent(), /Maths[\s\S]*1 \/ \d+ acquise/);
+  await page.click("#ouvrir-passeport");
+  const passeport = page.locator("#passeport[open]");
+  await passeport.waitFor();
+  assert.match(await passeport.textContent(), /Le théorème de Pythagore — validée 1 fois/);
+  await capturer(page, "passeport");
+  await page.click("#fermer-passeport");
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

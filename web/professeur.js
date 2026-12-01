@@ -476,3 +476,34 @@ export function tableauDeBord({ eleves = [], classes = [], activites = [], resul
   }
   return { global, parClasse, activites: parActivite, aSuivre };
 }
+
+/* ---------- Défi de classe et groupes de besoin (ADR 0050, lots E3 et F4) ---------- */
+
+const ALIAS = Object.freeze(["Lynx", "Colibri", "Orque", "Panda", "Faucon", "Loutre", "Tigre", "Hibou", "Koala", "Renard", "Dauphin", "Gazelle", "Castor", "Manchot", "Lémurien", "Ibis", "Narval", "Zèbre", "Écureuil", "Tortue"]);
+
+/**
+ * Classement de classe anonymisé (à projeter) : XP de la semaine par élève, sous un alias tiré de l'ordre du
+ * classement (jamais le pseudo). Égalités départagées sans révéler d'identité ; élèves sans activité exclus.
+ */
+export function classementAnonyme(eleves, aujourdhui) {
+  const lignes = (Array.isArray(eleves) ? eleves : []).map((e) => ({ xp: semaineBilan(e.bilan, aujourdhui).xp })).filter((l) => l.xp > 0)
+    .sort((a, b) => b.xp - a.xp);
+  return lignes.map((l, i) => ({ rang: i + 1, alias: `${ALIAS[i % ALIAS.length]}${i >= ALIAS.length ? ` ${Math.floor(i / ALIAS.length) + 1}` : ""}`, xp: l.xp }));
+}
+
+/**
+ * Groupes de besoin : pour chaque notion « à revoir » partagée par au moins `minimum` élèves, la liste de ces élèves
+ * (identifiants), des notions les plus fréquentes aux moins fréquentes. Base d'ateliers de remédiation.
+ */
+export function groupesDeBesoin(eleves, { minimum = 2, limite = 6 } = {}) {
+  const parNotion = new Map();
+  for (const e of Array.isArray(eleves) ? eleves : []) {
+    for (const [id, n] of Object.entries(e.bilan?.notions ?? {})) {
+      if (n.etat !== "a-revoir") continue;
+      if (!parNotion.has(id)) parNotion.set(id, []);
+      parNotion.get(id).push(e.id);
+    }
+  }
+  return [...parNotion].filter(([, l]) => l.length >= minimum).map(([notion, membres]) => ({ notion, eleves: membres }))
+    .sort((a, b) => b.eleves.length - a.eleves.length || a.notion.localeCompare(b.notion)).slice(0, limite);
+}
