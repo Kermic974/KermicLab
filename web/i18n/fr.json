@@ -2149,5 +2149,7 @@
   "monCapObjectif_comprendre": "Ton objectif : comprendre une notion",
   "monCapObjectif_positionner": "Ton objectif : savoir où tu en es",
   "monCapObjectif_reviser": "Ton objectif : réviser un peu chaque jour",
-  "monCapObjectif_metiers": "Ton objectif : découvrir des métiers"
+  "monCapObjectif_metiers": "Ton objectif : découvrir des métiers",
+  "labTester": "🧪 Tester dans le lab : {lab}",
+  "labMission": "Mission guidée : prépare « {titre} » avec Lia"
 }

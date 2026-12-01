@@ -1601,3 +1601,26 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.deepEqual(erreurs.filter((e) => !/status of 404/.test(e)), []);
   await contexte.close();
 });
+
+test("labs (ADR 0050, branche B) : « Tester dans le lab » sur une notion pratiquée, mission guidée sur l'écran Labs", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  const requetes = await simulerApi(page);
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "c'est quoi le sinus ?");
+  await page.press("#question-accueil", "Enter");
+  const lien = page.locator("#fil li.maquette .barre-lia [data-lab=cercle]");
+  await lien.waitFor({ state: "attached" });
+  assert.equal(await lien.getAttribute("href"), "cercle/?mode=explore");
+  assert.match(await lien.textContent(), /Tester dans le lab/);
+  await page.click(".barre-laterale [data-nav=labs]");
+  const mission = page.locator('#lab-cercle [data-mission-lab="cercle"]');
+  await mission.waitFor();
+  await mission.click();
+  await page.waitForFunction((n) => n.length >= 2, requetes);
+  assert.equal(requetes.at(-1).message, "Lance une expédition");
+  assert.equal(requetes.at(-1).notion, "trigo-cercle");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

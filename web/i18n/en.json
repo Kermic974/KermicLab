@@ -2149,5 +2149,7 @@
   "monCapObjectif_comprendre": "Your goal: understand a notion",
   "monCapObjectif_positionner": "Your goal: know where you stand",
   "monCapObjectif_reviser": "Your goal: review a little every day",
-  "monCapObjectif_metiers": "Your goal: discover jobs"
+  "monCapObjectif_metiers": "Your goal: discover jobs",
+  "labTester": "🧪 Try it in the lab: {lab}",
+  "labMission": "Guided mission: prepare “{titre}” with Lia"
 }

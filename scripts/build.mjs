@@ -166,6 +166,9 @@ for (const m of catalogue.index.maquettes) {
   if (erreurs.length) throw new Error(`graphe typé :\n- ${erreurs.slice(0, 20).join("\n- ")}`);
   await mkdir(`${racine}dist/admin`, { recursive: true });
   const branches = JSON.parse(await readFile(`${racine}referentiel/ontologie/branches-v4.json`, "utf8")).branches;
+  // Labs (branche B) : publiés pour le site (« Tester dans le lab », missions guidées).
+  const labsPublies = JSON.parse(await readFile(`${racine}referentiel/ressources/labs.json`, "utf8")).labs.map(({ id, cle_titre: titre, url, notions }) => ({ id, titre, url, notions }));
+  await writeFile(`${racine}dist/labs.json`, `${JSON.stringify({ labs: labsPublies })}\n`);
   await writeFile(`${racine}dist/admin/graphe-type.json`, `${JSON.stringify({ ...compacterGrapheType(graphe, { ontologie, spheres }), branches })}\n`);
   const s = statistiques(graphe);
   console.log(`Graphe typé : ${s.noeuds} nœuds, ${s.aretes} arêtes, ${Object.keys(s.parRelation).length} types de relation.`);
@@ -306,7 +309,7 @@ async function versionnerRessources(dossier) {
     if (app === avant) throw new Error(`versionnerRessources : import de ${module} introuvable dans app.js`);
   }
   // Données chargées par app.js (Espace Métiers, ADR 0041 ; repères nationaux, ADR 0044) : leur URL porte aussi l'empreinte de leur contenu.
-  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json", "agents.json"]) {
+  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json", "agents.json", "labs.json"]) {
     const avant = app;
     app = app.replaceAll(`fetch("${donnees}")`, `fetch("${donnees}?v=${empreinte(await readFile(`${dossier}/${donnees}`))}")`);
     if (app === avant) throw new Error(`versionnerRessources : chargement de ${donnees} introuvable dans app.js`);

@@ -56,7 +56,7 @@ const etat = {
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
   // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
-  equipe: null, professeurOuvert: null, agents: null, saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] }, suivi: null,
+  equipe: null, professeurOuvert: null, agents: null, labs: [], saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] }, suivi: null,
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
@@ -4886,7 +4886,48 @@ function barreLia(notion) {
     });
     barre.append(b);
   }
+  // Branche B (ADR 0050) : un lab fait pratiquer cette notion → « Tester dans le lab ».
+  for (const lab of labsDeNotion(notion)) {
+    const lien = element("a", { classe: "puce puce-guide puce-lab", texte: t("labTester", { lab: t(lab.titre) }), attributs: { href: lab.url, "data-lab": lab.id } });
+    barre.append(lien);
+  }
   return barre;
+}
+
+/* ---------- Labs reliés aux notions (ADR 0050, branche B) ---------- */
+
+/** Labs publiés (dist/labs.json, depuis referentiel/ressources/labs.json) et missions guidées sur l'écran Labs. */
+async function chargerLabs() {
+  try {
+    const r = await fetch("labs.json");
+    const d = r.ok ? await r.json() : null;
+    etat.labs = Array.isArray(d?.labs) ? d.labs.filter((l) => /^[a-z0-9-]+$/.test(l.id) && typeof l.url === "string" && !/^[a-z]+:/i.test(l.url)) : [];
+  } catch { etat.labs = []; }
+  ajouterMissionsLabs();
+}
+
+const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
+
+/**
+ * Mission guidée (branche B) : sur la carte d'un lab, Lia lance l'expédition vers la notion que le lab fait pratiquer
+ * (ses prérequis d'abord), puis le lab. Rien de nouveau côté serveur : c'est l'expédition de Lia.
+ */
+function ajouterMissionsLabs() {
+  for (const lab of etat.labs ?? []) {
+    const carte = document.getElementById(`lab-${lab.id}`);
+    const notion = (lab.notions ?? []).find((n) => notionParId(n));
+    if (!carte || !notion || carte.querySelector("[data-mission-lab]")) continue;
+    const b = element("button", { classe: "lien-bouton", texte: t("labMission", { titre: notionParId(notion).titre }), attributs: { type: "button", "data-mission-lab": lab.id } });
+    b.addEventListener("click", () => {
+      if (etat.envoiEnCours) return;
+      etat.notionCourante = notion;
+      ouvrirChat();
+      envoyer(t("liaActionExpedition"));
+    });
+    const actions = element("div", { classe: "outil-actions mission-lab" });
+    actions.append(b);
+    carte.append(actions);
+  }
 }
 
 /**
@@ -5646,6 +5687,7 @@ async function chargerCatalogue() {
   chargerEquipe();
   chargerAgents();
   rendreBoussole();
+  void chargerLabs();
 }
 
 /**
