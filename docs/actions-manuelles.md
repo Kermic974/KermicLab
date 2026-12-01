@@ -2,6 +2,13 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Cible « KermicLab v4 » : graphe typé et 41 agents (ADR 0050)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0050, les 36 nouvelles fiches d'agents (noms, statuts) et les 28 liaisons ajoutées | [ADR 0050](decisions/0050-graphe-type-agents-12-spheres.md), `referentiel/agents/`, back-office › Cartographie | Décision de produit ; les statuts « actif / préparé / suggéré » engagent la communication | Statut de l'ADR « accepté » | à faire |
+| Appliquer la migration 0012 (exécutions et passages des agents) | CI (`wrangler d1 migrations apply`) | Nouvelles tables de compteurs | Écran Agents du back-office alimenté après un échange | à faire |
+
 ## Lia et l'équipe : agents, Conversations, Modérateur (ADR 0049)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

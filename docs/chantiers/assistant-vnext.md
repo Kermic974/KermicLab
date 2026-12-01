@@ -247,3 +247,20 @@ sont les compteurs de qualité `lia-avis-<agent>` (lot 3). PR B : le budget de l
 hypothèses de prix des finances (pas de facturation réelle) ; les propositions de tarifs se lisent dans le rapport
 (coût par appel de la tranche recommandée) et se reportent à la main dans l'écran Souscriptions ; les plafonds sont
 appliqués après les bornes du registre plutôt qu'en relevant celles-ci.
+
+## 15. Cible « KermicLab v4 » (ADR 0050)
+
+Demande du 2026-12-01 : atteindre la modélisation fusionnée « KermicLab v4 » (cartographie 3D de 12 sphères et 41
+agents, rapport « Data Architecture v2.0 »). Arbitrages : socle D1 + Git, registre + fonctions réelles, traces
+d'apprentissage sur l'appareil. Demande associée : un lot complet de visuels à chaque passe e2e (captures).
+
+| PR | Lots | Contenu | État |
+|---|---|---|---|
+| D « Graphe typé et agents gouvernés » | D1–D4 | Ontologie et graphe typé (check:graphe), registre des 41 agents et 12 sphères, agents versionnés et observés (migration 0012, écran Agents), cartographie 3D réelle (écran Cartographie, plan des 6 branches, revue des 12 sphères) | livrée sur la branche |
+| E « Ressources, maîtrise et rétention » | E1–E3 | Alignements des ressources, maîtrise avec confiance et recommandation expliquée, micro-quiz et répétition espacée, radar, passeport, défis de classe | en cours |
+| F « Branches A, B, D, E, F » | F1–F5 | Boussole, lecture facilitée, lecteur vocal, défi zen ; labs ; un jour dans ce métier, carnet, auditeur ; copilote enseignant, groupes de besoin, liaison ; gardien des données, sobriété, bilan imprimable, banc de tests | à faire |
+| G « Hub Lia & 12 univers » | G | Refonte de l'accueil et d'Éducation | à faire |
+
+Écarts : PostgreSQL et pgvector ne sont pas déployés (transposition D1 + Git) ; les chiffres du document (477 notions,
+44 labs, 24 cahiers…) sont remplacés par les comptes réels ; la couverture 66/66 des paires de sphères repose en
+partie sur des ponts « suggérés », affichés comme tels.
