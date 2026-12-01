@@ -5908,10 +5908,12 @@ function avatarAuteur(id) {
 
 /** Continuer un fil : Lia dans le chat ; un autre agent, dans le chat avec sa mention prête. */
 function continuerFil(id) {
-  ouvrirChat();
-  if (id === "lia") return;
+  // Dans Discussions (ADR 0050 §8), la saisie est au centre : on y reste au lieu d'ouvrir le chat flottant.
+  const ici = etat.ecran === "conversations";
+  if (!ici) ouvrirChat();
+  const champ = $(ici ? "#question-accueil" : "#question");
+  if (id === "lia") { if (ici) champ.focus(); return; }
   const fiche = etat.agents?.agents.find((a) => a.id === id);
-  const champ = $("#question");
   if (fiche?.mentionnable && champ) {
     champ.value = `@${fiche.mention} `;
     champ.dispatchEvent(new Event("input", { bubbles: true }));
@@ -7049,7 +7051,7 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#conversations"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#discussions-tete"), $("#conversations"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();

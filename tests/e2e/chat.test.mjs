@@ -1505,6 +1505,11 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await fils.nth(1).click();
   assert.match(await ecran.locator(".fil-entete h3").textContent(), /Lina/);
   assert.equal(await ecran.locator(".fil-messages > li").count(), 2);
+  // « Continuer » reste dans Discussions : la mention du professeur entre dans la question, sans chat flottant.
+  await ecran.locator(".fil-entete .bouton").click();
+  assert.match(await page.inputValue("#question-accueil"), /^@\S+ /);
+  assert.equal(await page.locator("#panneau-chat").isVisible(), false);
+  await page.fill("#question-accueil", "");
   // Export du journal (JSON) : format et fils.
   await ecran.locator(".conversations-donnees summary").click();
   const [telechargement] = await Promise.all([page.waitForEvent("download"), page.click("#conversations-exporter")]);
