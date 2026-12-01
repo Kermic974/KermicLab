@@ -1,6 +1,6 @@
 {
   "id": "micro-quiz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Micro-quiz de révision",
   "role": "service",
   "mention": "micro-quiz",
@@ -19,7 +19,7 @@
   "active_par_defaut": false,
   "sphere": "defis",
   "nature": "service",
-  "statut": "suggere",
+  "statut": "actif",
   "capacites": [
     {
       "code": "quiz-adaptatif",
@@ -30,7 +30,7 @@
     {
       "cible": "methodologie",
       "type": "RELATED_TO",
-      "statut": "suggere"
+      "statut": "actif"
     },
     {
       "cible": "jeux",
