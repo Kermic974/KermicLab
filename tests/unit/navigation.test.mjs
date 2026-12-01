@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as navigation from "../../web/navigation.js";
 
-test("navigation : six destinations par défaut dont Métiers (ADR 0041), « Mon tableau de bord » fusionné avec l'Accueil (ADR 0039)", () => {
-  assert.deepEqual(navigation.ORDRE_NAVIGATION_DEFAUT, ["accueil", "education", "labs", "metiers", "jeux", "progression"]);
+test("navigation : sept destinations par défaut dont Discussions (ADR 0050 §8) et Métiers (ADR 0041), « Mon tableau de bord » fusionné avec l'Accueil (ADR 0039)", () => {
+  assert.deepEqual(navigation.ORDRE_NAVIGATION_DEFAUT, ["accueil", "discussions", "education", "labs", "metiers", "jeux", "progression"]);
   assert.ok(navigation.ENTREES_NAVIGATION.includes("tableau-de-bord"), "l'entrée reste configurable");
   assert.deepEqual(navigation.ordreNavigation(undefined), [...navigation.ORDRE_NAVIGATION_DEFAUT]);
   assert.deepEqual(navigation.ordreNavigation([]), [...navigation.ORDRE_NAVIGATION_DEFAUT]);

@@ -11,7 +11,7 @@
 
 /** Entrées connues de la navigation (attribut `data-nav-id` des boutons). */
 export const ENTREES_NAVIGATION = Object.freeze([
-  "accueil", "tableau-de-bord", "education", "labs", "metiers", "jeux", "progression", "profil",
+  "accueil", "discussions", "tableau-de-bord", "education", "labs", "metiers", "jeux", "progression", "profil",
   "famille", "contributions", "suivi", "classes", "eleves",
 ]);
 
@@ -20,7 +20,7 @@ export const ENTREES_NAVIGATION = Object.freeze([
  * (Profil, Mon compte, Famille, Contributions, Professeur) s'ouvrent par l'avatar (« Mon espace ») et par leur barre de
  * filtres. L'entrée reste configurable : il suffit de l'ajouter à la clé `navigation` de `web/config.json`.
  */
-export const ORDRE_NAVIGATION_DEFAUT = Object.freeze(["accueil", "education", "labs", "metiers", "jeux", "progression"]);
+export const ORDRE_NAVIGATION_DEFAUT = Object.freeze(["accueil", "discussions", "education", "labs", "metiers", "jeux", "progression"]);
 
 /** Vues du tableau de bord, dans l'ordre de la barre de filtres. */
 export const VUES_TABLEAU_DE_BORD = Object.freeze([

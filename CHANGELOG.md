@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Activation de tous les agents et onglet Discussions** (ADR 0050 §8) : les 40 agents sont actifs ; chaque agent
+  consulté par Lia a sa skill versionnée et ses réglages dans le Harness (module « Agents » : modèle, tokens,
+  instructions, agents validés) ; Lia, les 22 professeurs et les 5 agents consultables sont allumés par défaut. Nouvelle
+  offre « Test » avec toutes les fonctionnalités et tous les agents ; les agents à valider restent réservés aux offres
+  en projet. Le Tuteur des labs reçoit le lab ouvert ; jeux d'évaluation pour tous les agents conversationnels. La
+  question à Lia et l'équipe disponible ont leur onglet « Discussions » ; l'accueil y mène par « Discuter avec Lia ».
+
 - **Cible « KermicLab v4 », PR E à G : maîtrise expliquée, rétention, branches A–F et hub des 12 univers** (ADR 0050) :
   recommandation expliquée (« Pourquoi cette suggestion ? »), micro-quiz J+1/J+7/J+30, radar par matière, passeport et
   bilan imprimables ; boussole découverte, lecture facilitée, lecteur vocal ; missions vers les labs ; « Un jour dans

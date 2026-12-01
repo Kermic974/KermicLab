@@ -82,10 +82,10 @@ test("avatar : chat replié, accessible au clavier sur chaque écran, conversati
   await contexte.close();
 });
 
-test("accueil : la question saisie ou choisie obtient sa réponse incrustée dans l'accueil, sans ouvrir le panneau du chat", async () => {
+test("Discussions : la question saisie ou choisie obtient sa réponse incrustée sous le champ, sans ouvrir le panneau du chat", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   const requetes = await simulerApi(page);
-  await page.goto(serveur.url);
+  await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
   const panneau = page.locator("#panneau-chat");
   const incruste = page.locator("#fil-accueil");
   await page.locator("#puces-accueil .puce", { hasText: "C'est quoi le sinus ?" }).waitFor();
@@ -106,10 +106,15 @@ test("accueil : la question saisie ou choisie obtient sa réponse incrustée dan
   assert.equal(await panneau.isVisible(), false, "une question d'exemple reste aussi dans l'accueil");
   assert.equal(requetes.length, 2);
 
-  // Le panneau flottant reprend le même fil à son ouverture, puis l'accueil le reprend à la question suivante.
+  // Le bouton du chat flottant s'efface dans Discussions ; depuis l'accueil, le panneau reprend le même fil, puis
+  // Discussions le reprend à la question suivante (et replie le panneau).
+  assert.equal(await page.locator("#ouvrir-chat").isVisible(), false);
+  await page.click(".barre-laterale nav [data-nav=accueil]");
   await page.click("#ouvrir-chat");
   assert.equal(await page.locator("#panneau-chat #fil .moi").count(), 2);
   assert.equal(await incruste.isVisible(), false);
+  await page.click(".barre-laterale nav [data-nav=conversations]");
+  assert.equal(await panneau.isVisible(), false, "Discussions replie le panneau flottant");
   await page.fill("#question-accueil", "bonjour");
   await page.press("#question-accueil", "Enter");
   await page.locator("#fil-accueil #fil .moi").nth(2).waitFor();
@@ -181,11 +186,13 @@ test("chat replié : une réponse en cours arrive sans rouvrir le panneau ni dé
   await demande;
   await page.click("#fermer-chat");
   await page.evaluate(() => window.scrollTo(0, 300));
-  const position = await page.evaluate(() => scrollY);
+  // Ce que l'élève regarde ne bouge pas (l'ancrage du défilement peut compenser un contenu mis à jour plus haut).
+  const repere = () => page.locator(".entrees-accueil").evaluate((n) => Math.round(n.getBoundingClientRect().top));
+  const position = await repere();
   repondre();
   await page.locator("#fil li", { hasText: "Réponse différée." }).waitFor({ state: "attached" });
   assert.equal(await page.locator("#panneau-chat").isVisible(), false);
-  assert.equal(await page.evaluate(() => scrollY), position);
+  assert.ok(Math.abs(await repere() - position) <= 1, "aucun déplacement visible");
   await page.click("#ouvrir-chat");
   assert.equal(await page.locator("#fil li", { hasText: "Réponse différée." }).isVisible(), true);
   const barre = await page.locator(".barre-laterale").boundingBox();
@@ -757,7 +764,7 @@ for (const viewport of [{ width: 360, height: 760 }, { width: 1280, height: 800 
   test(`saisie toujours visible au-dessus des réponses (accueil et panneau, ${viewport.width} px)`, async () => {
     const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport });
     await simulerApi(page);
-    await page.goto(serveur.url);
+    await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
     await page.locator("#question-accueil").waitFor();
     await page.fill("#question-accueil", "c'est quoi le sinus ?");
     await page.press("#question-accueil", "Enter");
@@ -772,6 +779,8 @@ for (const viewport of [{ width: 360, height: 760 }, { width: 1280, height: 800 
     await page.locator("#fil-accueil .carte-maquette").last().evaluate((n) => n.scrollIntoView({ block: "end" }));
     assert.equal(await visible("#formulaire-accueil"), true, "champ collé en haut pendant le défilement des réponses");
     await capturer(page, `saisie-collee-accueil-${viewport.width}`);
+    // Le panneau flottant s'ouvre depuis les autres écrans (son bouton s'efface dans Discussions).
+    await page.goto(`${serveur.url}/#accueil`);
     await page.click("#ouvrir-chat");
     const ordre = await page.evaluate(() => document.querySelector("#panneau-chat .zone-saisie").compareDocumentPosition(document.querySelector("#fil")));
     assert.ok(ordre & 4, "dans le panneau, la saisie précède le fil (DOCUMENT_POSITION_FOLLOWING)");
@@ -1020,12 +1029,12 @@ test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
-test("navigation : 6 entrées latérales (Métiers, ADR 0041) (tableau de bord fusionné avec l'Accueil), jeux absents d'Éducation, retour arrière", async () => {
+test("navigation : 7 entrées latérales (Discussions, ADR 0050 §8 ; Métiers, ADR 0041) (tableau de bord fusionné avec l'Accueil), jeux absents d'Éducation, retour arrière", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 800 } });
   const requetes = await simulerApi(page, { jeux: true });
   await page.goto(serveur.url);
   const destinations = page.locator(".barre-laterale nav [data-nav]:not([hidden])") // sans rôle : l'entrée Contributions reste masquée (ADR 0023);
-  assert.deepEqual(await destinations.evaluateAll((b) => b.map((n) => n.dataset.nav)), ["accueil", "education", "labs", "metiers", "jeux", "progression"]);
+  assert.deepEqual(await destinations.evaluateAll((b) => b.map((n) => n.dataset.nav)), ["accueil", "conversations", "education", "labs", "metiers", "jeux", "progression"]);
   assert.equal(await page.locator(".barre-laterale [aria-current=page]").count(), 1);
   const education = page.locator(".barre-laterale [data-nav=education]");
   const jeux = page.locator(".barre-laterale [data-nav=jeux]");
@@ -1214,7 +1223,7 @@ test("navigation : « Mon tableau de bord » remis par la configuration, une seu
   await contexte.close();
 });
 
-test("navigation mobile : 6 destinations tactiles (dont Métiers), libellés visibles, sans débordement (320 px)", async () => {
+test("navigation mobile : 7 destinations tactiles (dont Discussions et Métiers), libellés visibles, sans débordement (320 px)", async () => {
   const { page, contexte } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 320, height: 740 }, isMobile: true });
   await simulerApi(page, { jeux: true });
   await page.goto(serveur.url);
@@ -1232,13 +1241,13 @@ test("navigation mobile : 6 destinations tactiles (dont Métiers), libellés vis
   assert.equal(await page.locator("#ecran-progression").isVisible(), true);
   await page.locator(".nav-mobile [data-nav=accueil]").click();
   assert.equal(await page.locator("#accueil").isVisible(), true);
-  assert.deepEqual(await page.locator(".nav-mobile .nav-mobile-bouton:not([hidden])").allTextContents(), ["Accueil", "Éducation", "Labs", "Métiers", "Jeux", "Progrès"]);
+  assert.deepEqual(await page.locator(".nav-mobile .nav-mobile-bouton:not([hidden])").allTextContents(), ["Accueil", "Éducation", "Labs", "Métiers", "Jeux", "Progrès", "Discuter"]);
   assert.deepEqual(await page.locator(".nav-mobile [aria-current=page]").allTextContents(), ["Accueil"]);
   const boutons = await page.locator(".nav-mobile .nav-mobile-bouton:not([hidden])").evaluateAll((elements) => elements.map((n) => {
     const r = n.getBoundingClientRect();
     return { largeur: r.width, hauteur: r.height, droite: r.right, bas: r.bottom };
   }));
-  assert.ok(boutons.every((b) => b.largeur >= 44 && b.hauteur >= 44 && b.droite <= 320 && b.bas <= 740), "les six entrées restent visibles et tactiles");
+  assert.ok(boutons.every((b) => b.largeur >= 44 && b.hauteur >= 44 && b.droite <= 320 && b.bas <= 740), "les sept entrées restent visibles et tactiles");
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(debord <= 0, `déborde de ${debord}px`);
   await contexte.close();
@@ -1446,7 +1455,7 @@ test("Modérateur : bulle à son nom, numéros d'aide en liens d'appel, silencie
         sources: [] }
       : { type: "reponse", texte: "Réponse simple." })
   }));
-  await page.goto(serveur.url);
+  await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
   await page.locator("#question-accueil").waitFor();
   await page.waitForLoadState("networkidle");
   await page.fill("#question-accueil", "je veux mourir");
@@ -1472,13 +1481,13 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
     try { if (!sessionStorage.getItem("kermiclab:equipe:prof-cm2")) sessionStorage.setItem("kermiclab:equipe:prof-cm2", JSON.stringify([{ de: "eleve", texte: "Bonjour Lina" }, { de: "professeur", texte: "Bonjour ! Que veux-tu travailler ?" }])); } catch { /* iframe */ }
   });
   await simulerApi(page);
-  await page.goto(serveur.url);
+  await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
   await page.locator("#question-accueil").waitFor();
   await page.waitForLoadState("networkidle");
   await page.fill("#question-accueil", "c'est quoi le sinus ?");
   await page.press("#question-accueil", "Enter");
   await page.locator("#fil li.maquette").waitFor({ state: "attached" });
-  await page.click("#ouvrir-conversations-accueil");
+  // La question est posée depuis l'onglet Discussions : le journal est juste dessous.
   const ecran = page.locator("#conversations");
   await ecran.waitFor();
   assert.equal(new URL(page.url()).hash, "#conversations");
@@ -1563,7 +1572,7 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
       })
     });
   });
-  await page.goto(serveur.url);
+  await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
   await page.locator("#question-accueil").waitFor();
   await page.waitForLoadState("networkidle");
   await page.fill("#question-accueil", "@avenir je veux devenir data analyst");
@@ -1605,7 +1614,7 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
 test("labs (ADR 0050, branche B) : « Tester dans le lab » sur une notion pratiquée, mission guidée sur l'écran Labs", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   const requetes = await simulerApi(page);
-  await page.goto(serveur.url);
+  await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
   await page.locator("#question-accueil").waitFor();
   await page.waitForLoadState("networkidle");
   await page.fill("#question-accueil", "c'est quoi le sinus ?");

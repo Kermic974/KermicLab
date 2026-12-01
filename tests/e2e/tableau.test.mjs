@@ -502,7 +502,7 @@ test("défi express IA : 5 défis inédits via /api/defi, lot incomplet complét
   assert.equal(await page.evaluate(() => localStorage.getItem("kermiclab:defi:ia-par-jour")), "2");
   // Paramètres du site centralisés par module (ADR 0019) : alias, budgets min–max et skills.
   assert.deepEqual(await page.locator("#config-modules .config-module h4").allTextContents(),
-    ["Général", "Tuteur IA et boîte à idées", "Défi express", "Mes cahiers", "Équipe professorale", "Lia et les agents"]);
+    ["Général", "Tuteur IA et boîte à idées", "Défi express", "Mes cahiers", "Équipe professorale", "Lia et les agents", "Agents consultés par Lia"]);
   assert.equal(await texte(page, '#config-modules [data-cle="MODELE_DEFI"] dd'), "custom/haiku");
   assert.equal(await texte(page, '#config-modules [data-cle="MODELE_CAHIERS"] dd'), "custom/sonnet-5-5");
   assert.equal(await texte(page, '#config-modules [data-cle="MAX_TOKENS_CAHIERS"] dd'), "100000 (1000–128000)");
@@ -1020,6 +1020,7 @@ test("accessibilité (ADR 0050, branche A) : boussole d'accueil, lecture facilit
   assert.equal(await page.evaluate(() => document.documentElement.hasAttribute("data-lecture-facilitee")), true);
   assert.match(await page.locator('#mon-cap [data-cap="objectif"]').evaluate((b) => b.closest("li").textContent), /découvrir des métiers/);
   await capturer(page, "accueil-boussole-lecture-facilitee");
+  await page.click("#ouvrir-discussions");
   await page.fill("#question-accueil", "bonjour");
   await page.press("#question-accueil", "Enter");
   const ecouter = page.locator("#fil .ecouter").last();
@@ -1034,7 +1035,7 @@ test("accessibilité (ADR 0050, branche A) : boussole d'accueil, lecture facilit
   await contexte.close();
 });
 
-test("hub Lia & 12 univers (ADR 0050, lot G) : équipe disponible, conversations récentes, 12 accès réels, 360 px", async () => {
+test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 accès réels, équipe disponible, 360 px", async () => {
   const { page, contexte, erreurs } = await demarrer();
   await choisirPseudo(page, "Léa");
   await catalogueCharge(page);
@@ -1043,11 +1044,21 @@ test("hub Lia & 12 univers (ADR 0050, lot G) : équipe disponible, conversations
   assert.equal(await grille.count(), 12);
   assert.deepEqual(await grille.evaluateAll((l) => l.map((b) => b.dataset.univers)),
     ["accueil", "professeurs", "education", "cahiers", "harness", "labs", "metiers", "defis", "jeux", "progression", "espaces", "gouvernance"]);
-  // L'équipe disponible insère la mention dans la question de l'accueil.
+  // La question à Lia a quitté l'accueil pour l'onglet Discussions, ouvert par l'entrée « Discuter avec Lia ».
+  assert.equal(await page.locator("#question-accueil").isVisible(), false);
+  await capturer(page, "accueil-hub-1280", { pleinePage: true });
+  await page.click("#ouvrir-discussions");
+  assert.equal(new URL(page.url()).hash, "#conversations");
+  await page.waitForFunction(() => document.activeElement?.id === "question-accueil");
+  assert.equal(await page.locator(".nav .nav-bouton[data-nav-id=discussions]").getAttribute("aria-current"), "page");
+  // L'équipe disponible : les 6 agents conversationnels actifs et le groupe des professeurs ; une puce insère la mention.
+  assert.deepEqual(await page.locator("#hub-equipe [data-hub-mention]").evaluateAll((l) => l.map((b) => b.dataset.hubMention)),
+    ["lia", "metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs", "professeurs"]);
   await page.locator("#hub-equipe [data-hub-mention=professeurs]").click();
   assert.match(await page.inputValue("#question-accueil"), /^@professeurs /);
-  await capturer(page, "accueil-hub-1280", { pleinePage: true });
+  await capturer(page, "discussions-1280", { pleinePage: true });
   // Un univers mène à son écran réel.
+  await page.click(".barre-laterale nav [data-nav=accueil]");
   await page.click("#univers-grille [data-univers=metiers]");
   await page.locator("#metiers:not([hidden]), [data-ecrans=metiers]:not([hidden])").first().waitFor();
   assert.equal(new URL(page.url()).hash, "#metiers");
@@ -1057,6 +1068,10 @@ test("hub Lia & 12 univers (ADR 0050, lot G) : équipe disponible, conversations
   const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(largeur <= 360, `pas de défilement horizontal à 360 px (${largeur})`);
   await capturer(page, "accueil-hub-360", { pleinePage: true });
+  await page.goto(`${serveur.url}/#conversations`);
+  await page.locator("#question-accueil").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 360, "Discussions sans défilement horizontal à 360 px");
+  await capturer(page, "discussions-360", { pleinePage: true });
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

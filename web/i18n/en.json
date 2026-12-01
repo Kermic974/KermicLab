@@ -1978,7 +1978,7 @@
   "moderateurRessource_urgence": "emergency",
   "conversationsSurTitre": "Lia and the team",
   "conversationsTitre": "My conversations",
-  "conversationsIntro": "All your exchanges with Lia, the teachers and the other agents, sorted by thread. They stay on this device; every answer shows where it comes from.",
+  "conversationsIntro": "Ask Lia and the team. Your conversations stay on this device, sorted by thread; each answer shows where it comes from.",
   "conversationsToutes": "My conversations",
   "conversationsListe": "Conversation threads",
   "conversationsResume": "{n} messages · {date}",
@@ -2240,5 +2240,9 @@
   "configParam_INSTRUCTIONS_AGENT_EPI": "Cross-curricular projects: additional instructions",
   "configParam_MODELE_AGENT_TUTEUR_LABS": "Labs tutor: model (AI Gateway alias)",
   "configParam_MAX_TOKENS_AGENT_TUTEUR_LABS": "Labs tutor: tokens per opinion",
-  "configParam_INSTRUCTIONS_AGENT_TUTEUR_LABS": "Labs tutor: additional instructions"
+  "configParam_INSTRUCTIONS_AGENT_TUTEUR_LABS": "Labs tutor: additional instructions",
+  "navDiscussions": "Discussions",
+  "navDiscussionsCourt": "Chat",
+  "discussionsAccroche": "Ask Lia and the team: teachers, careers, guidance, labs…",
+  "discussionsOuvrir": "Chat with Lia"
 }

@@ -61,6 +61,8 @@
     <!-- Ordre des entrées : clé « navigation » de config.json (web/navigation.js). -->
     <nav class="nav" data-nav-groupe="barre" data-i18n-aria="sections">
       <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="accueil" data-nav="accueil" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-maison"/></svg><span class="nav-texte" data-i18n="navAccueil"></span></button>
+      <!-- Discussions (ADR 0050 §8) : la question à Lia, l'équipe disponible et le journal des conversations. -->
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="discussions" data-nav="conversations"><svg class="ico" aria-hidden="true"><use href="#i-bulle"/></svg><span class="nav-texte" data-i18n="navDiscussions"></span></button>
       <!-- Mon tableau de bord : profil, compte, famille, contributions et espace professeur, en vues filtrables. -->
       <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="tableau-de-bord" data-nav="tableau-de-bord"><svg class="ico" aria-hidden="true"><use href="#i-tableau"/></svg><span class="nav-texte" data-i18n="navTableauDeBord"></span></button>
       <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="education" data-nav="education" id="ouvrir-catalogue"><svg class="ico" aria-hidden="true"><use href="#i-livre"/></svg><span class="nav-texte" data-i18n="navEducation"></span></button>
@@ -137,28 +139,14 @@
 
       <section class="accueil-depart" id="accueil" data-ecrans="accueil" aria-labelledby="depart-titre">
         <h2 id="depart-titre" class="visuellement-cache" data-i18n="departTitre"></h2>
-        <!-- La question au centre : même fil que le chat, incrusté ici sous le champ (le panneau flottant ne s'ouvre pas). -->
-        <section class="carte question-accueil" aria-labelledby="question-accueil-titre">
-          <h3 id="question-accueil-titre" data-i18n="questionAccueilTitre"></h3>
-          <form id="formulaire-accueil" autocomplete="off">
-            <label for="question-accueil" class="visuellement-cache" data-i18n="placeholder"></label>
-            <input id="question-accueil" type="text" maxlength="500" required data-i18n-placeholder="placeholder">
-            <button type="submit" data-i18n="envoyer"></button>
-          </form>
-          <div class="puces" id="puces-accueil"></div>
-          <div class="fil-accueil" id="fil-accueil" hidden>
-            <button type="button" class="secondaire petit-bouton" id="nouvelle-conversation-accueil" data-i18n="chatNouvelleCourt" data-i18n-aria="chatNouvelle"></button>
-            <button type="button" class="lien-fleche" data-nav="conversations" id="ouvrir-conversations-accueil" data-i18n="conversationsToutes"></button>
+        <!-- Discussions (ADR 0050 §8) : la question à Lia et l'équipe ont leur onglet ; l'accueil y mène. -->
+        <section class="carte entree-discussions" id="entree-discussions" aria-labelledby="entree-discussions-titre">
+          <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-bulle"/></svg></span>
+          <div class="entree-discussions-textes">
+            <h3 id="entree-discussions-titre" data-i18n="questionAccueilTitre"></h3>
+            <p class="doux" data-i18n="discussionsAccroche"></p>
           </div>
-        </section>
-        <!-- Hub Lia (ADR 0050, lot G) : l'équipe disponible et les conversations récentes, sous la question. -->
-        <section class="carte hub-lia" id="hub-lia" aria-labelledby="hub-lia-titre" hidden>
-          <h3 id="hub-lia-titre" data-i18n="hubEquipeTitre"></h3>
-          <div class="hub-equipe" id="hub-equipe"></div>
-          <div id="hub-recentes-bloc" hidden>
-            <h4 data-i18n="hubRecentesTitre"></h4>
-            <ul class="hub-recentes" id="hub-recentes"></ul>
-          </div>
+          <button type="button" class="bouton" data-nav="conversations" id="ouvrir-discussions" data-i18n="discussionsOuvrir"></button>
         </section>
         <!-- Écran d'arrivée unifié (ADR 0039 § 3) : chiffres clés dès qu'une activité réelle existe. -->
         <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
@@ -695,6 +683,7 @@
   <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="profil" data-nav="profil"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-utilisateur"/></svg></span><span data-i18n="navProfil"></span></button>
   <!-- Entrées liées au compte ou au rôle (Ma famille, Contributions, Suivi) : dans la barre s'il y en a une seule, sinon
        regroupées sous « Plus » pour garder 7 entrées tactiles de 44 px à 320 px de large (web/app.js, agencerNavMobile). -->
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="discussions" data-nav="conversations" id="nav-mobile-discussions"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-bulle"/></svg></span><span data-i18n="navDiscussionsCourt"></span></button>
   <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="famille" data-nav="compte" id="nav-mobile-famille" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-famille"/></svg></span><span data-i18n="navFamilleCourt"></span></button>
   <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="contributions" data-nav="contributions" id="nav-mobile-contributions" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg></span><span data-i18n="navContributionsCourt"></span></button>
   <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="suivi" data-nav="suivi" id="nav-mobile-suivi" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-equipe"/></svg></span><span data-i18n="navSuiviCourt"></span></button>
@@ -1757,6 +1746,29 @@
     <button type="button" class="secondaire" data-nav="education" data-i18n="retourEducation"></button>
   </div>
   <div id="positionnement-corps"></div>
+</section>
+
+<!-- Discussions (ADR 0050 §8) : la question au centre, même fil que le chat, incrusté sous le champ (le panneau flottant
+     ne s'ouvre pas ici), puis l'équipe disponible ; le journal des conversations suit. -->
+<section class="ecran-personnel discussions-tete" data-ecrans="conversations" data-i18n-aria="navDiscussions" hidden>
+  <!-- La question au centre : même fil que le chat, incrusté ici sous le champ (le panneau flottant ne s'ouvre pas). -->
+  <section class="carte question-accueil" aria-labelledby="question-accueil-titre">
+    <h3 id="question-accueil-titre" data-i18n="questionAccueilTitre"></h3>
+    <form id="formulaire-accueil" autocomplete="off">
+      <label for="question-accueil" class="visuellement-cache" data-i18n="placeholder"></label>
+      <input id="question-accueil" type="text" maxlength="500" required data-i18n-placeholder="placeholder">
+      <button type="submit" data-i18n="envoyer"></button>
+    </form>
+    <div class="puces" id="puces-accueil"></div>
+    <div class="fil-accueil" id="fil-accueil" hidden>
+      <button type="button" class="secondaire petit-bouton" id="nouvelle-conversation-accueil" data-i18n="chatNouvelleCourt" data-i18n-aria="chatNouvelle"></button>
+    </div>
+  </section>
+  <!-- Équipe disponible (ADR 0050, lot G puis §8) : une puce insère la mention dans la question. -->
+  <section class="carte hub-lia" id="hub-lia" aria-labelledby="hub-lia-titre" hidden>
+    <h3 id="hub-lia-titre" data-i18n="hubEquipeTitre"></h3>
+    <div class="hub-equipe" id="hub-equipe"></div>
+  </section>
 </section>
 
 <!-- Conversations avec les agents (sprint « Lia et l'équipe », lot 6) : journal local, trace d'audit par réponse. -->

@@ -247,10 +247,11 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   await entrer(page);
   await aller(page, "souscriptions");
   const comparaison = page.locator(".admin-bloc", { hasText: "Vue comparée" });
-  for (const offre of ["Gratuit", "Solo", "Parent", "Professeur"]) assert.equal(await comparaison.locator("tbody tr", { hasText: offre }).count(), 1, offre);
+  // Le libellé ouvre la ligne (l'offre « Test », de rôle Professeur, ne doit pas être confondue).
+  for (const offre of ["Gratuit", "Solo", "Parent", "Professeur", "Test"]) assert.equal(await comparaison.locator("tbody tr", { hasText: new RegExp(`^\\s*${offre}`) }).count(), 1, offre);
 
   // Professeur : marge visée de 60 %, le prix est calculé.
-  await comparaison.locator("tbody tr", { hasText: "Professeur" }).locator("button", { hasText: "Composer" }).click();
+  await comparaison.locator("tbody tr", { hasText: /^\s*Professeur/ }).locator("button", { hasText: "Composer" }).click();
   assert.equal(await page.locator("#souscription-mode-marge").isChecked(), true);
   assert.equal(await page.locator("#souscription-prix").isEditable(), false, "prix calculé : en lecture seule");
   const prixCalcule = Number(await page.locator("#souscription-prix").inputValue());
@@ -337,7 +338,7 @@ test("finance simplifiée : coûts fixes répartis par abonnés visés, graphiqu
   await page.keyboard.press("Tab");
   const resultat = finance.locator("figure", { hasText: "Résultat mensuel par offre" });
   await resultat.locator("summary", { hasText: "Voir les données en tableau" }).click();
-  assert.equal(await resultat.locator("details tbody tr").count(), 5, "quatre offres et le total");
+  assert.equal(await resultat.locator("details tbody tr").count(), 6, "cinq offres (dont Test, ADR 0050 §8) et le total");
   const courbe = finance.locator(".viz-zone");
   await courbe.hover({ position: { x: 40, y: 100 } });
   await finance.locator("figure", { hasText: "selon le nombre" }).locator(".viz-infobulle:visible").waitFor();
@@ -357,7 +358,7 @@ test("charte graphique : le thème choisi dans le back-office recolore le site, 
   await brancherWorker(page);
   await page.addInitScript(() => { try { if (!sessionStorage.getItem("kermiclab:pseudo")) sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe */ } });
   const accentDuSite = async () => {
-    await page.goto(serveur.url);
+    await page.goto(`${serveur.url}/#conversations`); // la question à Lia est dans Discussions (ADR 0050 §8)
     await page.locator("#formulaire-accueil").waitFor();
     await page.waitForTimeout(400);
     return page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());

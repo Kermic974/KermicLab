@@ -1978,7 +1978,7 @@
   "moderateurRessource_urgence": "urgence",
   "conversationsSurTitre": "Lia et l'équipe",
   "conversationsTitre": "Mes conversations",
-  "conversationsIntro": "Tous tes échanges avec Lia, les professeurs et les autres agents, rangés par fil. Ils restent sur cet appareil ; chaque réponse montre d'où elle vient.",
+  "conversationsIntro": "Pose ta question à Lia et à l'équipe. Tes échanges restent sur cet appareil, rangés par fil ; chaque réponse montre d'où elle vient.",
   "conversationsToutes": "Mes conversations",
   "conversationsListe": "Fils de conversation",
   "conversationsResume": "{n} messages · {date}",
@@ -2240,5 +2240,9 @@
   "configParam_INSTRUCTIONS_AGENT_EPI": "Projets interdisciplinaires : instructions complémentaires",
   "configParam_MODELE_AGENT_TUTEUR_LABS": "Tuteur des labs : modèle (alias AI Gateway)",
   "configParam_MAX_TOKENS_AGENT_TUTEUR_LABS": "Tuteur des labs : tokens par avis",
-  "configParam_INSTRUCTIONS_AGENT_TUTEUR_LABS": "Tuteur des labs : instructions complémentaires"
+  "configParam_INSTRUCTIONS_AGENT_TUTEUR_LABS": "Tuteur des labs : instructions complémentaires",
+  "navDiscussions": "Discussions",
+  "navDiscussionsCourt": "Discuter",
+  "discussionsAccroche": "Pose ta question à Lia et à l'équipe : professeurs, métiers, orientation, labs…",
+  "discussionsOuvrir": "Discuter avec Lia"
 }
