@@ -2,15 +2,86 @@
   "version": "1.0.0",
   "description": "Labs de KermicLab (écran Labs) et notions qu'ils font pratiquer : source des arêtes PRACTICES du graphe typé (ADR 0050). L'écran Labs reste la présentation ; ce fichier est la donnée.",
   "labs": [
-    { "id": "cercle", "cle_titre": "labCercleTitre", "url": "cercle/?mode=explore", "notions": ["trigo-cercle"] },
-    { "id": "business-plan", "cle_titre": "labBusinessPlanTitre", "url": "labs/business-plan/", "notions": [] },
-    { "id": "quantique", "cle_titre": "labDirect_quantique_titre", "url": "labs/experiences/quantique/", "notions": ["diffraction-et-interferences"] },
-    { "id": "atomes", "cle_titre": "labDirect_atomes_titre", "url": "labs/experiences/atomes/", "notions": ["atomes-et-molecules", "univers-et-atome-l"] },
-    { "id": "marche-ses", "cle_titre": "labDirect_marche_ses_titre", "url": "labs/experiences/marche-ses/", "notions": ["ses-marches-et-prix-l"] },
-    { "id": "titrage", "cle_titre": "labDirect_titrage_titre", "url": "labs/experiences/titrage/", "notions": ["acides-bases-et-ph-l", "acides-et-bases"] },
-    { "id": "titrage-v5", "cle_titre": "labDirect_titrage_v5_titre", "url": "labs/experiences/titrage-v5/", "notions": ["acides-bases-et-ph-l"] },
-    { "id": "titrage-v4", "cle_titre": "labDirect_titrage_v4_titre", "url": "labs/experiences/titrage-v4/", "notions": ["acides-bases-et-ph-l"] },
-    { "id": "systeme-solaire", "cle_titre": "labSolaireTitre", "url": "labs/systeme-solaire/", "notions": ["terre-dans-le-systeme-solaire-6e", "terre-et-systeme-solaire-cm"] },
-    { "id": "remediation-tdah", "cle_titre": "labRemediationTitre", "url": "labs/remediation-tdah/", "notions": [] }
+    {
+      "id": "cercle",
+      "cle_titre": "labCercleTitre",
+      "url": "cercle/?mode=explore",
+      "notions": [
+        "trigo-cercle"
+      ]
+    },
+    {
+      "id": "business-plan",
+      "cle_titre": "labBusinessPlanTitre",
+      "url": "labs/business-plan/",
+      "notions": [
+        "ses-economie-et-croissance-l"
+      ]
+    },
+    {
+      "id": "quantique",
+      "cle_titre": "labDirect_quantique_titre",
+      "url": "labs/experiences/quantique/",
+      "notions": [
+        "diffraction-et-interferences"
+      ]
+    },
+    {
+      "id": "atomes",
+      "cle_titre": "labDirect_atomes_titre",
+      "url": "labs/experiences/atomes/",
+      "notions": [
+        "atomes-et-molecules",
+        "univers-et-atome-l"
+      ]
+    },
+    {
+      "id": "marche-ses",
+      "cle_titre": "labDirect_marche_ses_titre",
+      "url": "labs/experiences/marche-ses/",
+      "notions": [
+        "ses-marches-et-prix-l"
+      ]
+    },
+    {
+      "id": "titrage",
+      "cle_titre": "labDirect_titrage_titre",
+      "url": "labs/experiences/titrage/",
+      "notions": [
+        "acides-bases-et-ph-l",
+        "acides-et-bases"
+      ]
+    },
+    {
+      "id": "titrage-v5",
+      "cle_titre": "labDirect_titrage_v5_titre",
+      "url": "labs/experiences/titrage-v5/",
+      "notions": [
+        "acides-bases-et-ph-l"
+      ]
+    },
+    {
+      "id": "titrage-v4",
+      "cle_titre": "labDirect_titrage_v4_titre",
+      "url": "labs/experiences/titrage-v4/",
+      "notions": [
+        "acides-bases-et-ph-l"
+      ]
+    },
+    {
+      "id": "systeme-solaire",
+      "cle_titre": "labSolaireTitre",
+      "url": "labs/systeme-solaire/",
+      "notions": [
+        "terre-dans-le-systeme-solaire-6e",
+        "terre-et-systeme-solaire-cm"
+      ]
+    },
+    {
+      "id": "remediation-tdah",
+      "cle_titre": "labRemediationTitre",
+      "url": "labs/remediation-tdah/",
+      "notions": []
+    }
   ]
 }

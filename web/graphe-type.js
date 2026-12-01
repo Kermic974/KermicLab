@@ -106,6 +106,16 @@ export function verifierGraphe(graphe, ontologie) {
   return erreurs;
 }
 
+/** Relations d'alignement d'une ressource (lot E1) et types de ressources qui doivent en avoir une. */
+export const ALIGNEMENTS = Object.freeze(["TEACHES", "ASSESSES", "PRACTICES", "REMEDIATES"]);
+export const RESSOURCES = Object.freeze(["page", "exercice", "lab", "jeu"]);
+
+/** Ressources publiées sans aucun alignement (identifiants) : le contrôle les refuse. */
+export function ressourcesSansAlignement(graphe) {
+  const alignees = new Set(graphe.aretes.filter((a) => ALIGNEMENTS.includes(a.relationType)).map((a) => a.source));
+  return graphe.noeuds.filter((n) => RESSOURCES.includes(n.type) && !alignees.has(n.id)).map((n) => n.id);
+}
+
 /** Comptes du graphe : nœuds par type, arêtes par relation et par implémentation. */
 export function statistiques(graphe) {
   const compter = (liste, cle) => liste.reduce((o, x) => ({ ...o, [x[cle]]: (o[x[cle]] ?? 0) + 1 }), {});
@@ -127,7 +137,7 @@ const matiereDe = (m) => String(m.sujet ?? "").split("/")[0] || "autres";
  * - `professeurs` : [{ id, nom, couvre(notion) }] ; `agents` : fiches du registre (capacités, liaisons, sphère) ;
  * - `spheres` : [{ id, titre }].
  */
-export function construireGrapheType({ maquettes, exercices = {}, projection = null, labs = [], disciplines = [], metiers = [], professeurs = [], agents = [], spheres = [] }) {
+export function construireGrapheType({ maquettes, exercices = {}, projection = null, labs = [], disciplines = [], metiers = [], professeurs = [], agents = [], spheres = [], competences = [] }) {
   const g = creerConstructeur();
   const notions = maquettes.filter((m) => !String(m.sujet).startsWith("jeux/"));
   const ids = new Set(notions.map((m) => m.id));
@@ -146,7 +156,10 @@ export function construireGrapheType({ maquettes, exercices = {}, projection = n
   }
   for (const m of notions) {
     for (const p of m.prerequis ?? []) {
-      if (ids.has(p) && p !== m.id) g.arete("PREREQUISITE", noeudId("notion", p), noeudId("notion", m.id), { provenance: `catalogue/${m.id}`, version: m.version, poids: 0.9 });
+      if (!ids.has(p) || p === m.id) continue;
+      g.arete("PREREQUISITE", noeudId("notion", p), noeudId("notion", m.id), { provenance: `catalogue/${m.id}`, version: m.version, poids: 0.9 });
+      // Lot E1 : la page d'un prérequis aide à combler une lacune sur la notion qui en dépend.
+      g.arete("REMEDIATES", noeudId("page", p), noeudId("notion", m.id), { provenance: `catalogue/${m.id}`, version: m.version, poids: 0.8, confiance: 0.9 });
     }
   }
   // MicroSkills du référentiel (projection v0) : rattachées aux notions qui les mobilisent.
@@ -165,6 +178,11 @@ export function construireGrapheType({ maquettes, exercices = {}, projection = n
   for (const l of labs) {
     const lab = g.noeud("lab", l.id, { titre: l.titre ?? l.id, sphere: "labs" });
     for (const n of l.notions ?? []) if (ids.has(n)) g.arete("PRACTICES", lab, noeudId("notion", n), { provenance: "referentiel/ressources/labs.json" });
+  }
+  // Compétences transversales (lot E1) : ressources qui ne visent pas une notion précise.
+  for (const c of competences) {
+    const comp = g.noeud("competence", c.id, { titre: c.titre, sphere: "education" });
+    for (const r of c.ressources ?? []) if (g.aNoeud(r)) g.arete("PRACTICES", r, comp, { provenance: "referentiel/ressources/competences-transversales.json", confiance: 0.9 });
   }
   // Métiers : une notion s'applique dans une discipline professionnelle, qui fait partie de métiers.
   const disciplinesConnues = new Set();

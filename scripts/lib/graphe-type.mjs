@@ -20,6 +20,7 @@ export async function grapheDuDepot(racine) {
   const banque = await json(racine, "dist/positionnement.json");
   const projection = await json(racine, "referentiel/projection-v0.json");
   const labs = (await json(racine, "referentiel/ressources/labs.json")).labs;
+  const competences = (await json(racine, "referentiel/ressources/competences-transversales.json")).competences;
   const registre = creerRegistre(maquettes.map((m) => ({ ...m, matiere: String(m.sujet).startsWith("jeux/") ? "jeux" : matiereDe(m) })));
   const parId = new Map(registre.entrees.map((e) => [e.id, e]));
   const professeurs = (await lireFichesEquipe(racine)).map(({ fiche }) => ({
@@ -32,7 +33,7 @@ export async function grapheDuDepot(racine) {
     projection, labs,
     disciplines: Object.entries(banque.disciplines).map(([id, d]) => ({ id, nom: d.nom, notions: d.notions })),
     metiers: Object.entries(banque.metiers).map(([id, m]) => ({ id, nom: m.nom, disciplines: m.disciplines })),
-    professeurs, agents, spheres
+    professeurs, agents, spheres, competences
   });
   return { graphe, ontologie, spheres };
 }

@@ -1,7 +1,7 @@
 // Graphe typé (ADR 0050, cible « KermicLab v4 », lot D1) : web/graphe-type.js et construction depuis le dépôt.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { construireGrapheType, creerConstructeur, pairesDeSpheres, statistiques, verifierGraphe } from "../../web/graphe-type.js";
+import { construireGrapheType, creerConstructeur, pairesDeSpheres, ressourcesSansAlignement, statistiques, verifierGraphe } from "../../web/graphe-type.js";
 import { controlerGraphe } from "../../scripts/check-graphe.mjs";
 import { chargerOntologie } from "../../scripts/lib/graphe-type.mjs";
 
@@ -64,4 +64,14 @@ test("graphe du dépôt : valide et cohérent avec les données réelles (artefa
   assert.ok(stats.parType.notion > 400, "les notions réelles, pas les chiffres du document");
   assert.ok(stats.parRelation.PREREQUISITE > 100);
   assert.ok(stats.parType.metier > 1000);
+});
+
+test("alignements (lot E1) : ressources sans alignement repérées, compétences transversales et remédiation par les prérequis", () => {
+  const sans = construireGrapheType({ maquettes: [...maquettes, { id: "echecs", titre: "Échecs", sujet: "jeux/echecs", version: "1.0.0" }], spheres });
+  assert.deepEqual(ressourcesSansAlignement(sans), ["jeu:echecs"]);
+  const avec = construireGrapheType({ maquettes: [...maquettes, { id: "echecs", titre: "Échecs", sujet: "jeux/echecs", version: "1.0.0" }], spheres,
+    competences: [{ id: "raisonnement-logique", titre: "Logique", ressources: ["jeu:echecs"] }] });
+  assert.deepEqual(ressourcesSansAlignement(avec), []);
+  assert.deepEqual(verifierGraphe(avec, ontologie), []);
+  assert.ok(avec.aretes.some((a) => a.relationType === "REMEDIATES" && a.source === "page:partage" && a.target === "notion:fractions"));
 });

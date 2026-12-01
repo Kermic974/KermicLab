@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ontologie du graphe typé de KermicLab (ADR 0050) : types de nœuds et de relations, avec domaine, portée et règle de cycle. Une relation dit un sens métier ; l'état d'implémentation (existant ou suggéré) est un champ distinct de l'arête.",
   "noeuds": {
     "sphere": "Une des 12 sphères (univers) de KermicLab",
@@ -15,22 +15,165 @@
     "metier": "Métier (ONISEP, France Travail)",
     "agent": "Agent (conversationnel, service ou arrière-plan)",
     "capacite": "Capacité d'un agent",
-    "politique": "Politique de gouvernance"
+    "politique": "Politique de gouvernance",
+    "competence": "Compétence transversale (logique, vocabulaire, organisation…)"
   },
   "relations": {
-    "PREREQUISITE": { "domaine": ["notion"], "portee": ["notion"], "acyclique": true, "sens": "La source est à connaître avant la cible." },
-    "PART_OF": { "domaine": ["microskill", "agent", "discipline"], "portee": ["notion", "sphere", "metier"], "acyclique": true, "sens": "La source fait partie de la cible." },
-    "ALIGNS_WITH": { "domaine": ["notion"], "portee": ["matiere", "classe"], "acyclique": false, "sens": "La notion relève de cette matière ou de cette classe." },
-    "TEACHES": { "domaine": ["page", "agent"], "portee": ["notion"], "acyclique": false, "sens": "La source enseigne la notion." },
-    "ASSESSES": { "domaine": ["exercice"], "portee": ["notion"], "acyclique": false, "sens": "La source évalue la notion." },
-    "PRACTICES": { "domaine": ["jeu", "lab"], "portee": ["notion"], "acyclique": false, "sens": "La source fait pratiquer la notion." },
-    "REMEDIATES": { "domaine": ["page", "lab"], "portee": ["notion"], "acyclique": false, "sens": "La source aide à combler une lacune sur la notion." },
-    "APPLIED_IN": { "domaine": ["notion"], "portee": ["discipline"], "acyclique": false, "sens": "La notion est mobilisée dans cette discipline professionnelle." },
-    "HAS_CAPABILITY": { "domaine": ["agent"], "portee": ["capacite"], "acyclique": false, "sens": "L'agent dispose de cette capacité." },
-    "RECOMMENDS": { "domaine": ["agent"], "portee": ["page", "lab", "jeu", "metier", "agent", "notion"], "acyclique": false, "sens": "L'agent oriente vers la cible." },
-    "HANDOFF_TO": { "domaine": ["agent"], "portee": ["agent"], "acyclique": false, "sens": "L'agent peut consulter la cible ou lui passer le relais." },
-    "GOVERNS": { "domaine": ["agent", "politique"], "portee": ["agent", "capacite"], "acyclique": false, "sens": "La source encadre la cible." },
-    "AUDITS": { "domaine": ["agent"], "portee": ["agent"], "acyclique": false, "sens": "La source contrôle la qualité ou la conformité de la cible." },
-    "RELATED_TO": { "domaine": ["*"], "portee": ["*"], "acyclique": false, "sens": "Proximité sans orientation pédagogique." }
+    "PREREQUISITE": {
+      "domaine": [
+        "notion"
+      ],
+      "portee": [
+        "notion"
+      ],
+      "acyclique": true,
+      "sens": "La source est à connaître avant la cible."
+    },
+    "PART_OF": {
+      "domaine": [
+        "microskill",
+        "agent",
+        "discipline"
+      ],
+      "portee": [
+        "notion",
+        "sphere",
+        "metier"
+      ],
+      "acyclique": true,
+      "sens": "La source fait partie de la cible."
+    },
+    "ALIGNS_WITH": {
+      "domaine": [
+        "notion"
+      ],
+      "portee": [
+        "matiere",
+        "classe"
+      ],
+      "acyclique": false,
+      "sens": "La notion relève de cette matière ou de cette classe."
+    },
+    "TEACHES": {
+      "domaine": [
+        "page",
+        "agent"
+      ],
+      "portee": [
+        "notion"
+      ],
+      "acyclique": false,
+      "sens": "La source enseigne la notion."
+    },
+    "ASSESSES": {
+      "domaine": [
+        "exercice"
+      ],
+      "portee": [
+        "notion"
+      ],
+      "acyclique": false,
+      "sens": "La source évalue la notion."
+    },
+    "PRACTICES": {
+      "domaine": [
+        "jeu",
+        "lab"
+      ],
+      "portee": [
+        "notion",
+        "competence"
+      ],
+      "acyclique": false,
+      "sens": "La source fait pratiquer la notion."
+    },
+    "REMEDIATES": {
+      "domaine": [
+        "page",
+        "lab"
+      ],
+      "portee": [
+        "notion"
+      ],
+      "acyclique": false,
+      "sens": "La source aide à combler une lacune sur la notion."
+    },
+    "APPLIED_IN": {
+      "domaine": [
+        "notion"
+      ],
+      "portee": [
+        "discipline"
+      ],
+      "acyclique": false,
+      "sens": "La notion est mobilisée dans cette discipline professionnelle."
+    },
+    "HAS_CAPABILITY": {
+      "domaine": [
+        "agent"
+      ],
+      "portee": [
+        "capacite"
+      ],
+      "acyclique": false,
+      "sens": "L'agent dispose de cette capacité."
+    },
+    "RECOMMENDS": {
+      "domaine": [
+        "agent"
+      ],
+      "portee": [
+        "page",
+        "lab",
+        "jeu",
+        "metier",
+        "agent",
+        "notion"
+      ],
+      "acyclique": false,
+      "sens": "L'agent oriente vers la cible."
+    },
+    "HANDOFF_TO": {
+      "domaine": [
+        "agent"
+      ],
+      "portee": [
+        "agent"
+      ],
+      "acyclique": false,
+      "sens": "L'agent peut consulter la cible ou lui passer le relais."
+    },
+    "GOVERNS": {
+      "domaine": [
+        "agent",
+        "politique"
+      ],
+      "portee": [
+        "agent",
+        "capacite"
+      ],
+      "acyclique": false,
+      "sens": "La source encadre la cible."
+    },
+    "AUDITS": {
+      "domaine": [
+        "agent"
+      ],
+      "portee": [
+        "agent"
+      ],
+      "acyclique": false,
+      "sens": "La source contrôle la qualité ou la conformité de la cible."
+    },
+    "RELATED_TO": {
+      "domaine": [
+        "*"
+      ],
+      "portee": [
+        "*"
+      ],
+      "acyclique": false,
+      "sens": "Proximité sans orientation pédagogique."
+    }
   }
 }

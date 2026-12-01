@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "description": "Compétences transversales travaillées par des ressources qui ne visent pas une notion précise du catalogue (jeux de logique ou de vocabulaire, labs d'organisation). Source des arêtes PRACTICES vers une compétence (ADR 0050, lot E1).",
+  "competences": [
+    { "id": "raisonnement-logique", "titre": "Raisonnement logique et stratégie", "ressources": ["jeu:echecs", "jeu:sudoku"] },
+    { "id": "vocabulaire-orthographe", "titre": "Vocabulaire et orthographe", "ressources": ["jeu:mots-croises", "jeu:mots-fleches", "jeu:pendu"] },
+    { "id": "esprit-d-entreprendre", "titre": "Esprit d'entreprendre et projet", "ressources": ["lab:business-plan"] },
+    { "id": "organisation-attention", "titre": "Organisation et attention", "ressources": ["lab:remediation-tdah"] }
+  ]
+}
