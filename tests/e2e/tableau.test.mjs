@@ -613,7 +613,7 @@ test("configuration : un seul interrupteur (l'IA), dans l'écran Profil où le p
   assert.equal(await page.locator("#profil input[role=switch]").count(), 1);
   // Le bloc « Profil professeur » (ADR 0030) n'apparaît que pour le rôle Professeur : il reste masqué ici.
   assert.equal(await page.locator("#profil-prof").isHidden(), true);
-  assert.deepEqual(await page.locator("#profil input:not(#profil-prof input)").evaluateAll((l) => l.map((n) => n.id)), ["profil-pseudo", "profil-memoriser", "llm-actif", "lia-adulte"], "Lia V3 : une case « Je suis un adulte », pas un second interrupteur");
+  assert.deepEqual(await page.locator("#profil input:not(#profil-prof input)").evaluateAll((l) => l.map((n) => n.id)), ["profil-pseudo", "profil-memoriser", "llm-actif", "lecture-facilitee", "lecteur-vocal", "lia-adulte"], "Lia V3 et branche A : des cases (adulte, lecture facilitée, lecteur vocal), pas un second interrupteur");
   assert.deepEqual(await page.locator("#profil form:not(#profil-prof form)").evaluateAll((l) => l.map((n) => n.id)), ["formulaire-profil"], "seul le pseudo passe par un formulaire");
   assert.equal(await page.locator("#panneau-chat [role=switch]").count(), 0);
   const interrupteur = page.locator("#profil [role=switch]");
@@ -996,6 +996,39 @@ test("rétention (ADR 0050, lot E3) : micro-quiz J+1 depuis Mon cap, sans le dé
   assert.match(await passeport.textContent(), /Le théorème de Pythagore — validée 1 fois/);
   await capturer(page, "passeport");
   await page.click("#fermer-passeport");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("accessibilité (ADR 0050, branche A) : boussole d'accueil, lecture facilitée et lecteur vocal du navigateur", async () => {
+  const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript(() => {
+    // Synthèse vocale simulée : on vérifie qu'elle est appelée avec le texte de Lia, rien n'est envoyé.
+    globalThis.__lus = [];
+    Object.defineProperty(globalThis, "speechSynthesis", { configurable: true, value: { speak: (u) => { globalThis.__lus.push(u.text); }, cancel() {} } });
+    globalThis.SpeechSynthesisUtterance = class extends EventTarget { constructor(text) { super(); this.text = text; } };
+  }));
+  await choisirPseudo(page, "Sam");
+  await catalogueCharge(page);
+  const boussole = page.locator("#boussole");
+  await boussole.waitFor();
+  await page.selectOption("#boussole-objectif", "metiers");
+  await page.check("#boussole-lecture");
+  await page.check("#boussole-vocal");
+  await page.click("#formulaire-boussole button[type=submit]");
+  assert.equal(await boussole.isHidden(), true, "la boussole ne revient pas une fois remplie");
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute("data-lecture-facilitee")), true);
+  assert.match(await page.locator('#mon-cap [data-cap="objectif"]').evaluate((b) => b.closest("li").textContent), /découvrir des métiers/);
+  await capturer(page, "accueil-boussole-lecture-facilitee");
+  await page.fill("#question-accueil", "bonjour");
+  await page.press("#question-accueil", "Enter");
+  const ecouter = page.locator("#fil .ecouter").last();
+  await ecouter.waitFor();
+  await ecouter.click();
+  assert.equal(await page.evaluate(() => globalThis.__lus.length), 1);
+  await page.click(".barre-laterale .profil-carte[data-action=profil]");
+  assert.equal(await page.isChecked("#lecture-facilitee"), true);
+  await page.uncheck("#lecture-facilitee");
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute("data-lecture-facilitee")), false);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

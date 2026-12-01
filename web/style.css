@@ -1813,6 +1813,8 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .positionnement-barre .etat-a-travailler { background: var(--danger); }
 .positionnement-resultat h4 { margin: 14px 0 6px; }
 .positionnement-plan { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 6px; }
+.mon-cap, .boussole { padding: 22px; }
+.mon-cap h3, .boussole h3 { margin: 0; }
 .mon-cap-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .mon-cap-ligne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .mon-cap-icone { font-size: 1.2rem; }
@@ -1855,3 +1857,10 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
   #passeport[open] { position: static; border: 0; box-shadow: none; max-width: none; width: auto; }
   #passeport .actions-ligne, #passeport .fermer-croix { display: none; }
 }
+/* Lecture facilitée (ADR 0050, branche A) : espacements et interligne, police système sans italique. */
+:root[data-lecture-facilitee] body { letter-spacing: .035em; word-spacing: .14em; line-height: 1.75; font-family: ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif; }
+:root[data-lecture-facilitee] :is(em, i, cite, blockquote) { font-style: normal; }
+:root[data-lecture-facilitee] :is(p, dd, blockquote) { text-align: left; }
+.ecouter { margin-top: 6px; min-height: 36px; }
+.boussole-formulaire { display: grid; gap: 8px; max-width: 520px; }
+.boussole-formulaire select { min-height: 44px; }

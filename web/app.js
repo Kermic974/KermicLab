@@ -64,6 +64,11 @@ const NIVEAUX = ["primaire", "college", "seconde", "premiere", "terminale", "aut
 const MATIERES = ["mathematiques", "physique-chimie", "svt", "histoire", "geographie", "emc", "philosophie", "francais", "ses", "technologie", "anglais", "arts-plastiques", "musique", "eps", "jeux"];
 const CLE_MATIERE = "kermiclab:matiere";
 const CLE_CLASSE = "kermiclab:classe";
+// Branche A (ADR 0050) : confort de lecture et boussole d'accueil, préférences de l'appareil.
+const CLE_LECTURE = "kermiclab:lecture-facilitee";
+const CLE_VOCAL = "kermiclab:lecteur-vocal";
+const CLE_BOUSSOLE = "kermiclab:boussole";
+const OBJECTIFS_BOUSSOLE = ["comprendre", "positionner", "reviser", "metiers"];
 const CLE_THEME = "kermiclab:theme";
 const CLE_CAHIERS = "kermiclab:cahiers";
 const TYPES_CAHIERS = ["brouillon", "fiches", "vacances", "exercices"];
@@ -5228,6 +5233,8 @@ function ajouterModeration({ texte, ressources, intervention }) {
   const { li, bulle } = creerMessage({ agent: "moderateur" });
   li.dataset.intervention = intervention ?? "";
   bulle.append(element("p", { classe: "texte", texte }));
+  const ecoute = boutonEcouter(texte);
+  if (ecoute) bulle.append(ecoute);
   if (Array.isArray(ressources) && ressources.length) {
     const liste = element("ul", { classe: "ressources-aide" });
     for (const r of ressources) {
@@ -5248,6 +5255,8 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
   if (noteEquipe) bulle.append(noteEquipe);
   if (conversation) li.classList.add("conversation");
   bulle.append(llm ? texteAvecNotes(texte, segments, sources) : element("p", { classe: "texte", texte }));
+  const ecoute = boutonEcouter([texte, apercu?.texte].filter(Boolean).join(" "));
+  if (ecoute) bulle.append(ecoute);
   if (conversation && resume === "progression") {
     const carte = resumeProgression();
     if (carte) bulle.append(carte);
@@ -5636,6 +5645,7 @@ async function chargerCatalogue() {
   rafraichirTableau();
   chargerEquipe();
   chargerAgents();
+  rendreBoussole();
 }
 
 /**
@@ -5986,6 +5996,8 @@ function ajouterReponseLia(donnees) {
   const repli = donnees.type !== "lia";
   bulle.append(repli ? element("p", { classe: "texte", cle: donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli" })
     : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
+  const ecoute = repli ? null : boutonEcouter(donnees.texte);
+  if (ecoute) bulle.append(ecoute);
   const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => typeof a?.agent === "string" && typeof a.texte === "string").slice(0, 3);
   if (avis.length) {
     const bloc = element("section", { classe: "avis-equipe", attributs: { "aria-label": t("liaConsultations") } });
@@ -6840,6 +6852,7 @@ async function demarrer() {
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });
+  brancherAccessibilite();
   $("#lia-adulte").checked = lireCle(preferences(), CLE_LIA_ADULTE) === "true";
   $("#lia-adulte").addEventListener("change", (e) => ecrireCle(preferences(), CLE_LIA_ADULTE, String(e.currentTarget.checked)));
   $("#defi-ia-par-jour").addEventListener("change", (e) => {
@@ -9786,6 +9799,93 @@ function terminerDefi() {
   terminer.focus();
 }
 
+/* ---------- Accessibilité et boussole (ADR 0050, branche A) ---------- */
+
+const lectureFacilitee = () => lireCle(preferences(), CLE_LECTURE) === "true";
+const lecteurVocalActif = () => lireCle(preferences(), CLE_VOCAL) === "true" && "speechSynthesis" in globalThis;
+
+/** Lecture facilitée : espacements, interligne, police sans italique (style piloté par un attribut de <html>). */
+function appliquerLecture() {
+  document.documentElement.toggleAttribute("data-lecture-facilitee", lectureFacilitee());
+}
+
+function regler(cle, valeur) {
+  ecrireCle(preferences(), cle, String(valeur));
+  for (const [id, c] of [["lecture-facilitee", CLE_LECTURE], ["lecteur-vocal", CLE_VOCAL], ["boussole-lecture", CLE_LECTURE], ["boussole-vocal", CLE_VOCAL]]) {
+    const caseACocher = $(`#${id}`);
+    if (caseACocher && c === cle) caseACocher.checked = valeur;
+  }
+  appliquerLecture();
+}
+
+/**
+ * Lecteur vocal : un bouton « Écouter » sur les messages de Lia et des agents, si le réglage est actif. La synthèse est
+ * celle du navigateur (Web Speech API) : le texte ne quitte pas l'appareil.
+ */
+function boutonEcouter(texte) {
+  if (!lecteurVocalActif() || !texte) return null;
+  const b = element("button", { classe: "lien-bouton ecouter", cle: "ecouter", attributs: { type: "button", "aria-pressed": "false" } });
+  b.addEventListener("click", () => {
+    const synthese = globalThis.speechSynthesis;
+    if (b.getAttribute("aria-pressed") === "true") { synthese.cancel(); b.setAttribute("aria-pressed", "false"); b.textContent = t("ecouter"); return; }
+    synthese.cancel();
+    const phrase = new SpeechSynthesisUtterance(texte);
+    phrase.lang = etat.langue === "en" ? "en-GB" : "fr-FR";
+    phrase.rate = 0.95;
+    phrase.addEventListener("end", () => { b.setAttribute("aria-pressed", "false"); b.textContent = t("ecouter"); });
+    b.setAttribute("aria-pressed", "true");
+    b.textContent = t("ecouterArreter");
+    synthese.speak(phrase);
+  });
+  return b;
+}
+
+/** Boussole d'accueil : proposée tant qu'elle n'a pas été remplie ou remise à plus tard. */
+function rendreBoussole() {
+  const carte = $("#boussole");
+  if (!carte) return;
+  const etatBoussole = lireCle(preferences(), CLE_BOUSSOLE);
+  carte.hidden = Boolean(etatBoussole);
+  if (carte.hidden) return;
+  const classes = niveauxDuCatalogue();
+  $("#boussole-classe").replaceChildren(element("option", { cle: "boussoleClasseAucune", attributs: { value: "" } }),
+    ...classes.map((c) => element("option", { texte: t(`niveau_${c}`), attributs: { value: c, ...(etat.classe === c ? { selected: "" } : {}) } })));
+  $("#boussole-objectif").replaceChildren(...OBJECTIFS_BOUSSOLE.map((o) => element("option", { cle: `boussoleObjectif_${o}`, attributs: { value: o } })));
+  $("#boussole-lecture").checked = lectureFacilitee();
+  $("#boussole-vocal").checked = lireCle(preferences(), CLE_VOCAL) === "true";
+}
+
+/** Objectif choisi dans la boussole (ou null). */
+function objectifBoussole() {
+  try { const b = JSON.parse(lireCle(preferences(), CLE_BOUSSOLE) ?? "null"); return OBJECTIFS_BOUSSOLE.includes(b?.objectif) ? b.objectif : null; } catch { return null; }
+}
+
+function brancherAccessibilite() {
+  appliquerLecture();
+  $("#lecture-facilitee").checked = lectureFacilitee();
+  $("#lecteur-vocal").checked = lireCle(preferences(), CLE_VOCAL) === "true";
+  $("#lecteur-vocal").disabled = !("speechSynthesis" in globalThis);
+  $("#lecture-facilitee").addEventListener("change", (e) => regler(CLE_LECTURE, e.currentTarget.checked));
+  $("#lecteur-vocal").addEventListener("change", (e) => regler(CLE_VOCAL, e.currentTarget.checked));
+  $("#formulaire-boussole").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const classe = $("#boussole-classe").value;
+    if (classe) { etat.classe = classe; ecrireCle(preferences(), CLE_CLASSE, classe); }
+    regler(CLE_LECTURE, $("#boussole-lecture").checked);
+    regler(CLE_VOCAL, $("#boussole-vocal").checked);
+    ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: $("#boussole-objectif").value, jour: progression.jourLocal() }));
+    rendreBoussole();
+    rendreMonCap();
+    annoncerBoussole();
+  });
+  $("#boussole-plus-tard").addEventListener("click", () => { ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: null, jour: progression.jourLocal() })); rendreBoussole(); });
+}
+
+function annoncerBoussole() {
+  const objectif = objectifBoussole();
+  if (objectif) notifier(t(`boussoleMerci_${objectif}`), "🧭");
+}
+
 /* ---------- Micro-quiz de rétention (ADR 0050, lot E3) ---------- */
 
 /** Jalons déjà faits (J+1, J+7, J+30 après une validation), gardés comme la progression. */
@@ -10300,6 +10400,10 @@ function rendreMonCap() {
     if (!prochaine) continue;
     ligne("🧭", t("monCapExpedition", { titre, n: faites, m: total }), "monCapContinuer", () => ouvrirNotion(notionParId(prochaine) ?? { id: prochaine, titre: prochaine }), { "data-cap": "expedition" });
   }
+  // Objectif choisi dans la boussole (branche A) : une entrée directe vers ce qui y répond.
+  const objectif = objectifBoussole();
+  const actionsObjectif = { comprendre: () => naviguer("education"), positionner: () => ouvrirPositionnementAvec(null), reviser: () => naviguer("defi"), metiers: () => naviguer("metiers") };
+  if (objectif) ligne("🧭", t(`monCapObjectif_${objectif}`), "monCapContinuer", actionsObjectif[objectif], { "data-cap": "objectif" });
   // Micro-quiz (lot E3) : quelques questions au bon moment (révisions, jalons J+1 / J+7 / J+30, lacunes).
   const micro = etat.evenements ? selectionMicroQuiz() : [];
   if (micro.length) ligne("🧠", t("monCapMicroQuiz", { n: micro.length }), "monCapJouer", ouvrirMicroQuiz, { "data-cap": "micro-quiz" });

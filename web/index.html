@@ -197,6 +197,23 @@
           <h3 id="une-titre" data-i18n="uneTitre"></h3>
           <ul id="une-liste" class="une-liste"></ul>
         </section>
+        <!-- Boussole découverte (ADR 0050, branche A) : classe, objectif et confort de lecture, choisis sur l'appareil. -->
+        <section class="carte boussole" id="boussole" aria-labelledby="boussole-titre" hidden>
+          <h3 id="boussole-titre" data-i18n="boussoleTitre"></h3>
+          <p class="doux" data-i18n="boussoleIntro"></p>
+          <form id="formulaire-boussole" class="boussole-formulaire">
+            <label class="etiquette-champ" for="boussole-classe" data-i18n="boussoleClasse"></label>
+            <select id="boussole-classe"></select>
+            <label class="etiquette-champ" for="boussole-objectif" data-i18n="boussoleObjectif"></label>
+            <select id="boussole-objectif"></select>
+            <label class="case-memoire"><input type="checkbox" id="boussole-lecture"><span data-i18n="lectureFaciliteeLabel"></span></label>
+            <label class="case-memoire"><input type="checkbox" id="boussole-vocal"><span data-i18n="lecteurVocalLabel"></span></label>
+            <div class="actions-ligne">
+              <button type="submit" class="bouton" data-i18n="boussoleValider"></button>
+              <button type="button" class="secondaire" id="boussole-plus-tard" data-i18n="boussolePlusTard"></button>
+            </div>
+          </form>
+        </section>
         <!-- Mon cap (ADR 0048) : expéditions, test ou plan de positionnement en cours, défi du jour, réunis en un endroit. -->
         <section class="carte mon-cap" id="mon-cap" aria-labelledby="mon-cap-titre" hidden>
           <h3 id="mon-cap-titre" data-i18n="monCapTitre"></h3>
@@ -789,6 +806,15 @@
       </label>
       <span id="llm-etat" class="doux petit" aria-live="polite" data-i18n="llmStatutChargement"></span>
     </div>
+    <!-- Accessibilité (ADR 0050, branche A) : réglages de cet appareil, rien n'est envoyé. -->
+    <label class="case-memoire lia-reglage">
+      <input type="checkbox" id="lecture-facilitee">
+      <span><strong data-i18n="lectureFaciliteeLabel"></strong><span class="doux petit" data-i18n="lectureFaciliteeAide"></span></span>
+    </label>
+    <label class="case-memoire lia-reglage">
+      <input type="checkbox" id="lecteur-vocal">
+      <span><strong data-i18n="lecteurVocalLabel"></strong><span class="doux petit" data-i18n="lecteurVocalAide"></span></span>
+    </label>
     <label class="case-memoire lia-reglage">
       <input type="checkbox" id="lia-adulte">
       <span><strong data-i18n="liaAdulteLabel"></strong><span class="doux petit" data-i18n="liaAdulteAide"></span></span>

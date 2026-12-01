@@ -1,6 +1,6 @@
 {
   "id": "lecteur-vocal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "nom": "Lecteur vocal",
   "role": "service",
   "mention": "lecteur-vocal",
@@ -19,7 +19,7 @@
   "active_par_defaut": false,
   "sphere": "gouvernance",
   "nature": "service",
-  "statut": "suggere",
+  "statut": "actif",
   "capacites": [
     {
       "code": "synthese-vocale",
