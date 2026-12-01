@@ -17,6 +17,8 @@ import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/meti
 import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
 import { lireFiches as lireFichesEquipe, lireFichesAgents } from "./check-equipe.mjs";
 import { construireRegistre, verifierAgents } from "../web/agents.js";
+import { statistiques, verifierGraphe } from "../web/graphe-type.js";
+import { grapheDuDepot } from "./lib/graphe-type.mjs";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
 import { banquePositionnement } from "./lib/positionnement-banque.mjs";
 import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
@@ -148,6 +150,16 @@ for (const m of catalogue.index.maquettes) {
   await writeFile(`${racine}worker/src/generated/agents.js`,
     `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version }])), null, 2)};\n`);
   console.log(`Agents : ${registre.agents.length} (dont ${fichesAgents.length} hors équipe), ${registre.groupes.length} groupes.`);
+}
+// Graphe typé (ADR 0050) : projection explicable des données réelles, lue par la Cartographie du back-office.
+{
+  const { graphe, ontologie, spheres } = await grapheDuDepot(new URL(`file://${racine}`));
+  const erreurs = verifierGraphe(graphe, ontologie);
+  if (erreurs.length) throw new Error(`graphe typé :\n- ${erreurs.slice(0, 20).join("\n- ")}`);
+  await mkdir(`${racine}dist/admin`, { recursive: true });
+  await writeFile(`${racine}dist/admin/graphe-type.json`, `${JSON.stringify({ ...graphe, ontologie: ontologie.version, spheres })}\n`);
+  const s = statistiques(graphe);
+  console.log(`Graphe typé : ${s.noeuds} nœuds, ${s.aretes} arêtes, ${Object.keys(s.parRelation).length} types de relation.`);
 }
 // Sources ouvertes (ADR 0044) : repères nationaux (tableau de bord Professeur) et calendrier scolaire.
 {

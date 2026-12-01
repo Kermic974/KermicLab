@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "description": "Les 12 sphères (univers) de KermicLab, d'après la cartographie « KermicLab v4 » (ADR 0050). Les effectifs affichés sont calculés au build à partir des données réelles.",
+  "spheres": [
+    { "id": "accueil", "num": 1, "titre": "Accueil & Lia", "couleur": "#38bdf8", "role": "Entrée de l'élève et orchestration par Lia" },
+    { "id": "professeurs", "num": 2, "titre": "Professeurs", "couleur": "#818cf8", "role": "Équipe professorale et accompagnement disciplinaire" },
+    { "id": "education", "num": 3, "titre": "Éducation", "couleur": "#34d399", "role": "Notions du catalogue et graphe des prérequis" },
+    { "id": "cahiers", "num": 4, "titre": "Cahiers", "couleur": "#fbbf24", "role": "Cahiers, fiches de révision et remédiation" },
+    { "id": "harness", "num": 5, "titre": "Harness & configuration", "couleur": "#f59e0b", "role": "Modules IA, quotas, budgets et qualité" },
+    { "id": "labs", "num": 6, "titre": "Labs", "couleur": "#fb7185", "role": "Simulations interactives" },
+    { "id": "metiers", "num": 7, "titre": "Métiers", "couleur": "#a78bfa", "role": "Métiers, disciplines et orientation" },
+    { "id": "defis", "num": 8, "titre": "Défis & quiz", "couleur": "#f43f5e", "role": "Défi express, exercices corrigés et révisions" },
+    { "id": "jeux", "num": 9, "titre": "Jeux & quêtes", "couleur": "#ec4899", "role": "Jeux reliés aux notions" },
+    { "id": "progression", "num": 10, "titre": "Progression", "couleur": "#f97316", "role": "XP, séries, positionnement, maîtrise et badges" },
+    { "id": "espaces", "num": 11, "titre": "Mes espaces", "couleur": "#2dd4bf", "role": "Famille, classe et co-éducation" },
+    { "id": "gouvernance", "num": 12, "titre": "Gouvernance", "couleur": "#94a3b8", "role": "Données personnelles, modération, AI Gateway, sobriété et exports" }
+  ]
+}

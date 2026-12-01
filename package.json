@@ -17,6 +17,7 @@
     "check:evaluations": "node scripts/check-evaluations.mjs",
     "check:artefacts": "node scripts/check-artefacts.mjs",
     "check:equipe": "node scripts/check-equipe.mjs",
+    "check:graphe": "node scripts/check-graphe.mjs",
     "sources:importer": "node scripts/sources-ouvertes.mjs importer",
     "sources:rapport": "node scripts/sources-ouvertes.mjs rapport",
     "import:onisep": "node scripts/importer-onisep.mjs",
@@ -27,7 +28,7 @@
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
     "test:captures": "KERMICLAB_CAPTURES=captures node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
-    "ci": "npm run lint && npm run build && npm run check:pages && npm run check:referentiel && npm run check:experiences && npm run check:evaluations && npm run check:artefacts && npm run check:equipe && npm test && npm run test:e2e"
+    "ci": "npm run lint && npm run build && npm run check:pages && npm run check:referentiel && npm run check:experiences && npm run check:evaluations && npm run check:artefacts && npm run check:equipe && npm run check:graphe && npm test && npm run test:e2e"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
