@@ -86,7 +86,7 @@ test("back-office : clé refusée puis acceptée, douze écrans sans erreur ni v
 
   const attendus = {
     utilisateurs: /Aucun e-mail, aucun nom, aucune adresse IP/, roles: /Contrôle d'accès inactif/, securite: /Garde-fous en observation/,
-    donnees: /aucune donnée personnelle détectée/, telemetrie: /Télémétrie anonyme/, theme: /Trois thèmes au choix/,
+    donnees: /aucune donnée personnelle détectée/, telemetrie: /Télémétrie anonyme[^]*réponses servies sans modèle[^]*hypothèses à remplacer/, theme: /Trois thèmes au choix/,
     contenus: /Catalogue en ligne/, graphe: /Explorer le graphe/, souscriptions: /Offres pressenties/, harness: /socle de sécurité/, journal: /Journal des actions/, apercu: /État du site/
   };
   for (const [ecran, texte] of Object.entries(attendus)) {
@@ -422,4 +422,37 @@ test("la liste Utilisateurs affiche automatiquement un nouveau compte D1", async
   } finally {
     await contexte.close();
   }
+});
+
+test("back-office : cartographie des 12 sphères (graphe typé réel), inspecteur, plan des branches et écran Agents", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await brancherWorker(page);
+  await entrer(page);
+  await aller(page, "cartographie");
+  const etat = page.locator("#carte-etat");
+  await etat.waitFor();
+  assert.match(await etat.textContent(), /Affichés : [\d\s ]+ nœud\(s\)/);
+  assert.ok(await page.locator("#carte-canvas").evaluate((c) => c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)), "canvas dessiné");
+  assert.match(await page.locator(".admin-tuile").nth(3).textContent(), /66 \/ 66/);
+  assert.equal(await page.locator(".graphe-legende [data-sphere]").count(), 12);
+  // Recherche → inspecteur : relations typées, ponts suggérés distingués, provenance au survol.
+  await page.fill("#carte-recherche", "Lia");
+  await page.locator("#carte-resultats button", { hasText: /^Lia$/ }).click();
+  const details = page.locator("#carte-details");
+  await details.locator("h3").waitFor();
+  assert.match(await details.textContent(), /HANDOFF_TO/);
+  assert.match(await details.textContent(), /HANDOFF_TO \(suggéré\)/);
+  assert.ok((await details.locator(".graphe-lien").first().getAttribute("title")).startsWith("Provenance : referentiel/agents/lia"));
+  await page.selectOption("#carte-implementation", "suggere");
+  assert.match(await etat.textContent(), /dont [\d\s ]+ suggérée/);
+  await page.selectOption("#carte-categorie", "metier");
+  await page.locator(".graphe-legende [data-sphere=metiers]").click();
+  assert.match(await etat.textContent(), /Affichés : 11 nœud\(s\)/, "les sphères seules restent quand Métiers est masquée");
+  assert.match(await page.locator("table").filter({ hasText: "Branche" }).textContent(), /A · Accueil[\s\S]*F · Gouvernance/);
+  await capturer(page, "backoffice-cartographie");
+  await aller(page, "agents");
+  await page.locator("table").filter({ hasText: "Agents par sphère" }).waitFor();
+  assert.match(await page.locator(".admin-tuile").first().textContent(), /62/);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
 });

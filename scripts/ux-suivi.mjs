@@ -27,6 +27,7 @@ const definitions = {
       ["bulle", "", "Bulle Lab : ouvrir une notion ou un jeu"],
       ["defi", "#defi", "Défi express : sous-écran d'Éducation"],
       ["positionnement", "#positionnement", "Test de positionnement : sous-écran d'Éducation (ADR 0048)"],
+      ["conversations", "#conversations", "Mes conversations : fils des agents et trace d'audit (sprint « Lia et l'équipe », lot 6)"],
       ["badges", "#badges", "Mes badges : section de Progression"],
       ["profil", "#profil", "Profil : pseudo, compte, réglages et données, sans fenêtre séparée"],
       ["apropos", "#apropos", "À propos : sous-écran de Profil (barre latérale, pied de page)"],

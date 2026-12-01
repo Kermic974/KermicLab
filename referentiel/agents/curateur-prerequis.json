@@ -1,0 +1,48 @@
+{
+  "id": "curateur-prerequis",
+  "version": "1.1.0",
+  "nom": "Curateur des prérequis",
+  "role": "service",
+  "mention": "curateur-prerequis",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Repère les prérequis fragiles d'une notion à partir du graphe et de la maîtrise sur l'appareil, et propose de quoi les consolider.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/curateur-prerequis.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_curateur-prerequis",
+  "active_par_defaut": false,
+  "sphere": "education",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "detection-lacunes",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "recommandation-expliquee",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "catalogue",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "micro-quiz",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "curateur-prerequis"
+  ]
+}

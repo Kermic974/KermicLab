@@ -203,3 +203,37 @@ export function charger(stockage) {
 export function sauver(stockage, etat) {
   try { stockage?.setItem(CLE_STOCKAGE, JSON.stringify(etat)); } catch { /* stockage indisponible : agrégat en mémoire */ }
 }
+
+/* ---------- Maîtrise explicable (ADR 0050, cible v4, lot E2) ---------- */
+
+/**
+ * Correspondance du contrat v1 (ADR 0025) avec la taxonomie d'événements du rapport « Data Architecture v2 » : les
+ * mêmes faits, nommés comme dans le modèle cible. Le contrat publié par les pages reste inchangé.
+ */
+export const TAXONOMIE = Object.freeze({
+  demarre: "RESOURCE_OPENED", indice: "HINT_REQUESTED", reponse: "QUESTION_ANSWERED", termine: "ATTEMPT_COMPLETED"
+});
+
+/** Preuves d'une notion : exercices tentés et réussis, réussites après indice, réponses, validations. */
+export function preuvesNotion(n) {
+  const exercices = Object.values(n?.exercices ?? {});
+  const tentes = exercices.filter((e) => e.reponses > 0);
+  return {
+    reponses: tentes.reduce((s, e) => s + e.reponses, 0), tentes: tentes.length,
+    reussis: tentes.filter((e) => e.reussi).length, apresIndice: tentes.filter((e) => e.reussi && e.apresIndice).length,
+    validations: n?.validations ?? 0
+  };
+}
+
+/**
+ * Confiance dans la maîtrise affichée, d'après le nombre de preuves (exercices réussis, validations comptées double)
+ * et la part de réussites obtenues avec une aide : « forte » (5 preuves ou plus, moins de la moitié avec indice),
+ * « moyenne » (2 preuves ou plus), sinon « faible ». Une estimation, jamais une étiquette : elle bouge à chaque preuve.
+ */
+export function confianceMaitrise(n) {
+  const p = preuvesNotion(n);
+  const preuves = p.reussis + p.validations * 2;
+  const aide = p.reussis ? p.apresIndice / p.reussis : 0;
+  const niveau = preuves >= 5 && aide < 0.5 ? "forte" : preuves >= 2 ? "moyenne" : "faible";
+  return { niveau, preuves, ...p };
+}

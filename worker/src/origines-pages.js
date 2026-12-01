@@ -26,3 +26,24 @@ export function injecterOriginesParent(html, origines) {
   const texte = JSON.stringify({ ...meta, allowedParentOrigins: origines }, null, 2).replace(/</g, "\\u003c");
   return html.replace(motif, (_, debut, __, fin) => `${debut}\n${texte}\n${fin}`);
 }
+
+/**
+ * Aperçus Cloudflare Pages (lot 0 du sprint « Lia et l'équipe ») : `ORIGINES_APERCU` nomme le domaine du projet
+ * (« kermiclab.pages.dev ») dont les sous-domaines d'un niveau (« c9f7b425 », « nom-de-branche ») peuvent appeler l'API
+ * et afficher les pages. Vide par défaut : seules les origines exactes de ORIGINES_AUTORISEES sont admises.
+ */
+export function domaineApercu(env) {
+  const d = String(env?.ORIGINES_APERCU ?? "").trim().toLowerCase();
+  return /^[a-z0-9-]{1,63}\.pages\.dev$/.test(d) ? d : null;
+}
+
+/** L'origine est-elle un aperçu du projet (https, un seul niveau de sous-domaine, sans port ni chemin) ? */
+export function estOrigineApercu(origine, env) {
+  const domaine = domaineApercu(env);
+  if (!domaine || typeof origine !== "string") return false;
+  let u;
+  try { u = new URL(origine); } catch { return false; }
+  if (u.protocol !== "https:" || u.origin !== origine || u.port) return false;
+  const sousDomaine = u.hostname.endsWith(`.${domaine}`) ? u.hostname.slice(0, -(domaine.length + 1)) : "";
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(sousDomaine);
+}

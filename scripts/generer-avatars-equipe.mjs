@@ -149,7 +149,7 @@ function tenue(p) {
 }
 
 // Pastille de matière (en bas à droite), dessinée en formes simples.
-const ICONES = {
+export const ICONES = {
   crayon: `<path fill="#F2C14E" d="M-9 7 L5 -7 L9 -3 L-5 11 Z"/><path fill="#F4D7B5" d="M-9 7 L-5 11 L-11 13 Z"/><path fill="#E07A5F" d="M5 -7 L7 -9 L11 -5 L9 -3 Z"/>`,
   maths: `<path stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" d="M-9 -4 L-1 -4 M-5 -8 L-5 0 M2 3 L10 11 M10 3 L2 11"/>`,
   francais: `<path fill="#FFFFFF" d="M-11 -7 C-5 -9 -1 -8 0 -6 C1 -8 5 -9 11 -7 L11 9 C5 7 1 8 0 10 C-1 8 -5 7 -11 9 Z"/><path stroke="#5A6A8A" stroke-width="1.2" d="M0 -6 L0 10"/>`,
@@ -165,6 +165,7 @@ const ICONES = {
 };
 const COULEUR_PASTILLE = { primaire: "#E07A5F", college: "#2C6E6A", lycee: "#4B5A9A" };
 
+/** Avatar d'un professeur ; `fond`, `pastille`, `icone` et `nature` permettent de dessiner les autres agents (scripts/generer-avatars-agents.mjs). */
 export function avatarSvg(p) {
   const peau = PEAUX[p.peau];
   const cheveux = CHEVEUX[p.cheveux];
@@ -174,10 +175,10 @@ export function avatarSvg(p) {
   const taches = p.taches ? [[82, 108], [86, 111], [79, 112], [118, 108], [114, 111], [121, 112]].map(([x, y]) => `<circle fill="${ombre(peau, 0.25)}" cx="${x}" cy="${y}" r="1"/>`).join("") : "";
   const idTitre = `titre-${p.id}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400" role="img" aria-labelledby="${idTitre}">` +
-    `<title id="${idTitre}">${p.titre} (avatar dessiné, professeur numérique)</title>` +
+    `<title id="${idTitre}">${p.titre} (avatar dessiné, ${p.nature ?? "professeur numérique"})</title>` +
     `<defs><clipPath id="c-${p.id}"><circle cx="100" cy="100" r="100"/></clipPath></defs>` +
     `<g clip-path="url(#c-${p.id})">` +
-    `<rect width="200" height="200" fill="${FONDS[p.etape]}"/>` +
+    `<rect width="200" height="200" fill="${p.fond ?? FONDS[p.etape]}"/>` +
     `<circle cx="100" cy="100" r="78" fill="#FFFFFF" opacity=".25"/>` +
     arriere +
     `<rect fill="${ombre(peau, 0.12)}" x="87" y="122" width="26" height="34" rx="10"/>` +
@@ -195,7 +196,7 @@ export function avatarSvg(p) {
     avant +
     lunettes(p.lunettes) +
     `</g>` +
-    `<g transform="translate(166 166)"><circle r="20" fill="${COULEUR_PASTILLE[p.etape]}" stroke="#FFFFFF" stroke-width="3"/>${ICONES[p.matiere]}</g>` +
+    `<g transform="translate(166 166)"><circle r="20" fill="${p.pastille ?? COULEUR_PASTILLE[p.etape]}" stroke="#FFFFFF" stroke-width="3"/>${p.icone ?? ICONES[p.matiere]}</g>` +
     `</svg>\n`;
 }
 

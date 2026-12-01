@@ -15,7 +15,10 @@ import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
 import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
-import { lireFiches as lireFichesEquipe } from "./check-equipe.mjs";
+import { lireFiches as lireFichesEquipe, lireFichesAgents } from "./check-equipe.mjs";
+import { construireRegistre, verifierAgents } from "../web/agents.js";
+import { compacterGrapheType, statistiques, verifierGraphe } from "../web/graphe-type.js";
+import { grapheDuDepot } from "./lib/graphe-type.mjs";
 import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
 import { banquePositionnement } from "./lib/positionnement-banque.mjs";
 import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
@@ -92,6 +95,22 @@ for (const m of catalogue.index.maquettes) {
   };
   console.log(`Positionnement : ${Object.keys(banque.notions).length} notions, ${nbExercices} exercices corrigés, ${Object.keys(banque.disciplines).length} disciplines, ${Object.keys(banque.metiers).length} métiers ciblables.`);
   guideDonnees.sourcesMetiers = sourcesMetiers(metiers);
+  // Agent Métiers (sprint « Lia et l'équipe », lot 4) : fiche compacte de chaque métier, texte du serveur cité ONISEP /
+  // France Travail ; ses notions du catalogue viennent de ses disciplines (mêmes liens que le positionnement).
+  const fichesMetiers = Object.fromEntries(publie.metiers.map((m) => {
+    const disciplines = (banque.metiers[m.id]?.disciplines ?? []).filter((d) => banque.disciplines[d]);
+    const p = m.perspectives;
+    return [m.id, {
+      nom: m.nom, contexte: m.contexte ?? "", gestes: (m.gestes ?? []).slice(0, 4),
+      disciplines: disciplines.map((d) => banque.disciplines[d].nom),
+      notions: [...new Set(disciplines.flatMap((d) => banque.disciplines[d].notions))].filter((id) => titres.has(id)).slice(0, 8),
+      ...(m.niveauAcces ? { niveauAcces: m.niveauAcces } : {}),
+      ...(m.transitions?.length ? { transitions: m.transitions } : {}),
+      ...(p ? { perspectives: { annee: p.annee, palier: p.palier, projets: p.projets, partDifficile: p.partDifficile } } : {})
+    }];
+  }));
+  await writeFile(`${racine}worker/src/generated/metiers-agents.js`,
+    `// Généré par npm run build depuis referentiel/metiers-v0.json : ne pas modifier.\nexport const METIERS_AGENTS = ${JSON.stringify(fichesMetiers)};\n`);
   console.log(`Espace Métiers : ${metiers.metiers.length} métiers, ${metiers.disciplines.length} disciplines, ${Object.keys(publie.notions).length} notions reliées.`);
   // Couverture (chantier Métiers, docs/chantiers/metiers.md) : information, jamais bloquante.
   const c = couvertureMetiers(metiers, Object.values(projection.notions));
@@ -121,6 +140,41 @@ for (const m of catalogue.index.maquettes) {
   }
   await writeFile(chemin, html);
   console.log(`Équipe professorale : ${equipe.professeurs.length} professeurs numériques.`);
+  // Agents et groupes (sprint « Lia et l'équipe », ADR 0049) : registre unifié des @mentions, publié pour le site et
+  // embarqué dans le Worker (validation des destinataires, consultations de Lia). Les missions restent côté serveur.
+  const fichesAgents = (await lireFichesAgents()).map((l) => l.fiche);
+  const erreursAgents = verifierAgents(fichesAgents);
+  if (erreursAgents.length) throw new Error(`referentiel/agents :\n- ${erreursAgents.join("\n- ")}`);
+  const registre = construireRegistre(fichesAgents, equipe.professeurs);
+  await writeFile(`${racine}dist/agents.json`, `${JSON.stringify(registre)}\n`);
+  // Versions d'agents (ADR 0050) : version de la fiche + empreinte de la fiche et du module qui porte son prompt.
+  const sourcePrompt = async (chemin) => readFile(`${racine}${chemin}`, "utf8");
+  const [srcLia, srcEquipe, srcModerateur] = await Promise.all(["worker/src/lia-llm.js", "worker/src/equipe-llm.js", "worker/src/moderateur.js"].map(sourcePrompt));
+  const empreinteDe = (...parties) => createHash("sha256").update(parties.join("\n")).digest("hex").slice(0, 12);
+  const versions = Object.fromEntries([
+    ...fichesAgents.map((f) => [f.id, { version: f.version, empreinte: empreinteDe(JSON.stringify(f), f.id === "moderateur" ? srcModerateur : f.nature === "conversationnel" ? srcLia : "") }]),
+    ...fiches.map((f) => [f.id, { version: f.version, empreinte: empreinteDe(JSON.stringify(f), srcEquipe) }])
+  ]);
+  await writeFile(`${racine}worker/src/generated/agents.js`,
+    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const VERSIONS_AGENTS = ${JSON.stringify(versions)};\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version, nature: f.nature, statut: f.statut, capacites: f.capacites.map((c) => c.code) }])), null, 2)};\n`);
+  console.log(`Agents : ${registre.agents.length} (dont ${fichesAgents.length} hors équipe), ${registre.groupes.length} groupes.`);
+}
+// Graphe typé (ADR 0050) : projection explicable des données réelles, lue par la Cartographie du back-office.
+{
+  const { graphe, ontologie, spheres } = await grapheDuDepot(new URL(`file://${racine}`));
+  const erreurs = verifierGraphe(graphe, ontologie);
+  if (erreurs.length) throw new Error(`graphe typé :\n- ${erreurs.slice(0, 20).join("\n- ")}`);
+  await mkdir(`${racine}dist/admin`, { recursive: true });
+  const branches = JSON.parse(await readFile(`${racine}referentiel/ontologie/branches-v4.json`, "utf8")).branches;
+  // Labs (branche B) : publiés pour le site (« Tester dans le lab », missions guidées).
+  const labsPublies = JSON.parse(await readFile(`${racine}referentiel/ressources/labs.json`, "utf8")).labs.map(({ id, cle_titre: titre, url, notions }) => ({ id, titre, url, notions }));
+  await writeFile(`${racine}dist/labs.json`, `${JSON.stringify({ labs: labsPublies })}\n`);
+  // Hub Lia & 12 univers (ADR 0050, lot G) : sphères publiées pour l'accueil (numéro, titre, couleur).
+  const spheresPubliees = JSON.parse(await readFile(`${racine}referentiel/ontologie/spheres.json`, "utf8")).spheres.map(({ id, num, titre, couleur }) => ({ id, num, titre, couleur }));
+  await writeFile(`${racine}dist/spheres.json`, `${JSON.stringify({ spheres: spheresPubliees })}\n`);
+  await writeFile(`${racine}dist/admin/graphe-type.json`, `${JSON.stringify({ ...compacterGrapheType(graphe, { ontologie, spheres }), branches })}\n`);
+  const s = statistiques(graphe);
+  console.log(`Graphe typé : ${s.noeuds} nœuds, ${s.aretes} arêtes, ${Object.keys(s.parRelation).length} types de relation.`);
 }
 // Sources ouvertes (ADR 0044) : repères nationaux (tableau de bord Professeur) et calendrier scolaire.
 {
@@ -248,7 +302,7 @@ console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
   const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js"];
+  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js", "agents.js", "mentions-ui.js"];
   for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
   const appSource = await readFile(`${dossier}/app.js`, "utf8");
   let app = appSource;
@@ -258,7 +312,7 @@ async function versionnerRessources(dossier) {
     if (app === avant) throw new Error(`versionnerRessources : import de ${module} introuvable dans app.js`);
   }
   // Données chargées par app.js (Espace Métiers, ADR 0041 ; repères nationaux, ADR 0044) : leur URL porte aussi l'empreinte de leur contenu.
-  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json"]) {
+  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json", "agents.json", "labs.json", "spheres.json"]) {
     const avant = app;
     app = app.replaceAll(`fetch("${donnees}")`, `fetch("${donnees}?v=${empreinte(await readFile(`${dossier}/${donnees}`))}")`);
     if (app === avant) throw new Error(`versionnerRessources : chargement de ${donnees} introuvable dans app.js`);

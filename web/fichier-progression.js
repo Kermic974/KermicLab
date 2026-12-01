@@ -6,7 +6,7 @@ export const FORMAT = "kermiclab-progression";
 export const VERSION_FICHIER = 1;
 export const TAILLE_MAX = 2_000_000;
 /** Champs du fichier, dans l'ordre : pseudo (texte), puis des données JSON. */
-export const CHAMPS = Object.freeze(["pseudo", "progression", "trophees", "evenements", "cahiers", "positionnement"]);
+export const CHAMPS = Object.freeze(["pseudo", "progression", "trophees", "evenements", "cahiers", "positionnement", "conversations", "suivi"]);
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const objet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 

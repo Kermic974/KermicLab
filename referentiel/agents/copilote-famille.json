@@ -1,0 +1,39 @@
+{
+  "id": "copilote-famille",
+  "version": "1.0.0",
+  "nom": "Copilote famille",
+  "role": "service",
+  "mention": "copilote-famille",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Vue famille : progrès, séries et objectifs des enfants rattachés, sans leurs réponses.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/copilote-famille.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_copilote-famille",
+  "active_par_defaut": false,
+  "sphere": "espaces",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "synthese-famille",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "xp-series",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "copilote-famille"
+  ]
+}

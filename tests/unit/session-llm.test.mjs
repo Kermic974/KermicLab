@@ -176,7 +176,9 @@ test("sources citées (V4) : une note par passage, dans l'ordre de première cit
   const { segments, sources } = sourcesCitees(documents, [{ texte: " A ", citations: ["P2"] }, { texte: "B", citations: ["P1", "P2"] }], "fr");
   assert.deepEqual(segments, [{ texte: "A", notes: [1] }, { texte: "B", notes: [2, 1] }]);
   assert.deepEqual(sources.map((s) => [s.note, s.passage, s.onglet, s.description]), [[1, "P2", "memo", "Mémo · Mémo — v1.0.0"], [2, "P1", "explication", "Explication · La moitié — v1.0.0"]]);
-  assert.equal(sources[0].url, documents[0].url);
+  assert.equal(sources[0].url, `${documents[0].url}#onglet=memo`, "lot 3 : ancre de l'onglet cité");
+  const avecBloc = sourcesCitees([{ ...documents[0], passages: [{ id: "P1", onglet: "application", titre: "Q", texte: "t", bloc: 3 }] }], [{ texte: "x", citations: ["P1"] }], "fr");
+  assert.equal(avecBloc.sources[0].url, `${documents[0].url}#onglet=application&bloc=3`);
 });
 
 test("périmètre : relances fermées uniquement et données publiées sans code", () => {
@@ -195,9 +197,9 @@ test("périmètre : relances fermées uniquement et données publiées sans code
   const docs = documentsTuteur(catalogue, "fractions", "en", "https://api.kermiclab.test", 3);
   assert.deepEqual(docs.map((d) => [d.id, d.role, d.langue]), [["fractions", "page", "fr"], ["partage", "prerequis", "fr"]], "prérequis masqué ignoré");
   assert.deepEqual(docs[0].passages, [
-    { id: "P1", onglet: "explication", titre: "Intuition", texte: "Une part sur deux." },
+    { id: "P1", onglet: "explication", titre: "Intuition", texte: "Une part sur deux.", bloc: 1 },
     { id: "P2", onglet: "memo", titre: "Mémo", texte: "Moitié 1/2" },
-    { id: "P3", onglet: "application", titre: "Q1", texte: "Combien ? 1/2 2" }
+    { id: "P3", onglet: "application", titre: "Q1", texte: "Combien ? 1/2 2", bloc: 1 }
   ]);
   assert.deepEqual(docs[1].passages, [{ id: "P4", onglet: "page", titre: "", texte: "Partager en parts égales." }]);
   assert.equal(docs[0].url, "https://api.kermiclab.test/maquettes/fractions?lang=fr");

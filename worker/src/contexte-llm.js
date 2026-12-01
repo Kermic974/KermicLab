@@ -100,17 +100,18 @@ export function decouper(texte, taille = TAILLE_PASSAGE) {
 export function passagesDePage(html) {
   const c = contenuDePage(html);
   const bruts = [];
-  const ajouter = (onglet, titre, valeur) => {
-    for (const texte of decouper(aplatir(valeur))) bruts.push({ onglet, titre: nettoyer(titre ?? ""), texte });
+  // `bloc` (lot 3) : rang du niveau ou de l'exercice dans son onglet, lu par l'ancre « #onglet=…&bloc=… » du gabarit.
+  const ajouter = (onglet, titre, valeur, bloc = null) => {
+    for (const texte of decouper(aplatir(valeur))) bruts.push({ onglet, titre: nettoyer(titre ?? ""), texte, ...(bloc ? { bloc } : {}) });
   };
   if (c && typeof c === "object") {
-    for (const n of Array.isArray(c.niveaux) ? c.niveaux : []) ajouter("explication", n?.titre, { ...n, titre: undefined });
+    (Array.isArray(c.niveaux) ? c.niveaux : []).forEach((n, i) => ajouter("explication", n?.titre, { ...n, titre: undefined }, i + 1));
     if (c.memo) ajouter("memo", "Mémo", c.memo);
     if (c.application?.intro) ajouter("application", "", c.application.intro);
-    for (const e of Array.isArray(c.application?.exercices) ? c.application.exercices : []) ajouter("application", e?.titre, { ...e, titre: undefined });
+    (Array.isArray(c.application?.exercices) ? c.application.exercices : []).forEach((e, i) => ajouter("application", e?.titre, { ...e, titre: undefined }, i + 1));
     if (c.situation) {
       ajouter("mise-en-situation", c.situation.titre, c.situation.histoire);
-      for (const e of Array.isArray(c.situation.etapes) ? c.situation.etapes : []) ajouter("mise-en-situation", e?.titre, { ...e, titre: undefined });
+      (Array.isArray(c.situation.etapes) ? c.situation.etapes : []).forEach((e, i) => ajouter("mise-en-situation", e?.titre, { ...e, titre: undefined }, i + 1));
     }
   }
   // Page écrite à la main (ou contenu illisible) : le texte publié, découpé, sous l'onglet générique « page ».
@@ -154,6 +155,12 @@ export function documentsTuteur(catalogue, id, langue, origine, nombre = 2) {
   return documents[0]?.id === id ? documents : null;
 }
 
+/** Ancre d'un passage dans sa page (lot 3) : « #onglet=…&bloc=… », rien pour une page écrite à la main. */
+export function ancrePassage(onglet, bloc) {
+  if (!onglet || onglet === "page") return "";
+  return `#onglet=${encodeURIComponent(onglet)}${Number.isInteger(bloc) && bloc > 0 ? `&bloc=${bloc}` : ""}`;
+}
+
 /**
  * Sources numérotées d'une réponse du tuteur : une par passage cité, dans l'ordre de première citation. Les citations
  * ont déjà été validées contre les documents (normaliserResultat).
@@ -177,8 +184,36 @@ export function sourcesCitees(documents, segments, langue) {
     return {
       type: "maquette", id: d.id, titre: d.titre, version: d.version, langue: d.langue, note: i + 1, passage: c, onglet: p.onglet,
       ...(d.relue ? { relue: d.relue } : {}),
-      description: `${lieu} — v${d.version}`, url: d.url
+      description: `${lieu} — v${d.version}`, url: `${d.url}${ancrePassage(p.onglet, p.bloc)}`
     };
   });
   return { segments: sortie, sources };
+}
+
+/* ---------- Première réponse : aperçu de la notion (sprint « Lia, cap et positionnement ») ---------- */
+
+/** Longueur maximale de l'aperçu (caractères) : une ou deux phrases à lire avant d'ouvrir la notion. */
+export const TAILLE_APERCU = 420;
+
+/**
+ * Aperçu d'une page, sans modèle : le début de son explication (premier niveau), coupé en fin de phrase ; pour une page
+ * écrite à la main, le début de son texte publié, sans le titre ; à défaut, le résumé de la fiche. null si rien.
+ */
+export function apercuDePage(html, maquette) {
+  const passages = passagesDePage(html);
+  const premier = passages.find((p) => p.onglet === "explication") ?? passages[0];
+  let texte = premier?.texte ?? "";
+  if (premier?.onglet === "page") {
+    // Page écrite à la main (jeux, cercle) : le résumé de la fiche s'il existe, sinon le début du texte, sans le titre
+    // ni la phrase d'accueil commune aux pages.
+    texte = maquette?.resume ? nettoyer(maquette.resume)
+      : texte.replace(/^.{0,120}?\s[–-]\s*Kermiclab\s*/i, "").replace(/^Une seule page pour toute la notion[^.]*\.\s*/i, "");
+  }
+  if (!texte && maquette?.resume) texte = nettoyer(maquette.resume);
+  if (!texte) return null;
+  if (texte.length > TAILLE_APERCU) {
+    const coupe = texte.lastIndexOf(". ", TAILLE_APERCU);
+    texte = coupe > TAILLE_APERCU / 3 ? texte.slice(0, coupe + 1) : `${texte.slice(0, TAILLE_APERCU).replace(/\s+\S*$/, "")} …`;
+  }
+  return { texte, titre: premier?.onglet === "explication" ? premier.titre : "", onglet: premier?.onglet === "explication" ? "explication" : null, ...(premier?.bloc ? { bloc: premier.bloc } : {}) };
 }

@@ -78,6 +78,7 @@ English: Pedagogical calls must use `kermiclab-gateway`, including the Anthropic
 - Vérifiez `https://kermiclab.pages.dev` et testez une question couverte par le catalogue.
 - Activez Web Analytics dans les paramètres du projet Pages si souhaité.
 - Gardez `ORIGINES_AUTORISEES` dans `worker/wrangler.toml` alignée avec le domaine du site. Une modification de domaine doit être revue avant le déploiement.
+- `ORIGINES_APERCU` (vide par défaut) ouvre l'API aux aperçus Pages d'un seul niveau (`https://<branche>.kermiclab.pages.dev`) : décision du propriétaire (docs/actions-manuelles.md).
 
 Workers AI est déclaré dans `worker/wrangler.toml` avec le binding `AI` : aucune clé API Workers AI n'est à ajouter. À la demande du propriétaire, la configuration de déploiement active le coupe-circuit global (`LLM_ACTIF=true`) ; `false` reste l'arrêt d'urgence. Cette modification ne certifie pas l'activation en production avant déploiement et vérification de `/api/llm/status`. Chaque visiteur doit également cocher « Utiliser l'IA » dans Configuration ; ce choix individuel est désactivé par défaut et mémorisé dans la session du navigateur. Les appels nécessitent les deux activations, le secret aléatoire `LLM_SESSION_SECRET` (32 caractères minimum) et le schéma D1 à jour (`sessions_llm`). La CI applique le schéma avant le déploiement et transfère les secrets définis. Sans session de quota valide, aucun appel n'est effectué.
 

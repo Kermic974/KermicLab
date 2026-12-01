@@ -107,3 +107,5 @@ footer { max-width: 760px; margin: 0 auto; padding: 16px; color: var(--doux); fo
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 .exercice .indice-bouton:not([hidden]) { display: block; }
+/* Passage cité par une source de Lia (ancre #onglet=…&bloc=…). */
+.bloc-cite { outline: 3px solid var(--accent, #3d4fd6); outline-offset: 3px; border-radius: 10px; }

@@ -928,6 +928,40 @@ test("Lia : « Me positionner pour devenir infirmier » prépare le test avec la
   await contexte.close();
 });
 
+test("première réponse : aperçu de la notion d'abord, page chargée seulement à l'ouverture", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  await simulerApi(page);
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({
+      type: "maquette", texte: "Voici l'essentiel sur « Le cercle trigonométrique ». Pour aller plus loin, ouvre la notion.",
+      apercu: { texte: "Imagine une grande roue de rayon 1 : le cosinus dit de combien la nacelle est à droite du centre.", titre: "Intuition", onglet: "explication" },
+      maquette: { id: "trigo-cercle", titre: "Le cercle trigonométrique", version: "1.0.0", langue: "fr", url: `${api}/maquettes/trigo-cercle?lang=fr` },
+      suggestions: [], sources: [{ type: "maquette", id: "trigo-cercle", titre: "Le cercle trigonométrique", version: "1.0.0", langue: "fr", description: "v1.0.0", url: `${api}/maquettes/trigo-cercle?lang=fr` }]
+    })
+  }));
+  await page.goto(serveur.url);
+  await page.click("#ouvrir-chat");
+  await page.fill("#question", "c'est quoi le cosinus ?");
+  await page.keyboard.press("Enter");
+  const bulle = page.locator("#fil > li.maquette").last();
+  await bulle.locator(".apercu-notion").waitFor();
+  assert.match(await bulle.locator(".apercu-notion").textContent(), /^IntuitionImagine une grande roue/);
+  const cadre = bulle.locator(".carte-maquette iframe");
+  assert.equal(await cadre.isHidden(), true, "la page n'est pas affichée d'emblée");
+  assert.equal(await cadre.getAttribute("src"), null, "ni chargée");
+  await capturer(page, "chat-apercu-notion");
+  const ouvrirNotion = bulle.locator(".carte-maquette .carte-actions button");
+  assert.equal(await ouvrirNotion.textContent(), "Ouvrir la notion");
+  await ouvrirNotion.click();
+  assert.match(await cadre.getAttribute("src"), /\/maquettes\/trigo-cercle\?lang=fr$/);
+  await page.frameLocator("#fil > li.maquette iframe").locator("[role=tab]").first().waitFor();
+  assert.equal(await ouvrirNotion.textContent(), "Réduire");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
 test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche sans accents, ouverture directe", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 800 } });
   const requetes = await simulerApi(page);
@@ -979,6 +1013,8 @@ test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche
   // Les accordéons ouverts restent ouverts après un rendu (ici, le changement de langue), et sont traduits.
   await page.selectOption("#langue", "en");
   await page.waitForFunction(() => document.documentElement.lang === "en");
+  // Le rendu traduit suit le changement d'attribut : on attend le libellé plutôt que de le lire aussitôt.
+  await page.waitForFunction(() => [...document.querySelectorAll("#edu-college .accordeon-libelle")].some((e) => e.textContent === "Physics & chemistry"));
   assert.equal(await niveaux.first().getAttribute("aria-expanded"), "true");
   assert.deepEqual(await page.locator("#edu-college .accordeon-libelle").allTextContents(), ["Maths", "Physics & chemistry"]);
   assert.deepEqual(erreurs, []);
@@ -1327,4 +1363,264 @@ test("accessibilité (lot 8, ADR 0039) : contrastes des couleurs d'état, cibles
     assert.ok(debord <= 0, `${ecran} déborde de ${debord} px à 320 px`);
   }
   await etroit.contexte.close();
+});
+
+test("@mentions : liste au clavier, destinataires affichés et envoyés, texte sans mentions, note de Lia", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await simulerApi(page);
+  const corps = [];
+  // Le serveur valide et renvoie les destinataires ; tant que la consultation n'est pas ouverte, consultes est vide.
+  await page.route(`${api}/api/chat`, async (route) => {
+    const c = route.request().postDataJSON();
+    corps.push(c);
+    return route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+      body: JSON.stringify({ type: "reponse", texte: "Réponse simple.",
+        ...(c.destinataires ? { destinataires: { agents: c.destinataires.filter((d) => d !== "avenir"), groupes: c.destinataires.filter((d) => d === "avenir"), consultes: [] } } : {}) })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.locator("#entree-education", { hasText: "notions" }).waitFor();
+  await page.click("#ouvrir-chat");
+  const champ = page.locator("#question");
+  assert.equal(await champ.getAttribute("role"), "combobox");
+  await champ.pressSequentially("Bonjour @li");
+  const liste = page.locator("#panneau-chat .mentions-liste");
+  await liste.waitFor();
+  assert.equal(await champ.getAttribute("aria-expanded"), "true");
+  assert.equal(await liste.locator("[role=option]").first().getAttribute("data-mention"), "lia");
+  await page.keyboard.press("ArrowDown");
+  const choisie = await liste.locator("[aria-selected=true]").getAttribute("data-mention");
+  assert.equal(choisie, "lina", "Lina (CM2) après Lia");
+  assert.equal(await champ.getAttribute("aria-activedescendant"), await liste.locator("[aria-selected=true]").getAttribute("id"));
+  await page.keyboard.press("Enter");
+  assert.equal(await liste.isVisible(), false, "Entrée choisit sans envoyer");
+  assert.equal(await champ.inputValue(), "Bonjour @lina ");
+  assert.equal(corps.length, 0);
+  await champ.pressSequentially("et @aven");
+  await page.keyboard.press("Tab");
+  await champ.pressSequentially("comment réviser ?");
+  const rangee = page.locator("#panneau-chat .mentions-destinataires");
+  assert.equal(await rangee.locator(".mention-pastille").count(), 2);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#panneau-chat").isVisible(), false, "Échap sans liste ouverte ferme le panneau");
+  await page.click("#ouvrir-chat");
+  await page.keyboard.press("Enter");
+  await page.locator("#fil li", { hasText: "Réponse simple." }).waitFor();
+  assert.deepEqual(corps[0].destinataires, ["prof-cm2", "avenir"]);
+  assert.equal(corps[0].message, "Bonjour et comment réviser ?");
+  assert.match(await page.locator("#fil .moi").last().textContent(), /@lina et @avenir/);
+  const note = page.locator("#fil .note-equipe").last();
+  assert.match(await note.textContent(), /Lina.*Métiers et orientation.*je réponds seule/s);
+  assert.equal(await note.locator("img").count(), 1);
+  assert.equal(await rangee.isHidden(), true);
+  // Une mention seule vaut une salutation ; sans mention, aucun destinataire n'est envoyé.
+  await champ.fill("@metiers");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#panneau-chat").isVisible(), true, "Échap ferme d'abord la liste, pas le panneau");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil .moi").length === 2);
+  await page.waitForTimeout(50);
+  assert.equal(corps[1].message, "Bonjour !");
+  assert.deepEqual(corps[1].destinataires, ["metiers"]);
+  await champ.fill("bonjour");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil .moi").length === 3);
+  await page.waitForTimeout(50);
+  assert.equal("destinataires" in corps[2], false);
+  await capturer(page, "chat-mentions");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Modérateur : bulle à son nom, numéros d'aide en liens d'appel, silencieux sinon", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  await simulerApi(page);
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify(/mourir/.test(route.request().postDataJSON().message)
+      ? { type: "moderation", agent: "moderateur", intervention: "detresse", texte: "Ce que tu ressens compte. Appelle le 3114.",
+        ressources: [{ numero: "3114", libelle: "prevention-suicide" }, { numero: "119", libelle: "enfance-en-danger" }, { numero: "<b>", libelle: "x" }],
+        sources: [] }
+      : { type: "reponse", texte: "Réponse simple." })
+  }));
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "je veux mourir");
+  await page.press("#question-accueil", "Enter");
+  const bulle = page.locator("#fil li.agent-moderateur");
+  await bulle.waitFor();
+  assert.equal(await bulle.locator(".auteur").textContent(), "Modérateur");
+  assert.equal(await bulle.locator("img.avatar-agent").getAttribute("src"), "agents/moderateur.svg");
+  assert.deepEqual(await bulle.locator(".ressources-aide a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))), ["tel:3114", "tel:119"]);
+  await page.fill("#question-accueil", "bonjour");
+  await page.press("#question-accueil", "Enter");
+  await page.locator("#fil li", { hasText: "Réponse simple." }).waitFor();
+  assert.equal(await page.locator("#fil li.agent-moderateur").count(), 1);
+  await capturer(page, "chat-moderateur");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, export et effacement", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  // Historique d'un professeur tenu avant l'onglet (ADR 0047) : repris comme un fil.
+  await page.addInitScript(() => {
+    try { if (!sessionStorage.getItem("kermiclab:equipe:prof-cm2")) sessionStorage.setItem("kermiclab:equipe:prof-cm2", JSON.stringify([{ de: "eleve", texte: "Bonjour Lina" }, { de: "professeur", texte: "Bonjour ! Que veux-tu travailler ?" }])); } catch { /* iframe */ }
+  });
+  await simulerApi(page);
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "c'est quoi le sinus ?");
+  await page.press("#question-accueil", "Enter");
+  await page.locator("#fil li.maquette").waitFor({ state: "attached" });
+  await page.click("#ouvrir-conversations-accueil");
+  const ecran = page.locator("#conversations");
+  await ecran.waitFor();
+  assert.equal(new URL(page.url()).hash, "#conversations");
+  const fils = ecran.locator(".fil-entree");
+  assert.deepEqual(await fils.evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia", "prof-cm2"], "le plus récent en tête");
+  assert.equal(await fils.first().getAttribute("aria-current"), "true");
+  const messages = ecran.locator(".fil-messages > li");
+  assert.equal(await messages.count(), 2);
+  assert.match(await messages.nth(1).textContent(), /Le cercle trigonométrique/);
+  const audit = messages.nth(1).locator("details.audit");
+  await audit.locator("summary").click();
+  assert.match(await audit.textContent(), /Page du catalogue/);
+  assert.match(await audit.textContent(), /Aucun : réponse tirée des pages/);
+  assert.equal(await audit.locator(".audit-sources button").count() >= 1, true, "source cliquable");
+  await fils.nth(1).click();
+  assert.match(await ecran.locator(".fil-entete h3").textContent(), /Lina/);
+  assert.equal(await ecran.locator(".fil-messages > li").count(), 2);
+  // Export du journal (JSON) : format et fils.
+  await ecran.locator(".conversations-donnees summary").click();
+  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.click("#conversations-exporter")]);
+  const journal = JSON.parse(await (await import("node:fs/promises")).readFile(await telechargement.path(), "utf8"));
+  assert.equal(journal.format, "kermiclab-conversations");
+  assert.deepEqual(journal.fils.map((f) => f.id), ["lia", "prof-cm2"]);
+  assert.equal(journal.consentement.synchro, false, "pas de synchronisation sans consentement");
+  // Effacer un fil (double confirmation) retire aussi l'historique du professeur.
+  await page.click("#conversations-effacer-fil");
+  await page.click("#conversations-effacer-fil");
+  assert.deepEqual(await ecran.locator(".fil-entree").evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia"]);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:equipe:prof-cm2")), null);
+  await capturer(page, "conversations-1280");
+  await page.setViewportSize({ width: 360, height: 760 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "pas de débordement à 360 px");
+  await capturer(page, "conversations-360");
+  await ecran.locator(".conversations-donnees summary").click().catch(() => {});
+  await page.click("#conversations-effacer-tout");
+  await page.click("#conversations-effacer-tout");
+  assert.equal(await ecran.locator(".fil-entree").count(), 0);
+  assert.equal(await ecran.locator("#conversations-corps .doux").first().isVisible(), true);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("Lia orchestratrice : réponse citée, avis des agents consultés avec avatar, rappel d'orientation, journal", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  const JETON = "L".repeat(43);
+  await page.addInitScript((jeton) => {
+    try {
+      sessionStorage.setItem("kermiclab:pseudo", "Testeur");
+      sessionStorage.setItem("kermiclab:llm:actif", "true");
+      sessionStorage.setItem("kermiclab:compte-local", JSON.stringify({ v: 1, identifiant: "eleve-test", sel: "c2Vs", verificateur: "dmVy", iterations: 100000, serveur: true }));
+      sessionStorage.setItem("kermiclab:compte-local:session", JSON.stringify({ identifiant: "eleve-test", serveur: { jeton, expire: Date.now() / 1000 + 3600 } }));
+    } catch { /* iframe sandboxée */ }
+  }, JETON);
+  await simulerApi(page, { pseudo: null });
+  await page.route(`${api}/api/llm/status`, (route) => route.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify({ actif: true, defi: { ia: false, generationsParJour: 0 }, cahiers: { ia: false, generationsParJour: 0 }, skills: {},
+      equipe: { ia: false, agents: [], historiqueMax: 6, saisieMaxPetits: 120 }, lia: { ia: true, agents: ["metiers", "orientation"], consultations: 2 } })
+  }));
+  // Requêtes annexes d'un compte connecté (souscription, famille) : sans objet ici.
+  for (const chemin of ["/api/compte-local/souscription", "/api/famille/moi", "/api/professeur/moi", "/api/professeur/mes-professeurs"]) {
+    await page.route(`${api}${chemin}`, (route) => route.fulfill({ status: 404, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url }, body: "{}" }));
+  }
+  const appels = [];
+  await page.route(`${api}/api/lia`, (route) => {
+    appels.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
+    return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({
+        type: "lia", agent: "lia", texte: "Un data analyst transforme des données en indicateurs. Mehdi t'invite à regarder les statistiques.",
+        segments: [{ texte: "Un data analyst transforme des données en indicateurs.", notes: [1] }, { texte: "Mehdi t'invite à regarder les statistiques.", notes: [2] }],
+        sources: [
+          { type: "metier", id: "data-analyst", titre: "Data Analyst", note: 1, description: "Fiche métier — ONISEP, France Travail" },
+          { type: "avis", id: "A1", agent: "metiers", titre: "Mehdi, expert des métiers", note: 2, description: "…" },
+          { type: "avis", id: "A2", agent: "orientation", titre: "Clara", note: 3, description: "…" }
+        ],
+        avis: [{ id: "A1", agent: "metiers", nom: "Mehdi", texte: "Les statistiques et l'informatique sont les disciplines clés." },
+          { id: "A2", agent: "orientation", nom: "Clara", texte: "L'élève peut se demander s'il aime chercher dans des données." }],
+        destinataires: { agents: [], groupes: ["avenir"], consultes: ["metiers", "orientation"], indisponibles: [] }, rappelOrientation: true,
+        actions: [{ type: "metier", id: "data-analyst", texte: "" }, { type: "objectif", id: "", texte: "Découvrir les statistiques cette semaine" }],
+        quota: { limite: 20, utilisees: 1, restantes: 19 }, llm: { fournisseur: "cloudflare-ai-gateway", modele: "custom/haiku", appels: 3, harness: { prompt: "lia-orchestratrice-v1", version: "1.0.0" } }
+      })
+    });
+  });
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "@avenir je veux devenir data analyst");
+  await page.press("#question-accueil", "Escape");
+  await page.press("#question-accueil", "Enter");
+  const reponse = page.locator("#fil li.reponse-lia");
+  await reponse.waitFor();
+  assert.equal(appels.length, 1, "mention explicite : Lia directement, sans passer par /api/chat");
+  assert.equal(appels[0].autorisation, `Bearer ${JETON}`);
+  assert.deepEqual(appels[0].corps.destinataires, ["avenir"]);
+  assert.equal(appels[0].corps.message, "je veux devenir data analyst");
+  assert.equal(await reponse.locator(".note-source").count(), 2);
+  const avis = reponse.locator(".avis-agent");
+  assert.deepEqual(await avis.evaluateAll((l) => l.map((f) => f.dataset.agent)), ["metiers", "orientation"]);
+  assert.equal(await avis.first().locator("img").getAttribute("src"), "agents/metiers.svg");
+  assert.match(await avis.first().textContent(), /Mehdi[\s\S]*\[2\][\s\S]*statistiques/);
+  assert.match(await reponse.locator(".rappel-orientation").textContent(), /professeur principal/);
+  assert.equal(await reponse.locator('.sources-lia [data-guide-metier="data-analyst"]').count(), 1);
+  // Journal : la réponse de Lia est notée avec les agents consultés.
+  const journal = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:conversations")));
+  const audit = journal.fils[0].messages[1].audit;
+  assert.equal(audit.type, "lia");
+  assert.deepEqual(audit.consultes, ["metiers", "orientation"]);
+  assert.equal(audit.llm.modele, "custom/haiku");
+  // Lot 9 : actions de suivi proposées, ajoutées d'un clic, annulables, notées au journal et visibles dans Mon cap.
+  const actions = reponse.locator(".actions-suivi li");
+  assert.equal(await actions.count(), 2);
+  assert.match(await actions.first().textContent(), /Suivre le métier « Data Analyst »/);
+  await actions.nth(1).locator("button").click();
+  assert.equal(await actions.nth(1).locator("button").getAttribute("aria-pressed"), "true");
+  const suivi = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:suivi")));
+  assert.deepEqual(suivi.actions.map((a) => [a.type, a.texte, a.agent, a.etat]), [["objectif", "Découvrir les statistiques cette semaine", "lia", "active"]]);
+  assert.match(await page.locator('#mon-cap [data-cap="suivi"]').first().evaluate((b) => b.closest("li").textContent), /Objectif : Découvrir les statistiques/);
+  await capturer(page, "chat-lia-consultations");
+  assert.deepEqual(erreurs.filter((e) => !/status of 404/.test(e)), []);
+  await contexte.close();
+});
+
+test("labs (ADR 0050, branche B) : « Tester dans le lab » sur une notion pratiquée, mission guidée sur l'écran Labs", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  const requetes = await simulerApi(page);
+  await page.goto(serveur.url);
+  await page.locator("#question-accueil").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.fill("#question-accueil", "c'est quoi le sinus ?");
+  await page.press("#question-accueil", "Enter");
+  const lien = page.locator("#fil li.maquette .barre-lia [data-lab=cercle]");
+  await lien.waitFor({ state: "attached" });
+  assert.equal(await lien.getAttribute("href"), "cercle/?mode=explore");
+  assert.match(await lien.textContent(), /Tester dans le lab/);
+  await page.click(".barre-laterale [data-nav=labs]");
+  const mission = page.locator('#lab-cercle [data-mission-lab="cercle"]');
+  await mission.waitFor();
+  await mission.click();
+  await page.waitForFunction((n) => n.length >= 2, requetes);
+  assert.equal(requetes.at(-1).message, "Lance une expédition");
+  assert.equal(requetes.at(-1).notion, "trigo-cercle");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
 });

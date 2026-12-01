@@ -180,3 +180,6 @@
   .graphe-scene { height: 64vh; }
   .graphe-details { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 55%; }
 }
+
+/* Cartographie des 12 sphères (ADR 0050) : un pont suggéré se distingue d'un lien actif. */
+.carte-suggere { border-style: dashed; }

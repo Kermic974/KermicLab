@@ -32,6 +32,13 @@ import * as metiers from "./metiers.js";
 import * as grapheRef from "./graphe-referentiel.js";
 import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe-vue.js";
 import * as equipe from "./equipe-professorale.js";
+import * as agentsModule from "./agents.js";
+import { brancherMentions } from "./mentions-ui.js";
+import * as conversations from "./conversations.js";
+import * as progressionAgents from "./progression-agents.js";
+import * as suivi from "./suivi.js";
+import * as retention from "./retention.js";
+import * as univers from "./univers.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -50,7 +57,7 @@ const etat = {
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
   configurationServeur: null, skills: {},
   // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
-  equipe: null, professeurOuvert: null,
+  equipe: null, professeurOuvert: null, agents: null, labs: [], saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] }, suivi: null,
   // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
   equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
@@ -58,6 +65,11 @@ const NIVEAUX = ["primaire", "college", "seconde", "premiere", "terminale", "aut
 const MATIERES = ["mathematiques", "physique-chimie", "svt", "histoire", "geographie", "emc", "philosophie", "francais", "ses", "technologie", "anglais", "arts-plastiques", "musique", "eps", "jeux"];
 const CLE_MATIERE = "kermiclab:matiere";
 const CLE_CLASSE = "kermiclab:classe";
+// Branche A (ADR 0050) : confort de lecture et boussole d'accueil, préférences de l'appareil.
+const CLE_LECTURE = "kermiclab:lecture-facilitee";
+const CLE_VOCAL = "kermiclab:lecteur-vocal";
+const CLE_BOUSSOLE = "kermiclab:boussole";
+const OBJECTIFS_BOUSSOLE = ["comprendre", "positionner", "reviser", "metiers"];
 const CLE_THEME = "kermiclab:theme";
 const CLE_CAHIERS = "kermiclab:cahiers";
 const TYPES_CAHIERS = ["brouillon", "fiches", "vacances", "exercices"];
@@ -436,10 +448,12 @@ const CLES_SYNCHRONISEES = [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophee
  * Clés de l'instantané chiffré envoyé (ADR 0024) : les données de positionnement n'y entrent qu'après acceptation des
  * conditions d'utilisation des données et choix de la synchronisation (ADR 0048). Retrait : absentes du prochain envoi.
  */
-const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : [])];
+const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : []),
+  // Conversations avec les agents (lot 6) : seulement après acceptation de cgu-donnees-v2 et choix de la synchronisation.
+  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE] : [])];
 /** À la récupération, une copie en ligne de ces données (venue d'un appareil qui a consenti) est reprise ; absente, la valeur locale reste. */
-const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE];
-const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE];
+const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE];
+const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE];
 // `provisoire` : mot de passe donné par le support, gardé en mémoire seulement le temps de le remplacer.
 const compteEtat = { enregistrement: null, session: null, occupe: false, provisoire: null, minuteurAppairage: null };
 const bornesCompte = {
@@ -1484,6 +1498,7 @@ function rafraichirFamilleCompte() {
   }
   marquerNavigation(sectionDe(etat.ecran));
   rendreMenuEspaces();
+  rendreUnivers();
   $("#famille-compte-solo").hidden = !m || !!m.parent || !!m.enfant;
   $("#famille-compte-statut").textContent = !lie ? t("fcNonLie")
     : !m ? t("fcIndisponible")
@@ -1804,6 +1819,17 @@ function barresSemaine(bilan, jour) {
 /** Pastille décorative à l'initiale d'un enfant ou d'un élève (lot 6, ADR 0039), aux couleurs de l'espace. */
 const pastilleInitiale = (nom) => element("span", { classe: "pastille-initiale", texte: profil.initiale(String(nom ?? "")), attributs: { "aria-hidden": "true" } });
 
+/** Points de liaison (Médiateur co-éducation) : repères générés depuis le bilan, sans texte libre ni stockage. */
+function blocLiaison(bilan, jour) {
+  const bloc = element("div", { classe: "points-liaison" });
+  bloc.append(element("h5", { cle: "liaisonTitre" }));
+  const ul = element("ul");
+  ul.append(...familleModule.pointsDeLiaison(bilan, jour).map((p) =>
+    element("li", { attributs: { "data-liaison": p.code }, texte: t(`liaison_${p.code}`, { n: p.n ?? "", notion: p.notion ? notionParId(p.notion)?.titre ?? p.notion : "" }) })));
+  bloc.append(ul);
+  return bloc;
+}
+
 function carteEnfant(e) {
   const carte = element("article", { classe: "carte ef-enfant", attributs: { "data-enfant": e.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
@@ -1828,6 +1854,7 @@ function carteEnfant(e) {
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
   }
+  carte.append(blocLiaison(b, jour));
   // Cahiers assignés.
   const cahiers = element("div", { classe: "ef-cahiers" });
   cahiers.append(element("h5", { cle: "efCahiersAssignes" }));
@@ -2476,6 +2503,28 @@ function rendreEleves() {
   $("#eleves-alertes").replaceChildren(...s.alertes.map((a) => element("li", { texte: t(`profAlerte_${a.type}`, { pseudo: pseudoDe(a.eleve), n: a.n ?? a.jours ?? "" }) })));
   $("#eleves-vide").hidden = liste.length > 0;
   $("#eleves-liste").replaceChildren(...liste.map(carteEleve));
+  rendreCopilote(liste, jour, pseudoDe);
+}
+
+/* Copilote enseignant et classement anonymisé (ADR 0050, branche E) : calculés ici, sans IA, à partir des bilans
+   déjà partagés ; le classement n'est affiché que si le professeur l'active (préférence de l'appareil). */
+const CLE_CLASSEMENT = "kermiclab:classement-classe";
+function rendreCopilote(liste, jour, pseudoDe) {
+  const c = professeur.copiloteClasse(liste, jour);
+  const titre = (id) => notionParId(id)?.titre ?? id;
+  $("#copilote-constats").replaceChildren(...c.constats.map((x) =>
+    element("li", { texte: t(`copilote_${x.code}`, { n: x.n, total: x.total ?? "", notion: x.notion ? titre(x.notion) : "" }) })));
+  $("#copilote-groupes-vide").hidden = c.groupes.length > 0;
+  $("#copilote-groupes").replaceChildren(...c.groupes.map((g) => {
+    const li = element("li", { attributs: { "data-groupe-notion": g.notion } });
+    li.append(element("strong", { texte: titre(g.notion) }), element("span", { classe: "doux", texte: ` · ${t("copiloteMembres", { n: g.eleves.length })} : ${g.eleves.map(pseudoDe).join(", ")}` }));
+    return li;
+  }));
+  const actif = lireCle(preferences(), CLE_CLASSEMENT) === "1";
+  $("#classement-actif").checked = actif;
+  const lignes = actif ? professeur.classementAnonyme(liste, jour) : [];
+  $("#classement-liste").hidden = !actif;
+  $("#classement-liste").replaceChildren(...lignes.map((l) => element("li", { texte: t("classementLigne", { alias: l.alias, xp: l.xp }) })));
 }
 
 function carteEleve(e) {
@@ -2502,6 +2551,7 @@ function carteEleve(e) {
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
   }
+  carte.append(blocLiaison(b, jour));
   const activitesBloc = activitesDeLEleve(e);
   if (activitesBloc) carte.append(activitesBloc);
   const agir = element("div", { classe: "actions" });
@@ -2528,6 +2578,7 @@ function carteEleve(e) {
 function brancherEleves() {
   $("#eleves-actualiser").addEventListener("click", () => void ouvrirEleves());
   $("#eleves-filtre").addEventListener("change", (e) => { profEtat.filtre = e.currentTarget.value; rendreEleves(); });
+  $("#classement-actif").addEventListener("change", (e) => { ecrireCle(preferences(), CLE_CLASSEMENT, e.currentTarget.checked ? "1" : "0"); rendreEleves(); });
   const zone = $("#eleves-liste");
   const message = (id) => (m) => { const p = document.querySelector(`[data-eleve-message="${id}"]`); if (p) p.textContent = m; };
   zone.addEventListener("submit", (ev) => {
@@ -4520,11 +4571,15 @@ function avatarLia() {
 }
 
 /** Crée une bulle du fil. `cleAuteur` reste lié à i18n pour suivre un changement de langue. */
-function creerMessage({ moi = false } = {}) {
-  const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}` });
-  if (!moi) li.append(avatarLia());
+function creerMessage({ moi = false, agent = null } = {}) {
+  const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}${agent ? ` agent-${agent}` : ""}` });
+  // Un autre agent que Lia (le Modérateur) parle sous son nom et avec son avatar.
+  const fiche = agent ? etat.agents?.agents.find((a) => a.id === agent) : null;
+  if (!moi) {
+    li.append(fiche ? element("img", { classe: "avatar avatar-agent", attributs: { src: fiche.portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : avatarLia());
+  }
   const bulle = element("div", { classe: "bulle" });
-  bulle.append(element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
+  bulle.append(agent ? element("span", { classe: "auteur", texte: fiche?.nom ?? t(`agentNom_${agent}`) }) : element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
   li.append(bulle);
   $("#fil").append(li);
   return { li, bulle };
@@ -4630,7 +4685,39 @@ function ajouterAttente() {
   return li;
 }
 
-function carteMaquette(maquette) {
+/**
+ * Destinataires mentionnés (renvoyés validés par le serveur) : Lia dit qui elle a consulté ; tant que la consultation
+ * des agents n'est pas ouverte (lot 3, LIA_IA_ACTIVE), elle répond seule et le dit, sans parler à leur place.
+ */
+function noteDestinataires(destinataires) {
+  if (!destinataires || !etat.agents) return null;
+  const ids = [...(destinataires.agents ?? []), ...(destinataires.groupes ?? [])];
+  if (!ids.length || (destinataires.groupes?.length === 1 && destinataires.groupes[0] === agentsModule.GROUPE_DEFAUT && !destinataires.agents?.length)) return null;
+  const consultes = new Set(destinataires.consultes ?? []);
+  const bloc = element("p", { classe: "note-equipe" });
+  for (const id of destinataires.agents ?? []) {
+    const { portrait } = libelleMention({ type: "agent", id });
+    if (portrait) bloc.append(element("img", { attributs: { src: portrait, alt: "", width: "24", height: "24", decoding: "async" } }));
+  }
+  const noms = [...(destinataires.agents ?? []).map((id) => libelleMention({ type: "agent", id }).nom),
+    ...(destinataires.groupes ?? []).map((id) => libelleMention({ type: "groupe", id }).nom)].join(", ");
+  bloc.append(element("span", { texte: consultes.size ? t("mentionsConsultes", { noms }) : t("mentionsLiaSeule", { noms }) }));
+  return bloc;
+}
+
+/**
+ * Première réponse (demande du propriétaire) : l'essentiel de la notion, tiré de sa page par le serveur, cité comme
+ * source ; la page complète s'ouvre ensuite à la demande, dans le fil.
+ */
+function apercuNotion(apercu) {
+  if (typeof apercu?.texte !== "string" || !apercu.texte.trim()) return null;
+  const bloc = element("figure", { classe: "apercu-notion" });
+  if (typeof apercu.titre === "string" && apercu.titre) bloc.append(element("figcaption", { texte: apercu.titre }));
+  bloc.append(element("blockquote", { texte: apercu.texte }));
+  return bloc;
+}
+
+function carteMaquette(maquette, { replie = false } = {}) {
   const carte = element("div", { classe: "carte-maquette" });
   const entete = element("div", { classe: "carte-entete" });
   const titre = element("div", { classe: "carte-titre" });
@@ -4648,11 +4735,13 @@ function carteMaquette(maquette) {
   });
   lien.title = t("ouvrirPage");
   lien.dataset.i18nTitle = "ouvrirPage";
-  const bascule = element("button", { classe: "secondaire petit-bouton", cle: "reduire", attributs: { type: "button", "aria-expanded": "true" } });
+  const bascule = element("button", { classe: replie ? "bouton petit-bouton" : "secondaire petit-bouton", cle: replie ? "ouvrirNotionChat" : "reduire", attributs: { type: "button", "aria-expanded": String(!replie) } });
   actions.append(bascule, lien);
   entete.append(titre, actions);
 
-  const cadre = element("iframe", { attributs: { src: maquette.url, title: maquette.titre, loading: "lazy" } });
+  // Repliée (première réponse en aperçu) : la page n'est chargée qu'à l'ouverture.
+  const cadre = element("iframe", { attributs: { ...(replie ? {} : { src: maquette.url }), title: maquette.titre, loading: "lazy" } });
+  cadre.hidden = replie;
   // Même origine que le chat : pas d'allow-same-origin, pour que la maquette reste isolée de la page.
   // Les modules compatibles confient leur progression locale au tableau de bord par postMessage.
   cadre.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
@@ -4662,7 +4751,10 @@ function carteMaquette(maquette) {
     bascule.setAttribute("aria-expanded", String(!ouvert));
     bascule.dataset.i18n = ouvert ? "afficher" : "reduire";
     bascule.textContent = t(bascule.dataset.i18n);
+    bascule.className = "secondaire petit-bouton";
+    if (!ouvert && !cadre.getAttribute("src")) cadre.src = maquette.url;
     cadre.hidden = ouvert;
+    if (!ouvert) defiler(carte.closest("li") ?? carte, "start");
   });
   carte.append(entete, cadre);
   return carte;
@@ -4718,7 +4810,7 @@ function listeSources(sources) {
       // Une page du catalogue s'ouvre dans la bulle, sans quitter KermicLab (Ctrl ou clic du milieu : nouvel onglet).
       if (source.type === "kermiclab" || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      ouvrirNotion(notionParId(source.id) ?? { id: source.id, titre: source.titre });
+      ouvrirNotion(notionParId(source.id) ?? { id: source.id, titre: source.titre }, { ancre: url.hash });
     });
     ligne.append(lienSource, element("span", { classe: "source-description", texte: source.description }));
     // Lot F1 : relecture humaine de la page citée, dans sa version publiée.
@@ -4832,7 +4924,48 @@ function barreLia(notion) {
     });
     barre.append(b);
   }
+  // Branche B (ADR 0050) : un lab fait pratiquer cette notion → « Tester dans le lab ».
+  for (const lab of labsDeNotion(notion)) {
+    const lien = element("a", { classe: "puce puce-guide puce-lab", texte: t("labTester", { lab: t(lab.titre) }), attributs: { href: lab.url, "data-lab": lab.id } });
+    barre.append(lien);
+  }
   return barre;
+}
+
+/* ---------- Labs reliés aux notions (ADR 0050, branche B) ---------- */
+
+/** Labs publiés (dist/labs.json, depuis referentiel/ressources/labs.json) et missions guidées sur l'écran Labs. */
+async function chargerLabs() {
+  try {
+    const r = await fetch("labs.json");
+    const d = r.ok ? await r.json() : null;
+    etat.labs = Array.isArray(d?.labs) ? d.labs.filter((l) => /^[a-z0-9-]+$/.test(l.id) && typeof l.url === "string" && !/^[a-z]+:/i.test(l.url)) : [];
+  } catch { etat.labs = []; }
+  ajouterMissionsLabs();
+}
+
+const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
+
+/**
+ * Mission guidée (branche B) : sur la carte d'un lab, Lia lance l'expédition vers la notion que le lab fait pratiquer
+ * (ses prérequis d'abord), puis le lab. Rien de nouveau côté serveur : c'est l'expédition de Lia.
+ */
+function ajouterMissionsLabs() {
+  for (const lab of etat.labs ?? []) {
+    const carte = document.getElementById(`lab-${lab.id}`);
+    const notion = (lab.notions ?? []).find((n) => notionParId(n));
+    if (!carte || !notion || carte.querySelector("[data-mission-lab]")) continue;
+    const b = element("button", { classe: "lien-bouton", texte: t("labMission", { titre: notionParId(notion).titre }), attributs: { type: "button", "data-mission-lab": lab.id } });
+    b.addEventListener("click", () => {
+      if (etat.envoiEnCours) return;
+      etat.notionCourante = notion;
+      ouvrirChat();
+      envoyer(t("liaActionExpedition"));
+    });
+    const actions = element("div", { classe: "outil-actions mission-lab" });
+    actions.append(b);
+    carte.append(actions);
+  }
 }
 
 /**
@@ -5171,10 +5304,38 @@ function texteAvecNotes(texte, segments, sources) {
   return p;
 }
 
-function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments }) {
+/**
+ * Intervention du Modérateur (lot 5) : bulle à son nom ; pour la détresse, les numéros d'aide sont des liens d'appel.
+ * Il n'intervient que si nécessaire : le reste du temps, il ne se montre pas.
+ */
+function ajouterModeration({ texte, ressources, intervention }) {
+  const { li, bulle } = creerMessage({ agent: "moderateur" });
+  li.dataset.intervention = intervention ?? "";
+  bulle.append(element("p", { classe: "texte", texte }));
+  const ecoute = boutonEcouter(texte);
+  if (ecoute) bulle.append(ecoute);
+  if (Array.isArray(ressources) && ressources.length) {
+    const liste = element("ul", { classe: "ressources-aide" });
+    for (const r of ressources) {
+      if (!/^\d{2,5}$/.test(String(r?.numero))) continue;
+      const lien = element("a", { texte: `${r.numero} · ${t(`moderateurRessource_${r.libelle}`)}`, attributs: { href: `tel:${r.numero}` } });
+      const item = element("li");
+      item.append(lien);
+      liste.append(item);
+    }
+    bulle.append(liste);
+  }
+  defiler(li);
+}
+
+function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu, equipeMentionnee }) {
   const { li, bulle } = creerMessage();
+  const noteEquipe = noteDestinataires(equipeMentionnee);
+  if (noteEquipe) bulle.append(noteEquipe);
   if (conversation) li.classList.add("conversation");
   bulle.append(llm ? texteAvecNotes(texte, segments, sources) : element("p", { classe: "texte", texte }));
+  const ecoute = boutonEcouter([texte, apercu?.texte].filter(Boolean).join(" "));
+  if (ecoute) bulle.append(ecoute);
   if (conversation && resume === "progression") {
     const carte = resumeProgression();
     if (carte) bulle.append(carte);
@@ -5186,7 +5347,9 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
   if (maquette) {
     li.classList.add("maquette");
     li.dataset.maquette = maquette.id;
-    bulle.append(carteMaquette(maquette));
+    const resume = apercuNotion(apercu);
+    if (resume) bulle.append(resume);
+    bulle.append(carteMaquette(maquette, { replie: Boolean(resume) }));
     etat.notionCourante = maquette.id;
     bulle.append(barreLia(maquette.id));
   }
@@ -5420,7 +5583,8 @@ function activiteNotion(id) {
 /** Clé de stockage de chaque champ du fichier de progression. */
 const CLES_FICHIER = {
   pseudo: profil.CLE_PSEUDO, progression: progression.CLE_STOCKAGE, trophees: trophees.CLE_STOCKAGE,
-  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE
+  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE,
+  conversations: conversations.CLE_STOCKAGE, suivi: suivi.CLE_STOCKAGE
 };
 const estObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** Zone de stockage en mémoire qui ne contient qu'une valeur : réutilise les fonctions de chargement de chaque module. */
@@ -5431,7 +5595,9 @@ const NORMALISEURS_FICHIER = {
   trophees: (v) => (estObjet(v) ? trophees.charger(zoneUnique(trophees.CLE_STOCKAGE, v)) : null),
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zoneUnique(evenements.CLE_STOCKAGE, v)) : null),
   cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null),
-  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null)
+  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null)
 };
 
 function brancherFichierProgression() {
@@ -5557,6 +5723,503 @@ async function chargerCatalogue() {
   rendreCatalogue();
   rafraichirTableau();
   chargerEquipe();
+  chargerAgents();
+  chargerSpheres();
+  rendreBoussole();
+  void chargerLabs();
+}
+
+/**
+ * Agents et groupes (sprint « Lia et l'équipe », ADR 0049) : registre publié par le build (dist/agents.json), utilisé
+ * par la saisie à @mentions. Sans réponse, la saisie reste un champ simple.
+ */
+async function chargerAgents() {
+  try {
+    const r = await fetch("agents.json");
+    const donnees = r.ok ? await r.json() : null;
+    etat.agents = Array.isArray(donnees?.agents) && Array.isArray(donnees?.groupes) ? donnees : null;
+  } catch {
+    etat.agents = null;
+  }
+  // Une mention saisie avant le chargement est reconnue dès qu'il arrive.
+  for (const m of etat.saisiesMentions) m.rafraichir();
+  rendreHub();
+}
+
+/* ---------- Hub Lia & 12 univers (ADR 0050, lot G) ---------- */
+
+async function chargerSpheres() {
+  try {
+    const r = await fetch("spheres.json");
+    const d = r.ok ? await r.json() : null;
+    etat.spheres = Array.isArray(d?.spheres) ? d.spheres.filter((x) => /^[a-z-]+$/.test(x.id) && /^#[0-9a-f]{6}$/i.test(x.couleur)) : [];
+  } catch { etat.spheres = []; }
+  rendreUnivers();
+}
+
+/** Les 12 univers : chaque bouton mène à un écran réel (et à sa section, le cas échéant). */
+function rendreUnivers() {
+  const grille = $("#univers-grille");
+  if (!grille || !etat.spheres?.length) return;
+  const liste = univers.universPour({ parent: !!familleEtat.moi?.parent, professeur: profActif() }, etat.spheres);
+  grille.replaceChildren(...liste.map((u) => {
+    const b = element("button", { classe: "univers", attributs: { type: "button", "data-nav": u.nav, "data-univers": u.id } });
+    if (u.couleur) b.style.setProperty("--univers", u.couleur);
+    b.append(element("span", { classe: "univers-num", texte: String(u.num ?? ""), attributs: { "aria-hidden": "true" } }),
+      element("span", { classe: "univers-textes" }));
+    b.lastChild.append(element("strong", { texte: t(`univers_${u.id}`) }), element("span", { classe: "doux petit", texte: t(`universAide_${u.id}`) }));
+    if (u.ancre) b.addEventListener("click", () => requestAnimationFrame(() => document.getElementById(u.ancre)?.scrollIntoView({ block: "start" })));
+    return b;
+  }));
+  $("#univers-accueil").hidden = false;
+}
+
+/** Équipe disponible (agents mentionnables) et conversations récentes, sous la question de l'accueil. */
+function rendreHub() {
+  const zone = $("#hub-equipe");
+  if (!zone) return;
+  const agentsDispo = (etat.agents?.agents ?? []).filter((a) => a.type === "agent" && a.mentionnable && a.active !== false).slice(0, 6);
+  const groupeProfs = etat.agents?.groupes.find((g) => g.id === "professeurs");
+  zone.replaceChildren(...[...agentsDispo, ...(groupeProfs ? [{ ...groupeProfs, nom: t("hubProfesseurs") }] : [])].map((a) => {
+    const b = element("button", { classe: "puce hub-agent", attributs: { type: "button", "data-hub-mention": a.mention ?? a.id } });
+    if (a.type === "agent") b.append(avatarAuteur(a.id));
+    b.append(element("span", { texte: a.nom ?? a.id }));
+    b.addEventListener("click", () => {
+      const champ = $("#question-accueil");
+      const mention = `@${a.mention ?? a.id} `;
+      if (!champ.value.includes(mention)) champ.value = `${mention}${champ.value}`.slice(0, Number(champ.maxLength) > 0 ? champ.maxLength : 500);
+      champ.dispatchEvent(new Event("input", { bubbles: true }));
+      champ.focus();
+    });
+    return b;
+  }));
+  const recentes = univers.conversationsRecentes(conversations.resume(etat.conversations));
+  $("#hub-recentes-bloc").hidden = !recentes.length;
+  $("#hub-recentes").replaceChildren(...recentes.map((f) => {
+    const li = element("li");
+    const b = element("button", { classe: "fil-entree hub-fil", attributs: { type: "button", "data-hub-fil": f.id } });
+    const textes = element("span", { classe: "fil-textes" });
+    textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: f.apercu }));
+    b.append(avatarAuteur(f.id), textes);
+    b.addEventListener("click", () => { etat.filOuvert = f.id; naviguer("conversations"); });
+    li.append(b);
+    return li;
+  }));
+  $("#hub-lia").hidden = !zone.childElementCount && !recentes.length;
+}
+
+/* ---------- Conversations avec les agents (sprint « Lia et l'équipe », lot 6, ADR 0049) ---------- */
+// Un journal sur l'appareil (web/conversations.js) : un fil par agent, chaque réponse avec sa trace d'audit. Il suit le
+// choix « Se souvenir de moi » (stockage de session sinon), part dans le fichier de progression et dans « Effacer mes
+// données », et ne rejoint la synchronisation chiffrée qu'après acceptation de cgu-donnees-v2.
+
+function chargerConversations() {
+  let c = conversations.charger(stockage());
+  const historiques = {};
+  for (const cle of clesEquipe(stockage())) {
+    try { historiques[cle.slice(CLE_EQUIPE.length)] = JSON.parse(lireCle(stockage(), cle) ?? "[]"); } catch { /* illisible : ignoré */ }
+  }
+  // Reprise des échanges avec l'équipe professorale tenus avant l'onglet Conversations (une seule fois par fil).
+  if (Object.keys(historiques).length) c = conversations.reprendreEquipe(c, historiques);
+  sauverConversations(c);
+}
+
+function sauverConversations(c) {
+  etat.conversations = conversations.normaliser(c);
+  conversations.sauver(stockage(), etat.conversations);
+  if (etat.ecran === "conversations") rendreConversations();
+  rendreHub();
+}
+
+/** Ajoute des messages datés à un fil. */
+function enregistrerFil(filId, messages) {
+  const date = new Date().toISOString();
+  sauverConversations(conversations.ajouter(etat.conversations, filId, messages.map((m) => ({ ...m, date }))));
+}
+
+/** Échange du chat avec Lia (ou intervention du Modérateur), noté dans le fil « lia » avec la trace d'audit. */
+function noterEchange(question, donnees) {
+  if (!donnees || typeof donnees.texte !== "string") return;
+  const agent = donnees.type === "moderation" ? "moderateur" : "lia";
+  const texte = donnees.maquette?.titre ? `${donnees.texte} — ${donnees.maquette.titre}` : donnees.texte;
+  enregistrerFil("lia", [{ auteur: "moi", texte: question }, { auteur: agent, texte, audit: conversations.auditDeReponse(donnees, { agent }) }]);
+}
+
+/** Nom affiché d'un auteur de message ou d'un fil. */
+function nomAgent(id) {
+  if (id === "moi") return t("vous");
+  if (id === "lia") return t("assistant");
+  return libelleMention({ type: "agent", id }).nom;
+}
+
+const horodatageMessage = (iso) => {
+  try { return new Intl.DateTimeFormat(etat.langue, { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return iso; }
+};
+
+/** Détail d'audit d'une réponse, replié : agent, type, sources, modèle, consultations, modération, quota. */
+function detailAudit(audit, date) {
+  const details = element("details", { classe: "audit" });
+  details.append(element("summary", { cle: "conversationsAudit" }));
+  const dl = element("dl");
+  const ligne = (cle, valeur) => {
+    if (valeur === undefined || valeur === null || valeur === "" || (Array.isArray(valeur) && !valeur.length)) return;
+    dl.append(element("dt", { cle }));
+    const dd = element("dd");
+    if (valeur instanceof Node) dd.append(valeur); else dd.textContent = Array.isArray(valeur) ? valeur.join(", ") : String(valeur);
+    dl.append(dd);
+  };
+  ligne("conversationsAuditAgent", nomAgent(audit.agent));
+  ligne("conversationsAuditDate", horodatageMessage(date));
+  ligne("conversationsAuditType", t(`conversationsType_${audit.type}`));
+  if (audit.sources.length) {
+    const liste = element("ul", { classe: "audit-sources" });
+    for (const src of audit.sources) {
+      const item = element("li");
+      const notion = src.id ? etat.registre.trouver(src.id) : null;
+      if (notion) {
+        const b = element("button", { classe: "lien-fleche", texte: src.titre ?? notion.titre, attributs: { type: "button" } });
+        b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
+        item.append(b);
+      } else if (src.url) item.append(element("a", { texte: src.titre ?? src.url, attributs: { href: src.url, rel: "noopener", target: "_blank" } }));
+      else item.textContent = src.titre ?? src.id;
+      liste.append(item);
+    }
+    ligne("conversationsAuditSources", liste);
+  }
+  ligne("conversationsAuditDestinataires", audit.destinataires.map((id) => `@${id}`));
+  ligne("conversationsAuditConsultes", audit.consultes.map(nomAgent));
+  ligne("conversationsAuditModeration", audit.moderation ? t(`conversationsModeration_${audit.moderation}`) : null);
+  ligne("conversationsAuditModele", audit.llm ? [audit.llm.modele, audit.llm.fournisseur].filter(Boolean).join(" · ") : t("conversationsSansIa"));
+  ligne("conversationsAuditHarness", audit.llm?.harness);
+  ligne("conversationsAuditPseudonymisation", audit.llm && Number.isInteger(audit.llm.remplacements) ? t("conversationsRemplacements", { n: audit.llm.remplacements }) : null);
+  ligne("conversationsAuditQuota", audit.quotaRestant ?? null);
+  details.append(dl);
+  return details;
+}
+
+function avatarAuteur(id) {
+  if (id === "lia") return avatarLia();
+  const portrait = libelleMention({ type: "agent", id }).portrait;
+  return portrait ? element("img", { classe: "avatar avatar-agent", attributs: { src: portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : element("span", { classe: "avatar" });
+}
+
+/** Continuer un fil : Lia dans le chat ; un autre agent, dans le chat avec sa mention prête. */
+function continuerFil(id) {
+  ouvrirChat();
+  if (id === "lia") return;
+  const fiche = etat.agents?.agents.find((a) => a.id === id);
+  const champ = $("#question");
+  if (fiche?.mentionnable && champ) {
+    champ.value = `@${fiche.mention} `;
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+    champ.focus();
+  }
+}
+
+/** Écran « Mes conversations » : fils à gauche (ou en haut sur mobile), fil choisi avec sa trace d'audit. */
+function rendreConversations() {
+  const corps = $("#conversations-corps");
+  if (!corps) return;
+  const fils = conversations.resume(etat.conversations);
+  if (!fils.some((f) => f.id === etat.filOuvert)) etat.filOuvert = fils[0]?.id ?? null;
+  const liste = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("conversationsListe") } });
+  for (const f of fils) {
+    const item = element("li");
+    const b = element("button", { classe: "fil-entree", attributs: { type: "button", "aria-current": String(f.id === etat.filOuvert), "data-fil": f.id } });
+    const textes = element("span", { classe: "fil-textes" });
+    textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: `${f.auteur === "moi" ? `${t("vous")} : ` : ""}${f.apercu}` }),
+      element("span", { classe: "doux petit", texte: t("conversationsResume", { n: f.nombre, date: horodatageMessage(f.date) }) }));
+    b.append(avatarAuteur(f.id), textes);
+    b.addEventListener("click", () => { etat.filOuvert = f.id; rendreConversations(); $(`#conversations-corps [data-fil="${f.id}"]`)?.focus(); });
+    item.append(b);
+    liste.append(item);
+  }
+  const detail = element("section", { classe: "fil-detail", attributs: { "aria-live": "polite" } });
+  const fil = etat.conversations.fils.find((f) => f.id === etat.filOuvert);
+  if (!fil) {
+    detail.append(element("p", { classe: "doux", cle: "conversationsVide" }));
+    const commencer = element("button", { classe: "bouton", cle: "conversationsCommencer", attributs: { type: "button" } });
+    commencer.addEventListener("click", () => continuerFil("lia"));
+    detail.append(commencer);
+  } else {
+    const entete = element("div", { classe: "fil-entete" });
+    entete.append(avatarAuteur(fil.id), element("h3", { texte: nomAgent(fil.id) }));
+    const continuer = element("button", { classe: "bouton petit-bouton", cle: "conversationsContinuer", attributs: { type: "button" } });
+    continuer.addEventListener("click", () => continuerFil(fil.id));
+    const effacer = element("button", { classe: "secondaire petit-bouton", cle: "conversationsEffacerFil", attributs: { type: "button", id: "conversations-effacer-fil" } });
+    effacer.addEventListener("click", () => {
+      if (effacer.dataset.confirmer !== "1") { effacer.dataset.confirmer = "1"; effacer.textContent = t("conversationsConfirmer"); return; }
+      if (fil.id.startsWith("prof-")) effacerCle(stockage(), CLE_EQUIPE + fil.id);
+      sauverConversations(conversations.effacerFil(etat.conversations, fil.id));
+    });
+    entete.append(continuer, effacer);
+    const messages = element("ol", { classe: "fil-messages" });
+    for (const m of fil.messages) {
+      const li = element("li", { classe: `message ${m.auteur === "moi" ? "moi" : "assistant"} agent-${m.auteur}` });
+      if (m.auteur !== "moi") li.append(avatarAuteur(m.auteur));
+      const bulle = element("div", { classe: "bulle" });
+      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), element("p", { classe: "texte", texte: m.texte }));
+      if (m.audit) bulle.append(detailAudit(m.audit, m.date));
+      li.append(bulle);
+      messages.append(li);
+    }
+    detail.append(entete, messages);
+  }
+  const grille = element("div", { classe: "conversations-grille" });
+  grille.append(liste, detail);
+  corps.replaceChildren(...(fils.length ? [grille] : [detail]), blocDonneesConversations());
+}
+
+/** Export du journal, effacement complet et consentement à la synchronisation (cgu-donnees-v2). */
+function blocDonneesConversations() {
+  const bloc = element("details", { classe: "conversations-donnees" });
+  bloc.append(element("summary", { cle: "conversationsDonneesTitre" }), element("p", { cle: "conversationsDonneesLocal" }), element("p", { cle: "conversationsCgu" }),
+    element("p", { classe: "doux petit", cle: "positionnementMineurs" }));
+  const actions = element("div", { classe: "actions-ligne" });
+  const exporter = element("button", { classe: "secondaire", cle: "conversationsExporter", attributs: { type: "button", id: "conversations-exporter" } });
+  exporter.addEventListener("click", () => telechargerTexte(JSON.stringify(conversations.exporter(etat.conversations), null, 2), `kermiclab-conversations-${progression.jourLocal()}.json`, "application/json"));
+  const tout = element("button", { classe: "danger", cle: "conversationsEffacerTout", attributs: { type: "button", id: "conversations-effacer-tout" } });
+  tout.addEventListener("click", () => {
+    if (tout.dataset.confirmer !== "1") { tout.dataset.confirmer = "1"; tout.textContent = t("conversationsConfirmer"); return; }
+    for (const cle of clesEquipe(stockage())) effacerCle(stockage(), cle);
+    sauverConversations(conversations.effacerTout(etat.conversations));
+  });
+  actions.append(exporter, tout);
+  const c = etat.conversations.consentement;
+  const etiquette = element("label", { classe: "case-memoire" });
+  const caseSynchro = element("input", { attributs: { type: "checkbox", id: "conversations-synchro" } });
+  caseSynchro.checked = c.synchro;
+  const etatConsentement = element("p", { classe: "doux petit", texte: t(c.synchro ? "conversationsSynchroOui" : "conversationsSynchroNon"), attributs: { "aria-live": "polite" } });
+  caseSynchro.addEventListener("change", () => {
+    etat.conversations = caseSynchro.checked
+      ? conversations.consentir(etat.conversations, { synchro: true, jour: progression.jourLocal() })
+      : conversations.retirerSynchro(etat.conversations);
+    conversations.sauver(stockage(), etat.conversations);
+    etatConsentement.textContent = t(caseSynchro.checked ? "conversationsSynchroOui" : "conversationsSynchroNon");
+  });
+  etiquette.append(caseSynchro, element("span", { cle: "conversationsSynchroLabel" }));
+  // Lot 9 : partage de la progression avec les agents (identifiants publics, jamais conservés par le serveur).
+  const partage = element("label", { classe: "case-memoire" });
+  const casePartage = element("input", { attributs: { type: "checkbox", id: "conversations-partage-progression" } });
+  casePartage.checked = partageProgression();
+  casePartage.addEventListener("change", () => ecrireCle(preferences(), progressionAgents.CLE_PARTAGE, String(casePartage.checked)));
+  partage.append(casePartage, element("span", { cle: "conversationsPartageProgression" }));
+  bloc.append(actions, etiquette, etatConsentement, partage, element("p", { classe: "doux petit", cle: "conversationsPartageAide" }));
+  return bloc;
+}
+
+/* ---------- Lia orchestratrice (sprint « Lia et l'équipe », lot 3, ADR 0049) ---------- */
+
+/** Lia peut-elle répondre avec l'IA pour ce visiteur : service ouvert, compte local connecté, « Utiliser l'IA » coché ? */
+const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true && Boolean(jetonCompte());
+
+/**
+ * Question envoyée à Lia (POST /api/lia, jeton du compte local) : la réponse si elle est exploitable, sinon null et le
+ * chat garde sa réponse sans IA (abonnement requis, quota, service indisponible, aucune source).
+ */
+async function demanderLia(message, destinataires) {
+  try {
+    const r = await fetch(urlApi("/api/lia"), {
+      method: "POST", credentials: "omit", cache: "no-store",
+      headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
+      body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
+        ...progressionAPartager(),
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}) })
+    });
+    const donnees = await r.json().catch(() => null);
+    if (!r.ok || !donnees || donnees.erreur) return null;
+    return ["lia", "moderation"].includes(donnees.type) || donnees.code === "lia-repli" ? donnees : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------- Progression partagée avec les agents et Mon suivi (lot 9) ---------- */
+
+/** Partage activé (par défaut) ? Réglage de l'appareil, dans « Mes conversations ». */
+const partageProgression = () => lireCle(preferences(), progressionAgents.CLE_PARTAGE) !== "false";
+
+/**
+ * Résumé de la progression joint à une question pour un agent : identifiants publics seulement (notions maîtrisées,
+ * en cours, à revoir, dernier test de positionnement, expéditions et métiers suivis). Rien si le partage est coupé.
+ */
+function progressionAPartager() {
+  if (!partageProgression()) return {};
+  const jour = progression.jourLocal();
+  const notionsSuivies = etat.evenements?.notions ?? {};
+  const dernier = [...(etat.positionnement?.tests ?? [])].filter((x) => x.termine).at(-1);
+  const resume = progressionAgents.resumeProgression({
+    notions: Object.keys(notionsSuivies), maitrise: (id) => evenements.maitriseNotion(notionsSuivies[id], jour).etat,
+    decouvertes: Object.keys(etat.progres?.decouvertes?.notion ?? {}).reverse(),
+    dernierTest: dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : null,
+    lia: etatLia(), serie: etat.progres ? progression.serieCourante(etat.progres) : 0, niveau: etat.progres ? progression.niveau(etat.progres).niveau : 1
+  });
+  return progressionAgents.resumeVide(resume) ? {} : { progression: resume };
+}
+
+function sauverSuivi(e) {
+  etat.suivi = suivi.normaliser(e);
+  suivi.sauver(stockage(), etat.suivi);
+  rendreMonCap();
+}
+
+/** Libellé d'une action de suivi : « Revoir « Les fractions » », « Objectif : … », « Suivre le métier … ». */
+function libelleAction(a) {
+  if (a.type === "objectif") return t("suiviObjectif", { texte: a.texte });
+  if (a.type === "metier") return t("suiviMetier", { nom: a.texte || String(a.id).replace(/-/g, " ") });
+  return t(a.type === "plan" ? "suiviPlan" : "suiviRevoir", { titre: notionParId(a.id)?.titre ?? a.id });
+}
+
+/** Carte « Ajouter à mon suivi ? » : chaque action proposée s'ajoute (ou s'annule) d'un clic, notée au journal. */
+function carteActionsSuivi(actions, agent, sources = []) {
+  // Un métier proposé prend le nom de sa fiche citée.
+  const noms = new Map((Array.isArray(sources) ? sources : []).filter((x) => x?.type === "metier").map((x) => [x.id, x.titre]));
+  const valides = (Array.isArray(actions) ? actions : []).filter((a) => progressionAgents.TYPES_ACTION.includes(a?.type)).slice(0, progressionAgents.MAX_ACTIONS)
+    .map((a) => (a.type === "metier" && !a.texte && noms.has(a.id) ? { ...a, texte: noms.get(a.id) } : a));
+  if (!valides.length) return null;
+  const bloc = element("section", { classe: "actions-suivi", attributs: { "aria-label": t("suiviProposer") } });
+  bloc.append(element("h3", { classe: "avis-titre", cle: "suiviProposer" }));
+  const liste = element("ul");
+  for (const a of valides) {
+    const li = element("li");
+    const bouton = element("button", { classe: "secondaire petit-bouton", attributs: { type: "button", "data-action-suivi": `${a.type}:${a.id}` } });
+    const majBouton = () => {
+      const suivie = suivi.estSuivie(etat.suivi, a);
+      bouton.textContent = t(suivie ? "suiviAnnuler" : "suiviAjouter");
+      bouton.setAttribute("aria-pressed", String(suivie));
+    };
+    bouton.addEventListener("click", () => {
+      const ajout = !suivi.estSuivie(etat.suivi, a);
+      sauverSuivi(ajout ? suivi.accepter(etat.suivi, a, { agent, jour: progression.jourLocal() }) : suivi.retirer(etat.suivi, a));
+      enregistrerFil("lia", [{ auteur: "moi", texte: t(ajout ? "suiviJournalAjout" : "suiviJournalRetrait", { action: libelleAction(a) }) }]);
+      majBouton();
+    });
+    majBouton();
+    li.append(element("span", { texte: libelleAction(a) }), bouton);
+    liste.append(li);
+  }
+  bloc.append(liste, element("p", { classe: "doux petit", cle: "suiviJamaisValider" }));
+  return bloc;
+}
+
+/** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
+function afficherReponseLia(question, donnees) {
+  noterEchange(question, { ...donnees, texte: donnees.texte ?? t("liaRepli") });
+  if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
+  ajouterReponseLia(donnees);
+  appliquerResultat(progression.enregistrerQuestion(etat.progres));
+}
+
+/** Sources d'une réponse de Lia : pages (liens), fiches métiers (Espace Métiers), avis (nom de l'agent), données ouvertes. */
+function sourcesLia(sources) {
+  const liste = element("ul", { classe: "sources-lia" });
+  for (const s of Array.isArray(sources) ? sources : []) {
+    if (s?.type === "avis" || s?.type === "metier") {
+      const ligne = element("li");
+      if (Number.isSafeInteger(s.note)) ligne.append(element("span", { classe: "numero-source", texte: `[${s.note}] ` }));
+      if (s.type === "metier" && IDENTIFIANT_NOTION.test(String(s.id))) {
+        const b = element("button", { classe: "lien-fleche", texte: s.titre, attributs: { type: "button", "data-guide-metier": s.id } });
+        b.addEventListener("click", () => void ouvrirMetierDepuisChat(s.id));
+        ligne.append(b);
+      } else ligne.append(element("strong", { texte: t("liaAvisDe", { nom: s.titre }) }));
+      ligne.append(element("span", { classe: "source-description", texte: s.type === "metier" ? s.description : "" }));
+      liste.append(ligne);
+    } else if (urlSource(s)) {
+      liste.append(...listeSources([s]).children);
+    }
+  }
+  return liste;
+}
+
+/**
+ * Réponse de Lia après consultation (présentation immersive) : sa réponse annotée [1] [2], puis « Lia a consulté » avec
+ * l'avatar, le nom et l'avis cité de chaque agent, le rappel d'orientation, les sources et le détail technique replié.
+ */
+function ajouterReponseLia(donnees) {
+  const { li, bulle } = creerMessage();
+  li.classList.add("reponse-lia");
+  const repli = donnees.type !== "lia";
+  bulle.append(repli ? element("p", { classe: "texte", cle: donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli" })
+    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
+  const ecoute = repli ? null : boutonEcouter(donnees.texte);
+  if (ecoute) bulle.append(ecoute);
+  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => typeof a?.agent === "string" && typeof a.texte === "string").slice(0, 3);
+  if (avis.length) {
+    const bloc = element("section", { classe: "avis-equipe", attributs: { "aria-label": t("liaConsultations") } });
+    bloc.append(element("h3", { classe: "avis-titre", cle: "liaConsultations" }));
+    const notes = new Map((donnees.sources ?? []).filter((s) => s?.type === "avis").map((s) => [s.id, s.note]));
+    for (const a of avis) {
+      const figure = element("figure", { classe: "avis-agent", attributs: { "data-agent": a.agent } });
+      figure.append(avatarAuteur(a.agent));
+      const corps = element("div");
+      const legende = element("figcaption");
+      legende.append(element("strong", { texte: libelleMention({ type: "agent", id: a.agent }).nom || a.nom }));
+      if (notes.has(a.id)) legende.append(element("span", { classe: "numero-source", texte: ` [${notes.get(a.id)}]` }));
+      corps.append(legende, element("blockquote", { texte: a.texte }));
+      figure.append(corps);
+      bloc.append(figure);
+    }
+    bulle.append(bloc);
+  }
+  if (donnees.rappelOrientation) bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
+  const actionsSuivi = carteActionsSuivi(donnees.actions, "lia", donnees.sources);
+  if (actionsSuivi) bulle.append(actionsSuivi);
+  const indisponibles = (donnees.destinataires?.indisponibles ?? []).filter((id) => typeof id === "string");
+  if (indisponibles.length) bulle.append(element("p", { classe: "doux petit", texte: t("liaIndisponibles", { noms: indisponibles.map((id) => libelleMention({ type: "agent", id }).nom).join(", ") }) }));
+  const liste = sourcesLia(donnees.sources);
+  if (liste.childElementCount) {
+    const pied = element("footer", { classe: "references-guide" });
+    const details = element("details", { classe: "details-sources" });
+    details.open = true;
+    const resume = element("summary");
+    resume.append(element("strong", { cle: "guideSources" }), element("span", { classe: "compte-sources", texte: ` (${liste.childElementCount})` }));
+    details.append(resume, liste);
+    pied.append(details);
+    bulle.append(pied);
+  }
+  if (donnees.llm?.modele) {
+    const d = element("details", { classe: "details-llm" });
+    d.append(element("summary", { cle: "llmDetails" }), element("p", { classe: "doux petit", texte: t("liaDetails", {
+      modele: String(donnees.llm.modele), appels: Number(donnees.llm.appels) || 0, restants: Number(donnees.quota?.restantes) || 0
+    }) }));
+    bulle.append(d);
+  }
+  defiler(li);
+  return li;
+}
+
+/** Libellé d'une suggestion de mention : nom, rôle ou effectif, avatar. */
+function libelleMention({ type, id }) {
+  if (type === "groupe") {
+    const groupe = etat.agents?.groupes.find((g) => g.id === id);
+    const matieres = agentsModule.MENTIONS_MATIERES[id];
+    const nom = matieres ? t("agentGroupe_matiere", { matiere: matieres.map((m) => t(`matiere_${m}`)).join(", ") }) : t(`agentGroupe_${id}`);
+    return { nom, detail: t("agentGroupeMembres", { n: groupe?.membres.length ?? 0 }), portrait: null };
+  }
+  const a = etat.agents?.agents.find((x) => x.id === id);
+  if (!a) return { nom: id, detail: "", portrait: null };
+  if (a.type === "professeur") {
+    const titre = equipe.intitule(a, etat.textes);
+    return { nom: a.nom && a.etape !== "primaire" ? `${a.nom}, ${titre}` : titre, detail: t("agentRole_professeur"), portrait: a.portrait };
+  }
+  return { nom: a.nom, detail: t(`agentRole_${a.role}`), portrait: a.portrait };
+}
+
+const optionsMentions = () => ({
+  registre: () => etat.agents,
+  libelle: libelleMention,
+  classe: () => etat.classe ?? null,
+  textes: { liste: t("mentionsListe"), destinataires: t("mentionsA") }
+});
+
+/**
+ * Question saisie avec d'éventuelles @mentions : le fil montre le texte tel quel ; le serveur reçoit le texte sans les
+ * mentions et les destinataires reconnus (validés de son côté). Une mention seule vaut une salutation.
+ */
+function preparerEnvoi(saisie, mentions) {
+  const analyse = mentions?.analyser();
+  if (!analyse?.explicite) return { affiche: saisie, message: saisie };
+  return { affiche: saisie, message: analyse.texte || t("mentionsBonjour"), destinataires: [...analyse.agents, ...analyse.groupes] };
 }
 
 /**
@@ -5897,6 +6560,12 @@ function rendreFicheProfesseur(prof) {
  * navigateur (stockage de l'élève, effaçable) ; seuls les derniers échanges sont renvoyés au Worker, qui ne garde rien.
  */
 const CLE_EQUIPE = "kermiclab:equipe:";
+/** Clés des historiques de l'équipe présents dans une zone de stockage. */
+function clesEquipe(zone) {
+  const cles = [];
+  try { for (let i = 0; i < (zone?.length ?? 0); i += 1) { const k = zone.key(i); if (k?.startsWith(CLE_EQUIPE)) cles.push(k); } } catch { /* stockage bloqué */ }
+  return cles;
+}
 const MAX_MESSAGES_EQUIPE = 30;
 const PETITES_CLASSES_EQUIPE = ["CP", "CE1"];
 
@@ -5994,7 +6663,7 @@ function conversationProfesseur(prof) {
       const r = await fetch(urlApi("/api/equipe-professorale"), {
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
-        body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "" })
+        body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "", ...progressionAPartager() })
       });
       statut = r.status;
       try { donnees = await r.json(); } catch { donnees = null; }
@@ -6009,6 +6678,7 @@ function conversationProfesseur(prof) {
         ...(Array.isArray(donnees.choix) ? { choix: donnees.choix.filter((c) => typeof c === "string").slice(0, 4).map((c) => c.slice(0, 60)) } : {})
       }];
       ecrireConversation(prof.id, messages);
+      enregistrerFil(prof.id, [{ auteur: "moi", texte: question }, { auteur: prof.id, texte: donnees.reponse, audit: conversations.auditDeReponse(donnees, { agent: prof.id }) }]);
       afficher();
       etatTexte.textContent = Number.isInteger(donnees.quota?.restantes) ? t("equipeRestants", { n: donnees.quota.restantes }) : "";
       return;
@@ -6026,6 +6696,7 @@ function conversationProfesseur(prof) {
   effacer.addEventListener("click", () => {
     messages = [];
     effacerCle(stockage(), CLE_EQUIPE + prof.id);
+    sauverConversations(conversations.effacerFil(etat.conversations, prof.id));
     afficher();
     champ.focus();
   });
@@ -6058,14 +6729,16 @@ function decouvrirEnSilence(type, id) {
  * Ouvre une notion depuis le tableau de bord (catalogue, reprise, suggestion, mini-lab) dans une bulle par-dessus
  * la page, sans l'ajouter au fil du chat ni appeler le chat (zéro token, comme le routage par mots-clés).
  */
-function ouvrirNotion(n) {
+function ouvrirNotion(n, { ancre = "" } = {}) {
   // Navigation dans la bulle : la notion affichée rejoint l'historique du bouton « Retour ».
   const bulleOuverte = $("#bulle-lab").open ? $("#bulle-lab").dataset.notion : null;
   if (bulleOuverte && bulleOuverte !== n.id && !etat.retourBulle) historiqueBulle.push(bulleOuverte);
   etat.retourBulle = false;
   etat.notionCourante = n.id;
   const type = etat.registre.typeDe(n.id) ?? "notion";
-  const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}`;
+  // Lot 3 : une source citée ouvre l'onglet et le passage exacts (« #onglet=…&bloc=… », lus par le gabarit).
+  const fragment = /^#onglet=[a-z-]{1,30}(?:&bloc=\d{1,3})?$/.test(ancre) ? ancre : "";
+  const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}${fragment}`;
   ouvrirBulle(n, url);
   // Le temps passé dans la bulle est attribué à cette expérience jusqu'à sa fermeture.
   etat.moteur?.contexte({ section: sectionDe(etat.ecran), experience: `${type}:${n.id}` });
@@ -6188,7 +6861,7 @@ function ouvrirCatalogue() { naviguer("education"); }
 
 /* ---------- Échanges avec l'API ---------- */
 
-async function envoyer(question, { dejaAffichee = false } = {}) {
+async function envoyer(question, { dejaAffichee = false, message = question, destinataires = null } = {}) {
   if (etat.envoiEnCours) return;
   etat.envoiEnCours = true;
   document.body.classList.add("occupe");
@@ -6199,21 +6872,37 @@ async function envoyer(question, { dejaAffichee = false } = {}) {
   $("#nouvelle-conversation").disabled = true;
   $("#nouvelle-conversation-accueil").disabled = true;
   try {
+    // Lia orchestratrice (lot 3) : directement pour une mention explicite, sinon après une réponse sans page.
+    if (Array.isArray(destinataires) && destinataires.length && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires);
+      if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
+    }
     const r = await fetch(`${etat.config.apiUrl}/api/chat`, {
       method: "POST",
       credentials: "include",
       headers: { "content-type": "application/json", ...enteteFamille() },
       // La notion ouverte sert seulement au repérage de Lia (« Et après ? », expédition) : un identifiant public.
-      body: JSON.stringify({ message: question, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
+      body: JSON.stringify({ message, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
+        // Sprint « Lia et l'équipe » : agents et groupes mentionnés (identifiants publics du registre).
+        ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
         // Lia V3 : un profil adulte reçoit aussi les repères nationaux (« Le savais-tu ? »).
         ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
     });
     const donnees = await r.json();
+    if (donnees.type === "hors-catalogue" && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires);
+      if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
+    }
     attente.remove();
+    noterEchange(question, donnees);
+    if (donnees.type === "moderation") {
+      ajouterModeration(donnees);
+      return;
+    }
     const reussie = donnees.type === "reponse" || donnees.type === "maquette";
     ajouterReponse({
-      ...donnees, texte: donnees.texte ?? t("erreurReseau"),
+      ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires,
       horsCatalogue: donnees.type === "hors-catalogue", conversation: donnees.type === "conversation"
     });
     if (reussie) {
@@ -6333,6 +7022,8 @@ async function chargerStatutLlm() {
       historiqueMax: entier(e?.historiqueMax, 0, 12, 0),
       saisieMaxPetits: entier(e?.saisieMaxPetits, 40, 300, 120)
     };
+    // Lia orchestratrice (ADR 0049) : disponible pour les comptes abonnés, quand « Utiliser l'IA » est coché.
+    etat.liaIa = { ia: statut.lia?.ia === true, agents: Array.isArray(statut.lia?.agents) ? statut.lia.agents.filter((id) => typeof id === "string").slice(0, 40) : [] };
     rendreEquipe();
   } catch {
     etat.llmDisponible = false;
@@ -6354,7 +7045,7 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#conversations"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();
@@ -6362,6 +7053,8 @@ async function demarrer() {
   etat.trophees = trophees.charger(stockage());
   etat.evenements = evenements.charger(stockage());
   etat.positionnement = positionnement.charger(stockage());
+  chargerConversations();
+  etat.suivi = suivi.charger(stockage());
   brancherTrophees();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
@@ -6381,6 +7074,7 @@ async function demarrer() {
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });
+  brancherAccessibilite();
   $("#lia-adulte").checked = lireCle(preferences(), CLE_LIA_ADULTE) === "true";
   $("#lia-adulte").addEventListener("change", (e) => ecrireCle(preferences(), CLE_LIA_ADULTE, String(e.currentTarget.checked)));
   $("#defi-ia-par-jour").addEventListener("change", (e) => {
@@ -6402,6 +7096,7 @@ async function demarrer() {
   $("#fermer-chat").addEventListener("click", () => fermerChat({ rendreFocus: true }));
   $("#nouvelle-conversation").addEventListener("click", nouvelleConversation);
   $("#plein-ecran-chat").addEventListener("click", () => basculerPleinEcran());
+  $("#ouvrir-conversations").addEventListener("click", () => { fermerChat({ rendreFocus: false }); naviguer("conversations"); });
   if (!etat.pseudo) demanderPseudo();
 
   // Comptes famille : rien n'est appelé côté Worker si la connexion est désactivée.
@@ -6431,35 +7126,49 @@ async function demarrer() {
   });
 
   const champ = $("#question");
+  const mentionsChat = brancherMentions(champ, optionsMentions());
+  etat.saisiesMentions.push(mentionsChat);
   const ajusterHauteur = () => { champ.style.height = "auto"; champ.style.height = `${Math.min(champ.scrollHeight, 160)}px`; };
   champ.addEventListener("input", ajusterHauteur);
   $("#formulaire").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = champ.value.trim();
     if (!q || etat.envoiEnCours) return;
+    const envoi = preparerEnvoi(q, mentionsChat);
     champ.value = "";
+    mentionsChat.reinitialiser();
     ajusterHauteur();
-    envoyer(q);
+    envoyer(envoi.affiche, envoi);
   });
   champ.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#formulaire").requestSubmit(); }
   });
 
   // Accueil : la question part dans le même fil que le chat, incrusté sous le champ (le panneau flottant reste fermé).
+  const mentionsAccueil = brancherMentions($("#question-accueil"), optionsMentions());
+  etat.saisiesMentions.push(mentionsAccueil);
   $("#formulaire-accueil").addEventListener("submit", (e) => {
     e.preventDefault();
     const saisie = $("#question-accueil");
     const q = saisie.value.trim();
     if (!q || etat.envoiEnCours) return;
+    const envoi = preparerEnvoi(q, mentionsAccueil);
     saisie.value = "";
+    mentionsAccueil.reinitialiser();
     incrusterFil();
-    envoyer(q);
+    envoyer(envoi.affiche, envoi);
   });
   // En capture : le fil est en place avant que la puce n'envoie sa question.
   $("#puces-accueil").addEventListener("click", (e) => { if (e.target.closest(".puce") && !etat.envoiEnCours) incrusterFil(); }, { capture: true });
   $("#nouvelle-conversation-accueil").addEventListener("click", nouvelleConversation);
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
+  $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
+  $("#ouvrir-carnet").addEventListener("click", ouvrirCarnet);
+  $("#fermer-carnet").addEventListener("click", () => $("#carnet-orientation").close());
+  $("#imprimer-carnet").addEventListener("click", () => window.print());
+  $("#fermer-passeport").addEventListener("click", () => $("#passeport").close());
+  $("#imprimer-passeport").addEventListener("click", () => window.print());
 
   brancherIdees();
   const ideeDemandee = lireIdeeDepuisAdresse();
@@ -6667,7 +7376,11 @@ function changerMemoire(active) {
   if (active) document.cookie = profil.cookieMemoire({ securise: cookieSecurise() });
   else document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
   etat.memoire = active;
-  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  const fils = lireCle(ancien, conversations.CLE_STOCKAGE);
+  const actionsSuivi = lireCle(ancien, suivi.CLE_STOCKAGE);
+  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  if (fils) ecrireCle(stockage(), conversations.CLE_STOCKAGE, fils);
+  if (actionsSuivi) ecrireCle(stockage(), suivi.CLE_STOCKAGE, actionsSuivi);
   if (!active) effacerCle(preferences(), progression.CLE_STOCKAGE);
   sauverSession();
   if (cahiers) ecrireCle(stockage(), CLE_CAHIERS, cahiers);
@@ -6743,7 +7456,9 @@ function brancherProfil() {
     }
     document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
     for (const zone of [preferences(), (() => { try { return window.sessionStorage; } catch { return null; } })()]) {
-      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      // Historiques de l'équipe professorale (un par professeur).
+      for (const cle of clesEquipe(zone)) effacerCle(zone, cle);
     }
     location.reload();
   });
@@ -6818,7 +7533,7 @@ function rafraichirTheme() {
 /** Les destinations de la navigation, puis les sous-écrans (rattachés à une destination). */
 const DESTINATIONS = ["accueil", "education", "labs", "metiers", "jeux", "progression", "profil"];
 /** « tableau-de-bord » n'est pas un écran : il ouvre l'une de ses vues (web/navigation.js, vueTableauDeBord). */
-const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "compte", "apropos", "connexion-en-cours"];
+const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours"];
 const PARENTS = {
   defi: "education", positionnement: "education", apropos: "profil",
   // Vues de « Mon tableau de bord » : l'entrée de navigation est marquée page courante quand l'une d'elles est affichée.
@@ -6836,7 +7551,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "conversationsTitre", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -6882,6 +7597,7 @@ function afficherEcran(cle, { focus = true } = {}) {
   decouvrirEnSilence("section", sectionDe(etat.ecran));
   if (etat.ecran === "defi" && changement) ouvrirDefi();
   if (etat.ecran === "positionnement" && changement) void ouvrirPositionnement();
+  if (etat.ecran === "conversations") rendreConversations();
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
   if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }
@@ -7657,6 +8373,31 @@ function rendreDetailMetiers(actifs) {
       li.append(ouvrir);
     }
     listeNotions.append(li);
+  }
+  // Un jour dans ce métier (ADR 0050, branche D) : chaque geste, un moment de la journée et une notion à pratiquer.
+  if (selection.type === "metier") {
+    // Notions du métier : celles du catalogue s'ouvrent ; les autres sont nommées seulement.
+    const candidates = notions.map((id) => {
+      const n = carte.notions.get(id);
+      const entree = etat.registre?.trouver(n.slug);
+      return { id: n.slug, titre: entree?.titre ?? n.titre, entree };
+    });
+    const journee = metiers.journeeMetier(metier, candidates);
+    if (journee.length) {
+      const liste = element("ol", { classe: "journee-metier" });
+      for (const j of journee) {
+        const li = element("li");
+        li.append(element("strong", { texte: t(`metiersMoment_${j.moment}`) }), element("span", { texte: ` ${j.geste}. ` }),
+          element("span", { classe: "doux", texte: t("metiersJourneeNotion", { titre: j.notion.titre }) }));
+        if (j.notion.entree) {
+          const pratiquer = element("button", { classe: "lien-fleche", cle: "metiersJourneePratiquer", attributs: { type: "button", "data-journee-notion": j.notion.id } });
+          pratiquer.addEventListener("click", () => ouvrirNotion(j.notion.entree, { ancre: "#onglet=application" }));
+          li.append(pratiquer);
+        }
+        liste.append(li);
+      }
+      blocs.append(bloc("metiersBlocJournee", liste, element("p", { classe: "doux petit", cle: "metiersJourneeNote" })));
+    }
   }
   const propositions = disciplines.filter((d) => carte.disciplines.get(d).correspondance === "proposition").map((d) => carte.disciplines.get(d).nom);
   const blocNotions = bloc("metiersBlocNotions", notions.length ? listeNotions : element("p", { classe: "doux", cle: "metiersSansNotion" }));
@@ -8548,14 +9289,42 @@ function rendreReprendre() {
 function recommandationCourante() {
   const derniere = notionParId(etat.progres?.derniereNotion);
   const jour = progression.jourLocal();
+  // Lot E2 : notions à travailler d'après le dernier test de positionnement, et preuves de chaque notion.
+  const dernier = [...(etat.positionnement?.tests ?? [])].filter((x) => x.termine).at(-1);
+  const classement = dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : {};
   return recommandation.recommander({
     notions: etat.notions, matiere: derniere ? matiereDe(derniere) : undefined,
-    maitrise: (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour)
+    maitrise: (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour),
+    aTravailler: Object.keys(classement).filter((id) => classement[id] !== "acquis"),
+    preuves: (id) => evenements.confianceMaitrise(etat.evenements?.notions?.[id])
   });
+}
+
+/**
+ * « Pourquoi cette suggestion ? » (ADR 0050, lot E2) : la règle appliquée, la notion visée, l'état du prérequis et les
+ * preuves (exercices réussis, validations, aides) avec la confiance qui en découle, et la version de l'algorithme.
+ */
+function explicationReco(x) {
+  if (!x?.algorithme) return null;
+  const details = element("details", { classe: "explication-reco" });
+  details.append(element("summary", { cle: "recoPourquoi" }));
+  const dl = element("dl");
+  const ligne = (cle, valeur) => { if (valeur !== undefined && valeur !== null && valeur !== "") dl.append(element("dt", { cle }), element("dd", { texte: String(valeur) })); };
+  ligne("recoRegle", t(`recoRegle_${x.regle}`));
+  if (x.cible) ligne("recoCible", notionParId(x.cible)?.titre ?? x.cible);
+  if (x.etatPrerequis) ligne("recoEtatPrerequis", t(`maitrise_${x.etatPrerequis}`));
+  if (x.preuves) {
+    ligne("recoPreuves", t("recoPreuvesDetail", { reussis: x.preuves.reussis, validations: x.preuves.validations, aides: x.preuves.apresIndice }));
+    ligne("recoConfiance", t(`recoConfiance_${x.preuves.niveau}`));
+  }
+  ligne("recoAlgorithme", x.algorithme);
+  details.append(dl);
+  return details;
 }
 
 /** Raison affichée d'une recommandation, traduite (titres en liste naturelle, date lisible). */
 function texteRaison({ cle, variables }) {
+  if (cle === "recoLacune") return t(cle, variables);
   if (cle === "recoPrerequis") {
     const liste = new Intl.ListFormat(etat.langue, { type: "conjunction" }).format(variables.prerequis.map((p) => `« ${p} »`));
     return t(cle, { prerequis: liste });
@@ -8594,6 +9363,8 @@ function rendreSuggestion() {
     b.addEventListener("click", () => ouvrirNotion(reco.notion));
     encart.append(b);
     zone.append(encart, element("p", { classe: "doux petit", cle: "recoNote" }));
+    const explication = explicationReco(reco.explication);
+    if (explication) zone.append(explication);
     return;
   }
   const n = prochaineNotion();
@@ -8775,6 +9546,7 @@ function jourRelatif(jour) {
 
 function rendreProgression() {
   rendreHistoriquePositionnement();
+  rendreRadar();
   const p = etat.progres;
   if (!p || !etat.textes.titre) return;
   rendreProgressionSuivie();
@@ -9090,6 +9862,8 @@ function afficherConfigurateurDefi() {
 
 /** Ouverture du défi : configurateur si l'IA peut préparer des défis inédits, sinon questions fixes avec la raison. */
 function ouvrirDefi() {
+  // Micro-quiz demandé depuis Mon cap (lot E3) : même écran, autres questions.
+  if (defi.demandeMicroQuiz) { defi.demandeMicroQuiz = false; void lancerMicroQuiz(); return; }
   ++defi.jeton;
   defi.index = 0; defi.bonnes = 0; defi.resultats = [];
   defi.source = "banque";
@@ -9255,6 +10029,7 @@ function repondreDefi(choix) {
 }
 
 function terminerDefi() {
+  if (defi.source === "micro-quiz") { terminerMicroQuiz(); return; }
   const resultat = progression.enregistrerDefi(etat.progres, defi.bonnes);
   appliquerResultat(resultat);
   const bloc = element("div", { classe: "resultat-defi" });
@@ -9272,6 +10047,245 @@ function terminerDefi() {
   bloc.append(actions);
   $("#defi-corps").replaceChildren(bloc);
   terminer.focus();
+}
+
+/* ---------- Accessibilité et boussole (ADR 0050, branche A) ---------- */
+
+const lectureFacilitee = () => lireCle(preferences(), CLE_LECTURE) === "true";
+const lecteurVocalActif = () => lireCle(preferences(), CLE_VOCAL) === "true" && "speechSynthesis" in globalThis;
+
+/** Lecture facilitée : espacements, interligne, police sans italique (style piloté par un attribut de <html>). */
+function appliquerLecture() {
+  document.documentElement.toggleAttribute("data-lecture-facilitee", lectureFacilitee());
+}
+
+function regler(cle, valeur) {
+  ecrireCle(preferences(), cle, String(valeur));
+  for (const [id, c] of [["lecture-facilitee", CLE_LECTURE], ["lecteur-vocal", CLE_VOCAL], ["boussole-lecture", CLE_LECTURE], ["boussole-vocal", CLE_VOCAL]]) {
+    const caseACocher = $(`#${id}`);
+    if (caseACocher && c === cle) caseACocher.checked = valeur;
+  }
+  appliquerLecture();
+}
+
+/**
+ * Lecteur vocal : un bouton « Écouter » sur les messages de Lia et des agents, si le réglage est actif. La synthèse est
+ * celle du navigateur (Web Speech API) : le texte ne quitte pas l'appareil.
+ */
+function boutonEcouter(texte) {
+  if (!lecteurVocalActif() || !texte) return null;
+  const b = element("button", { classe: "lien-bouton ecouter", cle: "ecouter", attributs: { type: "button", "aria-pressed": "false" } });
+  b.addEventListener("click", () => {
+    const synthese = globalThis.speechSynthesis;
+    if (b.getAttribute("aria-pressed") === "true") { synthese.cancel(); b.setAttribute("aria-pressed", "false"); b.textContent = t("ecouter"); return; }
+    synthese.cancel();
+    const phrase = new SpeechSynthesisUtterance(texte);
+    phrase.lang = etat.langue === "en" ? "en-GB" : "fr-FR";
+    phrase.rate = 0.95;
+    phrase.addEventListener("end", () => { b.setAttribute("aria-pressed", "false"); b.textContent = t("ecouter"); });
+    b.setAttribute("aria-pressed", "true");
+    b.textContent = t("ecouterArreter");
+    synthese.speak(phrase);
+  });
+  return b;
+}
+
+/** Boussole d'accueil : proposée tant qu'elle n'a pas été remplie ou remise à plus tard. */
+function rendreBoussole() {
+  const carte = $("#boussole");
+  if (!carte) return;
+  const etatBoussole = lireCle(preferences(), CLE_BOUSSOLE);
+  carte.hidden = Boolean(etatBoussole);
+  if (carte.hidden) return;
+  const classes = niveauxDuCatalogue();
+  $("#boussole-classe").replaceChildren(element("option", { cle: "boussoleClasseAucune", attributs: { value: "" } }),
+    ...classes.map((c) => element("option", { texte: t(`niveau_${c}`), attributs: { value: c, ...(etat.classe === c ? { selected: "" } : {}) } })));
+  $("#boussole-objectif").replaceChildren(...OBJECTIFS_BOUSSOLE.map((o) => element("option", { cle: `boussoleObjectif_${o}`, attributs: { value: o } })));
+  $("#boussole-lecture").checked = lectureFacilitee();
+  $("#boussole-vocal").checked = lireCle(preferences(), CLE_VOCAL) === "true";
+}
+
+/** Objectif choisi dans la boussole (ou null). */
+function objectifBoussole() {
+  try { const b = JSON.parse(lireCle(preferences(), CLE_BOUSSOLE) ?? "null"); return OBJECTIFS_BOUSSOLE.includes(b?.objectif) ? b.objectif : null; } catch { return null; }
+}
+
+function brancherAccessibilite() {
+  appliquerLecture();
+  $("#lecture-facilitee").checked = lectureFacilitee();
+  $("#lecteur-vocal").checked = lireCle(preferences(), CLE_VOCAL) === "true";
+  $("#lecteur-vocal").disabled = !("speechSynthesis" in globalThis);
+  $("#lecture-facilitee").addEventListener("change", (e) => regler(CLE_LECTURE, e.currentTarget.checked));
+  $("#lecteur-vocal").addEventListener("change", (e) => regler(CLE_VOCAL, e.currentTarget.checked));
+  $("#formulaire-boussole").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const classe = $("#boussole-classe").value;
+    if (classe) { etat.classe = classe; ecrireCle(preferences(), CLE_CLASSE, classe); }
+    regler(CLE_LECTURE, $("#boussole-lecture").checked);
+    regler(CLE_VOCAL, $("#boussole-vocal").checked);
+    ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: $("#boussole-objectif").value, jour: progression.jourLocal() }));
+    rendreBoussole();
+    rendreMonCap();
+    annoncerBoussole();
+  });
+  $("#boussole-plus-tard").addEventListener("click", () => { ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: null, jour: progression.jourLocal() })); rendreBoussole(); });
+}
+
+function annoncerBoussole() {
+  const objectif = objectifBoussole();
+  if (objectif) notifier(t(`boussoleMerci_${objectif}`), "🧭");
+}
+
+/* ---------- Micro-quiz de rétention (ADR 0050, lot E3) ---------- */
+
+/** Jalons déjà faits (J+1, J+7, J+30 après une validation), gardés comme la progression. */
+const faitsMicroQuiz = () => { try { return retention.normaliserFaits(JSON.parse(lireCle(stockage(), retention.CLE_STOCKAGE) ?? "{}")); } catch { return {}; } };
+
+/** Sélection du jour : révisions dues, jalons non faits, prérequis à consolider (recommandation « lacune »). */
+function selectionMicroQuiz() {
+  const jour = progression.jourLocal();
+  const reco = recommandationCourante();
+  return retention.selectionMicroQuiz({
+    notions: etat.evenements?.notions ?? {}, jour, faits: faitsMicroQuiz(),
+    revisions: evenements.revisionsDues(etat.evenements, jour, ProgressionJeux.cartesDues),
+    lacunes: reco?.raison?.cle === "recoLacune" ? [reco.notion.id] : []
+  });
+}
+
+/** Premier QCM publié d'une notion (onglet S'entraîner puis Défi), ou l'exercice demandé. */
+async function qcmDeNotion(notion, exercice) {
+  if (!contenusDefi.has(notion)) {
+    try { contenusDefi.set(notion, await chargerJson(`contenus/${encodeURIComponent(notion)}.json`)); } catch { contenusDefi.set(notion, null); }
+  }
+  const contenu = contenusDefi.get(notion);
+  if (exercice) return exerciceDuContenu(contenu, exercice);
+  for (const ref of ["app-1", "app-2", "app-3", "defi-1", "defi-2"]) { const ex = exerciceDuContenu(contenu, ref); if (ex) return ex; }
+  return null;
+}
+
+async function lancerMicroQuiz() {
+  const jeton = ++defi.jeton;
+  defi.index = 0; defi.bonnes = 0; defi.resultats = []; defi.source = "micro-quiz"; defi.raison = null;
+  const selection = selectionMicroQuiz();
+  const questions = [];
+  for (const item of selection) {
+    const ex = await qcmDeNotion(item.notion, item.exercice);
+    if (!ex) continue;
+    questions.push({
+      format: "qcm", notion: item.notion, titre: notionParId(item.notion)?.titre ?? item.notion, raisonMicroQuiz: item.raison,
+      ...(item.raison === "revision" ? { revision: { notion: item.notion, exercice: item.exercice } } : {}),
+      enonce: { texte: ex.question }, explication: { texte: ex.explication ?? "" }, choix: ex.choix.map((c) => ({ texte: c })), bonne: ex.bonne
+    });
+  }
+  if (jeton !== defi.jeton) return;
+  defi.selectionMicroQuiz = selection;
+  if (!questions.length) {
+    $("#defi-corps").replaceChildren(element("p", { classe: "doux", cle: "microQuizVide" }));
+    return;
+  }
+  defi.questions = questions;
+  defi.etape = "questions";
+  rendreQuestionDefi();
+  rafraichirDefiTextes();
+}
+
+function terminerMicroQuiz() {
+  ecrireCle(stockage(), retention.CLE_STOCKAGE, JSON.stringify(retention.marquerFaits(faitsMicroQuiz(), defi.selectionMicroQuiz ?? [], etat.evenements?.notions ?? {})));
+  const bloc = element("div", { classe: "resultat-defi" });
+  bloc.append(pointsDefi(), element("div", { classe: "score", texte: `${defi.bonnes}/${defi.questions.length}` }), element("p", { cle: "microQuizFin" }));
+  const terminer = element("button", { classe: "bouton", cle: "defiTerminer", attributs: { type: "button" } });
+  terminer.addEventListener("click", () => naviguer("accueil"));
+  bloc.append(terminer);
+  $("#defi-corps").replaceChildren(bloc);
+  rendreMonCap();
+  terminer.focus();
+}
+
+/** Lance le micro-quiz depuis Mon cap (écran du défi, sans consommer le défi du jour). */
+function ouvrirMicroQuiz() {
+  defi.demandeMicroQuiz = true;
+  if (etat.ecran === "defi") ouvrirDefi(); else naviguer("defi");
+}
+
+/* ---------- Radar et passeport (lot E3) ---------- */
+
+function rendreRadar() {
+  const zone = $("#radar-matieres");
+  if (!zone) return;
+  const jour = progression.jourLocal();
+  const radar = retention.radarMatieres(etat.notions, (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour).etat);
+  $("#bloc-radar").hidden = !radar.length;
+  if (!radar.length) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const forme = (balise, attributs) => { const n = document.createElementNS(ns, balise); for (const [k, v] of Object.entries(attributs)) n.setAttribute(k, v); return n; };
+  const resume = radar.map((m) => t("radarLigne", { matiere: t(`matiere_${m.matiere}`), maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours })).join(" ; ");
+  const contenu = [];
+  if (radar.length >= 3) {
+    const pts = retention.pointsRadar(radar);
+    const svg = forme("svg", { viewBox: "0 0 240 240", width: "240", height: "240", role: "img", "aria-label": resume, class: "radar-svg" });
+    for (const f of [0.25, 0.5, 0.75, 1]) svg.append(forme("circle", { cx: "120", cy: "120", r: String(90 * f), class: "radar-grille" }));
+    for (const p of pts) svg.append(forme("line", { x1: "120", y1: "120", x2: p.xAxe, y2: p.yAxe, class: "radar-axe" }));
+    svg.append(forme("polygon", { points: pts.map((p) => `${p.x},${p.y}`).join(" "), class: "radar-zone" }));
+    contenu.push(svg);
+  }
+  const liste = element("ul", { classe: "radar-liste" });
+  for (const m of radar) {
+    const li = element("li");
+    const barre = element("span", { classe: "radar-barre", attributs: { "aria-hidden": "true" } });
+    barre.style.setProperty("--part", `${Math.round(m.part * 100)}%`);
+    li.append(element("span", { texte: t(`matiere_${m.matiere}`) }), barre,
+      element("span", { classe: "doux petit", texte: t("radarLigneCourte", { maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours }) }));
+    liste.append(li);
+  }
+  contenu.push(liste);
+  zone.replaceChildren(...contenu);
+}
+
+function ouvrirPasseport() {
+  const p = retention.passeport({
+    badges: progression.avancementBadges(etat.progres).map((b) => ({ id: b.id, nom: `${b.icone} ${t(`badge_${b.id}`)}`, obtenu: b.obtenu })),
+    notions: etat.evenements?.notions ?? {}, titre: (id) => notionParId(id)?.titre ?? id
+  });
+  const corps = $("#passeport-corps");
+  const pseudo = etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null;
+  const badges = element("ul", { classe: "passeport-badges" });
+  for (const b of p.badges) badges.append(element("li", { texte: b.nom }));
+  const notions = element("ul", { classe: "passeport-notions" });
+  for (const n of p.notions) notions.append(element("li", { texte: t("passeportNotion", { titre: n.titre, n: n.validations, date: dateCourte(n.date) }) }));
+  // Export bilan (ADR 0050, branche F) : niveau, série et maîtrise par matière, imprimés avec le passeport.
+  const jour = progression.jourLocal();
+  const radar = retention.radarMatieres(etat.notions, (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour).etat);
+  const bilan = element("ul", { classe: "passeport-bilan" });
+  bilan.append(element("li", { texte: t("bilanNiveau", { niveau: progression.niveau(etat.progres).niveau, xp: etat.progres.xp ?? 0, serie: progression.serieCourante(etat.progres, jour) }) }),
+    ...radar.map((m) => element("li", { texte: t("radarLigne", { matiere: t(`matiere_${m.matiere}`), maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours }) })));
+  corps.replaceChildren(...[pseudo,
+    element("h3", { cle: "bilanTitre" }), bilan,
+    element("h3", { cle: "passeportBadges" }), p.badges.length ? badges : element("p", { classe: "doux", cle: "passeportAucunBadge" }),
+    element("h3", { cle: "passeportNotions" }), p.notions.length ? notions : element("p", { classe: "doux", cle: "passeportAucuneNotion" }),
+    element("p", { classe: "doux petit", texte: t("passeportNote", { date: dateCourte(progression.jourLocal()) }) })].filter(Boolean));
+  $("#passeport").showModal();
+}
+
+/**
+ * Carnet d'orientation (ADR 0050, branche D) : métiers découverts et suivis, objectif de la boussole, rappel des
+ * personnes à qui en parler. Sur l'appareil, imprimable ; jamais une décision ni un pronostic.
+ */
+function ouvrirCarnet() {
+  const carte = espaceMetiers.carte;
+  const nom = (id) => carte?.metiers.get(id)?.nom ?? String(id).replace(/-/g, " ");
+  const decouverts = etatLia().metiers ?? [];
+  const suivis = suivi.actives(etat.suivi ?? suivi.etatInitial()).filter((a) => a.type === "metier").map((a) => a.id);
+  const liste = (ids) => { const ul = element("ul"); for (const id of ids) ul.append(element("li", { texte: nom(id) })); return ul; };
+  const objectif = objectifBoussole();
+  $("#carnet-corps").replaceChildren(...[
+    etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null,
+    objectif ? element("p", { texte: t(`monCapObjectif_${objectif}`) }) : null,
+    element("h3", { cle: "carnetSuivis" }), suivis.length ? liste(suivis) : element("p", { classe: "doux", cle: "carnetAucunSuivi" }),
+    element("h3", { cle: "carnetDecouverts" }), decouverts.length ? liste(decouverts.slice(-20)) : element("p", { classe: "doux", cle: "carnetAucunDecouvert" }),
+    element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }),
+    element("p", { classe: "doux petit", texte: t("carnetNote", { date: dateCourte(progression.jourLocal()) }) })
+  ].filter(Boolean));
+  $("#carnet-orientation").showModal();
 }
 
 /* ---------- Tests de positionnement (ADR 0048) ---------- */
@@ -9664,6 +10678,17 @@ function rendreMonCap() {
     const titre = notionParId(cible)?.titre ?? cible;
     if (!prochaine) continue;
     ligne("🧭", t("monCapExpedition", { titre, n: faites, m: total }), "monCapContinuer", () => ouvrirNotion(notionParId(prochaine) ?? { id: prochaine, titre: prochaine }), { "data-cap": "expedition" });
+  }
+  // Objectif choisi dans la boussole (branche A) : une entrée directe vers ce qui y répond.
+  const objectif = objectifBoussole();
+  const actionsObjectif = { comprendre: () => naviguer("education"), positionner: () => ouvrirPositionnementAvec(null), reviser: () => naviguer("defi"), metiers: () => naviguer("metiers") };
+  if (objectif) ligne("🧭", t(`monCapObjectif_${objectif}`), "monCapContinuer", actionsObjectif[objectif], { "data-cap": "objectif" });
+  // Micro-quiz (lot E3) : quelques questions au bon moment (révisions, jalons J+1 / J+7 / J+30, lacunes).
+  const micro = etat.evenements ? selectionMicroQuiz() : [];
+  if (micro.length) ligne("🧠", t("monCapMicroQuiz", { n: micro.length }), "monCapJouer", ouvrirMicroQuiz, { "data-cap": "micro-quiz" });
+  // Mon suivi (lot 9) : actions acceptées depuis une réponse d'agent ; « Fait » les retire de la liste.
+  for (const a of suivi.actives(etat.suivi ?? suivi.etatInitial()).slice(-3).reverse()) {
+    ligne("📌", libelleAction(a), "suiviFait", () => sauverSuivi(suivi.changerEtat(etat.suivi, a, "faite")), { "data-cap": "suivi" });
   }
   if (!enCours) ligne("🎯", t("monCapPositionner"), "monCapCommencer", () => ouvrirPositionnementAvec(null), { "data-cap": "positionner" });
   if (etat.progres && etat.progres.defiJour !== progression.jourLocal()) ligne("⚡", t("monCapDefi"), "monCapJouer", () => naviguer("defi"), { "data-cap": "defi" });

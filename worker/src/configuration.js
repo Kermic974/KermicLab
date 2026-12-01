@@ -3,10 +3,15 @@
 // `worker/wrangler.toml` [vars] ; toute valeur absente, invalide ou hors bornes est ramenée au défaut ou bornée.
 // Aucun secret ici : les secrets (clés, jetons) ne sont jamais lus ni exposés par ce module.
 
+import { appliquerTranche } from "../../web/admin/charge.js";
+
+/** Clé interne (hors registre) de la tranche de campagne de charge d'une requête. */
+export const CLE_TRANCHE = "__CHARGE_TRANCHE";
+
 /** Modules fonctionnels, dans l'ordre d'affichage de l'écran Configuration. */
-export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe"]);
+export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "equipe", "lia"]);
 /** Modules réservés au back-office (ADR 0026) : jamais exposés par `/api/llm/status`. */
-export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas"]);
+export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas", "charge"]);
 /** Taille maximale des instructions complémentaires d'un harness (caractères). */
 export const TAILLE_MAX_INSTRUCTIONS = 2000;
 
@@ -20,8 +25,13 @@ export const SKILLS = Object.freeze({
   "defi-express": Object.freeze({ module: "defi", version: "1.1.0", prompt: "defi-express-v2", perimetre: "catalogue-kermiclab" }),
   "constructeur-cahier": Object.freeze({ module: "cahiers", version: "2.0.0", prompt: "constructeur-cahier-v2", perimetre: "catalogue-kermiclab" }),
   // Équipe professorale (ADR 0047) : en plus de LLM_ACTIF et SKILLS_ACTIFS, son interrupteur dédié (désactivé par défaut).
-  "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" })
+  "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" }),
+  // Lia orchestratrice (ADR 0049) : consulte 1 à 2 agents puis répond en citant pages et avis ; interrupteur dédié.
+  "lia-orchestratrice": Object.freeze({ module: "lia", version: "1.0.0", prompt: "lia-orchestratrice-v1", perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" })
 });
+
+/** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
+export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"]);
 
 /** Identifiants des professeurs numériques (fiches de referentiel/equipe-professorale/, vérifié par un test). */
 export const AGENTS_EQUIPE = Object.freeze([
@@ -75,6 +85,23 @@ export const PARAMETRES = Object.freeze([
   { cle: "EQUIPE_HISTORIQUE_MAX", module: "equipe", type: "entier", defaut: 6, min: 0, max: 12 },
   { cle: "EQUIPE_SAISIE_MAX_CP_CE1", module: "equipe", type: "entier", defaut: 120, min: 40, max: 300 },
   { cle: "INSTRUCTIONS_EQUIPE", module: "equipe", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  // Lia et les agents (sprint « Lia et l'équipe », ADR 0049) : Lia converse via Claude Haiku (alias AI Gateway) pour les
+  // comptes dont la souscription inclut « ia.equipe » ; elle consulte 1 à 2 agents par message. Désactivée par défaut :
+  // sans elle, Lia garde ses réponses sans IA. Les agents Métiers et Orientation s'ouvrent séparément.
+  { cle: "LIA_IA_ACTIVE", module: "lia", type: "booleen", defaut: false },
+  { cle: "AGENTS_ACTIFS", module: "lia", type: "liste", defaut: [], valeurs: AGENTS_CONSULTABLES },
+  { cle: "MODELE_LIA", module: "lia", type: "alias", defaut: "custom/haiku" },
+  { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 600, min: 200, max: 1500 },
+  { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
+  { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: 100 },
+  { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  // Campagne de charge (ADR 0049, lot 8) : budgets de tokens multipliés pendant une période bornée, avec un budget et un
+  // groupe témoin. Inactive par défaut (multiplicateur 1) ; réglée à chaud dans le back-office (Harness).
+  { cle: "TEST_CHARGE_MULTIPLICATEUR", module: "charge", type: "entier", defaut: 1, min: 1, max: 50, prive: true },
+  { cle: "TEST_CHARGE_DEBUT", module: "charge", type: "texte", defaut: "", max: 10, prive: true },
+  { cle: "TEST_CHARGE_FIN", module: "charge", type: "texte", defaut: "", max: 10, prive: true },
+  { cle: "TEST_CHARGE_BUDGET", module: "charge", type: "entier", defaut: 0, min: 0, max: 100000, prive: true },
+  { cle: "TEST_CHARGE_PART_TEMOIN", module: "charge", type: "entier", defaut: 20, min: 0, max: 90, prive: true },
   // Rôles et stratégies d'accès (ADR 0026) : préparés, non appliqués pendant la bêta.
   { cle: "CONTROLE_ACCES_ACTIF", module: "acces", type: "booleen", defaut: false, prive: true },
   // Phase de développement (ADR 0034) : un compte change de souscription depuis « Mon compte » sans paiement (paiement
@@ -146,7 +173,9 @@ export function lireConfiguration(env = {}) {
   // La restriction ne peut pas arriver avant la surveillance, ni la surconsommation avant la consommation élevée.
   config.SEUIL_RESTRICTION = Math.max(config.SEUIL_RESTRICTION, config.SEUIL_SURVEILLANCE);
   config.SEUIL_SURCONSOMMATION = Math.max(config.SEUIL_SURCONSOMMATION, config.SEUIL_CONSO_ELEVEE);
-  return Object.freeze(config);
+  // Campagne de charge (lot 8) : la tranche du visiteur, posée par le Worker sur l'env de la requête, multiplie les
+  // budgets de tokens après les bornes du registre (plafonds absolus dans web/admin/charge.js).
+  return Object.freeze(appliquerTranche(config, env?.[CLE_TRANCHE]));
 }
 
 export const parametre = (env, cle) => {

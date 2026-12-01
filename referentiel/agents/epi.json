@@ -1,0 +1,49 @@
+{
+  "id": "epi",
+  "version": "1.0.0",
+  "nom": "Projets interdisciplinaires",
+  "role": "accompagnement",
+  "mention": "epi",
+  "mentionnable": true,
+  "consultable": true,
+  "mission": "Croisements entre matières (EPI, Grand oral) à partir des notions et des métiers reliés.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/epi.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_epi",
+  "active_par_defaut": false,
+  "sphere": "professeurs",
+  "nature": "conversationnel",
+  "statut": "suggere",
+  "capacites": [
+    {
+      "code": "avis",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "croisement-disciplinaire",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "metiers",
+      "type": "HANDOFF_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "tuteur-labs",
+      "type": "HANDOFF_TO",
+      "statut": "suggere",
+      "libelle": "Un projet passe par une expérience de lab"
+    }
+  ],
+  "correspondance_v4": [
+    "orchestrateur-epi"
+  ]
+}

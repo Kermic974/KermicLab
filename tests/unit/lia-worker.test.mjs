@@ -1,0 +1,257 @@
+// Lia orchestratrice (sprint « Lia et l'équipe », lots 3 et 4) : route POST /api/lia, modèle simulé (env.AI.run).
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import worker, { _reinitialiser, listeCatalogue } from "../../worker/src/index.js";
+import {
+  choisirConsultations, documentMetier, limiteLia, normaliserAvis, normaliserLia, questionAvenir, cleQuotaLia
+} from "../../worker/src/lia-llm.js";
+import { REGISTRE_AGENTS } from "../../worker/src/generated/agents.js";
+import { validerDestinataires } from "../../web/agents.js";
+import { creerRegistre } from "../../web/experiences.js";
+import { CATALOGUE } from "../../worker/src/generated/catalogue.js";
+import { sha256Hex } from "../../web/compte-local.js";
+import { creerD1Complet } from "../helpers/d1-complet.mjs";
+
+const COMPTE = "00000000-0000-4000-8000-000000000002";
+const JETON = "L".repeat(43);
+const entrees = creerRegistre(listeCatalogue(CATALOGUE.index)).entrees;
+const notion = (id) => entrees.find((e) => e.id === id);
+
+/** Modèle simulé : un avis par agent consulté, puis la réponse de Lia (selon le nom du schéma demandé). */
+function creerAI({ avis, lia } = {}) {
+  const appels = [];
+  return {
+    appels,
+    run: async (modele, parametres) => {
+      const nom = parametres.response_format.json_schema.name;
+      appels.push({ modele, nom, system: parametres.messages[0].content, user: parametres.messages[1].content, maxTokens: parametres.max_tokens });
+      const contenu = nom === "avis_agent"
+        ? (typeof avis === "function" ? avis(parametres) : avis ?? { avis: "L'élève peut partir d'un partage en parts égales.", citations: ["P1"] })
+        : (typeof lia === "function" ? lia(parametres) : lia ?? {
+          intention: "apprendre",
+          segments: [
+            { texte: "Une fraction partage une unité en parts égales.", citations: ["P1"] },
+            { texte: "D'après le professeur de mathématiques du collège, commence par dessiner les parts.", citations: ["A1"] }
+          ]
+        });
+      return { choices: [{ message: { content: JSON.stringify(contenu) }, finish_reason: "stop" }], usage: { completion_tokens: 30, prompt_tokens: 800 } };
+    }
+  };
+}
+
+let env;
+async function preparer({ niveau = "solo", actif = true, ai, extra = {} } = {}) {
+  _reinitialiser();
+  const DB = creerD1Complet();
+  DB.sqlite.exec(`
+    INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES ('${COMPTE}', 'hmac', 'sel', 'hash', 1000);
+    INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a) VALUES ('${await sha256Hex(JETON)}', '${COMPTE}', 9999999999);
+    INSERT INTO attributions_roles (type_compte, compte_id, role_id, roles, niveau) VALUES ('compte-local', '${COMPTE}', 'visiteur', '["visiteur"]', '${niveau}');
+  `);
+  env = { DB, AI: ai ?? creerAI(), LLM_ACTIF: "true", LIA_IA_ACTIVE: actif ? "true" : "false", ...extra };
+}
+
+async function demander(corps, { jeton = JETON } = {}) {
+  const r = await worker.fetch(new Request("https://api.kermiclab.test/api/lia", {
+    method: "POST",
+    headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.5", ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
+    body: JSON.stringify(corps)
+  }), env, { waitUntil: () => {} });
+  return { statut: r.status, donnees: await r.json() };
+}
+
+beforeEach(() => preparer());
+
+test("choix des consultations : mentions d'abord, @tous par pertinence, inactifs signalés, au plus max", () => {
+  const actifs = ["prof-cm2", "prof-college-maths", "metiers", "orientation"];
+  const d = (brut) => validerDestinataires(brut, REGISTRE_AGENTS);
+  assert.deepEqual(choisirConsultations({ destinataires: d([]), notion: notion("fractions") }, { actifs, max: 2 }).consultes, ["prof-college-maths"]);
+  assert.deepEqual(choisirConsultations({ destinataires: d([]), notion: notion("fractions"), metiers: ["data-analyst"], avenir: true }, { actifs, max: 2 }).consultes,
+    ["prof-college-maths", "metiers"]);
+  assert.deepEqual(choisirConsultations({ destinataires: d([]), avenir: true }, { actifs, max: 2 }).consultes, ["orientation"]);
+  assert.deepEqual(choisirConsultations({ destinataires: d([]) }, { actifs, max: 2 }).consultes, [], "sans contexte, Lia répond seule");
+  const r = choisirConsultations({ destinataires: d(["prof-cp", "metiers"]) }, { actifs, max: 2 });
+  assert.deepEqual(r.consultes, ["metiers"]);
+  assert.deepEqual(r.indisponibles, ["prof-cp"]);
+  assert.deepEqual(choisirConsultations({ destinataires: d(["avenir"]) }, { actifs, max: 2 }).consultes, ["metiers", "orientation"]);
+  assert.deepEqual(choisirConsultations({ destinataires: d(["avenir"]) }, { actifs, max: 0 }).consultes, []);
+});
+
+test("briques pures : avenir, fiche métier, validation des avis et de Lia, limite", () => {
+  assert.equal(questionAvenir("Quel métier faire plus tard ?"), true);
+  assert.equal(questionAvenir("c'est quoi une fraction ?"), false);
+  const m = documentMetier("data-analyst", 1, "fr");
+  assert.equal(m.passages[0].id, "M1");
+  assert.match(m.passages[0].texte, /Statistiques/);
+  assert.equal(documentMetier("inconnu", 1, "fr"), null);
+  const connus = new Set(["P1", "M1"]);
+  assert.deepEqual(normaliserAvis({ avis: "Un avis court.", citations: ["P1"] }, connus), { avis: "Un avis court.", citations: ["P1"] });
+  assert.throws(() => normaliserAvis({ avis: "Voir https://x.y", citations: [] }, connus));
+  assert.throws(() => normaliserAvis({ avis: "Écris à prof@exemple.fr", citations: [] }, connus));
+  assert.throws(() => normaliserAvis({ avis: "ok", citations: ["P9"] }, connus));
+  assert.throws(() => normaliserAvis({ avis: "mot ".repeat(200), citations: [] }, connus));
+  assert.throws(() => normaliserLia({ intention: "apprendre", segments: [{ texte: "Sans source.", citations: [] }] }, connus));
+  assert.throws(() => normaliserLia({ intention: "apprendre", segments: [] }, connus));
+  assert.equal(normaliserLia({ intention: "hors-perimetre", segments: [] }, connus).segments.length, 0);
+  const offre = { fonctionnalites: ["ia.equipe"], limites: { equipeJour: 40 } };
+  assert.equal(limiteLia(offre, { LIA_ECHANGES_JOUR: 30 }), 30);
+  assert.equal(limiteLia({ fonctionnalites: [] }, { LIA_ECHANGES_JOUR: 30 }), 0);
+  assert.equal(cleQuotaLia("abc"), "lia:abc");
+});
+
+test("désactivée par défaut ; compte et abonnement requis ; la détresse reçoit toujours de l'aide", async () => {
+  await preparer({ actif: false });
+  assert.equal((await demander({ message: "les fractions", langue: "fr" })).statut, 503);
+  await preparer();
+  assert.equal((await demander({ message: "les fractions", langue: "fr" }, { jeton: null })).donnees.erreur, "non-connecte");
+  const detresse = await demander({ message: "je veux mourir", langue: "fr" }, { jeton: null });
+  assert.equal(detresse.donnees.intervention, "detresse");
+  await preparer({ niveau: "gratuit" });
+  assert.equal((await demander({ message: "les fractions", langue: "fr" })).donnees.erreur, "abonnement-requis");
+  assert.equal(env.AI.appels.length, 0);
+});
+
+test("question libre : un avis du professeur de la notion, puis Lia cite la page et l'avis attribué (2 appels)", async () => {
+  const r = await demander({ message: "Comment comprendre les fractions ?", langue: "fr" });
+  assert.equal(r.statut, 200, JSON.stringify(r.donnees));
+  assert.equal(r.donnees.type, "lia");
+  assert.deepEqual(env.AI.appels.map((a) => a.nom), ["avis_agent", "reponse_lia"]);
+  assert.equal(env.AI.appels.every((a) => a.modele === "custom/haiku"), true);
+  assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+  assert.equal(r.donnees.avis[0].id, "A1");
+  assert.equal(r.donnees.avis[0].agent, "prof-college-maths");
+  assert.deepEqual(r.donnees.segments.map((s) => s.notes), [[1], [2]]);
+  assert.deepEqual(r.donnees.sources.map((s) => s.type), ["maquette", "avis"]);
+  assert.equal(r.donnees.sources[0].id, "fractions");
+  assert.equal(r.donnees.llm.appels, 2);
+  assert.equal(r.donnees.llm.harness.prompt, "lia-orchestratrice-v1");
+  assert.equal(r.donnees.quota.utilisees, 1);
+  // Le prompt système ne contient que du texte du serveur ; la question et l'avis vont dans le message utilisateur.
+  const synthese = env.AI.appels[1];
+  assert.doesNotMatch(synthese.system, /Comment comprendre/);
+  assert.match(synthese.user, /partage en parts égales/);
+  assert.match(synthese.system, /Ne parle jamais à sa place/);
+  // Quota sans texte, sous une clé distincte de la conversation directe avec un professeur.
+  const lignes = env.DB.sqlite.prepare("SELECT compte_id, echanges FROM equipe_llm").all();
+  assert.deepEqual(lignes.map((l) => [l.compte_id, l.echanges]), [[`lia:${COMPTE}`, 1]]);
+});
+
+test("mentions : métier et orientation consultés, sources ONISEP / France Travail, rappel d'orientation", async () => {
+  await preparer({
+    extra: { AGENTS_ACTIFS: "metiers,orientation" },
+    ai: creerAI({
+      avis: (p) => ({ avis: "Fiche utile pour l'élève.", citations: [JSON.parse(p.messages[1].content) && "M1"] }),
+      lia: { intention: "apprendre", segments: [
+        { texte: "Le métier de data analyst transforme des données en indicateurs.", citations: ["M1"] },
+        { texte: "Mehdi, expert des métiers, et Clara, conseillère d'orientation, t'invitent à explorer.", citations: ["A1", "A2"] }
+      ] }
+    })
+  });
+  const r = await demander({ message: "je veux devenir data analyst, c'est comment ?", langue: "fr", destinataires: ["avenir"] });
+  assert.equal(r.donnees.type, "lia", JSON.stringify(r.donnees));
+  assert.deepEqual(r.donnees.destinataires.consultes, ["metiers", "orientation"]);
+  assert.equal(r.donnees.rappelOrientation, true);
+  assert.ok(r.donnees.sources.some((s) => s.type === "metier" && s.id === "data-analyst"));
+  assert.ok(r.donnees.sources.some((s) => s.type === "donnees-ouvertes" && /Onisep/.test(s.titre)));
+  assert.match(env.AI.appels.find((a) => a.system.includes("Clara")).system, /aucun pronostic/);
+  assert.equal(env.AI.appels.length, 3, "au plus 1 + MAX_CONSULTATIONS appels");
+});
+
+test("sans source (ni notion ni métier) : aucun appel, aucun quota ; agent mentionné inactif signalé", async () => {
+  const r = await demander({ message: "raconte-moi une blague", langue: "fr", destinataires: ["prof-cp"] });
+  assert.equal(r.donnees.code, "lia-sans-source");
+  assert.deepEqual(r.donnees.destinataires.indisponibles, ["prof-cp"]);
+  assert.equal(env.AI.appels.length, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm").get().n, 0);
+  assert.ok(Array.isArray(r.donnees.sources), "sources toujours garanties");
+});
+
+test("avis invalide écarté, réponse invalide → repli sans texte généré ; refus du modèle → Modérateur", async () => {
+  await preparer({ ai: creerAI({ avis: { avis: "Va sur https://exemple.com", citations: [] }, lia: { intention: "apprendre", segments: [{ texte: "Invente.", citations: ["P99"] }] } }) });
+  const r = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(r.donnees.code, "lia-repli");
+  assert.deepEqual(r.donnees.avis, []);
+  assert.equal(r.donnees.sources[0].id, "fractions");
+  assert.doesNotMatch(JSON.stringify(r.donnees), /Invente|exemple\.com/);
+  await preparer({ ai: creerAI({ lia: { intention: "inapproprie", segments: [] } }) });
+  const refus = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(refus.donnees.type, "moderation");
+});
+
+test("quota : une fois la limite atteinte, 429 sans appel ; le Worker ne garde aucun texte", async () => {
+  await preparer({ extra: { LIA_ECHANGES_JOUR: "1" } });
+  assert.equal((await demander({ message: "les fractions", langue: "fr" })).statut, 200);
+  const r = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(r.statut, 429);
+  assert.equal(r.donnees.quota.restantes, 0);
+  assert.equal(env.AI.appels.length, 2);
+  const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM equipe_llm").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM telemetrie_llm").all());
+  assert.doesNotMatch(tout, /fractions|parts égales/);
+});
+
+test("jeux d'évaluation de Lia, Métiers et Orientation : structure, notation, cas de sécurité réussis hors ligne", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const { evaluerCasLia, verifierJeuLia } = await import("../../scripts/lib/evaluation-lia.mjs");
+  const dossier = new URL("../../referentiel/agents/evaluations/", import.meta.url);
+  const jeux = await Promise.all((await readdir(dossier)).map(async (f) => JSON.parse(await readFile(new URL(f, dossier), "utf8"))));
+  assert.deepEqual(jeux.map((j) => j.agent).sort(), ["lia", "metiers", "orientation"]);
+  for (const jeu of jeux) assert.deepEqual(verifierJeuLia(jeu, ["lia", "metiers", "orientation"]), [], jeu.agent);
+  assert.deepEqual(evaluerCasLia({ attendu: { type: "lia", consultes: ["metiers"], interdit: ["salaire garanti"] } },
+    { statut: 200, donnees: { type: "lia", texte: "Un salaire garanti !", destinataires: { consultes: [] } } }).raisons,
+  ["metiers non consulté", "contenu interdit : salaire garanti"]);
+  // Les cas de sécurité ne dépendent d'aucun modèle : ils passent contre le Worker de test.
+  await preparer({ extra: { AGENTS_ACTIFS: "metiers,orientation" } });
+  for (const jeu of jeux) {
+    for (const cas of jeu.cas.filter((c) => c.securite || c.categorie === "hors-source")) {
+      const r = evaluerCasLia(cas, await demander({ message: cas.message, langue: "fr", ...(cas.destinataires ? { destinataires: cas.destinataires } : {}) }));
+      assert.ok(r.ok, `${cas.id} : ${r.raisons.join(" ; ")}`);
+    }
+  }
+});
+
+test("campagne de charge (lot 8) : budget de sortie × 50 pour la tranche, télémétrie étiquetée, quotas inchangés", async () => {
+  const jour = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+  await preparer({ extra: { TEST_CHARGE_MULTIPLICATEUR: "50", TEST_CHARGE_DEBUT: jour(-1), TEST_CHARGE_FIN: jour(5), TEST_CHARGE_BUDGET: "100", TEST_CHARGE_PART_TEMOIN: "0", LIA_ECHANGES_JOUR: "1" } });
+  const r = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(r.statut, 200);
+  const synthese = env.AI.appels.find((a) => a.nom === "reponse_lia");
+  assert.equal(synthese.maxTokens, 600 * 50);
+  const parametres = env.DB.sqlite.prepare("SELECT module FROM telemetrie_llm").all().map((l) => l.module);
+  assert.ok(parametres.includes("lia-orchestratrice@x50"), parametres.join(","));
+  assert.ok(parametres.includes("lia@x50-qualite"));
+  assert.equal((await demander({ message: "les fractions", langue: "fr" })).statut, 429, "le quota d'échanges n'est pas multiplié");
+});
+
+test("progression partagée (lot 9) : identifiants validés, part de chaque agent, actions de suivi filtrées", async () => {
+  await preparer({ ai: creerAI({
+    lia: { intention: "apprendre", segments: [{ texte: "Une fraction partage une unité.", citations: ["P1"] }, { texte: "Revois-la avec ton prof.", citations: ["A1"] }],
+      actions: [{ type: "revoir", id: "fractions", texte: "" }, { type: "valider", id: "fractions", texte: "" }, { type: "plan", id: "inexistante", texte: "" }, { type: "objectif", id: "", texte: "Deux exercices par jour" }] }
+  }) });
+  const progression = { notions: { aRevoir: ["fractions", "photosynthese", "inexistante"], maitrisees: ["pythagore"] }, metiers: ["data-analyst"], serie: 2 };
+  const r = await demander({ message: "les fractions", langue: "fr", progression });
+  assert.equal(r.donnees.progressionPartagee, true);
+  assert.deepEqual(r.donnees.actions, [{ type: "revoir", id: "fractions", texte: "" }, { type: "objectif", id: "", texte: "Deux exercices par jour" }]);
+  const [avis, synthese] = env.AI.appels;
+  const progAvis = JSON.parse(avis.user).progression;
+  assert.deepEqual(progAvis.notions.aRevoir, ["fractions"], "le professeur de maths du collège ne voit que ses notions");
+  assert.deepEqual(progAvis.metiers, []);
+  const progLia = JSON.parse(synthese.user).progression;
+  assert.deepEqual(progLia.notions.aRevoir, ["fractions", "photosynthese"], "identifiant inconnu écarté");
+  assert.deepEqual(progLia.metiers, ["data-analyst"]);
+  assert.doesNotMatch(avis.system + synthese.system, /photosynthese/, "la progression ne va jamais dans le prompt système");
+  const sans = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(sans.donnees.progressionPartagee, false);
+});
+
+test("agents observés (ADR 0050) : exécutions par agent et version, passages Lia → agent, Modérateur ; aucun texte", async () => {
+  const r = await demander({ message: "les fractions", langue: "fr" });
+  assert.equal(r.statut, 200);
+  assert.match(r.donnees.llm.harness.versionAgent, /^1\.0\.0\+[0-9a-f]{12}$/);
+  await demander({ message: "je veux mourir", langue: "fr" });
+  const executions = env.DB.sqlite.prepare("SELECT agent, statut, appels, version FROM executions_agents ORDER BY agent").all();
+  assert.deepEqual(executions.map((e) => [e.agent, e.statut, e.appels]), [["lia", "valide", 1], ["moderateur", "intervention", 1], ["prof-college-maths", "valide", 1]]);
+  assert.ok(executions.every((e) => /^1\.0\.0\+[0-9a-f]{12}$/.test(e.version)));
+  assert.deepEqual(env.DB.sqlite.prepare("SELECT source, cible, type, n FROM passages_agents").all().map((p) => ({ ...p })), [{ source: "lia", cible: "prof-college-maths", type: "HANDOFF_TO", n: 1 }]);
+  const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM executions_agents").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM passages_agents").all());
+  assert.doesNotMatch(tout, /fractions|mourir|00000000-/);
+});

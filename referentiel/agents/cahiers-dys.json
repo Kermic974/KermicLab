@@ -1,0 +1,39 @@
+{
+  "id": "cahiers-dys",
+  "version": "1.1.0",
+  "nom": "Cahiers en lecture facilitée",
+  "role": "service",
+  "mention": "cahiers-dys",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Présentation des cahiers en lecture facilitée (espacement, interligne, police) et lecture à voix haute.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/cahiers-dys.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_cahiers-dys",
+  "active_par_defaut": false,
+  "sphere": "cahiers",
+  "nature": "service",
+  "statut": "prepare",
+  "capacites": [
+    {
+      "code": "mise-en-forme-accessible",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lecteur-vocal",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "generateur-cahier-dys"
+  ]
+}

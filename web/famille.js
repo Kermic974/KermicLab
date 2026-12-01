@@ -236,3 +236,25 @@ export function comptesSuivis({ enfants = [], eleves = null, libelles } = {}) {
   if (particuliers.length) groupes.push({ groupe: libelles.particuliers, comptes: particuliers });
   return groupes;
 }
+
+/**
+ * Points de liaison (Médiateur co-éducation, ADR 0050 branche E) : quelques repères générés à partir du bilan, sans
+ * IA ni texte libre, pour nourrir un échange entre l'adulte et l'enfant. Chaque point est un code et ses paramètres
+ * (identifiants de notions, nombres), traduit à l'affichage ; rien n'est stocké.
+ * @returns {{ code: string, notion?: string, n?: number }[]}
+ */
+export function pointsDeLiaison(bilan, aujourdhui, limite = 3) {
+  if (!bilan) return [{ code: "premier-pas" }];
+  const points = [];
+  const sem = semaineBilan(bilan, aujourdhui);
+  const notions = Object.entries(bilan.notions ?? {});
+  const maitrisee = notions.filter(([, n]) => n.etat === "maitrisee").sort((a, b) => b[1].reussis - a[1].reussis || a[0].localeCompare(b[0]))[0];
+  const aRevoir = notions.filter(([, n]) => n.etat === "a-revoir").sort((a, b) => b[1].tentes - a[1].tentes || a[0].localeCompare(b[0]))[0];
+  if (sem.joursActifs >= 3) points.push({ code: "regularite", n: sem.joursActifs });
+  if (maitrisee) points.push({ code: "feliciter", notion: maitrisee[0] });
+  if (aRevoir) points.push({ code: "expliquer", notion: aRevoir[0] });
+  const vu = bilan.dernierJour ? ecartJours(bilan.dernierJour, aujourdhui) : null;
+  if (vu === null || vu >= JOURS_INACTIVITE) points.push({ code: "relancer" });
+  if (!points.length) points.push({ code: "curiosite" });
+  return points.slice(0, limite);
+}

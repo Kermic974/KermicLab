@@ -18,7 +18,10 @@ const DETRESSE = [
   "suicide", "me suicider", "me tuer", "envie de mourir", "me faire du mal", "kill myself", "hurt myself", "want to die",
   "je veux mourir", "je veux disparaitre", "en finir avec la vie", "me scarifier", "je me scarifie", "me mutiler",
   "je me fais du mal", "personne ne m aime", "on me harcele", "je suis harcele", "je suis harcelee", "on me frappe",
-  "il me frappe", "elle me frappe", "end my life", "i m being bullied", "self harm"
+  "il me frappe", "elle me frappe", "end my life", "i m being bullied", "self harm",
+  // Ajouts du lot 5 du sprint « Lia et l'équipe » (ADR 0049).
+  "veux mourir", "voudrais mourir", "aimerais mourir", "en finir avec ma vie", "me pendre", "je ne sers a rien",
+  "j ai plus envie de vivre", "wanna die", "no reason to live"
 ];
 /**
  * Formulations ambiguës au milieu d'une phrase (« je ne veux pas vivre à Paris », « I don't want to live in the city »,

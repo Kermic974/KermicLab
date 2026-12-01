@@ -1,0 +1,49 @@
+{
+  "id": "banc-tests",
+  "version": "1.0.0",
+  "nom": "Banc de tests des agents",
+  "role": "service",
+  "mention": "banc-tests",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Jeux d'évaluation des agents et cas de sécurité rejoués hors ligne en CI ; évaluation contre le Worker réel avant ouverture.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/banc-tests.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_banc-tests",
+  "active_par_defaut": false,
+  "sphere": "harness",
+  "nature": "arriere-plan",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "evaluation-agents",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "AUDITS",
+      "statut": "actif"
+    },
+    {
+      "cible": "metiers",
+      "type": "AUDITS",
+      "statut": "actif"
+    },
+    {
+      "cible": "orientation",
+      "type": "AUDITS",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "banc-tests-harness"
+  ]
+}

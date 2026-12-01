@@ -1,0 +1,45 @@
+{
+  "id": "micro-quiz",
+  "version": "1.1.0",
+  "nom": "Micro-quiz de révision",
+  "role": "service",
+  "mention": "micro-quiz",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Questions courtes tirées des lacunes et des cartes de révision (J+1, J+7, J+30), sans IA par défaut.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/micro-quiz.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_micro-quiz",
+  "active_par_defaut": false,
+  "sphere": "defis",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "quiz-adaptatif",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "methodologie",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Alterner questions et jeux"
+    }
+  ],
+  "correspondance_v4": [
+    "generateur-micro-quiz"
+  ]
+}

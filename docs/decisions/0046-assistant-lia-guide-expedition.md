@@ -135,3 +135,16 @@ positionnement catalogue + IA ; propositions retenues ci-dessous.
    réponses » dans le back-office (part par module et modèle).
 5. **Badge « relue »** : la relecture de l'index (`relecture`) donne « Relue par l'équipe le … » sur la carte de la notion
    et les sources, seulement si la version relue est la version publiée.
+
+## Sprint « Lia, cap et positionnement » — lot 3 (2026-11-30)
+
+1. **Sources au passage près** : le gabarit lit l'ancre `#onglet=<id>&bloc=<n>` (onglet activé, niveau, formule ou
+   exercice déplié et entouré ; étape de défi verrouillée jamais dévoilée). Les passages du tuteur portent leur `bloc`
+   (rang du niveau ou de l'exercice) ; `ancrePassage()` (worker/src/contexte-llm.js) ajoute l'ancre aux sources du
+   tuteur, des énigmes (onglet et exercice) et de l'aperçu ; une chasse aux sources ne cite que l'onglet, pour ne pas
+   donner la réponse. Le site transmet l'ancre à la bulle (`ouvrirNotion(n, { ancre })`). Pages du gabarit
+   régénérées par le build, sans changement de version de fiche (contenu inchangé).
+2. **Première réponse en aperçu** (demande du propriétaire) : une page servie par le chat arrive avec `apercu`, le début
+   de son explication (premier niveau, 420 caractères au plus, coupé en fin de phrase ; résumé de la fiche pour un jeu),
+   tiré sans modèle (`apercuDePage`). Le chat affiche l'aperçu, cité en source au passage exact ; la page n'est chargée
+   qu'au clic sur « Ouvrir la notion ».

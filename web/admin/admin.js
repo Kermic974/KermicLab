@@ -1,7 +1,10 @@
 // Back-office KermicLab (ADR 0026). Interface en français seulement, comme le blog : outil interne de l'équipe.
 // Tout le contenu est construit par le DOM (jamais innerHTML) ; aucune donnée n'est gardée hors de l'onglet.
+import { bilanSobriete, HYPOTHESES } from "../sobriete.js";
 import { THEME_PERSONNALISE, deriverVariables } from "../theme.js";
 import { bilanPortefeuille, estimerSouscription, repartitionFixes } from "./financier.js";
+import { csvCampagne } from "./charge.js";
+import { decompacterGrapheType, revueSpheres } from "../graphe-type.js";
 import { cheminLePlusCourt, decompacter, filtrer, indicateurs, notionsDemandees } from "../graphe-referentiel.js";
 import { COULEUR_METIER, COULEUR_TRANS, couleurs, creerVue } from "../graphe-vue.js";
 
@@ -529,8 +532,90 @@ async function ecranDonnees() {
 }
 
 let periodeTelemetrie = 7;
+/** Écran Agents (ADR 0050) : registre versionné et observation (compteurs sans texte). */
+async function ecranAgents() {
+  const d = await api("GET", "/agents?jours=7");
+  const parAgent = new Map();
+  for (const e of d.observation.executions) {
+    const x = parAgent.get(e.agent) ?? { appels: 0, valides: 0, dureeMs: 0 };
+    x.appels += e.appels; x.dureeMs += e.dureeMs; if (e.statut === "valide") x.valides += e.appels;
+    parAgent.set(e.agent, x);
+  }
+  const compte = (statut) => d.agents.filter((a) => a.statut === statut).length;
+  return [
+    h("p", { class: "admin-bandeau ok", text: "Compteurs par heure, agent, version et modèle : aucun identifiant, aucun texte. Une version = version de la fiche + empreinte de la fiche et du prompt." }),
+    h("div", { class: "admin-grille" },
+      tuile(nombre(d.agents.length), "agents (professeurs compris)"), tuile(nombre(compte("actif")), "actifs"),
+      tuile(nombre(compte("prepare")), "préparés (validation ou interrupteur)"), tuile(nombre(compte("suggere")), "suggérés (cartographie v4)")),
+    bloc("Registre", tableau("Agents par sphère", [
+      { titre: "Agent", cellule: (a) => a.nom }, { titre: "Sphère", cellule: (a) => a.sphere ?? "—" }, { titre: "Nature", cellule: (a) => a.nature },
+      { titre: "Statut", cellule: (a) => a.statut }, { titre: "Ouvert", cellule: (a) => (a.ouvert ? "oui" : "non") },
+      { titre: "Version", cellule: (a) => h("code", { text: a.version }) }, { titre: "Capacités", cellule: (a) => a.capacites.join(", ") || "—" },
+      { titre: "Appels (7 j)", nombre: true, cellule: (a) => nombre(parAgent.get(a.id)?.appels ?? 0) },
+      { titre: "Valides", nombre: true, cellule: (a) => { const x = parAgent.get(a.id); return x ? `${Math.round((100 * x.valides) / Math.max(1, x.appels))} %` : "—"; } }
+    ], [...d.agents].sort((a, b) => String(a.sphere).localeCompare(String(b.sphere)) || a.nom.localeCompare(b.nom)), "Aucun agent.")),
+    bloc("Exécutions", tableau("Par agent, version, modèle et statut (7 jours)", [
+      { titre: "Agent", cellule: (l) => l.agent }, { titre: "Version", cellule: (l) => h("code", { text: l.version }) }, { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) },
+      { titre: "Statut", cellule: (l) => l.statut }, { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
+      { titre: "Tokens sortants", nombre: true, cellule: (l) => nombre(l.tokensSortie) },
+      { titre: "Durée moyenne", nombre: true, cellule: (l) => `${nombre(Math.round(l.dureeMs / Math.max(1, l.appels)))} ms` }
+    ], d.observation.executions, "Aucune exécution sur la période.")),
+    bloc("Passages de relais", tableau("Consultations et passages entre agents (7 jours)", [
+      { titre: "De", cellule: (l) => l.source }, { titre: "Vers", cellule: (l) => l.cible }, { titre: "Type", cellule: (l) => l.type },
+      { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) }
+    ], d.observation.passages, "Aucun passage sur la période."))
+  ];
+}
+
+/** Libellés de l'état d'une campagne de charge (ADR 0049, lot 8). */
+const RAISONS_CHARGE = {
+  active: "Campagne en cours", "multiplicateur-1": "Aucune campagne (multiplicateur 1)", "dates-invalides": "Dates de début et de fin à renseigner",
+  "duree-depassee": "Durée supérieure à 30 jours : campagne refusée", "pas-commencee": "Campagne programmée, pas encore commencée",
+  terminee: "Campagne terminée", "budget-absent": "Budget à renseigner", "budget-atteint": "Budget atteint : retour automatique à × 1"
+};
+
+/** Campagne de charge : état, dépense, tableau par module et tranche, qualité, recommandation et export CSV. */
+function blocCharge(c) {
+  const { campagne, depense, rapport } = c;
+  const devise = rapport.devise;
+  const exporter = h("button", { type: "button", class: "secondaire", text: "Exporter le rapport (CSV)", onclick: () => {
+    const url = URL.createObjectURL(new Blob([csvCampagne(rapport)], { type: "text/csv;charset=utf-8" }));
+    const a = h("a", { href: url, download: `kermiclab-campagne-charge-${campagne.debut || "sans-date"}.csv` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } });
+  return bloc("Campagne de charge",
+    h("p", { class: `admin-bandeau${campagne.active ? "" : " ok"}`, text: `${RAISONS_CHARGE[campagne.raison] ?? campagne.raison}. Réglages dans Harness › Campagne de charge : multiplicateur (1 à 50), dates (30 jours au plus), budget, part du groupe témoin. Seuls les budgets de tokens sont multipliés, jamais les quotas d'échanges.` }),
+    h("div", { class: "admin-grille" },
+      tuile(`× ${campagne.multiplicateur}`, "multiplicateur"),
+      tuile(campagne.debut && campagne.fin ? `${campagne.debut} → ${campagne.fin}` : "—", "période"),
+      tuile(`${depense.toFixed(2)} / ${campagne.budget} ${devise}`, "dépense estimée / budget"),
+      tuile(`${campagne.partTemoin} %`, "groupe témoin (× 1)")),
+    tableau("Par module et tranche (appels étiquetés pendant la campagne)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
+      { titre: "Tokens sortants", nombre: true, cellule: (l) => nombre(l.tokensSortie) },
+      { titre: `Coût par appel (${devise})`, nombre: true, cellule: (l) => l.coutParAppel.toFixed(5) },
+      { titre: "Durée moyenne", nombre: true, cellule: (l) => `${nombre(l.dureeMoyenneMs)} ms` },
+      { titre: "Tronqués", nombre: true, cellule: (l) => `${Math.round(l.partTronques * 100)} %` }
+    ], rapport.lignes, "Aucun appel étiqueté par une tranche."),
+    tableau("Qualité par tranche (réponses validées par le serveur)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Réponses", nombre: true, cellule: (l) => nombre(l.total) },
+      { titre: "Valides", nombre: true, cellule: (l) => `${Math.round(l.partValides * 100)} %` }
+    ], rapport.qualites, "Aucune mesure de qualité pendant la campagne."),
+    tableau("Recommandation : la plus petite tranche dont la qualité égale la meilleure à 2 points près (20 réponses au moins)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche recommandée", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Valides", nombre: true, cellule: (l) => `${Math.round(l.partValides * 100)} %` },
+      { titre: "Meilleure", nombre: true, cellule: (l) => `${Math.round(l.meilleure * 100)} %` },
+      { titre: "Échantillon", nombre: true, cellule: (l) => nombre(l.echantillon) }
+    ], rapport.recommandations, "Pas encore assez de réponses pour recommander une tranche."),
+    h("p", { class: "doux", text: "Pour dimensionner les tarifs : reportez le coût par appel de la tranche recommandée dans les hypothèses de l'écran Souscriptions (tokens par appel), puis relevez les plafonds de tokens des offres en conséquence." }),
+    exporter);
+}
+
 async function ecranTelemetrie() {
   const t = await api("GET", `/telemetrie?jours=${periodeTelemetrie}`);
+  const charge = await api("GET", "/charge").catch(() => null);
   const total = t.llm.total;
   const maxTokens = Math.max(1, ...t.llm.parJour.map((j) => j.tokensEntree + j.tokensSortie));
   const types = new Map();
@@ -546,6 +631,7 @@ async function ecranTelemetrie() {
   return [
     h("p", { class: "admin-bandeau ok", text: "Télémétrie anonyme : compteurs agrégés à l'heure par module et par modèle. Aucun identifiant de session, de profil ou de requête, aucun texte." }),
     h("div", { class: "admin-ligne" }, h("label", { class: "admin-champ" }, h("span", { text: "Période" }), periode)),
+    ...(charge?.campagne ? [blocCharge(charge)] : []),
     h("div", { class: "admin-grille" },
       tuile(nombre(total.appels), "appels aux modèles"),
       tuile(nombre(total.tokensEntree), "tokens entrants"),
@@ -567,6 +653,24 @@ async function ecranTelemetrie() {
         { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) },
         { titre: "Part", nombre: true, cellule: (l) => `${Math.round((100 * l.n) / Math.max(1, totaux.get(`${l.module}|${l.modele}`)))} %` }
       ], lignes, "Aucune réponse de modèle sur la période.");
+    })()),
+    // Observatoire éco-sobriété (ADR 0050, branche F) : facteurs d'énergie affichés comme hypothèses.
+    bloc("Éco-sobriété", (() => {
+      const e = bilanSobriete(t);
+      const pct = (x) => `${Math.round(100 * x)} %`;
+      const wh = (x) => `${x.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Wh`;
+      return h("div", { id: "eco-sobriete" },
+        h("div", { class: "admin-grille" },
+          tuile(pct(e.partSansModele), "réponses servies sans modèle"),
+          tuile(wh(e.wh), "énergie estimée des appels"),
+          tuile(`${e.gCo2.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} g`, "CO₂e estimé")),
+        h("p", { class: "doux", text: `Estimation d'ordre de grandeur : ${HYPOTHESES.whPar1000Tokens} Wh pour 1 000 tokens et ${HYPOTHESES.gCo2ParKwh} g CO₂e par kWh (hypothèses à remplacer par des valeurs sourcées).` }),
+        tableau("Énergie estimée par module", [
+          { titre: "Module", cellule: (l) => l.module },
+          { titre: "Tokens", nombre: true, cellule: (l) => nombre(l.tokens) },
+          { titre: "Énergie", nombre: true, cellule: (l) => wh(l.wh) },
+          { titre: "Part", nombre: true, cellule: (l) => pct(l.part) }
+        ], e.parModule, "Aucun appel à un modèle sur la période."));
     })()),
     bloc("Tokens par jour", tableau("Tokens entrants et sortants", [
       { titre: "Jour", cellule: (l) => l.jour },
@@ -1547,6 +1651,157 @@ async function ecranGraphe() {
   ];
 }
 
+/* ---------- Cartographie des 12 sphères (ADR 0050, lot D4) ---------- */
+
+let carteChargee = null;
+let vueCarte = null;
+const filtreCarte = { categorie: "principal", implementation: "tous", masquees: new Set(), recherche: "", selection: null, rotation: false };
+/** Catégories affichées : « principal » = agents, notions, labs et jeux (les métiers et exercices se choisissent). */
+const CATEGORIES_CARTE = [["principal", "Agents, notions, labs et jeux"], ["agent", "Agents"], ["notion", "Notions"], ["lab", "Labs"], ["jeu", "Jeux"], ["metier", "Métiers et disciplines"], ["exercice", "Exercices"], ["tout", "Tout (lent)"]];
+const TYPES_PRINCIPAUX = new Set(["sphere", "agent", "notion", "lab", "jeu"]);
+const NOMS_TYPES = { sphere: "Sphère", agent: "Agent", notion: "Notion", page: "Page", exercice: "Exercice", lab: "Lab", jeu: "Jeu", metier: "Métier", discipline: "Discipline", microskill: "MicroSkill", matiere: "Matière", classe: "Classe", capacite: "Capacité", politique: "Politique" };
+
+async function ecranCartographie() {
+  const generation = affichage;
+  if (!carteChargee) {
+    let reponse;
+    try { reponse = await fetch("graphe-type.json"); } catch { throw Object.assign(new Error("reseau"), { code: "reseau" }); }
+    if (!reponse.ok) throw Object.assign(new Error("graphe-absent"), { code: "graphe-absent" });
+    const brut = await reponse.json();
+    carteChargee = { ...decompacterGrapheType(brut), branches: brut.branches ?? [] };
+  }
+  if (generation !== affichage) return [];
+  const g = carteChargee;
+  const f = filtreCarte;
+  const couleurSphere = new Map(g.spheres.map((x) => [x.id, x.couleur]));
+  const nomSphere = new Map(g.spheres.map((x) => [x.id, x.titre]));
+  // Vue adaptée au moteur 3D du graphe du référentiel (web/graphe-vue.js) : sphères et agents en grand, ressources en petit.
+  const vueG = {
+    noeuds: g.noeuds.map((n) => ({ ...n, type: ["sphere", "agent"].includes(n.type) ? "notion" : n.type === "metier" ? "metier" : "microskill", libelle: n.titre, disciplines: [n.sphere] })),
+    liens: g.aretes.map((l) => ({ a: l.a, b: l.b, type: l.relationType === "PREREQUISITE" ? "prerequis" : "microskill", transdisciplinaire: l.implementation === "suggere" }))
+  };
+  const garde = (n) => {
+    if (f.masquees.has(n.sphere)) return false;
+    if (f.categorie === "tout") return true;
+    if (f.categorie === "principal") return TYPES_PRINCIPAUX.has(n.type);
+    if (f.categorie === "metier") return ["sphere", "metier", "discipline"].includes(n.type);
+    return n.type === "sphere" || n.type === f.categorie;
+  };
+  let visibles = new Set();
+  let liens = [];
+  const etat = h("p", { class: "doux petit", id: "carte-etat", role: "status", "aria-live": "polite" });
+  const resultats = h("div", { class: "admin-pastilles", id: "carte-resultats" });
+  const details = h("aside", { class: "carte graphe-details", id: "carte-details", "aria-live": "polite", hidden: true });
+  function actualiser({ recadrer = false } = {}) {
+    visibles = new Set(g.noeuds.filter(garde).map((n) => n.i));
+    liens = [];
+    g.aretes.forEach((l, k) => {
+      if (!visibles.has(l.a) || !visibles.has(l.b)) return;
+      if (f.implementation !== "tous" && l.implementation !== f.implementation) return;
+      liens.push(k);
+    });
+    const suggerees = liens.filter((k) => g.aretes[k].implementation === "suggere").length;
+    etat.textContent = `Affichés : ${nombre(visibles.size)} nœud(s), ${nombre(liens.length)} relation(s) dont ${nombre(suggerees)} suggérée(s).`;
+    const q = f.recherche.trim().toLowerCase();
+    const trouves = q ? g.noeuds.filter((n) => visibles.has(n.i) && `${n.titre} ${n.id}`.toLowerCase().includes(q)) : [];
+    resultats.replaceChildren(...trouves.slice(0, 12).map((n) => h("button", { type: "button", class: "admin-pastille graphe-lien", onclick: () => choisir(n.i, { viser: true }) }, n.titre)),
+      ...(trouves.length > 12 ? [h("span", { class: "doux petit", text: `+ ${trouves.length - 12} autre(s)` })] : []));
+    if (recadrer) vueCarte?.centrer(); else vueCarte?.dessiner();
+  }
+  function choisir(i, { viser = false } = {}) {
+    f.selection = i;
+    renduDetails();
+    if (viser && i !== null) vueCarte?.viser(i); else vueCarte?.dessiner();
+  }
+  function renduDetails() {
+    const i = f.selection;
+    details.hidden = i === null;
+    if (i === null) { details.replaceChildren(); return; }
+    const n = g.noeuds[i];
+    const sortants = new Map();
+    const entrants = new Map();
+    for (const k of g.voisins[i]) {
+      const l = g.aretes[k];
+      const groupe = l.a === i ? sortants : entrants;
+      const cle = `${l.relationType}${l.implementation === "suggere" ? " (suggéré)" : ""}`;
+      if (!groupe.has(cle)) groupe.set(cle, []);
+      groupe.get(cle).push({ j: l.a === i ? l.b : l.a, l });
+    }
+    const listes = (titre, groupes) => [...groupes].map(([cle, liste]) => h("div", { class: "graphe-voisins" }, h("h4", { text: `${titre} ${cle} (${liste.length})` }),
+      h("div", { class: "admin-pastilles" }, liste.slice(0, 30).map(({ j, l }) => h("button", { type: "button", class: `admin-pastille graphe-lien${l.implementation === "suggere" ? " carte-suggere" : ""}`, title: `Provenance : ${l.provenance} · poids ${l.poids} · confiance ${l.confiance}`, onclick: () => choisir(j, { viser: true }) }, g.noeuds[j].titre)),
+        liste.length > 30 ? h("span", { class: "doux petit", text: `+ ${liste.length - 30}` }) : null)));
+    details.replaceChildren(
+      h("div", { class: "admin-ligne graphe-details-entete" }, h("h3", { text: n.titre }),
+        h("button", { type: "button", class: "secondaire petit-bouton", "aria-label": "Fermer les détails", onclick: () => choisir(null) }, "×")),
+      h("div", { class: "admin-pastilles" }, pastille(NOMS_TYPES[n.type] ?? n.type, "accent"), pastille(nomSphere.get(n.sphere) ?? n.sphere),
+        n.statut ? pastille(`statut : ${n.statut}`, n.statut === "suggere" ? "attention" : "") : null, n.nature ? pastille(n.nature) : null),
+      h("p", { class: "petit" }, h("code", { text: n.id })),
+      ...listes("→", sortants), ...listes("←", entrants));
+  }
+  const choixCategorie = selecteur(CATEGORIES_CARTE, f.categorie, { id: "carte-categorie" });
+  choixCategorie.addEventListener("change", () => { f.categorie = choixCategorie.value; actualiser({ recadrer: true }); });
+  const choixImpl = selecteur([["tous", "Liens actifs et suggérés"], ["existant", "Liens actifs"], ["suggere", "Ponts suggérés"]], f.implementation, { id: "carte-implementation" });
+  choixImpl.addEventListener("change", () => { f.implementation = choixImpl.value; actualiser(); });
+  const recherche = h("input", { type: "search", id: "carte-recherche", value: f.recherche, placeholder: "Agent, notion, lab…", autocomplete: "off" });
+  recherche.addEventListener("input", () => { f.recherche = recherche.value; actualiser(); });
+  const rotation = h("input", { type: "checkbox", id: "carte-rotation", checked: f.rotation });
+  rotation.addEventListener("change", () => { f.rotation = vueCarte?.rotationAuto(rotation.checked) ?? false; rotation.checked = f.rotation; });
+  const legende = h("div", { class: "admin-pastilles graphe-legende", role: "group", "aria-label": "Afficher ou masquer une sphère" },
+    g.spheres.map((x) => {
+      const b = h("button", { type: "button", class: "admin-pastille graphe-discipline", "aria-pressed": String(!f.masquees.has(x.id)), "data-sphere": x.id },
+        h("span", { class: "graphe-pastille", "aria-hidden": "true", style: { background: x.couleur } }), `${x.num}. ${x.titre}`);
+      b.addEventListener("click", () => {
+        if (f.masquees.has(x.id)) f.masquees.delete(x.id); else f.masquees.add(x.id);
+        b.setAttribute("aria-pressed", String(!f.masquees.has(x.id)));
+        actualiser({ recadrer: true });
+      });
+      return b;
+    }), h("span", { class: "admin-pastille" }, h("span", { class: "graphe-pastille", "aria-hidden": "true", style: { background: COULEUR_TRANS } }), "Pont suggéré"));
+  const canvas = h("canvas", { class: "graphe-canvas", id: "carte-canvas", tabindex: "0", role: "img",
+    "aria-label": "Cartographie 3D des 12 sphères. Flèches : tourner ; plus et moins : zoomer. Les détails d'un nœud s'ouvrent au clic ou depuis la recherche." });
+  vueCarte?.detruire();
+  vueCarte = creerVue(canvas, vueG, {
+    etat: () => ({ visibles, liens, chemin: new Set(), selection: f.selection, couleurs: couleurSphere, nommerNotions: visibles.size < 160 }),
+    onSelection: (i) => choisir(i)
+  });
+  actualiser();
+  renduDetails();
+  requestAnimationFrame(() => { vueCarte?.centrer(); if (f.rotation) vueCarte?.rotationAuto(true); });
+
+  const revue = revueSpheres(g);
+  const agents = g.noeuds.filter((n) => n.type === "agent");
+  const parStatut = (st) => agents.filter((a) => a.statut === st).length;
+  const idAgent = new Map(agents.map((a) => [a.id.slice("agent:".length), a]));
+  return [
+    h("div", { class: "admin-grille" },
+      tuile(nombre(g.noeuds.length), "nœuds"), tuile(nombre(g.aretes.length), "relations typées"),
+      tuile(nombre(g.aretes.filter((l) => l.implementation === "suggere").length), "ponts suggérés"),
+      tuile(`${revue.couvertes} / ${revue.total}`, "paires de sphères reliées"),
+      tuile(`${nombre(parStatut("actif"))} / ${nombre(agents.length)}`, "agents actifs")),
+    bloc("Explorer la cartographie",
+      h("p", { class: "doux", text: "Source : dist/admin/graphe-type.json, construit au build depuis le catalogue, le référentiel, les métiers, l'équipe et le registre des agents (ADR 0050). Clic sur un nœud : relations, sens, provenance, poids et confiance." }),
+      h("div", { class: "admin-ligne graphe-controles" },
+        h("label", { class: "admin-champ" }, h("span", { text: "Catégorie" }), choixCategorie),
+        h("label", { class: "admin-champ" }, h("span", { text: "Liens" }), choixImpl),
+        h("label", { class: "admin-champ graphe-recherche" }, h("span", { text: "Rechercher" }), recherche)),
+      h("div", { class: "admin-ligne graphe-options" }, h("label", {}, rotation, "Rotation"),
+        h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => vueCarte?.centrer() }, "Centrer")),
+      resultats, legende, etat, h("div", { class: "graphe-scene" }, canvas, details)),
+    bloc("Plan des 6 branches", tableau("Agents de chaque branche et leur statut (fiches de referentiel/agents/)", [
+      { titre: "Branche", cellule: (b) => `${b.id} · ${b.titre}` },
+      { titre: "Agents", cellule: (b) => h("div", { class: "admin-pastilles" }, b.agents.map((id) => {
+        const a = idAgent.get(id);
+        return pastille(`${a?.titre ?? id} · ${a?.statut ?? "?"}`, a?.statut === "actif" ? "ok" : a?.statut === "suggere" ? "attention" : "");
+      })) },
+      { titre: "Actifs", nombre: true, cellule: (b) => `${b.agents.filter((id) => idAgent.get(id)?.statut === "actif").length} / ${b.agents.length}` }
+    ], g.branches, "Aucune branche.")),
+    bloc("Revue des 12 sphères", tableau("Relations entre sphères (actives et suggérées)", [
+      { titre: "Sphère", cellule: (x) => `${x.num}. ${x.titre}` },
+      ...g.spheres.map((y) => ({ titre: String(y.num), nombre: true, cellule: (x) => (x.id === y.id ? "—" : nombre(revue.matrice[x.id][y.id])) }))
+    ], g.spheres))
+  ];
+}
+
 const ECRANS = {
   apercu: { titre: "Vue d'ensemble", intro: "L'état du site, de la sécurité et des données, d'un coup d'œil.", rendre: ecranApercu },
   utilisateurs: { titre: "Utilisateurs", intro: "Les comptes, leur rôle, leur niveau, leurs données.", rendre: ecranUtilisateurs },
@@ -1558,6 +1813,8 @@ const ECRANS = {
   contenus: { titre: "Contenus", intro: "Blog, cours, parcours, labs et jeux.", rendre: ecranContenus },
   graphe: { titre: "Graphe du référentiel", intro: "Les notions, leurs MicroSkills et leurs prérequis, en 3D : filtrer, isoler un voisinage, tracer un chemin.", rendre: ecranGraphe },
   souscriptions: { titre: "Souscriptions", intro: "Composer les offres à partir des rôles, des fonctionnalités et des limites, et en estimer le coût et la marge.", rendre: ecranSouscriptions },
+  cartographie: { titre: "Cartographie", intro: "Les 12 sphères, les agents et les ressources reliés par des relations typées : tout vient du graphe construit au build depuis les données réelles.", rendre: ecranCartographie },
+  agents: { titre: "Agents", intro: "Le registre des agents par sphère : nature, statut, version, capacités, ouverture, exécutions et passages de relais.", rendre: ecranAgents },
   harness: { titre: "Harness", intro: "Modèles, budgets de tokens, quotas et instructions.", rendre: ecranHarness },
   journal: { titre: "Journal", intro: "La trace des actions du back-office.", rendre: ecranJournal }
 };

@@ -379,7 +379,8 @@ test("registre des traitements et purge de conservation", async () => {
   assert.equal(donnees.registre.find((t) => t.table === "signaux_securite").conservation, "30 jours");
   env.DB.sqlite.exec(`INSERT INTO signaux_securite (profil, jour, categorie, module, n) VALUES ('p', '2020-01-01', 'requete', 'chat', 1), ('p', date('now'), 'requete', 'chat', 1);
     INSERT INTO telemetrie_llm (heure, module, fournisseur, modele, statut, appels) VALUES ('2020-01-01T00', 'tuteur', 'f', 'm', 'ok', 1)`);
-  assert.deepEqual((await admin("POST", "/donnees/purger")).donnees.efface, { signaux: 1, profils: 0, telemetrie: 1 });
+  env.DB.sqlite.exec("INSERT INTO executions_agents (heure, agent, version, modele, statut, appels) VALUES ('2020-01-01T00', 'lia', '1.0.0+x', 'm', 'valide', 1)");
+  assert.deepEqual((await admin("POST", "/donnees/purger")).donnees.efface, { signaux: 1, profils: 0, telemetrie: 1, executions: 1 });
 });
 
 // ---------- Télémétrie ----------
@@ -499,9 +500,9 @@ test("parcours : listes ordonnées de contenus publiés, publiées à chaud et s
 
 test("harness : modèles, budgets et quotas modifiés à chaud, dans les bornes, tout ou rien", async () => {
   const harness = (await admin("GET", "/harness")).donnees;
-  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "acces", "securite", "assistant", "petits-pas"]);
+  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "lia", "acces", "securite", "assistant", "petits-pas", "charge"]);
   assert.deepEqual(harness.surcharges, []);
-  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale"]);
+  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale", "lia-orchestratrice"]);
 
   const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 5000, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
   assert.equal(refus.statut, 400);
@@ -676,4 +677,14 @@ test("À petits pas : réglages privés modifiables à chaud et refus hors borne
   for (const [cle, valeur] of Object.entries(valeurs)) assert.equal(module.parametres.find(p => p.cle === cle).valeur, valeur);
   assert.equal((await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_PETITS_PAS_OPUS: 16001 } })).statut, 400);
   assert.doesNotMatch(JSON.stringify(await publique("/api/llm/status")), /PETITS_PAS/);
+});
+
+test("agents (ADR 0050) : registre versionné, ouverture et observation sans texte", async () => {
+  const d = (await admin("GET", "/agents?jours=7")).donnees;
+  assert.equal(d.agents.length, 62);
+  const lia = d.agents.find((a) => a.id === "lia");
+  assert.match(lia.version, /^1\.0\.0\+[0-9a-f]{12}$/);
+  assert.equal(lia.ouvert, false, "LIA_IA_ACTIVE désactivée par défaut");
+  assert.equal(d.agents.find((a) => a.id === "quotas").nature, "service");
+  assert.deepEqual(d.observation, { jours: 7, executions: [], passages: [] });
 });

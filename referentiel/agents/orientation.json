@@ -1,0 +1,54 @@
+{
+  "id": "orientation",
+  "version": "1.0.0",
+  "nom": "Clara",
+  "role": "conseil-orientation",
+  "mention": "orientation",
+  "mentionnable": true,
+  "consultable": true,
+  "mission": "Conseillère d'orientation : aide l'élève à réfléchir à ses goûts et aux voies de formation, propose des pistes générales et renvoie vers les parents, le professeur principal, le psychologue de l'Éducation nationale et le CIO. Ne décide jamais et ne pronostique pas.",
+  "donnees": [
+    "metiers",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/orientation.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_orientation",
+  "active_par_defaut": false,
+  "sphere": "metiers",
+  "nature": "conversationnel",
+  "statut": "prepare",
+  "validation_requise": true,
+  "capacites": [
+    {
+      "code": "avis",
+      "niveau_risque": "eleve"
+    },
+    {
+      "code": "pistes-orientation",
+      "niveau_risque": "eleve"
+    },
+    {
+      "code": "renvoi-adultes",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "metiers",
+      "type": "HANDOFF_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "L'orientation se discute en famille"
+    }
+  ],
+  "correspondance_v4": [
+    "conseiller-orientation"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "groupes-besoin",
+  "version": "1.1.0",
+  "nom": "Groupes de besoin",
+  "role": "service",
+  "mention": "groupes-besoin",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Regroupe les élèves d'une classe par notion à revoir, pour des ateliers de remédiation ou d'approfondissement.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/groupes-besoin.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_groupes-besoin",
+  "active_par_defaut": false,
+  "sphere": "espaces",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "groupes-besoin",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "copilote-enseignant",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "orchestrateur-groupes-besoin"
+  ]
+}

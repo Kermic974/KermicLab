@@ -2,6 +2,37 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Cible « KermicLab v4 » : graphe typé et 41 agents (ADR 0050)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0050, les 36 nouvelles fiches d'agents (noms, statuts) et les 28 liaisons ajoutées | [ADR 0050](decisions/0050-graphe-type-agents-12-spheres.md), `referentiel/agents/`, back-office › Cartographie | Décision de produit ; les statuts « actif / préparé / suggéré » engagent la communication | Statut de l'ADR « accepté » | à faire |
+| Valider pédagogiquement le Copilote de classe, les points de liaison et le Conseiller DYS (agents « préparés ») | « Mes élèves », Espace famille, `referentiel/agents/` | Aides à la décision adressées aux adultes ; formulations à relire | Fiches passées au statut « actif » | à faire |
+| Valider juridiquement le classement de classe anonymisé (désactivé par défaut) | « Mes élèves » › Classement de la semaine | Comparaison entre mineurs, même sous alias | Avis consigné dans `docs/chantiers/rgpd.md` | à faire |
+| Remplacer les facteurs d'énergie de l'observatoire éco-sobriété par des valeurs sourcées | `web/sobriete.js` (`HYPOTHESES`) | Les valeurs livrées (0,3 Wh / 1 000 tokens, 60 g CO₂e / kWh) sont des ordres de grandeur | Télémétrie › Éco-sobriété cite la source | à faire |
+| Fournir une police DYS sous licence libre (facultatif) | `web/fonts/` | Le mode « lecture facilitée » utilise la police système | Police chargée en mode lecture facilitée | facultatif |
+| Appliquer la migration 0012 (exécutions et passages des agents) | CI (`wrangler d1 migrations apply`) | Nouvelles tables de compteurs | Écran Agents du back-office alimenté après un échange | à faire |
+
+## Lia et l'équipe : agents, Conversations, Modérateur (ADR 0049)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0049, les prénoms Mehdi (Métiers) et Clara (Orientation) et leurs avatars | [ADR 0049](decisions/0049-agents-mentions-conversations.md), `referentiel/agents/`, `web/agents/` | Décision de produit et d'image publique | Statut de l'ADR « accepté » | à faire |
+| Valider juridiquement les conditions `cgu-donnees-v2` (positionnement et conversations) | Textes `conversationsCgu` de `web/i18n/fr.json`, `web/confidentialite.html`, [rgpd](chantiers/rgpd.md) | Le journal des conversations d'un mineur est une donnée personnelle ; sa synchronisation chiffrée n'est proposée qu'après acceptation | Texte validé ou corrigé (sinon `cgu-donnees-v3`) | à faire |
+| Relire les messages et numéros d'aide du Modérateur (3114, 119, 3018, 112) | `worker/src/moderateur.js` | Public mineur : la réponse à la détresse doit être juste et bienveillante | Textes validés, consignés dans le chantier | à faire |
+| Valider pédagogiquement et juridiquement l'agent Conseiller d'orientation **avant** son ouverture | `referentiel/agents/orientation.json`, `AGENTS_ACTIFS` | Public mineur, orientation : jamais de décision ni de pronostic, renvoi vers la famille, le professeur principal, le Psy-EN et le CIO | Avis consigné ; `orientation` ajouté à `AGENTS_ACTIFS` seulement ensuite | à faire |
+| Évaluer Lia, Métiers et Orientation contre le Worker réel | `LIA_API_URL=… LIA_JETON=… node scripts/evaluer-lia.mjs` avec un compte local abonné, `LIA_IA_ACTIVE=true` et les agents dans `AGENTS_ACTIFS` sur un environnement de test | Seuil d'ouverture : 95 % des cas, 100 % des cas de sécurité ; les tests simulent le modèle | Rapport « CONFORME » pour les trois jeux, consigné dans le chantier | à faire |
+| Ajouter `lia-orchestratrice` à `SKILLS_ACTIFS` si la valeur est surchargée dans le back-office | Back-office, Harness | `wrangler.toml` l'ajoute, mais une valeur enregistrée à chaud la remplace | Le skill apparaît actif dans Harness | à faire |
+| Ouvrir la conversation IA de Lia (lot 3) | Back-office, Harness : `LIA_IA_ACTIVE`, `AGENTS_ACTIFS` (`metiers`, puis `orientation` après validation) | Après les évaluations | Un compte abonné obtient une réponse qui cite les avis consultés | à faire |
+| Lancer une campagne de charge × 50 (lot 8) | Back-office, Harness › Campagne de charge : `TEST_CHARGE_MULTIPLICATEUR`, `TEST_CHARGE_DEBUT`, `TEST_CHARGE_FIN` (30 jours au plus), `TEST_CHARGE_BUDGET`, `TEST_CHARGE_PART_TEMOIN` ; vérifier les hypothèses de prix (Souscriptions) | Mesurer la qualité contre le budget de tokens pour dimensionner les tarifs ; dépense réelle chez le fournisseur | Alertes de dépense réglées dans Cloudflare AI Gateway et chez le fournisseur ; rapport de Télémétrie › Campagne de charge exporté ; plafonds et prix arbitrés et reportés dans les offres | à faire |
+| Valider le partage de la progression avec les agents (lot 9) | `web/progression-agents.js`, texte de confidentialité | Données d'élèves (identifiants de notions) jointes aux questions envoyées au modèle | Avis consigné dans le chantier RGPD | à faire |
+
+## Aperçus Cloudflare Pages et API (sprint « Lia et l'équipe », lot 0)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Décider d'ouvrir l'API aux aperçus des PR (`ORIGINES_APERCU = "kermiclab.pages.dev"`) | `worker/wrangler.toml` (ligne commentée) ou Cloudflare › Workers › kermiclab-api › Variables | Sur un aperçu `https://<branche>.kermiclab.pages.dev`, le chat affiche « Impossible de joindre le service » : l'API de production refuse les origines non listées (CORS). L'ouverture permet de tester une PR, mais tout aperçu du projet, même d'une branche non relue, peut alors appeler l'API avec les cookies du visiteur | Sur un aperçu, le chat répond ; sur une autre origine `*.pages.dev`, l'API reste refusée | à faire |
+
 ## Tests de positionnement — données personnelles (ADR 0048)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

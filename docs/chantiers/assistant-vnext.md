@@ -224,4 +224,45 @@ Plan approuvé le 2026-11-30, livré en trois PR :
 |---|---|---|
 | PR 1 | Saisie toujours visible, barre d'actions de Lia, énigmes numériques et langue, qualité du tuteur IA dans le back-office, badge « relue » | livrée ([#464](https://github.com/Kermic974/KermicLab/pull/464)) |
 | PR 2 | Tests de positionnement en étapes (cible métier, discipline, matière, classe ou mélange ; plan en plusieurs sessions), banque catalogue + IA, données locales par défaut et synchronisation sur consentement (ADR 0048), carte « Mon cap » et visibilité des parcours ; **notions sans nouvel onglet** (demande du 2026-11-30) : bulle agrandie, navigation Avant / Après / Retour, sources et « Plein écran » ouverts dans la bulle | livrée |
-| PR 3 | Sources au passage près : ancre d'onglet et de bloc dans le gabarit des pages | à faire |
+| PR 3 | Sources au passage près : ancre d'onglet et de bloc dans le gabarit des pages ; **première réponse en aperçu** (demande du 2026-11-30) : l'essentiel de la notion d'abord, la page à ouvrir ensuite | livrée |
+
+## 14. Sprint « Lia et l'équipe » (ADR 0049)
+
+Demande du 2026-11-30 : Lia interlocutrice privilégiée qui consulte les autres agents sans prendre leur rôle, @mentions
+d'agents et de groupes (par défaut, tous), agents Métiers, Conseiller d'orientation et Modérateur en arrière-plan,
+onglet Conversations conforme et auditable, refonte de l'accueil et d'Éducation. Ajouts du propriétaire en cours de
+sprint : **campagne de charge × 50** des plafonds de tokens des offres (qualité des réponses contre budget, pour
+dimensionner les tarifs) et **progression partagée avec tous les agents** (lecture, et écriture confirmée pour le suivi).
+
+| PR | Lots | Contenu | État |
+|---|---|---|---|
+| A « Agents et Conversations » | 0, 1, 2, 5, 6 | Aperçus Pages sur option (`ORIGINES_APERCU`) ; registre des agents et des groupes ; saisie à @mentions ; Modérateur (détresse → numéros d'aide) ; écran « Mes conversations » avec trace d'audit, export, effacement, consentement `cgu-donnees-v2` | livrée sur la branche (avec le lot 3 du sprint précédent) |
+| B « Lia orchestratrice, Métiers et Orientation » | 3, 4, 8, 9 | Lia via Haiku (≤ 3 appels, avis A1/A2 cités et attribués) ; agents Métiers et Orientation (orientation désactivée jusqu'à validation) ; campagne de charge × 50 bornée (date de fin, budget, A/B, télémétrie sans texte, tranche recommandée) ; progression lue par rôle en identifiants publics et actions de suivi confirmées sur l'appareil (aucune validation ni XP par un agent) | livrée sur la branche |
+| C « Refonte de l'accueil et d'Éducation » | 7 | Accueil : Lia et l'équipe disponible, Mon cap, Conversations récentes, À la une, accès rapides ; Éducation : Ma classe, Ton équipe, arbre des notions, Pour s'entraîner | à faire |
+
+Écarts : la mention reste du texte dans un `textarea` (rangée « À : » au-dessus du champ) plutôt qu'une pastille
+éditable ; l'écran Conversations est un sous-écran (`#conversations`, ouvert depuis le chat et l'accueil) et non une
+entrée de la navigation principale, en attendant la refonte de l'accueil (lot 7) ; les compteurs par agent côté serveur
+sont les compteurs de qualité `lia-avis-<agent>` (lot 3). PR B : le budget de la campagne de charge est estimé avec les
+hypothèses de prix des finances (pas de facturation réelle) ; les propositions de tarifs se lisent dans le rapport
+(coût par appel de la tranche recommandée) et se reportent à la main dans l'écran Souscriptions ; les plafonds sont
+appliqués après les bornes du registre plutôt qu'en relevant celles-ci.
+
+## 15. Cible « KermicLab v4 » (ADR 0050)
+
+Demande du 2026-12-01 : atteindre la modélisation fusionnée « KermicLab v4 » (cartographie 3D de 12 sphères et 41
+agents, rapport « Data Architecture v2.0 »). Arbitrages : socle D1 + Git, registre + fonctions réelles, traces
+d'apprentissage sur l'appareil. Demande associée : un lot complet de visuels à chaque passe e2e (captures).
+
+| PR | Lots | Contenu | État |
+|---|---|---|---|
+| D « Graphe typé et agents gouvernés » | D1–D4 | Ontologie et graphe typé (check:graphe), registre des 41 agents et 12 sphères, agents versionnés et observés (migration 0012, écran Agents), cartographie 3D réelle (écran Cartographie, plan des 6 branches, revue des 12 sphères) | livrée sur la branche |
+| E « Ressources, maîtrise et rétention » | E1–E3 | Alignements des ressources, maîtrise avec confiance et recommandation expliquée, micro-quiz et répétition espacée, radar, passeport, défis de classe | livrée sur la branche |
+| F « Branches A, B, D, E, F » | F1–F5 | Boussole, lecture facilitée, lecteur vocal (le défi express n'a pas de chronomètre : il est « zen » par construction) ; labs et missions ; un jour dans ce métier, carnet, auditeur (`check:qualite`) ; copilote de classe, groupes de besoin, classement anonymisé (désactivé par défaut), points de liaison ; Gardien RGPD, éco-sobriété (Télémétrie), bilan imprimable, banc de tests hors ligne | livrée sur la branche |
+| G « Hub Lia & 12 univers » | G | Accueil : équipe disponible (mentions), conversations récentes, 12 univers menant aux écrans réels (`web/univers.js`, `dist/spheres.json`) ; Éducation garde équipe, arbre des notions et « Pour s'entraîner » | livrée sur la branche |
+
+Écarts : PostgreSQL et pgvector ne sont pas déployés (transposition D1 + Git) ; les chiffres du document (477 notions,
+44 labs, 24 cahiers…) sont remplacés par les comptes réels ; la couverture 66/66 des paires de sphères repose en
+partie sur des ponts « suggérés », affichés comme tels. Restent « suggérés » : EPI et Tuteur Labs (Lia ne reçoit pas
+encore le lab ouvert comme contexte) ; « préparés » (fonction livrée, validation attendue) : Conseiller DYS, Orientation,
+Copilote enseignant, Médiateur, Quêtes et tournois, Cahiers DYS, Métiers, Coordination.
