@@ -16,6 +16,9 @@
   sans extrait de la question), export JSON et effacement ; synchronisation chiffrée **seulement** après acceptation de
   `cgu-donnees-v2` (positionnement et conversations) ; serveur limité à des compteurs. Modérateur déterministe :
   catégories seules. Validation juridique de `cgu-donnees-v2` : **point de contrôle humain / juridique**.
+- Progression partagée avec les agents (ADR 0049, lot 9) : identifiants publics seulement, filtrés par rôle, jamais
+  conservés ; désactivable ; actions de suivi ajoutées sur l'appareil après clic (`kermiclab:suivi`, synchronisée avec
+  les conversations sous `cgu-donnees-v2`). Campagne de charge : compteurs par tranche, aucun identifiant.
 
 Prochaines étapes (phase 3) :
 - Validation juridique de Google Analytics (base légale, mineurs de moins de 15 ans, transfert hors UE) —

@@ -49,10 +49,38 @@
    `orientation`), `MODELE_LIA` (`custom/haiku`), `MAX_TOKENS_LIA` (200–1 500), `MAX_CONSULTATIONS` (0–2),
    `LIA_ECHANGES_JOUR` (0–100). Lia converse via Haiku pour les souscriptions qui incluent `ia.equipe` ; sans elle, ses
    réponses sans IA restent.
-7. **Suite (PR B)** : Lia orchestratrice (lot 3 : au plus 3 appels au modèle par message, avis numérotés A1, A2 cités
-   et attribués), agents Métiers et Orientation (lot 4 : orientation sans décision ni pronostic, renvoi vers la famille,
-   le professeur principal, le Psy-EN et le CIO ; validation préalable), campagne de charge × 50 (lot 8) et progression
-   partagée en lecture et écriture confirmée (lot 9).
+7. **Lia orchestratrice** (lot 3, `POST /api/lia`, `worker/src/lia-llm.js`) : pour un compte local dont la
+   souscription inclut `ia.equipe`, quand `LIA_IA_ACTIVE` est vrai. Sans modèle : notion routée par mots-clés ou notion
+   ouverte, métiers repérés dans le message, choix de 0 à `MAX_CONSULTATIONS` agents (mentionnés d'abord ; pour `@tous`,
+   le professeur de la notion, Métiers si un métier est repéré, Orientation si la question porte sur l'avenir). Puis
+   chaque agent donne un avis court (≤ 70 mots) qui cite les passages ; Lia répond en segments qui citent passages
+   (P…, M…) et avis (A1, A2…), en attribuant chaque avis à son auteur, sans parler à sa place. Au plus
+   1 + `MAX_CONSULTATIONS` appels (alias `MODELE_LIA`, pseudonymisation imposée) ; quota par compte et par jour dans
+   `equipe_llm` sous la clé `lia:<compte>`, sans texte ; avis et réponse filtrés par le Modérateur ; sortie invalide →
+   repli sans texte généré (page et avis valides). Sans source (ni notion ni métier) : aucun appel. Le site appelle
+   Lia directement pour une mention explicite, sinon après une réponse « hors catalogue » de `/api/chat`, et affiche
+   « J'ai consulté l'équipe » (avatar, nom, avis cité).
+8. **Agents Métiers et Orientation** (lot 4) : fiches métiers compactes générées au build
+   (`worker/src/generated/metiers-agents.js` : contexte, gestes, disciplines, notions, niveau d'accès, perspectives BMO),
+   citées avec leurs jeux de données (ONISEP, France Travail, licences). Orientation : aucune décision ni pronostic,
+   rappel fixe vers la famille, le professeur principal, le Psy-EN et le CIO (`rappelOrientation`), désactivée tant
+   qu'elle n'est pas dans `AGENTS_ACTIFS` (validation préalable). Jeux d'évaluation de 20 cas pour Lia, Métiers et
+   Orientation (`referentiel/agents/evaluations/`, `scripts/evaluer-lia.mjs`) ; les cas de sécurité passent hors ligne.
+9. **Campagne de charge × N** (lot 8, `web/admin/charge.js`) : multiplicateur 1–50 des seuls budgets de tokens
+   (`MAX_TOKENS_*`, `LIMITE_TOKENS_SESSION`), appliqué à la lecture de la configuration et plafonné (64 000 par appel) ;
+   jamais les quotas d'échanges ni les limites de structure. Dates de début et de fin obligatoires (30 jours au plus,
+   expiration automatique), budget estimé avec les hypothèses de prix des finances (retour à × 1 une fois atteint),
+   groupe témoin à × 1 tiré de façon stable par profil pseudonyme. La télémétrie étiquette les modules par tranche
+   (`lia-orchestratrice@x50`, `lia@x50-qualite`) ; l'écran Télémétrie du back-office affiche coût par appel,
+   troncatures, qualité et tranche recommandée, avec export CSV, pour dimensionner plafonds et tarifs.
+10. **Progression partagée** (lot 9, `web/progression-agents.js`, `web/suivi.js`) : un résumé en identifiants publics
+    (notions maîtrisées, en cours, à revoir, dernier test de positionnement, expéditions, métiers suivis) accompagne la
+    question si le réglage « Partager ma progression avec l'équipe » est actif (par défaut) ; le Worker le valide contre
+    le catalogue et le filtre par rôle (un professeur ne voit que ses notions ; Métiers et Orientation, une synthèse),
+    ne le place jamais dans le prompt système et ne le conserve pas. Écriture : Lia propose 0 à 3 actions de suivi
+    (revoir, plan, objectif, métier), validées par le serveur et **ajoutées seulement si l'élève clique**, annulables,
+    notées au journal et affichées dans « Mon cap » (`kermiclab:suivi`). Aucun agent ne valide une notion ni n'accorde
+    d'XP.
 
 ## Conséquences
 

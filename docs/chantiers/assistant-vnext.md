@@ -237,10 +237,13 @@ dimensionner les tarifs) et **progression partagée avec tous les agents** (lect
 | PR | Lots | Contenu | État |
 |---|---|---|---|
 | A « Agents et Conversations » | 0, 1, 2, 5, 6 | Aperçus Pages sur option (`ORIGINES_APERCU`) ; registre des agents et des groupes ; saisie à @mentions ; Modérateur (détresse → numéros d'aide) ; écran « Mes conversations » avec trace d'audit, export, effacement, consentement `cgu-donnees-v2` | livrée sur la branche (avec le lot 3 du sprint précédent) |
-| B « Lia orchestratrice, Métiers et Orientation » | 3, 4, 8, 9 | Lia via Haiku (≤ 3 appels, avis A1/A2 cités et attribués) ; agents Métiers et Orientation (orientation désactivée jusqu'à validation) ; campagne de charge × 50 bornée (date de fin, budget, A/B, télémétrie sans texte, propositions de tarifs) ; progression lue par rôle en identifiants publics et actions de suivi confirmées sur l'appareil (aucune validation ni XP par un agent) | à faire |
+| B « Lia orchestratrice, Métiers et Orientation » | 3, 4, 8, 9 | Lia via Haiku (≤ 3 appels, avis A1/A2 cités et attribués) ; agents Métiers et Orientation (orientation désactivée jusqu'à validation) ; campagne de charge × 50 bornée (date de fin, budget, A/B, télémétrie sans texte, tranche recommandée) ; progression lue par rôle en identifiants publics et actions de suivi confirmées sur l'appareil (aucune validation ni XP par un agent) | livrée sur la branche |
 | C « Refonte de l'accueil et d'Éducation » | 7 | Accueil : Lia et l'équipe disponible, Mon cap, Conversations récentes, À la une, accès rapides ; Éducation : Ma classe, Ton équipe, arbre des notions, Pour s'entraîner | à faire |
 
 Écarts : la mention reste du texte dans un `textarea` (rangée « À : » au-dessus du champ) plutôt qu'une pastille
 éditable ; l'écran Conversations est un sous-écran (`#conversations`, ouvert depuis le chat et l'accueil) et non une
 entrée de la navigation principale, en attendant la refonte de l'accueil (lot 7) ; les compteurs par agent côté serveur
-arrivent avec la consultation (lot 3).
+sont les compteurs de qualité `lia-avis-<agent>` (lot 3). PR B : le budget de la campagne de charge est estimé avec les
+hypothèses de prix des finances (pas de facturation réelle) ; les propositions de tarifs se lisent dans le rapport
+(coût par appel de la tranche recommandée) et se reportent à la main dans l'écran Souscriptions ; les plafonds sont
+appliqués après les bornes du registre plutôt qu'en relevant celles-ci.
