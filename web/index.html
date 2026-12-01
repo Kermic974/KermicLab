@@ -151,6 +151,15 @@
             <button type="button" class="lien-fleche" data-nav="conversations" id="ouvrir-conversations-accueil" data-i18n="conversationsToutes"></button>
           </div>
         </section>
+        <!-- Hub Lia (ADR 0050, lot G) : l'équipe disponible et les conversations récentes, sous la question. -->
+        <section class="carte hub-lia" id="hub-lia" aria-labelledby="hub-lia-titre" hidden>
+          <h3 id="hub-lia-titre" data-i18n="hubEquipeTitre"></h3>
+          <div class="hub-equipe" id="hub-equipe"></div>
+          <div id="hub-recentes-bloc" hidden>
+            <h4 data-i18n="hubRecentesTitre"></h4>
+            <ul class="hub-recentes" id="hub-recentes"></ul>
+          </div>
+        </section>
         <!-- Écran d'arrivée unifié (ADR 0039 § 3) : chiffres clés dès qu'une activité réelle existe. -->
         <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
           <h3 id="chiffres-accueil-titre" class="visuellement-cache" data-i18n="accueilChiffresTitre"></h3>
@@ -245,6 +254,11 @@
             <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
           </button>
         </div>
+        <!-- Les 12 univers de KermicLab (ADR 0050, lot G) : accès rapides vers les écrans réels. -->
+        <section class="univers-accueil" id="univers-accueil" aria-labelledby="univers-titre" hidden>
+          <h3 id="univers-titre" data-i18n="universTitre"></h3>
+          <div class="univers-grille" id="univers-grille"></div>
+        </section>
         <p class="apercu-progression" id="apercu-progression" hidden>
           <span id="apercu-progression-texte"></span>
           <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="apercuVoir"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>

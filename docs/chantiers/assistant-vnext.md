@@ -257,10 +257,12 @@ d'apprentissage sur l'appareil. Demande associée : un lot complet de visuels à
 | PR | Lots | Contenu | État |
 |---|---|---|---|
 | D « Graphe typé et agents gouvernés » | D1–D4 | Ontologie et graphe typé (check:graphe), registre des 41 agents et 12 sphères, agents versionnés et observés (migration 0012, écran Agents), cartographie 3D réelle (écran Cartographie, plan des 6 branches, revue des 12 sphères) | livrée sur la branche |
-| E « Ressources, maîtrise et rétention » | E1–E3 | Alignements des ressources, maîtrise avec confiance et recommandation expliquée, micro-quiz et répétition espacée, radar, passeport, défis de classe | en cours |
-| F « Branches A, B, D, E, F » | F1–F5 | Boussole, lecture facilitée, lecteur vocal, défi zen ; labs ; un jour dans ce métier, carnet, auditeur ; copilote enseignant, groupes de besoin, liaison ; gardien des données, sobriété, bilan imprimable, banc de tests | à faire |
-| G « Hub Lia & 12 univers » | G | Refonte de l'accueil et d'Éducation | à faire |
+| E « Ressources, maîtrise et rétention » | E1–E3 | Alignements des ressources, maîtrise avec confiance et recommandation expliquée, micro-quiz et répétition espacée, radar, passeport, défis de classe | livrée sur la branche |
+| F « Branches A, B, D, E, F » | F1–F5 | Boussole, lecture facilitée, lecteur vocal (le défi express n'a pas de chronomètre : il est « zen » par construction) ; labs et missions ; un jour dans ce métier, carnet, auditeur (`check:qualite`) ; copilote de classe, groupes de besoin, classement anonymisé (désactivé par défaut), points de liaison ; Gardien RGPD, éco-sobriété (Télémétrie), bilan imprimable, banc de tests hors ligne | livrée sur la branche |
+| G « Hub Lia & 12 univers » | G | Accueil : équipe disponible (mentions), conversations récentes, 12 univers menant aux écrans réels (`web/univers.js`, `dist/spheres.json`) ; Éducation garde équipe, arbre des notions et « Pour s'entraîner » | livrée sur la branche |
 
 Écarts : PostgreSQL et pgvector ne sont pas déployés (transposition D1 + Git) ; les chiffres du document (477 notions,
 44 labs, 24 cahiers…) sont remplacés par les comptes réels ; la couverture 66/66 des paires de sphères repose en
-partie sur des ponts « suggérés », affichés comme tels.
+partie sur des ponts « suggérés », affichés comme tels. Restent « suggérés » : EPI et Tuteur Labs (Lia ne reçoit pas
+encore le lab ouvert comme contexte) ; « préparés » (fonction livrée, validation attendue) : Conseiller DYS, Orientation,
+Copilote enseignant, Médiateur, Quêtes et tournois, Cahiers DYS, Métiers, Coordination.

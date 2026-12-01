@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Cible « KermicLab v4 », PR E à G : maîtrise expliquée, rétention, branches A–F et hub des 12 univers** (ADR 0050) :
+  recommandation expliquée (« Pourquoi cette suggestion ? »), micro-quiz J+1/J+7/J+30, radar par matière, passeport et
+  bilan imprimables ; boussole découverte, lecture facilitée, lecteur vocal ; missions vers les labs ; « Un jour dans
+  ce métier » et carnet d'orientation, contrôle `check:qualite` ; copilote de classe, groupes de besoin, classement
+  anonymisé (désactivé par défaut), points de liaison famille ; éco-sobriété dans la Télémétrie, banc de tests hors
+  ligne ; accueil avec l'équipe disponible, les conversations récentes et les 12 univers. Tout est calculé sur
+  l'appareil, sans IA ni nouvelle donnée envoyée.
+
 - **Cible « KermicLab v4 », PR D : graphe typé, 41 agents et cartographie des 12 sphères** (ADR 0050) : ontologie et graphe typé construits au build depuis les données réelles (7 197 nœuds, 11 623 relations avec sens, provenance, poids et confiance ; aucun cycle de prérequis, `npm run check:graphe`) ; registre des 41 agents de la cartographie (services, accompagnement, arrière-plan) avec sphère, statut, capacités et liaisons ; agents versionnés (empreinte du prompt) et observés (exécutions et passages, sans texte) ; écrans « Cartographie » et « Agents » du back-office (66/66 paires de sphères, ponts suggérés distingués). / Typed graph, 41-agent registry and 12-sphere map from real data.
 
 - **Lia et l'équipe, PR B : Lia orchestratrice, Métiers, Orientation, campagne de charge, progression partagée** (ADR 0049) : pour un compte abonné, Lia consulte 1 à 2 membres de l'équipe (professeur de la notion, Mehdi des Métiers, Clara l'orientation) puis répond en citant les pages et leurs avis, attribués par leur nom (« J'ai consulté l'équipe ») ; fiches métiers ONISEP / France Travail ; orientation sans décision ni pronostic, avec renvoi vers la famille, le professeur principal, le Psy-EN et le CIO ; jeux d'évaluation. Campagne de charge × 1 à × 50 des budgets de tokens, bornée (dates, budget, groupe témoin), mesurée par tranche dans le back-office pour dimensionner les tarifs. Progression partagée en identifiants publics (désactivable) et actions de suivi ajoutées d'un clic à « Mon cap ». Tout est désactivé par défaut. / Lia consults the team and cites their advice; load campaign; shared progress and follow-up actions.

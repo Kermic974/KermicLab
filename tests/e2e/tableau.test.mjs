@@ -1033,3 +1033,30 @@ test("accessibilité (ADR 0050, branche A) : boussole d'accueil, lecture facilit
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("hub Lia & 12 univers (ADR 0050, lot G) : équipe disponible, conversations récentes, 12 accès réels, 360 px", async () => {
+  const { page, contexte, erreurs } = await demarrer();
+  await choisirPseudo(page, "Léa");
+  await catalogueCharge(page);
+  const grille = page.locator("#univers-grille .univers");
+  await grille.first().waitFor();
+  assert.equal(await grille.count(), 12);
+  assert.deepEqual(await grille.evaluateAll((l) => l.map((b) => b.dataset.univers)),
+    ["accueil", "professeurs", "education", "cahiers", "harness", "labs", "metiers", "defis", "jeux", "progression", "espaces", "gouvernance"]);
+  // L'équipe disponible insère la mention dans la question de l'accueil.
+  await page.locator("#hub-equipe [data-hub-mention=professeurs]").click();
+  assert.match(await page.inputValue("#question-accueil"), /^@professeurs /);
+  await capturer(page, "accueil-hub-1280", { pleinePage: true });
+  // Un univers mène à son écran réel.
+  await page.click("#univers-grille [data-univers=metiers]");
+  await page.locator("#metiers:not([hidden]), [data-ecrans=metiers]:not([hidden])").first().waitFor();
+  assert.equal(new URL(page.url()).hash, "#metiers");
+  await page.goto(`${serveur.url}/#accueil`);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await grille.first().waitFor();
+  const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(largeur <= 360, `pas de défilement horizontal à 360 px (${largeur})`);
+  await capturer(page, "accueil-hub-360", { pleinePage: true });
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

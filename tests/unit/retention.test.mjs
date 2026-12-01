@@ -85,3 +85,21 @@ test("éco-sobriété (branche F) : part des réponses sans modèle et énergie 
   assert.deepEqual(e.parModule.map((m) => [m.module, m.part]), [["lia", 0.75], ["tuteur", 0.25]]);
   assert.deepEqual(bilanSobriete({}).partSansModele, 0);
 });
+
+test("hub Lia & 12 univers (lot G) : chaque univers du référentiel mène à un écran réel", async () => {
+  const { UNIVERS, universPour, conversationsRecentes } = await import("../../web/univers.js");
+  const { readFile } = await import("node:fs/promises");
+  const spheres = JSON.parse(await readFile(new URL("../../referentiel/ontologie/spheres.json", import.meta.url), "utf8")).spheres;
+  assert.deepEqual(UNIVERS.map((u) => u.id), spheres.map((s) => s.id), "les 12 sphères, dans l'ordre du référentiel");
+  const html = await readFile(new URL("../../web/index.html", import.meta.url), "utf8");
+  for (const role of [{}, { parent: true }, { professeur: true }]) {
+    for (const u of universPour(role, spheres)) {
+      assert.ok(html.includes(`data-ecrans="${u.nav}"`), `${u.id} → écran ${u.nav}`);
+      if (u.ancre) assert.ok(html.includes(`id="${u.ancre}"`), `${u.id} → #${u.ancre}`);
+      assert.match(u.couleur, /^#[0-9a-f]{6}$/i);
+    }
+  }
+  assert.equal(universPour({ professeur: true }, spheres).find((u) => u.id === "espaces").nav, "suivi");
+  assert.equal(universPour({ parent: true }, spheres).find((u) => u.id === "espaces").nav, "espace-famille");
+  assert.deepEqual(conversationsRecentes([{ id: "a", date: "2026-01-01" }, { id: "b", date: "2026-03-01" }, { id: "c", date: "2026-02-01" }], 2).map((f) => f.id), ["b", "c"]);
+});

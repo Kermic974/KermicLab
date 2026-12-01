@@ -33,13 +33,18 @@
    build, format compact), filtres, inspecteur (sens, provenance, poids, confiance), plan des 6 branches
    (`referentiel/ontologie/branches-v4.json`) et revue des 12 sphères. Les chiffres sont ceux des données réelles ;
    les ponts suggérés restent visibles comme tels.
+7. **Fonctions réelles des branches A–F et hub** (PR E à G) : chaque agent passe à « actif » quand sa fonction est
+   livrée et testée, à « préparé » quand elle est livrée mais attend une validation pédagogique ou juridique. Toutes
+   sont calculées sur l'appareil (aucun texte libre, aucune nouvelle donnée envoyée) ; le classement de classe est
+   anonymisé et désactivé par défaut. L'accueil expose les 12 univers, chacun menant à un écran réel (`web/univers.js`,
+   contrôlé par un test contre `spheres.json`).
 
 ## Conséquences
 
 - Critère du rapport respecté pour ce qui est affiché : aucune notion, relation, ressource ou agent de la cartographie
   n'existe seulement dans le JavaScript de présentation.
-- Le statut des agents dit honnêtement l'avancement : 18 actifs sur 62 au moment de la décision ; les branches A–F les
-  font passer de « suggéré » à « actif » au fil des PR E à G.
+- Le statut des agents dit honnêtement l'avancement : 18 actifs sur 62 au moment de la décision ; après les PR E à G,
+  30 fiches d'agents sur 40 sont actives, 8 préparées et 2 suggérées (EPI, Tuteur Labs), plus les 22 professeurs.
 - Pas de nouveau service ni de nouvelle base : coût et conformité inchangés.
 
 ## Alternatives écartées

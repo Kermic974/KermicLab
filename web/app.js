@@ -38,6 +38,7 @@ import * as conversations from "./conversations.js";
 import * as progressionAgents from "./progression-agents.js";
 import * as suivi from "./suivi.js";
 import * as retention from "./retention.js";
+import * as univers from "./univers.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
@@ -1497,6 +1498,7 @@ function rafraichirFamilleCompte() {
   }
   marquerNavigation(sectionDe(etat.ecran));
   rendreMenuEspaces();
+  rendreUnivers();
   $("#famille-compte-solo").hidden = !m || !!m.parent || !!m.enfant;
   $("#famille-compte-statut").textContent = !lie ? t("fcNonLie")
     : !m ? t("fcIndisponible")
@@ -5722,6 +5724,7 @@ async function chargerCatalogue() {
   rafraichirTableau();
   chargerEquipe();
   chargerAgents();
+  chargerSpheres();
   rendreBoussole();
   void chargerLabs();
 }
@@ -5740,6 +5743,69 @@ async function chargerAgents() {
   }
   // Une mention saisie avant le chargement est reconnue dès qu'il arrive.
   for (const m of etat.saisiesMentions) m.rafraichir();
+  rendreHub();
+}
+
+/* ---------- Hub Lia & 12 univers (ADR 0050, lot G) ---------- */
+
+async function chargerSpheres() {
+  try {
+    const r = await fetch("spheres.json");
+    const d = r.ok ? await r.json() : null;
+    etat.spheres = Array.isArray(d?.spheres) ? d.spheres.filter((x) => /^[a-z-]+$/.test(x.id) && /^#[0-9a-f]{6}$/i.test(x.couleur)) : [];
+  } catch { etat.spheres = []; }
+  rendreUnivers();
+}
+
+/** Les 12 univers : chaque bouton mène à un écran réel (et à sa section, le cas échéant). */
+function rendreUnivers() {
+  const grille = $("#univers-grille");
+  if (!grille || !etat.spheres?.length) return;
+  const liste = univers.universPour({ parent: !!familleEtat.moi?.parent, professeur: profActif() }, etat.spheres);
+  grille.replaceChildren(...liste.map((u) => {
+    const b = element("button", { classe: "univers", attributs: { type: "button", "data-nav": u.nav, "data-univers": u.id } });
+    if (u.couleur) b.style.setProperty("--univers", u.couleur);
+    b.append(element("span", { classe: "univers-num", texte: String(u.num ?? ""), attributs: { "aria-hidden": "true" } }),
+      element("span", { classe: "univers-textes" }));
+    b.lastChild.append(element("strong", { texte: t(`univers_${u.id}`) }), element("span", { classe: "doux petit", texte: t(`universAide_${u.id}`) }));
+    if (u.ancre) b.addEventListener("click", () => requestAnimationFrame(() => document.getElementById(u.ancre)?.scrollIntoView({ block: "start" })));
+    return b;
+  }));
+  $("#univers-accueil").hidden = false;
+}
+
+/** Équipe disponible (agents mentionnables) et conversations récentes, sous la question de l'accueil. */
+function rendreHub() {
+  const zone = $("#hub-equipe");
+  if (!zone) return;
+  const agentsDispo = (etat.agents?.agents ?? []).filter((a) => a.type === "agent" && a.mentionnable && a.active !== false).slice(0, 6);
+  const groupeProfs = etat.agents?.groupes.find((g) => g.id === "professeurs");
+  zone.replaceChildren(...[...agentsDispo, ...(groupeProfs ? [{ ...groupeProfs, nom: t("hubProfesseurs") }] : [])].map((a) => {
+    const b = element("button", { classe: "puce hub-agent", attributs: { type: "button", "data-hub-mention": a.mention ?? a.id } });
+    if (a.type === "agent") b.append(avatarAuteur(a.id));
+    b.append(element("span", { texte: a.nom ?? a.id }));
+    b.addEventListener("click", () => {
+      const champ = $("#question-accueil");
+      const mention = `@${a.mention ?? a.id} `;
+      if (!champ.value.includes(mention)) champ.value = `${mention}${champ.value}`.slice(0, Number(champ.maxLength) > 0 ? champ.maxLength : 500);
+      champ.dispatchEvent(new Event("input", { bubbles: true }));
+      champ.focus();
+    });
+    return b;
+  }));
+  const recentes = univers.conversationsRecentes(conversations.resume(etat.conversations));
+  $("#hub-recentes-bloc").hidden = !recentes.length;
+  $("#hub-recentes").replaceChildren(...recentes.map((f) => {
+    const li = element("li");
+    const b = element("button", { classe: "fil-entree hub-fil", attributs: { type: "button", "data-hub-fil": f.id } });
+    const textes = element("span", { classe: "fil-textes" });
+    textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: f.apercu }));
+    b.append(avatarAuteur(f.id), textes);
+    b.addEventListener("click", () => { etat.filOuvert = f.id; naviguer("conversations"); });
+    li.append(b);
+    return li;
+  }));
+  $("#hub-lia").hidden = !zone.childElementCount && !recentes.length;
 }
 
 /* ---------- Conversations avec les agents (sprint « Lia et l'équipe », lot 6, ADR 0049) ---------- */
@@ -5762,6 +5828,7 @@ function sauverConversations(c) {
   etat.conversations = conversations.normaliser(c);
   conversations.sauver(stockage(), etat.conversations);
   if (etat.ecran === "conversations") rendreConversations();
+  rendreHub();
 }
 
 /** Ajoute des messages datés à un fil. */
