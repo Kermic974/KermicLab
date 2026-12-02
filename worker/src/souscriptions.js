@@ -2,7 +2,7 @@
 // consommation, avec une hypothèse d'usage et une position de prix pour le sous-module financier.
 // Préparé, non appliqué : tant que CONTROLE_ACCES_ACTIF vaut false, aucune souscription ne limite le site.
 // Les offres et les hypothèses financières sont des réglages (table `reglages`, clés `souscriptions` et `finances`).
-import { lireConfiguration, parametreDuRegistre } from "./configuration.js";
+import { AGENTS_CONSULTABLES, MULTIPLICATEUR_GRANULARITE, clesAgent, lireConfiguration, parametreDuRegistre } from "./configuration.js";
 import { FONCTIONNALITES } from "./roles.js";
 import { BORNES_FINANCES, FINANCES_PAR_DEFAUT, estimerSouscription, repartitionFixes, validerFinances } from "../../web/admin/financier.js";
 
@@ -12,6 +12,22 @@ export const SOUSCRIPTION_TEST = "test";
 export const MAX_SOUSCRIPTIONS = 8;
 export const STATUTS_SOUSCRIPTION = Object.freeze(["projet", "active"]);
 export const MODES_PRIX = Object.freeze(["prix", "marge"]);
+export const EXPERIENCES_AGENTIQUES = Object.freeze(["essentiel", "accompagne", "premium"]);
+export const CLE_EXPERIENCE_AGENTIQUE = "__KERMICLAB_EXPERIENCE_AGENTIQUE";
+
+/** Modèles que le back-office peut différencier par offre, sans exposer ni secret ni fournisseur. */
+export const MODELES_SOUSCRIPTION = Object.freeze([
+  Object.freeze({ id: "tuteur-workers-ai", cle: "MODELE_WORKERS_AI", libelle: "Tuteur · premier modèle" }),
+  Object.freeze({ id: "tuteur-repli", cle: "MODELE_CHAT", libelle: "Tuteur · modèle de repli" }),
+  Object.freeze({ id: "defi", cle: "MODELE_DEFI", libelle: "Défis et positionnement" }),
+  Object.freeze({ id: "cahiers", cle: "MODELE_CAHIERS", libelle: "Cahiers enrichis" }),
+  Object.freeze({ id: "equipe", cle: "MODELE_EQUIPE", libelle: "Professeurs numériques" }),
+  Object.freeze({ id: "lia", cle: "MODELE_LIA", libelle: "Lia orchestratrice" }),
+  ...AGENTS_CONSULTABLES.map((id) => Object.freeze({ id: `agent-${id}`, cle: clesAgent(id).modele, libelle: `Avis agent · ${id}` }))
+]);
+const CLES_MODELES = new Set(MODELES_SOUSCRIPTION.map((m) => m.cle));
+const ALIAS_VALIDE = /^[A-Za-z0-9@][A-Za-z0-9@/._:-]{0,99}$/;
+const EXPERIENCE_PAR_DEFAUT = "essentiel";
 
 /** Limites de consommation : bornées par le paramètre du registre correspondant (ADR 0019). */
 export const LIMITES_CONSOMMATION = Object.freeze({
@@ -21,18 +37,22 @@ export const LIMITES_CONSOMMATION = Object.freeze({
  * Limites de structure (comptes rattachés) : déclarées par l'offre, pas encore appliquées par l'Espace famille ni par
  * l'expérience Professeur. 0 = non inclus.
  */
-export const LIMITES_STRUCTURE = Object.freeze({ enfantsMax: [0, 10], classesMax: [0, 30], elevesMax: [0, 1000] });
+export const LIMITES_STRUCTURE = Object.freeze({
+  enfantsMax: [0, 10 * MULTIPLICATEUR_GRANULARITE],
+  classesMax: [0, 30 * MULTIPLICATEUR_GRANULARITE],
+  elevesMax: [0, 1000 * MULTIPLICATEUR_GRANULARITE]
+});
 /**
  * Plafonds mensuels, en plus des limites par jour : `cahiersMois` borne le nombre de cahiers IA sur un mois
  * (« 1 par jour, 5 par mois »). 0 = sans plafond mensuel. Déclarés par l'offre et comptés par l'estimation financière ;
  * pas encore appliqués (nouvelle table de quota, ADR 0031).
  */
-export const LIMITES_MENSUELLES = Object.freeze({ cahiersMois: [0, 155] });
+export const LIMITES_MENSUELLES = Object.freeze({ cahiersMois: [0, 155 * MULTIPLICATEUR_GRANULARITE] });
 /**
  * Équipe professorale (ADR 0047) : échanges par jour avec un professeur numérique, appliqués par sa route (plafonnés
  * par EQUIPE_ECHANGES_JOUR). Une offre enregistrée avant cette limite prend la valeur de l'offre pressentie, sinon 0.
  */
-export const LIMITES_EQUIPE = Object.freeze({ equipeJour: [0, 100] });
+export const LIMITES_EQUIPE = Object.freeze({ equipeJour: [0, 100 * MULTIPLICATEUR_GRANULARITE] });
 
 const ID_SOUSCRIPTION = /^[a-z][a-z0-9-]{1,20}$/;
 const texteCourt = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -57,27 +77,37 @@ export const SOUSCRIPTIONS_PAR_DEFAUT = Object.freeze([
     id: SOUSCRIPTION_GRATUITE, libelle: "Gratuit", description: "Découverte : catalogue, jeux et tuteur IA dans la limite du quota gratuit.",
     statut: "projet", role: "visiteur", fonctionnalites: BASE,
     limites: { cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
+    experience: "essentiel", modeles: {},
     usage: { joursActifsMois: 6, tauxUtilisation: 40, utilisateursCibles: 150 },
     prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0 }
   },
   {
     id: "solo", libelle: "Solo", description: "Un apprenant : tuteur IA étendu, défis et cahiers générés.",
     statut: "projet", role: "visiteur", fonctionnalites: [...BASE, ...IA],
-    limites: { tokensSession: 2000, tokensAppel: 500, defisJour: 5, cahiersJour: 1, cahiersMois: 0, equipeJour: 20, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
+    limites: { tokensSession: 2500, tokensAppel: 750, defisJour: 8, cahiersJour: 2, cahiersMois: 8, equipeJour: 30, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
+    experience: "accompagne", modeles: { MODELE_DEFI: "custom/sonnet-5-5" },
     usage: { joursActifsMois: 12, tauxUtilisation: 30, utilisateursCibles: 25 },
     prix: { mode: "prix", prixMensuelHT: 4.99, margeCible: 60, remiseAnnuelle: 17 }
   },
   {
     id: "parent", libelle: "Parent", description: "Une famille : Espace famille, profils des enfants, suivi et cahiers assignés.",
     statut: "projet", role: "parent", fonctionnalites: [...BASE, ...IA, "famille"],
-    limites: { tokensSession: 2000, tokensAppel: 500, defisJour: 8, cahiersJour: 1, cahiersMois: 5, equipeJour: 30, enfantsMax: 4, classesMax: 0, elevesMax: 0 },
+    limites: { tokensSession: 3500, tokensAppel: 1000, defisJour: 12, cahiersJour: 2, cahiersMois: 10, equipeJour: 60, enfantsMax: 12, classesMax: 0, elevesMax: 0 },
+    experience: "premium", modeles: {
+      MODELE_LIA: "custom/sonnet-5-5",
+      MODELE_AGENT_ORIENTATION: "custom/sonnet-5-5", MODELE_AGENT_CONSEILLER_DYS: "custom/sonnet-5-5"
+    },
     usage: { joursActifsMois: 15, tauxUtilisation: 30, utilisateursCibles: 20 },
     prix: { mode: "prix", prixMensuelHT: 7.99, margeCible: 60, remiseAnnuelle: 17 }
   },
   {
     id: "professeur", libelle: "Professeur", description: "Un enseignant : classes, liens d'invitation, suivi des élèves et relecture des contributions.",
     statut: "projet", role: "prof", fonctionnalites: [...BASE, ...IA, "professeur", "contributions.proposer", "contributions.relire"],
-    limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 3, cahiersMois: 0, equipeJour: 40, enfantsMax: 0, classesMax: 8, elevesMax: 240 },
+    limites: { tokensSession: 12000, tokensAppel: 4000, defisJour: 50, cahiersJour: 15, cahiersMois: 150, equipeJour: 400, enfantsMax: 0, classesMax: 40, elevesMax: 1200 },
+    experience: "premium", modeles: {
+      MODELE_EQUIPE: "custom/sonnet-5-5", MODELE_LIA: "custom/sonnet-5-5",
+      ...Object.fromEntries(AGENTS_CONSULTABLES.map((id) => [clesAgent(id).modele, "custom/sonnet-5-5"]))
+    },
     usage: { joursActifsMois: 18, tauxUtilisation: 30, utilisateursCibles: 5 },
     prix: { mode: "marge", prixMensuelHT: 0, margeCible: 60, remiseAnnuelle: 17 }
   },
@@ -86,7 +116,11 @@ export const SOUSCRIPTIONS_PAR_DEFAUT = Object.freeze([
     // projet », donc choisie seulement pendant la phase de libre choix (SOUSCRIPTIONS_LIBRE_CHOIX) et jamais facturée.
     id: SOUSCRIPTION_TEST, libelle: "Test", description: "Offre de test : toutes les fonctionnalités et tous les agents, pour l'équipe et les testeurs.",
     statut: "projet", role: "prof", fonctionnalites: [...FONCTIONNALITES],
-    limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 5, cahiersMois: 0, equipeJour: 100, enfantsMax: 10, classesMax: 30, elevesMax: 1000 },
+    limites: { tokensSession: 50000, tokensAppel: 25000, defisJour: 500, cahiersJour: 250, cahiersMois: 7750, equipeJour: 5000, enfantsMax: 500, classesMax: 1500, elevesMax: 50000 },
+    experience: "premium", modeles: {
+      MODELE_DEFI: "custom/sonnet-5-5", MODELE_EQUIPE: "custom/opus-5-5", MODELE_LIA: "custom/opus-5-5",
+      ...Object.fromEntries(AGENTS_CONSULTABLES.map((id) => [clesAgent(id).modele, "custom/opus-5-5"]))
+    },
     usage: { joursActifsMois: 10, tauxUtilisation: 20, utilisateursCibles: 0 }, // offre interne : aucune part des coûts fixes
     prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0 }
   }
@@ -122,6 +156,12 @@ export function validerSouscription(id, brut, { roles = [] } = {}) {
   // `roles` à null (relecture des réglages) : seul le format est vérifié ; l'existence l'est à l'enregistrement.
   if (roles === null ? !/^[a-z][a-z0-9-]{1,30}$/.test(role) : !roles.includes(role)) return { ok: false, code: "role-inconnu" };
   const fonctionnalites = [...new Set((Array.isArray(brut?.fonctionnalites) ? brut.fonctionnalites : []).filter((f) => FONCTIONNALITES.includes(f)))];
+  const experience = EXPERIENCES_AGENTIQUES.includes(brut?.experience) ? brut.experience : EXPERIENCE_PAR_DEFAUT;
+  const modeles = {};
+  for (const [cle, valeur] of Object.entries(brut?.modeles ?? {})) {
+    if (!CLES_MODELES.has(cle) || typeof valeur !== "string" || !ALIAS_VALIDE.test(valeur.trim())) return { ok: false, code: `modele-invalide:${cle}` };
+    modeles[cle] = valeur.trim();
+  }
 
   const limites = {};
   for (const champ of Object.keys(LIMITES_CONSOMMATION)) {
@@ -157,7 +197,7 @@ export function validerSouscription(id, brut, { roles = [] } = {}) {
     prix[champ] = Math.round(v * 100) / 100;
   }
 
-  return { ok: true, souscription: { id, libelle, description: texteCourt(brut?.description, 200), statut, role, fonctionnalites, limites, usage, prix } };
+  return { ok: true, souscription: { id, libelle, description: texteCourt(brut?.description, 200), statut, role, fonctionnalites, experience, modeles, limites, usage, prix } };
 }
 
 /** Valide une liste enregistrée (relecture des réglages) : une entrée invalide invalide la liste. */
@@ -181,6 +221,7 @@ export function depuisNiveaux(niveaux) {
   const gratuite = SOUSCRIPTIONS_PAR_DEFAUT[0];
   return [gratuite, ...niveaux.map((n) => ({
     id: n.id, libelle: n.libelle, description: "", statut: "projet", role: "visiteur", fonctionnalites: [...FONCTIONNALITES],
+    experience: EXPERIENCE_PAR_DEFAUT, modeles: {},
     limites: { tokensSession: n.tokensSession, tokensAppel: n.tokensAppel, defisJour: n.defisJour, cahiersJour: n.cahiersJour, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 },
     usage: { joursActifsMois: 12, tauxUtilisation: 50, utilisateursCibles: 0 },
     prix: { mode: "prix", prixMensuelHT: 0, margeCible: 60, remiseAnnuelle: 0 }
@@ -194,6 +235,24 @@ export function depuisNiveaux(niveaux) {
 export function limitesEffectives(souscription, config) {
   if (souscription.id !== SOUSCRIPTION_GRATUITE) return souscription.limites;
   return { ...souscription.limites, ...Object.fromEntries(Object.entries(LIMITES_CONSOMMATION).map(([champ, cle]) => [champ, config[cle]])) };
+}
+
+/**
+ * Environnement dérivé pour une offre : seuls ses modèles et son niveau d'expérience sont surchargés.
+ * Les secrets, bindings, instructions et garde-fous du déploiement restent hérités.
+ */
+export function envPourOffre(env, offre) {
+  if (!offre) return env;
+  const derive = Object.create(env);
+  for (const [champ, cle] of Object.entries(LIMITES_CONSOMMATION)) {
+    const valeur = offre.limites?.[champ];
+    if (Number.isInteger(valeur)) derive[cle] = String(valeur);
+  }
+  for (const [cle, valeur] of Object.entries(offre.modeles ?? {})) {
+    if (CLES_MODELES.has(cle) && ALIAS_VALIDE.test(String(valeur))) derive[cle] = valeur;
+  }
+  derive[CLE_EXPERIENCE_AGENTIQUE] = EXPERIENCES_AGENTIQUES.includes(offre.experience) ? offre.experience : EXPERIENCE_PAR_DEFAUT;
+  return derive;
 }
 
 /**

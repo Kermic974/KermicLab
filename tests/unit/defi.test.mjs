@@ -116,7 +116,7 @@ test("défi : sans consentement IA, IA coupée ou sans binding → banque fixe, 
     assert.deepEqual(donnees.defis, []);
   }
   assert.equal(cookie, "");
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM defis_llm").get().n, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM defis_llm_v2").get().n, 0);
 });
 
 test("défi : quota de 3 générations par session, puis banque fixe ; la variable DEFI_GENERATIONS_JOUR le règle", async () => {
@@ -132,7 +132,8 @@ test("défi : quota de 3 générations par session, puis banque fixe ; la variab
   assert.equal(env.AI.appels.length, 3);
   assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "1" }), 1);
   assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "0" }), 0);
-  assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "99" }), 10);
+  assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "99" }), 99);
+  assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "999" }), 500);
   assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "beaucoup" }), 3);
   assert.equal(generationsDefiParJour({}), 3);
 });
@@ -154,7 +155,7 @@ test("défi : panne du fournisseur ou JSON inutilisable → banque fixe, génér
   r = await defi({ langue: "fr", utiliserLlm: true });
   assert.equal(r.donnees.raison, "sortie-invalide");
   assert.equal(r.donnees.quota.utilisees, 2);
-  assert.equal(env.DB.sqlite.prepare("SELECT en_cours FROM defis_llm").get().en_cours, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT en_cours FROM defis_llm_v2").get().en_cours, 0);
 });
 
 test("défi : les défis invalides, liés ou non modérés sont retirés (la page complète avec sa banque)", async () => {

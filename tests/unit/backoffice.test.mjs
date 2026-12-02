@@ -504,7 +504,7 @@ test("harness : modèles, budgets et quotas modifiés à chaud, dans les bornes,
   assert.deepEqual(harness.surcharges, []);
   assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale", "lia-orchestratrice", "avis-metiers", "avis-orientation", "avis-conseiller-dys", "avis-epi", "avis-tuteur-labs"]);
 
-  const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 5000, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
+  const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 200001, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
   assert.equal(refus.statut, 400);
   assert.deepEqual(refus.donnees.details, { LIMITE_TOKENS_SESSION: "hors-bornes", MODELE_CHAT: "alias-invalide", SECRET_INCONNU: "parametre-inconnu" });
   assert.deepEqual((await admin("GET", "/harness")).donnees.surcharges, [], "une saisie refusée n'enregistre rien");
@@ -563,7 +563,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
   const premium = { libelle: "Premium", statut: "projet", role: "parent", fonctionnalites: ["chat", "famille", "inconnue"],
     limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 5, enfantsMax: 6 }, usage: { joursActifsMois: 20, tauxUtilisation: 50 },
     prix: { mode: "prix", prixMensuelHT: 9.99, margeCible: 0, remiseAnnuelle: 20 } };
-  assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, limites: { ...premium.limites, tokensSession: 9000 } })).donnees.erreur, "hors-bornes:tokensSession");
+  assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, limites: { ...premium.limites, tokensSession: 200001 } })).donnees.erreur, "hors-bornes:tokensSession");
   assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, role: "fantome" })).donnees.erreur, "role-inconnu");
   assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, usage: { joursActifsMois: 40, tauxUtilisation: 50 } })).donnees.erreur, "hors-bornes:joursActifsMois");
   assert.equal((await admin("PUT", "/souscriptions/premium", premium)).statut, 201);
@@ -576,7 +576,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
 
   // « Gratuit » (ADR 0034) : tous les champs modifiables ; ses limites de consommation sont écrites dans le registre
   // (Harness), avec ses bornes (plafond de la table de quota compris). Jamais supprimé.
-  const gratuitBrut = { ...etat.souscriptions[0], limites: { ...etat.souscriptions[0].limites, tokensSession: 4000 }, prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0, prixAnnuelHT: 0 } };
+  const gratuitBrut = { ...etat.souscriptions[0], limites: { ...etat.souscriptions[0].limites, tokensSession: 200001 }, prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0, prixAnnuelHT: 0 } };
   assert.deepEqual((await admin("PUT", "/souscriptions/gratuit", gratuitBrut)).donnees, { erreur: "hors-bornes:tokensSession" }, "au-delà du plafond de la table de quota");
   assert.equal((await admin("PUT", "/souscriptions/gratuit", { ...gratuitBrut, limites: { ...gratuitBrut.limites, tokensSession: 800 }, prix: { ...gratuitBrut.prix, prixMensuelHT: 1.5 } })).statut, 200);
   const gratuite = (await admin("GET", "/souscriptions")).donnees.souscriptions[0];
@@ -675,7 +675,7 @@ test("À petits pas : réglages privés modifiables à chaud et refus hors borne
   assert.equal((await admin("PUT", "/harness/parametres", { valeurs })).statut, 200);
   const module = (await admin("GET", "/harness")).donnees.configuration.modules.find(m => m.id === "petits-pas");
   for (const [cle, valeur] of Object.entries(valeurs)) assert.equal(module.parametres.find(p => p.cle === cle).valeur, valeur);
-  assert.equal((await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_PETITS_PAS_OPUS: 16001 } })).statut, 400);
+  assert.equal((await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_PETITS_PAS_OPUS: 128001 } })).statut, 400);
   assert.doesNotMatch(JSON.stringify(await publique("/api/llm/status")), /PETITS_PAS/);
 });
 

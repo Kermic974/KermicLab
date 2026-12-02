@@ -18,7 +18,7 @@ import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmAc
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
-import { intentionConversation, intentionGuide } from "./conversation.js";
+import { intentionConversation, intentionGuide, suiviConversationnelAutorise } from "./conversation.js";
 import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { CLE_TRANCHE, configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
@@ -40,6 +40,7 @@ import { statutLia, traiterLia } from "./lia-llm.js";
 import { noterExecution, noterPassage } from "./agents-observes.js";
 import { attributionDuCompte } from "./attributions.js";
 import { accesAutorise, listerRoles, listerStrategies } from "./roles.js";
+import { envPourOffre, limitesEffectives } from "./souscriptions.js";
 import { creerRegistre } from "../../web/experiences.js";
 import {
   HARNESS_DEFI, SCHEMA_DEFI, codeErreurFournisseur, melangerChoix, perimetreDefi, generationsDefiParJour, generationsDefiUtilisees, libererGenerationDefi,
@@ -223,6 +224,20 @@ function urlMaquette(requete, id, langue) {
   return `${new URL(requete.url).origin}/maquettes/${id}?lang=${langue}`;
 }
 
+/** Offre effective d'un compte connecté, sans imposer la connexion aux visiteurs du catalogue. */
+async function environnementIaDeLaRequete(requete, env) {
+  try {
+    const session = await compteDeSession(requete, env);
+    if (!session?.compteId) return { env, offre: null };
+    const reglages = reglagesDe(env);
+    const attribution = await attributionDuCompte(env, "compte-local", session.compteId, { reglages });
+    const offre = reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? null;
+    return { env: envPourOffre(env, offre), offre };
+  } catch {
+    return { env, offre: null };
+  }
+}
+
 /**
  * Réponse à « Me positionner … » : carte qui préremplit le configurateur du test sur l'appareil avec les cibles
  * repérées (identifiants publics). Rien du message n'est gardé ; la cible reste modifiable avant de commencer.
@@ -366,6 +381,8 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   const utiliserLlm = corps?.utiliserLlm === true;
   const tailleMax = lireConfiguration(env).TAILLE_MAX_MESSAGE;
   const tuteurActif = llmActive(env) && skillActif(env, "tuteur");
+  const contexteIa = utiliserLlm && tuteurActif ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
+  const envIa = contexteIa.env;
 
   if (!message) return { statut: 400, donnees: { type: "refus", texte: t().vide } };
   if (message.length > tailleMax) {
@@ -399,12 +416,12 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
     if (tuteurActif) {
       try {
         if (utiliserLlm) {
-          cookie = await definirContexteLlm(requete, env, idLocal);
+          cookie = await definirContexteLlm(requete, envIa, idLocal);
           donnees.suggestions = relancesContexte(langue);
         } else {
-          const session = await lireSessionLlm(requete, env);
+          const session = await lireSessionLlm(requete, envIa);
           if (session) {
-            await env.DB.prepare("UPDATE sessions_llm SET maquette_id = ? WHERE id = ?")
+            await env.DB.prepare("UPDATE sessions_llm_v2 SET maquette_id = ? WHERE id = ?")
               .bind(idLocal, session.id).run();
           }
         }
@@ -440,7 +457,13 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
 
   // Seules des relances fermées sur une page déjà servie sont admises : un ID ou
   // un historique fournis par le navigateur ne suffisent jamais à autoriser l'IA.
-  const suivi = questionDeSuivi(message);
+  let suivi = questionDeSuivi(message);
+  let sessionLlm = null;
+  if (!suivi && utiliserLlm && tuteurActif) {
+    try { sessionLlm = await lireSessionLlm(requete, envIa); } catch { sessionLlm = null; }
+    // IA activée + notion réellement ouverte : une relance pédagogique courte est admise, jamais une consigne méta.
+    if (sessionLlm && suiviConversationnelAutorise(message)) suivi = message;
+  }
   if (!suivi) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "hors-perimetre-llm" }));
     return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
@@ -452,14 +475,14 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   let reponse;
   let documents;
   try {
-    const session = await lireSessionLlm(requete, env);
+    const session = sessionLlm ?? await lireSessionLlm(requete, envIa);
     if (!session) {
       return { statut: 428, donnees: { type: "refus", texte: t().sessionLlmRequise } };
     }
     // Lia V4 : la page de la session et ses prérequis, en passages numérotés que le modèle doit citer.
-    documents = documentsTuteur(catalogueDe(env), session.maquette_id, langue, origine, lireConfiguration(env).DOCUMENTS_TUTEUR);
+    documents = documentsTuteur(catalogueDe(env), session.maquette_id, langue, origine, lireConfiguration(envIa).DOCUMENTS_TUTEUR);
     if (!documents) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
-    reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, documents }, clientClaude);
+    reponse = await interrogerTuteur(envIa, session, { message: `${suivi} (${langue})`, documents }, clientClaude);
   } catch {
     console.error("llm contrôle de quota ou fournisseur indisponible");
     ctx.waitUntil(journaliser(env, { type: "erreur", langue, detail: "llm" }));
@@ -696,10 +719,15 @@ async function traiterDefi(requete, env, ctx) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { defis: [] } }; }
   const langue = langueValide(corps?.langue);
+  const contexteIa = corps?.utiliserLlm === true ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
+  const envIa = contexteIa.env;
   // Tests de positionnement (ADR 0048) : mêmes défis IA sur une seule notion, QCM et vrai-faux, quota séparé.
   const positionnement = corps?.usage === "positionnement";
   const perimetre = perimetreDefi(catalogueDe(env), positionnement ? { notion: corps?.notion, formats: ["qcm", "vrai-faux"] } : corps ?? {});
-  const limite = positionnement ? lireConfiguration(env).POSITIONNEMENT_GENERATIONS_JOUR : generationsDefiParJour(env);
+  const configBase = lireConfiguration(envIa);
+  const limitesOffre = contexteIa.offre ? limitesEffectives(contexteIa.offre, configBase) : null;
+  const limite = positionnement ? Math.min(configBase.POSITIONNEMENT_GENERATIONS_JOUR, limitesOffre?.defisJour ?? configBase.POSITIONNEMENT_GENERATIONS_JOUR)
+    : Math.min(generationsDefiParJour(envIa), limitesOffre?.defisJour ?? generationsDefiParJour(envIa));
   const banque = (raison, quota = { limite, utilisees: 0, restantes: limite }) => {
     ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: positionnement ? "positionnement-banque" : "banque", detail: raison }));
     return { statut: 200, donnees: { source: "banque", raison, defis: [], quota } };
@@ -711,7 +739,7 @@ async function traiterDefi(requete, env, ctx) {
   if (!tirages.length || (positionnement && !perimetre.notion)) return banque("perimetre-vide");
   let session, cookie;
   try {
-    ({ session, cookie } = await sessionSansPage(requete, env, SESSION_DEFI));
+    ({ session, cookie } = await sessionSansPage(requete, envIa, SESSION_DEFI));
   } catch {
     console.error("llm session défi indisponible");
     return banque("ia-indisponible");
@@ -732,7 +760,7 @@ async function traiterDefi(requete, env, ctx) {
     return avecCookie(banque("quota", { limite, utilisees: deja, restantes: Math.max(0, limite - deja) }));
   }
   const quota = { limite, utilisees, restantes: Math.max(0, limite - utilisees) };
-  const config = lireConfiguration(env);
+  const config = lireConfiguration(envIa);
   const demande = {
     system: promptDefi(langue), message: messageDefi(catalogueDe(env), tirages, langue),
     schema: SCHEMA_DEFI, maxTokens: config.MAX_TOKENS_DEFI
@@ -740,8 +768,8 @@ async function traiterDefi(requete, env, ctx) {
   // L'alias (custom/haiku) d'abord, puis Workers AI (gratuit, sans clé) si l'alias échoue ou ne produit aucun défi
   // valide. Les deux essais comptent pour une seule génération du quota.
   const fournisseurs = [
-    { nom: "cloudflare-ai-gateway", modele: config.MODELE_DEFI, appeler: () => appelerAliasGateway(env, demande) },
-    { nom: "cloudflare-workers-ai", modele: config.MODELE_WORKERS_AI, appeler: () => appelerWorkersAI(env, { ...demande, skill: "defi-express" }) }
+    { nom: "cloudflare-ai-gateway", modele: config.MODELE_DEFI, appeler: () => appelerAliasGateway(envIa, demande) },
+    { nom: "cloudflare-workers-ai", modele: config.MODELE_WORKERS_AI, appeler: () => appelerWorkersAI(envIa, { ...demande, skill: "defi-express" }) }
   ];
   const echecs = [];
   let generation, fournisseur, defis = [];
@@ -804,7 +832,11 @@ async function traiterCahier(requete, env, ctx) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { source: "aucune", raison: "demande-invalide", cahier: null } }; }
   const langue = langueValide(corps?.langue);
-  const limite = generationsCahierParJour(env);
+  const contexteIa = corps?.utiliserLlm === true ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
+  const envIa = contexteIa.env;
+  const configBase = lireConfiguration(envIa);
+  const limitesOffre = contexteIa.offre ? limitesEffectives(contexteIa.offre, configBase) : null;
+  const limite = Math.min(generationsCahierParJour(envIa), limitesOffre?.cahiersJour ?? generationsCahierParJour(envIa));
   const sansIa = (raison, quota = { limite, utilisees: 0, restantes: limite }, statut = 200) => {
     ctx.waitUntil(journaliser(env, { type: "cahier", langue, routage: "catalogue", detail: raison }));
     return { statut, donnees: { source: "aucune", raison, cahier: null, quota } };
@@ -812,10 +844,10 @@ async function traiterCahier(requete, env, ctx) {
   const demande = lireDemandeCahier(catalogueDe(env), corps);
   if (!demande) return sansIa("demande-invalide", undefined, 400);
   if (corps?.utiliserLlm !== true) return sansIa("ia-inactive");
-  if (!cahierIaPossible(env)) return sansIa("ia-indisponible");
+  if (!cahierIaPossible(envIa)) return sansIa("ia-indisponible");
   let session, cookie;
   try {
-    ({ session, cookie } = await sessionSansPage(requete, env, SESSION_CAHIER));
+    ({ session, cookie } = await sessionSansPage(requete, envIa, SESSION_CAHIER));
   } catch {
     console.error("llm session cahier indisponible");
     return sansIa("ia-indisponible");
@@ -833,10 +865,10 @@ async function traiterCahier(requete, env, ctx) {
     return avecCookie(sansIa("quota", { limite, utilisees: deja, restantes: Math.max(0, limite - deja) }));
   }
   const quota = { limite, utilisees, restantes: Math.max(0, limite - utilisees) };
-  const config = lireConfiguration(env);
+  const config = lireConfiguration(envIa);
   let generation, cahier = null, echec = null;
   try {
-    generation = await appelerAliasGateway(env, {
+    generation = await appelerAliasGateway(envIa, {
       system: promptCahier(langue), message: messageCahier(catalogueDe(env), demande, langue),
       schema: SCHEMA_CAHIER, maxTokens: config.MAX_TOKENS_CAHIERS, cleModele: "MODELE_CAHIERS", nomSchema: "cahier"
     });

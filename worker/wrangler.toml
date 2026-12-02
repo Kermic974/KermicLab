@@ -25,17 +25,17 @@ LIMITE_PAR_MINUTE = "20"       # 1 à 120
 # Tuteur et boîte à idées (ADR 0016)
 MODELE_WORKERS_AI = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 MODELE_CHAT = "claude-haiku-5-5"
-LIMITE_TOKENS_SESSION = "1000" # 200 à 4000
-MAX_TOKENS_APPEL = "500"       # 100 à 1000, jamais plus que LIMITE_TOKENS_SESSION
+LIMITE_TOKENS_SESSION = "1000" # 200 à 200000
+MAX_TOKENS_APPEL = "500"       # 100 à 50000, jamais plus que LIMITE_TOKENS_SESSION
 DOCUMENTS_TUTEUR = "2"         # 1 à 3 : la page ouverte, puis ses prérequis, en passages numérotés (ADR 0046)
 # Défi express (ADR 0018) : alias de modèle AI Gateway et générations IA par session de 24 h.
 MODELE_DEFI = "custom/haiku"
-DEFI_GENERATIONS_JOUR = "3"    # 0 à 10
-MAX_TOKENS_DEFI = "2000"       # 500 à 3000 ; 2000 : place pour la vérification interne de chaque défi
-POSITIONNEMENT_GENERATIONS_JOUR = "2" # 0 à 5 : questions IA des tests de positionnement, quota séparé (ADR 0048)
+DEFI_GENERATIONS_JOUR = "3"    # 0 à 500
+MAX_TOKENS_DEFI = "2000"       # 500 à 128000 ; 2000 : place pour la vérification interne de chaque défi
+POSITIONNEMENT_GENERATIONS_JOUR = "2" # 0 à 250 : questions IA des tests, quota séparé (ADR 0048)
 # Mes cahiers : alias de modèle AI Gateway, générations IA par session de 24 h et budget de sortie par génération.
 MODELE_CAHIERS = "custom/sonnet-5-5"
-CAHIERS_GENERATIONS_JOUR = "2" # 0 à 5
+CAHIERS_GENERATIONS_JOUR = "2" # 0 à 250
 MAX_TOKENS_CAHIERS = "100000"  # 1000 à 128000
 # Back-office (ADR 0026) : ces valeurs se règlent aussi à chaud dans /admin/ (écran Harness), dans les mêmes bornes.
 CONTROLE_ACCES_ACTIF = "false"        # bêta : rôles et stratégies préparés, toutes les fonctionnalités ouvertes à tous
@@ -49,22 +49,22 @@ CONSERVATION_SIGNAUX_JOURS = "30"     # 7 à 90
 CONSERVATION_TELEMETRIE_JOURS = "90"  # 7 à 365
 ASSISTANT_UTILISATEURS_ACTIF = "true" # assistant IA de l'écran Utilisateurs (ADR 0035) : propose, l'administrateur applique
 MODELE_ASSISTANT = "custom/haiku"     # alias de modèle AI Gateway de l'assistant
-MAX_TOKENS_ASSISTANT = "2000"         # 500 à 4000 tokens par proposition
+MAX_TOKENS_ASSISTANT = "2000"         # 500 à 128000 tokens par proposition
 # Équipe professorale (ADR 0047) : activée (ADR 0050 §8) ; Claude Haiku via l'alias AI Gateway, réservée à une souscription « ia.equipe ».
 EQUIPE_PROFESSORALE_ACTIVE = "true"
 EQUIPE_AGENTS_ACTIFS = "prof-cp,prof-ce1,prof-ce2,prof-cm1,prof-cm2,prof-college-maths,prof-college-francais,prof-college-histoire-geo,prof-college-svt,prof-college-physique-chimie,prof-college-technologie,prof-college-anglais,prof-college-arts,prof-college-eps,prof-lycee-maths,prof-lycee-francais,prof-lycee-philosophie,prof-lycee-histoire-geo,prof-lycee-ses,prof-lycee-svt,prof-lycee-physique-chimie,prof-lycee-anglais"  # les 22 professeurs
 MODELE_EQUIPE = "custom/haiku"        # alias de modèle AI Gateway
-MAX_TOKENS_EQUIPE = "400"             # 150 à 1000 tokens par réponse
-EQUIPE_ECHANGES_JOUR = "30"           # 0 à 100 échanges par compte et par jour (plafond ; l'offre fixe la limite)
+MAX_TOKENS_EQUIPE = "400"             # 150 à 50000 tokens par réponse
+EQUIPE_ECHANGES_JOUR = "30"           # 0 à 5000 échanges par compte et par jour
 EQUIPE_HISTORIQUE_MAX = "6"           # 0 à 12 échanges précédents renvoyés au modèle
 EQUIPE_SAISIE_MAX_CP_CE1 = "120"      # 40 à 300 caractères au CP et au CE1
 # Lia et les agents (ADR 0049, activés ADR 0050 §8) : Claude Haiku via l'alias AI Gateway, souscription « ia.equipe ».
 LIA_IA_ACTIVE = "true"
 AGENTS_ACTIFS = "metiers,orientation,conseiller-dys,epi,tuteur-labs"  # agents à valider réservés aux offres « projet » (AGENTS_VALIDES)
 MODELE_LIA = "custom/haiku"           # alias de modèle AI Gateway
-MAX_TOKENS_LIA = "600"                # 200 à 1500 tokens par réponse de Lia
+MAX_TOKENS_LIA = "600"                # 200 à 75000 tokens par réponse de Lia
 MAX_CONSULTATIONS = "2"               # 0 à 2 agents consultés par message
-LIA_ECHANGES_JOUR = "30"              # 0 à 100 échanges par compte et par jour
+LIA_ECHANGES_JOUR = "30"              # 0 à 5000 échanges par compte et par jour
 # Campagne de charge (ADR 0049, lot 8) : inactive (multiplicateur 1). Se règle à chaud dans le back-office (Harness).
 TEST_CHARGE_MULTIPLICATEUR = "1"      # 1 à 50 : multiplie les seuls budgets de tokens
 # TEST_CHARGE_DEBUT, TEST_CHARGE_FIN (AAAA-MM-JJ, 30 jours au plus), TEST_CHARGE_BUDGET (devise des finances), TEST_CHARGE_PART_TEMOIN (%)
@@ -79,8 +79,8 @@ MAX_ENTREE_PETITS_PAS_HAIKU = "6000"
 MAX_ENTREE_PETITS_PAS_OPUS = "24000"
 PETITS_PAS_PLANS_HAIKU_JOUR = "5"
 PETITS_PAS_PLANS_OPUS_JOUR = "2"
-# INSTRUCTIONS_TUTEUR, INSTRUCTIONS_CADRAGE, INSTRUCTIONS_DEFI, INSTRUCTIONS_CAHIERS : instructions complémentaires
-# des harness (2000 caractères), vides par défaut, saisies dans le back-office.
+# INSTRUCTIONS_* : instructions complémentaires des harness (6000 caractères), avec des valeurs humaines par défaut,
+# modifiables dans le back-office sans pouvoir lever le socle de sécurité du code.
 # Hors registre
 GITHUB_REPO = "kermic974/KermicLab"
 ORIGINES_AUTORISEES = "https://www.kermiclab.online,https://kermiclab.online,https://kermiclab.pages.dev,http://localhost:8788"

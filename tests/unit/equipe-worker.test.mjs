@@ -72,7 +72,7 @@ test("souscriptions : « ia.equipe » dans Solo, Parent et Professeur, jamais da
   for (const id of ["solo", "parent", "professeur"]) assert.ok(offre(id).fonctionnalites.includes("ia.equipe"), id);
   const config = lireConfiguration({ EQUIPE_ECHANGES_JOUR: "25" });
   assert.equal(limiteEquipe(offre("gratuit"), config), 0);
-  assert.equal(limiteEquipe(offre("solo"), config), 20);
+  assert.equal(limiteEquipe(offre("solo"), config), 25);
   assert.equal(limiteEquipe(offre("professeur"), config), 25, "plafond du registre");
   assert.equal(limiteEquipe({ ...offre("solo"), fonctionnalites: ["chat"] }, config), 0);
 });
@@ -98,7 +98,7 @@ test("échange : Haiku par l'alias, prompt du serveur, données de l'élève dan
   assert.equal(r.statut, 200);
   assert.equal(r.donnees.reponse, REPONSE_VALIDE.reponse);
   assert.equal(r.donnees.agent, "prof-cm2");
-  assert.deepEqual(r.donnees.quota, { limite: 20, utilisees: 1, restantes: 19 });
+  assert.deepEqual(r.donnees.quota, { limite: 30, utilisees: 1, restantes: 29 });
   assert.deepEqual(r.donnees.action, { type: "aucune" });
   const [appel] = env.AI.appels;
   assert.equal(appel.modele, "custom/haiku");
@@ -156,7 +156,7 @@ test("non-conservation : ni la question, ni l'historique, ni la réponse ne sont
     const fuite = stocke.find(({ valeur }) => valeur.includes(canari));
     assert.equal(fuite, undefined, `« ${canari} » retrouvé dans ${fuite?.table}`);
   }
-  assert.equal(env.DB.sqlite.prepare("SELECT echanges FROM equipe_llm WHERE compte_id = ?").get(COMPTE).echanges, 2);
+  assert.equal(env.DB.sqlite.prepare("SELECT echanges FROM equipe_llm_v2 WHERE compte_id = ?").get(COMPTE).echanges, 2);
 });
 
 // ---------- Logique pure ----------

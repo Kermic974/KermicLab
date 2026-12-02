@@ -25,6 +25,8 @@ import { roleRelecteurDuCompte } from "./relectures.js";
 import { lireConfiguration } from "./configuration.js";
 import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
+import { reglagesDe } from "./reglages.js";
+import { envPourOffre, limitesEffectives } from "./souscriptions.js";
 
 export const PREFIXE = "/api/professeur/";
 const TAILLE_MAX_CORPS = 64 * 1024;
@@ -325,7 +327,11 @@ const resultatPublic = (r) => ({
 
 /** Cahiers rédigés par l'IA aujourd'hui pour ce professeur (plafond : CAHIERS_GENERATIONS_JOUR). */
 async function quotaCahiersProf(env, moi, iaCahier) {
-  const limite = iaCahier ? lireConfiguration(env).CAHIERS_GENERATIONS_JOUR : 0;
+  const attribution = await roleDuCompte(env, moi);
+  const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
+  const config = lireConfiguration(envPourOffre(env, offre));
+  const limiteOffre = offre ? limitesEffectives(offre, config).cahiersJour : config.CAHIERS_GENERATIONS_JOUR;
+  const limite = iaCahier ? Math.min(config.CAHIERS_GENERATIONS_JOUR, limiteOffre) : 0;
   const ligne = await env.DB.prepare("SELECT appels FROM professeurs_consommations WHERE prof_id = ? AND jour = ?").bind(moi, jourUtc()).first();
   const utilisees = ligne?.appels ?? 0;
   return { ia: iaCahier, limite, utilisees, restantes: Math.max(0, limite - utilisees) };
@@ -342,10 +348,13 @@ async function genererCahierProf(env, moi, catalogue, activite, { iaCahier, lang
     ON CONFLICT (prof_id, jour) DO UPDATE SET appels = appels + 1 WHERE appels < ?`).bind(moi, jourUtc(), limite).run();
   if (!(meta?.changes > 0)) return { cahier: null, raison: "quota" };
   let cahier = null, raison = "sortie-invalide", tokens = 0;
+  const attribution = await roleDuCompte(env, moi);
+  const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
+  const envIa = envPourOffre(env, offre);
   try {
-    const generation = await appelerAliasGateway(env, {
+    const generation = await appelerAliasGateway(envIa, {
       system: promptCahier(langue), message: messageCahier(catalogue, demande, langue),
-      schema: SCHEMA_CAHIER, maxTokens: lireConfiguration(env).MAX_TOKENS_CAHIERS, cleModele: "MODELE_CAHIERS", nomSchema: "cahier"
+      schema: SCHEMA_CAHIER, maxTokens: lireConfiguration(envIa).MAX_TOKENS_CAHIERS, cleModele: "MODELE_CAHIERS", nomSchema: "cahier"
     });
     tokens = Number.isSafeInteger(generation?.tokensSortie) ? generation.tokensSortie : 0;
     if (generation.refus) raison = "refus";

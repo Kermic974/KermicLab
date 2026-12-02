@@ -105,7 +105,8 @@ test("pseudonymisation imposée : Workers AI et Claude ne reçoivent jamais le m
     recuWorkers = entrees.messages;
     return { response: "{}", usage: { completion_tokens: 1 } };
   } } }, { system: "Consignes fixes", message: brut, schema: {}, maxTokens: 10 });
-  assert.equal(recuWorkers[0].content, "Consignes fixes", "le système (texte du serveur) n'est pas modifié");
+  assert.match(recuWorkers[0].content, /^Consignes fixes\n\nExpérience conversationnelle KermicLab/);
+  assert.match(recuWorkers[0].content, /reformulation simple/, "le harness par défaut enrichit le système du serveur");
   assert.equal(recuWorkers[1].content, "Je m'appelle [PRENOM_1], écris à [EMAIL_1] ou au [TELEPHONE_1]");
   assert.equal(w.pseudonymisations, 3);
   let recuClaude;

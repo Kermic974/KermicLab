@@ -6,15 +6,16 @@ export const HARNESS_LLM = harnessSkill("tuteur");
 
 /** Relances fermées du tuteur (V4 : trois nouvelles, toujours une liste fermée : aucun texte libre vers le modèle). */
 const RELANCES = {
-  fr: ["Explique plus simplement", "Donne-moi un exemple", "Propose un petit défi", "Raconte-moi une histoire", "Relie à la vraie vie", "Pose-moi une question piège"],
-  en: ["Explain more simply", "Give me an example", "Suggest a small challenge", "Tell me a story", "Connect it to real life", "Ask me a trick question"]
+  fr: ["Explique plus simplement", "Donne-moi un exemple", "Propose un petit défi", "Raconte-moi une histoire", "Relie à la vraie vie", "Pose-moi une question piège", "Aide-moi à vérifier", "Donne-moi une astuce pour retenir", "Quelles erreurs éviter ?"],
+  en: ["Explain more simply", "Give me an example", "Suggest a small challenge", "Tell me a story", "Connect it to real life", "Ask me a trick question", "Help me check my understanding", "Give me a memory tip", "What mistakes should I avoid?"]
 };
 /** Relances proposées à la fois. */
 const MAX_RELANCES_TUTEUR = 4;
 const QUESTIONS_SUIVI = new Map([
   ...Object.values(RELANCES).flat(),
   "plus simplement", "un exemple", "un défi", "donne-moi un exemple concret",
-  "peux-tu expliquer plus simplement ?", "more simply", "an example", "a challenge"
+  "peux-tu expliquer plus simplement ?", "vérifie ma compréhension", "quelle erreur éviter",
+  "more simply", "an example", "a challenge", "check my understanding", "a memory trick"
 ].map((question) => [normaliser(question), question]));
 
 export function questionDeSuivi(message) {

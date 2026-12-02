@@ -13,7 +13,34 @@ export const MODULES = Object.freeze(["general", "tuteur", "defi", "cahiers", "e
 /** Modules réservés au back-office (ADR 0026) : jamais exposés par `/api/llm/status`. */
 export const MODULES_ADMIN = Object.freeze(["acces", "securite", "assistant", "petits-pas", "charge"]);
 /** Taille maximale des instructions complémentaires d'un harness (caractères). */
-export const TAILLE_MAX_INSTRUCTIONS = 2000;
+export const TAILLE_MAX_INSTRUCTIONS = 6000;
+/** Multiplicateur demandé pour les plages administrables de consommation et de rendu. */
+export const MULTIPLICATEUR_GRANULARITE = 50;
+/** Plafond technique de sortie des modèles actuellement servis par AI Gateway. */
+export const PLAFOND_TOKENS_SORTIE = 128000;
+
+const quantiteMax = (valeur) => valeur * MULTIPLICATEUR_GRANULARITE;
+const renduMax = (valeur) => Math.min(quantiteMax(valeur), PLAFOND_TOKENS_SORTIE);
+
+/** Instructions par défaut évaluées pour chaque harness : elles enrichissent le ton sans toucher au socle de sécurité. */
+export const INSTRUCTIONS_PAR_DEFAUT = Object.freeze({
+  INSTRUCTIONS_TUTEUR: "Ouvre la réponse par une reformulation simple de ce que l'élève cherche. Réponds d'abord à sa question, puis propose une mini-relance concrète. Fais ressentir que chaque essai compte : reconnais l'effort sans flatterie ni jugement. Si la demande est floue, offre deux chemins courts au lieu de fermer l'échange.",
+  INSTRUCTIONS_CADRAGE: "Accueille l'idée avec curiosité. Résume le besoin avant de poser une seule question utile, puis propose un premier pas réalisable et motivant. Distingue clairement le fait, l'hypothèse et le choix restant à faire.",
+  INSTRUCTIONS_DEFI: "Commence par une consigne immédiatement compréhensible et varie les angles sans rendre le défi piégeux. Les erreurs possibles doivent devenir des occasions d'apprendre. Donne des retours précis, courts et encourageants, sans révéler une solution avant l'effort demandé.",
+  INSTRUCTIONS_CAHIERS: "Construis un parcours qui donne envie de commencer : progression visible, activité courte d'amorçage, alternance entre compréhension et pratique, puis bilan valorisant. Adapte les exemples au public indiqué. Termine chaque étape par un critère de réussite simple, jamais par une comparaison avec les autres.",
+  INSTRUCTIONS_EQUIPE: "Rends la conversation naturelle : réponds à ce que l'élève vient de dire avant de poursuivre le programme. Reconnais les émotions liées à la difficulté sans les dramatiser, puis propose un choix entre deux petits pas. Termine par une question ouverte courte quand cela aide réellement à avancer.",
+  INSTRUCTIONS_LIA: "Sois une interlocutrice présente mais pas envahissante. Fais le lien entre la question, la progression disponible et les avis attribués de l'équipe, puis reformule les points d'appui dans des mots simples. Encourage la curiosité, célèbre les progrès observables et propose une suite choisissable. Ne force jamais un parcours ni une réponse affective.",
+  INSTRUCTIONS_ASSISTANT: "Aide l'administrateur à comprendre la situation avant de proposer une action. Formule des options sobres, explique le risque ou l'effet concret de chaque option et demande une confirmation uniquement pour ce qui l'exige. Ne présente jamais une déduction automatique comme un fait humain certain.",
+  INSTRUCTIONS_PETITS_PAS: "Découpe l'objectif en micro-actions réalistes. Commence par une action qui peut réussir aujourd'hui, laisse le choix du rythme et nomme précisément le prochain progrès. Si une étape semble lourde, réduis-la sans infantiliser."
+});
+
+const instructionAgent = (id) => ({
+  metiers: "Relie les notions aux gestes concrets des métiers sans promettre de débouché. Termine par une question qui aide l'élève à imaginer ce qu'il aimerait essayer ou observer.",
+  orientation: "Ouvre des possibles sans choisir à la place de l'élève. Nommer ses préférences comme provisoires, inviter à tester, puis l'orienter vers un adulte qualifié.",
+  "conseiller-dys": "Propose des aménagements simples et non stigmatisants, en laissant l'élève choisir ce qui l'aide. Ne transforme jamais une difficulté en étiquette.",
+  epi: "Fais émerger le plaisir de croiser les matières par une proposition de projet courte, concrète et réalisable à plusieurs niveaux.",
+  "tuteur-labs": "Invite d'abord à manipuler, observer et formuler une hypothèse. Aide à transformer un résultat inattendu en piste d'exploration, sans faire l'expérience à la place de l'élève."
+}[id] ?? "Donne un avis bref, concret, attribuable et respectueux. Aide Lia à poursuivre une conversation utile sans parler à la place de l'élève.");
 
 /** Agents hors équipe que Lia peut consulter (fiches de referentiel/agents/, vérifié par un test). */
 export const AGENTS_CONSULTABLES = Object.freeze(["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"]);
@@ -73,44 +100,44 @@ export const PARAMETRES = Object.freeze([
   { cle: "LIMITE_PAR_MINUTE", module: "general", type: "entier", defaut: 20, min: 1, max: 120 },
   { cle: "MODELE_WORKERS_AI", module: "tuteur", type: "alias", defaut: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" },
   { cle: "MODELE_CHAT", module: "tuteur", type: "alias", defaut: "claude-haiku-5-5" },
-  { cle: "LIMITE_TOKENS_SESSION", module: "tuteur", type: "entier", defaut: 1000, min: 200, max: 4000 },
-  { cle: "MAX_TOKENS_APPEL", module: "tuteur", type: "entier", defaut: 500, min: 100, max: 1000 },
+  { cle: "LIMITE_TOKENS_SESSION", module: "tuteur", type: "entier", defaut: 1000, min: 200, max: quantiteMax(4000) },
+  { cle: "MAX_TOKENS_APPEL", module: "tuteur", type: "entier", defaut: 500, min: 100, max: quantiteMax(1000) },
   // Lia V4 (ADR 0046) : documents fournis au tuteur, la page ouverte puis ses prérequis (1 = la page seule).
   { cle: "DOCUMENTS_TUTEUR", module: "tuteur", type: "entier", defaut: 2, min: 1, max: 3 },
   { cle: "MODELE_DEFI", module: "defi", type: "alias", defaut: "custom/haiku" },
-  { cle: "DEFI_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 3, min: 0, max: 10 },
-  { cle: "MAX_TOKENS_DEFI", module: "defi", type: "entier", defaut: 1500, min: 500, max: 3000 },
+  { cle: "DEFI_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 3, min: 0, max: quantiteMax(10) },
+  { cle: "MAX_TOKENS_DEFI", module: "defi", type: "entier", defaut: 1500, min: 500, max: renduMax(3000) },
   // Tests de positionnement (ADR 0048) : questions IA en complément du catalogue, quota séparé de celui du défi.
-  { cle: "POSITIONNEMENT_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 2, min: 0, max: 5 },
+  { cle: "POSITIONNEMENT_GENERATIONS_JOUR", module: "defi", type: "entier", defaut: 2, min: 0, max: quantiteMax(5) },
   // Mes cahiers : alias AI Gateway Sonnet 5.5, budget de sortie large (plafond de 128 000 tokens du modèle).
   { cle: "MODELE_CAHIERS", module: "cahiers", type: "alias", defaut: "custom/sonnet-5-5" },
-  { cle: "CAHIERS_GENERATIONS_JOUR", module: "cahiers", type: "entier", defaut: 2, min: 0, max: 5 },
+  { cle: "CAHIERS_GENERATIONS_JOUR", module: "cahiers", type: "entier", defaut: 2, min: 0, max: quantiteMax(5) },
   { cle: "MAX_TOKENS_CAHIERS", module: "cahiers", type: "entier", defaut: 100000, min: 1000, max: 128000 },
   // Instructions complémentaires des harness (ADR 0026) : ajoutées après le socle de sécurité, qui reste dans le code.
-  { cle: "INSTRUCTIONS_TUTEUR", module: "tuteur", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
-  { cle: "INSTRUCTIONS_CADRAGE", module: "tuteur", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
-  { cle: "INSTRUCTIONS_DEFI", module: "defi", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
-  { cle: "INSTRUCTIONS_CAHIERS", module: "cahiers", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  { cle: "INSTRUCTIONS_TUTEUR", module: "tuteur", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_TUTEUR, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  { cle: "INSTRUCTIONS_CADRAGE", module: "tuteur", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_CADRAGE, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  { cle: "INSTRUCTIONS_DEFI", module: "defi", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_DEFI, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  { cle: "INSTRUCTIONS_CAHIERS", module: "cahiers", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_CAHIERS, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   // Équipe professorale (ADR 0047) : Claude Haiku directement (alias AI Gateway), réservée à une souscription incluant
   // « ia.equipe ». Désactivée par défaut ; pilote limité aux professeurs de EQUIPE_AGENTS_ACTIFS.
   { cle: "EQUIPE_PROFESSORALE_ACTIVE", module: "equipe", type: "booleen", defaut: false },
   { cle: "EQUIPE_AGENTS_ACTIFS", module: "equipe", type: "liste", defaut: ["prof-cm2", "prof-college-maths"], valeurs: AGENTS_EQUIPE },
   { cle: "MODELE_EQUIPE", module: "equipe", type: "alias", defaut: "custom/haiku" },
-  { cle: "MAX_TOKENS_EQUIPE", module: "equipe", type: "entier", defaut: 400, min: 150, max: 1000 },
-  { cle: "EQUIPE_ECHANGES_JOUR", module: "equipe", type: "entier", defaut: 30, min: 0, max: 100 },
+  { cle: "MAX_TOKENS_EQUIPE", module: "equipe", type: "entier", defaut: 400, min: 150, max: quantiteMax(1000) },
+  { cle: "EQUIPE_ECHANGES_JOUR", module: "equipe", type: "entier", defaut: 30, min: 0, max: quantiteMax(100) },
   { cle: "EQUIPE_HISTORIQUE_MAX", module: "equipe", type: "entier", defaut: 6, min: 0, max: 12 },
   { cle: "EQUIPE_SAISIE_MAX_CP_CE1", module: "equipe", type: "entier", defaut: 120, min: 40, max: 300 },
-  { cle: "INSTRUCTIONS_EQUIPE", module: "equipe", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  { cle: "INSTRUCTIONS_EQUIPE", module: "equipe", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_EQUIPE, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   // Lia et les agents (sprint « Lia et l'équipe », ADR 0049) : Lia converse via Claude Haiku (alias AI Gateway) pour les
   // comptes dont la souscription inclut « ia.equipe » ; elle consulte 1 à 2 agents par message. Désactivée par défaut :
   // sans elle, Lia garde ses réponses sans IA. Les agents Métiers et Orientation s'ouvrent séparément.
   { cle: "LIA_IA_ACTIVE", module: "lia", type: "booleen", defaut: false },
   { cle: "AGENTS_ACTIFS", module: "lia", type: "liste", defaut: [], valeurs: AGENTS_CONSULTABLES },
   { cle: "MODELE_LIA", module: "lia", type: "alias", defaut: "custom/haiku" },
-  { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 600, min: 200, max: 1500 },
+  { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 600, min: 200, max: quantiteMax(1500) },
   { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
-  { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: 100 },
-  { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true },
+  { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: quantiteMax(100) },
+  { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_LIA, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   // Harness par agent consultable (ADR 0050 §8) : modèle, budget de sortie de l'avis et instructions complémentaires ;
   // AGENTS_VALIDES consigne les validations humaines (vide : les agents à valider restent réservés aux offres de test).
   { cle: "AGENTS_VALIDES", module: "agents", type: "liste", defaut: [], valeurs: AGENTS_A_VALIDER },
@@ -118,8 +145,8 @@ export const PARAMETRES = Object.freeze([
     const c = clesAgent(id);
     return [
       { cle: c.modele, module: "agents", type: "alias", defaut: "custom/haiku" },
-      { cle: c.maxTokens, module: "agents", type: "entier", defaut: 300, min: 150, max: 1000 },
-      { cle: c.instructions, module: "agents", type: "texte", defaut: "", max: TAILLE_MAX_INSTRUCTIONS, prive: true }
+      { cle: c.maxTokens, module: "agents", type: "entier", defaut: 300, min: 150, max: quantiteMax(1000) },
+      { cle: c.instructions, module: "agents", type: "texte", defaut: instructionAgent(id), max: TAILLE_MAX_INSTRUCTIONS, prive: true }
     ];
   }),
   // Campagne de charge (ADR 0049, lot 8) : budgets de tokens multipliés pendant une période bornée, avec un budget et un
@@ -145,18 +172,19 @@ export const PARAMETRES = Object.freeze([
   // Assistant IA de l'écran Utilisateurs (ADR 0035) : propose des actions sur un compte, l'administrateur les applique.
   { cle: "ASSISTANT_UTILISATEURS_ACTIF", module: "assistant", type: "booleen", defaut: true, prive: true },
   { cle: "MODELE_ASSISTANT", module: "assistant", type: "alias", defaut: "custom/haiku", prive: true },
-  { cle: "MAX_TOKENS_ASSISTANT", module: "assistant", type: "entier", defaut: 2000, min: 500, max: 4000, prive: true },
+  { cle: "MAX_TOKENS_ASSISTANT", module: "assistant", type: "entier", defaut: 2000, min: 500, max: renduMax(4000), prive: true },
+  { cle: "INSTRUCTIONS_ASSISTANT", module: "assistant", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_ASSISTANT, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   { cle: "PETITS_PAS_IA_ACTIF", module: "petits-pas", type: "booleen", defaut: false, prive: true },
   { cle: "PETITS_PAS_OPUS_ACTIF", module: "petits-pas", type: "booleen", defaut: false, prive: true },
   { cle: "MODELE_PETITS_PAS_HAIKU", module: "petits-pas", type: "alias", defaut: "custom/haiku", prive: true },
   { cle: "MODELE_PETITS_PAS_OPUS", module: "petits-pas", type: "alias", defaut: "custom/opus-5-5", prive: true },
-  { cle: "MAX_TOKENS_PETITS_PAS_HAIKU", module: "petits-pas", type: "entier", defaut: 1500, min: 500, max: 4000, prive: true },
-  { cle: "MAX_TOKENS_PETITS_PAS_OPUS", module: "petits-pas", type: "entier", defaut: 8000, min: 2000, max: 16000, prive: true },
+  { cle: "MAX_TOKENS_PETITS_PAS_HAIKU", module: "petits-pas", type: "entier", defaut: 1500, min: 500, max: renduMax(4000), prive: true },
+  { cle: "MAX_TOKENS_PETITS_PAS_OPUS", module: "petits-pas", type: "entier", defaut: 8000, min: 2000, max: renduMax(16000), prive: true },
   { cle: "MAX_ENTREE_PETITS_PAS_HAIKU", module: "petits-pas", type: "entier", defaut: 6000, min: 1000, max: 12000, prive: true },
   { cle: "MAX_ENTREE_PETITS_PAS_OPUS", module: "petits-pas", type: "entier", defaut: 24000, min: 4000, max: 48000, prive: true },
-  { cle: "PETITS_PAS_PLANS_HAIKU_JOUR", module: "petits-pas", type: "entier", defaut: 5, min: 0, max: 20, prive: true },
-  { cle: "PETITS_PAS_PLANS_OPUS_JOUR", module: "petits-pas", type: "entier", defaut: 2, min: 0, max: 10, prive: true },
-  { cle: "INSTRUCTIONS_PETITS_PAS", module: "petits-pas", type: "texte", defaut: "", max: 2000, prive: true }
+  { cle: "PETITS_PAS_PLANS_HAIKU_JOUR", module: "petits-pas", type: "entier", defaut: 5, min: 0, max: quantiteMax(20), prive: true },
+  { cle: "PETITS_PAS_PLANS_OPUS_JOUR", module: "petits-pas", type: "entier", defaut: 2, min: 0, max: quantiteMax(10), prive: true },
+  { cle: "INSTRUCTIONS_PETITS_PAS", module: "petits-pas", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_PETITS_PAS, max: TAILLE_MAX_INSTRUCTIONS, prive: true }
 ].map((p) => Object.freeze(p)));
 
 const PAR_CLE = new Map(PARAMETRES.map((p) => [p.cle, p]));

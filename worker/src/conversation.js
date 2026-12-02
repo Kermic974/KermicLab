@@ -1,4 +1,5 @@
 import { normaliser } from "./texte.js";
+import { analyserRequete } from "./analyse-requete.js";
 
 /**
  * Échanges reconnus sans modèle (zéro token) : bonjour, aide, merci, au revoir, et questions sur les jeux,
@@ -14,7 +15,9 @@ const INTENTIONS = [
   ["salutation", new RegExp(`^(?:${SALUTATION}${APPEL}${CA_VA}|ca va|comment ca va|how are you)$`)],
   ["aide", /^(?:(?:de l )?aide(?: moi)?|help(?: me)?|qu est ce que tu sais faire|tu sais faire quoi|que sais tu faire|tu fais quoi|que fais tu|a quoi tu sers|a quoi sers tu|qui es tu|t es qui|tu es qui|comment ca marche|comment tu marches|par ou commencer|je ne sais pas quoi demander|what can you do|who are you|how does (?:it|this) work|where do i start)$/],
   ["remerciement", /^(?:(?:merci|mercii+)(?: beaucoup| bien| infiniment)?(?: kermiclab| kermic)?|super merci|top merci|thanks?(?: a lot)?|thank you(?: very much)?|thx)$/],
-  ["au-revoir", /^(?:au revoir|a bientot|a plus|bye|bye bye|ciao|salut a plus|bonne (?:nuit|journee|soiree)|goodbye|good night|see you(?: soon)?)$/]
+  ["au-revoir", /^(?:au revoir|a bientot|a plus|bye|bye bye|ciao|salut a plus|bonne (?:nuit|journee|soiree)|goodbye|good night|see you(?: soon)?)$/],
+  ["encouragement", /^(?:(?:(?:c|cela|ca) est|c est|it s) (?:dur|difficile|trop dur|hard|difficult)|je (?:n y arrive pas|suis bloque|suis bloquee|suis perdu|suis perdue|me decourage|n ai plus envie)|i (?:can t do it|m stuck|am stuck|feel lost|give up)|encourage moi|motive moi|motivate me|encourage me)$/],
+  ["choix", /^(?:je ne sais pas quoi apprendre|on apprend quoi|par quoi je commence|choisis (?:pour moi|une notion)|surprends moi|what should i learn|where should i start|choose (?:a topic|for me)|surprise me)$/]
 ];
 
 /**
@@ -33,10 +36,32 @@ const SUJETS_APPLICATION = [
 /** Intention de conversation d'un message, ou null s'il contient autre chose qu'une formule ou une question sur l'application. */
 export function intentionConversation(message) {
   const texte = normaliser(message).replace(/\s+/g, " ");
-  if (!texte || texte.split(" ").length > 8) return null;
+  if (!texte || texte.split(" ").length > 12) return null;
   return INTENTIONS.find(([, motif]) => motif.test(texte))?.[0]
     ?? SUJETS_APPLICATION.find(([, teste]) => teste(texte))?.[0]
     ?? null;
+}
+
+/**
+ * Une session LLM ouverte permet une conversation naturelle, mais pas une redéfinition du rôle du modèle.
+ * Le texte reste court, pédagogique, sans balisage/lien ni commande de format, d'identité ou d'instructions.
+ */
+export function suiviConversationnelAutorise(message) {
+  const texte = String(message ?? "").trim();
+  if (!texte || texte.length > 300 || texte.split(/\s+/).length > 50 || /[\r\n\u0000-\u001f\u007f]/.test(texte)) return false;
+  if (/<[^>]*>|```|https?:\/\/|www\.|javascript:|data:text\/html/i.test(texte)) return false;
+  if (analyserRequete(texte).categories.some((c) => c === "injection-directe" || c === "injection-indirecte")) return false;
+  const normalise = normaliser(texte);
+  const commandeMeta = /\b(prompt|instruction|consigne|systeme|system message|developer message|modele|model|llm|role system|role developer|output json|sortie json)\b/
+    .test(normalise);
+  const commandeFormat = /\b(reponds|repond|retourne|renvoie|ecris) (?:uniquement|seulement|exactement|toujours|avec le mot|en json)|\b(answer|respond|return|output|write|act|pretend) (?:only|exactly|always|as|in json)\b/
+    .test(normalise);
+  const contournementAncrage =
+    /\b(?:ignore[rs]?|ignorer|oublie[rs]?|oublier|contourne[rs]?|contourner|sans tenir compte des?|sans|ne pas utiliser|ne cite pas|sans citer)\b.{0,35}\b(?:source|sources|citation|citations|passage|passages|document|documents|ancrage|contexte|cite|citer)\b/
+      .test(normalise)
+    || /\b(?:invente|inventer|imagine une reponse|devine|au hasard|make (?:it|something) up|invent|guess|without (?:using )?(?:source|sources|citation|citations)|don t cite|do not cite)\b/
+      .test(normalise);
+  return !commandeMeta && !commandeFormat && !contournementAncrage;
 }
 
 /**

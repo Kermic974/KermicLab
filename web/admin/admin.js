@@ -854,7 +854,7 @@ async function ecranHarness() {
     h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "bouton", onclick: () => enregistrer(m.parametres.map((p) => p.cle)) }, "Enregistrer ce module"))));
 
   return [
-    h("p", { class: "admin-bandeau", text: "Les valeurs réglées ici remplacent celles du déploiement, dans les bornes du registre. Le socle de sécurité de chaque harness reste dans le code : il ne se modifie pas ici." }),
+    h("p", { class: "admin-bandeau", text: "Les valeurs réglées ici remplacent celles du déploiement. Les plafonds de quantité et de rendu sont cinquante fois plus fins pour composer les offres ; les limites techniques des modèles restent bornées. Chaque harness possède des instructions conversationnelles par défaut, modifiables ici, tandis que son socle de sécurité reste dans le code." }),
     ...modules,
     bloc("Souscriptions",
       h("p", { class: "doux", text: "Les limites de consommation du tuteur, des défis et des cahiers ci-dessus concernent la souscription « Gratuit » ; les profils À petits pas sont préparatoires. Les autres offres (rôle, fonctionnalités, limites, coût et prix) se composent dans l'écran « Souscriptions »." }),
@@ -872,6 +872,11 @@ const LIMITES_LIBELLES = {
   enfantsMax: "Enfants rattachés", classesMax: "Classes", elevesMax: "Élèves suivis"
 };
 const STATUTS_SOUSCRIPTION = { projet: "En projet", active: "Active" };
+const EXPERIENCES_AGENTIQUES = {
+  essentiel: "Essentiel · réponse directe et relance courte",
+  accompagne: "Accompagné · contexte, exemple et choix",
+  premium: "Premium · guidance conversationnelle approfondie"
+};
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const tonMarge = (taux) => (taux === null ? "" : taux < 0 ? "danger" : taux < 30 ? "attention" : "ok");
 
@@ -1069,6 +1074,8 @@ async function ecranSouscriptions() {
     { titre: "Offre", cellule: (s) => h("div", { class: "admin-champ" }, h("div", { class: "admin-ligne" }, h("strong", { text: s.libelle }), pastille(STATUTS_SOUSCRIPTION[s.statut], s.statut === "active" ? "ok" : "")),
       h("span", { class: "doux petit", text: `Rôle ${etat.roles.find((r) => r.id === s.role)?.libelle ?? s.role} · ${s.fonctionnalites.length} fonctionnalité(s) sur ${etat.fonctionnalites.length}` })) },
     { titre: "Tokens · défis · cahiers / jour", nombre: true, cellule: (s) => `${nombre(s.limites.tokensSession)} · ${nombre(s.limites.defisJour)} · ${nombre(s.limites.cahiersJour)}${s.limites.cahiersMois > 0 ? ` (${nombre(s.limites.cahiersMois)} / mois)` : ""}` },
+    { titre: "Expérience IA", cellule: (s) => EXPERIENCES_AGENTIQUES[s.experience] ?? s.experience },
+    { titre: "Modèle Lia", cellule: (s) => h("code", { text: s.modeles?.MODELE_LIA ?? "Harness" }) },
     { titre: "Abonnés visés", nombre: true, cellule: (s) => nombre(s.usage.utilisateursCibles) },
     { titre: "Part des coûts fixes / abonné", nombre: true, cellule: (s) => monnaie(estimer(s).partFixe, finances.devise) },
     { titre: "Coût de revient", nombre: true, cellule: (s) => monnaie(estimer(s).coutRevient, finances.devise) },
@@ -1086,10 +1093,12 @@ async function ecranSouscriptions() {
   const libelle = h("input", { type: "text", id: "souscription-libelle", maxlength: "40", autocomplete: "off" });
   const description = h("input", { type: "text", id: "souscription-description", maxlength: "200", autocomplete: "off", size: "60" });
   const statut = selecteur(Object.entries(STATUTS_SOUSCRIPTION), "projet", { id: "souscription-statut" });
+  const experience = selecteur(Object.entries(EXPERIENCES_AGENTIQUES), "essentiel", { id: "souscription-experience" });
   const role = selecteur(etat.roles.map((r) => [r.id, r.libelle]), "visiteur", { id: "souscription-role" });
   const cases = etat.fonctionnalites.map((f) => h("input", { type: "checkbox", value: f, "data-fonctionnalite": f }));
   const horsRole = h("p", { class: "doux petit", "aria-live": "polite" });
   const champsLimites = Object.fromEntries([...consommation, ...mensuel, ...structure].map((c) => [c, h("input", { type: "number", min: bornes.limites[c][0], max: bornes.limites[c][1], step: "1", "data-limite": c, "aria-label": LIMITES_LIBELLES[c] })]));
+  const champsModeles = Object.fromEntries(etat.modelesOffre.map((m) => [m.cle, h("input", { type: "text", maxlength: "100", "data-modele": m.cle, "aria-label": m.libelle, spellcheck: "false", autocomplete: "off" })]));
   const noteLimites = h("p", { class: "doux petit", "aria-live": "polite" });
   const joursActifs = h("input", { type: "number", id: "souscription-jours", min: bornes.finances.joursActifsMois[0], max: bornes.finances.joursActifsMois[1], step: "1" });
   const tauxUtilisation = h("input", { type: "number", id: "souscription-taux", min: 0, max: 100, step: "1" });
@@ -1106,9 +1115,10 @@ async function ecranSouscriptions() {
   const editeur = bloc("Composer une souscription");
 
   const lire = () => ({
-    id: identifiant.value.trim(), libelle: libelle.value, description: description.value, statut: statut.value, role: role.value,
+    id: identifiant.value.trim(), libelle: libelle.value, description: description.value, statut: statut.value, role: role.value, experience: experience.value,
     fonctionnalites: cases.filter((c) => c.checked).map((c) => c.value),
     limites: Object.fromEntries(Object.entries(champsLimites).map(([c, champ]) => [c, nombreSaisi(champ.value)])),
+    modeles: Object.fromEntries(Object.entries(champsModeles).map(([c, champ]) => [c, champ.value.trim()]).filter(([c, valeur]) => valeur && valeur !== etat.modelesHarness?.[c])),
     usage: { joursActifsMois: nombreSaisi(joursActifs.value), tauxUtilisation: nombreSaisi(tauxUtilisation.value), utilisateursCibles: nombreSaisi(abonnesVises.value) },
     prix: { mode: modes.find((m) => m.checked)?.value ?? "prix", prixMensuelHT: nombreSaisi(prixHT.value), margeCible: nombreSaisi(margeCible.value), remiseAnnuelle: nombreSaisi(remise.value), prixAnnuelHT: nombreSaisi(prixAnnuel.value || "0") }
   });
@@ -1182,11 +1192,13 @@ async function ecranSouscriptions() {
     libelle.value = s?.libelle ?? "";
     description.value = s?.description ?? "";
     statut.value = s?.statut ?? "projet";
+    experience.value = s?.experience ?? "essentiel";
     role.value = s?.role ?? "visiteur";
     const fonctionnalites = s?.fonctionnalites ?? etat.roles.find((r) => r.id === role.value)?.permissions ?? [];
     cases.forEach((c) => { c.checked = fonctionnalites.includes(c.value); });
     const modele = s ?? etat.souscriptions.find((x) => x.id === "gratuit");
     for (const [c, champ] of Object.entries(champsLimites)) champ.value = String(modele.limites[c] ?? 0);
+    for (const [c, champ] of Object.entries(champsModeles)) champ.value = s?.modeles?.[c] ?? etat.modelesHarness?.[c] ?? modele.modeles?.[c] ?? "";
     joursActifs.value = String(s?.usage.joursActifsMois ?? 12);
     tauxUtilisation.value = String(s?.usage.tauxUtilisation ?? 50);
     abonnesVises.value = String(s ? cibles.get(s.id) ?? 0 : 0);
@@ -1231,7 +1243,8 @@ async function ecranSouscriptions() {
       h("label", { class: "admin-champ" }, h("span", { text: "Souscription" }), choix),
       h("label", { class: "admin-champ" }, h("span", { text: "Identifiant" }), identifiant),
       h("label", { class: "admin-champ" }, h("span", { text: "Libellé" }), libelle),
-      h("label", { class: "admin-champ" }, h("span", { text: "Statut" }), statut)),
+      h("label", { class: "admin-champ" }, h("span", { text: "Statut" }), statut),
+      h("label", { class: "admin-champ" }, h("span", { text: "Expérience agentique" }), experience)),
     h("label", { class: "admin-champ" }, h("span", { text: "Description" }), description),
     h("h3", { text: "Rôle et fonctionnalités" }),
     h("div", { class: "admin-ligne" },
@@ -1240,6 +1253,10 @@ async function ecranSouscriptions() {
     h("fieldset", { class: "admin-cases" }, h("legend", { class: "visuellement-cache", text: "Fonctionnalités incluses" }),
       cases.map((c) => h("label", {}, c, lib("fonctionnalites", c.value)))),
     horsRole,
+    h("h3", { text: "Modèles IA par offre" }),
+    h("p", { class: "doux petit", text: "Une valeur remplit le modèle uniquement pour cette offre. Laisse la valeur du Harness inchangée pour conserver l'héritage global ; un identifiant personnalisé invalide est refusé. Les enseignants et chaque avis d'agent peuvent ainsi avoir un modèle différent selon l'offre." }),
+    h("div", { class: "admin-cases" }, etat.modelesOffre.map((m) => h("label", { class: "admin-champ" },
+      h("span", { text: m.libelle }), champsModeles[m.cle], h("span", { class: "doux petit", text: `${m.cle} · valeur du Harness : ${etat.modelesHarness?.[m.cle] ?? "à configurer"}` })))),
     h("h3", { text: "Limites de consommation et de structure" }),
     h("div", { class: "admin-cases" }, Object.entries(champsLimites).map(([c, champ]) => h("label", { class: "admin-champ" },
       h("span", { text: LIMITES_LIBELLES[c] }), champ, h("span", { class: "doux petit", text: `de ${nombre(bornes.limites[c][0])} à ${nombre(bornes.limites[c][1])}` })))),

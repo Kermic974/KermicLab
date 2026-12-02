@@ -1252,6 +1252,7 @@ function rendreSouscription() {
       element("strong", { texte: o.libelle }),
       ...(o.description ? [element("span", { classe: "doux petit", texte: o.description })] : []),
       element("span", { classe: "offre-prix", texte: o.prix.annuelTTC > 0 ? `${prixOffre(o)} · ${t("abonnementPrixAn", { prix: prixLisible(o.prix.annuelTTC, o.prix.devise) })}` : prixOffre(o) }),
+      element("span", { classe: "doux petit", texte: t(`abonnementExperience_${o.experience ?? "essentiel"}`) }),
       element("span", { classe: "doux petit", texte: t("abonnementLimites", { tokens: l.tokensSession ?? 0, defis: l.defisJour ?? 0, cahiers: l.cahiersJour ?? 0 }) }),
       element("span", { classe: "doux petit", texte: t("abonnementRole", { role: o.roleLibelle }) }),
       bouton);

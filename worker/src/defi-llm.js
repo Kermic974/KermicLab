@@ -203,7 +203,7 @@ export async function reserverGenerationDefi(env, sessionId, limite, maintenant 
   if (limite <= 0) return null;
   const secondes = Math.floor(maintenant / 1000);
   const ligne = await env.DB.prepare(`
-    INSERT INTO defis_llm (session_id, expire_a, generations, en_cours) VALUES (?, ?, 1, 1)
+    INSERT INTO defis_llm_v2 (session_id, expire_a, generations, en_cours) VALUES (?, ?, 1, 1)
     ON CONFLICT (session_id) DO UPDATE SET generations = generations + 1, en_cours = 1
     WHERE en_cours = 0 AND generations < ? AND expire_a > ?
     RETURNING generations
@@ -213,17 +213,18 @@ export async function reserverGenerationDefi(env, sessionId, limite, maintenant 
 
 /** Libère la réservation ; la génération reste comptée même si l'appel a échoué (prudence). */
 export async function libererGenerationDefi(env, sessionId) {
-  await env.DB.prepare("UPDATE defis_llm SET en_cours = 0 WHERE session_id = ?").bind(sessionId).run();
+  await env.DB.prepare("UPDATE defis_llm_v2 SET en_cours = 0 WHERE session_id = ?").bind(sessionId).run();
 }
 
 export async function generationsDefiUtilisees(env, sessionId) {
   if (!sessionId) return 0;
-  const ligne = await env.DB.prepare("SELECT generations FROM defis_llm WHERE session_id = ? AND expire_a > ?")
+  const ligne = await env.DB.prepare("SELECT generations FROM defis_llm_v2 WHERE session_id = ? AND expire_a > ?")
     .bind(sessionId, Math.floor(Date.now() / 1000)).first();
   return ligne?.generations ?? 0;
 }
 
 export async function purgerDefisLlm(env, maintenant = Date.now()) {
   if (!env.DB) return;
+  await env.DB.prepare("DELETE FROM defis_llm_v2 WHERE expire_a <= ?").bind(Math.floor(maintenant / 1000)).run();
   await env.DB.prepare("DELETE FROM defis_llm WHERE expire_a <= ?").bind(Math.floor(maintenant / 1000)).run();
 }
