@@ -456,7 +456,7 @@ export async function traiterLia(requete, env, outils) {
   };
   // Observation (ADR 0050) : exécution par agent et version, passage Lia → agent consulté ; compteurs sans texte.
   // Harness par agent (ADR 0050 §8) : un agent consultable a son modèle et son budget ; un professeur suit Lia.
-  const harnessAvis = (id) => (PROFS.has(id) ? { cleModele: "MODELE_LIA", maxTokens: Math.min(300, config.MAX_TOKENS_LIA) }
+  const harnessAvis = (id) => (PROFS.has(id) ? { cleModele: "MODELE_LIA", maxTokens: config.MAX_TOKENS_EQUIPE }
     : { cleModele: clesAgent(id).modele, maxTokens: config[clesAgent(id).maxTokens] });
   const executer = (agent, statut) => {
     const a = appels.at(-1) ?? {};
