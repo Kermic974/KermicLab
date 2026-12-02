@@ -24,6 +24,7 @@ async function demarrer(options = {}, avant, simulation = {}) {
 }
 
 async function choisirPseudo(page, pseudo, { memoriser = false } = {}) {
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   if (memoriser) await page.check("#pseudo-memoriser");
@@ -48,6 +49,7 @@ async function lancerDefi(page) {
 
 test("premier lancement : pseudo obligatoire et validé, données gardées pour la session seulement", async () => {
   const { page, contexte, erreurs } = await demarrer();
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), true, "Échap ne contourne pas le pseudo");
@@ -65,6 +67,7 @@ test("premier lancement : pseudo obligatoire et validé, données gardées pour 
   const autre = await contexte.newPage();
   await simulerApiKermiclab(autre, { origine: serveur.url, api, htmlMaquette });
   await autre.goto(serveur.url);
+  await autre.locator("#choisir-pseudo").click();
   await autre.locator("#dialogue-pseudo[open]").waitFor();
   assert.deepEqual(erreurs, []);
   await contexte.close();
@@ -661,6 +664,7 @@ test("écran Profil : changer de pseudo, retirer le cookie, puis tout effacer av
   await page.click("#effacer-donnees");
   assert.equal(await texte(page, "#effacer-donnees"), "Confirmer : tout effacer");
   await Promise.all([page.waitForEvent("load"), page.click("#effacer-donnees")]);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), null);
   assert.deepEqual(erreurs, []);
@@ -818,6 +822,7 @@ test("changer d'appareil (issue #189) : export dans un fichier, import sur un au
   await premier.page.locator("#bulle-lab[open][data-notion=trigo-cercle]").waitFor();
   await premier.page.click("#fermer-bulle");
   await premier.page.click(".barre-laterale [data-nav=progression]");
+  await premier.page.click("#fichier-titre");
   const [telechargement] = await Promise.all([premier.page.waitForEvent("download"), premier.page.click("#exporter-progression")]);
   assert.match(telechargement.suggestedFilename(), /^kermiclab-progression-\d{4}-\d{2}-\d{2}\.json$/);
   // Le fichier téléchargé disparaît avec le contexte du navigateur : on garde son contenu.
@@ -836,6 +841,7 @@ test("changer d'appareil (issue #189) : export dans un fichier, import sur un au
   await choisirPseudo(page, "Zoé");
   await catalogueCharge(page);
   await page.click(".barre-laterale [data-nav=progression]");
+  await page.click("#fichier-titre");
   await page.setInputFiles("#importer-progression", { name: "faux.json", mimeType: "application/json", buffer: Buffer.from('{"format":"autre"}') });
   await page.locator("#fichier-etat", { hasText: "pas une sauvegarde" }).waitFor();
   assert.equal(await page.locator("#confirmer-import").isVisible(), false, "rien à confirmer pour un fichier refusé");
@@ -857,6 +863,7 @@ test("reprise : une progression d'une version précédente est proposée à la m
   const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript((a) => {
     try { if (!sessionStorage.getItem("init")) { localStorage.setItem("kermiclab:progression", JSON.stringify(a)); sessionStorage.setItem("init", "1"); } } catch { /* iframe sandboxée */ }
   }, ancienne));
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   assert.equal(await page.locator("#pseudo-reprise").isVisible(), true);
   assert.equal(await page.isChecked("#pseudo-memoriser"), true);

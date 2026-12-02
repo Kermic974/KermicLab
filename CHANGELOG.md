@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Parcours UX (lots 2 à 6)** : visite sans pseudo, aide mobile intégrée, recherche par notion et classes,
+  modes secondaires des Labs repliés, résultats Métiers avant la carte, prochaine étape de progression,
+  accès directs aux enfants et aux classes, navigation commune du blog, de l’équipe et de la feuille de route.
+
 - **Discussions** : liste des fils à gauche sur ordinateur et navigation entre liste et fil sur mobile.
   La saisie reste sous les messages et chaque fil garde son historique et ses sources.
 

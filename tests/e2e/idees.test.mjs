@@ -181,28 +181,21 @@ test("boîte à idées : formulaire natif envoyé au Worker, depuis le site et d
   await contexte.close();
 });
 
-test("boîte à idées : pastille compacte sur mobile, sans débordement", async () => {
+test("boîte à idées : raccourci groupé avec Lia sur mobile, hors du contenu", async () => {
   const { page, contexte } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   await page.addInitScript(() => { try { sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe */ } });
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: CATALOGUE.pages["trigo-cercle"].fr });
   await page.goto(serveur.url);
-  const pastille = page.locator("body > .boite-idees-flottante");
+  const pastille = page.locator("#aide-mobile .boite-idees-integree");
   await pastille.waitFor();
   const boite = await pastille.boundingBox();
-  assert.ok(boite.width <= 48 && boite.height <= 48, `pastille ${boite.width}×${boite.height}`);
+  assert.ok(boite.height >= 44, "cible tactile suffisante");
   await capturer(page, "idees-pastille-mobile");
   const barre = await page.locator(".nav-mobile").boundingBox();
   assert.ok(boite.y + boite.height <= barre.y, "au-dessus de la navigation");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  // En bas de page, le pied de page reste lisible au-dessus des boutons flottants (chat, boîte à idées).
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.waitForTimeout(300);
-  const chevauchement = await page.evaluate(() => {
-    const pied = document.querySelector(".pied").getBoundingClientRect();
-    const hauts = [...document.querySelectorAll("#ouvrir-chat, body > .boite-idees-flottante")].map((n) => n.getBoundingClientRect().top);
-    return pied.bottom - Math.min(...hauts);
-  });
-  assert.ok(chevauchement <= 0, `pied de page masqué de ${chevauchement}px`);
+  await page.locator("#aide-mobile #ouvrir-chat").waitFor();
+  assert.equal(await page.locator("body > .boite-idees-flottante").isVisible(), false);
   await pastille.tap();
   await page.locator("#dialogue-idee").waitFor({ state: "visible" });
   await contexte.close();

@@ -82,6 +82,20 @@ test("avatar : chat replié, accessible au clavier sur chaque écran, conversati
   await contexte.close();
 });
 
+test("première visite mobile : ouvrir une activité sans choisir de pseudo", async () => {
+  const { page, contexte } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  try {
+    await simulerApi(page, { pseudo: null });
+    await page.goto(serveur.url);
+    await page.locator("#choisir-pseudo").waitFor();
+    assert.equal(await page.locator("#dialogue-pseudo").isVisible(), false);
+    await page.locator("#suggestion .encart button").click();
+    await page.locator("#bulle-lab[open]").waitFor();
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), null);
+    assert.equal(await page.locator("#aide-mobile #ouvrir-chat").count(), 1);
+  } finally { await contexte.close(); }
+});
+
 test("Discussions : la question saisie ou choisie obtient sa réponse incrustée sous le champ, sans ouvrir le panneau du chat", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   const requetes = await simulerApi(page);
@@ -141,7 +155,7 @@ test("avatar mobile : panneau borné à l’écran, saisie visible et fil défil
   const formulaire = await page.locator("#formulaire").boundingBox();
   assert.ok(avatar.y + avatar.height <= navigation.y);
   assert.ok(panneau.x >= 0 && panneau.x + panneau.width <= 360 && panneau.y >= 0);
-  assert.ok(panneau.y + panneau.height <= avatar.y);
+  assert.ok(panneau.y + panneau.height <= navigation.y);
   assert.ok(formulaire.y >= panneau.y && formulaire.y + formulaire.height <= panneau.y + panneau.height);
   assert.equal(await page.locator("#fil").evaluate((n) => getComputedStyle(n).overflowY), "auto");
   await page.fill("#question", "c'est quoi le sinus ?");
@@ -1022,6 +1036,7 @@ test("Éducation : Niveau > Matière > Notions en accordéons fermés, recherche
   await page.keyboard.press("Escape");
   await page.locator("#bulle-lab").waitFor({ state: "hidden" });
   assert.equal(await ecran.isVisible(), true, "Éducation reste affiché sous la bulle");
+  assert.equal(await page.inputValue("#recherche-notion"), "trigo", "la recherche reste en place au retour");
   const bouton = ecran.locator("[data-notion=trigo-cercle]");
   assert.equal(await bouton.getAttribute("aria-current"), "page");
   assert.match(await bouton.textContent(), /✓/);
