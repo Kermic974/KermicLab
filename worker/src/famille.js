@@ -306,10 +306,22 @@ async function reserverCahierFamille(env, parentId, limite) {
   return (meta?.changes ?? 0) > 0;
 }
 
+async function idCahierReprise(requeteId, enfantId) {
+  const octets = new TextEncoder().encode(`${requeteId}:${enfantId}`);
+  const empreinte = new Uint8Array(await crypto.subtle.digest("SHA-256", octets));
+  empreinte[6] = (empreinte[6] & 0x0f) | 0x40;
+  empreinte[8] = (empreinte[8] & 0x3f) | 0x80;
+  const hex = [...empreinte.slice(0, 16)].map((v) => v.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
   const attribution = await roleDuCompte(env, parentId);
   const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
   const envIa = envPourOffre(env, offre);
+  const requeteId = typeof corps?.requeteId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(corps.requeteId)
+    ? corps.requeteId
+    : null;
   // Un enfant, ou toute la famille (corps.famille === true) : une seule génération, une copie par enfant.
   let enfants;
   if (corps?.famille === true) {
@@ -320,6 +332,20 @@ async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
     const enfantId = String(corps?.enfantId ?? "");
     if (!(await enfantDuParent(env, parentId, enfantId))) return erreur("introuvable", 404);
     enfants = [enfantId];
+  }
+  if (requeteId && enfants.length === 1) {
+    const existant = await env.DB.prepare("SELECT * FROM familles_cahiers WHERE id = ? AND parent_id = ?").bind(requeteId, parentId).first();
+    if (existant) {
+      return json({ id: existant.id, ids: [existant.id], groupe: existant.groupe, source: existant.cahier ? "ia" : "catalogue", raison: null,
+        quota: await quotaCahiersFamille(env, parentId, iaCahier) }, 201);
+    }
+  } else if (requeteId && corps?.famille === true) {
+    const { results } = await env.DB.prepare("SELECT * FROM familles_cahiers WHERE groupe = ? AND parent_id = ? ORDER BY cree_le")
+      .bind(requeteId, parentId).all();
+    if (results?.length === enfants.length) {
+      return json({ id: results[0].id, ids: results.map((l) => l.id), groupe: requeteId,
+        source: results[0].cahier ? "ia" : "catalogue", raison: null, quota: await quotaCahiersFamille(env, parentId, iaCahier) }, 201);
+    }
   }
   for (const enfantId of enfants) {
     const actifs = await env.DB.prepare("SELECT count(*) AS n FROM familles_cahiers WHERE enfant_id = ? AND statut IN ('assigne', 'en-cours')").bind(enfantId).first();
@@ -361,9 +387,11 @@ async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
       }
     }
   }
-  const groupe = enfants.length > 1 || corps?.famille === true ? crypto.randomUUID() : null;
-  const ids = enfants.map(() => crypto.randomUUID());
-  await env.DB.batch(enfants.map((enfantId, i) => env.DB.prepare("INSERT INTO familles_cahiers (id, parent_id, enfant_id, demande, cahier, groupe) VALUES (?, ?, ?, ?, ?, ?)")
+  const groupe = enfants.length > 1 || corps?.famille === true ? requeteId ?? crypto.randomUUID() : null;
+  const ids = await Promise.all(enfants.map((enfantId) => requeteId
+    ? enfants.length === 1 ? requeteId : idCahierReprise(requeteId, enfantId)
+    : crypto.randomUUID()));
+  await env.DB.batch(enfants.map((enfantId, i) => env.DB.prepare("INSERT OR IGNORE INTO familles_cahiers (id, parent_id, enfant_id, demande, cahier, groupe) VALUES (?, ?, ?, ?, ?, ?)")
     .bind(ids[i], parentId, enfantId, JSON.stringify(resumeDemande), cahier ? JSON.stringify(cahier) : null, groupe)));
   return json({ id: ids[0], ids, groupe, source: cahier ? "ia" : "catalogue", raison, quota: await quotaCahiersFamille(env, parentId, iaCahier) }, 201);
 }
