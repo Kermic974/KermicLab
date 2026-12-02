@@ -198,13 +198,19 @@ test("cahiers : génération par le parent (IA ou catalogue), calibrage puis ava
   const sansIa = await famille("cahiers", { jeton: parent, corps: demande });
   assert.equal(sansIa.statut, 201);
   assert.equal(sansIa.donnees.source, "catalogue");
+  const requeteId = "7a533dc0-ff1c-403e-abff-c8a53c595712";
+  const idem = { ...demande, requeteId };
+  const premier = await famille("cahiers", { jeton: parent, corps: idem });
+  const second = await famille("cahiers", { jeton: parent, corps: { ...idem, utiliserLlm: false } });
+  assert.equal(premier.donnees.id, requeteId);
+  assert.equal(second.donnees.id, requeteId, "une reprise après interruption ne crée pas de doublon");
   const avecIa = await famille("cahiers", { jeton: parent, corps: { ...demande, utiliserLlm: true } });
   assert.equal(avecIa.donnees.source, "ia", JSON.stringify(avecIa.donnees));
   assert.equal(avecIa.donnees.quota.utilisees, 1);
   assert.equal((await famille("cahiers", { jeton: parent, corps: { ...demande, notions: ["inconnue"] } })).statut, 400);
 
   const { donnees: { cahiers } } = await famille("mes-cahiers", { methode: "GET", jeton: enfant });
-  assert.equal(cahiers.length, 2);
+  assert.equal(cahiers.length, 3);
   const ia = cahiers.find((c) => c.id === avecIa.donnees.id);
   assert.equal(ia.statut, "assigne");
   assert.equal(ia.cahier.sections.length, 2);
@@ -225,7 +231,7 @@ test("cahiers : génération par le parent (IA ou catalogue), calibrage puis ava
   assert.deepEqual([conso.appels, conso.tokens], [1, 1500]);
   // Archiver : le cahier disparaît chez l'enfant.
   assert.equal((await famille(`cahiers/${ia.id}/archiver`, { jeton: parent })).statut, 204);
-  assert.equal((await famille("mes-cahiers", { methode: "GET", jeton: enfant })).donnees.cahiers.length, 1);
+  assert.equal((await famille("mes-cahiers", { methode: "GET", jeton: enfant })).donnees.cahiers.length, 2);
 });
 
 test("consommations : comptées pour les membres d'une famille seulement, purgées après 90 jours", async () => {

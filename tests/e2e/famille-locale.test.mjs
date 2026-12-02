@@ -100,6 +100,9 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   await parent.page.locator("#constructeur-cahier[open]").waitFor();
   assert.equal(await parent.page.locator("#cahier-titre-zone").isHidden(), true);
   assert.match(await parent.page.locator("#cahier-famille-pour").textContent(), /Noé/);
+  await parent.page.selectOption("#cahier-type-famille", "fiches");
+  assert.match(await parent.page.locator("#constructeur-titre").textContent(), /Fiches de notes.*Noé/);
+  await parent.page.selectOption("#cahier-type-famille", "exercices");
   await parent.page.locator('#cahier-notions input[value="fractions"]').check();
   await parent.page.locator('#cahier-notions input[value="pythagore"]').check();
   await parent.page.click("#construire-cahier");
@@ -168,6 +171,15 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   assert.match(await parent.page.locator("#ef-engagement").textContent(), /enfants actifs/);
   assert.match(await parent.page.locator("#ef-comparatif").textContent(), /Noé/);
   assert.match(await parent.page.locator("#ef-performance").textContent(), /\d+ %/);
+  // Le second parcours visible dans l'UI (Donner une activité → Cahier) attribue le même objet serveur.
+  await parent.page.click("#ef-donner-activite");
+  await parent.page.selectOption("#activite-cible", { label: "Noé" });
+  await parent.page.check('input[name="activite-type"][value="cahier"]');
+  await parent.page.selectOption("#activite-matiere", "mathematiques");
+  await parent.page.locator('#activite-notions input[value="fractions"]').check();
+  await parent.page.click("#activite-valider");
+  await parent.page.locator("#dialogue-activite").waitFor({ state: "hidden" });
+  await parent.page.waitForFunction(() => [...document.querySelectorAll(".ef-enfant .ef-cahier")].some((e) => /à commencer/.test(e.textContent ?? "")));
   await capturer(parent.page, "espace-famille-tableau-de-bord", { pleinePage: true });
   // Lot 6 (ADR 0039) : pastille à l'initiale de l'enfant sur sa carte.
   assert.equal(await parent.page.locator('#espace-famille .ef-enfant .pastille-initiale').first().textContent(), "N");

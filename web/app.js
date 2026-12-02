@@ -1428,11 +1428,11 @@ const enteteFamille = () => {
   return jeton && m && (m.enfant || m.enfants > 0) ? { authorization: `Bearer ${jeton}` } : {};
 };
 
-async function apiFamilleLocale(route, { methode = "GET", corps } = {}) {
+async function apiFamilleLocale(route, { methode = "GET", corps, signal } = {}) {
   const jeton = jetonFamille();
   if (!jeton) return { statut: 401, donnees: { erreur: "non-connecte" } };
   const r = await fetch(urlApi(`/api/famille/${route}`), {
-    method: methode, credentials: "omit", cache: "no-store",
+    method: methode, credentials: "omit", cache: "no-store", signal,
     headers: { authorization: `Bearer ${jeton}`, ...(corps ? { "content-type": "application/json" } : {}) },
     body: corps ? JSON.stringify(corps) : undefined
   });
@@ -2071,13 +2071,13 @@ async function assignerCahierFamille({ type, ids, longueur, univers, objectif })
   $("#construire-cahier").disabled = true;
   retour.textContent = t($("#cahier-ia").checked ? "cahierPreparation" : "synchroEnCours");
   try {
-    const r = await apiFamilleLocale("cahiers", {
-      methode: "POST",
-      corps: { enfantId: enfant.id, type, notions: ids, longueur, univers, objectif, langue: etat.langue, utiliserLlm: $("#cahier-ia").checked }
+    const avecIa = $("#cahier-ia").checked;
+    const { r, repli } = await envoyerCahierFamille({
+      enfantId: enfant.id, type, notions: ids, longueur, univers, objectif, langue: etat.langue, utiliserLlm: avecIa
     });
     if (r.statut !== 201) { retour.textContent = messageFamille(r); return; }
     $("#constructeur-cahier").close();
-    notifier(t(r.donnees.source === "ia" ? "efCahierAssigneIa" : "efCahierAssigne", { prenom: enfant.prenom }), "📒");
+    notifier(t(repli ? "actCahierRepli" : r.donnees.source === "ia" ? "efCahierAssigneIa" : "efCahierAssigne", { prenom: enfant.prenom }), "📒");
     await chargerTableauFamille();
   } catch {
     retour.textContent = t("efErreur_generique");
@@ -2085,6 +2085,30 @@ async function assignerCahierFamille({ type, ids, longueur, univers, objectif })
     constructeur.envoi = false;
     $("#construire-cahier").disabled = false;
   }
+}
+
+async function envoyerCahierFamille(corps) {
+  const requeteId = window.crypto?.randomUUID?.() ?? `00000000-0000-4000-8000-${Date.now().toString().slice(-12).padStart(12, "0")}`;
+  const appel = async (utiliserLlm) => {
+    const controle = new AbortController();
+    const minuteur = setTimeout(() => controle.abort(), 45_000);
+    try {
+      return await apiFamilleLocale("cahiers", {
+        methode: "POST", signal: controle.signal,
+        corps: { ...corps, utiliserLlm, requeteId }
+      });
+    } finally {
+      clearTimeout(minuteur);
+    }
+  };
+  try {
+    const r = await appel(corps.utiliserLlm === true);
+    if (r.statut < 500) return { r, repli: corps.utiliserLlm === true && r.statut === 201 && r.donnees?.source !== "ia" };
+    if (!corps.utiliserLlm) return { r, repli: false };
+  } catch (erreur) {
+    if (!corps.utiliserLlm) throw erreur;
+  }
+  return { r: await appel(false), repli: true };
 }
 
 function brancherFamilleLocale() {
@@ -2104,7 +2128,10 @@ function brancherFamilleLocale() {
   });
   $("#formulaire-calibrage").addEventListener("submit", validerCalibrage);
   brancherDialogue($("#calibrage-cahier"), $("#fermer-calibrage"));
-  $("#cahier-type-famille").addEventListener("change", (e) => { constructeur.type = e.target.value; });
+  $("#cahier-type-famille").addEventListener("change", (e) => {
+    constructeur.type = e.target.value;
+    rafraichirPresentationConstructeur();
+  });
   $("#constructeur-cahier").addEventListener("close", () => { constructeur.enfant = null; basculerModeFamilleConstructeur(); });
   brancherEspaceFamille();
   brancherActivitesFamille();
@@ -3263,26 +3290,35 @@ async function validerActiviteFamille() {
     if (!disponibles) { erreurDialogue(t("actErreur_sans-questions")); return; }
   }
   familleEtat.occupe = true;
-  $("#activite-valider").disabled = true;
+  const bouton = $("#activite-valider");
+  const libelleBouton = bouton.textContent;
+  bouton.disabled = true;
+  bouton.setAttribute("aria-busy", "true");
+  if (type === "cahier") bouton.textContent = t("actCahierEnPreparation");
   erreurDialogue(t(type === "cahier" && corps.cahier.ia ? "cahierPreparation" : "synchroEnCours"));
   try {
-    const r = type === "cahier"
-      ? await apiFamilleLocale("cahiers", { methode: "POST", corps: {
+    const resultat = type === "cahier"
+      ? await envoyerCahierFamille({
         ...(cible.famille ? { famille: true } : { enfantId: cible.enfantId }), type: corps.cahier.type, notions: v.activite.notions,
         longueur: corps.cahier.longueur, univers: corps.cahier.univers, objectif: corps.cahier.objectif, langue: etat.langue, utiliserLlm: corps.cahier.ia
-      } })
-      : await apiFamilleLocale("activites", { methode: "POST", corps });
+      })
+      : { r: await apiFamilleLocale("activites", { methode: "POST", corps }), repli: false };
+    const { r, repli } = resultat;
     if (r.statut !== 201) { erreurDialogue(messageFamille(r)); return; }
     $("#dialogue-activite").close();
     const demande = corps.nbQuestions ?? (type === "defi" ? professeur.QUESTIONS_DEFI : 0);
-    notifier(disponibles !== null && disponibles < demande ? t("actDonneeMoinsQuestions", { n: disponibles }) : t("actDonnee"), "👪");
+    const message = repli ? t("actCahierRepli") : disponibles !== null && disponibles < demande ? t("actDonneeMoinsQuestions", { n: disponibles }) : t("actDonnee");
+    notifier(message, "👪");
     familleEtat.occupe = false;
     await chargerTableauFamille();
-  } catch {
-    erreurDialogue(t("efErreur_generique"));
+  } catch (erreur) {
+    erreurDialogue(t(type === "cahier" ? "efErreurCahier" : "efErreur_generique"));
+    console.error("activité famille indisponible", erreur);
   } finally {
     familleEtat.occupe = false;
-    $("#activite-valider").disabled = false;
+    bouton.disabled = false;
+    bouton.removeAttribute("aria-busy");
+    bouton.textContent = libelleBouton;
   }
 }
 
@@ -8814,14 +8850,21 @@ function rafraichirIaCahier() {
   $("#cahier-ia-etat").textContent = t(cle, { n: cahierIaRestantes(), modele: etat.cahiersIa.modele });
 }
 
+function rafraichirPresentationConstructeur() {
+  const type = constructeur.type;
+  $("#constructeur-titre").textContent = t(constructeur.enfant ? "efConstructeurTitre" : "constructeurTitre", {
+    type: t(`cahier_${type}`), prenom: constructeur.enfant?.prenom ?? ""
+  });
+  $("#constructeur-aide").textContent = t(`cahierConstructeur_${type}`);
+  $("#cahier-notions-aide").textContent = t(type === "brouillon" ? "cahierNotionsAideBrouillon" : "cahierNotionsAide", { n: MAX_NOTIONS_CAHIER });
+}
+
 function ouvrirConstructeur(type) {
   constructeur.type = type;
   basculerModeFamilleConstructeur();
-  $("#constructeur-titre").textContent = t(constructeur.enfant ? "efConstructeurTitre" : "constructeurTitre", { type: t(`cahier_${type}`), prenom: constructeur.enfant?.prenom ?? "" });
-  $("#constructeur-aide").textContent = t(`cahierConstructeur_${type}`);
+  rafraichirPresentationConstructeur();
   $("#cahier-titre").value = "";
   $("#cahier-titre").placeholder = t(`cahier_${type}`);
-  $("#cahier-notions-aide").textContent = t(type === "brouillon" ? "cahierNotionsAideBrouillon" : "cahierNotionsAide", { n: MAX_NOTIONS_CAHIER });
   $("#cahier-longueur").replaceChildren(...LONGUEURS_CAHIER.map((l) => option(l, t(`cahierLongueur_${l}`))));
   $("#cahier-longueur").value = "standard";
   $("#cahier-univers").replaceChildren(...UNIVERS_CAHIER.map((u) => option(u, t(`cahierUnivers_${u}`))));
