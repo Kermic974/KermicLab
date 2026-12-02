@@ -23,13 +23,6 @@ async function preparer(page) {
   await page.addInitScript(() => { try { sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe sandboxée */ } });
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette });
 }
-const pixelsDessines = (page, selecteur) => page.locator(selecteur).evaluate((c) => {
-  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-  let n = 0;
-  for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
-  return n;
-});
-
 test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et graphe 3D dans le détail", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   await preparer(page);
@@ -74,8 +67,16 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   if (dataAnalyst.contextes?.length) assert.equal(await detail.locator(".metiers-conditions li").count() > 0, true, "conditions de travail");
   assert.equal(await page.locator("#metiers-anneaux .metiers-noeud.metier:not(.estompe)").count(), 1, "seul ce métier reste allumé");
   await page.locator("#metiers-detail .metiers-options > summary").click();
-  await page.waitForFunction(() => document.querySelector("#metiers-detail .metiers-canvas").width > 300);
-  assert.equal(await pixelsDessines(page, "#metiers-detail .metiers-canvas") > 500, true, "le graphe 3D des notions est dessiné");
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#metiers-detail .metiers-canvas");
+    if (!canvas || canvas.width <= 300) return false;
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let dessines = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 0 && ++dessines > 500) return true;
+    }
+    return false;
+  });
   await capturer(page, "metiers-data-analyst", { pleinePage: true });
 
   // Sens inverse : une notion mène à tous les métiers de ses disciplines.
