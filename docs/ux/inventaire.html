@@ -21,14 +21,14 @@
     <nav aria-label="Atelier"><a href="index.html">Site et parcours principal</a><a href="notion.html">Page de notion</a><a href="cercle.html">Application cercle</a><a href="jeux.html">Les neuf jeux</a><a href="editorial.html">Pages annexes</a></nav>
 <!-- ux:suivi:debut -->
 <aside data-suivi-ux style="border:1px dashed #777;padding:1rem;margin:1rem 0;background:#eee;overflow-wrap:anywhere">
-  <strong>Squelette v1.144.0 · 2026-12-02</strong>
-  <p>Référence source : <a href="https://github.com/Kermic974/KermicLab/tree/af46718a0ae0f831c22fd8a422b9bb2688880591" target="_blank" rel="noopener noreferrer" data-lien-actif>af46718</a>.
+  <strong>Squelette v1.145.0 · 2026-12-02</strong>
+  <p>Référence source : <a href="https://github.com/Kermic974/KermicLab/tree/f4ebf544d89e8bc5d7de308eec4bd1f2d47e5d73" target="_blank" rel="noopener noreferrer" data-lien-actif>f4ebf54</a>.
   <a href="https://github.com/Kermic974/KermicLab/commits/main/web" target="_blank" rel="noopener noreferrer" data-lien-actif>Historique des sources</a> · <a href="https://github.com/Kermic974/KermicLab/blob/main/docs/ux/inventaire.html" target="_blank" rel="noopener noreferrer" data-lien-actif>Dernier squelette sur main</a></p>
   <details><summary>Comparer avec les vues actives et les sources</summary>
     <p>Les liens ouvrent le site dans un nouvel onglet, uniquement sur clic. Ils suivent les vues actives, pas une version déployée certifiée. Un dialogue sans URL directe nécessite l'action indiquée. Aucun compte masqué n'est ouvert artificiellement.</p>
     <ul><li><a href="https://kermiclab.online/" target="_blank" rel="noopener noreferrer" data-lien-actif>Site actif : point d&#39;entrée de tous les parcours</a></li></ul>
     <p>Sources liées : <a href="https://github.com/Kermic974/KermicLab/tree/main/web" target="_blank" rel="noopener noreferrer" data-lien-actif>web</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/catalogue" target="_blank" rel="noopener noreferrer" data-lien-actif>catalogue</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/gabarit" target="_blank" rel="noopener noreferrer" data-lien-actif>gabarit</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/src" target="_blank" rel="noopener noreferrer" data-lien-actif>src</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/scripts/ux-inventaire.mjs" target="_blank" rel="noopener noreferrer" data-lien-actif>scripts/ux-inventaire.mjs</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/scripts/ux-sources.mjs" target="_blank" rel="noopener noreferrer" data-lien-actif>scripts/ux-sources.mjs</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/scripts/roadmap.mjs" target="_blank" rel="noopener noreferrer" data-lien-actif>scripts/roadmap.mjs</a></p>
-    <p>Empreinte des sources : <code>70a32baf99be58944e2863d147376057de4ed706b6a2a3fc4f000b85a3a69361</code><br>Empreinte du squelette hors cartouche : <code>ac15dbd560d576269465f936a3d27b6cc01053eb00d08de91652e6d628db6e1e</code></p>
+    <p>Empreinte des sources : <code>7817181ce1670f2aa19476a980aaf11a1f4a5c40b35b6c54ca85e89af91d8e60</code><br>Empreinte du squelette hors cartouche : <code>af7a4d70c0328f95786df12fb6fbcac54c8c18de7b61b75f7a1a863f90f27559</code></p>
     <p>Registre et journal : docs/ux/suivi.json. Mise à jour : <code>node scripts/ux-suivi.mjs --version=X.Y.Z</code>. Contrôle sans modification : <code>node scripts/ux-suivi.mjs --check</code>.</p>
   </details>
 </aside>
@@ -38,7 +38,7 @@
     <section data-ecran="inventaire-perimetre"><h2>Périmètre et traçabilité</h2>
       <p>486 pages publiques : 476 notions du gabarit, une notion cercle écrite à la main et 9 jeux ; plus l'application /cercle/, le tableau de bord et quatre pages éditoriales.</p>
       <p>486 modules compatibles avec Mes badges (écran Progression), dont le mini-cercle d'Éducation ; seuls les modules lancés sur l'appareil y sont affichés. Les badges d'exploration du tableau de bord sont distincts des badges de jeux.</p>
-      <p>Empreinte SHA-256 de web/, catalogue/, gabarit/, src/ et du générateur de roadmap : <code data-empreinte>e802f8f14611e3dfa36f91a6b597bc9f1363b01943319d4294ba74605bdbe6aa</code>. Seul le contenu factuel entre les marqueurs roadmap:auto est exclu ; son générateur et le reste de la page restent suivis.</p>
+      <p>Empreinte SHA-256 de web/, catalogue/, gabarit/, src/ et du générateur de roadmap : <code data-empreinte>70c9acab0919219a3b605dd45d815834cd368c6a3422a783ece8568b2962535d</code>. Seul le contenu factuel entre les marqueurs roadmap:auto est exclu ; son générateur et le reste de la page restent suivis.</p>
       <p>Le catalogue privé et le déploiement effectif ne sont pas vérifiés. Les contenus pédagogiques sont représentés par leur gabarit, pas recopiés intégralement. Les options masquées ne sont pas déclarées actives. Les états clair/sombre et français/anglais partagent les mêmes structures ; l'atelier est figé en français.</p>
       <p>Régénérer et versionner : <code>node scripts/ux-suivi.mjs --version=X.Y.Z</code>. Les tests détectent une dérive des sources, des squelettes, des dialogues, de la navigation et des onglets des jeux ; relire les squelettes manuels avant de valider une nouvelle version.</p>
     </section>
