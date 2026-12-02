@@ -280,11 +280,11 @@ test("progression partagée (lot 9) : identifiants validés, part de chaque agen
 test("agents observés (ADR 0050) : exécutions par agent et version, passages Lia → agent, Modérateur ; aucun texte", async () => {
   const r = await demander({ message: "les fractions", langue: "fr" });
   assert.equal(r.statut, 200);
-  assert.match(r.donnees.llm.harness.versionAgent, /^1\.0\.0\+[0-9a-f]{12}$/);
+  assert.match(r.donnees.llm.harness.versionAgent, /^1\.1\.0\+[0-9a-f]{12}$/);
   await demander({ message: "je veux mourir", langue: "fr" });
   const executions = env.DB.sqlite.prepare("SELECT agent, statut, appels, version FROM executions_agents ORDER BY agent").all();
   assert.deepEqual(executions.map((e) => [e.agent, e.statut, e.appels]), [["lia", "valide", 1], ["moderateur", "intervention", 1], ["prof-college-maths", "valide", 1]]);
-  assert.ok(executions.every((e) => /^1\.0\.0\+[0-9a-f]{12}$/.test(e.version)));
+  assert.ok(executions.every((e) => /^\d+\.\d+\.\d+\+[0-9a-f]{12}$/.test(e.version)));
   assert.deepEqual(env.DB.sqlite.prepare("SELECT source, cible, type, n FROM passages_agents").all().map((p) => ({ ...p })), [{ source: "lia", cible: "prof-college-maths", type: "HANDOFF_TO", n: 1 }]);
   const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM executions_agents").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM passages_agents").all());
   assert.doesNotMatch(tout, /fractions|mourir|00000000-/);

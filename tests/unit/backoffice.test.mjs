@@ -688,7 +688,7 @@ test("agents (ADR 0050) : registre versionné, ouverture et observation sans tex
   const d = (await admin("GET", "/agents?jours=7")).donnees;
   assert.equal(d.agents.length, 62);
   const lia = d.agents.find((a) => a.id === "lia");
-  assert.match(lia.version, /^1\.0\.0\+[0-9a-f]{12}$/);
+  assert.match(lia.version, /^1\.1\.0\+[0-9a-f]{12}$/);
   assert.equal(lia.ouvert, false, "LIA_IA_ACTIVE désactivée par défaut");
   assert.equal(d.agents.find((a) => a.id === "quotas").nature, "service");
   assert.deepEqual(d.observation, { jours: 7, executions: [], passages: [] });
