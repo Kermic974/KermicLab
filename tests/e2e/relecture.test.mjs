@@ -62,6 +62,7 @@ async function demarrer({ role = null } = {}) {
     return r.fulfill({ contentType: "application/json", headers: cors(), body: JSON.stringify(envoyees) });
   });
   await page.goto(`${serveur.url}/`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Sam");
   await page.click("#formulaire-pseudo button[type=submit]");

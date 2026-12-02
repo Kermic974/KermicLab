@@ -41,6 +41,7 @@ async function demarrer({ url = "/", connexion = false, role = null, viewport = 
     });
   }
   await page.goto(`${serveur.url}${url}`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Sam");
   await page.click("#formulaire-pseudo button[type=submit]");

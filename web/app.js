@@ -2334,10 +2334,11 @@ function carteClasse(c, donnees) {
     carte.append(ul);
   }
   const actions = element("div", { classe: "actions" });
-  actions.append(selectDuree({ "data-duree-classe": c.id }),
-    element("button", { classe: "bouton petit-bouton", cle: "profLienClasse", attributs: { type: "button", "data-classe-lien": c.id } }),
-    element("button", { classe: "secondaire petit-bouton", cle: "profVoirEleves", attributs: { type: "button", "data-classe-eleves": c.id } }),
-    element("button", { classe: "secondaire petit-bouton", cle: "actDonnerClasse", attributs: { type: "button", "data-activite-classe": c.id } }));
+  actions.append(
+    element("button", { classe: "bouton petit-bouton", cle: "profVoirEleves", attributs: { type: "button", "data-classe-eleves": c.id } }),
+    element("button", { classe: "secondaire petit-bouton", cle: "actDonnerClasse", attributs: { type: "button", "data-activite-classe": c.id } }),
+    selectDuree({ "data-duree-classe": c.id }),
+    element("button", { classe: "secondaire petit-bouton", cle: "profLienClasse", attributs: { type: "button", "data-classe-lien": c.id } }));
   carte.append(actions);
   // Modifier, supprimer.
   const gestion = element("details", { classe: "famille-ajout ef-gestion" });
@@ -6709,7 +6710,26 @@ function rendreCatalogue() {
   rendreMaClasse(arbre.map((n) => n.niveau));
   liste.replaceChildren();
   let affichees = 0;
-  for (const { niveau, matieres } of arbre) {
+  if (filtre) {
+    const resultats = new Map();
+    for (const { niveau, matieres } of arbre) {
+      for (const { notions } of matieres) {
+        for (const notion of notions) {
+          if (!sansAccents(notion.titre).includes(filtre)) continue;
+          if (!resultats.has(notion.id)) resultats.set(notion.id, { notion, classes: new Set() });
+          resultats.get(notion.id).classes.add(niveau);
+        }
+      }
+    }
+    const ul = element("ul", { classe: "liste-notions resultats-notions" });
+    for (const { notion, classes } of resultats.values()) {
+      const ligne = boutonNotion(notion, explorees);
+      ligne.append(element("p", { classe: "doux petit", texte: [...classes].map((niveau) => t(`niveau_${niveau}`)).join(" · ") }));
+      ul.append(ligne);
+    }
+    affichees = resultats.size;
+    if (affichees) liste.append(ul);
+  } else for (const { niveau, matieres } of arbre) {
     const retenues = matieres
       .map(({ matiere, notions }) => ({ matiere, notions: notions.filter((n) => !filtre || sansAccents(n.titre).includes(filtre)) }))
       .filter((m) => m.notions.length);
@@ -7388,7 +7408,16 @@ async function demarrer() {
   $("#nouvelle-conversation").addEventListener("click", nouvelleConversation);
   $("#plein-ecran-chat").addEventListener("click", () => basculerPleinEcran());
   $("#ouvrir-conversations").addEventListener("click", () => { fermerChat({ rendreFocus: false }); naviguer("conversations"); });
-  if (!etat.pseudo) demanderPseudo();
+  const seuilMobile = window.matchMedia("(max-width: 720px)");
+  const boutonChat = $("#ouvrir-chat");
+  const repereChat = document.createComment("Raccourci Lia sur ordinateur");
+  boutonChat.before(repereChat);
+  const placerAide = () => {
+    if (seuilMobile.matches) $("#aide-mobile").prepend(boutonChat);
+    else repereChat.after(boutonChat);
+  };
+  seuilMobile.addEventListener("change", placerAide);
+  placerAide();
 
   // Comptes famille : rien n'est appelé côté Worker si la connexion est désactivée.
   initialiserDemo();
@@ -7716,13 +7745,13 @@ function demanderPseudo() {
   const dialogue = $("#dialogue-pseudo");
   $("#pseudo-reprise").hidden = !etat.reprise;
   $("#pseudo-memoriser").checked = etat.memoire || etat.reprise;
-  // Fenêtre obligatoire au premier lancement : Échap ne la ferme pas.
-  dialogue.addEventListener("cancel", (e) => e.preventDefault());
+  $("#pseudo").value = etat.pseudo ?? "";
   dialogue.showModal();
   $("#pseudo").focus();
 }
 
 function brancherProfil() {
+  $("#choisir-pseudo").addEventListener("click", demanderPseudo);
   $("#formulaire-pseudo").addEventListener("submit", (e) => {
     e.preventDefault();
     const champ = $("#pseudo");
@@ -8739,8 +8768,12 @@ function rendreDetailMetiers(actifs) {
     const scene = element("div", { classe: "metiers-graphe" });
     scene.append(canvas);
     const legende = element("p", { classe: "doux petit", texte: t("metiersGrapheAide", { notions: ensemble.centres.size, noeuds: ensemble.noeuds.size }) });
-    enfants.push(bloc("metiersBlocGraphe", legende, scene));
+    const panneau = element("details", { classe: "metiers-options" });
+    panneau.append(element("summary", { cle: "metiersBlocGraphe" }), legende, scene);
+    enfants.push(panneau);
     let pointe = null;
+    panneau.addEventListener("toggle", () => {
+    if (!panneau.open || !panneau.isConnected || espaceMetiers.vue) return;
     const vue = creerVueGraphe(canvas, local, {
       etat: () => ({ visibles: ensemble.noeuds, liens: ensemble.liens, chemin: new Set(), selection: pointe, couleurs: espaceMetiers.couleurs3d, entoures: centres, nommerNotions: true, nommerMicroskills: true }),
       onSelection: (i) => {
@@ -8752,6 +8785,7 @@ function rendreDetailMetiers(actifs) {
     });
     espaceMetiers.vue = vue;
     requestAnimationFrame(() => { if (espaceMetiers.vue === vue) vue.centrer(); });
+    });
   }
   zone.replaceChildren(...enfants);
 }
@@ -9508,6 +9542,7 @@ function bouton(cle, icone, classe = "bouton") {
 function rafraichirTableau() {
   if (!etat.progres || !etat.textes.titre) return;
   const pseudo = etat.pseudo ?? "";
+  $("#choisir-pseudo").hidden = Boolean(pseudo);
   rafraichirEntete();
   const { niveau } = progression.niveau(etat.progres);
   document.querySelectorAll("[data-profil=initiale]").forEach((n) => { n.textContent = profil.initiale(pseudo); });
@@ -9887,6 +9922,15 @@ function rendreProgression() {
   const vide = !tuiles.length && !p.xp && !Object.keys(etat.trophees).length;
   $("#progression-vide").hidden = !vide;
   $("#vue-ensemble").hidden = vide;
+  const suivante = !vide && !etat.compteSuivi ? recommandationCourante()?.notion ?? prochaineNotion() : null;
+  $("#progression-prochaine").hidden = !suivante;
+  const action = $("#progression-prochaine-action");
+  action.replaceChildren();
+  if (suivante) {
+    const lien = bouton("commencer", "i-lecture");
+    lien.addEventListener("click", () => ouvrirNotion(suivante));
+    action.append(element("p", { texte: suivante.titre }), lien);
+  }
   $("#compteurs").replaceChildren(...tuiles.map(([cle, valeur]) => {
     const d = element("div", { classe: "compteur", attributs: { "data-compteur": cle } });
     d.append(element("dt", { cle }), element("dd", { texte: String(valeur) }));

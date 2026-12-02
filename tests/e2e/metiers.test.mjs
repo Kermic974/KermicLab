@@ -23,17 +23,11 @@ async function preparer(page) {
   await page.addInitScript(() => { try { sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe sandboxée */ } });
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette });
 }
-const pixelsDessines = (page, selecteur) => page.locator(selecteur).evaluate((c) => {
-  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-  let n = 0;
-  for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
-  return n;
-});
-
 test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et graphe 3D dans le détail", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   await preparer(page);
   await page.goto(serveur.url);
+  await page.locator("#suggestion .encart button").waitFor();
   await page.locator(".barre-laterale [data-nav=metiers]").click();
   await page.locator("#ecran-metiers").waitFor({ state: "visible" });
   assert.equal(new URL(page.url()).hash, "#metiers");
@@ -50,6 +44,7 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   assert.equal(await page.locator("#metiers-anneaux .metiers-noeud.notion").count(), nbNotions);
 
   // Filtres : famille de métiers puis recherche sans accents.
+  await page.locator("details").filter({ has: page.locator("#metiers-niveau") }).locator("summary").click();
   await page.locator("#metiers-categories [data-categorie=health]").click();
   // La liste est paginée par 50 (lot 5).
   assert.equal(await page.locator("#metiers-liste .metiers-item").count(), Math.min(50, donnees.metiers.filter((m) => m.categorie === "health").length));
@@ -71,7 +66,17 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   if (dataAnalyst.transitions?.includes("numerique")) assert.ok(texte.includes("Métier transformé par le numérique"));
   if (dataAnalyst.contextes?.length) assert.equal(await detail.locator(".metiers-conditions li").count() > 0, true, "conditions de travail");
   assert.equal(await page.locator("#metiers-anneaux .metiers-noeud.metier:not(.estompe)").count(), 1, "seul ce métier reste allumé");
-  assert.equal(await pixelsDessines(page, "#metiers-detail .metiers-canvas") > 500, true, "le graphe 3D des notions est dessiné");
+  await page.locator("#metiers-detail .metiers-options > summary").click();
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#metiers-detail .metiers-canvas");
+    if (!canvas || canvas.width <= 300) return false;
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let dessines = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 0 && ++dessines > 500) return true;
+    }
+    return false;
+  });
   await capturer(page, "metiers-data-analyst", { pleinePage: true });
 
   // Sens inverse : une notion mène à tous les métiers de ses disciplines.
@@ -126,6 +131,7 @@ test("métiers : mobile (390 px), sans débordement horizontal, détail lisible"
   await page.goto(`${serveur.url}/#metiers`);
   await page.locator("#metiers-liste .metiers-item").first().waitFor();
   await page.locator("#metiers-liste [data-metier=infirmier]").click();
+  await page.locator("#metiers-detail .metiers-options > summary").click();
   await page.locator("#metiers-detail .metiers-canvas").waitFor();
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(debord <= 0, `déborde de ${debord}px`);

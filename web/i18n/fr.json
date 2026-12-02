@@ -1,4 +1,10 @@
 {
+  "pseudoChoisir": "Choisir un pseudo",
+  "aideMobile": "Aide et idées",
+  "metiersFiltres": "Filtrer les métiers",
+  "metiersVoirRelations": "Voir la carte des relations",
+  "labAutresModes": "Autres modes",
+  "progressionProchaine": "Ta prochaine étape",
   "connexionInvitation": "Crée un compte en ligne pour retrouver ton identité sans adresse e-mail. Tu peux aussi utiliser KermicLab sans compte en ligne.",
   "connexionAutres": "Autres options de connexion",
   "connexionApple": "Continuer avec Apple",

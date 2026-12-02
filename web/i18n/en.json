@@ -1,4 +1,10 @@
 {
+  "pseudoChoisir": "Choose a nickname",
+  "aideMobile": "Help and ideas",
+  "metiersFiltres": "Filter careers",
+  "metiersVoirRelations": "View the relationship map",
+  "labAutresModes": "Other modes",
+  "progressionProchaine": "Your next step",
   "connexionInvitation": "Create an online account to keep the same identity without an email address. You can also use KermicLab without an online account.",
   "connexionAutres": "Other sign-in options",
   "connexionApple": "Continue with Apple",

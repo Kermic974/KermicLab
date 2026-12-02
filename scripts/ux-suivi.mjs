@@ -15,7 +15,7 @@ const definitions = {
   "index.html": {
     sources: ["web", "catalogue", "gabarit/jeux/trophees.js", "scripts/lib/trophees.mjs", "scripts/roadmap.mjs"],
     vues: [
-      ["premiere-visite", "", "Première visite : nouveau navigateur, dialogue de pseudo"],
+      ["premiere-visite", "", "Première visite : commencer une activité sans pseudo, avec choix du pseudo à la demande"],
       ["accueil", "#accueil", "Accueil : Reprendre ou commencer une activité, quatre accès rapides, aide et 12 univers repliés"],
       ["catalogue", "#education", "Éducation : recherche, Ma classe, Niveau › Matière › Notions, outils puis équipe professorale"],
       ["labs", "#labs", "Labs : cercle (trois modes, mini-lab), Business Plan, sciences et SES, système solaire et À petits pas (organisation et attention, adultes)"],
