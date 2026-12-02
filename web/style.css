@@ -323,10 +323,7 @@ details.config-serveur > summary { cursor: pointer; font-weight: 700; min-height
 .salut h1 { font-size: 28px; font-weight: 760; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .salut p { color: var(--doux); margin-top: 2px; }
 
-/* ---------- Espaces colorés (ADR 0039 § 4) ----------
-   L'espace de l'écran courant est porté par <html data-espace>. Le titre de page devient un bandeau en dégradé ; le
-   texte blanc garde un contraste d'au moins 4,5:1 sur les deux teintes, en thème clair comme en sombre. L'Accueil
-   suit la couleur d'accent de la charte (ADR 0026), dont le contraste avec --accent-texte est déjà garanti. */
+/* L'accent identifie l'espace. Les titres gardent la couleur de texte du thème sur le fond de la page. */
 :root { --espace-fort: var(--accent-fort); --espace: var(--accent); --espace-texte: var(--accent-texte); }
 :root[data-espace="education"] { --espace-fort: #1e3a8a; --espace: #1d4ed8; --espace-texte: #ffffff; }
 :root[data-espace="labs"] { --espace-fort: #4c1d95; --espace: #6d28d9; --espace-texte: #ffffff; }
@@ -337,10 +334,11 @@ details.config-serveur > summary { cursor: pointer; font-weight: 700; min-height
 :root[data-espace="professeur"] { --espace-fort: #312e81; --espace: #4338ca; --espace-texte: #ffffff; }
 :root[data-espace="contributions"] { --espace-fort: #7c2d12; --espace: #c2410c; --espace-texte: #ffffff; }
 .entete .salut {
-  flex: 1 1 320px; min-width: 0; padding: 18px 22px; border-radius: var(--rayon);
-  background: linear-gradient(135deg, var(--espace-fort), var(--espace)); color: var(--espace-texte); box-shadow: var(--ombre);
+  flex: 1 1 320px; min-width: 0; padding: 4px 0 4px 18px;
+  border-inline-start: 4px solid var(--espace); color: var(--texte);
 }
-.entete .salut p { color: inherit; }
+.entete .salut h1 { font-size: clamp(1.7rem, 3.2vw, 2.45rem); line-height: 1.12; }
+.entete .salut p { max-width: 64ch; margin-top: 6px; }
 /* Le titre reçoit le focus par programme à chaque changement d'écran (lecteurs d'écran) : ce n'est pas une commande,
    un contour n'aurait pas de sens. */
 #salut:focus { outline: none; }
@@ -575,7 +573,7 @@ form.avec-mentions { position: relative; }
 .progression-ligne .valeur { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .progression-ligne .barre { grid-column: 1 / -1; }
 .progression-ligne .libelle { font-size: 13px; color: var(--doux); }
-.suggestion { padding: 22px; display: flex; flex-direction: column; gap: 12px; border-color: var(--accent-doux); background: radial-gradient(120% 80% at 100% 0%, var(--accent-doux) 0%, transparent 55%), var(--surface); }
+.suggestion { padding: clamp(16px, 3vw, 28px); display: flex; flex-direction: column; gap: 12px; background: var(--surface); border-block-start: 3px solid var(--accent); box-shadow: none; }
 .suggestion-entete { display: flex; align-items: center; gap: 10px; color: var(--accent-doux-texte); }
 .suggestion-entete h3 { font-size: 16px; font-weight: 720; }
 .badge-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-texte); display: grid; place-items: center; flex: none; }
@@ -583,6 +581,14 @@ form.avec-mentions { position: relative; }
 .suggestion-contenu > p { color: var(--texte-2); }
 .encart { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon-moyen); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .encart h3 { font-size: 16px; font-weight: 700; }
+.suggestion .encart { border: 0; border-top: 1px solid var(--bord); border-radius: 0; padding: 14px 0 0; gap: 6px; }
+.suggestion .encart h3 { font-size: clamp(1.15rem, 2.4vw, 1.55rem); line-height: 1.24; }
+.suggestion .encart .bouton { margin-top: 5px; }
+@media (min-width: 721px) {
+  .suggestion .encart { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .suggestion .encart > :not(.bouton) { grid-column: 1; }
+  .suggestion .encart .bouton { grid-area: 1 / 2 / span 3; align-self: center; margin: 0; }
+}
 .encart .bouton, .reprendre .bouton { align-self: flex-start; }
 
 /* ---------- Cahiers ---------- */
@@ -1244,7 +1250,11 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
   }
   .nav-mobile-autres .nav-mobile-bouton { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 48px; padding: 0 12px 0 4px; font-size: 14px; }
   .nav-mobile-autres .nav-mobile-bouton[hidden] { display: none; }
-  .entrees-accueil { grid-template-columns: 1fr; }
+  .entrees-accueil { grid-template-columns: 1fr; gap: 8px; }
+  .entete { gap: 10px; }
+  .entete .salut { flex-basis: 100%; padding-inline-start: 12px; }
+  .entete > .actions { gap: 6px; }
+  body:has(.nav-mobile > [data-nav-id="progression"]:not([hidden])) .entete #ouvrir-progres { display: none; }
   dialog { padding: 18px; }
   dialog.bulle-lab { width: 100vw; height: 100dvh; max-width: 100vw; border-radius: 0; border: 0; padding: 0; }
   .bulle-entete { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px)); }
@@ -1887,7 +1897,9 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .hub-recentes { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
 .hub-lia h3 { margin: 0; }
 .hub-lia h4 { margin: 0.8rem 0 0.2rem; }
-.univers-accueil { margin-top: 1rem; }
+.univers-accueil { border-block-start: 1px solid var(--bord); padding-block-start: 8px; }
+.univers-accueil summary { width: fit-content; padding: 10px 0; font-weight: 650; color: var(--texte-2); cursor: pointer; }
+.univers-accueil details[open] .univers-grille { margin-top: 6px; }
 .univers-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 0.6rem; }
 .univers { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.7rem 0.8rem; min-height: 44px;
   border: 1px solid var(--bordure, #d0d4e4); border-left: 5px solid var(--univers, var(--accent)); border-radius: 12px;
@@ -1900,10 +1912,35 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 /* Discussions (ADR 0050 §8) : la question à Lia et l'équipe quittent l'accueil pour leur onglet. */
 .discussions-tete { display: flex; flex-direction: column; gap: 18px; width: 100%; }
 .discussions-tete[hidden] { display: none; }
-.entree-discussions { display: flex; align-items: center; gap: 14px; padding: 18px 22px; flex-wrap: wrap; }
+.messagerie:not([hidden]) { display: grid; grid-template-columns: minmax(210px, 280px) minmax(0, 1fr); align-items: start; gap: 16px; }
+.messagerie-fils { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; min-width: 0; }
+.messagerie-fils h2 { font-size: 1rem; margin-bottom: 12px; }
+.messagerie .question-accueil { padding: 0; gap: 0; overflow: clip; }
+.messagerie-entete { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--bord); }
+.messagerie-entete h3 { font-size: 1.05rem; }
+.messagerie-messages { overflow: auto; overscroll-behavior: contain; min-height: 150px; max-height: clamp(150px, 38dvh, 430px); padding: 16px; background: var(--surface-2); }
+.messagerie-archive > summary { cursor: pointer; margin-bottom: 10px; color: var(--accent-doux-texte); }
+.messagerie .fil-messages .bulle { max-width: min(85%, 620px); }
+.messagerie #puces-accueil { margin: 0; padding: 8px 14px 0; flex-wrap: nowrap; overflow-x: auto; }
+.messagerie #puces-accueil .puce { flex: 0 0 auto; max-width: 90%; }
+.messagerie #formulaire-accueil { position: relative; top: auto; margin: 10px 12px 12px; box-shadow: none; z-index: auto; }
+.messagerie[data-archive] #fil-accueil { display: none; }
+.messagerie .fil-messages .moi time { color: inherit; }
+.messagerie .messagerie-retour { display: none; }
+@media (max-width: 720px) {
+  .messagerie:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .messagerie .messagerie-retour { display: inline-flex; min-height: 44px; align-items: center; }
+  .messagerie:not([data-liste-mobile]) .messagerie-fils,
+  .messagerie[data-liste-mobile] .discussions-tete { display: none; }
+  .messagerie #messagerie-ouvrir { margin-bottom: 12px; }
+  .messagerie #formulaire-accueil input { padding-inline: 5px; }
+}
+.entree-discussions { display: flex; align-items: center; gap: 12px; padding-block: 14px; border-block: 1px solid var(--bord); flex-wrap: wrap; }
 .entree-discussions-textes { flex: 1 1 220px; min-width: 0; }
 .entree-discussions h3 { margin: 0 0 4px; font-size: 1.15rem; }
 .entree-discussions p { margin: 0; }
+.entrees-accueil .entree { min-height: 64px; padding: 10px 14px; box-shadow: none; border-radius: var(--rayon-moyen); }
+.entrees-accueil .entree-ico { width: 36px; height: 36px; border-radius: 9px; }
 
 /* Carnet d'orientation modifiable (ADR 0050 §9). */
 .carnet-puces { margin: 4px 0 8px; }

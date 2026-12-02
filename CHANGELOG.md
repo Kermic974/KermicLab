@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Discussions** : liste des fils à gauche sur ordinateur et navigation entre liste et fil sur mobile.
+  La saisie reste sous les messages et chaque fil garde son historique et ses sources.
+
+- **Accueil et navigation** : la reprise et la prochaine activité passent avant les raccourcis et les statistiques.
+  Les titres utilisent un liseré coloré, les raccourcis décrivent les actions et Éducation ouvre sur la recherche des
+  notions. Les liens directs fonctionnent pendant le chargement du catalogue.
+
 - **Carnet d'orientation modifiable et échanges immersifs avec les agents** (ADR 0050 §9) : objectif, goûts, matières
   préférées, métiers suivis (ajout par recherche, retrait) et notes personnelles qui restent sur l'appareil ; entretien
   guidé avec Clara, sans IA, qui remplit le carnet et propose trois métiers à explorer ; choix guidés partagés avec

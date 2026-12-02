@@ -768,7 +768,7 @@ test("Lia (V5) : énigme vérifiée sur l'appareil, chasse aux sources verrouill
 });
 
 for (const viewport of [{ width: 360, height: 760 }, { width: 1280, height: 800 }]) {
-  test(`saisie toujours visible au-dessus des réponses (accueil et panneau, ${viewport.width} px)`, async () => {
+  test(`saisie accessible sous le fil Discussions et dans le panneau (${viewport.width} px)`, async () => {
     const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport });
     await simulerApi(page);
     await page.goto(`${serveur.url}/#conversations`); // Discussions (ADR 0050 §8)
@@ -782,9 +782,10 @@ for (const viewport of [{ width: 360, height: 760 }, { width: 1280, height: 800 
       return r.top >= 0 && r.bottom <= innerHeight && r.height > 0;
     });
     assert.equal(await visible("#formulaire-accueil"), true, "champ de l'accueil visible après une page intégrée");
-    // Défilement jusqu'au bas de la page intégrée (dernière réponse) : le champ reste collé en haut.
-    await page.locator("#fil-accueil .carte-maquette").last().evaluate((n) => n.scrollIntoView({ block: "end" }));
-    assert.equal(await visible("#formulaire-accueil"), true, "champ collé en haut pendant le défilement des réponses");
+    const ordreDiscussions = await page.evaluate(() => document.querySelector(".messagerie-messages").compareDocumentPosition(document.querySelector("#formulaire-accueil")));
+    assert.ok(ordreDiscussions & 4, "la saisie suit les messages dans Discussions");
+    await page.locator(".messagerie-messages").evaluate((n) => { n.scrollTop = n.scrollHeight; });
+    assert.equal(await visible("#formulaire-accueil"), true, "champ accessible pendant le défilement du fil");
     await capturer(page, `saisie-collee-accueil-${viewport.width}`);
     // Le panneau flottant s'ouvre depuis les autres écrans (son bouton s'efface dans Discussions).
     await page.goto(`${serveur.url}/#accueil`);
@@ -1507,6 +1508,7 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   assert.equal(await messages.count(), 2);
   assert.match(await messages.nth(1).textContent(), /Le cercle trigonométrique/);
   const audit = messages.nth(1).locator("details.audit");
+  await ecran.locator(".messagerie-archive > summary").click();
   await audit.locator("summary").click();
   assert.match(await audit.textContent(), /Page du catalogue/);
   assert.match(await audit.textContent(), /Aucun : réponse tirée des pages/);
@@ -1535,6 +1537,10 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await page.setViewportSize({ width: 360, height: 760 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "pas de débordement à 360 px");
   await capturer(page, "conversations-360");
+  await page.click("#messagerie-retour");
+  await fils.first().click();
+  await ecran.locator(".fil-entete h3").waitFor();
+  await page.click("#messagerie-retour");
   await ecran.locator(".conversations-donnees summary").click().catch(() => {});
   await page.click("#conversations-effacer-tout");
   await page.click("#conversations-effacer-tout");

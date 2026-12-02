@@ -44,7 +44,7 @@ import * as entretien from "./entretien-orientation.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
-  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], retourBulle: false,
+  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true, retourBulle: false,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -4518,6 +4518,8 @@ function defiler(li, bloc = "end") {
 function incrusterFil() {
   const hote = $("#fil-accueil");
   fermerChat();
+  $("#conversations").removeAttribute("data-liste-mobile");
+  $("#conversations").removeAttribute("data-archive");
   if (!hote.contains($("#fil"))) hote.prepend($("#fil"));
   hote.hidden = false;
 }
@@ -5737,6 +5739,8 @@ async function chargerCatalogue() {
   } catch {
     etat.notions = [];
   }
+  etat.catalogueEnCours = false;
+  $("#catalogue-chargement").hidden = true;
   etat.registre = experiences.creerRegistre(etat.notions);
   // Matière de référence du défi généré par l'IA : la dernière ouverte dans Éducation.
   etat.matiere = lireCle(preferences(), CLE_MATIERE) || "mathematiques";
@@ -5748,7 +5752,6 @@ async function chargerCatalogue() {
   rendreCatalogue();
   rafraichirTableau();
   chargerEquipe();
-  chargerAgents();
   chargerSpheres();
   rendreBoussole();
   void chargerLabs();
@@ -6045,7 +6048,7 @@ function continuerFil(id) {
   }
 }
 
-/** Écran « Mes conversations » : fils à gauche (ou en haut sur mobile), fil choisi avec sa trace d'audit. */
+/** Messagerie : liste des fils, historique consultable et conversation active. */
 function rendreConversations() {
   const corps = $("#conversations-corps");
   if (!corps) return;
@@ -6059,7 +6062,13 @@ function rendreConversations() {
     textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: `${f.auteur === "moi" ? `${t("vous")} : ` : ""}${f.apercu}` }),
       element("span", { classe: "doux petit", texte: t("conversationsResume", { n: f.nombre, date: horodatageMessage(f.date) }) }));
     b.append(avatarAuteur(f.id), textes);
-    b.addEventListener("click", () => { etat.filOuvert = f.id; rendreConversations(); $(`#conversations-corps [data-fil="${f.id}"]`)?.focus(); });
+    b.addEventListener("click", () => {
+      etat.filOuvert = f.id;
+      $("#conversations").removeAttribute("data-liste-mobile");
+      $("#conversations").setAttribute("data-archive", "");
+      rendreConversations();
+      $("#question-accueil-titre").focus({ preventScroll: true });
+    });
     item.append(b);
     liste.append(item);
   }
@@ -6087,16 +6096,22 @@ function rendreConversations() {
       const li = element("li", { classe: `message ${m.auteur === "moi" ? "moi" : "assistant"} agent-${m.auteur}` });
       if (m.auteur !== "moi") li.append(avatarAuteur(m.auteur));
       const bulle = element("div", { classe: "bulle" });
-      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), element("p", { classe: "texte", texte: m.texte }));
+      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), element("p", { classe: "texte", texte: m.texte }),
+        element("time", { classe: "doux petit", texte: horodatageMessage(m.date), attributs: { datetime: m.date } }));
       if (m.audit) bulle.append(detailAudit(m.audit, m.date));
       li.append(bulle);
       messages.append(li);
     }
     detail.append(entete, messages);
   }
-  const grille = element("div", { classe: "conversations-grille" });
-  grille.append(liste, detail);
-  corps.replaceChildren(...(fils.length ? [grille] : [detail]), blocDonneesConversations());
+  corps.replaceChildren(fils.length ? liste : element("p", { classe: "doux", cle: "conversationsVide" }), blocDonneesConversations());
+  const historique = $("#messagerie-historique");
+  if (fil) {
+    const panneau = element("details", { classe: "messagerie-archive" });
+    if ($("#conversations").hasAttribute("data-archive") || $("#fil-accueil").hidden) panneau.open = true;
+    panneau.append(element("summary", { cle: "conversationsHistorique" }), detail);
+    historique.replaceChildren(panneau);
+  } else historique.replaceChildren(detail);
 }
 
 /** Export du journal, effacement complet et consentement à la synchronisation (cgu-donnees-v2). */
@@ -7226,7 +7241,7 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#discussions-tete"), $("#conversations"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#conversations"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();
@@ -7295,8 +7310,6 @@ async function demarrer() {
   brancherTemps();
   brancherMetiers();
   brancherNavigation();
-  await chargerCatalogue();
-  void chargerParcours();
   $("#recherche-notion").addEventListener("input", rendreCatalogue);
   $("#recherche-jeu").addEventListener("input", rendreJeux);
   document.addEventListener("keydown", (e) => {
@@ -7326,7 +7339,7 @@ async function demarrer() {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#formulaire").requestSubmit(); }
   });
 
-  // Accueil : la question part dans le même fil que le chat, incrusté sous le champ (le panneau flottant reste fermé).
+  // Discussions reprend le même fil que le chat flottant et garde la saisie sous les messages.
   const mentionsAccueil = brancherMentions($("#question-accueil"), optionsMentions());
   etat.saisiesMentions.push(mentionsAccueil);
   $("#formulaire-accueil").addEventListener("submit", (e) => {
@@ -7343,8 +7356,19 @@ async function demarrer() {
   // En capture : le fil est en place avant que la puce n'envoie sa question.
   $("#puces-accueil").addEventListener("click", (e) => { if (e.target.closest(".puce") && !etat.envoiEnCours) incrusterFil(); }, { capture: true });
   $("#nouvelle-conversation-accueil").addEventListener("click", nouvelleConversation);
+  $("#messagerie-retour").addEventListener("click", () => {
+    $("#conversations").setAttribute("data-liste-mobile", "");
+    ($("#conversations-corps .fil-entree") ?? $("#messagerie-ouvrir")).focus();
+  });
+  $("#messagerie-ouvrir").addEventListener("click", () => {
+    $("#conversations").removeAttribute("data-liste-mobile");
+    $("#question-accueil").focus();
+  });
   // Accueil → Discussions : la saisie prend le focus une fois l'onglet affiché.
-  $("#ouvrir-discussions").addEventListener("click", () => requestAnimationFrame(() => $("#question-accueil").focus({ preventScroll: true })));
+  $("#ouvrir-discussions").addEventListener("click", () => {
+    $("#conversations").removeAttribute("data-liste-mobile");
+    requestAnimationFrame(() => $("#question-accueil").focus({ preventScroll: true }));
+  });
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
   $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
@@ -7382,7 +7406,6 @@ async function demarrer() {
     }
   });
 
-  afficherEcran(location.hash.slice(1), { focus: false });
   brancherAccordeonsFixes();
   brancherCahiers();
   brancherBulle();
@@ -7402,7 +7425,13 @@ async function demarrer() {
     const n = notionParId("trigo-cercle");
     if (n) ouvrirNotion(n); else location.href = "cercle/";
   });
+  afficherEcran(location.hash.slice(1), { focus: false });
   rafraichirTableau();
+  void chargerAgents();
+  await chargerCatalogue();
+  if (etat.ecran === "defi") ouvrirDefi();
+  if (etat.ecran === "positionnement") void ouvrirPositionnement();
+  void chargerParcours();
 }
 
 function ouvrirProgres() { naviguer("progression"); }
@@ -7785,8 +7814,14 @@ function afficherEcran(cle, { focus = true } = {}) {
   rafraichirEntete();
   etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
   decouvrirEnSilence("section", sectionDe(etat.ecran));
-  if (etat.ecran === "defi" && changement) ouvrirDefi();
-  if (etat.ecran === "positionnement" && changement) void ouvrirPositionnement();
+  if (changement && (ecran === "defi" || ecran === "positionnement")) {
+    if (etat.catalogueEnCours) {
+      $(`#${ecran}-corps`).replaceChildren(element("p", {
+        classe: "doux", cle: "catalogueChargement", attributs: { role: "status" }
+      }));
+    } else if (ecran === "defi") ouvrirDefi();
+    else void ouvrirPositionnement();
+  }
   if (etat.ecran === "conversations") rendreConversations();
   // Discussions (ADR 0050 §8) : la question est au centre ; le chat flottant se replie et son bouton s'efface.
   if (etat.ecran === "conversations" && !$("#panneau-chat").hidden) fermerChat({ rendreFocus: false });
@@ -8249,8 +8284,7 @@ function formaterDuree(ms) {
 }
 
 /**
- * Écouteurs de la navigation, branchés avant le chargement du catalogue : sur une connexion lente, « Se connecter »
- * et les onglets répondent tout de suite. L'écran de l'adresse est (ré)affiché une fois le démarrage terminé.
+ * La navigation et l'affichage du lien direct sont indépendants du chargement du catalogue.
  */
 function brancherNavigation() {
   const suivreAdresse = () => {
@@ -9419,7 +9453,8 @@ function rendreJeux() {
   grille.replaceChildren();
   $("#jeux-compteur").textContent = jeux.length ? t("jeuxCompteur", { n: selection.length, m: jeux.length }) : "";
   $("#jeux-vide").hidden = selection.length > 0;
-  $("#jeux-vide").textContent = t(!etat.notions.length ? "catalogueIndisponible" : jeux.length ? "aucunJeu" : "jeuxIndisponibles");
+  $("#jeux-vide").textContent = t(etat.catalogueEnCours ? "catalogueChargement"
+    : !etat.notions.length ? "catalogueIndisponible" : jeux.length ? "aucunJeu" : "jeuxIndisponibles");
   for (const jeu of selection) {
     const carte = element("article", { classe: "carte jeu-carte" });
     if (jeu.categorie) carte.append(element("span", { classe: "etiquette-categorie", cle: `categorieJeu_${jeu.categorie}` }));
@@ -9543,6 +9578,10 @@ function rendreSuggestion() {
   // Une seule prochaine action : la suggestion s'efface quand « Reprendre » est proposé.
   $("#suggestion").hidden = !$("#reprendre").hidden;
   zone.replaceChildren();
+  if (etat.catalogueEnCours) {
+    zone.append(element("p", { cle: "catalogueChargement", attributs: { role: "status" } }));
+    return;
+  }
   const reco = recommandationCourante();
   if (reco) {
     const revision = reco.raison.cle === "recoRevision";
@@ -9571,7 +9610,7 @@ function rendreSuggestion() {
   }
   zone.append(element("p", { texte: derniere
     ? t("suggestionRaisonSuite", { matiere: t(`matiere_${matiereDe(derniere)}`), titre: derniere.titre })
-    : t("suggestionRaisonDebut") }));
+    : (etat.langue === "fr" && n.resume) || t("suggestionRaisonDebut") }));
   const encart = element("div", { classe: "encart" });
   encart.append(element("span", { classe: "sur-titre", cle: "suggestionActivite" }), element("h3", { texte: n.titre }));
   const meta = element("p", { classe: "meta" });

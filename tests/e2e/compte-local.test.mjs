@@ -404,7 +404,7 @@ test("nouvel appareil : un compte en ligne existant se retrouve avec son identif
   }
 });
 
-test("catalogue lent : « Se connecter » et la navigation répondent avant la fin du chargement", async () => {
+test("catalogue lent : le lien direct Discussions et « Se connecter » fonctionnent avant la fin du chargement", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   try {
     await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette });
@@ -412,11 +412,13 @@ test("catalogue lent : « Se connecter » et la navigation répondent avant la f
     const catalogueRetenu = new Promise((resolve) => { liberer = resolve; });
     // Route ajoutée en dernier : prioritaire sur celle de simulerApiKermiclab, qui répond une fois libérée.
     await page.route(`${api}/api/catalogue`, async (route) => { await catalogueRetenu; await route.fallback(); });
-    await page.goto(serveur.url);
+    await page.goto(`${serveur.url}/#conversations`);
     await page.locator("#dialogue-pseudo[open]").waitFor();
     await page.fill("#pseudo", "Lou");
     await page.click("#formulaire-pseudo button[type=submit]");
     await page.locator("#dialogue-pseudo").waitFor({ state: "hidden" });
+    await page.locator("#question-accueil").waitFor({ timeout: 3000 });
+    assert.equal(await page.locator("#salut").textContent(), "Discussions");
     await page.click("#ouvrir-connexion");
     await page.locator("#compte-creation").waitFor({ timeout: 3000 });
     assert.equal(new URL(page.url()).hash, "#compte");
