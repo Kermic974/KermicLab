@@ -6160,7 +6160,7 @@ async function demanderLia(message, destinataires) {
     // Raison d'un refus (abonnement requis, quota…), pour l'expliquer au lieu de répondre seule sans le dire.
     etat.liaDerniereErreur = !r.ok || !donnees ? donnees?.erreur ?? "indisponible" : donnees.erreur ?? null;
     if (!r.ok || !donnees || donnees.erreur) return null;
-    return ["lia", "moderation"].includes(donnees.type) || donnees.code === "lia-repli" ? donnees : null;
+    return ["lia", "moderation"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
   } catch {
     etat.liaDerniereErreur = "reseau";
     return null;
@@ -6287,7 +6287,10 @@ function ajouterReponseLia(donnees) {
   const { li, bulle } = creerMessage();
   li.classList.add("reponse-lia");
   const repli = donnees.type !== "lia";
-  bulle.append(repli ? element("p", { classe: "texte", cle: donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli" })
+  const cleRepli = donnees.code === "lia-sans-source"
+    ? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet")
+    : donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli";
+  bulle.append(repli ? element("p", { classe: "texte", cle: cleRepli })
     : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
   if (ecoute) bulle.append(ecoute);
@@ -6308,6 +6311,32 @@ function ajouterReponseLia(donnees) {
       bloc.append(figure);
     }
     bulle.append(bloc);
+  }
+  const horsPerimetre = donnees.destinataires?.horsPerimetre ?? [];
+  if (horsPerimetre.length) {
+    bulle.append(element("p", { classe: "doux petit", texte: t("liaAgentHorsPerimetre", {
+      noms: horsPerimetre.map((id) => libelleMention({ type: "agent", id }).nom).join(", ")
+    }) }));
+  }
+  const redirections = (Array.isArray(donnees.redirections) ? donnees.redirections : []).filter((id) => ficheAgent(id)).slice(0, 2);
+  if (redirections.length) {
+    const bloc = element("div", { classe: "puces", attributs: { "aria-label": t("liaRedirectionTitre") } });
+    for (const id of redirections) bloc.append(element("button", {
+      classe: "puce", texte: t(`liaRedirection_${id}`), attributs: { type: "button", "data-redirection-agent": id }
+    }));
+    bloc.addEventListener("click", (e) => {
+      const id = e.target.closest("[data-redirection-agent]")?.dataset.redirectionAgent;
+      if (id) {
+        etat.agentImmersif = id;
+        rendreImmersion();
+        const fiche = ficheAgent(id);
+        const champ = $("#question-accueil");
+        champ.value = `@${fiche.mention} `;
+        champ.dispatchEvent(new Event("input", { bubbles: true }));
+        champ.focus();
+      }
+    });
+    bulle.append(element("p", { classe: "puces-titre", cle: "liaRedirectionTitre" }), bloc);
   }
   if (donnees.rappelOrientation) bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
   const actionsSuivi = carteActionsSuivi(donnees.actions, "lia", donnees.sources);
