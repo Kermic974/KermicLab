@@ -341,3 +341,30 @@ test("Tuteur Labs (ADR 0050 §8) : lab ouvert → tuteur consulté, notion du la
   assert.equal(inconnu.donnees.code, "lia-sans-source", "identifiant de lab inconnu : aucun contexte inventé");
   assert.equal(env.AI.appels.length, 0);
 });
+
+test("Lia applique les permissions du professeur consulté et sépare les liens Web du modèle", async () => {
+  env.DB.sqlite.exec(`
+    INSERT INTO reglages (cle, valeur) VALUES ('param:WEB_RESEARCH_ACTIF', 'true');
+    INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', 'parent', 'parent');
+    INSERT INTO familles_liens (enfant_id, parent_id, prenom, tranche_age, consentement_version, origine, recherche_web)
+      VALUES ('${COMPTE}', 'parent', 'A', '11-14', 'v', 'invitation', 1);
+    INSERT INTO web_research_profils VALUES ('${COMPTE}', 1, '{"lia":true,"prof-college-maths":true}');
+    INSERT INTO web_research_agents VALUES ('lia', 1), ('prof-college-maths', 0);
+    INSERT INTO web_research_listes VALUES ('global', 'lumni.fr', 'validee');
+  `);
+  const recherches = [];
+  env.WEB_RESEARCH_INDEX = { fetch: async (r) => {
+    recherches.push(await r.json());
+    return Response.json([{ url: "https://lumni.fr/ressource-test" }]);
+  } };
+  const question = { message: "Comment comprendre les fractions ?", langue: "fr", rechercheWeb: true };
+  const refuse = await demander(question);
+  assert.equal(refuse.donnees.type, "lia");
+  assert.equal(refuse.donnees.sourcesWeb, undefined);
+  assert.equal(recherches.length, 0);
+  env.DB.sqlite.exec("UPDATE web_research_agents SET internet = 1 WHERE agent = 'prof-college-maths'");
+  const autorise = await demander(question);
+  assert.equal(autorise.donnees.sourcesWeb[0].url, "https://lumni.fr/ressource-test");
+  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["lumni.fr"], limite: 4 }]);
+  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test/);
+});

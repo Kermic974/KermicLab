@@ -1,3 +1,6 @@
+import { lireJsonWeb } from "./web-research-transport.js";
+import { AGENTS_RECHERCHE_WEB } from "./configuration.js";
+import { lireConsentementWeb, lireProfilWeb, enregistrerProfilWeb, proposerSourceWeb, retirerSourceWeb } from "./web-research-profils.js";
 // Compte local : identifiant + mot de passe, et synchronisation pseudonymisée (ADR 0024).
 // Mêmes règles que l'interface (web/compte-local.js). Le serveur :
 // - authentifie un compte par identifiant et mot de passe (jeton porteur, pas de cookie : aucun souci de cookie tiers
@@ -298,6 +301,34 @@ export async function gererApiCompteLocal(requete, env, { autoriser = () => true
     const session = await compteDeSession(requete, env);
     if (!session) return erreur("non-connecte", 401);
     return json(await etatSouscriptionCompte(env, session.compteId));
+  }
+  if (route === "web-research" || route === "web-research/sources") {
+    const session = await compteDeSession(requete, env);
+    if (!session) return erreur("non-connecte", 401);
+    const id = session.compteId;
+    const profil = route === "web-research";
+    if (profil && methode === "GET") {
+      return json({ ...await lireProfilWeb(env.DB, id), agentsDisponibles: AGENTS_RECHERCHE_WEB,
+        ...await lireConsentementWeb(env.DB, id) });
+    }
+    if (methode !== "PUT") return erreur("methode-non-autorisee", 405);
+    if (!autoriser(`web-research:${id}`)) return erreur("trop-de-tentatives", 429);
+    const corps = await lireJsonWeb(requete, 4096).catch(() => null);
+    if (!corps || typeof corps !== "object" || Array.isArray(corps)) return erreur("corps-invalide", 400);
+    try {
+      if (profil) {
+        await enregistrerProfilWeb(env.DB, id, corps, AGENTS_RECHERCHE_WEB);
+      } else if (corps?.action === "proposer") {
+        await proposerSourceWeb(env.DB, id, corps.domaine);
+      } else if (corps?.action === "retirer") {
+        await retirerSourceWeb(env.DB, id, corps.domaine);
+      } else return erreur("action-invalide", 400);
+    } catch (e) {
+      if (e instanceof TypeError) return erreur("web-research-invalide", 400);
+      if (e.message === "consentement-requis") return erreur(e.message, 403);
+      throw e;
+    }
+    return vide();
   }
   if (methode !== "POST" && methode !== "PUT") return erreur("methode-non-autorisee", 405);
 

@@ -561,6 +561,12 @@ function rafraichirCompte() {
   // Mon abonnement (ADR 0034) : compte lié au serveur, session en ligne ouverte.
   const enLigne = !!e && !!s && estLie(e) && !!jetonCompte();
   $("#compte-souscription").hidden = !enLigne;
+  $("#compte-recherche-web").hidden = !enLigne;
+  if (!enLigne) {
+    $("#compte-recherche-web").open = false;
+    $("#recherche-web-reglages").replaceChildren();
+    $("#recherche-web-message").textContent = "";
+  }
   if (enLigne) void chargerSouscription();
   if (!e || !s) { masquerZonesSynchro(); return; }
   const active = !!e.synchro;
@@ -1197,6 +1203,93 @@ async function recupererSynchro(ev) {
   }
 }
 
+async function chargerProfilWeb() {
+  const jeton = jetonCompte();
+  const zone = $("#recherche-web-reglages");
+  const message = $("#recherche-web-message");
+  zone.replaceChildren();
+  if (!jeton) return;
+  message.textContent = t("synchroEnCours");
+  try {
+    const { statut, donnees } = await apiCompte("web-research", { methode: "GET", jeton });
+    if (jeton !== jetonCompte() || !$("#compte-recherche-web").open) return;
+    if (statut !== 200) { message.textContent = t("rechercheWebErreur"); return; }
+    message.textContent = donnees.activationAutorisee ? "" : t("rechercheWebParentRequis");
+    const agir = async (route, corps, bouton) => {
+      if (jeton !== jetonCompte()) return;
+      bouton.disabled = true;
+      try {
+        const r = await apiCompte(route, { methode: "PUT", corps, jeton });
+        if (jeton !== jetonCompte()) return;
+        if (r.statut === 204) await chargerProfilWeb();
+        else message.textContent = t(r.statut === 403 ? "rechercheWebParentRequis" : "rechercheWebErreur");
+      } catch {
+        if (jeton === jetonCompte()) message.textContent = t("rechercheWebErreur");
+      } finally { bouton.disabled = false; }
+    };
+    const formulaire = element("form", { classe: "formulaire-profil" });
+    const internet = element("input", { attributs: { type: "checkbox" } });
+    internet.checked = donnees.internet && donnees.activationAutorisee;
+    internet.disabled = !donnees.activationAutorisee;
+    const groupe = element("fieldset");
+    groupe.append(element("legend", { cle: "rechercheWebAgents" }));
+    const cases = donnees.agentsDisponibles.map((id) => {
+      const entree = element("input", { attributs: { type: "checkbox" } });
+      entree.checked = donnees.agents[id] === true;
+      const nom = ficheAgent(id)?.nom;
+      const etiquette = typeof nom === "string" ? nom : nom?.[etat.langue] ?? id;
+      const label = element("label", { classe: "admin-ligne" });
+      label.append(entree, document.createTextNode(etiquette));
+      groupe.append(label, document.createElement("br"));
+      return [id, entree];
+    });
+    const optIn = element("label");
+    optIn.append(internet, element("span", { cle: "rechercheWebActiver" }));
+    const sauver = element("button", { classe: "secondaire", cle: "efEnregistrer", attributs: { type: "submit" } });
+    formulaire.append(optIn, groupe, sauver);
+    formulaire.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      void agir("web-research", { internet: internet.checked, agents: Object.fromEntries(cases.map(([id, c]) => [id, c.checked])) }, sauver);
+    });
+    const sources = element("ul");
+    for (const { domaine, statut: etatSource } of donnees.sources) {
+      const retirer = element("button", { classe: "secondaire petit-bouton", cle: "rechercheWebRetirer", attributs: { type: "button" } });
+      retirer.addEventListener("click", () => agir("web-research/sources", { action: "retirer", domaine }, retirer));
+      const ligne = element("li");
+      ligne.append(document.createTextNode(`${domaine} · ${t(`rechercheWebSource_${etatSource}`)} `), retirer);
+      sources.append(ligne);
+    }
+    const proposition = element("form", { classe: "formulaire-profil" });
+    proposition.append(champ("recherche-web-domaine", "rechercheWebDomaine", { type: "text", name: "domaine", required: "", maxlength: "253", spellcheck: "false" }));
+    const ajouter = element("button", { classe: "secondaire", cle: "rechercheWebProposer", attributs: { type: "submit" } });
+    proposition.append(ajouter);
+    proposition.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      void agir("web-research/sources", { action: "proposer", domaine: new FormData(proposition).get("domaine") }, ajouter);
+    });
+    zone.replaceChildren(formulaire, sources, proposition);
+  } catch {
+    if (jeton === jetonCompte()) message.textContent = t("rechercheWebErreur");
+  }
+}
+
+function rendreSourcesWeb(sources) {
+  const liens = element("ul");
+  for (const source of Array.isArray(sources) ? sources.slice(0, 4) : []) {
+    let url;
+    try { url = new URL(source.url); } catch { continue; }
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) continue;
+    const item = element("li");
+    item.append(element("a", { texte: url.hostname, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } }));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(source.consulteLe)) item.append(document.createTextNode(` · ${source.consulteLe}`));
+    liens.append(item);
+  }
+  if (!liens.childElementCount) return null;
+  const details = element("details", { classe: "details-sources" });
+  details.append(element("summary", { cle: "rechercheWebSources" }), liens);
+  return details;
+}
+
 /* ---------- Ce que Kermiclab sait de moi (ADR 0024 §3 ter) ---------- */
 // Droit d'accès en libre-service : le serveur renvoie exactement ce que verrait l'administrateur (export du
 // back-office), dont l'identifiant unique du compte, à donner au support pour une demande (réinitialisation, etc.).
@@ -1381,6 +1474,9 @@ async function supprimerCompteLocal(ev) {
 
 function brancherCompte() {
   chargerCompte();
+  $("#compte-recherche-web").addEventListener("toggle", (ev) => {
+    if (ev.target.open) void chargerProfilWeb();
+  });
   $("#formulaire-compte-creer").addEventListener("submit", creerCompteLocal);
   $("#compte-mdp").addEventListener("input", marquerReglesMdp);
   $("#formulaire-compte-connexion").addEventListener("submit", connecterCompteLocal);
@@ -1910,6 +2006,17 @@ function formulaireGestion(e) {
     champ(`ef-nmdp-${id}`, "efNouveauMdp", { type: "password", maxlength: "128", autocomplete: "new-password", name: "motDePasse" }),
     champ(`ef-pmdp-${id}`, "efMdpParent", { type: "password", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }),
     element("button", { classe: "secondaire petit-bouton", cle: "efChangerMdp", attributs: { type: "submit" } }));
+  const web = element("form", { classe: "formulaire-profil" });
+  const boutonWeb = element("button", { classe: "secondaire petit-bouton", cle: e.rechercheWeb ? "rechercheWebRevoquer" : "rechercheWebAutoriser", attributs: { type: "submit" } });
+  if (!e.rechercheWeb) web.append(champ(`ef-web-${id}`, "efMdpParent", { type: "password", required: "", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }));
+  web.append(boutonWeb);
+  web.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const motDePasseParent = new FormData(web).get("motDePasseParent");
+    web.reset();
+    void actionEnfant(e.id, "web-research", { autorise: !e.rechercheWeb, ...(motDePasseParent ? { motDePasseParent } : {}) },
+      { methode: "PUT", succes: t("rechercheWebConsentementSauve") });
+  });
   // Détacher, supprimer.
   const sortir = element("form", { classe: "formulaire-profil", attributs: { "data-ef-supprimer": e.id, novalidate: "" } });
   sortir.append(element("p", { classe: "doux petit", cle: "efSortieAide" }),
@@ -1918,19 +2025,22 @@ function formulaireGestion(e) {
   boutons.append(element("button", { classe: "secondaire petit-bouton", cle: "efDetacher", attributs: { type: "button", "data-ef-detacher": e.id } }),
     element("button", { classe: "danger petit-bouton", cle: "efSupprimer", attributs: { type: "submit" } }));
   sortir.append(boutons);
-  zone.append(modif, mdp, sortir, element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
+  zone.append(modif, mdp, web, sortir, element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
   return zone;
 }
 
 const messageEnfant = (id, texte) => { const p = document.querySelector(`[data-ef-message="${id}"]`); if (p) p.textContent = texte; };
 
-async function actionEnfant(id, route, corps, { succes, confirmer } = {}) {
+async function actionEnfant(id, route, corps, { succes, confirmer, methode = "POST" } = {}) {
   if (familleEtat.occupe) return;
   familleEtat.occupe = true;
   messageEnfant(id, t("synchroEnCours"));
   try {
-    const r = await apiFamilleLocale(`enfants/${id}/${route}`, { methode: "POST", corps: corps ?? {} });
-    if (r.statut >= 300) { messageEnfant(id, messageFamille(r)); return; }
+    const r = await apiFamilleLocale(`enfants/${id}/${route}`, { methode, corps: corps ?? {} });
+    if (r.statut >= 300) {
+      messageEnfant(id, r.donnees?.erreur === "parent-non-verifie" ? t("rechercheWebParentNonVerifie") : messageFamille(r));
+      return;
+    }
     if (succes) notifier(succes, "👪");
     await chargerTableauFamille();
     if (confirmer) messageEnfant(id, confirmer);
@@ -6453,6 +6563,8 @@ function ajouterReponseLia(donnees) {
   if (actionsSuivi) bulle.append(actionsSuivi);
   const indisponibles = (donnees.destinataires?.indisponibles ?? []).filter((id) => typeof id === "string");
   if (indisponibles.length) bulle.append(element("p", { classe: "doux petit", texte: t("liaIndisponibles", { noms: indisponibles.map((id) => libelleMention({ type: "agent", id }).nom).join(", ") }) }));
+  const web = rendreSourcesWeb(donnees.sourcesWeb);
+  if (web) bulle.append(web);
   const liste = sourcesLia(donnees.sources);
   if (liste.childElementCount) {
     const pied = element("footer", { classe: "references-guide" });
@@ -6938,6 +7050,8 @@ function conversationProfesseur(prof) {
         });
         li.append(element("p", { classe: "doux", texte: t("equipePassage", { nom }) }), b);
       }
+      const web = rendreSourcesWeb(m.sourcesWeb);
+      if (web) li.append(web);
       if (dernier && Array.isArray(m.choix) && m.choix.length) {
         const choix = element("div", { classe: "equipe-choix" });
         choix.append(...m.choix.map((c) => {
@@ -6979,11 +7093,12 @@ function conversationProfesseur(prof) {
     if (statut === 200 && typeof donnees?.reponse === "string") {
       messages = [...messages, {
         de: "professeur", texte: donnees.reponse.slice(0, 2000),
+        ...(Array.isArray(donnees.sourcesWeb) ? { sourcesWeb: donnees.sourcesWeb.slice(0, 4) } : {}),
         ...(donnees.action?.type === "notion" && typeof donnees.action.id === "string" ? { action: { type: "notion", id: donnees.action.id } } : {}),
         ...(typeof donnees.passageA === "string" ? { passageA: donnees.passageA } : {}),
         ...(Array.isArray(donnees.choix) ? { choix: donnees.choix.filter((c) => typeof c === "string").slice(0, 4).map((c) => c.slice(0, 60)) } : {})
       }];
-      ecrireConversation(prof.id, messages);
+      ecrireConversation(prof.id, messages.map(({ sourcesWeb, ...message }) => message));
       enregistrerFil(prof.id, [{ auteur: "moi", texte: question }, { auteur: prof.id, texte: donnees.reponse, audit: conversations.auditDeReponse(donnees, { agent: prof.id }) }]);
       afficher();
       etatTexte.textContent = Number.isInteger(donnees.quota?.restantes) ? t("equipeRestants", { n: donnees.quota.restantes }) : "";

@@ -132,3 +132,5 @@ index.html (commité, publié par GitHub Pages)
 3. ~~Méthode tabulaire, statut `unsupported`, vérification de concordance `compareResults`~~ (v1.4).
 4. **Mode Comparer** (Interface) : deux méthodes côte à côte (onglets sur mobile) et un bloc « résultat commun » issu du moteur.
 5. Mises en page par `data-layout` sur la racine (compacte, laboratoire, accessible) plutôt que des vues séparées.
+
+La [recherche Web](docs/chantiers/agents-web-research.md) applique les permissions du compte et de l’Espace famille dans le Worker principal et interroge un index via une liaison de service privée. Voir [ADR 0051](docs/decisions/0051-recherche-web-index.md).

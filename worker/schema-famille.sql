@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS familles_liens (
   consentement_version  TEXT NOT NULL,
   consentement_le       TEXT NOT NULL DEFAULT (date('now')),
   origine               TEXT NOT NULL CHECK (origine IN ('invitation', 'creation')),
-  lie_le                TEXT NOT NULL DEFAULT (date('now'))
+  lie_le                TEXT NOT NULL DEFAULT (date('now')),
+  recherche_web         INTEGER NOT NULL DEFAULT 0 CHECK (recherche_web IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS idx_familles_liens_parent ON familles_liens (parent_id);
 

@@ -336,6 +336,11 @@ test("non-conservation : aucun fragment d'une requête n'est stocké, quelle que
       await poster("/api/defi", { langue: "fr", matiere: message, niveau: message }, { cookie });
       await poster("/api/cahier", { langue: "fr", titre: message, notions: [message] }, { cookie });
       await poster("/api/equipe-professorale", { agent: "prof-cm2", langue: "fr", message, historique: [{ de: "eleve", texte: message }], notion: message }, { cookie });
+      await worker.fetch(new Request("https://api.kermiclab.test/api/compte-local/web-research/sources", {
+        method: "PUT", headers: { "content-type": "application/json", origin: ORIGINE },
+        body: JSON.stringify({ action: "proposer", domaine: message })
+      }), env, ctx);
+      await admin("PUT", "/web-research", { action: "liste", agent: "global", domaine: message, decision: "validee" });
       await poster("/api/relectures", { notion_id: "pythagore", decision: "conforme", commentaire: message, criteres: { exactitude: message }, empreinte: message, version: message });
       await worker.fetch(new Request("https://api.kermiclab.test/api/relectures", {
         method: "POST",

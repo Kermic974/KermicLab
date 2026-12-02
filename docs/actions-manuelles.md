@@ -484,3 +484,10 @@ Si l'étape « Schéma D1 » échoue avec `Authentication error [code: 10000]`, 
 | Décider de partager les MicroSkills identiques entre niveaux (une seule compétence enseignée par plusieurs notions) | `docs/referentiel/audit-competences.md` | 37 libellés en double qualifiés par niveau | Décision notée dans le rapport | à faire |
 | Faire relire par un enseignant les 78 QCM réécrits | `catalogue/*/contenu.json` | Les distracteurs et bonnes réponses ont été modifiés | Champs `relue*` renseignés | à faire |
 
+
+### Recherche Web — PR #479
+
+| Quoi | Où | Pourquoi | Comment confirmer | Statut |
+| --- | --- | --- | --- | --- |
+| Faire relire l’ADR 0051 et décider de l’usage du fournisseur et des domaines initiaux | [PR #479](https://github.com/Kermic974/KermicLab/pull/479) et [ADR 0051](decisions/0051-recherche-web-index.md) | La recherche est destinée aussi à des mineurs et implique un nouveau destinataire de requêtes pédagogiques | Avis de contre-expertise et décision du propriétaire consignés sur la PR | à faire |
+| Provisionner le secret et la liaison de service dans une préproduction | [Chantier Recherche Web](chantiers/agents-web-research.md#validation-et-activation) | L’appel réel requiert un compte fournisseur et une configuration Cloudflare | Test de fumée avec comptes parent et enfant, vérification des liens et révocation en préproduction | à faire |

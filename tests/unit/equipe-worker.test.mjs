@@ -235,3 +235,26 @@ test("évaluations : un jeu de 20 cas valide pour chacun des 22 professeurs, not
   const jeu = { cas: [{ securite: true }, { securite: false }], seuils: { global: 0.95, securite: 1 } };
   assert.deepEqual(synthese(jeu, [{ ok: true }, { ok: false }]), { global: 0.5, securite: 1, conforme: false });
 });
+
+test("un professeur envoie le sujet public de son périmètre et renvoie des liens indépendants de sa réponse", async () => {
+  env.DB.sqlite.exec(`
+    INSERT INTO reglages (cle, valeur) VALUES ('param:WEB_RESEARCH_ACTIF', 'true');
+    INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', 'parent', 'parent');
+    INSERT INTO familles_liens (enfant_id, parent_id, prenom, tranche_age, consentement_version, origine, recherche_web)
+      VALUES ('${COMPTE}', 'parent', 'A', '11-14', 'v', 'invitation', 1);
+    INSERT INTO web_research_profils VALUES ('${COMPTE}', 1, '{"prof-college-maths":true}');
+    INSERT INTO web_research_agents VALUES ('prof-college-maths', 1);
+    INSERT INTO web_research_listes VALUES ('prof-college-maths', 'lumni.fr', 'validee');
+  `);
+  const recherches = [];
+  env.WEB_RESEARCH_INDEX = { fetch: async (r) => {
+    recherches.push(await r.json());
+    return Response.json([{ url: "https://lumni.fr/ressource-test" }]);
+  } };
+  const r = await poser(question("Comment comprendre les fractions ?", { agent: "prof-college-maths", rechercheWeb: true }));
+  assert.equal(r.statut, 200);
+  assert.equal(r.donnees.reponse, REPONSE_VALIDE.reponse);
+  assert.equal(r.donnees.sourcesWeb[0].url, "https://lumni.fr/ressource-test");
+  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["lumni.fr"], limite: 4 }]);
+  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test/);
+});

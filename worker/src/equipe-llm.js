@@ -1,3 +1,4 @@
+import { chercherWeb } from "./web-research.js";
 // Équipe professorale, phase 1 (ADR 0047, docs/chantiers/equipe-professorale.md) : conversation avec un professeur
 // numérique. Claude Haiku directement (alias AI Gateway MODELE_EQUIPE, via appelerAliasGateway : pseudonymisation
 // imposée), réservée aux comptes dont la souscription inclut « ia.equipe ». Désactivée par défaut.
@@ -215,7 +216,7 @@ async function offreDuCompte(env, compteId, { attributionDuCompte, chargerReglag
  * Réponses : codes stables (`erreur`) que l'interface traduit ; jamais le texte de l'élève dans un journal.
  */
 export async function traiterEquipe(requete, env, outils) {
-  const { compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies, appeler, catalogue, journaliser, observer = { execution() {}, passage() {} } } = outils;
+  const { compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies, appeler, catalogue, routerLocal, journaliser, observer = { execution() {}, passage() {} } } = outils;
   let config = lireConfiguration(env);
   const refus = (statut, erreur, extra = {}) => ({ statut, donnees: { erreur, ...extra } });
   if (!equipeIaPossible(env)) return refus(503, "equipe-indisponible");
@@ -302,10 +303,15 @@ export async function traiterEquipe(requete, env, outils) {
     return refus(502, "reponse-invalide", { quota });
   }
   journaliser({ type: "equipe", langue, routage: fiche.id });
+  const notionRoutee = corps?.rechercheWeb !== false ? routerLocal?.(question) : null;
+  const sujetWeb = perimetre.has(notionRoutee) ? notionRoutee : notionOuverte;
+  const sourcesWeb = corps?.rechercheWeb !== false
+    ? await chercherWeb(env, { compteId: session.compteId, agentId: fiche.id, sujet: sujetWeb, langue }) : [];
   return {
     statut: 200,
     donnees: {
       ...resultat, agent: fiche.id, quota,
+      ...(sourcesWeb.length ? { sourcesWeb } : {}),
       llm: {
         fournisseur: "cloudflare-ai-gateway", modele: config.MODELE_EQUIPE, harness: { prompt: "equipe-professorale-v1", version: fiche.version, versionAgent: versionAgent(fiche.id) },
         tokensSortie: Number.isSafeInteger(generation?.tokensSortie) ? generation.tokensSortie : null,

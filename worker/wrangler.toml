@@ -19,6 +19,8 @@ crons = ["17 2 * * *"]
 [vars]
 # Général
 LLM_ACTIF = "true"
+# WEB_RESEARCH_ACTIF = "false"
+# WEB_RESEARCH_APPELS_JOUR = "5"
 SKILLS_ACTIFS = "tuteur,cadrage-idee,defi-express,constructeur-cahier,equipe-professorale,lia-orchestratrice,avis-metiers,avis-orientation,avis-conseiller-dys,avis-epi,avis-tuteur-labs"
 LIMITE_PAR_MINUTE = "20"       # 1 à 120
 # Tuteur et boîte à idées (ADR 0016)
@@ -105,3 +107,8 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "DONNEES"
 bucket_name = "kermiclab-bucket"
+
+# Après revue et déploiement du service privé (voir docs/chantiers/agents-web-research.md).
+# [[services]]
+# binding = "WEB_RESEARCH_INDEX"
+# service = "kermiclab-recherche-web"

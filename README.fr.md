@@ -146,3 +146,5 @@ le reste de la roadmap et son générateur restent contrôlés, donc leurs évol
 ## Licence
 
 [MIT](LICENSE) pour le moteur générique. Le catalogue de maquettes et les paramètres des générateurs sont privés.
+
+La [recherche Web](docs/chantiers/agents-web-research.md) est une fonctionnalité proposée pour Lia et les professeurs, avec accord parental, sources validées et activation administrative.

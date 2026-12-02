@@ -139,6 +139,13 @@ export async function chargerReglages(env, maintenant = Date.now()) {
   return reglages;
 }
 
+// Le contrat de recherche exige une lecture fraîche et fermée par défaut, sans le cache du harness.
+export async function lireReglagesWeb(db) {
+  const { results } = await db.prepare(`SELECT cle, valeur FROM reglages
+    WHERE cle IN ('param:WEB_RESEARCH_ACTIF', 'param:WEB_RESEARCH_APPELS_JOUR')`).bind().all();
+  return Object.fromEntries(results.map(({ cle, valeur }) => [cle.slice(6), valeur]));
+}
+
 const REGLAGES_DE = new WeakMap();
 
 /**
