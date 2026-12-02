@@ -1040,6 +1040,9 @@ test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 
   await choisirPseudo(page, "Léa");
   await catalogueCharge(page);
   const grille = page.locator("#univers-grille .univers");
+  const detailsUnivers = page.locator("#univers-accueil details");
+  await detailsUnivers.waitFor();
+  if (!await detailsUnivers.evaluate((d) => d.open)) await page.locator("#univers-accueil summary").click();
   await grille.first().waitFor();
   assert.equal(await grille.count(), 12);
   assert.deepEqual(await grille.evaluateAll((l) => l.map((b) => b.dataset.univers)),
@@ -1087,6 +1090,8 @@ test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 
   assert.equal(new URL(page.url()).hash, "#metiers");
   await page.goto(`${serveur.url}/#accueil`);
   await page.setViewportSize({ width: 360, height: 800 });
+  await detailsUnivers.waitFor();
+  if (!await detailsUnivers.evaluate((d) => d.open)) await page.locator("#univers-accueil summary").click();
   await grille.first().waitFor();
   const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(largeur <= 360, `pas de défilement horizontal à 360 px (${largeur})`);

@@ -281,7 +281,7 @@ test("trophées : mini-lab, mémorisation choisie, langue et effacement global s
     await page.click(".nav-mobile [data-nav=labs]");
     await page.click("[aria-controls=minilab]");
     for (const angle of [30, 45, 90]) await page.locator(`#minilab [data-angles] button`).filter({ hasText: new RegExp(`^${angle}°$`) }).click();
-    await page.click("#ouvrir-progres");
+    await page.click(".nav-mobile [data-nav=progression]");
     assert.equal(await page.locator("#progression-vide").isVisible(), false, "un module manipulé n'est pas une progression vide");
     assert.match(await page.locator("#trophees-labs").textContent(), /2 \/ 2/);
     assert.equal(await page.locator("#progres").evaluate((d) => d.scrollWidth <= d.clientWidth), true);
