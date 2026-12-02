@@ -217,7 +217,7 @@ test("back-office : rôle d'un compte, banc d'essai, décision sur un profil, pa
   await page.locator("#message", { hasText: "Paramètres enregistrés" }).waitFor();
   assert.equal(env.DB.sqlite.prepare("SELECT valeur FROM reglages WHERE cle = 'param:DEFI_GENERATIONS_JOUR'").get().valeur, "5");
   assert.equal(await page.locator(".admin-parametre", { hasText: "DEFI_GENERATIONS_JOUR" }).locator(".admin-pastille", { hasText: "Réglé ici" }).count(), 1);
-  await page.locator('input[data-parametre="LIMITE_TOKENS_SESSION"]').fill("3000");
+  await page.locator('input[data-parametre="LIMITE_TOKENS_SESSION"]').fill("200001");
   await page.locator(".admin-bloc", { has: page.locator('input[data-parametre="LIMITE_TOKENS_SESSION"]') }).locator("button", { hasText: "Enregistrer ce module" }).click();
   await page.locator("#message.erreur", { hasText: "hors des bornes permises" }).waitFor();
 
@@ -280,7 +280,7 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   await page.fill("#souscription-libelle", "École");
   await page.check('[data-fonctionnalite="professeur"]');
   await page.locator("#ecran p", { hasText: "Hors des permissions du rôle" }).waitFor();
-  await page.fill('[data-limite="tokensSession"]', "9000");
+  await page.fill('[data-limite="tokensSession"]', "200001");
   await page.locator("#ecran button", { hasText: "Enregistrer la souscription" }).click();
   await page.locator("#message.erreur", { hasText: "tokens par session" }).waitFor();
 
@@ -291,13 +291,13 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   }
 
   // Hypothèses : un poste de coût fixe ajouté relève le coût de revient de toutes les offres, avant même d'enregistrer.
-  const coutAvant = await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(4).textContent();
+  const coutAvant = await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(6).textContent();
   await page.locator("#ecran button", { hasText: "Ajouter un poste" }).click();
   const poste = page.locator("[data-poste-fixe]").last();
   await poste.locator("[data-poste=libelle]").fill("Bureaux");
   await poste.locator("[data-poste=montant]").fill("2970");
   assert.match(await page.locator("#ecran").textContent(), /Total des coûts fixes : 3\s?000,00/);
-  assert.notEqual(await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(4).textContent(), coutAvant);
+  assert.notEqual(await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(6).textContent(), coutAvant);
   // Tarifs Cloudflare : indisponibles sans identifiant de compte ni jeton ; cache et frais de plateforme saisissables.
   assert.equal(await page.locator("#ecran button", { hasText: "Charger les tarifs Cloudflare" }).isDisabled(), true);
   await page.fill('[data-modele="cahiers.partCache"]', "50");
@@ -310,7 +310,7 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   assert.equal(await page.inputValue('[data-modele="cahiers.partCache"]'), "50", "les parts de cache ne bougent pas");
   // Garde-fou de la passerelle : décoché, le coût de revient baisse ; recoché, il revient.
   // Offre Professeur : usage assez fort pour que l'écart se voie au centime.
-  const coutGratuit = () => comparaison.locator("tbody tr", { hasText: /^\s*Professeur/ }).locator("td").nth(4).textContent();
+  const coutGratuit = () => comparaison.locator("tbody tr", { hasText: /^\s*Professeur/ }).locator("td").nth(6).textContent();
   const avecGarde = await coutGratuit();
   await page.uncheck("#garde-actif");
   assert.notEqual(await coutGratuit(), avecGarde);
@@ -340,12 +340,12 @@ test("finance simplifiée : coûts fixes répartis par abonnés visés, graphiqu
   }
   assert.match(await finance.textContent(), /200abonnés visés, toutes offres/);
   // 30 de coûts fixes pour 200 abonnés visés : 0,15 par abonné.
-  assert.match(await comparaison.locator("tbody tr", { hasText: "Solo" }).locator("td").nth(3).textContent(), /0,15/);
+  assert.match(await comparaison.locator("tbody tr", { hasText: "Solo" }).locator("td").nth(5).textContent(), /0,15/);
 
   // Plus d'abonnés visés pour Solo : la part de chacun baisse partout, avant même d'enregistrer.
   await page.fill('[data-cible="solo"]', "225");
   assert.match(await finance.textContent(), /400abonnés visés, toutes offres/);
-  assert.match(await comparaison.locator("tbody tr", { hasText: "Parent" }).locator("td").nth(3).textContent(), /0,08/);
+  assert.match(await comparaison.locator("tbody tr", { hasText: "Parent" }).locator("td").nth(5).textContent(), /0,08/);
   assert.match(await finance.locator("figure", { hasText: "Répartition des coûts fixes" }).textContent(), /0,08\s?\$US par abonné/);
 
   // Infobulle au survol et au clavier ; vue tableau.

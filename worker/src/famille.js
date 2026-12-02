@@ -23,6 +23,8 @@ import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
 import { MATIERES_PROF, parametresActivite, validerActivite, validerResultat } from "../../web/professeur.js";
 import { activitesPourEleve } from "./professeur.js";
+import { reglagesDe } from "./reglages.js";
+import { envPourOffre, limitesEffectives } from "./souscriptions.js";
 
 export const PREFIXE = "/api/famille/";
 const TAILLE_MAX_CORPS = 64 * 1024;
@@ -285,7 +287,11 @@ async function tableau(env, parentId, { quotaCahiers }) {
 
 /** Générations de cahiers par l'IA pour la famille aujourd'hui (plafond : CAHIERS_GENERATIONS_JOUR par parent). */
 async function quotaCahiersFamille(env, parentId, iaCahier) {
-  const limite = iaCahier ? lireConfiguration(env).CAHIERS_GENERATIONS_JOUR : 0;
+  const attribution = await roleDuCompte(env, parentId);
+  const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
+  const config = lireConfiguration(envPourOffre(env, offre));
+  const limiteOffre = offre ? limitesEffectives(offre, config).cahiersJour : config.CAHIERS_GENERATIONS_JOUR;
+  const limite = iaCahier ? Math.min(config.CAHIERS_GENERATIONS_JOUR, limiteOffre) : 0;
   const ligne = await env.DB.prepare("SELECT appels FROM familles_consommations WHERE compte_id = ? AND jour = ? AND module = 'cahier-famille'")
     .bind(parentId, jourUtc()).first();
   const utilisees = ligne?.appels ?? 0;
@@ -300,6 +306,9 @@ async function reserverCahierFamille(env, parentId, limite) {
 }
 
 async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
+  const attribution = await roleDuCompte(env, parentId);
+  const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
+  const envIa = envPourOffre(env, offre);
   // Un enfant, ou toute la famille (corps.famille === true) : une seule génération, une copie par enfant.
   let enfants;
   if (corps?.famille === true) {
@@ -328,9 +337,9 @@ async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
     if (!iaCahier) raison = "ia-indisponible";
     else if (!(await reserverCahierFamille(env, parentId, quota.limite))) raison = "quota";
     else {
-      const config = lireConfiguration(env);
+      const config = lireConfiguration(envIa);
       try {
-        const generation = await appelerAliasGateway(env, {
+        const generation = await appelerAliasGateway(envIa, {
           system: promptCahier(langue), message: messageCahier(catalogue, demande, langue),
           schema: SCHEMA_CAHIER, maxTokens: config.MAX_TOKENS_CAHIERS, cleModele: "MODELE_CAHIERS", nomSchema: "cahier"
         });

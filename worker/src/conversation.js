@@ -14,7 +14,9 @@ const INTENTIONS = [
   ["salutation", new RegExp(`^(?:${SALUTATION}${APPEL}${CA_VA}|ca va|comment ca va|how are you)$`)],
   ["aide", /^(?:(?:de l )?aide(?: moi)?|help(?: me)?|qu est ce que tu sais faire|tu sais faire quoi|que sais tu faire|tu fais quoi|que fais tu|a quoi tu sers|a quoi sers tu|qui es tu|t es qui|tu es qui|comment ca marche|comment tu marches|par ou commencer|je ne sais pas quoi demander|what can you do|who are you|how does (?:it|this) work|where do i start)$/],
   ["remerciement", /^(?:(?:merci|mercii+)(?: beaucoup| bien| infiniment)?(?: kermiclab| kermic)?|super merci|top merci|thanks?(?: a lot)?|thank you(?: very much)?|thx)$/],
-  ["au-revoir", /^(?:au revoir|a bientot|a plus|bye|bye bye|ciao|salut a plus|bonne (?:nuit|journee|soiree)|goodbye|good night|see you(?: soon)?)$/]
+  ["au-revoir", /^(?:au revoir|a bientot|a plus|bye|bye bye|ciao|salut a plus|bonne (?:nuit|journee|soiree)|goodbye|good night|see you(?: soon)?)$/],
+  ["encouragement", /^(?:(?:(?:c|cela|ca) est|c est|it s) (?:dur|difficile|trop dur|hard|difficult)|je (?:n y arrive pas|suis bloque|suis bloquee|suis perdu|suis perdue|me decourage|n ai plus envie)|i (?:can t do it|m stuck|am stuck|feel lost|give up)|encourage moi|motive moi|motivate me|encourage me)$/],
+  ["choix", /^(?:je ne sais pas quoi apprendre|on apprend quoi|par quoi je commence|choisis (?:pour moi|une notion)|surprends moi|what should i learn|where should i start|choose (?:a topic|for me)|surprise me)$/]
 ];
 
 /**
@@ -33,7 +35,7 @@ const SUJETS_APPLICATION = [
 /** Intention de conversation d'un message, ou null s'il contient autre chose qu'une formule ou une question sur l'application. */
 export function intentionConversation(message) {
   const texte = normaliser(message).replace(/\s+/g, " ");
-  if (!texte || texte.split(" ").length > 8) return null;
+  if (!texte || texte.split(" ").length > 12) return null;
   return INTENTIONS.find(([, motif]) => motif.test(texte))?.[0]
     ?? SUJETS_APPLICATION.find(([, teste]) => teste(texte))?.[0]
     ?? null;

@@ -17,7 +17,8 @@ import {
   ecrireSouscriptions, ecrireTheme, envAvecReglages, validerParametre
 } from "./reglages.js";
 import {
-  FINANCES_PAR_DEFAUT, LIMITES_CONSOMMATION, MAX_SOUSCRIPTIONS, SOUSCRIPTION_GRATUITE, bornesLimites, decrireSouscription, validerFinances, validerSouscription
+  EXPERIENCES_AGENTIQUES, FINANCES_PAR_DEFAUT, LIMITES_CONSOMMATION, MAX_SOUSCRIPTIONS, MODELES_SOUSCRIPTION, SOUSCRIPTION_GRATUITE,
+  bornesLimites, decrireSouscription, validerFinances, validerSouscription
 } from "./souscriptions.js";
 import { BORNES_FINANCES, DEVISES, MODULES_COUT } from "../../web/admin/financier.js";
 import { REGISTRE, controlerNonConservation, volumes } from "./donnees.js";
@@ -452,6 +453,9 @@ async function etatSouscriptions(env, envEffectif, reglages) {
     roles: (await listerRoles(env)).map(({ id, libelle, permissions }) => ({ id, libelle, permissions: permissions.filter((p) => FONCTIONNALITES.includes(p)) })),
     fonctionnalites: FONCTIONNALITES,
     bornes: { limites: bornesLimites(), finances: BORNES_FINANCES },
+    experiences: EXPERIENCES_AGENTIQUES,
+    modelesOffre: MODELES_SOUSCRIPTION,
+    modelesHarness: Object.fromEntries(MODELES_SOUSCRIPTION.map((m) => [m.cle, config[m.cle]])),
     plafondsSchema: PLAFONDS_SCHEMA,
     tokensParGeneration: { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS, equipe: config.MAX_TOKENS_EQUIPE },
     modulesCout: MODULES_COUT,

@@ -17,6 +17,7 @@ function offrePublique(s, env, finances, roles, souscriptions) {
   const e = d.estimation;
   return {
     id: s.id, libelle: s.libelle, description: s.description, statut: s.statut,
+    experience: s.experience,
     role: s.role, roleLibelle: roles.find((r) => r.id === s.role)?.libelle ?? s.role,
     fonctionnalites: s.fonctionnalites, limites: d.limites,
     prix: { devise: e.devise, mensuelHT: e.prixMensuelHT, mensuelTTC: e.prixMensuelTTC, annuelHT: e.prixAnnuelHT, annuelTTC: e.prixAnnuelTTC }

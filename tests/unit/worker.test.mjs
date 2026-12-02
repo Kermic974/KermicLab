@@ -117,7 +117,7 @@ test("bonjour → réponse d'accueil déterministe avec relances, sans modèle n
   assert.equal(a.statut, 200);
   assert.equal(a.donnees.type, "conversation");
   assert.equal(a.donnees.intention, "salutation");
-  assert.match(a.donnees.texte, /^Bonjour ! Je suis Lia/);
+  assert.match(a.donnees.texte, /^Bonjour ! Ravi de te retrouver/);
   assert.equal(a.donnees.suggestions[0], "Que sais-tu faire ?");
   assert.ok(a.donnees.suggestions.length >= 2 && a.donnees.suggestions.length <= 4);
   assert.deepEqual(a.donnees, b.donnees);
@@ -152,7 +152,7 @@ test("jeux, labs, progression : réponses sans modèle, relances routées et act
   assert.doesNotMatch(JSON.stringify(progres.donnees), /"xp"|"serie"/);
   assert.deepEqual(progres.donnees.actions, ["progression", "badges", "defi"]);
   const aide = await chat({ message: "Que sais-tu faire ?", langue: "fr" });
-  assert.match(aide.donnees.texte, /jeux, des labs et de ta progression/);
+  assert.match(aide.donnees.texte, /proposer un jeu ou lancer une expédition/);
   assert.equal(aide.donnees.suggestions[0], "Quels jeux as-tu ?");
   assert.equal(claude.appels.length, 0);
   // Une demande de jeu précis reste routée vers ce jeu.
@@ -167,7 +167,7 @@ test("bonjour suivi d'une question → la page est servie, pas la politesse", as
 test("reponseConversation : texte d'aide avec le nombre de notions", () => {
   const index = { maquettes: [{ id: "a", titre: "A", questions: ["c'est quoi a ?"] }, { id: "b", titre: "B", questions: ["c'est quoi b ?"] }] };
   const r = reponseConversation("aide", "fr", { index, decalage: 0 });
-  assert.match(r.texte, /Je connais 2 notions/);
+  assert.match(r.texte, /J'ai 2 notions à explorer/);
   assert.deepEqual(r.suggestions, ["Quels jeux as-tu ?", "Où j'en suis ?", "C'est quoi a ?", "C'est quoi b ?"]);
   assert.deepEqual(r.actions, ["jeux", "labs", "progression"]);
   assert.deepEqual(reponseConversation("remerciement", "en", { index, decalage: 1 }).suggestions, ["C'est quoi b ?", "C'est quoi a ?"]);
@@ -183,7 +183,7 @@ test("question hors périmètre : aucun appel LLM ni issue automatique", async (
   assert.equal(github.issues.length, 0);
 });
 
-test("Workers AI est le moteur principal et demande une sortie JSON structurée", async () => {
+test("IA active : question libre sur la notion ouverte, moteur principal et sortie structurée", async () => {
   const ai = creerWorkersAI({
     langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus donne la hauteur du point.", citations: ["P1"] }]
   });
@@ -191,11 +191,11 @@ test("Workers AI est le moteur principal et demande une sortie JSON structurée"
   env.AI = ai;
   _reinitialiser({ client: claude });
   await chat({ message: "sinus", langue: "fr", utiliserLlm: true });
-  const r = await chat({ message: "Explique plus simplement", langue: "fr", utiliserLlm: true });
+  const r = await chat({ message: "Je bloque sur cette étape, peux-tu m'aider ?", langue: "fr", utiliserLlm: true });
   assert.equal(r.donnees.texte, "Le sinus donne la hauteur du point.");
   assert.equal(ai.appels[0].modele, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.equal(ai.appels[0].parametres.response_format.type, "json_schema");
-  assert.equal(ai.appels[0].parametres.messages.at(-1).content, "Explique plus simplement (fr)");
+  assert.equal(ai.appels[0].parametres.messages.at(-1).content, "Je bloque sur cette étape, peux-tu m'aider ? (fr)");
   assert.equal(ai.appels[0].parametres.max_tokens, 500);
   assert.deepEqual(ai.appels[0].options.gateway, { id: "kermiclab-gateway", skipCache: true, collectLog: false });
   assert.match(ai.appels[0].parametres.messages[0].content, /Documents de référence/);
@@ -204,7 +204,7 @@ test("Workers AI est le moteur principal et demande une sortie JSON structurée"
   assert.equal(r.donnees.sources[0].note, 1);
   assert.equal(r.donnees.sources[0].passage, "P1");
   assert.equal(r.donnees.llm.harness.prompt, "tuteur-catalogue-v2");
-  assert.equal(r.donnees.suggestions[0], "Donne-moi un exemple", "relances suivantes, sans celle qui vient d'être posée");
+  assert.equal(r.donnees.suggestions[0], "Explique plus simplement", "les relances restent proposées après une question libre");
   assert.equal(r.donnees.sources[0].url, "https://api.kermiclab.test/maquettes/trigo-cercle?lang=fr");
   assert.equal(r.donnees.llm.modele, ai.appels[0].modele);
   assert.equal(r.donnees.llm.quota.consommes, 100);
@@ -397,7 +397,7 @@ test("sans opt-in utilisateur, le Worker ne crée pas de session et n'appelle au
   assert.equal(page.entetes.has("set-cookie"), false);
   assert.equal(suite.donnees.type, "hors-catalogue");
   assert.equal(ai.appels.length, 0);
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM sessions_llm").get().n, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM sessions_llm_v2").get().n, 0);
 });
 
 test("arrêt d'urgence LLM_ACTIF : les clés seules ne permettent pas d'appel", async () => {
@@ -447,7 +447,7 @@ test("sans Workers AI, le repli n'est disponible qu'avec le binding et le jeton 
   const suite = await chat({ message: "un exemple", langue: "fr", utiliserLlm: true });
   assert.equal(page.donnees.type, "maquette");
   assert.equal(suite.donnees.type, "hors-catalogue");
-  assert.equal(env.DB.sqlite.prepare("SELECT coalesce(sum(tokens_factures), 0) AS n FROM sessions_llm").get().n, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT coalesce(sum(tokens_factures), 0) AS n FROM sessions_llm_v2").get().n, 0);
 });
 test("origine non autorisée : refus avant toute session ou dépense LLM", async () => {
   const r = await worker.fetch(new Request("https://api.kermiclab.test/api/chat", {
@@ -455,7 +455,7 @@ test("origine non autorisée : refus avant toute session ou dépense LLM", async
     body: JSON.stringify({ message: "sinus", langue: "fr" })
   }), env, ctx);
   assert.equal(r.status, 403);
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM sessions_llm").get().n, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM sessions_llm_v2").get().n, 0);
 });
 
 test("GET /maquettes/:id sert le fichier du catalogue tel quel", async () => {

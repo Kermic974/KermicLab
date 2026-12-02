@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FINANCES_PAR_DEFAUT, bilanPortefeuille, coutVariable, estimerSouscription, repartitionFixes, validerFinances } from "../../web/admin/financier.js";
-import { SOUSCRIPTIONS_PAR_DEFAUT, validerListe, validerSouscription } from "../../worker/src/souscriptions.js";
+import { CLE_EXPERIENCE_AGENTIQUE, SOUSCRIPTIONS_PAR_DEFAUT, envPourOffre, validerListe, validerSouscription } from "../../worker/src/souscriptions.js";
 import { ROLES_SYSTEME } from "../../worker/src/roles.js";
+import { lireConfiguration } from "../../worker/src/configuration.js";
 
 // Sous-module financier des souscriptions (ADR 0031) : calculs vérifiés à la main sur des hypothèses rondes.
 const finances = {
@@ -78,10 +79,10 @@ test("offres pressenties : Gratuit, Solo, Parent, Professeur, toutes valides et 
   assert.equal(validerSouscription("Solo", SOUSCRIPTIONS_PAR_DEFAUT[1], { roles }).code, "identifiant-invalide");
   assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], statut: "vendue" }, { roles }).code, "statut-invalide");
   assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], prix: { mode: "gratuit" } }, { roles }).code, "mode-prix-invalide");
-  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, elevesMax: 5000 } }, { roles }).code, "hors-bornes:elevesMax");
-  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, cahiersMois: 200 } }, { roles }).code, "hors-bornes:cahiersMois");
+  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, elevesMax: 50001 } }, { roles }).code, "hors-bornes:elevesMax");
+  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, cahiersMois: 7751 } }, { roles }).code, "hors-bornes:cahiersMois");
   const parent = SOUSCRIPTIONS_PAR_DEFAUT.find((x) => x.id === "parent");
-  assert.deepEqual([parent.limites.cahiersJour, parent.limites.cahiersMois], [1, 5], "Parent : 1 cahier IA par jour, 5 par mois");
+  assert.deepEqual([parent.limites.cahiersJour, parent.limites.cahiersMois], [2, 10], "Parent : 2 cahiers IA par jour, 10 par mois");
 });
 
 test("offres pressenties payantes : rentables avec les hypothèses par défaut, au mois comme à l'année", () => {
@@ -94,6 +95,23 @@ test("offres pressenties payantes : rentables avec les hypothèses par défaut, 
     assert.ok(e.marge > 0, `${s.id} : marge mensuelle ${e.marge}`);
     assert.ok(e.margeAnnuelle > 0, `${s.id} : marge annuelle ${e.margeAnnuelle}`);
   }
+});
+
+test("offres : expérience conversationnelle et modèles distincts, validés et appliqués sans muter l'environnement", () => {
+  const roles = Object.keys(ROLES_SYSTEME);
+  const professeur = SOUSCRIPTIONS_PAR_DEFAUT.find((s) => s.id === "professeur");
+  assert.equal(professeur.experience, "premium");
+  assert.equal(professeur.modeles.MODELE_LIA, "custom/sonnet-5-5");
+  const source = { MODELE_LIA: "custom/haiku", secret: "secret" };
+  const derive = envPourOffre(source, professeur);
+  assert.equal(derive.MODELE_LIA, "custom/sonnet-5-5");
+  assert.equal(derive[CLE_EXPERIENCE_AGENTIQUE], "premium");
+  assert.equal(source.MODELE_LIA, "custom/haiku");
+  assert.equal(derive.secret, "secret");
+  assert.equal(lireConfiguration(derive).LIMITE_TOKENS_SESSION, professeur.limites.tokensSession);
+  assert.equal(lireConfiguration(derive).MAX_TOKENS_APPEL, professeur.limites.tokensAppel);
+  const invalide = validerSouscription("professeur", { ...professeur, modeles: { ...professeur.modeles, MODELE_LIA: "pas un alias" } }, { roles });
+  assert.match(invalide.code, /^modele-invalide:/);
 });
 
 // ---------- Coûts affinés (ADR 0034) ----------
@@ -216,7 +234,6 @@ test("équipe professorale (ADR 0047) : échanges par jour × taille d'une répo
 // ---------- Grille des prix et garde-fou d'AI Gateway (addendum ADR 0034, 2026-12-01) ----------
 import { SEUIL_CONTEXTE_LONG, TARIFS_MODELES, tarifDe } from "../../web/admin/tarifs-modeles.js";
 import { coutGardeParToken } from "../../web/admin/financier.js";
-import { lireConfiguration } from "../../worker/src/configuration.js";
 
 test("grille des prix : Claude Haiku 5.5 (deux paliers), Sonnet 5.5, Llama Guard ; défauts dérivés de la grille", () => {
   assert.deepEqual(tarifDe("anthropic/claude-haiku-5.5"), { entree: 0.1, cache: 0.01, ecritureCache: 0.125, sortie: 0.5 });

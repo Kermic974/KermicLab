@@ -132,8 +132,18 @@ test("question libre : un avis du professeur de la notion, puis Lia cite la page
   assert.match(synthese.user, /partage en parts égales/);
   assert.match(synthese.system, /Ne parle jamais à sa place/);
   // Quota sans texte, sous une clé distincte de la conversation directe avec un professeur.
-  const lignes = env.DB.sqlite.prepare("SELECT compte_id, echanges FROM equipe_llm").all();
+  const lignes = env.DB.sqlite.prepare("SELECT compte_id, echanges FROM equipe_llm_v2").all();
   assert.deepEqual(lignes.map((l) => [l.compte_id, l.echanges]), [[`lia:${COMPTE}`, 1]]);
+});
+
+test("modèle et expérience changent avec la souscription sans ouvrir le socle de sécurité", async () => {
+  await preparer({ niveau: "professeur" });
+  const r = await demander({ message: "Comment comprendre les fractions ?", langue: "fr" });
+  assert.equal(r.statut, 200, JSON.stringify(r.donnees));
+  const synthese = env.AI.appels.find((a) => a.nom === "reponse_lia");
+  assert.equal(synthese.modele, "custom/sonnet-5-5");
+  assert.match(synthese.system, /Niveau d'expérience premium/);
+  assert.match(synthese.system, /Sécurité \(prioritaire\)/);
 });
 
 test("mentions : métier et orientation consultés, sources ONISEP / France Travail, rappel d'orientation", async () => {
@@ -162,7 +172,7 @@ test("sans source (ni notion ni métier) : aucun appel, aucun quota ; agent ment
   assert.equal(r.donnees.code, "lia-sans-source");
   assert.deepEqual(r.donnees.destinataires.indisponibles, ["prof-cp"]);
   assert.equal(env.AI.appels.length, 0);
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm").get().n, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
   assert.ok(Array.isArray(r.donnees.sources), "sources toujours garanties");
 });
 
@@ -185,7 +195,7 @@ test("quota : une fois la limite atteinte, 429 sans appel ; le Worker ne garde a
   assert.equal(r.statut, 429);
   assert.equal(r.donnees.quota.restantes, 0);
   assert.equal(env.AI.appels.length, 2);
-  const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM equipe_llm").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM telemetrie_llm").all());
+  const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM equipe_llm_v2").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM telemetrie_llm").all());
   assert.doesNotMatch(tout, /fractions|parts égales/);
 });
 

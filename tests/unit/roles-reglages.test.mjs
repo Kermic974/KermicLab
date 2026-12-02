@@ -133,13 +133,13 @@ test("paramètres : validation stricte, bornes du registre et plafonds du schém
   assert.deepEqual(validerParametre("LLM_ACTIF", false), { ok: true, valeur: "false" });
   assert.deepEqual(validerParametre("LIMITE_PAR_MINUTE", "121"), { ok: false, code: "hors-bornes" });
   assert.deepEqual(validerParametre("LIMITE_PAR_MINUTE", 30), { ok: true, valeur: "30" });
-  assert.equal(PLAFONDS_SCHEMA.LIMITE_TOKENS_SESSION, 1000);
-  assert.deepEqual(validerParametre("LIMITE_TOKENS_SESSION", 1001), { ok: false, code: "hors-bornes" }, "au-delà, la contrainte CHECK de sessions_llm ferait échouer la réservation");
+  assert.equal(PLAFONDS_SCHEMA.LIMITE_TOKENS_SESSION, 200000);
+  assert.deepEqual(validerParametre("LIMITE_TOKENS_SESSION", 200001), { ok: false, code: "hors-bornes" }, "au-delà, la contrainte CHECK v2 ferait échouer la réservation");
   assert.deepEqual(validerParametre("MODELE_CHAT", "claude haiku"), { ok: false, code: "alias-invalide" });
   assert.deepEqual(validerParametre("MODELE_CHAT", " claude-haiku-5-5 "), { ok: true, valeur: "claude-haiku-5-5" });
   assert.deepEqual(validerParametre("SKILLS_ACTIFS", ["tuteur", "fantome"]), { ok: false, code: "valeur-inconnue" });
   assert.deepEqual(validerParametre("SKILLS_ACTIFS", "tuteur, defi-express"), { ok: true, valeur: "tuteur,defi-express" });
-  assert.deepEqual(validerParametre("INSTRUCTIONS_TUTEUR", "x".repeat(2001)), { ok: false, code: "trop-long" });
+  assert.deepEqual(validerParametre("INSTRUCTIONS_TUTEUR", "x".repeat(6001)), { ok: false, code: "trop-long" });
   assert.deepEqual(validerParametre("INSTRUCTIONS_TUTEUR", "  "), { ok: true, valeur: null });
   assert.deepEqual(validerParametre("LIMITE_PAR_MINUTE", ""), { ok: true, valeur: null }, "vide : retour à la valeur du déploiement");
 });
@@ -179,7 +179,7 @@ test("niveaux de souscription : bornes du registre, identifiants uniques, « gra
   assert.deepEqual(validerNiveaux([premium]), { ok: true, niveaux: [premium] });
   assert.equal(validerNiveaux([{ ...premium, id: "gratuit" }]).code, "identifiant-invalide");
   assert.equal(validerNiveaux([premium, premium]).code, "identifiant-invalide");
-  assert.equal(validerNiveaux([{ ...premium, tokensSession: 4001 }]).code, "hors-bornes:tokensSession");
+  assert.equal(validerNiveaux([{ ...premium, tokensSession: 200001 }]).code, "hors-bornes:tokensSession");
   assert.equal(validerNiveaux([{ ...premium, cahiersJour: "beaucoup" }]).code, "hors-bornes:cahiersJour");
   assert.equal(validerNiveaux([{ ...premium, libelle: "" }]).code, "libelle-requis");
   assert.equal(validerNiveaux("premium").code, "liste-invalide");

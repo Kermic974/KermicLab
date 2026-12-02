@@ -15,10 +15,10 @@ export const MAX_NIVEAUX = 6;
 export const NIVEAU_PAR_DEFAUT = "gratuit";
 
 /**
- * Plafonds imposés par les contraintes CHECK de la table `sessions_llm` (migration 0001, non modifiable) :
- * au-delà, la réservation de tokens échouerait. À lever avec une nouvelle table quand les niveaux seront appliqués.
+ * Plafonds imposés par les tables de quota v2 (migration 0013) : au-delà, la réservation de tokens échouerait.
+ * Les plages du Harness peuvent être cinquante fois plus fines tandis que ce plafond physique reste borné.
  */
-export const PLAFONDS_SCHEMA = Object.freeze({ LIMITE_TOKENS_SESSION: 1000, MAX_TOKENS_APPEL: 500 });
+export const PLAFONDS_SCHEMA = Object.freeze({ LIMITE_TOKENS_SESSION: 200000, MAX_TOKENS_APPEL: 50000 });
 
 /** Limites des anciens niveaux de souscription (clé `niveaux`, ADR 0026), repris en souscriptions (ADR 0031). */
 export const LIMITES_NIVEAU = Object.freeze({

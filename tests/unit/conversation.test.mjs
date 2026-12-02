@@ -19,6 +19,13 @@ test("un message qui contient une vraie question n'est pas pris pour une polites
   }
 });
 
+test("moments conversationnels : blocage, manque de direction et encouragement", () => {
+  for (const [message, intention] of [
+    ["C'est trop dur", "encouragement"], ["Je n'y arrive pas", "encouragement"], ["Motive-moi", "encouragement"],
+    ["I'm stuck", "encouragement"], ["Je ne sais pas quoi apprendre", "choix"], ["Surprends-moi", "choix"]
+  ]) assert.equal(intentionConversation(message), intention, message);
+});
+
 test("questions sur l'application : jeux, labs et progression de l'élève", () => {
   for (const [message, intention] of [
     ["Quels jeux as-tu ?", "jeux"], ["on joue ?", "jeux"], ["What games do you have?", "jeux"],
