@@ -1559,8 +1559,17 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
     await page.route(`${api}${chemin}`, (route) => route.fulfill({ status: 404, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url }, body: "{}" }));
   }
   const appels = [];
+  let sansSource = false;
   await page.route(`${api}/api/lia`, (route) => {
     appels.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
+    if (sansSource) return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({
+        type: "conversation", intention: "lia-sans-source", code: "lia-sans-source",
+        destinataires: { agents: ["conseiller-dys"], groupes: [], consultes: [], indisponibles: [], horsPerimetre: ["conseiller-dys"] },
+        redirections: ["orientation", "metiers"], rappelOrientation: true
+      })
+    });
     return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
@@ -1603,6 +1612,20 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   const audit = journal.fils[0].messages[1].audit;
   assert.equal(audit.type, "lia");
   assert.deepEqual(audit.consultes, ["metiers", "orientation"]);
+  // Mauvais agent : pas de faux avis, une clarification courte et des redirections directement actionnables.
+  sansSource = true;
+  await page.fill("#question-accueil", "@conseiller-dys conseille-moi pour devenir ingénieur");
+  await page.press("#question-accueil", "Escape");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForTimeout(500);
+  assert.equal(appels.length, 2, await page.locator("#fil").textContent());
+  const redirection = page.locator("#fil li.reponse-lia").last();
+  await page.waitForTimeout(100);
+  assert.equal(await redirection.locator('[data-redirection-agent="orientation"]').count(), 1, await redirection.innerHTML());
+  assert.match(await redirection.textContent(), /n’a pas encore assez de contexte|concerne plutôt l’orientation/);
+  assert.match(await redirection.textContent(), /je n’ai pas consulté.*Conseiller accessibilité/i);
+  assert.equal(await redirection.locator(".avis-agent").count(), 0);
+  assert.equal(await redirection.locator("text=ESSAIE PLUTÔT").count(), 0);
   assert.equal(audit.llm.modele, "custom/haiku");
   // Lot 9 : actions de suivi proposées, ajoutées d'un clic, annulables, notées au journal et visibles dans Mon cap.
   const actions = reponse.locator(".actions-suivi li");

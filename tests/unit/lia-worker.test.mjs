@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { _reinitialiser, listeCatalogue } from "../../worker/src/index.js";
 import {
-  choisirConsultations, documentMetier, limiteLia, normaliserAvis, normaliserLia, questionAvenir, cleQuotaLia
+  choisirConsultations, documentMetier, limiteLia, normaliserAvis, normaliserLia, questionAvenir, questionAccessibilite, questionProjet, cleQuotaLia
 } from "../../worker/src/lia-llm.js";
 import { REGISTRE_AGENTS } from "../../worker/src/generated/agents.js";
 import { validerDestinataires } from "../../web/agents.js";
@@ -75,6 +75,12 @@ test("choix des consultations : mentions d'abord, @tous par pertinence, inactifs
   assert.deepEqual(r.indisponibles, ["prof-cp"]);
   assert.deepEqual(choisirConsultations({ destinataires: d(["avenir"]) }, { actifs, max: 2 }).consultes, ["metiers", "orientation"]);
   assert.deepEqual(choisirConsultations({ destinataires: d(["avenir"]) }, { actifs, max: 0 }).consultes, []);
+  const horsMetier = choisirConsultations({ destinataires: d(["conseiller-dys"]), avenir: true }, { actifs, max: 2 });
+  assert.deepEqual(horsMetier.horsPerimetre, ["conseiller-dys"]);
+  assert.deepEqual(horsMetier.consultes, []);
+  assert.equal(questionAccessibilite("J'ai du mal à lire les longues pages"), true);
+  assert.equal(questionAccessibilite("Je veux devenir ingénieur"), false);
+  assert.equal(questionProjet("Un projet qui mélange maths et sport ?"), true);
 });
 
 test("briques pures : avenir, fiche métier, validation des avis et de Lia, limite", () => {
@@ -175,6 +181,18 @@ test("sans source (ni notion ni métier) : aucun appel, aucun quota ; agent ment
   assert.equal(env.AI.appels.length, 0);
   assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
   assert.ok(Array.isArray(r.donnees.sources), "sources toujours garanties");
+});
+
+test("agent hors spécialité : redirection claire vers orientation/métiers sans faux avis ni appel", async () => {
+  await preparer({ extra: { AGENTS_ACTIFS: "metiers,orientation,conseiller-dys" } });
+  const r = await demander({ message: "conseille-moi pour devenir ingénieur", langue: "fr", destinataires: ["conseiller-dys"] });
+  assert.equal(r.statut, 200);
+  assert.equal(r.donnees.code, "lia-sans-source");
+  assert.deepEqual(r.donnees.destinataires.horsPerimetre, ["conseiller-dys"]);
+  assert.deepEqual(r.donnees.redirections, ["orientation", "metiers"]);
+  assert.equal(r.donnees.rappelOrientation, true);
+  assert.equal(env.AI.appels.length, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
 });
 
 test("avis invalide écarté, réponse invalide → repli sans texte généré ; refus du modèle → Modérateur", async () => {
