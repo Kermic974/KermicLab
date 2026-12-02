@@ -84,11 +84,12 @@ export const cleQuotaLia = (compteId) => `lia:${compteId}`;
  * question porte sur l'avenir. Seuls les agents consultables actifs sont retenus ; au plus `max`.
  * @returns {{ consultes: string[], indisponibles: string[] }}
  */
-export function choisirConsultations({ destinataires, notion = null, metiers = [], avenir = false, lab = null }, { actifs, max, registre = REGISTRE_AGENTS }) {
+export function choisirConsultations({ destinataires, notion = null, metiers = [], avenir = false, lab = null, accessibilite = false, projet = false }, { actifs, max, registre = REGISTRE_AGENTS }) {
   const actif = new Set(actifs);
   const parId = new Map(registre.agents.map((a) => [a.id, a]));
   const consultes = [];
   const indisponibles = [];
+  const horsPerimetre = [];
   const ajouter = (id) => { if (consultes.length < max && actif.has(id) && !consultes.includes(id)) consultes.push(id); };
   const pertinence = (id) => {
     const a = parId.get(id);
@@ -99,7 +100,9 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
   };
   for (const id of destinataires.agents) {
     if (!actif.has(id) && parId.get(id)?.consultable) indisponibles.push(id);
-    ajouter(id);
+    if (!agentPertinent(id, { avenir, accessibilite, projet, metier: metiers.length, lab })) {
+      horsPerimetre.push(id);
+    } else ajouter(id);
   }
   // Lab ouvert (ADR 0050 §8) : le Tuteur des labs est consulté en priorité, après les agents mentionnés.
   if (lab) ajouter(AGENT_LABS);
@@ -108,7 +111,7 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
     const candidats = g === GROUPE_DEFAUT ? membres.filter((id) => pertinence(id) <= 2) : membres;
     for (const id of [...candidats].sort((a, b) => pertinence(a) - pertinence(b))) ajouter(id);
   }
-  return { consultes, indisponibles: [...new Set(indisponibles)] };
+  return { consultes, indisponibles: [...new Set(indisponibles)], horsPerimetre: [...new Set(horsPerimetre)] };
 }
 
 /** Agent consulté quand un lab est ouvert. */
@@ -119,6 +122,15 @@ export const labConnu = (id) => (typeof id === "string" && Object.hasOwn(LABS, i
 
 /** Question tournée vers l'avenir (orientation, études, métiers), sans modèle. */
 export const questionAvenir = (message) => AVENIR.test(` ${normaliserTexte(message)} `);
+export const questionAccessibilite = (message) => /\b(dyslex|dyscalcul|dysorthograph|tdah|attention|concentr|lecture|lire|lis|page longue|petites etapes|etapes courtes|accessible|accessibilite|lecteur vocal|mal a lire|difficulte a lire)\b/.test(normaliserTexte(message));
+export const questionProjet = (message) => /\b(projet|epi|grand oral|interdisciplinaire|croiser|melanger|associer).*(matiere|matieres|math|sciences|sport|histoire|geographie|francais|projet|oral)?\b/.test(normaliserTexte(message));
+
+const agentPertinent = (id, { avenir, accessibilite, projet, metier, lab }) => {
+  if (id === "conseiller-dys") return accessibilite;
+  if (id === "epi") return projet;
+  if (id === AGENT_LABS) return Boolean(lab);
+  return true;
+};
 
 /* ---------- Documents : pages du catalogue et fiches métiers ---------- */
 
@@ -397,11 +409,13 @@ export async function traiterLia(requete, env, outils) {
   const notion = notionId ? entrees.find((e) => e.id === notionId) : null;
   const metiers = cibleDuMessage(question, GUIDE_DONNEES.ciblage ?? {}).metiers.filter((id) => METIERS_AGENTS[id]);
   const documents = documentsLia(catalogue, { notion: notionId, metiers, langue, origine, nombre: config.DOCUMENTS_TUTEUR });
-  const { consultes: choisis, indisponibles } = choisirConsultations(
-    { destinataires, notion, metiers, avenir: questionAvenir(question), lab: labId },
+  const avenir = questionAvenir(question);
+  const { consultes: choisis, indisponibles, horsPerimetre } = choisirConsultations(
+    { destinataires, notion, metiers, avenir, lab: labId, accessibilite: questionAccessibilite(question), projet: questionProjet(question) },
     { actifs: agentsConsultables(env, offre), max: config.MAX_CONSULTATIONS }
   );
-  const destinatairesReponse = { ...destinataires, consultes: [], indisponibles };
+  const redirections = avenir ? ["orientation", "metiers"].filter((id) => agentsConsultables(env, offre).includes(id)) : [];
+  const destinatairesReponse = { ...destinataires, consultes: [], indisponibles, horsPerimetre };
   // Progression partagée (lot 9) : identifiants publics connus seulement, jamais conservés ; filtrée par rôle pour les avis.
   const resume = corps?.progression ? normaliserResume(corps.progression, { connu: (x) => ids.has(x), metierConnu: (x) => Boolean(METIERS_AGENTS[x]) }) : null;
   const progression = resume && !resumeVide(resume) ? resume : null;
@@ -413,8 +427,13 @@ export async function traiterLia(requete, env, outils) {
   if (!documents.length) {
     journaliser({ type: "reponse", langue, routage: "lia", detail: "sans-source" });
     // Une question d'orientation sans source garde le renvoi vers les adultes qui accompagnent l'élève.
-    const orientation = choisis.includes("orientation") || destinataires.agents.includes("orientation") || questionAvenir(question);
-    return { statut: 200, donnees: { type: "conversation", intention: "lia-sans-source", code: "lia-sans-source", destinataires: destinatairesReponse, ...(orientation ? { rappelOrientation: true } : {}) } };
+    const orientation = choisis.includes("orientation") || destinataires.agents.includes("orientation") || avenir;
+    return { statut: 200, donnees: {
+      type: "conversation", intention: "lia-sans-source", code: "lia-sans-source",
+      destinataires: destinatairesReponse, ...(orientation ? { rappelOrientation: true } : {}),
+      ...(redirections.length ? { redirections } : {}),
+      ...(horsPerimetre.length ? { agentRedirige: true } : {})
+    } };
   }
 
   const utilises = await reserverEchangeEquipe(env, cleQuotaLia(session.compteId), limite).catch(() => undefined);

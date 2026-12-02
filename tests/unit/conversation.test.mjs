@@ -13,6 +13,13 @@ test("formules de politesse reconnues sans modèle, en français et en anglais",
   ]) assert.equal(intentionConversation(message), intention, message);
 });
 
+test("questions sur l'équipe : Lia décrit les agents disponibles au lieu de refuser", () => {
+  for (const message of [
+    "Quels agents sont disponibles ?", "Quelles sont les agents disponibles ?", "What agents are available?",
+    "Qui peut m'aider à m'orienter ?", "Who can help me choose a path?"
+  ]) assert.equal(intentionConversation(message), "agents", message);
+});
+
 test("un message qui contient une vraie question n'est pas pris pour une politesse", () => {
   for (const message of ["bonjour, c'est quoi le sinus ?", "salut je veux apprendre les fractions", "merci pour Pythagore", "", "aide-moi en maths", "hello world"]) {
     assert.equal(intentionConversation(message), null, message);

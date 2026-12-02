@@ -189,7 +189,7 @@ function reponseHorsCatalogue(env, langue, origine) {
  * Les relances proposées sont des questions du catalogue (toujours routées vers une page) ; après un bonjour,
  * « Que sais-tu faire ? » oriente vers l'aide, elle-même reconnue sans modèle.
  */
-export function reponseConversation(intention, langue, { index = CATALOGUE.index, decalage = jourCourant() } = {}) {
+export function reponseConversation(intention, langue, { index = CATALOGUE.index, decalage = jourCourant(), agents = [] } = {}) {
   const t = messages(langue);
   const texte = t.conversation[intention];
   const jeux = [...index.maquettes].filter((m) => String(m.sujet ?? "").startsWith("jeux/")).sort((a, b) => a.id.localeCompare(b.id));
@@ -199,6 +199,7 @@ export function reponseConversation(intention, langue, { index = CATALOGUE.index
   const reponses = {
     salutation: () => ({ suggestions: [t.suggestionAide, t.suggestionEnigme, ...exemples(MAX_RELANCES - 1)] }),
     aide: () => ({ suggestions: [t.suggestionJeux, t.suggestionProgression, ...exemples(2)], actions: ["jeux", "labs", "progression"] }),
+    agents: () => ({ texte: texte(agents), suggestions: [t.suggestionAgentOrientation, t.suggestionAgentAccessibilite, t.suggestionAgentMetiers, t.suggestionAgentLia] }),
     jeux: () => ({
       texte: texte(jeux.slice(0, 5).map((m) => m.titre), jeux.length),
       // Questions d'exemple des jeux : toujours routées vers la page du jeu.
@@ -444,7 +445,14 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   if (intention) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: intention }));
     const index = catalogueDe(env).index;
-    const donnees = reponseConversation(intention, langue, { index });
+    const configAgents = lireConfiguration(env);
+    const agents = REGISTRE_AGENTS.agents
+      .filter((a) => a.type === "agent" && (a.id === "lia" || (a.consultable && a.active !== false
+        && configAgents.AGENTS_ACTIFS.includes(a.id))))
+      .map((a) => ({ nom: a.nom, role: a.role }));
+    const professeursActifs = configAgents.EQUIPE_AGENTS_ACTIFS.length;
+    if (professeursActifs) agents.push({ nom: langue === "en" ? `${professeursActifs} teachers` : `${professeursActifs} professeurs`, role: "professeur" });
+    const donnees = reponseConversation(intention, langue, { index, agents });
     // Sources : les pages des questions proposées ; les labs citent le cercle trigonométrique qu'ils décrivent ;
     // la progression, calculée sur l'appareil, cite aussi la page de confidentialité.
     const ids = [...(intention === "labs" ? ["trigo-cercle"] : []), ...idsDesSuggestions(index, donnees.suggestions)];

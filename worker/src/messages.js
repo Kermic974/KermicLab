@@ -26,6 +26,10 @@ export const MESSAGES = {
       "au-revoir": "À bientôt ! Tu repars avec ce que tu as compris aujourd'hui ; quand tu reviens, on reprendra à ton rythme.",
       encouragement: "C'est normal de se sentir bloqué parfois : ça ne dit rien de ta capacité. On va réduire l'objectif ensemble. Regarde une seule étape, dis-moi ce que tu comprends déjà, ou demande-moi un exemple très simple.",
       choix: "Choisissons sans te surcharger. Tu préfères repartir d'une question courte, tester une idée avec un jeu, ou me laisser te proposer une notion accessible dans un domaine qui t'intéresse ?",
+      agents: (agents) => {
+        const noms = agents.map((a) => a.nom).filter(Boolean);
+        return `Bien sûr. ${noms.length ? `Tu peux compter sur ${noms.join(", ")}. ` : ""}Je suis Lia, l’interlocutrice qui coordonne l’équipe : Mehdi aide sur les métiers, Clara sur l’orientation, le Conseiller accessibilité sur la lecture et la concentration, Projets interdisciplinaires sur les croisements entre matières, et les professeurs numériques sur leur discipline. Dis-moi simplement ton besoin ; je te montre la bonne personne, sans faire semblant qu’un agent a été consulté s’il n’est pas pertinent.`;
+      },
       jeux: (titres, total) => `J'ai ${total} jeu${total > 1 ? "x" : ""} pour t'entraîner en t'amusant : ${titres.join(", ")}. Chacun a son Académie avec des leçons, de l'XP, des étoiles et des trophées. Choisis-en un ci-dessous ou ouvre l'écran Jeux !`,
       labs: "Les Labs sont des applications à manipuler : dans le cercle trigonométrique, tu fais tourner le point, tu observes le sinus et le cosinus, puis tu t'entraînes. Chaque notion a aussi un onglet « Application » pour jouer avec. Ouvre l'écran Labs ou pose-moi une question pour commencer !",
       progression: "Voici où tu en es. Ces chiffres sont calculés sur ton appareil : rien n'est envoyé à KermicLab. Chaque question rapporte de l'XP, chaque nouvelle notion encore plus, et revenir chaque jour fait grandir ta série !"
@@ -65,6 +69,10 @@ export const MESSAGES = {
     suggestionJeux: "Quels jeux as-tu ?",
     suggestionLabs: "C'est quoi les labs ?",
     suggestionProgression: "Où j'en suis ?",
+    suggestionAgentOrientation: "Qui peut m'aider à m'orienter ?",
+    suggestionAgentAccessibilite: "Qui peut m'aider à mieux lire une page ?",
+    suggestionAgentMetiers: "Qui peut me faire découvrir des métiers ?",
+    suggestionAgentLia: "Que fait exactement Lia ?",
     supportMerci: "Merci, ton signalement a bien été transmis.",
     ideeMerci: "Merci pour ton idée ! Elle a bien été transmise à l'équipe KermicLab.",
     ideeHorsSujet: "L'IA n'a pas reconnu une idée pour améliorer KermicLab. Tu peux reformuler, ou l'envoyer telle quelle.",
@@ -96,6 +104,10 @@ export const MESSAGES = {
       "au-revoir": "See you soon! You're taking today's understanding with you; when you return, we'll pick up at your pace.",
       encouragement: "It's normal to feel stuck sometimes: it says nothing about what you can learn. Let's make the goal smaller. Look at one step, tell me what you already understand, or ask me for a very simple example.",
       choix: "Let's choose without making it heavy. Would you rather start with a quick question, test an idea in a game, or let me suggest an approachable concept in a subject you like?",
+      agents: (agents) => {
+        const noms = agents.map((a) => a.nom).filter(Boolean);
+        return `Of course. ${noms.length ? `You can turn to ${noms.join(", ")}. ` : ""}I'm Lia, the coordinator: Mehdi helps with jobs, Clara with guidance, the Accessibility Adviser with reading and concentration, Interdisciplinary Projects with links between subjects, and digital teachers with their disciplines. Just tell me what you need; I'll point you to the right person without claiming an irrelevant agent was consulted.`;
+      },
       jeux: (titres, total) => `I have ${total} game${total > 1 ? "s" : ""} to practise while having fun: ${titres.join(", ")}. Each one has its Academy with lessons, XP, stars and trophies. Pick one below or open the Games screen!`,
       labs: "Labs are apps you can play with: in the unit circle, you turn the point, watch the sine and cosine, then practise. Every concept also has an “Application” tab to play with. Open the Labs screen or ask me a question to get started!",
       progression: "Here is where you stand. These numbers are computed on your device: nothing is sent to KermicLab. Every question earns XP, every new concept even more, and coming back each day grows your streak!"
@@ -135,6 +147,10 @@ export const MESSAGES = {
     suggestionJeux: "What games do you have?",
     suggestionLabs: "What are the labs?",
     suggestionProgression: "How am I doing?",
+    suggestionAgentOrientation: "Who can help me choose a path?",
+    suggestionAgentAccessibilite: "Who can help me read a page more easily?",
+    suggestionAgentMetiers: "Who can help me discover jobs?",
+    suggestionAgentLia: "What exactly does Lia do?",
     supportMerci: "Thank you, your report has been sent.",
     ideeMerci: "Thanks for your idea! It has been sent to the KermicLab team.",
     ideeHorsSujet: "The AI didn't recognise an idea to improve KermicLab. You can rephrase it, or send it as is.",

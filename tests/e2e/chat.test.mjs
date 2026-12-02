@@ -379,13 +379,14 @@ test("conversation : bonjour suivi de relances cliquables, puis nouvelle convers
     const { message } = route.request().postDataJSON();
     requetes.push(message);
     const aide = /sais-tu faire/.test(message);
+    const agents = /agents/.test(message);
     return route.fulfill({
       contentType: "application/json",
       headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
       body: JSON.stringify({
-        type: "conversation", intention: aide ? "aide" : "salutation",
-        texte: aide ? "Je connais 6 notions." : "Bonjour ! Je suis Kermiclab.",
-        suggestions: aide ? ["C'est quoi le sinus ?"] : ["Que sais-tu faire ?", "C'est quoi le sinus ?"]
+        type: "conversation", intention: agents ? "agents" : aide ? "aide" : "salutation",
+        texte: agents ? "Je suis Lia et je coordonne Mehdi, Clara, le Conseiller accessibilité et les professeurs." : aide ? "Je connais 6 notions." : "Bonjour ! Je suis Kermiclab.",
+        suggestions: agents ? ["Qui peut m'aider à m'orienter ?", "Qui peut m'aider à mieux lire ?"] : aide ? ["C'est quoi le sinus ?"] : ["Que sais-tu faire ?", "C'est quoi le sinus ?"]
       })
     });
   });
@@ -403,6 +404,12 @@ test("conversation : bonjour suivi de relances cliquables, puis nouvelle convers
   await page.locator("#fil li.conversation", { hasText: "Je connais 6 notions." }).waitFor();
   assert.deepEqual(requetes, ["bonjour", "Que sais-tu faire ?"]);
   assert.equal(await page.locator("#fil .relances").count(), 1, "seules les dernières relances restent proposées");
+  await page.fill("#question", "quels agents sont disponibles ?");
+  await page.keyboard.press("Enter");
+  const equipe = page.locator("#fil li.conversation", { hasText: "je coordonne Mehdi" });
+  await equipe.waitFor();
+  assert.match(await equipe.locator(".relances .puces-titre").textContent(), /Je te propose/);
+  assert.doesNotMatch(await equipe.textContent(), /ESSAIE PLUTÔT|Je n'ai pas encore de page/);
 
   const bouton = page.locator("#nouvelle-conversation");
   assert.equal(await bouton.getAttribute("aria-label"), "Nouvelle conversation");
@@ -413,7 +420,7 @@ test("conversation : bonjour suivi de relances cliquables, puis nouvelle convers
   assert.equal(await page.locator("#puces-bienvenue .puce").count() > 0, true);
   assert.equal(await page.inputValue("#question"), "");
   assert.equal(await page.locator("#question").evaluate((n) => n === document.activeElement), true);
-  assert.equal(requetes.length, 2, "repartir de zéro n'appelle pas l'API");
+  assert.equal(requetes.length, 3, "repartir de zéro n'appelle pas l'API");
   await capturer(page, "chat-nouvelle-conversation");
   await page.selectOption("#langue", "en");
   await page.waitForFunction(() => document.documentElement.lang === "en");
@@ -1559,8 +1566,17 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
     await page.route(`${api}${chemin}`, (route) => route.fulfill({ status: 404, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url }, body: "{}" }));
   }
   const appels = [];
+  let sansSource = false;
   await page.route(`${api}/api/lia`, (route) => {
     appels.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
+    if (sansSource) return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({
+        type: "conversation", intention: "lia-sans-source", code: "lia-sans-source",
+        destinataires: { agents: ["conseiller-dys"], groupes: [], consultes: [], indisponibles: [], horsPerimetre: ["conseiller-dys"] },
+        redirections: ["orientation", "metiers"], rappelOrientation: true
+      })
+    });
     return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
@@ -1603,6 +1619,20 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   const audit = journal.fils[0].messages[1].audit;
   assert.equal(audit.type, "lia");
   assert.deepEqual(audit.consultes, ["metiers", "orientation"]);
+  // Mauvais agent : pas de faux avis, une clarification courte et des redirections directement actionnables.
+  sansSource = true;
+  await page.fill("#question-accueil", "@conseiller-dys conseille-moi pour devenir ingénieur");
+  await page.press("#question-accueil", "Escape");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForTimeout(500);
+  assert.equal(appels.length, 2, await page.locator("#fil").textContent());
+  const redirection = page.locator("#fil li.reponse-lia").last();
+  await page.waitForTimeout(100);
+  assert.equal(await redirection.locator('[data-redirection-agent="orientation"]').count(), 1, await redirection.innerHTML());
+  assert.match(await redirection.textContent(), /n’a pas encore assez de contexte|concerne plutôt l’orientation/);
+  assert.match(await redirection.textContent(), /je n’ai pas consulté.*Conseiller accessibilité/i);
+  assert.equal(await redirection.locator(".avis-agent").count(), 0);
+  assert.equal(await redirection.locator("text=ESSAIE PLUTÔT").count(), 0);
   assert.equal(audit.llm.modele, "custom/haiku");
   // Lot 9 : actions de suivi proposées, ajoutées d'un clic, annulables, notées au journal et visibles dans Mon cap.
   const actions = reponse.locator(".actions-suivi li");
