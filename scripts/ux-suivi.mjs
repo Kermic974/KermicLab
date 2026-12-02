@@ -16,8 +16,8 @@ const definitions = {
     sources: ["web", "catalogue", "gabarit/jeux/trophees.js", "scripts/lib/trophees.mjs", "scripts/roadmap.mjs"],
     vues: [
       ["premiere-visite", "", "Première visite : nouveau navigateur, dialogue de pseudo"],
-      ["accueil", "#accueil", "Accueil : la question, une prochaine action, À la une et parcours, deux entrées, aperçu compact"],
-      ["catalogue", "#education", "Éducation : Ma classe, Niveau › Matière › Notions et outils (défi, renvoi vers les Labs, cahiers)"],
+      ["accueil", "#accueil", "Accueil : Reprendre ou commencer une activité, quatre accès rapides, aide et 12 univers repliés"],
+      ["catalogue", "#education", "Éducation : recherche, Ma classe, Niveau › Matière › Notions, outils puis équipe professorale"],
       ["labs", "#labs", "Labs : cercle (trois modes, mini-lab), Business Plan, sciences et SES, système solaire et À petits pas (organisation et attention, adultes)"],
       ["metiers", "#metiers", "Métiers : notions KermicLab → disciplines → métiers → gestes, détail avec les notions et leur graphe 3D (ADR 0041)"],
       ["jeux", "#jeux", "Jeux : cartes, résumé et recherche"],

@@ -139,24 +139,7 @@
 
       <section class="accueil-depart" id="accueil" data-ecrans="accueil" aria-labelledby="depart-titre">
         <h2 id="depart-titre" class="visuellement-cache" data-i18n="departTitre"></h2>
-        <!-- Discussions (ADR 0050 §8) : la question à Lia et l'équipe ont leur onglet ; l'accueil y mène. -->
-        <section class="carte entree-discussions" id="entree-discussions" aria-labelledby="entree-discussions-titre">
-          <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-bulle"/></svg></span>
-          <div class="entree-discussions-textes">
-            <h3 id="entree-discussions-titre" data-i18n="questionAccueilTitre"></h3>
-            <p class="doux" data-i18n="discussionsAccroche"></p>
-          </div>
-          <button type="button" class="bouton" data-nav="conversations" id="ouvrir-discussions" data-i18n="discussionsOuvrir"></button>
-        </section>
-        <!-- Écran d'arrivée unifié (ADR 0039 § 3) : chiffres clés dès qu'une activité réelle existe. -->
-        <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
-          <h3 id="chiffres-accueil-titre" class="visuellement-cache" data-i18n="accueilChiffresTitre"></h3>
-          <dl class="compteurs">
-            <div class="compteur"><dt data-i18n="accueilXp"></dt><dd id="accueil-xp"></dd><span class="doux petit" id="accueil-xp-aide"></span></div>
-            <div class="compteur"><dt data-i18n="accueilNotions"></dt><dd id="accueil-notions"></dd><span class="doux petit" id="accueil-notions-aide"></span></div>
-            <div class="compteur"><dt data-i18n="accueilSerie"></dt><dd id="accueil-serie"></dd><span class="doux petit" id="accueil-serie-aide"></span></div>
-          </dl>
-        </section>
+        <!-- Actions de reprise et d'exploration, puis accès thématiques et synthèse d'activité. -->
         <!-- Cartes de rôle : l'Espace famille pour un parent, le suivi de classe pour un professeur. -->
         <section class="carte carte-role" id="accueil-famille" data-espace-carte="famille" aria-labelledby="accueil-famille-titre" hidden>
           <h3 id="accueil-famille-titre" data-i18n="accueilFamilleTitre"></h3>
@@ -179,10 +162,47 @@
         </section>
         <section class="carte suggestion" id="suggestion" aria-labelledby="suggestion-titre">
           <div class="suggestion-entete">
-            <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-etincelle"/></svg></span>
+            <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-boussole"/></svg></span>
             <h3 id="suggestion-titre" data-i18n="suggestionTitre"></h3>
           </div>
           <div id="suggestion-contenu" class="suggestion-contenu"></div>
+        </section>
+        <div class="entrees-accueil">
+          <button type="button" class="carte entree" data-nav="education">
+            <span class="entree-ico" aria-hidden="true"><svg class="ico"><use href="#i-livre"/></svg></span>
+            <span class="entree-textes"><strong data-i18n="accueilExplorerNotions"></strong><span class="doux" id="entree-education"></span></span>
+            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+          </button>
+          <button type="button" class="carte entree" data-nav="jeux">
+            <span class="entree-ico jeux" aria-hidden="true"><svg class="ico"><use href="#i-jeu"/></svg></span>
+            <span class="entree-textes"><strong data-i18n="accueilJouer"></strong><span class="doux" id="entree-jeux"></span></span>
+            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+          </button>
+          <button type="button" class="carte entree" data-nav="labs">
+            <span class="entree-ico labs" aria-hidden="true"><svg class="ico"><use href="#i-fiole"/></svg></span>
+            <span class="entree-textes"><strong data-i18n="accueilEssayerLab"></strong><span class="doux" data-i18n="entreeLabsAide"></span></span>
+            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+          </button>
+          <button type="button" class="carte entree" data-nav="defi">
+            <span class="entree-ico defi" aria-hidden="true"><svg class="ico"><use href="#i-eclair"/></svg></span>
+            <span class="entree-textes"><strong data-i18n="accueilFaireDefi"></strong><span class="doux" data-i18n="entreeDefiAide"></span></span>
+            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+          </button>
+        </div>
+        <section class="entree-discussions" id="entree-discussions" aria-labelledby="entree-discussions-titre">
+          <div class="entree-discussions-textes">
+            <h3 id="entree-discussions-titre" data-i18n="accueilBesoinAide"></h3>
+            <p class="doux" data-i18n="discussionsAccroche"></p>
+          </div>
+          <button type="button" class="secondaire" data-nav="conversations" id="ouvrir-discussions" data-i18n="discussionsOuvrir"></button>
+        </section>
+        <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
+          <h3 id="chiffres-accueil-titre" class="visuellement-cache" data-i18n="accueilChiffresTitre"></h3>
+          <dl class="compteurs">
+            <div class="compteur"><dt data-i18n="accueilXp"></dt><dd id="accueil-xp"></dd><span class="doux petit" id="accueil-xp-aide"></span></div>
+            <div class="compteur"><dt data-i18n="accueilNotions"></dt><dd id="accueil-notions"></dd><span class="doux petit" id="accueil-notions-aide"></span></div>
+            <div class="compteur"><dt data-i18n="accueilSerie"></dt><dd id="accueil-serie"></dd><span class="doux petit" id="accueil-serie-aide"></span></div>
+          </dl>
         </section>
         <section class="carte journal-accueil" id="journal-accueil" aria-labelledby="journal-titre" hidden>
           <h3 id="journal-titre" data-i18n="journalTitre"></h3>
@@ -220,48 +240,17 @@
           <h3 id="parcours-titre" data-i18n="parcoursTitre"></h3>
           <div id="parcours-liste" class="parcours-liste"></div>
         </section>
-        <div class="entrees-accueil">
-          <button type="button" class="carte entree" data-nav="education">
-            <span class="entree-ico" aria-hidden="true"><svg class="ico"><use href="#i-livre"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="navEducation"></strong><span class="doux" id="entree-education"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-          <button type="button" class="carte entree" data-nav="jeux">
-            <span class="entree-ico jeux" aria-hidden="true"><svg class="ico"><use href="#i-jeu"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="navJeux"></strong><span class="doux" id="entree-jeux"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-          <button type="button" class="carte entree" data-nav="labs">
-            <span class="entree-ico labs" aria-hidden="true"><svg class="ico"><use href="#i-fiole"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="navLabs"></strong><span class="doux" data-i18n="entreeLabsAide"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-          <button type="button" class="carte entree" data-nav="defi">
-            <span class="entree-ico defi" aria-hidden="true"><svg class="ico"><use href="#i-eclair"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="navDefi"></strong><span class="doux" data-i18n="entreeDefiAide"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-        </div>
         <!-- Les 12 univers de KermicLab (ADR 0050, lot G) : accès rapides vers les écrans réels. -->
         <section class="univers-accueil" id="univers-accueil" aria-labelledby="univers-titre" hidden>
-          <h3 id="univers-titre" data-i18n="universTitre"></h3>
-          <div class="univers-grille" id="univers-grille"></div>
+          <details>
+            <summary id="univers-titre" data-i18n="universTitre"></summary>
+            <div class="univers-grille" id="univers-grille"></div>
+          </details>
         </section>
         <p class="apercu-progression" id="apercu-progression" hidden>
           <span id="apercu-progression-texte"></span>
           <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="apercuVoir"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
         </p>
-      </section>
-
-      <!-- Équipe professorale (ADR 0047) : professeurs numériques ; la fiche d'un professeur liste ses notions. Section
-           sœur de #catalogue (l'arbre des notions) ; data-vide la masque tant que les données ne sont pas chargées. -->
-      <section id="equipe-professorale" class="ecran education equipe-education" data-ecrans="education" aria-labelledby="equipe-education-titre" data-vide hidden>
-        <div class="tete-section">
-          <h2 id="equipe-education-titre" data-i18n="equipeTitre"></h2>
-        </div>
-        <p class="doux"><span data-i18n="equipePresentation"></span> <span id="equipe-mention"></span></p>
-        <div id="equipe-groupes"></div>
-        <div id="equipe-fiche" class="carte equipe-fiche" role="region" aria-labelledby="equipe-fiche-titre" tabindex="-1" hidden></div>
       </section>
 
       <section id="catalogue" class="ecran education" data-ecrans="education" aria-labelledby="catalogue-titre" hidden>
@@ -280,6 +269,7 @@
         <!-- Ma classe : le niveau choisi s'ouvre directement, ici et aux visites suivantes. -->
         <div class="ma-classe" id="ma-classe" role="group" data-i18n-aria="maClasseTitre" hidden></div>
         <div id="catalogue-liste" class="arbre"></div>
+        <p id="catalogue-chargement" class="doux" role="status" data-i18n="catalogueChargement"></p>
         <p id="catalogue-vide" class="doux" data-i18n="aucuneNotion" hidden></p>
         <p id="catalogue-indisponible" class="doux" data-i18n="catalogueIndisponible" hidden></p>
         </div>
@@ -350,6 +340,16 @@
               <div id="liste-cahiers" class="grille-cahiers" aria-live="polite"></div>
             </section>
           </section>
+      </section>
+
+      <!-- Après le catalogue : les professeurs numériques et les notions liées à leurs fiches (ADR 0047). -->
+      <section id="equipe-professorale" class="ecran education equipe-education" data-ecrans="education" aria-labelledby="equipe-education-titre" data-vide hidden>
+        <div class="tete-section">
+          <h2 id="equipe-education-titre" data-i18n="equipeTitre"></h2>
+        </div>
+        <p class="doux"><span data-i18n="equipePresentation"></span> <span id="equipe-mention"></span></p>
+        <div id="equipe-groupes"></div>
+        <div id="equipe-fiche" class="carte equipe-fiche" role="region" aria-labelledby="equipe-fiche-titre" tabindex="-1" hidden></div>
       </section>
 
       <section id="ecran-labs" class="ecran" data-ecrans="labs" aria-labelledby="labs-titre" hidden>
