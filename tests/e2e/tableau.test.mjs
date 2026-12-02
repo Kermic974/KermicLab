@@ -47,26 +47,29 @@ async function lancerDefi(page) {
   await page.click("#lancer-defi");
 }
 
-test("premier lancement : pseudo obligatoire et validé, données gardées pour la session seulement", async () => {
+test("premier lancement : pseudo facultatif et validé, données gardées pour la session seulement", async () => {
   const { page, contexte, erreurs } = await demarrer();
   await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), true, "Échap ne contourne pas le pseudo");
+  assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), false, "Échap ferme le choix du pseudo");
+  await page.locator("#choisir-pseudo").click();
   await page.fill("#pseudo", "Léa 0612345678");
   await page.click("#formulaire-pseudo button[type=submit]");
   assert.match(await texte(page, "#pseudo-erreur"), /numéro de téléphone/);
   assert.equal(await page.getAttribute("#pseudo", "aria-invalid"), "true");
+  await page.keyboard.press("Escape");
   await choisirPseudo(page, "  Léa  ");
   assert.equal(await texte(page, "#salut"), "Bonjour Léa 👋");
   assert.equal(await texte(page, ".barre-laterale [data-profil=pseudo]"), "Léa");
   assert.deepEqual(await contexte.cookies(), [], "aucun cookie sans accord");
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), "Léa");
   assert.equal(await page.evaluate(() => localStorage.getItem("kermiclab:pseudo")), null);
-  // Un nouvel onglet (nouvelle session) ne connaît pas le pseudo : la fenêtre revient.
+  // Un nouvel onglet peut explorer en visiteur et ouvrir le choix du pseudo.
   const autre = await contexte.newPage();
   await simulerApiKermiclab(autre, { origine: serveur.url, api, htmlMaquette });
   await autre.goto(serveur.url);
+  assert.equal(await autre.locator("#dialogue-pseudo").isVisible(), false);
   await autre.locator("#choisir-pseudo").click();
   await autre.locator("#dialogue-pseudo[open]").waitFor();
   assert.deepEqual(erreurs, []);

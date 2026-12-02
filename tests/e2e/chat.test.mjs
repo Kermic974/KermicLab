@@ -96,6 +96,23 @@ test("première visite mobile : ouvrir une activité sans choisir de pseudo", as
   } finally { await contexte.close(); }
 });
 
+test("recherche : une notion commune à plusieurs classes ne figure qu’une fois", async () => {
+  const { page, contexte } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
+  try {
+    await simulerApi(page);
+    await page.route(`${api}/api/catalogue`, (route) => route.fulfill({
+      json: { notions: [{ id: "fractions", titre: "Les fractions", niveau: "college", matiere: "mathematiques", classes: ["6e", "5e"] }] },
+      headers: { "access-control-allow-origin": "*" }
+    }));
+    await page.goto(`${serveur.url}/#education`);
+    await page.locator("#catalogue-chargement").waitFor({ state: "hidden" });
+    await page.fill("#recherche-notion", "fractions");
+    const resultats = page.locator(".resultats-notions");
+    assert.equal(await resultats.locator("[data-notion=fractions]").count(), 1);
+    assert.match(await resultats.textContent(), /6e.*5e/);
+  } finally { await contexte.close(); }
+});
+
 test("Discussions : la question saisie ou choisie obtient sa réponse incrustée sous le champ, sans ouvrir le panneau du chat", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   const requetes = await simulerApi(page);

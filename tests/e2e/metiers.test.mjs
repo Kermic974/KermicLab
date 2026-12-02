@@ -51,7 +51,7 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   assert.equal(await page.locator("#metiers-anneaux .metiers-noeud.notion").count(), nbNotions);
 
   // Filtres : famille de métiers puis recherche sans accents.
-  await page.locator(".metiers-options > summary").first().click();
+  await page.locator("details").filter({ has: page.locator("#metiers-niveau") }).locator("summary").click();
   await page.locator("#metiers-categories [data-categorie=health]").click();
   // La liste est paginée par 50 (lot 5).
   assert.equal(await page.locator("#metiers-liste .metiers-item").count(), Math.min(50, donnees.metiers.filter((m) => m.categorie === "health").length));
