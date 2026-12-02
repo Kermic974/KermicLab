@@ -530,6 +530,8 @@
   "anonyme": "Guest",
   "accroche": "Ready to understand something new?",
   "questionAccueilTitre": "What do you want to understand today?",
+  "discussionsQuotaTokens": "{restants} / {limite} tutor tokens left",
+  "discussionsQuotaLia": "{restants} / {limite} Lia exchanges left today",
   "uneTitre": "Featured",
   "parcoursTitre": "Learning paths",
   "parcoursEtapes": "{n} of {m} step(s)",

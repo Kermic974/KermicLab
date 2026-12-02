@@ -1633,6 +1633,8 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   const audit = journal.fils[0].messages[1].audit;
   assert.equal(audit.type, "lia");
   assert.deepEqual(audit.consultes, ["metiers", "orientation"]);
+  assert.equal(await page.locator("#discussions-quota").textContent(), "19 / 20 échanges Lia restants aujourd'hui");
+  assert.equal(await page.locator("#discussions-quota").isVisible(), true);
   // Mauvais agent : pas de faux avis, une clarification courte et des redirections directement actionnables.
   sansSource = true;
   await page.fill("#question-accueil", "@conseiller-dys conseille-moi pour devenir ingénieur");
