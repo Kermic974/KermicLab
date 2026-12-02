@@ -43,6 +43,7 @@ async function appareil(pseudo, { viewport = { width: 1280, height: 900 }, racco
   });
   await page.goto(serveur.url);
   if (pseudo) {
+    await page.locator("#choisir-pseudo").click();
     await page.locator("#dialogue-pseudo[open]").waitFor();
     await page.fill("#pseudo", pseudo);
     await page.click("#formulaire-pseudo button[type=submit]");
@@ -162,6 +163,7 @@ test("professeur (démo) : repères nationaux réels publiés par le build à c�
   await page.route(`${api}/api/catalogue`, (r) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ notions }) }));
   const { reperes } = JSON.parse(await readFile(`${racine}dist/reperes-nationaux.json`, "utf8"));
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -188,6 +190,7 @@ test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et
     reperes: { fractions: { taux: 58, niveau: "CM2", competence: "Placer un nombre sur une ligne graduée", annee: "2025" } }
   }) }));
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -272,6 +275,7 @@ test("Mon tableau de bord (ordre par défaut) : sous l'Accueil, vues du professe
   const session = await appareil(null, { raccourcis: false });
   const { page, erreurs, appelsProf } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -297,13 +301,13 @@ test("Mon tableau de bord (ordre par défaut) : sous l'Accueil, vues du professe
   assert.equal(await tdb.getAttribute("aria-current"), "page");
   assert.deepEqual(await filtres.allTextContents(), ["Suivi de classe", "Mes classes", "Mes élèves"]);
   assert.equal(await page.locator('#navigation-personnelle [data-nav="classes"]').getAttribute("aria-current"), "page");
-  // L'Accueil propose la carte « Tes classes », qui rouvre le suivi ; l'avatar mène au Profil et à ses filtres.
+  // La carte « Tes classes » de l'accueil mène directement à la liste.
   await page.click('.barre-laterale [data-nav="accueil"]');
   assert.equal(await page.locator("#accueil-prof").isVisible(), true, "carte de rôle du professeur sur l'Accueil");
   assert.equal(await tdb.getAttribute("aria-current"), null, "l'Accueil est la page courante");
-  await page.click("#accueil-prof [data-nav=suivi]");
-  await page.locator("#suivi").waitFor({ state: "visible" });
-  assert.equal(new URL(page.url()).hash, "#suivi");
+  await page.click("#accueil-prof [data-nav=classes]");
+  await page.locator("#classes").waitFor({ state: "visible" });
+  assert.equal(new URL(page.url()).hash, "#classes");
   assert.equal(await tdb.getAttribute("aria-current"), "page");
   await tdb.click();
   await page.locator("#profil").waitFor({ state: "visible" });
@@ -317,6 +321,7 @@ test("Progression : le professeur passe de sa progression à celle d'un élève,
   const session = await appareil(null, { raccourcis: false });
   const { page, erreurs, appelsProf } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -439,6 +444,7 @@ test("activités (démo) : tableau de bord rempli et défi donné à la classe, 
   const session = await appareil(null);
   const { page, erreurs, appelsProf } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -463,6 +469,7 @@ test("barre du haut : six destinations et « Mes espaces » tiennent sur une lig
   const session = await appareil(null, { raccourcis: false });
   const { page, erreurs } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");

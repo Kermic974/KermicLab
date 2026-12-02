@@ -117,11 +117,15 @@
           </button>
           <button type="button" class="bouton-icone" id="bascule-theme" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-lune"/></svg></button>
           <button type="button" class="profil-carte profil-mobile" data-action="profil" data-i18n-aria="monEspace"><span class="avatar-profil" data-profil="initiale" aria-hidden="true"></span></button>
+          <button type="button" class="secondaire" id="choisir-pseudo" data-i18n="pseudoChoisir" hidden></button>
           <label class="langue"><span class="visuellement-cache" data-i18n="langue"></span>
             <select id="langue"></select>
           </label>
         </div>
       </header>
+      <div class="aide-mobile" id="aide-mobile" data-i18n-aria="aideMobile" role="group">
+        <div data-boite-idees-hote></div>
+      </div>
 
       <p class="avertissement" role="note" data-i18n="avertissement"></p>
 
@@ -149,7 +153,7 @@
         <section class="carte carte-role" id="accueil-prof" data-espace-carte="professeur" aria-labelledby="accueil-prof-titre" hidden>
           <h3 id="accueil-prof-titre" data-i18n="accueilProfTitre"></h3>
           <p class="doux" data-i18n="accueilProfTexte"></p>
-          <button type="button" class="bouton" data-nav="suivi" data-i18n="accueilProfBouton"></button>
+          <button type="button" class="bouton" data-nav="classes" data-i18n="navClasses"></button>
         </section>
         <section class="carte reprendre" id="reprendre" aria-labelledby="reprendre-titre" hidden>
           <span class="pastille lab"><svg class="ico petit-ico" aria-hidden="true"><use href="#i-lecture"/></svg><span id="reprendre-titre" data-i18n="reprendreTitre"></span></span>
@@ -365,8 +369,11 @@
           <p class="doux" data-i18n="labCercleDescription"></p>
           <div class="outil-actions">
             <a class="bouton lab" href="cercle/?mode=explore" data-i18n="parcoursV3Action"></a>
+            <details class="metiers-options">
+              <summary data-i18n="labAutresModes"></summary>
             <a class="lien-mode" href="cercle/?mode=learn" data-i18n="parcoursV3Manipuler"></a>
             <a class="lien-mode" href="cercle/?mode=play" data-i18n="parcoursV3Entrainement"></a>
+            </details>
             <button type="button" class="accordeon-bouton secondaire" data-accordeon-fixe aria-expanded="false" aria-controls="minilab"><svg class="ico chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span data-i18n="minilabTitre"></span></button>
           </div>
           <section class="minilab" id="minilab" aria-labelledby="minilab-titre" hidden>
@@ -483,13 +490,22 @@
           <label class="visuellement-cache" for="metiers-recherche" data-i18n="metiersRecherche"></label>
           <input id="metiers-recherche" type="search" autocomplete="off" data-i18n-placeholder="metiersRecherche">
         </div>
+        <details class="metiers-options">
+        <summary data-i18n="metiersFiltres"></summary>
         <div class="puces-niveau" id="metiers-categories" role="group" data-i18n-aria="metiersCategories"></div>
         <div class="metiers-filtres">
           <label for="metiers-niveau" data-i18n="metiersNiveau"></label>
           <select id="metiers-niveau"></select>
         </div>
+        </details>
         <p class="doux petit" id="metiers-etat" role="status" aria-live="polite"></p>
         <div class="metiers-espace">
+          <div class="carte metiers-liste">
+            <h3 data-i18n="metiersListe"></h3>
+            <ul id="metiers-liste"></ul>
+          </div>
+          <details class="metiers-options">
+          <summary data-i18n="metiersVoirRelations"></summary>
           <figure class="carte metiers-scene">
             <svg id="metiers-anneaux" viewBox="0 0 1000 1000" role="img" data-i18n-aria="metiersAnneauxAria"></svg>
             <figcaption class="metiers-legende">
@@ -499,10 +515,7 @@
               <span><i class="metiers-puce geste" aria-hidden="true"></i><span data-i18n="metiersAnneauGestes"></span></span>
             </figcaption>
           </figure>
-          <div class="carte metiers-liste">
-            <h3 data-i18n="metiersListe"></h3>
-            <ul id="metiers-liste"></ul>
-          </div>
+          </details>
         </div>
         <section class="carte metiers-detail" id="metiers-detail" aria-labelledby="metiers-detail-titre" hidden></section>
         <p class="doux petit" id="metiers-sources" hidden></p>
@@ -557,6 +570,10 @@
           <dl id="compteurs" class="compteurs"></dl>
           <p class="doux petit" data-i18n="tempsActifAide"></p>
         </section>
+        <section id="progression-prochaine" class="carte progression-vide" aria-labelledby="progression-prochaine-titre" hidden>
+          <h2 id="progression-prochaine-titre" data-i18n="progressionProchaine"></h2>
+          <div id="progression-prochaine-action"></div>
+        </section>
         <section id="bloc-matieres" class="carte" aria-labelledby="matieres-progression-titre" hidden>
           <h2 id="matieres-progression-titre" data-i18n="progressionMatieres"></h2>
           <!-- Filtre par niveau (ADR 0039, lot 3) : proposé dès que deux groupes de niveaux ont des notions explorées. -->
@@ -603,8 +620,8 @@
           <h2 id="decouvertes-titre" data-i18n="progressionDecouvertes"></h2>
           <div id="decouvertes-liste" class="arbre"></div>
         </section>
-        <section class="carte fichier-progression" id="fichier-progression" aria-labelledby="fichier-titre">
-          <h2 id="fichier-titre" data-i18n="fichierTitre"></h2>
+        <details class="carte fichier-progression" id="fichier-progression">
+          <summary id="fichier-titre" data-i18n="fichierTitre"></summary>
           <p class="doux petit" data-i18n="fichierAide"></p>
           <div class="fichier-actions">
             <button type="button" class="bouton secondaire-bouton" id="exporter-progression" data-i18n="fichierExporter"></button>
@@ -613,7 +630,7 @@
           </div>
           <p id="fichier-etat" class="petit" role="status"></p>
           <button type="button" class="bouton" id="confirmer-import" data-i18n="fichierRemplacer" hidden></button>
-        </section>
+        </details>
       </section>
 
       <footer class="pied">
@@ -1233,23 +1250,18 @@
   </div>
   <p id="ef-etat" class="doux" role="status" aria-live="polite"></p>
   <div id="ef-contenu" hidden>
-    <fieldset class="ef-bloc ef-vue" id="ef-vue-enfants">
-      <legend data-i18n="efViewAs"></legend>
-      <p class="doux petit" data-i18n="efViewAsAide"></p>
-      <div id="ef-selection-enfants" class="actions"></div>
-      <p id="ef-selection-vide" class="doux" data-i18n="efSelectionVide" hidden></p>
-    </fieldset>
-    <section class="ef-bloc" aria-labelledby="ef-synthese-titre">
-      <h3 id="ef-synthese-titre" data-i18n="efSynthese"></h3>
-      <dl id="ef-chiffres" class="chiffres"></dl>
-      <ul id="ef-alertes" class="ef-alertes"></ul>
-    </section>
     <div class="espace-colonnes">
       <div class="espace-principal">
         <section class="ef-bloc" aria-labelledby="ef-enfants-titre">
           <h3 id="ef-enfants-titre" data-i18n="efEnfants"></h3>
           <p id="ef-vide" class="doux" data-i18n="efAucunEnfant" hidden></p>
           <div id="ef-enfants" class="ef-enfants"></div>
+          <fieldset class="ef-bloc ef-vue" id="ef-vue-enfants">
+            <legend data-i18n="efViewAs"></legend>
+            <p class="doux petit" data-i18n="efViewAsAide"></p>
+            <div id="ef-selection-enfants" class="actions"></div>
+            <p id="ef-selection-vide" class="doux" data-i18n="efSelectionVide" hidden></p>
+          </fieldset>
           <details id="ef-ajout" class="famille-ajout">
             <summary data-i18n="efAjouter"></summary>
             <p class="doux petit" data-i18n="efAjouterAide"></p>
@@ -1306,6 +1318,11 @@
         </section>
       </div>
       <aside class="espace-cote" data-i18n-aria="efIndicateurs">
+        <section class="ef-bloc" aria-labelledby="ef-synthese-titre">
+          <h3 id="ef-synthese-titre" data-i18n="efSynthese"></h3>
+          <dl id="ef-chiffres" class="chiffres"></dl>
+          <ul id="ef-alertes" class="ef-alertes"></ul>
+        </section>
         <section class="ef-bloc" aria-labelledby="ef-engagement-titre">
           <h3 id="ef-engagement-titre" data-i18n="suiviEngagement"></h3>
           <dl id="ef-engagement" class="chiffres"></dl>
@@ -1803,6 +1820,7 @@
     <header class="messagerie-entete">
       <button type="button" class="secondaire messagerie-retour" id="messagerie-retour" aria-controls="messagerie-fils" data-i18n="conversationsTitre"></button>
       <h3 id="question-accueil-titre" data-i18n="questionAccueilTitre" tabindex="-1"></h3>
+      <output id="discussions-quota" class="discussions-quota" aria-live="polite" hidden></output>
     </header>
     <div class="messagerie-messages">
       <div id="messagerie-historique"></div>

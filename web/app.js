@@ -45,7 +45,8 @@ import * as entretien from "./entretien-orientation.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
-  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true, retourBulle: false,
+  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true,
+  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -1429,11 +1430,11 @@ const enteteFamille = () => {
   return jeton && m && (m.enfant || m.enfants > 0) ? { authorization: `Bearer ${jeton}` } : {};
 };
 
-async function apiFamilleLocale(route, { methode = "GET", corps } = {}) {
+async function apiFamilleLocale(route, { methode = "GET", corps, signal } = {}) {
   const jeton = jetonFamille();
   if (!jeton) return { statut: 401, donnees: { erreur: "non-connecte" } };
   const r = await fetch(urlApi(`/api/famille/${route}`), {
-    method: methode, credentials: "omit", cache: "no-store",
+    method: methode, credentials: "omit", cache: "no-store", signal,
     headers: { authorization: `Bearer ${jeton}`, ...(corps ? { "content-type": "application/json" } : {}) },
     body: corps ? JSON.stringify(corps) : undefined
   });
@@ -2072,13 +2073,13 @@ async function assignerCahierFamille({ type, ids, longueur, univers, objectif })
   $("#construire-cahier").disabled = true;
   retour.textContent = t($("#cahier-ia").checked ? "cahierPreparation" : "synchroEnCours");
   try {
-    const r = await apiFamilleLocale("cahiers", {
-      methode: "POST",
-      corps: { enfantId: enfant.id, type, notions: ids, longueur, univers, objectif, langue: etat.langue, utiliserLlm: $("#cahier-ia").checked }
+    const avecIa = $("#cahier-ia").checked;
+    const { r, repli } = await envoyerCahierFamille({
+      enfantId: enfant.id, type, notions: ids, longueur, univers, objectif, langue: etat.langue, utiliserLlm: avecIa
     });
     if (r.statut !== 201) { retour.textContent = messageFamille(r); return; }
     $("#constructeur-cahier").close();
-    notifier(t(r.donnees.source === "ia" ? "efCahierAssigneIa" : "efCahierAssigne", { prenom: enfant.prenom }), "📒");
+    notifier(t(repli ? "actCahierRepli" : r.donnees.source === "ia" ? "efCahierAssigneIa" : "efCahierAssigne", { prenom: enfant.prenom }), "📒");
     await chargerTableauFamille();
   } catch {
     retour.textContent = t("efErreur_generique");
@@ -2086,6 +2087,30 @@ async function assignerCahierFamille({ type, ids, longueur, univers, objectif })
     constructeur.envoi = false;
     $("#construire-cahier").disabled = false;
   }
+}
+
+async function envoyerCahierFamille(corps) {
+  const requeteId = window.crypto?.randomUUID?.() ?? `00000000-0000-4000-8000-${Date.now().toString().slice(-12).padStart(12, "0")}`;
+  const appel = async (utiliserLlm) => {
+    const controle = new AbortController();
+    const minuteur = setTimeout(() => controle.abort(), 45_000);
+    try {
+      return await apiFamilleLocale("cahiers", {
+        methode: "POST", signal: controle.signal,
+        corps: { ...corps, utiliserLlm, requeteId }
+      });
+    } finally {
+      clearTimeout(minuteur);
+    }
+  };
+  try {
+    const r = await appel(corps.utiliserLlm === true);
+    if (r.statut < 500) return { r, repli: corps.utiliserLlm === true && r.statut === 201 && r.donnees?.source !== "ia" };
+    if (!corps.utiliserLlm) return { r, repli: false };
+  } catch (erreur) {
+    if (!corps.utiliserLlm) throw erreur;
+  }
+  return { r: await appel(false), repli: true };
 }
 
 function brancherFamilleLocale() {
@@ -2105,7 +2130,10 @@ function brancherFamilleLocale() {
   });
   $("#formulaire-calibrage").addEventListener("submit", validerCalibrage);
   brancherDialogue($("#calibrage-cahier"), $("#fermer-calibrage"));
-  $("#cahier-type-famille").addEventListener("change", (e) => { constructeur.type = e.target.value; });
+  $("#cahier-type-famille").addEventListener("change", (e) => {
+    constructeur.type = e.target.value;
+    rafraichirPresentationConstructeur();
+  });
   $("#constructeur-cahier").addEventListener("close", () => { constructeur.enfant = null; basculerModeFamilleConstructeur(); });
   brancherEspaceFamille();
   brancherActivitesFamille();
@@ -2333,10 +2361,11 @@ function carteClasse(c, donnees) {
     carte.append(ul);
   }
   const actions = element("div", { classe: "actions" });
-  actions.append(selectDuree({ "data-duree-classe": c.id }),
-    element("button", { classe: "bouton petit-bouton", cle: "profLienClasse", attributs: { type: "button", "data-classe-lien": c.id } }),
-    element("button", { classe: "secondaire petit-bouton", cle: "profVoirEleves", attributs: { type: "button", "data-classe-eleves": c.id } }),
-    element("button", { classe: "secondaire petit-bouton", cle: "actDonnerClasse", attributs: { type: "button", "data-activite-classe": c.id } }));
+  actions.append(
+    element("button", { classe: "bouton petit-bouton", cle: "profVoirEleves", attributs: { type: "button", "data-classe-eleves": c.id } }),
+    element("button", { classe: "secondaire petit-bouton", cle: "actDonnerClasse", attributs: { type: "button", "data-activite-classe": c.id } }),
+    selectDuree({ "data-duree-classe": c.id }),
+    element("button", { classe: "secondaire petit-bouton", cle: "profLienClasse", attributs: { type: "button", "data-classe-lien": c.id } }));
   carte.append(actions);
   // Modifier, supprimer.
   const gestion = element("details", { classe: "famille-ajout ef-gestion" });
@@ -3334,26 +3363,35 @@ async function validerActiviteFamille() {
     if (!disponibles) { erreurDialogue(t("actErreur_sans-questions")); return; }
   }
   familleEtat.occupe = true;
-  $("#activite-valider").disabled = true;
+  const bouton = $("#activite-valider");
+  const libelleBouton = bouton.textContent;
+  bouton.disabled = true;
+  bouton.setAttribute("aria-busy", "true");
+  if (type === "cahier") bouton.textContent = t("actCahierEnPreparation");
   erreurDialogue(t(type === "cahier" && corps.cahier.ia ? "cahierPreparation" : "synchroEnCours"));
   try {
-    const r = type === "cahier"
-      ? await apiFamilleLocale("cahiers", { methode: "POST", corps: {
+    const resultat = type === "cahier"
+      ? await envoyerCahierFamille({
         ...(cible.famille ? { famille: true } : { enfantId: cible.enfantId }), type: corps.cahier.type, notions: v.activite.notions,
         longueur: corps.cahier.longueur, univers: corps.cahier.univers, objectif: corps.cahier.objectif, langue: etat.langue, utiliserLlm: corps.cahier.ia
-      } })
-      : await apiFamilleLocale("activites", { methode: "POST", corps });
+      })
+      : { r: await apiFamilleLocale("activites", { methode: "POST", corps }), repli: false };
+    const { r, repli } = resultat;
     if (r.statut !== 201) { erreurDialogue(messageFamille(r)); return; }
     $("#dialogue-activite").close();
     const demande = corps.nbQuestions ?? (type === "defi" ? professeur.QUESTIONS_DEFI : 0);
-    notifier(disponibles !== null && disponibles < demande ? t("actDonneeMoinsQuestions", { n: disponibles }) : t("actDonnee"), "👪");
+    const message = repli ? t("actCahierRepli") : disponibles !== null && disponibles < demande ? t("actDonneeMoinsQuestions", { n: disponibles }) : t("actDonnee");
+    notifier(message, "👪");
     familleEtat.occupe = false;
     await chargerTableauFamille();
-  } catch {
-    erreurDialogue(t("efErreur_generique"));
+  } catch (erreur) {
+    erreurDialogue(t(type === "cahier" ? "efErreurCahier" : "efErreur_generique"));
+    console.error("activité famille indisponible", erreur);
   } finally {
     familleEtat.occupe = false;
-    $("#activite-valider").disabled = false;
+    bouton.disabled = false;
+    bouton.removeAttribute("aria-busy");
+    bouton.textContent = libelleBouton;
   }
 }
 
@@ -5292,6 +5330,7 @@ function referencesLlm(sources, llm) {
   ]) {
     metadonnees.append(element("dt", { cle }), element("dd", { texte: valeur, ...(cle === "llmAcces" ? { cle: "llmAccesGratuit" } : {}) }));
   }
+
   details.append(metadonnees);
   for (const appel of llm.appels) {
     const ligne = element("p", { classe: "llm-appel" });
@@ -5304,6 +5343,24 @@ function referencesLlm(sources, llm) {
   if (llm.repli) details.append(element("p", { cle: "llmRepli" }));
   bloc.append(details);
   return bloc;
+}
+
+function mettreAJourQuotaDiscussion({ tuteur, lia } = {}) {
+  if (tuteur) etat.quotasDiscussion.tuteur = tuteur;
+  if (lia) etat.quotasDiscussion.lia = lia;
+  const sortie = $("#discussions-quota");
+  if (!sortie) return;
+  const blocs = [];
+  const tokens = etat.quotasDiscussion.tuteur;
+  if (Number.isSafeInteger(tokens?.limite) && Number.isSafeInteger(tokens?.restants)) {
+    blocs.push(t("discussionsQuotaTokens", { restants: tokens.restants, limite: tokens.limite }));
+  }
+  const echanges = etat.quotasDiscussion.lia;
+  if (Number.isSafeInteger(echanges?.limite) && Number.isSafeInteger(echanges?.restantes)) {
+    blocs.push(t("discussionsQuotaLia", { restants: echanges.restantes, limite: echanges.limite }));
+  }
+  sortie.textContent = blocs.join(" · ");
+  sortie.hidden = !blocs.length;
 }
 
 /** Écrans que l'assistant peut proposer d'ouvrir (liste fermée : la réponse du serveur ne choisit rien d'autre). */
@@ -5426,6 +5483,7 @@ function ajouterModeration({ texte, ressources, intervention }) {
 }
 
 function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu, equipeMentionnee }) {
+  if (llm?.quota) mettreAJourQuotaDiscussion({ tuteur: llm.quota });
   const { li, bulle } = creerMessage();
   const noteEquipe = noteDestinataires(equipeMentionnee);
   if (noteEquipe) bulle.append(noteEquipe);
@@ -6338,6 +6396,8 @@ function carteActionsSuivi(actions, agent, sources = []) {
 
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
 function afficherReponseLia(question, donnees) {
+  if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
+  if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
   noterEchange(question, { ...donnees, texte: donnees.texte ?? t("liaRepli") });
   if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
   ajouterReponseLia(donnees);
@@ -6686,7 +6746,26 @@ function rendreCatalogue() {
   rendreMaClasse(arbre.map((n) => n.niveau));
   liste.replaceChildren();
   let affichees = 0;
-  for (const { niveau, matieres } of arbre) {
+  if (filtre) {
+    const resultats = new Map();
+    for (const { niveau, matieres } of arbre) {
+      for (const { notions } of matieres) {
+        for (const notion of notions) {
+          if (!sansAccents(notion.titre).includes(filtre)) continue;
+          if (!resultats.has(notion.id)) resultats.set(notion.id, { notion, classes: new Set() });
+          resultats.get(notion.id).classes.add(niveau);
+        }
+      }
+    }
+    const ul = element("ul", { classe: "liste-notions resultats-notions" });
+    for (const { notion, classes } of resultats.values()) {
+      const ligne = boutonNotion(notion, explorees);
+      ligne.append(element("p", { classe: "doux petit", texte: [...classes].map((niveau) => t(`niveau_${niveau}`)).join(" · ") }));
+      ul.append(ligne);
+    }
+    affichees = resultats.size;
+    if (affichees) liste.append(ul);
+  } else for (const { niveau, matieres } of arbre) {
     const retenues = matieres
       .map(({ matiere, notions }) => ({ matiere, notions: notions.filter((n) => !filtre || sansAccents(n.titre).includes(filtre)) }))
       .filter((m) => m.notions.length);
@@ -7365,7 +7444,16 @@ async function demarrer() {
   $("#nouvelle-conversation").addEventListener("click", nouvelleConversation);
   $("#plein-ecran-chat").addEventListener("click", () => basculerPleinEcran());
   $("#ouvrir-conversations").addEventListener("click", () => { fermerChat({ rendreFocus: false }); naviguer("conversations"); });
-  if (!etat.pseudo) demanderPseudo();
+  const seuilMobile = window.matchMedia("(max-width: 720px)");
+  const boutonChat = $("#ouvrir-chat");
+  const repereChat = document.createComment("Raccourci Lia sur ordinateur");
+  boutonChat.before(repereChat);
+  const placerAide = () => {
+    if (seuilMobile.matches) $("#aide-mobile").prepend(boutonChat);
+    else repereChat.after(boutonChat);
+  };
+  seuilMobile.addEventListener("change", placerAide);
+  placerAide();
 
   // Comptes famille : rien n'est appelé côté Worker si la connexion est désactivée.
   initialiserDemo();
@@ -7693,13 +7781,13 @@ function demanderPseudo() {
   const dialogue = $("#dialogue-pseudo");
   $("#pseudo-reprise").hidden = !etat.reprise;
   $("#pseudo-memoriser").checked = etat.memoire || etat.reprise;
-  // Fenêtre obligatoire au premier lancement : Échap ne la ferme pas.
-  dialogue.addEventListener("cancel", (e) => e.preventDefault());
+  $("#pseudo").value = etat.pseudo ?? "";
   dialogue.showModal();
   $("#pseudo").focus();
 }
 
 function brancherProfil() {
+  $("#choisir-pseudo").addEventListener("click", demanderPseudo);
   $("#formulaire-pseudo").addEventListener("submit", (e) => {
     e.preventDefault();
     const champ = $("#pseudo");
@@ -8716,8 +8804,12 @@ function rendreDetailMetiers(actifs) {
     const scene = element("div", { classe: "metiers-graphe" });
     scene.append(canvas);
     const legende = element("p", { classe: "doux petit", texte: t("metiersGrapheAide", { notions: ensemble.centres.size, noeuds: ensemble.noeuds.size }) });
-    enfants.push(bloc("metiersBlocGraphe", legende, scene));
+    const panneau = element("details", { classe: "metiers-options" });
+    panneau.append(element("summary", { cle: "metiersBlocGraphe" }), legende, scene);
+    enfants.push(panneau);
     let pointe = null;
+    panneau.addEventListener("toggle", () => {
+    if (!panneau.open || !panneau.isConnected || espaceMetiers.vue) return;
     const vue = creerVueGraphe(canvas, local, {
       etat: () => ({ visibles: ensemble.noeuds, liens: ensemble.liens, chemin: new Set(), selection: pointe, couleurs: espaceMetiers.couleurs3d, entoures: centres, nommerNotions: true, nommerMicroskills: true }),
       onSelection: (i) => {
@@ -8729,6 +8821,7 @@ function rendreDetailMetiers(actifs) {
     });
     espaceMetiers.vue = vue;
     requestAnimationFrame(() => { if (espaceMetiers.vue === vue) vue.centrer(); });
+    });
   }
   zone.replaceChildren(...enfants);
 }
@@ -8885,14 +8978,21 @@ function rafraichirIaCahier() {
   $("#cahier-ia-etat").textContent = t(cle, { n: cahierIaRestantes(), modele: etat.cahiersIa.modele });
 }
 
+function rafraichirPresentationConstructeur() {
+  const type = constructeur.type;
+  $("#constructeur-titre").textContent = t(constructeur.enfant ? "efConstructeurTitre" : "constructeurTitre", {
+    type: t(`cahier_${type}`), prenom: constructeur.enfant?.prenom ?? ""
+  });
+  $("#constructeur-aide").textContent = t(`cahierConstructeur_${type}`);
+  $("#cahier-notions-aide").textContent = t(type === "brouillon" ? "cahierNotionsAideBrouillon" : "cahierNotionsAide", { n: MAX_NOTIONS_CAHIER });
+}
+
 function ouvrirConstructeur(type) {
   constructeur.type = type;
   basculerModeFamilleConstructeur();
-  $("#constructeur-titre").textContent = t(constructeur.enfant ? "efConstructeurTitre" : "constructeurTitre", { type: t(`cahier_${type}`), prenom: constructeur.enfant?.prenom ?? "" });
-  $("#constructeur-aide").textContent = t(`cahierConstructeur_${type}`);
+  rafraichirPresentationConstructeur();
   $("#cahier-titre").value = "";
   $("#cahier-titre").placeholder = t(`cahier_${type}`);
-  $("#cahier-notions-aide").textContent = t(type === "brouillon" ? "cahierNotionsAideBrouillon" : "cahierNotionsAide", { n: MAX_NOTIONS_CAHIER });
   $("#cahier-longueur").replaceChildren(...LONGUEURS_CAHIER.map((l) => option(l, t(`cahierLongueur_${l}`))));
   $("#cahier-longueur").value = "standard";
   $("#cahier-univers").replaceChildren(...UNIVERS_CAHIER.map((u) => option(u, t(`cahierUnivers_${u}`))));
@@ -9485,6 +9585,7 @@ function bouton(cle, icone, classe = "bouton") {
 function rafraichirTableau() {
   if (!etat.progres || !etat.textes.titre) return;
   const pseudo = etat.pseudo ?? "";
+  $("#choisir-pseudo").hidden = Boolean(pseudo);
   rafraichirEntete();
   const { niveau } = progression.niveau(etat.progres);
   document.querySelectorAll("[data-profil=initiale]").forEach((n) => { n.textContent = profil.initiale(pseudo); });
@@ -9864,6 +9965,15 @@ function rendreProgression() {
   const vide = !tuiles.length && !p.xp && !Object.keys(etat.trophees).length;
   $("#progression-vide").hidden = !vide;
   $("#vue-ensemble").hidden = vide;
+  const suivante = !vide && !etat.compteSuivi ? recommandationCourante()?.notion ?? prochaineNotion() : null;
+  $("#progression-prochaine").hidden = !suivante;
+  const action = $("#progression-prochaine-action");
+  action.replaceChildren();
+  if (suivante) {
+    const lien = bouton("commencer", "i-lecture");
+    lien.addEventListener("click", () => ouvrirNotion(suivante));
+    action.append(element("p", { texte: suivante.titre }), lien);
+  }
   $("#compteurs").replaceChildren(...tuiles.map(([cle, valeur]) => {
     const d = element("div", { classe: "compteur", attributs: { "data-compteur": cle } });
     d.append(element("dt", { cle }), element("dd", { texte: String(valeur) }));

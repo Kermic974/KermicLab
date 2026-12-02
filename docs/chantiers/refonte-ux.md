@@ -2,6 +2,11 @@
 
 ## Revue du 2 décembre 2026
 
+Suite implémentée dans les lots 2 à 6 : activité accessible dès l'arrivée sans pseudo, aide mobile dans le flux,
+recherche dédupliquée avec classes, modes secondaires du cercle repliés, transfert de progression à la demande,
+prochaine activité proposée dans Progression, résultats Métiers avant la carte et graphe du détail à la demande,
+entrée par les enfants ou les classes et navigation éditoriale commune.
+
 Direction proposée : un atelier pédagogique. L'accueil fait choisir une activité et met la reprise en premier.
 Éducation sert à trouver une notion, Labs et Jeux à pratiquer, Discussions à échanger avec un agent.
 La couleur repère les espaces par un liseré et laisse les contenus tenir le premier rôle.

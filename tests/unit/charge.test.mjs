@@ -35,8 +35,8 @@ test("tranche : stable par profil, groupe témoin proche de la part demandée, a
 test("application : budgets de tokens multipliés et plafonnés, quotas d'échanges inchangés, via la configuration", () => {
   const base = lireConfiguration({});
   const x50 = lireConfiguration({ [CLE_TRANCHE]: 50 });
-  assert.equal(x50.MAX_TOKENS_LIA, base.MAX_TOKENS_LIA * 50);
-  assert.equal(x50.MAX_TOKENS_EQUIPE, base.MAX_TOKENS_EQUIPE * 50);
+  assert.equal(x50.MAX_TOKENS_LIA, PLAFOND_SORTIE_APPEL);
+  assert.equal(x50.MAX_TOKENS_EQUIPE, PLAFOND_SORTIE_APPEL);
   assert.equal(x50.MAX_TOKENS_CAHIERS, PLAFOND_SORTIE_APPEL, "plafond absolu d'un appel");
   assert.ok(x50.MAX_TOKENS_APPEL <= x50.LIMITE_TOKENS_SESSION);
   for (const cle of ["LIA_ECHANGES_JOUR", "EQUIPE_ECHANGES_JOUR", "DEFI_GENERATIONS_JOUR", "CAHIERS_GENERATIONS_JOUR", "LIMITE_PAR_MINUTE"]) assert.equal(x50[cle], base[cle], cle);
