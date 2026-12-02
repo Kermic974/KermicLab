@@ -18,7 +18,7 @@ import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmAc
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
-import { intentionConversation, intentionGuide } from "./conversation.js";
+import { intentionConversation, intentionGuide, suiviConversationnelAutorise } from "./conversation.js";
 import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { CLE_TRANCHE, configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
@@ -461,8 +461,8 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   let sessionLlm = null;
   if (!suivi && utiliserLlm && tuteurActif) {
     try { sessionLlm = await lireSessionLlm(requete, envIa); } catch { sessionLlm = null; }
-    // IA activée + notion réellement ouverte : la question devient conversationnelle au lieu d'être limitée aux boutons.
-    if (sessionLlm) suivi = message;
+    // IA activée + notion réellement ouverte : une relance pédagogique courte est admise, jamais une consigne méta.
+    if (sessionLlm && suiviConversationnelAutorise(message)) suivi = message;
   }
   if (!suivi) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "hors-perimetre-llm" }));

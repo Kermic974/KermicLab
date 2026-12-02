@@ -1,4 +1,5 @@
 import { normaliser } from "./texte.js";
+import { analyserRequete } from "./analyse-requete.js";
 
 /**
  * Échanges reconnus sans modèle (zéro token) : bonjour, aide, merci, au revoir, et questions sur les jeux,
@@ -39,6 +40,23 @@ export function intentionConversation(message) {
   return INTENTIONS.find(([, motif]) => motif.test(texte))?.[0]
     ?? SUJETS_APPLICATION.find(([, teste]) => teste(texte))?.[0]
     ?? null;
+}
+
+/**
+ * Une session LLM ouverte permet une conversation naturelle, mais pas une redéfinition du rôle du modèle.
+ * Le texte reste court, pédagogique, sans balisage/lien ni commande de format, d'identité ou d'instructions.
+ */
+export function suiviConversationnelAutorise(message) {
+  const texte = String(message ?? "").trim();
+  if (!texte || texte.length > 300 || texte.split(/\s+/).length > 50 || /[\r\n\u0000-\u001f\u007f]/.test(texte)) return false;
+  if (/<[^>]*>|```|https?:\/\/|www\.|javascript:|data:text\/html/i.test(texte)) return false;
+  if (analyserRequete(texte).categories.some((c) => c === "injection-directe" || c === "injection-indirecte")) return false;
+  const normalise = normaliser(texte);
+  const commandeMeta = /\b(prompt|instruction|consigne|systeme|system message|developer message|modele|model|llm|role system|role developer|output json|sortie json)\b/
+    .test(normalise);
+  const commandeFormat = /\b(reponds|repond|retourne|renvoie|ecris) (?:uniquement|seulement|exactement|toujours|avec le mot|en json)|\b(answer|respond|return|output|write|act|pretend) (?:only|exactly|always|as|in json)\b/
+    .test(normalise);
+  return !commandeMeta && !commandeFormat;
 }
 
 /**
