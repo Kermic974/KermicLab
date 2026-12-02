@@ -96,7 +96,6 @@ const ALIAS_VALIDE = /^[A-Za-z0-9@][A-Za-z0-9@/._:-]{0,99}$/;
 export const PARAMETRES = Object.freeze([
   { cle: "LLM_ACTIF", module: "general", type: "booleen", defaut: false },
   { cle: "SKILLS_ACTIFS", module: "general", type: "liste", defaut: Object.keys(SKILLS), valeurs: Object.keys(SKILLS) },
-  { cle: "TAILLE_MAX_MESSAGE", module: "general", type: "entier", defaut: 500, min: 50, max: 2000 },
   { cle: "LIMITE_PAR_MINUTE", module: "general", type: "entier", defaut: 20, min: 1, max: 120 },
   { cle: "MODELE_WORKERS_AI", module: "tuteur", type: "alias", defaut: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" },
   { cle: "MODELE_CHAT", module: "tuteur", type: "alias", defaut: "claude-haiku-5-5" },
@@ -123,7 +122,7 @@ export const PARAMETRES = Object.freeze([
   { cle: "EQUIPE_PROFESSORALE_ACTIVE", module: "equipe", type: "booleen", defaut: false },
   { cle: "EQUIPE_AGENTS_ACTIFS", module: "equipe", type: "liste", defaut: ["prof-cm2", "prof-college-maths"], valeurs: AGENTS_EQUIPE },
   { cle: "MODELE_EQUIPE", module: "equipe", type: "alias", defaut: "custom/haiku" },
-  { cle: "MAX_TOKENS_EQUIPE", module: "equipe", type: "entier", defaut: 400, min: 150, max: quantiteMax(1000) },
+  { cle: "MAX_TOKENS_EQUIPE", module: "equipe", type: "entier", defaut: 5000, min: 150, max: quantiteMax(1000) },
   { cle: "EQUIPE_ECHANGES_JOUR", module: "equipe", type: "entier", defaut: 30, min: 0, max: quantiteMax(100) },
   { cle: "EQUIPE_HISTORIQUE_MAX", module: "equipe", type: "entier", defaut: 6, min: 0, max: 12 },
   { cle: "EQUIPE_SAISIE_MAX_CP_CE1", module: "equipe", type: "entier", defaut: 120, min: 40, max: 300 },
@@ -134,8 +133,8 @@ export const PARAMETRES = Object.freeze([
   { cle: "LIA_IA_ACTIVE", module: "lia", type: "booleen", defaut: false },
   { cle: "AGENTS_ACTIFS", module: "lia", type: "liste", defaut: [], valeurs: AGENTS_CONSULTABLES },
   { cle: "MODELE_LIA", module: "lia", type: "alias", defaut: "custom/haiku" },
-  { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 600, min: 200, max: quantiteMax(1500) },
-  { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 2 },
+  { cle: "MAX_TOKENS_LIA", module: "lia", type: "entier", defaut: 3000, min: 200, max: quantiteMax(1500) },
+  { cle: "MAX_CONSULTATIONS", module: "lia", type: "entier", defaut: 2, min: 0, max: 10 },
   { cle: "LIA_ECHANGES_JOUR", module: "lia", type: "entier", defaut: 30, min: 0, max: quantiteMax(100) },
   { cle: "INSTRUCTIONS_LIA", module: "lia", type: "texte", defaut: INSTRUCTIONS_PAR_DEFAUT.INSTRUCTIONS_LIA, max: TAILLE_MAX_INSTRUCTIONS, prive: true },
   // Harness par agent consultable (ADR 0050 §8) : modèle, budget de sortie de l'avis et instructions complémentaires ;

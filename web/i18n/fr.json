@@ -815,7 +815,6 @@
   "configModule_cahiers": "Mes cahiers",
   "configParam_LLM_ACTIF": "IA activée sur le site",
   "configParam_SKILLS_ACTIFS": "Skills actifs",
-  "configParam_TAILLE_MAX_MESSAGE": "Taille max d’un message (caractères)",
   "configParam_LIMITE_PAR_MINUTE": "Demandes par minute",
   "configParam_MODELE_WORKERS_AI": "Modèle principal (Workers AI)",
   "configParam_MODELE_CHAT": "Modèle de repli (Anthropic)",

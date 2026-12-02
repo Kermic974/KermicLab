@@ -20,7 +20,6 @@ crons = ["17 2 * * *"]
 # Général
 LLM_ACTIF = "true"
 SKILLS_ACTIFS = "tuteur,cadrage-idee,defi-express,constructeur-cahier,equipe-professorale,lia-orchestratrice,avis-metiers,avis-orientation,avis-conseiller-dys,avis-epi,avis-tuteur-labs"
-TAILLE_MAX_MESSAGE = "500"     # 50 à 2000
 LIMITE_PAR_MINUTE = "20"       # 1 à 120
 # Tuteur et boîte à idées (ADR 0016)
 MODELE_WORKERS_AI = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
@@ -54,7 +53,7 @@ MAX_TOKENS_ASSISTANT = "2000"         # 500 à 128000 tokens par proposition
 EQUIPE_PROFESSORALE_ACTIVE = "true"
 EQUIPE_AGENTS_ACTIFS = "prof-cp,prof-ce1,prof-ce2,prof-cm1,prof-cm2,prof-college-maths,prof-college-francais,prof-college-histoire-geo,prof-college-svt,prof-college-physique-chimie,prof-college-technologie,prof-college-anglais,prof-college-arts,prof-college-eps,prof-lycee-maths,prof-lycee-francais,prof-lycee-philosophie,prof-lycee-histoire-geo,prof-lycee-ses,prof-lycee-svt,prof-lycee-physique-chimie,prof-lycee-anglais"  # les 22 professeurs
 MODELE_EQUIPE = "custom/haiku"        # alias de modèle AI Gateway
-MAX_TOKENS_EQUIPE = "400"             # 150 à 50000 tokens par réponse
+MAX_TOKENS_EQUIPE = "5000"            # 150 à 50000 tokens par réponse
 EQUIPE_ECHANGES_JOUR = "30"           # 0 à 5000 échanges par compte et par jour
 EQUIPE_HISTORIQUE_MAX = "6"           # 0 à 12 échanges précédents renvoyés au modèle
 EQUIPE_SAISIE_MAX_CP_CE1 = "120"      # 40 à 300 caractères au CP et au CE1
@@ -62,8 +61,8 @@ EQUIPE_SAISIE_MAX_CP_CE1 = "120"      # 40 à 300 caractères au CP et au CE1
 LIA_IA_ACTIVE = "true"
 AGENTS_ACTIFS = "metiers,orientation,conseiller-dys,epi,tuteur-labs"  # agents à valider réservés aux offres « projet » (AGENTS_VALIDES)
 MODELE_LIA = "custom/haiku"           # alias de modèle AI Gateway
-MAX_TOKENS_LIA = "600"                # 200 à 75000 tokens par réponse de Lia
-MAX_CONSULTATIONS = "2"               # 0 à 2 agents consultés par message
+MAX_TOKENS_LIA = "3000"               # 200 à 75000 tokens par réponse de Lia
+MAX_CONSULTATIONS = "2"               # 0 à 10 agents consultés par message
 LIA_ECHANGES_JOUR = "30"              # 0 à 5000 échanges par compte et par jour
 MAX_TOKENS_AGENT_METIERS = "2500"      # 150 à 2500 tokens par avis
 MAX_TOKENS_AGENT_ORIENTATION = "2500"  # 150 à 2500 tokens par avis

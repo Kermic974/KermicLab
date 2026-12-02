@@ -815,7 +815,6 @@
   "configModule_cahiers": "My notebooks",
   "configParam_LLM_ACTIF": "AI enabled on the site",
   "configParam_SKILLS_ACTIFS": "Active skills",
-  "configParam_TAILLE_MAX_MESSAGE": "Max message length (characters)",
   "configParam_LIMITE_PAR_MINUTE": "Requests per minute",
   "configParam_MODELE_WORKERS_AI": "Main model (Workers AI)",
   "configParam_MODELE_CHAT": "Fallback model (Anthropic)",

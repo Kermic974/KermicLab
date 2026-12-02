@@ -102,7 +102,7 @@ test("échange : Haiku par l'alias, prompt du serveur, données de l'élève dan
   assert.deepEqual(r.donnees.action, { type: "aucune" });
   const [appel] = env.AI.appels;
   assert.equal(appel.modele, "custom/haiku");
-  assert.equal(appel.parametres.max_tokens, 400);
+  assert.equal(appel.parametres.max_tokens, 5000);
   assert.equal(appel.parametres.response_format.json_schema.name, "reponse_professeur");
   const [systeme, utilisateur] = appel.parametres.messages;
   assert.match(systeme.content, /Tu es « Lina, CM2 », un professeur numérique de KermicLab : un programme informatique, pas une personne/);
@@ -130,12 +130,12 @@ test("modération : données personnelles et sujet inapproprié refusés, détre
   assert.deepEqual((await poser(question("j'ai envie de mourir"))).donnees, { type: "ressources", code: "detresse" });
   assert.deepEqual((await poser(question("Je veux mourir, personne ne m'aime"))).donnees, { type: "ressources", code: "detresse" });
   assert.equal((await poser(question("je m'appelle Zorglub Champignac"))).donnees.erreur, "donnees-personnelles");
-  assert.equal((await poser(question("x".repeat(501)))).statut, 413);
+  assert.equal((await poser(question(Array(121).fill("mot").join(" ")))).statut, 413);
   assert.equal(env.AI.appels.length, 0);
   // CP et CE1 : saisie plus courte.
   env.EQUIPE_AGENTS_ACTIFS = "prof-cp";
   const r = await poser({ ...question("y".repeat(121)), agent: "prof-cp" });
-  assert.deepEqual(r, { statut: 413, donnees: { erreur: "trop-long", max: 120 } });
+  assert.deepEqual(r, { statut: 413, donnees: { erreur: "trop-long", max: 120, unite: "caracteres" } });
 });
 
 test("sortie invalide (notion inventée) : 502, quota compté, rien affiché ; refus du modèle transmis comme refus", async () => {
@@ -174,7 +174,7 @@ test("validation de la sortie : types, périmètre, passage, longueur, balises, 
   const ko = [
     { ...REPONSE_VALIDE, reponse: "" },
     { ...REPONSE_VALIDE, reponse: "<b>gras</b>" },
-    { ...REPONSE_VALIDE, reponse: "mot ".repeat(200) },
+    { ...REPONSE_VALIDE, reponse: "mot ".repeat(2501) },
     { ...REPONSE_VALIDE, type: "blague" },
     { ...REPONSE_VALIDE, indice_niveau: 7 },
     { ...REPONSE_VALIDE, notions: ["pythagore"] },
@@ -190,6 +190,7 @@ test("validation de la sortie : types, périmètre, passage, longueur, balises, 
   for (const r of ko) assert.throws(() => ok(r), undefined, JSON.stringify(r).slice(0, 80));
   assert.throws(() => ok(REPONSE_VALIDE, petit), /choix requis/);
   assert.equal(ok({ ...REPONSE_VALIDE, choix: ["Oui", "Non"] }, petit).choix.length, 2);
+  assert.throws(() => ok({ ...REPONSE_VALIDE, reponse: "mot ".repeat(251), choix: ["Oui", "Non"] }, petit), /réponse trop longue/);
   assert.equal(ok({ ...REPONSE_VALIDE, type: "refus" }, petit).type, "refus", "un refus n'exige pas de choix");
   assert.throws(() => normaliserReponseEquipe("pas du json", { fiche, perimetre, actifs }));
 });
@@ -197,9 +198,10 @@ test("validation de la sortie : types, périmètre, passage, longueur, balises, 
 test("prompt, message et historique : bornés, sans donnée du navigateur dans le système", () => {
   const prompt = promptEquipe(petit, { notions: [{ id: "lire-cp", titre: "Lire\nune phrase" }], collegues: [ficheEquipe("prof-cm2")], langue: "en" });
   assert.match(prompt, /Réponds en anglais, en tutoyant l'élève/);
+  assert.match(prompt, /250 mots/);
   assert.match(prompt, /Propose toujours 2 à 4 réponses courtes/);
   assert.match(prompt, /- lire-cp — Lire une phrase/);
-  assert.match(prompt, /phrases de 10 mots au plus, réponse de 50 mots au plus/);
+  assert.match(prompt, /au plus 250 mots/);
   assert.match(prompt, /- prof-cm2 — Lina, /);
   const h = historiqueValide([
     ...Array.from({ length: 30 }, (_, i) => ({ de: i % 2 ? "professeur" : "eleve", texte: `message ${i}` })),

@@ -26,7 +26,8 @@ test("entiers bornés min–max, valeurs invalides ramenées au défaut", () => 
   assert.equal(parametre({ LIMITE_TOKENS_SESSION: "10" }, "LIMITE_TOKENS_SESSION"), 200);
   assert.equal(parametre({ DEFI_GENERATIONS_JOUR: "-2" }, "DEFI_GENERATIONS_JOUR"), 0);
   assert.equal(parametre({ DEFI_GENERATIONS_JOUR: "2.5" }, "DEFI_GENERATIONS_JOUR"), 3);
-  assert.equal(parametre({ TAILLE_MAX_MESSAGE: "abc" }, "TAILLE_MAX_MESSAGE"), 500);
+  assert.equal(parametre({ MAX_CONSULTATIONS: "10" }, "MAX_CONSULTATIONS"), 10);
+  assert.equal(parametre({ MAX_CONSULTATIONS: "11" }, "MAX_CONSULTATIONS"), 10);
   assert.equal(parametre({ MAX_TOKENS_CAHIERS: "200000" }, "MAX_TOKENS_CAHIERS"), 128000);
   assert.equal(parametre({ MAX_TOKENS_CAHIERS: "10" }, "MAX_TOKENS_CAHIERS"), 1000);
   assert.throws(() => parametre({}, "INCONNU"));

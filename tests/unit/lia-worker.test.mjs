@@ -99,6 +99,7 @@ test("briques pures : avenir, fiche métier, validation des avis et de Lia, limi
   assert.throws(() => normaliserAvis({ avis: "mot ".repeat(2701), citations: [] }, connus));
   assert.throws(() => normaliserLia({ intention: "apprendre", segments: [{ texte: "Sans source.", citations: [] }] }, connus));
   assert.throws(() => normaliserLia({ intention: "apprendre", segments: [] }, connus));
+  assert.throws(() => normaliserLia({ intention: "apprendre", segments: Array.from({ length: 4 }, () => ({ texte: "mot ".repeat(376), citations: ["P1"] })) }, connus), /trop longue/);
   assert.equal(normaliserLia({ intention: "hors-perimetre", segments: [] }, connus).segments.length, 0);
   const offre = { fonctionnalites: ["ia.equipe"], limites: { equipeJour: 40 } };
   assert.equal(limiteLia(offre, { LIA_ECHANGES_JOUR: 30 }), 30);
@@ -248,7 +249,7 @@ test("campagne de charge (lot 8) : budget de sortie × 50 pour la tranche, tél�
   const r = await demander({ message: "les fractions", langue: "fr" });
   assert.equal(r.statut, 200);
   const synthese = env.AI.appels.find((a) => a.nom === "reponse_lia");
-  assert.equal(synthese.maxTokens, 600 * 50);
+  assert.equal(synthese.maxTokens, 64000, "campagne bornée au plafond absolu de sortie");
   const parametres = env.DB.sqlite.prepare("SELECT module FROM telemetrie_llm").all().map((l) => l.module);
   assert.ok(parametres.includes("lia-orchestratrice@x50"), parametres.join(","));
   assert.ok(parametres.includes("lia@x50-qualite"));
