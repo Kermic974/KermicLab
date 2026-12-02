@@ -61,6 +61,8 @@ export function appliquerOrdre(conteneur, reserve, ordre, { avant = null } = {})
  */
 export function vueTableauDeBord({ derniere = null, disponibles = [], prof = false } = {}) {
   if (derniere && disponibles.includes(derniere)) return derniere;
+  if (prof && disponibles.includes("classes")) return "classes";
+  if (disponibles.includes("espace-famille")) return "espace-famille";
   if (prof && disponibles.includes("suivi")) return "suivi";
   return "profil";
 }
@@ -107,7 +109,7 @@ export function sectionsEspaces({ famille = null, enfants = [], prof = false, cl
   if (prof) {
     const liste = (Array.isArray(classes) ? classes : []).filter((c) => c && typeof c.id === "string");
     sections.push({ id: "professeur", liens: [
-      { type: "ecran", cle: "suivi" }, { type: "ecran", cle: "classes" }, { type: "ecran", cle: "eleves" },
+      { type: "ecran", cle: "classes" }, { type: "ecran", cle: "suivi" }, { type: "ecran", cle: "eleves" },
       ...liste.map((c) => ({ type: "classe", id: c.id, texte: String(c.nom ?? "") })),
       { type: "action", action: "activite-prof" },
       { type: "action", action: "nouvelle-classe" },

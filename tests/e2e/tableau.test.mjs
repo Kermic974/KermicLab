@@ -24,6 +24,7 @@ async function demarrer(options = {}, avant, simulation = {}) {
 }
 
 async function choisirPseudo(page, pseudo, { memoriser = false } = {}) {
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   if (memoriser) await page.check("#pseudo-memoriser");
@@ -46,25 +47,30 @@ async function lancerDefi(page) {
   await page.click("#lancer-defi");
 }
 
-test("premier lancement : pseudo obligatoire et validé, données gardées pour la session seulement", async () => {
+test("premier lancement : pseudo facultatif et validé, données gardées pour la session seulement", async () => {
   const { page, contexte, erreurs } = await demarrer();
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), true, "Échap ne contourne pas le pseudo");
+  assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), false, "Échap ferme le choix du pseudo");
+  await page.locator("#choisir-pseudo").click();
   await page.fill("#pseudo", "Léa 0612345678");
   await page.click("#formulaire-pseudo button[type=submit]");
   assert.match(await texte(page, "#pseudo-erreur"), /numéro de téléphone/);
   assert.equal(await page.getAttribute("#pseudo", "aria-invalid"), "true");
+  await page.keyboard.press("Escape");
   await choisirPseudo(page, "  Léa  ");
   assert.equal(await texte(page, "#salut"), "Bonjour Léa 👋");
   assert.equal(await texte(page, ".barre-laterale [data-profil=pseudo]"), "Léa");
   assert.deepEqual(await contexte.cookies(), [], "aucun cookie sans accord");
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), "Léa");
   assert.equal(await page.evaluate(() => localStorage.getItem("kermiclab:pseudo")), null);
-  // Un nouvel onglet (nouvelle session) ne connaît pas le pseudo : la fenêtre revient.
+  // Un nouvel onglet peut explorer en visiteur et ouvrir le choix du pseudo.
   const autre = await contexte.newPage();
   await simulerApiKermiclab(autre, { origine: serveur.url, api, htmlMaquette });
   await autre.goto(serveur.url);
+  assert.equal(await autre.locator("#dialogue-pseudo").isVisible(), false);
+  await autre.locator("#choisir-pseudo").click();
   await autre.locator("#dialogue-pseudo[open]").waitFor();
   assert.deepEqual(erreurs, []);
   await contexte.close();
@@ -661,6 +667,7 @@ test("écran Profil : changer de pseudo, retirer le cookie, puis tout effacer av
   await page.click("#effacer-donnees");
   assert.equal(await texte(page, "#effacer-donnees"), "Confirmer : tout effacer");
   await Promise.all([page.waitForEvent("load"), page.click("#effacer-donnees")]);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), null);
   assert.deepEqual(erreurs, []);
@@ -818,6 +825,7 @@ test("changer d'appareil (issue #189) : export dans un fichier, import sur un au
   await premier.page.locator("#bulle-lab[open][data-notion=trigo-cercle]").waitFor();
   await premier.page.click("#fermer-bulle");
   await premier.page.click(".barre-laterale [data-nav=progression]");
+  await premier.page.click("#fichier-titre");
   const [telechargement] = await Promise.all([premier.page.waitForEvent("download"), premier.page.click("#exporter-progression")]);
   assert.match(telechargement.suggestedFilename(), /^kermiclab-progression-\d{4}-\d{2}-\d{2}\.json$/);
   // Le fichier téléchargé disparaît avec le contexte du navigateur : on garde son contenu.
@@ -836,6 +844,7 @@ test("changer d'appareil (issue #189) : export dans un fichier, import sur un au
   await choisirPseudo(page, "Zoé");
   await catalogueCharge(page);
   await page.click(".barre-laterale [data-nav=progression]");
+  await page.click("#fichier-titre");
   await page.setInputFiles("#importer-progression", { name: "faux.json", mimeType: "application/json", buffer: Buffer.from('{"format":"autre"}') });
   await page.locator("#fichier-etat", { hasText: "pas une sauvegarde" }).waitFor();
   assert.equal(await page.locator("#confirmer-import").isVisible(), false, "rien à confirmer pour un fichier refusé");
@@ -857,6 +866,7 @@ test("reprise : une progression d'une version précédente est proposée à la m
   const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript((a) => {
     try { if (!sessionStorage.getItem("init")) { localStorage.setItem("kermiclab:progression", JSON.stringify(a)); sessionStorage.setItem("init", "1"); } } catch { /* iframe sandboxée */ }
   }, ancienne));
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   assert.equal(await page.locator("#pseudo-reprise").isVisible(), true);
   assert.equal(await page.isChecked("#pseudo-memoriser"), true);

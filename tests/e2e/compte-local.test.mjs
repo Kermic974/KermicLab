@@ -47,6 +47,7 @@ async function appareil(pseudo) {
     body: JSON.stringify({ role: "visiteur", professeur: false, profil: null, professeurs: 0 })
   }));
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   await page.check("#pseudo-memoriser");
@@ -413,6 +414,7 @@ test("catalogue lent : le lien direct Discussions et « Se connecter » fonction
     // Route ajoutée en dernier : prioritaire sur celle de simulerApiKermiclab, qui répond une fois libérée.
     await page.route(`${api}/api/catalogue`, async (route) => { await catalogueRetenu; await route.fallback(); });
     await page.goto(`${serveur.url}/#conversations`);
+    await page.locator("#choisir-pseudo").click();
     await page.locator("#dialogue-pseudo[open]").waitFor();
     await page.fill("#pseudo", "Lou");
     await page.click("#formulaire-pseudo button[type=submit]");
