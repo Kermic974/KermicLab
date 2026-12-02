@@ -1912,6 +1912,29 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 /* Discussions (ADR 0050 §8) : la question à Lia et l'équipe quittent l'accueil pour leur onglet. */
 .discussions-tete { display: flex; flex-direction: column; gap: 18px; width: 100%; }
 .discussions-tete[hidden] { display: none; }
+.messagerie:not([hidden]) { display: grid; grid-template-columns: minmax(210px, 280px) minmax(0, 1fr); align-items: start; gap: 16px; }
+.messagerie-fils { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; min-width: 0; }
+.messagerie-fils h2 { font-size: 1rem; margin-bottom: 12px; }
+.messagerie .question-accueil { padding: 0; gap: 0; overflow: clip; }
+.messagerie-entete { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--bord); }
+.messagerie-entete h3 { font-size: 1.05rem; }
+.messagerie-messages { overflow: auto; overscroll-behavior: contain; min-height: 150px; max-height: clamp(150px, 38dvh, 430px); padding: 16px; background: var(--surface-2); }
+.messagerie-archive > summary { cursor: pointer; margin-bottom: 10px; color: var(--accent-doux-texte); }
+.messagerie .fil-messages .bulle { max-width: min(85%, 620px); }
+.messagerie #puces-accueil { margin: 0; padding: 8px 14px 0; flex-wrap: nowrap; overflow-x: auto; }
+.messagerie #puces-accueil .puce { flex: 0 0 auto; max-width: 90%; }
+.messagerie #formulaire-accueil { position: relative; top: auto; margin: 10px 12px 12px; box-shadow: none; z-index: auto; }
+.messagerie[data-archive] #fil-accueil { display: none; }
+.messagerie .fil-messages .moi time { color: inherit; }
+.messagerie .messagerie-retour { display: none; }
+@media (max-width: 720px) {
+  .messagerie:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .messagerie .messagerie-retour { display: inline-flex; min-height: 44px; align-items: center; }
+  .messagerie:not([data-liste-mobile]) .messagerie-fils,
+  .messagerie[data-liste-mobile] .discussions-tete { display: none; }
+  .messagerie #messagerie-ouvrir { margin-bottom: 12px; }
+  .messagerie #formulaire-accueil input { padding-inline: 5px; }
+}
 .entree-discussions { display: flex; align-items: center; gap: 12px; padding-block: 14px; border-block: 1px solid var(--bord); flex-wrap: wrap; }
 .entree-discussions-textes { flex: 1 1 220px; min-width: 0; }
 .entree-discussions h3 { margin: 0 0 4px; font-size: 1.15rem; }

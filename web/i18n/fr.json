@@ -1994,6 +1994,7 @@
   "conversationsVide": "Aucune conversation pour l'instant. Pose une question à Lia ou mentionne un membre de l'équipe avec @.",
   "conversationsCommencer": "Parler à Lia",
   "conversationsContinuer": "Continuer",
+  "conversationsHistorique": "Historique et sources",
   "conversationsEffacerFil": "Effacer ce fil",
   "conversationsConfirmer": "Confirmer l'effacement",
   "conversationsAudit": "D'où vient cette réponse ?",
