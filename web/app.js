@@ -21,6 +21,7 @@ import * as positionnement from "./positionnement.js";
 import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
 import * as vacances from "./cahier-vacances.js";
+import * as visuelProf from "./visuel-prof.js";
 // Module partagé des jeux (boîtes de Leitner, ADR 0015), produit par le build depuis gabarit/jeux/progression.js.
 import { ProgressionJeux } from "./progression-jeux.js";
 import * as experiences from "./experiences.js";
@@ -3008,6 +3009,7 @@ function brancherActivitesProf() {
   ECRANS.push("suivi");
   $("#suivi-actualiser").addEventListener("click", () => void ouvrirTableauProf());
   $("#suivi-activite").addEventListener("click", () => ouvrirDialogueActivite());
+  brancherGenerateurVisuel();
   $("#suivi-filtre").addEventListener("change", (e) => { profEtat.filtreSuivi = e.currentTarget.value; rendreTableauProf(); });
   $("#suivi-activites").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
@@ -3036,6 +3038,75 @@ function brancherActivitesProf() {
   $("#formulaire-activite").addEventListener("submit", validerDialogueActivite);
   $("#activite-annuler").addEventListener("click", () => $("#dialogue-activite").close());
   brancherActivitesEleve();
+}
+
+let svgVisuelCourant = null;
+
+function exempleVisuel(type) {
+  return {
+    etapes: "Observer\nFormuler une hypothèse\nTester\nConclure",
+    relations: "Énergie\nSoleil\nPlantes\nAnimaux\nMouvement",
+    barres: "Rouge : 12\nVert : 8\nBleu : 15\nOrange : 6",
+    progression: "Comprendre : 60\nS'entraîner : 45\nRéviser : 80"
+  }[type];
+}
+
+function actualiserGenerateurVisuel() {
+  const type = $("#visuel-prof-type").value;
+  $("#visuel-prof-contenu-libelle").textContent = t(type === "barres" || type === "progression" ? "profVisuelContenuValeurs" : "profVisuelContenuLignes");
+  $("#visuel-prof-format").textContent = t(type === "barres" || type === "progression" ? "profVisuelFormatValeurs" : "profVisuelFormatLignes");
+  const resultat = visuelProf.validerVisuel({
+    type, titre: $("#visuel-prof-titre-champ").value, contenu: $("#visuel-prof-contenu").value
+  });
+  if (!resultat.ok) {
+    svgVisuelCourant = null;
+    $("#visuel-prof-preview").replaceChildren();
+    $("#visuel-prof-erreur").textContent = t(`profVisuelErreur_${resultat.code}`);
+    $("#visuel-prof-svg").disabled = $("#visuel-prof-png").disabled = true;
+    return;
+  }
+  svgVisuelCourant = visuelProf.rendreVisuel(resultat.visuel);
+  $("#visuel-prof-preview").replaceChildren(svgVisuelCourant);
+  $("#visuel-prof-erreur").textContent = "";
+  $("#visuel-prof-svg").disabled = $("#visuel-prof-png").disabled = false;
+}
+
+function ouvrirGenerateurVisuel() {
+  if (!profActif()) return;
+  $("#visuel-prof").querySelector("[data-fermer-dialogue]").addEventListener("click", () => $("#visuel-prof").close(), { once: true });
+  const type = $("#visuel-prof-type").value || "etapes";
+  $("#visuel-prof-type").value = type;
+  if (!$("#visuel-prof-titre-champ").value) $("#visuel-prof-titre-champ").value = t(`profVisuelExemple_${type}_titre`);
+  if (!$("#visuel-prof-contenu").value) $("#visuel-prof-contenu").value = exempleVisuel(type);
+  actualiserGenerateurVisuel();
+  $("#visuel-prof").showModal();
+}
+
+function brancherGenerateurVisuel() {
+  $("#visuel-prof-type").replaceChildren(...visuelProf.TYPES_VISUEL.map((type) => option(type, t(`profVisuelType_${type}`))));
+  $("#visuel-prof-type").dataset.precedent = $("#visuel-prof-type").value || "etapes";
+  $("#suivi-visuel").addEventListener("click", ouvrirGenerateurVisuel);
+  $("#visuel-prof-type").addEventListener("change", () => {
+    const champ = $("#visuel-prof-type");
+    const type = champ.value;
+    const precedent = champ.dataset.precedent;
+    const titre = $("#visuel-prof-titre-champ");
+    const contenu = $("#visuel-prof-contenu");
+    if (!titre.value || titre.value === t(`profVisuelExemple_${precedent}_titre`)) titre.value = t(`profVisuelExemple_${type}_titre`);
+    if (!contenu.value || contenu.value === exempleVisuel(precedent)) contenu.value = exempleVisuel(type);
+    champ.dataset.precedent = type;
+    actualiserGenerateurVisuel();
+  });
+  $("#visuel-prof-titre-champ").addEventListener("input", actualiserGenerateurVisuel);
+  $("#visuel-prof-contenu").addEventListener("input", actualiserGenerateurVisuel);
+  $("#visuel-prof-svg").addEventListener("click", () => {
+    if (svgVisuelCourant) visuelProf.telechargerSvg(svgVisuelCourant, visuelProf.nomFichierVisuel($("#visuel-prof-titre-champ").value, "svg"));
+  });
+  $("#visuel-prof-png").addEventListener("click", async () => {
+    if (!svgVisuelCourant) return;
+    try { await visuelProf.telechargerPng(svgVisuelCourant, visuelProf.nomFichierVisuel($("#visuel-prof-titre-champ").value, "png")); }
+    catch { $("#visuel-prof-erreur").textContent = t("profVisuelErreur_export"); }
+  });
 }
 
 /* Côté élève : travail donné par les professeurs */
