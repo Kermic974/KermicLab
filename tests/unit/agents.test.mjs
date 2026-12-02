@@ -36,6 +36,11 @@ test("configuration : agents consultables alignés sur les fiches, Lia IA désac
   assert.equal(c.LIA_IA_ACTIVE, false);
   assert.deepEqual(c.AGENTS_ACTIFS, []);
   assert.equal(c.MAX_CONSULTATIONS, 2);
+  for (const id of AGENTS_CONSULTABLES) {
+    const cle = `MAX_TOKENS_AGENT_${id.toUpperCase().replace(/-/g, "_")}`;
+    assert.equal(c[cle], 2500);
+    assert.equal(lireConfiguration({ [cle]: "2501" })[cle], 2500);
+  }
   assert.equal(lireConfiguration({ MAX_CONSULTATIONS: "9" }).MAX_CONSULTATIONS, 2);
   assert.deepEqual(lireConfiguration({ AGENTS_ACTIFS: "metiers,inconnu" }).AGENTS_ACTIFS, ["metiers"]);
 });

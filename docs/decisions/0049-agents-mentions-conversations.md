@@ -53,7 +53,7 @@
    souscription inclut `ia.equipe`, quand `LIA_IA_ACTIVE` est vrai. Sans modèle : notion routée par mots-clés ou notion
    ouverte, métiers repérés dans le message, choix de 0 à `MAX_CONSULTATIONS` agents (mentionnés d'abord ; pour `@tous`,
    le professeur de la notion, Métiers si un métier est repéré, Orientation si la question porte sur l'avenir). Puis
-   chaque agent donne un avis court (≤ 70 mots) qui cite les passages ; Lia répond en segments qui citent passages
+   chaque agent peut donner un avis développé (≤ 1 800 mots, pour tenir dans un budget de 2 500 tokens) qui cite les passages ; Lia répond en segments qui citent passages
    (P…, M…) et avis (A1, A2…), en attribuant chaque avis à son auteur, sans parler à sa place. Au plus
    1 + `MAX_CONSULTATIONS` appels (alias `MODELE_LIA`, pseudonymisation imposée) ; quota par compte et par jour dans
    `equipe_llm` sous la clé `lia:<compte>`, sans texte ; avis et réponse filtrés par le Modérateur ; sortie invalide →

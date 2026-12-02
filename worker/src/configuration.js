@@ -145,7 +145,7 @@ export const PARAMETRES = Object.freeze([
     const c = clesAgent(id);
     return [
       { cle: c.modele, module: "agents", type: "alias", defaut: "custom/haiku" },
-      { cle: c.maxTokens, module: "agents", type: "entier", defaut: 300, min: 150, max: quantiteMax(1000) },
+      { cle: c.maxTokens, module: "agents", type: "entier", defaut: 2500, min: 150, max: 2500 },
       { cle: c.instructions, module: "agents", type: "texte", defaut: instructionAgent(id), max: TAILLE_MAX_INSTRUCTIONS, prive: true }
     ];
   }),

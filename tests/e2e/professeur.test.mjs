@@ -213,6 +213,17 @@ test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et
   assert.equal(await page.locator("#nav-mobile-autres").isHidden(), true, "un choix referme le panneau");
   assert.equal(await plus.getAttribute("aria-current"), "page", "Plus porte la page courante");
   await page.locator("#suivi-contenu").waitFor();
+  await page.click("#suivi-visuel");
+  await page.locator("#visuel-prof[open]").waitFor();
+  assert.equal(await page.locator("#visuel-prof-preview svg").count(), 1);
+  await page.fill("#visuel-prof-titre-champ", "Étapes d'une résolution");
+  await page.selectOption("#visuel-prof-type", "barres");
+  await page.fill("#visuel-prof-contenu", "Lire : 10\nTester : 15\nCorriger : 8");
+  assert.equal(await page.locator("#visuel-prof-preview svg[data-visuel=barres]").count(), 1);
+  const telechargement = page.waitForEvent("download");
+  await page.click("#visuel-prof-svg");
+  assert.match((await telechargement).suggestedFilename(), /etapes-d-une-resolution\.svg$/);
+  await page.locator("#visuel-prof [data-fermer-dialogue]").click();
   await page.click('#navigation-personnelle [data-nav="classes"]');
   const carte = page.locator(".prof-classe").first();
   await carte.waitFor();

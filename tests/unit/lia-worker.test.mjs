@@ -95,7 +95,8 @@ test("briques pures : avenir, fiche métier, validation des avis et de Lia, limi
   assert.throws(() => normaliserAvis({ avis: "Voir https://x.y", citations: [] }, connus));
   assert.throws(() => normaliserAvis({ avis: "Écris à prof@exemple.fr", citations: [] }, connus));
   assert.throws(() => normaliserAvis({ avis: "ok", citations: ["P9"] }, connus));
-  assert.throws(() => normaliserAvis({ avis: "mot ".repeat(200), citations: [] }, connus));
+  assert.doesNotThrow(() => normaliserAvis({ avis: "mot ".repeat(1800), citations: [] }, connus));
+  assert.throws(() => normaliserAvis({ avis: "mot ".repeat(2701), citations: [] }, connus));
   assert.throws(() => normaliserLia({ intention: "apprendre", segments: [{ texte: "Sans source.", citations: [] }] }, connus));
   assert.throws(() => normaliserLia({ intention: "apprendre", segments: [] }, connus));
   assert.equal(normaliserLia({ intention: "hors-perimetre", segments: [] }, connus).segments.length, 0);
