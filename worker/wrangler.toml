@@ -65,6 +65,11 @@ MODELE_LIA = "custom/haiku"           # alias de modèle AI Gateway
 MAX_TOKENS_LIA = "600"                # 200 à 75000 tokens par réponse de Lia
 MAX_CONSULTATIONS = "2"               # 0 à 2 agents consultés par message
 LIA_ECHANGES_JOUR = "30"              # 0 à 5000 échanges par compte et par jour
+MAX_TOKENS_AGENT_METIERS = "2500"      # 150 à 2500 tokens par avis
+MAX_TOKENS_AGENT_ORIENTATION = "2500"  # 150 à 2500 tokens par avis
+MAX_TOKENS_AGENT_CONSEILLER_DYS = "2500" # 150 à 2500 tokens par avis
+MAX_TOKENS_AGENT_EPI = "2500"          # 150 à 2500 tokens par avis
+MAX_TOKENS_AGENT_TUTEUR_LABS = "2500"  # 150 à 2500 tokens par avis
 # Campagne de charge (ADR 0049, lot 8) : inactive (multiplicateur 1). Se règle à chaud dans le back-office (Harness).
 TEST_CHARGE_MULTIPLICATEUR = "1"      # 1 à 50 : multiplie les seuls budgets de tokens
 # TEST_CHARGE_DEBUT, TEST_CHARGE_FIN (AAAA-MM-JJ, 30 jours au plus), TEST_CHARGE_BUDGET (devise des finances), TEST_CHARGE_PART_TEMOIN (%)
