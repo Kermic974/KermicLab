@@ -1,6 +1,11 @@
 import { normaliser } from "./texte.js";
 import { analyserRequete } from "./analyse-requete.js";
 
+/** Taille d'une question reçue par le chat : bornée par mots, pas par un réglage global de caractères. */
+export const MAX_MOTS_MESSAGE_CHAT = 100;
+export const MAX_CARACTERES_MESSAGE_CHAT = 3000;
+export const nombreDeMots = (texte) => String(texte ?? "").trim().split(/\s+/).filter(Boolean).length;
+
 /**
  * Échanges reconnus sans modèle (zéro token) : bonjour, aide, merci, au revoir, et questions sur les jeux,
  * les labs et la progression de l'élève.
@@ -51,7 +56,7 @@ export function intentionConversation(message) {
  */
 export function suiviConversationnelAutorise(message) {
   const texte = String(message ?? "").trim();
-  if (!texte || texte.length > 300 || texte.split(/\s+/).length > 50 || /[\r\n\u0000-\u001f\u007f]/.test(texte)) return false;
+  if (!texte || texte.length > 800 || nombreDeMots(texte) > 50 || /[\r\n\u0000-\u001f\u007f]/.test(texte)) return false;
   if (/<[^>]*>|```|https?:\/\/|www\.|javascript:|data:text\/html/i.test(texte)) return false;
   if (analyserRequete(texte).categories.some((c) => c === "injection-directe" || c === "injection-indirecte")) return false;
   const normalise = normaliser(texte);

@@ -3,7 +3,7 @@
 **Niveau actuel : 0 (rate limiting simple)**
 
 - Limitation de débit par IP en mémoire de l'isolat (`LIMITE_PAR_MINUTE`, défaut 20/min) ; l'IP n'est jamais stockée.
-- Taille maximale des messages (`TAILLE_MAX_MESSAGE`, défaut 500 caractères).
+- Taille maximale des messages appliquée localement par harness en nombre de mots ; une borne technique de corps reste dans le transport HTTP.
 - Modération des entrées et sorties (`worker/src/moderation.js`) + prompt système orienté sécurité des enfants ; refus journalisés anonymement (raison seule).
 - CORS restreint aux origines autorisées ; `frame-ancestors` sur les maquettes ; CSP stricte sur le chat (`dist/_headers`) et les maquettes.
 - Secrets uniquement dans Cloudflare et GitHub Secrets ; lint anti-secrets ; Gitleaks ; CodeQL ; revue des dépendances ; revue IA de sécurité.
