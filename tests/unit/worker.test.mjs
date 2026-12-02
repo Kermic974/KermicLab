@@ -173,6 +173,18 @@ test("reponseConversation : texte d'aide avec le nombre de notions", () => {
   assert.deepEqual(reponseConversation("remerciement", "en", { index, decalage: 1 }).suggestions, ["C'est quoi b ?", "C'est quoi a ?"]);
 });
 
+test("questions sur les agents : réponse déterministe de Lia avec l'équipe effective et les bonnes suites", async () => {
+  const r = await chat({ message: "quels agents sont disponibles ?", langue: "fr" });
+  assert.equal(r.donnees.type, "conversation");
+  assert.equal(r.donnees.intention, "agents");
+  assert.match(r.donnees.texte, /Je suis Lia/);
+  assert.match(r.donnees.texte, /Mehdi/);
+  assert.match(r.donnees.texte, /Conseiller accessibilité/);
+  assert.doesNotMatch(r.donnees.texte, /Je n'ai pas encore de page|reste dans les pages KermicLab/);
+  assert.ok(r.donnees.suggestions.length >= 3);
+  assert.equal(r.donnees.sources[0].type, "kermiclab");
+});
+
 test("question hors périmètre : aucun appel LLM ni issue automatique", async () => {
   const claude = creerClaude({});
   _reinitialiser({ client: claude });

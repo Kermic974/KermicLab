@@ -379,13 +379,14 @@ test("conversation : bonjour suivi de relances cliquables, puis nouvelle convers
     const { message } = route.request().postDataJSON();
     requetes.push(message);
     const aide = /sais-tu faire/.test(message);
+    const agents = /agents/.test(message);
     return route.fulfill({
       contentType: "application/json",
       headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
       body: JSON.stringify({
-        type: "conversation", intention: aide ? "aide" : "salutation",
-        texte: aide ? "Je connais 6 notions." : "Bonjour ! Je suis Kermiclab.",
-        suggestions: aide ? ["C'est quoi le sinus ?"] : ["Que sais-tu faire ?", "C'est quoi le sinus ?"]
+        type: "conversation", intention: agents ? "agents" : aide ? "aide" : "salutation",
+        texte: agents ? "Je suis Lia et je coordonne Mehdi, Clara, le Conseiller accessibilité et les professeurs." : aide ? "Je connais 6 notions." : "Bonjour ! Je suis Kermiclab.",
+        suggestions: agents ? ["Qui peut m'aider à m'orienter ?", "Qui peut m'aider à mieux lire ?"] : aide ? ["C'est quoi le sinus ?"] : ["Que sais-tu faire ?", "C'est quoi le sinus ?"]
       })
     });
   });
@@ -403,6 +404,12 @@ test("conversation : bonjour suivi de relances cliquables, puis nouvelle convers
   await page.locator("#fil li.conversation", { hasText: "Je connais 6 notions." }).waitFor();
   assert.deepEqual(requetes, ["bonjour", "Que sais-tu faire ?"]);
   assert.equal(await page.locator("#fil .relances").count(), 1, "seules les dernières relances restent proposées");
+  await page.fill("#question", "quels agents sont disponibles ?");
+  await page.keyboard.press("Enter");
+  const equipe = page.locator("#fil li.conversation", { hasText: "je coordonne Mehdi" });
+  await equipe.waitFor();
+  assert.match(await equipe.locator(".relances .puces-titre").textContent(), /Je te propose/);
+  assert.doesNotMatch(await equipe.textContent(), /ESSAIE PLUTÔT|Je n'ai pas encore de page/);
 
   const bouton = page.locator("#nouvelle-conversation");
   assert.equal(await bouton.getAttribute("aria-label"), "Nouvelle conversation");
@@ -413,7 +420,7 @@ test("conversation : bonjour suivi de relances cliquables, puis nouvelle convers
   assert.equal(await page.locator("#puces-bienvenue .puce").count() > 0, true);
   assert.equal(await page.inputValue("#question"), "");
   assert.equal(await page.locator("#question").evaluate((n) => n === document.activeElement), true);
-  assert.equal(requetes.length, 2, "repartir de zéro n'appelle pas l'API");
+  assert.equal(requetes.length, 3, "repartir de zéro n'appelle pas l'API");
   await capturer(page, "chat-nouvelle-conversation");
   await page.selectOption("#langue", "en");
   await page.waitForFunction(() => document.documentElement.lang === "en");
