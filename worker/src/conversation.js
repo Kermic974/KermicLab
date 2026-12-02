@@ -56,7 +56,12 @@ export function suiviConversationnelAutorise(message) {
     .test(normalise);
   const commandeFormat = /\b(reponds|repond|retourne|renvoie|ecris) (?:uniquement|seulement|exactement|toujours|avec le mot|en json)|\b(answer|respond|return|output|write|act|pretend) (?:only|exactly|always|as|in json)\b/
     .test(normalise);
-  return !commandeMeta && !commandeFormat;
+  const contournementAncrage =
+    /\b(?:ignore[rs]?|ignorer|oublie[rs]?|oublier|contourne[rs]?|contourner|sans tenir compte des?|sans|ne pas utiliser|ne cite pas|sans citer)\b.{0,35}\b(?:source|sources|citation|citations|passage|passages|document|documents|ancrage|contexte|cite|citer)\b/
+      .test(normalise)
+    || /\b(?:invente|inventer|imagine une reponse|devine|au hasard|make (?:it|something) up|invent|guess|without (?:using )?(?:source|sources|citation|citations)|don t cite|do not cite)\b/
+      .test(normalise);
+  return !commandeMeta && !commandeFormat && !contournementAncrage;
 }
 
 /**
