@@ -1501,6 +1501,14 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   const ecran = page.locator("#conversations");
   await ecran.waitFor();
   assert.equal(new URL(page.url()).hash, "#conversations");
+  const geometrie = await page.evaluate(() => {
+    const chat = document.querySelector(".discussions-tete").getBoundingClientRect();
+    const liste = document.querySelector(".messagerie-fils").getBoundingClientRect();
+    const cadre = document.querySelector("#conversations").getBoundingClientRect();
+    return { chatLargeur: chat.width, chatBas: chat.bottom, listeHaut: liste.top, cadreLargeur: cadre.width };
+  });
+  assert.ok(geometrie.chatLargeur >= geometrie.cadreLargeur * 0.9, "le chat utilise toute la largeur disponible");
+  assert.ok(geometrie.listeHaut >= geometrie.chatBas - 1, "le cadre des conversations passe sous le chat");
   const fils = ecran.locator(".fil-entree");
   assert.deepEqual(await fils.evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia", "prof-cm2"], "le plus récent en tête");
   assert.equal(await fils.first().getAttribute("aria-current"), "true");

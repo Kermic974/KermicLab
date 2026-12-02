@@ -1912,9 +1912,11 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 /* Discussions (ADR 0050 §8) : la question à Lia et l'équipe quittent l'accueil pour leur onglet. */
 .discussions-tete { display: flex; flex-direction: column; gap: 18px; width: 100%; }
 .discussions-tete[hidden] { display: none; }
-.messagerie:not([hidden]) { display: grid; grid-template-columns: minmax(210px, 280px) minmax(0, 1fr); align-items: start; gap: 16px; }
-.messagerie-fils { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; min-width: 0; }
+.messagerie:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
+.messagerie > .discussions-tete { order: 1; min-width: 0; }
+.messagerie-fils { order: 2; background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; min-width: 0; }
 .messagerie-fils h2 { font-size: 1rem; margin-bottom: 12px; }
+.messagerie-fils .fils-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
 .messagerie .question-accueil { padding: 0; gap: 0; overflow: clip; }
 .messagerie-entete { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--bord); }
 .messagerie-entete h3 { font-size: 1.05rem; }
@@ -1928,7 +1930,6 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .messagerie .fil-messages .moi time { color: inherit; }
 .messagerie .messagerie-retour { display: none; }
 @media (max-width: 720px) {
-  .messagerie:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
   .messagerie .messagerie-retour { display: inline-flex; min-height: 44px; align-items: center; }
   .messagerie:not([data-liste-mobile]) .messagerie-fils,
   .messagerie[data-liste-mobile] .discussions-tete { display: none; }
