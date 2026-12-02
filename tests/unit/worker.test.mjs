@@ -285,8 +285,9 @@ test("refus du modèle ou intention inappropriée → message de recentrage", as
 });
 
 test("message trop long → 413", async () => {
-  const r = await chat({ message: "a".repeat(600), langue: "fr" });
+  const r = await chat({ message: Array(101).fill("mot").join(" "), langue: "fr" });
   assert.equal(r.statut, 413);
+  assert.equal(r.donnees.limite.mots, 100);
 });
 
 test("limitation de débit par IP", async () => {

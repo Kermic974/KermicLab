@@ -18,7 +18,7 @@ import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmAc
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
-import { intentionConversation, intentionGuide, suiviConversationnelAutorise } from "./conversation.js";
+import { MAX_CARACTERES_MESSAGE_CHAT, MAX_MOTS_MESSAGE_CHAT, intentionConversation, intentionGuide, nombreDeMots, suiviConversationnelAutorise } from "./conversation.js";
 import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
 import { CLE_TRANCHE, configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
@@ -380,15 +380,14 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   const t = () => messages(langue);
   const message = String(corps?.message ?? "").trim();
   const utiliserLlm = corps?.utiliserLlm === true;
-  const tailleMax = lireConfiguration(env).TAILLE_MAX_MESSAGE;
   const tuteurActif = llmActive(env) && skillActif(env, "tuteur");
   const contexteIa = utiliserLlm && tuteurActif ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
   const envIa = contexteIa.env;
 
   if (!message) return { statut: 400, donnees: { type: "refus", texte: t().vide } };
-  if (message.length > tailleMax) {
+  if (message.length > MAX_CARACTERES_MESSAGE_CHAT || nombreDeMots(message) > MAX_MOTS_MESSAGE_CHAT) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "trop-long" }));
-    return { statut: 413, donnees: { type: "refus", texte: t().tropLong } };
+    return { statut: 413, donnees: { type: "refus", texte: t().tropLong, limite: { mots: MAX_MOTS_MESSAGE_CHAT } } };
   }
   ctx.waitUntil(journaliser(env, { type: "demande", langue }));
 

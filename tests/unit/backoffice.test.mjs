@@ -558,7 +558,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
   const prof = etat.souscriptions[3];
   assert.equal(prof.prix.mode, "marge");
   assert.ok(Math.abs(prof.estimation.tauxMarge - 60) < 0.5, "prix calculé pour la marge visée");
-  assert.deepEqual(etat.tokensParGeneration, { defi: 1500, cahiers: 100000, equipe: 400 });
+  assert.deepEqual(etat.tokensParGeneration, { defi: 1500, cahiers: 100000, equipe: 5000 });
 
   const premium = { libelle: "Premium", statut: "projet", role: "parent", fonctionnalites: ["chat", "famille", "inconnue"],
     limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 5, enfantsMax: 6 }, usage: { joursActifsMois: 20, tauxUtilisation: 50 },

@@ -45,7 +45,8 @@ import * as entretien from "./entretien-orientation.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
-  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true, retourBulle: false,
+  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true,
+  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -5293,6 +5294,7 @@ function referencesLlm(sources, llm) {
   ]) {
     metadonnees.append(element("dt", { cle }), element("dd", { texte: valeur, ...(cle === "llmAcces" ? { cle: "llmAccesGratuit" } : {}) }));
   }
+
   details.append(metadonnees);
   for (const appel of llm.appels) {
     const ligne = element("p", { classe: "llm-appel" });
@@ -5305,6 +5307,24 @@ function referencesLlm(sources, llm) {
   if (llm.repli) details.append(element("p", { cle: "llmRepli" }));
   bloc.append(details);
   return bloc;
+}
+
+function mettreAJourQuotaDiscussion({ tuteur, lia } = {}) {
+  if (tuteur) etat.quotasDiscussion.tuteur = tuteur;
+  if (lia) etat.quotasDiscussion.lia = lia;
+  const sortie = $("#discussions-quota");
+  if (!sortie) return;
+  const blocs = [];
+  const tokens = etat.quotasDiscussion.tuteur;
+  if (Number.isSafeInteger(tokens?.limite) && Number.isSafeInteger(tokens?.restants)) {
+    blocs.push(t("discussionsQuotaTokens", { restants: tokens.restants, limite: tokens.limite }));
+  }
+  const echanges = etat.quotasDiscussion.lia;
+  if (Number.isSafeInteger(echanges?.limite) && Number.isSafeInteger(echanges?.restantes)) {
+    blocs.push(t("discussionsQuotaLia", { restants: echanges.restantes, limite: echanges.limite }));
+  }
+  sortie.textContent = blocs.join(" · ");
+  sortie.hidden = !blocs.length;
 }
 
 /** Écrans que l'assistant peut proposer d'ouvrir (liste fermée : la réponse du serveur ne choisit rien d'autre). */
@@ -5427,6 +5447,7 @@ function ajouterModeration({ texte, ressources, intervention }) {
 }
 
 function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu, equipeMentionnee }) {
+  if (llm?.quota) mettreAJourQuotaDiscussion({ tuteur: llm.quota });
   const { li, bulle } = creerMessage();
   const noteEquipe = noteDestinataires(equipeMentionnee);
   if (noteEquipe) bulle.append(noteEquipe);
@@ -6339,6 +6360,8 @@ function carteActionsSuivi(actions, agent, sources = []) {
 
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
 function afficherReponseLia(question, donnees) {
+  if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
+  if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
   noterEchange(question, { ...donnees, texte: donnees.texte ?? t("liaRepli") });
   if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
   ajouterReponseLia(donnees);

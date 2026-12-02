@@ -41,7 +41,8 @@ test("configuration : agents consultables alignés sur les fiches, Lia IA désac
     assert.equal(c[cle], 2500);
     assert.equal(lireConfiguration({ [cle]: "2501" })[cle], 2500);
   }
-  assert.equal(lireConfiguration({ MAX_CONSULTATIONS: "9" }).MAX_CONSULTATIONS, 2);
+  assert.equal(lireConfiguration({ MAX_CONSULTATIONS: "9" }).MAX_CONSULTATIONS, 9);
+  assert.equal(lireConfiguration({ MAX_CONSULTATIONS: "11" }).MAX_CONSULTATIONS, 10);
   assert.deepEqual(lireConfiguration({ AGENTS_ACTIFS: "metiers,inconnu" }).AGENTS_ACTIFS, ["metiers"]);
 });
 
