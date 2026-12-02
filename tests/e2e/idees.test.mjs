@@ -48,6 +48,7 @@ test("boîte à idées : dialogues, navigation, langues et aucune donnée de l'�
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR" });
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: CATALOGUE.pages["trigo-cercle"].fr, jeux: true });
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   const pseudo = page.locator("#dialogue-pseudo");
   await pseudo.waitFor({ state: "visible" });
   assert.match(await brouillon(pseudo.locator(":scope > .boite-idees")), /dialogue: dialogue-pseudo/);
@@ -125,6 +126,7 @@ test("boîte à idées : onglets des notions, sous-vues des jeux et formulaire d
   await dialogue.evaluate((element) => element.close());
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: CATALOGUE.pages["trigo-cercle"].fr });
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   await page.fill("#pseudo", "Test");
   await page.click("#formulaire-pseudo button[type=submit]");
   const iframe = page.waitForEvent("framenavigated", (frame) =>

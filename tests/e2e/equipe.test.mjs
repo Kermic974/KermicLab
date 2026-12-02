@@ -55,6 +55,7 @@ async function entrer(page) {
   const api = JSON.parse(await readFile(`${racine}dist/config.json`, "utf8")).apiUrl || serveur.url;
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: "<!doctype html><title>maquette</title>" });
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   const pseudo = page.locator("#dialogue-pseudo");
   await pseudo.waitFor({ state: "visible" });
   await page.fill("#pseudo", "Visiteur");
