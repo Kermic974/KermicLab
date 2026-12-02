@@ -13,6 +13,7 @@ s'affichent pendant le chargement du catalogue.
 Vues publiques parcourues à 1 360 px et, pour les écrans principaux, à 390 px. La revue a couvert l'arrivée sans
 compte, puis les écrans avec un pseudo de test. L'interface authentifiée des parents et enseignants et le
 back-office ont été lus dans le code, sans manipulation de comptes réels.
+Les parcours de démonstration parent/enfant et professeur ont été vérifiés dans la suite navigateur locale.
 
 Sur une page de 390 × 844 px avec le même catalogue et le même thème avant et après, le haut du bouton
 « Commencer » passe de 783 à 469 px, et celui de la recherche d'Éducation de 692 à 290 px. Le rendu modifié a
