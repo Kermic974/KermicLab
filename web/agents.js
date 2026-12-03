@@ -123,12 +123,27 @@ export function construireRegistre(fiches, professeurs) {
   return { version: 1, agents: [...agents, ...profs], groupes };
 }
 
+/** Les noms publics ambigus ne permettent jamais de choisir un agent. */
+function nomsMentionnables(registre) {
+  const noms = new Map();
+  for (const agent of registre.agents) {
+    if (!agent.mentionnable || !agent.nom) continue;
+    const nom = normaliser(agent.nom);
+    if (nom) noms.set(nom, noms.has(nom) ? null : agent.id);
+  }
+  return noms;
+}
+
 /** Index des mentions (mention ou alias → { type: "agent" | "groupe", id }). Les groupes priment sur les alias. */
 function indexMentions(registre) {
   const index = new Map();
+  const noms = nomsMentionnables(registre);
+  for (const [nom, id] of noms) {
+    if (id && !nom.includes("-")) index.set(nom, { type: "agent", id });
+  }
   for (const a of registre.agents) {
     if (!a.mentionnable) continue;
-    for (const m of a.alias ?? []) if (!index.has(m)) index.set(m, { type: "agent", id: a.id });
+    for (const m of a.alias ?? []) if (!index.has(m) && noms.get(m) !== null) index.set(m, { type: "agent", id: a.id });
   }
   for (const g of registre.groupes) index.set(g.mention, { type: "groupe", id: g.id });
   for (const a of registre.agents) if (a.mentionnable) index.set(a.mention, { type: "agent", id: a.id });
@@ -146,13 +161,20 @@ export function analyserMentions(texte, registre) {
   const agents = [];
   const groupes = [];
   const inconnues = [];
-  const reste = String(texte ?? "").replace(MOTIF_MENTION, (tout, avant, brut) => {
+  let reste = String(texte ?? "").replace(MOTIF_MENTION, (tout, avant, brut) => {
     const cible = index.get(normaliser(brut));
     if (!cible) { inconnues.push(brut); return tout; }
     const liste = cible.type === "agent" ? agents : groupes;
     if (!liste.includes(cible.id) && agents.length + groupes.length < MAX_DESTINATAIRES) liste.push(cible.id);
     return avant;
   }).replace(/\s{2,}/g, " ").trim();
+  // Un nom cité dans le corps du texte n'est pas une adresse. Seule l'apostrophe initiale « Clara, … »
+  // ou « Clara : … » est reconnue, et une @mention explicite garde la priorité.
+  if (!agents.length && !groupes.length && !inconnues.length) {
+    const adresse = reste.match(/^([\p{L}\p{M}][\p{L}\p{M} ’'-]{0,64})\s*[,:]\s*(.*)$/su);
+    const id = adresse && nomsMentionnables(registre).get(normaliser(adresse[1]));
+    if (id) { agents.push(id); reste = adresse[2].trim(); }
+  }
   const explicite = agents.length + groupes.length > 0;
   return { agents, groupes: explicite ? groupes : [GROUPE_DEFAUT], explicite, inconnues, texte: reste };
 }

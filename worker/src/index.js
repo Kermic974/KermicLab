@@ -498,9 +498,10 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   }
   const page = documents[0];
   if (reponse.erreur) {
-    const quota = reponse.erreur === "quota-ou-en-cours";
-    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : "llm-indisponible" }));
-    if (quota) return { statut: 429, donnees: { type: "refus", texte: t().quotaLlm } };
+    const quota = reponse.erreur === "quota-session";
+    const enCours = reponse.erreur === "generation-en-cours";
+    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : enCours ? "generation-en-cours" : "llm-indisponible" }));
+    if (quota || enCours) return { statut: 429, donnees: { type: "refus", code: reponse.erreur, texte: quota ? t().quotaLlm : t().generationEnCours } };
     // Lia V4 : sortie invalide ou fournisseurs indisponibles → repli déterministe sur la page et ses repères.
     ctx.waitUntil(noterQualite(env, { module: "tuteur", statut: "repli" }));
     const cartes = cartesMaquette(catalogueDe(env).index, page.id);
@@ -686,8 +687,11 @@ async function traiterCadrageIdee(requete, env) {
   }
   const entetes = cookie ? { "set-cookie": cookie } : {};
   if (reponse.erreur) {
-    const quota = reponse.erreur === "quota-ou-en-cours";
-    return { statut: quota ? 429 : 503, donnees: { ok: false, texte: quota ? t.quotaLlm : t.indisponible }, entetes };
+    const quota = reponse.erreur === "quota-session";
+    const enCours = reponse.erreur === "generation-en-cours";
+    return { statut: quota || enCours ? 429 : 503, donnees: {
+      ok: false, code: reponse.erreur, texte: quota ? t.quotaLlm : enCours ? t.generationEnCours : t.indisponible
+    }, entetes };
   }
   const { resultat, llm } = reponse;
   if (resultat.refus || resultat.horsSujet) return { statut: 200, donnees: { ok: false, texte: t.ideeHorsSujet, llm }, entetes };

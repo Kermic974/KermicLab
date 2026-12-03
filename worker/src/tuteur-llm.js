@@ -4,7 +4,7 @@ import {
   SCHEMA_ROUTAGE,
   appelerClaude, appelerWorkersAI, claudeViaGatewayDisponible, normaliserResultat, promptSysteme
 } from "./llm.js";
-import { reserverTokens, solderTokens } from "./session-llm.js";
+import { motifReservationRefusee, reserverTokens, solderTokens } from "./session-llm.js";
 import { noterQualite } from "./telemetrie.js";
 
 /**
@@ -29,7 +29,7 @@ export async function interrogerFournisseurs(env, session, demande, clientClaude
   const appels = [];
   for (const fournisseur of fournisseurs) {
     const reservation = await reserverTokens(env, session.id);
-    if (!reservation) return { erreur: "quota-ou-en-cours" };
+    if (!reservation) return { erreur: await motifReservationRefusee(env, session.id) };
     let generation;
     try {
       generation = await fournisseur.appeler({
