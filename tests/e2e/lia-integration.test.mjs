@@ -25,7 +25,12 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     const { page, contexte } = await ouvrir(nav, serveur.url, { viewport, locale: "fr-FR", isMobile: ecran === "mobile" });
     t.after(() => contexte.close());
     const config = JSON.parse(await readFile(`${racine}dist/config.json`, "utf8"));
-    const api = config.apiUrl || serveur.url;
+    const memeOrigine = ecran === "mobile";
+    const api = memeOrigine ? serveur.url : config.apiUrl || serveur.url;
+    if (memeOrigine) await page.route(`${serveur.url}/config.json`, (route) => route.fulfill({ json: { ...config, apiUrl: api } }));
+    await contexte.addCookies([{ name: "recette_acces", value: "fictif", url: serveur.url }]);
+    // Un cookie du domaine de l'API ne doit pas être joint sur le parcours inter-origines.
+    if (!memeOrigine && api !== serveur.url) await contexte.addCookies([{ name: "recette_acces", value: "fictif", url: api, sameSite: "None", secure: true }]);
     const executions = [];
     const demandes = [];
     const attentes = [];
@@ -38,7 +43,9 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
         const message = JSON.parse(parametres.messages[1].content);
         executions.push({ nom, message });
         const contenu = nom === "avis_agent" ? { avis: "Commence par dessiner les parts.", citations: ["P1"] }
-          : { intention: "apprendre", segments: [{ texte: "Une fraction exprime une part. Par exemple, une part sur quatre donne un quart.", citations: [invalide ? "P999" : "P1"] }] };
+          : { intention: "apprendre", segments: [{ texte: message.notion_ouverte === "pythagore"
+            ? "Dans un triangle rectangle, le carré de l’hypoténuse est la somme des deux autres carrés."
+            : "Une fraction exprime une part. Par exemple, une part sur quatre donne un quart.", citations: [invalide ? "P999" : "P1"] }] };
         return { choices: [{ message: { content: JSON.stringify(contenu) }, finish_reason: "stop" }], usage: { completion_tokens: 70, prompt_tokens: 800 } };
       } }
     };
@@ -55,7 +62,9 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
       const url = new URL(r.url());
       const corps = r.postData();
       const headers = await r.allHeaders();
-      if (corps && ["/api/lia", "/api/chat"].includes(url.pathname)) demandes.push({ route: url.pathname, corps: JSON.parse(corps) });
+      if (corps && ["/api/lia", "/api/chat"].includes(url.pathname)) {
+        demandes.push({ route: url.pathname, corps: JSON.parse(corps), cookie: headers.cookie });
+      }
       const response = await worker.fetch(new Request(url, { method: r.method(), headers, ...(corps ? { body: corps } : {}) }),
         env, { waitUntil: (p) => attentes.push(Promise.resolve(p).catch(() => {})) });
       await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: Buffer.from(await response.arrayBuffer()) });
@@ -73,6 +82,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
       const reponses = page.locator("#fil .reponse-lia");
       const avant = await reponses.count();
       await champ.fill(texte);
+      if (texte === "@maths") await champ.press("Tab"); // Accepter la suggestion, puis envoyer la mention.
       await champ.press("Enter");
       const reponse = reponses.nth(avant);
       await reponse.locator(".texte", { hasText: attendu }).waitFor();
@@ -81,6 +91,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
 
     let reponse = await envoyer("Clara, j’hésite après la troisième", /formation ou quelle matière/);
     assert.deepEqual(demandes[0].corps.destinataires, ["orientation"]);
+    assert.equal((demandes[0].cookie ?? "").includes("recette_acces=fictif"), memeOrigine || api === serveur.url);
     assert.match(await reponse.textContent(), /Aucun agent n’a été consulté/);
     assert.equal(executions.length, 0);
     assert.equal(DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
@@ -104,7 +115,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
       await champ.press("Enter");
       await page.locator(`#fil [data-maquette="${notion}"]`).waitFor();
       const debut = executions.length;
-      const relais = await envoyer("@maths", /une part sur quatre/);
+      const relais = await envoyer("@maths", notion === "pythagore" ? /triangle rectangle/ : /une part sur quatre/);
       assert.equal(demandes.at(-1).route, "/api/lia");
       assert.equal(demandes.at(-1).corps.mentionSeule, true);
       assert.equal(demandes.at(-1).corps.notion, notion);
