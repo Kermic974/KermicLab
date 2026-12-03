@@ -1,15 +1,18 @@
 # Web Knowledge V2 et Agentic Web Research V3
 
-Suite des PR #476 et #479 et de l’ADR 0051. Statut : spécification proposée, implémentation restante, activation interdite avant qualification. Ne pas modifier le périmètre de sécurité existant sans revue humaine.
+Suite des PR #476, #479 et #482 (fusionnées) et de l’ADR 0051. Statut : spécification proposée, implémentation restante, activation interdite avant qualification. Ne pas modifier le périmètre de sécurité existant sans revue humaine.
 
 ## Lot A — Qualification V1 (P0)
 - [x] Tester hors ligne l’API Lia et l’API professeur avec le vrai Worker et le vrai adaptateur V1 ; seule la réponse du fournisseur est simulée. Vérifier la délégation, la révocation en cours d’appel, le repli sans lien et l’absence de transfert ou de stockage des échanges.
 - [ ] Valider le plan Brave applicable, la conservation et le coût ; choisir les hôtes pilotes avec le propriétaire.
-- [ ] Configurer la liaison privée et le secret dans la préproduction, puis jouer la [recette V1](agents-web-v1-recette.md) avec des comptes fictifs. Laisser la production désactivée.
+- [x] Qualifier Lia en préproduction avec la liaison privée, un compte fictif et un fournisseur réel sur Lumni, puis retirer la liaison temporaire. Voir la [recette V1](agents-web-v1-recette.md).
+- [ ] Qualifier le professeur direct avec un fournisseur réel et l’ouverture des liens côté élève. Ne pas activer en production.
 ## Lot B — Transport sécurisé (P0)
 - [ ] Proposer un ADR complémentaire à 0051. Implémenter un service privé de lecture HTTPS, sans cookies ni identifiants, avec validation exacte des hôtes, résolution et connexion protégées contre SSRF/DNS rebinding, refus des IP privées/réservées et redirections non autorisées, limites de taille, temps, type MIME et concurrence. Si le runtime ne permet pas de garantir ces propriétés, refuser la lecture et proposer un transport isolé. Respecter les restrictions d’accès des éditeurs.
 - [ ] Réévaluer les permissions plateforme/profil/agent/délégation avant et après chaque appel, y compris révocation concurrente; quotas atomiques et audit sans texte libre. Aucun contournement par cache.
 ## Lot C — Extraction et contexte (P0/P1)
+- [x] Prototyper hors réseau la sélection, la provenance, la validation des citations et le repli sur extraits fictifs. [Contrat et recette](agents-web-v2-cadre-de-lecture.md#prototype-de-recette-hors-réseau).
+- [ ] Qualifier cette chaîne via les routes de recette Lia et professeur avec un modèle simulé, sans lecture de page.
 - [ ] Extraire du texte borné, sans scripts ni contenu actif; traiter toute source comme donnée non fiable, jamais comme instruction. Filtrer les contenus inadaptés et les données personnelles; empêcher les extraits de déclencher des outils ou de modifier les permissions. Sélectionner des passages pertinents et conserver URL canonique, titre, date de consultation et provenance.
 - [ ] Intégrer le contexte aux routes Lia et 22 professeurs via le skill mutualisé existant, préserver le catalogue et les limites du harness. Citer uniquement les sources effectivement consultées; distinguer faits, incertitudes et désaccords. Repli explicite sans Web en cas de refus, timeout ou absence de sources.
 ## Lot D — Recherche multi-sources (P2)
@@ -38,7 +41,7 @@ Le chat catalogue, Lia et le professeur direct sont trois parcours différents. 
 - [ ] Distinguer une demande d’explication d’une demande de faire le devoir. Aligner la longueur affichée sur celle réellement utile par classe. Réserver les citations aux affirmations vérifiables, sans les inventer pour les questions de clarification.
 - [ ] Évaluer 0, 1 puis 2 avis à modèle constant et mesurer la latence et les replis. Tester séparément la continuité avec le Web désactivé et la pertinence des citations avec le Web activé. Aucun changement de modèle, d’autorisation ou de quota n’est inclus dans le premier incrément.
 
-Les correctifs conversationnels ont été fusionnés dans la PR #485. Les lots Web A à E restent ouverts ; cette branche reste en brouillon et ne modifie pas l’activation du Web.
+Les correctifs conversationnels ont été fusionnés dans la PR #485. La #482, également fusionnée, a livré les tests V1 et le cadrage V2/V3, sans changer l’activation du Web. La suite est suivie dans une PR distincte.
 
 ### Recette conversationnelle locale et validation réelle
 

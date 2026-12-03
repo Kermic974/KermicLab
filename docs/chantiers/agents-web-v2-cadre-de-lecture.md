@@ -22,3 +22,12 @@ Pour Lia et les professeurs, distinguer la question, le catalogue, les extraits 
 - Un extrait non fiable ne modifie ni les droits, ni les appels, ni la provenance ; le catalogue conserve son rôle normal.
 - Lia et le professeur direct sont vérifiés séparément. Aucun texte d’élève et aucun extrait n’est envoyé à un service externe pour cette recette hors réseau.
 - Les limites de taille, de nombre d’extraits et de durée doivent être mesurées avant qualification et activation. V2 et V3 restent désactivés par défaut et la lecture HTTPS reste soumise à une revue séparée des garanties réseau et des droits éditoriaux.
+
+
+## Prototype de recette hors réseau
+
+Lancer `node --test tests/unit/web-extraits-recette.test.mjs`. Le prototype dans `scripts/lib/web-extraits-recette.mjs` est isolé des routes et de la configuration de déploiement. Il ne fait ni appel réseau, ni appel LLM, ni journalisation et n’utilise aucun compte réel. L’hôte fictif ne doit jamais être contacté.
+
+La recette simule séparément Lia seule, Lia avec délégation et le professeur direct en réutilisant la politique Web existante. Pour une notion, une langue et un niveau connus, elle sélectionne au plus **deux extraits** (600 unités UTF-16 par extrait, 32 entrées de corpus maximum). Un passage doit avoir une provenance complète, une preuve de droit fictive et des dates valides. Seuls son identifiant et son texte vont à la synthèse simulée. La provenance affichable vient du corpus, jamais de la synthèse. Une citation inconnue, une attribution absente, un changement de permission, une expiration ou une synthèse indisponible laissent la réponse catalogue intacte. Toute source sélectionnée est revérifiée, pas seulement celles citées.
+
+Le prototype valide le **rattachement d’un identifiant à sa source et le repli**, pas la justesse de la réponse, sa résistance à des instructions externes avec un vrai modèle ou la sécurité d’un transport. Il ne qualifie pas les routes Lia/professeur V2, les temps de réponse réels ni les droits d’un éditeur. Après revue, le prochain incrément est une intégration de recette Worker avec un corpus fictif et un modèle simulé, toujours sans lecture de page.
