@@ -75,12 +75,20 @@ test("choix des consultations : mentions d'abord, @tous par pertinence, inactifs
   assert.deepEqual(r.indisponibles, ["prof-cp"]);
   assert.deepEqual(choisirConsultations({ destinataires: d(["avenir"]) }, { actifs, max: 2 }).consultes, ["metiers", "orientation"]);
   assert.deepEqual(choisirConsultations({ destinataires: d(["avenir"]) }, { actifs, max: 0 }).consultes, []);
-  const horsMetier = choisirConsultations({ destinataires: d(["conseiller-dys"]), avenir: true }, { actifs, max: 2 });
+  const horsMetier = choisirConsultations({ destinataires: d(["conseiller-dys"]), avenir: true }, { actifs: [...actifs, "conseiller-dys"], max: 2 });
   assert.deepEqual(horsMetier.horsPerimetre, ["conseiller-dys"]);
   assert.deepEqual(horsMetier.consultes, []);
   assert.equal(questionAccessibilite("J'ai du mal à lire les longues pages"), true);
   assert.equal(questionAccessibilite("Je veux devenir ingénieur"), false);
   assert.equal(questionProjet("Un projet qui mélange maths et sport ?"), true);
+  assert.equal(questionAccessibilite("La dyslexie me gêne"), true);
+  assert.equal(questionAccessibilite("How can I stay focused while reading?"), true);
+  const scope = choisirConsultations({ destinataires: d(["prof-cm2", "maths"]), notion: notion("fractions") }, { actifs, max: 2 });
+  assert.deepEqual(scope.consultes, ["prof-college-maths"]);
+  assert.deepEqual(scope.horsPerimetre, ["prof-cm2"]);
+  const groupe = choisirConsultations({ destinataires: d(["professeurs"]) }, { actifs: ["epi", "tuteur-labs"], max: 2 });
+  assert.deepEqual(groupe.consultes, [], "un groupe ne contourne pas les spécialités");
+
 });
 
 test("briques pures : avenir, fiche métier, validation des avis et de Lia, limite", () => {
@@ -223,6 +231,36 @@ test("agent hors spécialité : redirection claire vers orientation/métiers san
   assert.equal(r.donnees.rappelOrientation, true);
   assert.equal(env.AI.appels.length, 0);
   assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
+});
+
+test("sans source : clarifications spécialisées, aucun avis annoncé, ni appel ni quota", async () => {
+  await preparer({ extra: { AGENTS_ACTIFS: "metiers,orientation,conseiller-dys,epi,tuteur-labs" } });
+  for (const [agent, message, clarification] of [
+    ["orientation", "aide-moi à choisir", "orientation"],
+    ["metiers", "aide-moi à choisir", "metier"],
+    ["conseiller-dys", "La dyslexie me gêne", "accessibilite"],
+    ["epi", "aide-moi à démarrer", "projet"],
+    ["tuteur-labs", "aide-moi à démarrer", "lab"]
+  ]) {
+    const r = await demander({ message, langue: "fr", destinataires: [agent] });
+    assert.equal(r.donnees.code, "lia-sans-source", JSON.stringify({ agent, statut: r.statut, donnees: r.donnees }));
+    assert.equal(r.donnees.clarification, clarification);
+    assert.deepEqual(r.donnees.destinataires.consultes, []);
+    assert.ok(r.donnees.sources.every((s) => s.type === "kermiclab"), "aucune source pédagogique ou avis inventé");
+    assert.equal(r.donnees.quota, undefined);
+    assert.ok(!(r.donnees.redirections ?? []).includes(agent), "pas de renvoi vers l’agent déjà demandé");
+  }
+  assert.equal(env.AI.appels.length, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
+});
+
+test("demande d'accessibilité avec une notion : la notion demandée reste la source", async () => {
+  await preparer({ extra: { AGENTS_ACTIFS: "conseiller-dys" } });
+  const r = await demander({ message: "La dyslexie me gêne pour comprendre les fractions", langue: "fr", destinataires: ["conseiller-dys"] });
+  assert.equal(r.donnees.type, "lia");
+  assert.equal(r.donnees.notion, "fractions");
+  assert.deepEqual(r.donnees.destinataires.consultes, ["conseiller-dys"]);
+  assert.ok(r.donnees.sources.some((s) => s.id === "fractions"));
 });
 
 test("avis invalide écarté, réponse invalide → repli sans texte généré ; refus du modèle → Modérateur", async () => {

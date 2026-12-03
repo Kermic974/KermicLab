@@ -4930,7 +4930,10 @@ function noteDestinataires(destinataires) {
   }
   const noms = [...(destinataires.agents ?? []).map((id) => libelleMention({ type: "agent", id }).nom),
     ...(destinataires.groupes ?? []).map((id) => libelleMention({ type: "groupe", id }).nom)].join(", ");
-  if (consultes.size) bloc.append(element("span", { texte: t("mentionsConsultes", { noms }) }));
+  if (consultes.size) {
+    const nomsConsultes = [...consultes].map((id) => libelleMention({ type: "agent", id }).nom).join(", ");
+    bloc.append(element("span", { texte: t("mentionsConsultes", { noms: nomsConsultes }) }));
+  }
   else {
     const raison = raisonSansAgent();
     bloc.append(element("span", { texte: t("mentionsLiaSeuleRaison", { noms, raison: t(raison.cle) }) }));
@@ -6530,11 +6533,24 @@ function carteActionsSuivi(actions, agent, sources = []) {
   return bloc;
 }
 
+const CLARIFICATIONS_LIA = new Map([
+  ["orientation", "liaClarifierAvenir"], ["metier", "liaClarifierMetier"], ["accessibilite", "liaClarifierAccessibilite"],
+  ["projet", "liaClarifierProjet"], ["lab", "liaClarifierLab"]
+]);
+
+function cleRepliLia(donnees) {
+  if (donnees.code === "lia-sans-source") {
+    return CLARIFICATIONS_LIA.get(donnees.clarification)
+      ?? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet");
+  }
+  return donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli";
+}
+
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
 function afficherReponseLia(question, donnees) {
   if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
   if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
-  noterEchange(question, { ...donnees, texte: donnees.texte ?? t("liaRepli") });
+  noterEchange(question, { ...donnees, texte: donnees.texte ?? t(cleRepliLia(donnees)) });
   if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
   ajouterReponseLia(donnees);
   appliquerResultat(progression.enregistrerQuestion(etat.progres));
@@ -6569,10 +6585,7 @@ function ajouterReponseLia(donnees) {
   const { li, bulle } = creerMessage();
   li.classList.add("reponse-lia");
   const repli = donnees.type !== "lia";
-  const cleRepli = donnees.code === "lia-sans-source"
-    ? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet")
-    : donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli";
-  bulle.append(repli ? element("p", { classe: "texte", cle: cleRepli })
+  bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
     : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
   if (ecoute) bulle.append(ecoute);
@@ -6600,6 +6613,9 @@ function ajouterReponseLia(donnees) {
       noms: horsPerimetre.map((id) => libelleMention({ type: "agent", id }).nom).join(", ")
     }) }));
   }
+  if (donnees.code === "lia-sans-source") {
+    bulle.append(element("p", { classe: "doux petit", cle: "liaConsultationSansSource" }));
+  }
   const redirections = (Array.isArray(donnees.redirections) ? donnees.redirections : []).filter((id) => ficheAgent(id)).slice(0, 2);
   if (redirections.length) {
     const bloc = element("div", { classe: "puces", attributs: { "aria-label": t("liaRedirectionTitre") } });
@@ -6612,7 +6628,7 @@ function ajouterReponseLia(donnees) {
         etat.agentImmersif = id;
         rendreImmersion();
         const fiche = ficheAgent(id);
-        const champ = $("#question-accueil");
+        const champ = $("#question-accueil").getClientRects().length > 0 ? $("#question-accueil") : $("#question");
         champ.value = `@${fiche.mention} `;
         champ.dispatchEvent(new Event("input", { bubbles: true }));
         champ.focus();
@@ -7347,6 +7363,7 @@ function ouvrirCatalogue() { naviguer("education"); }
 async function envoyer(question, { dejaAffichee = false, message = question, destinataires = null } = {}) {
   if (etat.envoiEnCours) return;
   etat.envoiEnCours = true;
+  etat.liaDerniereErreur = null;
   document.body.classList.add("occupe");
   if (!dejaAffichee) ajouterQuestion(question);
   const attente = ajouterAttente();

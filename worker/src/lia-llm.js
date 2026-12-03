@@ -102,16 +102,21 @@ export function choisirConsultations({ destinataires, notion = null, metiers = [
     if (a?.role === "conseil-orientation") return avenir ? 2 : 5;
     return 9;
   };
+  const dansSpecialite = (id) => {
+    const a = parId.get(id);
+    return (a?.type !== "professeur" || !notion || couvre(a, notion))
+      && agentPertinent(id, { accessibilite, projet, lab });
+  };
   for (const id of destinataires.agents) {
-    if (!actif.has(id) && parId.get(id)?.consultable) indisponibles.push(id);
-    if (!agentPertinent(id, { avenir, accessibilite, projet, metier: metiers.length, lab })) {
-      horsPerimetre.push(id);
-    } else ajouter(id);
+    if (!parId.get(id)?.consultable) continue; // Lia est destinataire, pas son propre agent d'avis.
+    if (!actif.has(id)) indisponibles.push(id);
+    else if (!dansSpecialite(id)) horsPerimetre.push(id);
+    else ajouter(id);
   }
   // Lab ouvert (ADR 0050 §8) : le Tuteur des labs est consulté en priorité, après les agents mentionnés.
   if (lab) ajouter(AGENT_LABS);
   for (const g of destinataires.groupes) {
-    const membres = membresDuGroupe(registre, g).filter((id) => actif.has(id));
+    const membres = membresDuGroupe(registre, g).filter((id) => actif.has(id) && dansSpecialite(id));
     const candidats = g === GROUPE_DEFAUT ? membres.filter((id) => pertinence(id) <= 2) : membres;
     for (const id of [...candidats].sort((a, b) => pertinence(a) - pertinence(b))) ajouter(id);
   }
@@ -126,10 +131,10 @@ export const labConnu = (id) => (typeof id === "string" && Object.hasOwn(LABS, i
 
 /** Question tournée vers l'avenir (orientation, études, métiers), sans modèle. */
 export const questionAvenir = (message) => AVENIR.test(` ${normaliserTexte(message)} `);
-export const questionAccessibilite = (message) => /\b(dyslex|dyscalcul|dysorthograph|tdah|attention|concentr|lecture|lire|lis|page longue|petites etapes|etapes courtes|accessible|accessibilite|lecteur vocal|mal a lire|difficulte a lire)\b/.test(normaliserTexte(message));
+export const questionAccessibilite = (message) => /\b(dyslex[a-z]*|dyscalcul[a-z]*|dysorthograph[a-z]*|tdah|attention|concentr[a-z]*|lecture|lire|lis|pages? longues?|petites etapes|etapes courtes|accessible|accessibilite|lecteur vocal|reading|focus|accessibility|short steps|screen reader)\b/.test(normaliserTexte(message));
 export const questionProjet = (message) => /\b(projet|epi|grand oral|interdisciplinaire|croiser|melanger|associer).*(matiere|matieres|math|sciences|sport|histoire|geographie|francais|projet|oral)?\b/.test(normaliserTexte(message));
 
-const agentPertinent = (id, { avenir, accessibilite, projet, metier, lab }) => {
+const agentPertinent = (id, { accessibilite, projet, lab }) => {
   if (id === "conseiller-dys") return accessibilite;
   if (id === "epi") return projet;
   if (id === AGENT_LABS) return Boolean(lab);
@@ -426,17 +431,25 @@ export async function traiterLia(requete, env, outils) {
   const labId = labConnu(corps?.lab);
   const notionLab = labId ? LABS[labId].notions.find((x) => ids.has(x)) ?? null : null;
   const notionOuverte = typeof corps?.notion === "string" && ids.has(corps.notion) ? corps.notion : null;
-  const notionId = routerLocal(question) ?? notionOuverte ?? notionLab;
+  const accessibilite = questionAccessibilite(question);
+  // Dans une demande d'accessibilité, « me gêne » ne désigne pas un gène. Garder la formulation
+  // originale pour la modération et le modèle ; écarter seulement l'expression ambiguë du repérage.
+  const requeteNotion = accessibilite && destinataires.agents.includes("conseiller-dys")
+    ? question.normalize("NFC").replace(/\b(?:me|te|se|nous|vous)\s+g[êe]ne(?:nt)?\b/giu, " ")
+    : question;
+  const notionId = routerLocal(requeteNotion) ?? notionOuverte ?? notionLab;
   const historique = relanceLia(question) && (!notionOuverte || notionOuverte === notionId) ? historiqueLiaValide(corps?.historique) : [];
   const notion = notionId ? entrees.find((e) => e.id === notionId) : null;
   const metiers = cibleDuMessage(question, GUIDE_DONNEES.ciblage ?? {}).metiers.filter((id) => METIERS_AGENTS[id]);
   const documents = documentsLia(catalogue, { notion: notionId, metiers, langue, origine, nombre: config.DOCUMENTS_TUTEUR });
   const avenir = questionAvenir(question);
+  const projet = questionProjet(question);
+  const actifs = agentsConsultables(env, offre);
   const { consultes: choisis, indisponibles, horsPerimetre } = choisirConsultations(
-    { destinataires, notion, metiers, avenir, lab: labId, accessibilite: questionAccessibilite(question), projet: questionProjet(question) },
-    { actifs: agentsConsultables(env, offre), max: config.MAX_CONSULTATIONS }
+    { destinataires, notion, metiers, avenir, lab: labId, accessibilite, projet },
+    { actifs, max: config.MAX_CONSULTATIONS }
   );
-  const redirections = avenir ? ["orientation", "metiers"].filter((id) => agentsConsultables(env, offre).includes(id)) : [];
+
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles, horsPerimetre };
   // Progression partagée (lot 9) : identifiants publics connus seulement, jamais conservés ; filtrée par rôle pour les avis.
   const resume = corps?.progression ? normaliserResume(corps.progression, { connu: (x) => ids.has(x), metierConnu: (x) => Boolean(METIERS_AGENTS[x]) }) : null;
@@ -449,9 +462,16 @@ export async function traiterLia(requete, env, outils) {
   if (!documents.length) {
     journaliser({ type: "reponse", langue, routage: "lia", detail: "sans-source" });
     // Une question d'orientation sans source garde le renvoi vers les adultes qui accompagnent l'élève.
-    const orientation = choisis.includes("orientation") || destinataires.agents.includes("orientation") || avenir;
+    const demande = (id) => destinataires.agents.includes(id);
+    const orientation = demande("orientation") || destinataires.groupes.includes("avenir") || avenir;
+    const clarification = accessibilite ? "accessibilite"
+      : demande("metiers") ? "metier" : orientation ? "orientation"
+        : projet || demande("epi") ? "projet" : demande(AGENT_LABS) || labId ? "lab"
+          : demande("conseiller-dys") ? "accessibilite" : "sujet";
+    const redirections = ["orientation", "metier"].includes(clarification)
+      ? ["orientation", "metiers"].filter((id) => actifs.includes(id) && !demande(id)) : [];
     return { statut: 200, donnees: {
-      type: "conversation", intention: "lia-sans-source", code: "lia-sans-source",
+      type: "conversation", intention: "lia-sans-source", code: "lia-sans-source", clarification,
       destinataires: destinatairesReponse, ...(orientation ? { rappelOrientation: true } : {}),
       ...(redirections.length ? { redirections } : {}),
       ...(horsPerimetre.length ? { agentRedirige: true } : {})

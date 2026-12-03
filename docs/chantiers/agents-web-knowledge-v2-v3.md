@@ -26,12 +26,25 @@ Le chat catalogue, Lia et le professeur direct sont trois parcours différents. 
 ### Lot conversationnel P0 : reprise du fil et repli
 - [x] Pour une relance reconnue après une réponse de Lia, reprendre jusqu’à six allers-retours du fil actif et la dernière notion pertinente. Le contexte reste éphémère dans le navigateur, couvert par la session courante, filtré côté Worker et pseudonymisé avant le modèle. Il n’est partagé ni avec les agents d’avis ni avec le service Web ; il ne devient pas une source et n’est pas journalisé côté serveur. Un nouveau fil oublie ce contexte.
 - [x] N’essayer Lia qu’une fois par message avant le repli catalogue quand elle n’est pas exploitable.
-- [ ] Quand les sources manquent, clarifier le sujet ou proposer un point d’appui vérifié, sans fabriquer de réponse ni annoncer une consultation qui n’a pas eu lieu.
+- [x] Sans source, demander un détail ciblé (notion, orientation, métier, accessibilité, projet ou lab) ; afficher qu’aucun agent n’a été consulté et garder la même clarification dans le journal. Pas d’appel au modèle, ni de débit du quota, ni d’avis inventé.
 - [ ] Réunir une recette à 3–5 tours, avec dialogue libre, erreur de fournisseur et nouveau fil, puis vérifier sur mobile et sur ordinateur avec un compte de test.
 
 ### Lot conversationnel P1 : pertinence, consignes et performance
-- [ ] Vérifier la matière et le niveau des agents explicitement demandés ; expliquer une non-consultation. Ne pas confondre « discuter avec », « recevoir un avis » et « ouvrir une fiche ».
+- [x] Reconnaître une adresse initiale non ambiguë (« Clara, … ») ou un nom public en @mention. Ne pas interpréter un nom simplement cité comme un destinataire. Appliquer les limites de spécialité aux agents nommés et aux groupes ; contrôler la matière et le niveau d’un professeur quand la notion est connue.
+- [ ] Vérifier en préproduction que l’élève distingue « discuter avec Lia », « demander un avis » et « ouvrir une fiche », et comprend pourquoi un avis manque.
 - [ ] Distinguer une demande d’explication d’une demande de faire le devoir. Aligner la longueur affichée sur celle réellement utile par classe. Réserver les citations aux affirmations vérifiables, sans les inventer pour les questions de clarification.
 - [ ] Évaluer 0, 1 puis 2 avis à modèle constant et mesurer la latence et les replis. Tester séparément la continuité avec le Web désactivé et la pertinence des citations avec le Web activé. Aucun changement de modèle, d’autorisation ou de quota n’est inclus dans le premier incrément.
 
 Les lots Web A à E restent ouverts. La branche demeure en brouillon : ces premiers travaux conversationnels n’activent aucune fonctionnalité Web supplémentaire et ne justifient pas une fusion.
+
+### Recette conversationnelle à exécuter en préproduction
+
+Avec un compte de test autorisé, le Web désactivé et des messages fictifs uniquement :
+
+1. Dans Discussions, saisir « Clara, j’hésite après la troisième ». Vérifier le routage, la demande d’un détail concret en l’absence de source et l’absence de consommation du quota.
+2. Essayer « Conseiller accessibilité : j’ai du mal à lire les consignes », puis préciser avec une notion publiée. Vérifier la différence entre une clarification sans consultation et un avis réellement affiché.
+3. Démarrer un fil sur les fractions, demander « Un autre exemple ? », puis choisir « Nouvelle conversation » et renvoyer la même relance. Vérifier que l’ancien sujet n’est repris qu’avant la réinitialisation.
+4. Adresser une notion à un professeur d’une autre matière. Vérifier que l’avis non fourni n’est pas attribué au professeur. Répéter sur mobile et ordinateur.
+5. Avec une indisponibilité du fournisseur simulée en environnement isolé, vérifier le repli catalogue sans seconde tentative Lia.
+
+Noter le commit, le contexte de test et le résultat de chaque étape. Les tests locaux avec modèle ou API simulés ne remplacent pas cette recette. Le workflow de la PR ne déploie pas de préproduction.

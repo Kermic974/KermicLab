@@ -1627,7 +1627,7 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
     if (sansSource) return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
-        type: "conversation", intention: "lia-sans-source", code: "lia-sans-source",
+        type: "conversation", intention: "lia-sans-source", code: "lia-sans-source", clarification: "orientation",
         destinataires: { agents: ["conseiller-dys"], groupes: [], consultes: [], indisponibles: [], horsPerimetre: ["conseiller-dys"] },
         redirections: ["orientation", "metiers"], rappelOrientation: true
       })
@@ -1678,15 +1678,20 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.equal(await page.locator("#discussions-quota").isVisible(), true);
   // Mauvais agent : pas de faux avis, une clarification courte et des redirections directement actionnables.
   sansSource = true;
-  await page.fill("#question-accueil", "@conseiller-dys conseille-moi pour devenir ingénieur");
-  await page.press("#question-accueil", "Escape");
+  await page.fill("#question-accueil", "Conseiller accessibilité : conseille-moi pour devenir ingénieur");
   await page.press("#question-accueil", "Enter");
   await page.waitForTimeout(500);
   assert.equal(appels.length, 2, await page.locator("#fil").textContent());
   const redirection = page.locator("#fil li.reponse-lia").last();
   await page.waitForTimeout(100);
   assert.equal(await redirection.locator('[data-redirection-agent="orientation"]').count(), 1, await redirection.innerHTML());
-  assert.match(await redirection.textContent(), /n’a pas encore assez de contexte|concerne plutôt l’orientation/);
+  assert.deepEqual(appels[1].corps.destinataires, ["conseiller-dys"]);
+  assert.equal(appels[1].corps.message, "conseille-moi pour devenir ingénieur");
+  assert.match(await redirection.textContent(), /quel métier, quelle formation ou quelle matière/);
+  assert.match(await redirection.textContent(), /Aucun agent n’a été consulté/);
+  const dernier = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:conversations")).fils[0].messages.at(-1));
+  assert.match(dernier.texte, /Pour préciser ton orientation/, "le journal reprend la clarification affichée");
+
   assert.match(await redirection.textContent(), /je n’ai pas consulté.*Conseiller accessibilité/i);
   assert.equal(await redirection.locator(".avis-agent").count(), 0);
   assert.equal(await redirection.locator("text=ESSAIE PLUTÔT").count(), 0);
