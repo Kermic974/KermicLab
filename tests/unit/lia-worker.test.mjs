@@ -2,6 +2,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { _reinitialiser, listeCatalogue } from "../../worker/src/index.js";
+import indexWeb from "../../worker/src/web-research-index.js";
 import {
   choisirConsultations, documentMetier, limiteLia, normaliserAvis, normaliserLia, questionAvenir, questionAccessibilite, questionProjet, cleQuotaLia, historiqueLiaValide
 } from "../../worker/src/lia-llm.js";
@@ -429,7 +430,7 @@ test("Tuteur Labs (ADR 0050 §8) : lab ouvert → tuteur consulté, notion du la
   assert.equal(env.AI.appels.length, 0);
 });
 
-test("Lia applique les permissions du professeur consulté et sépare les liens Web du modèle", async () => {
+test("Lia et le vrai index V1 : délégation, révocation pendant la recherche et confidentialité", async (t) => {
   env.DB.sqlite.exec(`
     INSERT INTO reglages (cle, valeur) VALUES ('param:WEB_RESEARCH_ACTIF', 'true');
     INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', 'parent', 'parent');
@@ -437,21 +438,44 @@ test("Lia applique les permissions du professeur consulté et sépare les liens 
       VALUES ('${COMPTE}', 'parent', 'A', '11-14', 'v', 'invitation', 1);
     INSERT INTO web_research_profils VALUES ('${COMPTE}', 1, '{"lia":true,"prof-college-maths":true}');
     INSERT INTO web_research_agents VALUES ('lia', 1), ('prof-college-maths', 0);
-    INSERT INTO web_research_listes VALUES ('global', 'lumni.fr', 'validee');
+    INSERT INTO web_research_listes VALUES ('global', 'www.lumni.fr', 'validee');
   `);
   const recherches = [];
+  const appelsFournisseur = [];
+  let incident = false;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    appelsFournisseur.push({ url: String(url), redirect: options.redirect, entetes: Object.keys(options.headers).sort() });
+    if (incident) { env.DB.sqlite.exec("UPDATE familles_liens SET recherche_web = 0"); }
+    return Response.json({ web: { results: [{ url: "https://www.lumni.fr/ressource-test", description: "EXTRAIT_DE_TEST" }] } });
+  });
   env.WEB_RESEARCH_INDEX = { fetch: async (r) => {
-    recherches.push(await r.json());
-    return Response.json([{ url: "https://lumni.fr/ressource-test" }]);
+    recherches.push(await r.clone().json());
+    return indexWeb.fetch(r, { WEB_RESEARCH_BRAVE_TOKEN: "index-jeton-fictif" });
   } };
-  const question = { message: "Comment comprendre les fractions ?", langue: "fr", rechercheWeb: true };
+  const question = { message: "Comment comprendre les fractions ? Exemple confidentiel de recette.", langue: "fr", rechercheWeb: true };
   const refuse = await demander(question);
   assert.equal(refuse.donnees.type, "lia");
   assert.equal(refuse.donnees.sourcesWeb, undefined);
   assert.equal(recherches.length, 0);
   env.DB.sqlite.exec("UPDATE web_research_agents SET internet = 1 WHERE agent = 'prof-college-maths'");
   const autorise = await demander(question);
-  assert.equal(autorise.donnees.sourcesWeb[0].url, "https://lumni.fr/ressource-test");
-  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["lumni.fr"], limite: 4 }]);
-  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test/);
+  assert.equal(autorise.donnees.sourcesWeb[0].url, "https://www.lumni.fr/ressource-test");
+  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["www.lumni.fr"], limite: 4 }]);
+  const adresse = new URL(appelsFournisseur[0].url);
+  assert.equal(adresse.origin, "https://api.search.brave.com");
+  assert.equal(adresse.searchParams.get("q"), "site:www.lumni.fr fractions");
+  assert.equal(adresse.searchParams.get("safesearch"), "strict");
+  assert.equal(appelsFournisseur[0].redirect, "manual");
+  assert.deepEqual(appelsFournisseur[0].entetes, ["accept", "cache-control", "x-subscription-token"]);
+  assert.doesNotMatch(JSON.stringify(appelsFournisseur), /confidentiel|identifiant/);
+  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test|EXTRAIT_DE_TEST/);
+  assert.doesNotMatch(JSON.stringify(env.DB.toutLeTexte()), /confidentiel|ressource-test|EXTRAIT_DE_TEST/);
+  incident = true;
+  const revoque = await demander(question);
+  assert.equal(revoque.donnees.type, "lia");
+  assert.equal(revoque.donnees.sourcesWeb, undefined);
+  const nombre = appelsFournisseur.length;
+  assert.equal(nombre, 2);
+  assert.equal((await demander(question)).donnees.sourcesWeb, undefined);
+  assert.equal(appelsFournisseur.length, nombre, "pas d’appel après révocation");
 });
