@@ -123,8 +123,17 @@ test("Workers AI et Anthropic partagent les 1 000 tokens même après un timeout
   assert.equal(a.llm.quota.consommes, 1000);
   assert.equal(a.llm.repli, true);
   const b = await interrogerTuteur(env, session, { message: "un exemple", documents }, claude);
-  assert.equal(b.erreur, "quota-ou-en-cours");
+  assert.equal(b.erreur, "quota-session");
   assert.deepEqual(plafonds, [500, 500]);
+});
+
+test("une réservation déjà en cours n'est pas présentée comme un quota épuisé", async () => {
+  const { session } = await ouvrirSession();
+  await reserverTokens(env, session.id);
+  env.AI = { run: async () => assert.fail("pas d'appel concurrent") };
+  const b = await interrogerTuteur(env, session, { message: "un exemple", documents });
+  assert.equal(b.erreur, "generation-en-cours");
+  assert.equal(env.DB.sqlite.prepare("SELECT en_cours FROM sessions_llm_v2 WHERE id = ?").get(session.id).en_cours, 1);
 });
 
 test("sortie JSON invalide : consommation facturée avant le repli", async () => {

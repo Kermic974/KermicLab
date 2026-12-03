@@ -27,7 +27,8 @@ Le chat catalogue, Lia et le professeur direct sont trois parcours différents. 
 - [x] Pour une relance reconnue après une réponse de Lia, reprendre jusqu’à six allers-retours du fil actif et la dernière notion pertinente. Le contexte reste éphémère dans le navigateur, couvert par la session courante, filtré côté Worker et pseudonymisé avant le modèle. Il n’est partagé ni avec les agents d’avis ni avec le service Web ; il ne devient pas une source et n’est pas journalisé côté serveur. Un nouveau fil oublie ce contexte.
 - [x] N’essayer Lia qu’une fois par message avant le repli catalogue quand elle n’est pas exploitable.
 - [x] Sans source, demander un détail ciblé (notion, orientation, métier, accessibilité, projet ou lab) ; afficher qu’aucun agent n’a été consulté et garder la même clarification dans le journal. Pas d’appel au modèle, ni de débit du quota, ni d’avis inventé.
-- [ ] Réunir une recette à 3–5 tours, avec dialogue libre, erreur de fournisseur et nouveau fil, puis vérifier sur mobile et sur ordinateur avec un compte de test.
+- [x] Exécuter un parcours intégré sur ordinateur et mobile : vrai frontend et vrai Worker, compte fictif, SQLite en mémoire et modèle simulé. Couvrir l’orientation sans source, la reprise d’une notion, la réinitialisation du fil et le repli après synthèse invalide.
+- [x] Distinguer une génération déjà en cours d’un budget de session épuisé sur le tuteur et le cadrage d’idée, sans augmenter les budgets, réessayer ni changer les permissions.
 
 ### Lot conversationnel P1 : pertinence, consignes et performance
 - [x] Reconnaître une adresse initiale non ambiguë (« Clara, … ») ou un nom public en @mention. Ne pas interpréter un nom simplement cité comme un destinataire. Appliquer les limites de spécialité aux agents nommés et aux groupes ; contrôler la matière et le niveau d’un professeur quand la notion est connue.
@@ -37,7 +38,11 @@ Le chat catalogue, Lia et le professeur direct sont trois parcours différents. 
 
 Les lots Web A à E restent ouverts. La branche demeure en brouillon : ces premiers travaux conversationnels n’activent aucune fonctionnalité Web supplémentaire et ne justifient pas une fusion.
 
-### Recette conversationnelle à exécuter en préproduction
+### Recette conversationnelle locale et validation réelle
+
+Après `npm run build`, lancer `node --test tests/e2e/lia-integration.test.mjs` avec Chromium Playwright installé. Le test transporte les requêtes vers le Worker de cette branche en mémoire, avec un compte fictif ; aucune requête de test n’est adressée à KermicLab.online ni à un fournisseur de modèle. Il valide les interactions UI/API, pas la qualité d’un modèle ni les liaisons Cloudflare déployées.
+
+Aucune préproduction n’existe actuellement. Les étapes manuelles suivantes restent à jouer dans un environnement isolé si l’on veut qualifier un modèle ou le Web réel :
 
 Avec un compte de test autorisé, le Web désactivé et des messages fictifs uniquement :
 

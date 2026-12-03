@@ -365,8 +365,22 @@ test("quota 1 000 tokens persistant malgré un rechargement et une réinitialisa
   assert.equal((await chat({ message: "un exemple", langue: "fr", utiliserLlm: true })).donnees.llm.quota.consommes, 1000);
   const r = await chat({ message: "un exemple", langue: "fr", utiliserLlm: true });
   assert.equal(r.statut, 429);
+  assert.equal(r.donnees.code, "quota-session");
+  assert.match(r.donnees.texte, /budget de génération.*épuisé/);
   assert.equal(ai.appels.length, 2);
   assert.equal((await chat({ message: "sinus", langue: "fr", utiliserLlm: true })).donnees.type, "maquette");
+});
+
+test("chat : une génération réservée renvoie un message d’attente, pas un quota épuisé", async () => {
+  const ai = creerWorkersAI();
+  env.AI = ai;
+  await chat({ message: "sinus", langue: "fr", utiliserLlm: true });
+  env.DB.sqlite.exec("UPDATE sessions_llm_v2 SET en_cours = 1, reservation = 500, tokens_factures = 1000");
+  const r = await chat({ message: "un exemple", langue: "fr", utiliserLlm: true });
+  assert.equal(r.statut, 429);
+  assert.equal(r.donnees.code, "generation-en-cours");
+  assert.match(r.donnees.texte, /Une réponse est déjà en cours/);
+  assert.equal(ai.appels.length, 0);
 });
 
 test("configuration : budget de session et budget par appel réglés par LIMITE_TOKENS_SESSION et MAX_TOKENS_APPEL", async () => {
