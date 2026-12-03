@@ -1,3 +1,4 @@
+import { chercherWeb } from "./web-research.js";
 // Lia orchestratrice (sprint « Lia et l'équipe », lots 3 et 4, ADR 0049) : Lia répond à une question libre à partir
 // des pages de KermicLab et des données ouvertes des métiers, après avoir consulté 1 à 2 agents (professeurs, Métiers,
 // Orientation). Chaque agent donne un avis court, cité ; Lia écrit la réponse en citant passages (P…, M…) et avis
@@ -533,10 +534,15 @@ export async function traiterLia(requete, env, outils) {
   noterQualite({ module: "lia", statut: "valide" });
   journaliser({ type: "reponse", langue, routage: "lia", detail: `consultations-${consultes.length}` });
   const { segments, sources } = sourcesLia(documents, avis, resultat.segments, langue);
+  const sourcesWeb = corps?.rechercheWeb !== false
+    ? await chercherWeb(env, {
+      compteId: session.compteId, agentId: "lia", delegation: consultes.filter((id) => PROFS.has(id)), sujet: notionId, langue
+    }) : [];
   return {
     statut: 200,
     donnees: {
       type: "lia", agent: "lia", texte: segments.map((s) => s.texte).join(" "), segments, sources,
+      ...(sourcesWeb.length ? { sourcesWeb } : {}),
       avis: avis.map(({ id, agent, nom, avis: texte }) => ({ id, agent, nom, texte })),
       ...(notionId ? { notion: notionId } : {}), ...(actions.length ? { actions } : {}), ...fin
     }

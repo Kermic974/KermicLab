@@ -280,11 +280,11 @@ test("progression partagée (lot 9) : identifiants validés, part de chaque agen
 test("agents observés (ADR 0050) : exécutions par agent et version, passages Lia → agent, Modérateur ; aucun texte", async () => {
   const r = await demander({ message: "les fractions", langue: "fr" });
   assert.equal(r.statut, 200);
-  assert.match(r.donnees.llm.harness.versionAgent, /^1\.0\.0\+[0-9a-f]{12}$/);
+  assert.match(r.donnees.llm.harness.versionAgent, /^1\.1\.0\+[0-9a-f]{12}$/);
   await demander({ message: "je veux mourir", langue: "fr" });
   const executions = env.DB.sqlite.prepare("SELECT agent, statut, appels, version FROM executions_agents ORDER BY agent").all();
   assert.deepEqual(executions.map((e) => [e.agent, e.statut, e.appels]), [["lia", "valide", 1], ["moderateur", "intervention", 1], ["prof-college-maths", "valide", 1]]);
-  assert.ok(executions.every((e) => /^1\.0\.0\+[0-9a-f]{12}$/.test(e.version)));
+  assert.ok(executions.every((e) => /^\d+\.\d+\.\d+\+[0-9a-f]{12}$/.test(e.version)));
   assert.deepEqual(env.DB.sqlite.prepare("SELECT source, cible, type, n FROM passages_agents").all().map((p) => ({ ...p })), [{ source: "lia", cible: "prof-college-maths", type: "HANDOFF_TO", n: 1 }]);
   const tout = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM executions_agents").all()) + JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM passages_agents").all());
   assert.doesNotMatch(tout, /fractions|mourir|00000000-/);
@@ -340,4 +340,31 @@ test("Tuteur Labs (ADR 0050 §8) : lab ouvert → tuteur consulté, notion du la
   const inconnu = await demander({ message: "qu'est-ce que je peux essayer ici ?", langue: "fr", lab: "../secret" });
   assert.equal(inconnu.donnees.code, "lia-sans-source", "identifiant de lab inconnu : aucun contexte inventé");
   assert.equal(env.AI.appels.length, 0);
+});
+
+test("Lia applique les permissions du professeur consulté et sépare les liens Web du modèle", async () => {
+  env.DB.sqlite.exec(`
+    INSERT INTO reglages (cle, valeur) VALUES ('param:WEB_RESEARCH_ACTIF', 'true');
+    INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', 'parent', 'parent');
+    INSERT INTO familles_liens (enfant_id, parent_id, prenom, tranche_age, consentement_version, origine, recherche_web)
+      VALUES ('${COMPTE}', 'parent', 'A', '11-14', 'v', 'invitation', 1);
+    INSERT INTO web_research_profils VALUES ('${COMPTE}', 1, '{"lia":true,"prof-college-maths":true}');
+    INSERT INTO web_research_agents VALUES ('lia', 1), ('prof-college-maths', 0);
+    INSERT INTO web_research_listes VALUES ('global', 'lumni.fr', 'validee');
+  `);
+  const recherches = [];
+  env.WEB_RESEARCH_INDEX = { fetch: async (r) => {
+    recherches.push(await r.json());
+    return Response.json([{ url: "https://lumni.fr/ressource-test" }]);
+  } };
+  const question = { message: "Comment comprendre les fractions ?", langue: "fr", rechercheWeb: true };
+  const refuse = await demander(question);
+  assert.equal(refuse.donnees.type, "lia");
+  assert.equal(refuse.donnees.sourcesWeb, undefined);
+  assert.equal(recherches.length, 0);
+  env.DB.sqlite.exec("UPDATE web_research_agents SET internet = 1 WHERE agent = 'prof-college-maths'");
+  const autorise = await demander(question);
+  assert.equal(autorise.donnees.sourcesWeb[0].url, "https://lumni.fr/ressource-test");
+  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["lumni.fr"], limite: 4 }]);
+  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test/);
 });

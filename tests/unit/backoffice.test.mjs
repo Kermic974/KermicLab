@@ -336,6 +336,11 @@ test("non-conservation : aucun fragment d'une requête n'est stocké, quelle que
       await poster("/api/defi", { langue: "fr", matiere: message, niveau: message }, { cookie });
       await poster("/api/cahier", { langue: "fr", titre: message, notions: [message] }, { cookie });
       await poster("/api/equipe-professorale", { agent: "prof-cm2", langue: "fr", message, historique: [{ de: "eleve", texte: message }], notion: message }, { cookie });
+      await worker.fetch(new Request("https://api.kermiclab.test/api/compte-local/web-research/sources", {
+        method: "PUT", headers: { "content-type": "application/json", origin: ORIGINE },
+        body: JSON.stringify({ action: "proposer", domaine: message })
+      }), env, ctx);
+      await admin("PUT", "/web-research", { action: "liste", agent: "global", domaine: message, decision: "validee" });
       await poster("/api/relectures", { notion_id: "pythagore", decision: "conforme", commentaire: message, criteres: { exactitude: message }, empreinte: message, version: message });
       await worker.fetch(new Request("https://api.kermiclab.test/api/relectures", {
         method: "POST",
@@ -683,7 +688,7 @@ test("agents (ADR 0050) : registre versionné, ouverture et observation sans tex
   const d = (await admin("GET", "/agents?jours=7")).donnees;
   assert.equal(d.agents.length, 62);
   const lia = d.agents.find((a) => a.id === "lia");
-  assert.match(lia.version, /^1\.0\.0\+[0-9a-f]{12}$/);
+  assert.match(lia.version, /^1\.1\.0\+[0-9a-f]{12}$/);
   assert.equal(lia.ouvert, false, "LIA_IA_ACTIVE désactivée par défaut");
   assert.equal(d.agents.find((a) => a.id === "quotas").nature, "service");
   assert.deepEqual(d.observation, { jours: 7, executions: [], passages: [] });

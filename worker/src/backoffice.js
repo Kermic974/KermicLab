@@ -1,3 +1,4 @@
+import { etatAdminWeb, modifierAdminWeb } from "./web-research-admin.js";
 // API du back-office (ADR 0026), sous `/api/admin/`. Accès par clé partagée (`BACKOFFICE_JETON`, secret Cloudflare)
 // pendant la bêta : sans clé configurée, l'API répond 503 (fermée par défaut). Le contrôle par rôle des
 // fonctionnalités du site n'est pas appliqué (CONTROLE_ACCES_ACTIF à false) ; il est seulement préparé ici.
@@ -547,6 +548,14 @@ export async function gererApiAdmin(requete, env, { index, autoriser = () => tru
   const envEffectif = envAvecReglages(env, reglages);
   const corps = async () => lireCorps(requete);
   let m;
+
+  if (est("GET", "/web-research")) return json(await etatAdminWeb(envEffectif, entierBorne(url.searchParams.get("page"), 1, 1, 100000)));
+  if (est("PUT", "/web-research")) {
+    const c = await corps();
+    if (c.erreur) return c.erreur;
+    const statut = await modifierAdminWeb(env.DB, c.corps);
+    return statut === 200 ? json({ ok: true }) : erreur(statut === 404 ? "introuvable" : "corps-invalide", statut);
+  }
 
   if (est("GET", "/etat")) {
     const config = lireConfiguration(envEffectif);

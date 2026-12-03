@@ -822,6 +822,58 @@ async function ecranContenus() {
   ];
 }
 
+let pageSourcesWeb = 1;
+
+async function ecranRechercheWeb() {
+  const etat = await api("GET", `/web-research?page=${pageSourcesWeb}`);
+  const paginer = (delta) => {
+    pageSourcesWeb += delta;
+    return afficher("rechercheWeb");
+  };
+  const ecrire = (corps) => agir(() => api("PUT", "/web-research", corps), "Réglage enregistré.");
+  const actif = h("input", { type: "checkbox", checked: etat.actif });
+  const quota = h("input", { type: "number", min: 1, max: 30, value: etat.quota, required: true });
+  const general = h("form", { class: "admin-ligne", onsubmit: (ev) => {
+    ev.preventDefault();
+    void agir(() => api("PUT", "/harness/parametres", { valeurs: { WEB_RESEARCH_ACTIF: actif.checked, WEB_RESEARCH_APPELS_JOUR: Number(quota.value) } }), "Réglages enregistrés.");
+  } }, h("label", {}, actif, " Activer la recherche Web"),
+  h("label", {}, "Recherches par compte et par jour ", quota), h("button", { type: "submit" }, "Enregistrer"));
+
+  const agents = new Map(etat.agents.map((a) => [a.agent, a.internet === 1]));
+  const cases = etat.agentsDisponibles.map((agent) => h("label", {},
+    h("input", { type: "checkbox", checked: agents.get(agent), onchange: (ev) =>
+      ecrire({ action: "agent", agent, internet: ev.target.checked }) }), agent));
+
+  const portee = h("select", {}, ["global", ...etat.agentsDisponibles].map((id) => h("option", { value: id }, id)));
+  const domaine = h("input", { type: "text", required: true, maxlength: 253, spellcheck: "false" });
+  const interdiction = h("input", { type: "checkbox" });
+  portee.addEventListener("change", () => { interdiction.disabled = portee.value !== "global"; });
+  const liste = h("form", { class: "admin-ligne", onsubmit: (ev) => {
+    ev.preventDefault();
+    void ecrire({ action: "liste", agent: portee.value, domaine: domaine.value,
+      decision: !interdiction.disabled && interdiction.checked ? "interdite" : "validee" });
+  } }, h("label", {}, "Portée ", portee), h("label", {}, "Domaine ", domaine),
+  h("label", {}, interdiction, " Interdiction globale"), h("button", { type: "submit" }, "Enregistrer"));
+
+  const listeSources = h("ul", {}, etat.listes.map((l) => h("li", {},
+    `${l.portee} · ${l.domaine} · ${l.decision === "interdite" ? "Interdite" : "Validée"} `,
+    h("button", { type: "button", onclick: () => ecrire({ action: "liste", agent: l.portee, domaine: l.domaine, decision: "retiree" }) }, "Retirer"))));
+
+  const propositions = h("ul", {}, etat.propositions.map((p) => {
+    const decider = (decision) => ecrire({ action: "personnelle", compte: p.compte_id, domaine: p.domaine, decision });
+    return h("li", {}, `${p.domaine} · ${p.compte_id} `,
+      pastille(p.statut === "validee" ? "Validée" : "En attente", p.statut === "validee" ? "ok" : "attention"),
+      p.statut === "attente" ? h("button", { type: "button", onclick: () => decider("validee") }, "Valider") : null,
+      h("button", { type: "button", onclick: () => decider("refusee") }, "Refuser ou révoquer"));
+  }));
+  return [bloc("Activation et quota", general), bloc("Permissions des agents", h("div", { class: "admin-cases" }, cases)),
+    bloc("Listes de domaines", liste, listeSources), bloc("Sources personnelles", propositions,
+      h("div", { class: "admin-ligne" },
+        h("button", { type: "button", disabled: etat.page <= 1, onclick: () => paginer(-1) }, "Précédent"),
+        h("span", { text: `Page ${etat.page}` }),
+        h("button", { type: "button", disabled: !etat.suite, onclick: () => paginer(1) }, "Suivant")))];
+}
+
 async function ecranHarness() {
   const etat = await api("GET", "/harness");
   const modifies = new Map();
@@ -1872,6 +1924,7 @@ const ECRANS = {
   souscriptions: { titre: "Souscriptions", intro: "Composer les offres à partir des rôles, des fonctionnalités et des limites, et en estimer le coût et la marge.", rendre: ecranSouscriptions },
   cartographie: { titre: "Cartographie", intro: "Les 12 sphères, les agents et les ressources reliés par des relations typées : tout vient du graphe construit au build depuis les données réelles.", rendre: ecranCartographie },
   agents: { titre: "Agents", intro: "Le registre des agents par sphère : nature, statut, version, capacités, ouverture, exécutions et passages de relais.", rendre: ecranAgents },
+  rechercheWeb: { titre: "Recherche Web", intro: "Activation, quotas et validation des sources.", rendre: ecranRechercheWeb },
   harness: { titre: "Harness", intro: "Modèles, budgets de tokens, quotas et instructions.", rendre: ecranHarness },
   journal: { titre: "Journal", intro: "La trace des actions du back-office.", rendre: ecranJournal }
 };

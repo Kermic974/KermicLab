@@ -1,3 +1,4 @@
+import { parentRechercheWebVerifie } from "./web-research-profils.js";
 // Espace famille des comptes locaux (ADR 0029). Routes `/api/famille/…`, session porteuse du compte local (ADR 0024).
 //
 // - Un compte « parent » est un compte local dont le rôle (back-office, ADR 0026) donne la permission `famille`.
@@ -255,13 +256,13 @@ async function supprimerEnfant(env, parentId, enfantId, corps) {
 
 async function tableau(env, parentId, { quotaCahiers }) {
   const [{ results: liens }, { results: bilans }, { results: cahiers }] = await Promise.all([
-    env.DB.prepare("SELECT enfant_id, prenom, tranche_age, origine, lie_le FROM familles_liens WHERE parent_id = ? ORDER BY lie_le, rowid").bind(parentId).all(),
+    env.DB.prepare("SELECT enfant_id, prenom, tranche_age, origine, lie_le, recherche_web FROM familles_liens WHERE parent_id = ? ORDER BY lie_le, rowid").bind(parentId).all(),
     env.DB.prepare("SELECT b.enfant_id, b.bilan, b.maj_le FROM familles_bilans b JOIN familles_liens l ON l.enfant_id = b.enfant_id WHERE l.parent_id = ?").bind(parentId).all(),
     env.DB.prepare("SELECT * FROM familles_cahiers WHERE parent_id = ? AND statut <> 'archive' ORDER BY cree_le DESC LIMIT 100").bind(parentId).all()
   ]);
   const bilanDe = new Map((bilans ?? []).map((b) => [b.enfant_id, { bilan: validerBilan(lireJson(b.bilan)), maj: b.maj_le }]));
   const enfants = (liens ?? []).map((l) => ({
-    id: l.enfant_id, prenom: l.prenom, trancheAge: l.tranche_age, origine: l.origine, lieLe: l.lie_le,
+    id: l.enfant_id, prenom: l.prenom, trancheAge: l.tranche_age, origine: l.origine, lieLe: l.lie_le, rechercheWeb: l.recherche_web === 1,
     bilan: bilanDe.get(l.enfant_id)?.bilan ?? null, bilanMaj: bilanDe.get(l.enfant_id)?.maj ?? null,
     cahiers: (cahiers ?? []).filter((c) => c.enfant_id === l.enfant_id).map((c) => cahierPublic(c))
   }));
@@ -561,6 +562,24 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
   if (est("POST", "enfants")) {
     if (!autoriser(`famille:${ip}`)) return erreur("trop-de-tentatives", 429);
     return creerEnfant(env, moi, corps);
+  }
+  if (methode === "PUT" && (m = route.match(new RegExp(`^enfants/(${UUID})/web-research$`)))) {
+    if (typeof corps?.autorise !== "boolean") return erreur("corps-invalide", 400);
+    if (!autoriser(`famille-web-research:${moi}`)) return erreur("trop-de-tentatives", 429);
+    if (corps.autorise) {
+      if (!await parentRechercheWebVerifie(env.DB, moi)) return erreur("parent-non-verifie", 403);
+      if (!await reauthentifier(env, moi, corps)) return erreur("mot-de-passe-invalide", 403);
+    }
+    const id = m[1];
+    const valeur = Number(corps.autorise);
+    const [, resultat] = await env.DB.batch([
+      env.DB.prepare(`UPDATE web_research_profils SET internet = 0 WHERE compte_id = ?
+        AND EXISTS (SELECT 1 FROM familles_liens WHERE enfant_id = ? AND parent_id = ?
+          AND (? = 0 OR recherche_web = 0))`).bind(id, id, moi, valeur),
+      env.DB.prepare("UPDATE familles_liens SET recherche_web = ? WHERE enfant_id = ? AND parent_id = ?")
+        .bind(valeur, id, moi)
+    ]);
+    return resultat.meta.changes ? json({ autorise: corps.autorise }) : erreur("introuvable", 404);
   }
   if (methode === "POST" && (m = route.match(new RegExp(`^enfants/(${UUID})/(modifier|mot-de-passe|detacher|supprimer)$`)))) {
     const [, id, action] = m;
