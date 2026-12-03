@@ -91,6 +91,27 @@ test("choix des consultations : mentions d'abord, @tous par pertinence, inactifs
 
 });
 
+test("mention seule : aucun avis sans sujet compatible ; reprise par identifiant de notion, sans historique", async () => {
+  const contexte = { langue: "fr", message: "Bonjour !", mentionSeule: true, notion: "fractions",
+    historique: [{ question: "Détail privé fictif", reponse: "Réponse passée" }] };
+  for (const [notion, destinataires] of [[undefined, ["maths"]], ["fractions", ["svt"]], ["fractions", ["orientation"]],
+    ["fractions", ["tous"]], ["notion-inconnue", ["maths"]]]) {
+    const r = await demander({ ...contexte, notion, destinataires });
+    assert.equal(r.donnees.code, "lia-sans-source");
+    assert.deepEqual(r.donnees.destinataires.consultes, []);
+  }
+  assert.equal(env.AI.appels.length, 0);
+  const r = await demander({ ...contexte, destinataires: ["maths"] });
+  assert.equal(r.donnees.notion, "fractions");
+  assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+  assert.equal(r.donnees.sources[0].id, "fractions");
+  assert.equal(r.donnees.quota.utilisees, 1, "les clarifications ne consomment pas de quota");
+  assert.equal(env.AI.appels.length, 2);
+  assert.ok(env.AI.appels.every((a) => !a.user.includes("Détail privé fictif") && !a.user.includes("historique")));
+  const nouvelleQuestion = await demander({ ...contexte, destinataires: ["maths"], message: "Explique le théorème de Pythagore." });
+  assert.equal(nouvelleQuestion.donnees.notion, "pythagore", "la question explicite garde la priorité");
+});
+
 test("briques pures : avenir, fiche métier, validation des avis et de Lia, limite", () => {
   assert.equal(questionAvenir("Quel métier faire plus tard ?"), true);
   assert.equal(questionAvenir("c'est quoi une fraction ?"), false);

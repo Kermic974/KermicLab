@@ -383,7 +383,7 @@ async function offreDuCompte(env, compteId, { attributionDuCompte, chargerReglag
 const entier = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
 /**
- * Traitement de `POST /api/lia`. Corps : { message, langue, destinataires?, notion?, historique? }. `outils` : dépendances
+ * Traitement de `POST /api/lia`. Corps : { message, langue, destinataires?, notion?, historique?, mentionSeule? }. `outils` : dépendances
  * (session de compte local, attribution, réglages, accès, appel du modèle, catalogue, registre, routage, textes,
  * journal, compteurs de qualité). Codes d'erreur stables (`erreur`) ; jamais le texte de l'élève dans un journal.
  */
@@ -396,7 +396,7 @@ export async function traiterLia(requete, env, outils) {
   let corps;
   try { corps = await requete.json(); } catch { return refus(400, "requete-invalide"); }
   const langue = corps?.langue === "en" ? "en" : "fr";
-  const question = typeof corps?.message === "string" ? corps.message.replace(/[\u0000-\u001f\u007f]/g, " ").trim() : "";
+  let question = typeof corps?.message === "string" ? corps.message.replace(/[\u0000-\u001f\u007f]/g, " ").trim() : "";
   if (!question) return refus(400, "message-vide");
   if (question.split(/\s+/).filter(Boolean).length > MAX_MOTS_QUESTION_LIA) return refus(413, "trop-long", { max: MAX_MOTS_QUESTION_LIA, unite: "mots" });
 
@@ -427,8 +427,19 @@ export async function traiterLia(requete, env, outils) {
   // Contexte, sans modèle : notion routée par mots-clés ou notion ouverte (identifiant public), métiers repérés.
   const destinataires = validerDestinataires(corps?.destinataires, REGISTRE_AGENTS);
   const ids = new Set(entrees.map((e) => e.id));
+  const actifs = agentsConsultables(env, offre);
+  // Une mention sans texte peut reprendre un identifiant public du fil si un professeur demandé couvre la notion.
+  // Pas d'historique brut, pas de reprise implicite de l'onglet ou du lab ni de recherche Web pour ce relais.
+  const mentionSeule = corps?.mentionSeule === true && question === (langue === "en" ? "Hello!" : "Bonjour !");
+  const notionRelais = mentionSeule ? entrees.find((e) => e.id === corps?.notion && e.type === "notion") : null;
+  const relaisProfesseurs = destinataires.agents.every((id) => PROFS.has(id))
+    && destinataires.groupes.every((g) => g !== GROUPE_DEFAUT && membresDuGroupe(REGISTRE_AGENTS, g).some((id) => PROFS.has(id)));
+  const profsActifs = actifs.filter((id) => PROFS.has(id));
+  const relais = notionRelais && relaisProfesseurs && choisirConsultations({ destinataires, notion: notionRelais },
+    { actifs: profsActifs, max: config.MAX_CONSULTATIONS }).consultes.length > 0;
+  if (relais) question = langue === "en" ? "Could you explain the current topic?" : "Peux-tu expliquer la notion dont nous parlions ?";
   // Lab ouvert (Tuteur Labs) : à défaut de notion, sa première notion publiée sert de source.
-  const labId = labConnu(corps?.lab);
+  const labId = mentionSeule ? null : labConnu(corps?.lab);
   const notionLab = labId ? LABS[labId].notions.find((x) => ids.has(x)) ?? null : null;
   const notionOuverte = typeof corps?.notion === "string" && ids.has(corps.notion) ? corps.notion : null;
   const accessibilite = questionAccessibilite(question);
@@ -437,17 +448,16 @@ export async function traiterLia(requete, env, outils) {
   const requeteNotion = accessibilite && destinataires.agents.includes("conseiller-dys")
     ? question.normalize("NFC").replace(/\b(?:me|te|se|nous|vous)\s+g[êe]ne(?:nt)?\b/giu, " ")
     : question;
-  const notionId = routerLocal(requeteNotion) ?? notionOuverte ?? notionLab;
-  const historique = relanceLia(question) && (!notionOuverte || notionOuverte === notionId) ? historiqueLiaValide(corps?.historique) : [];
+  const notionId = mentionSeule ? (relais ? notionRelais.id : null) : routerLocal(requeteNotion) ?? notionOuverte ?? notionLab;
+  const historique = !mentionSeule && relanceLia(question) && (!notionOuverte || notionOuverte === notionId) ? historiqueLiaValide(corps?.historique) : [];
   const notion = notionId ? entrees.find((e) => e.id === notionId) : null;
   const metiers = cibleDuMessage(question, GUIDE_DONNEES.ciblage ?? {}).metiers.filter((id) => METIERS_AGENTS[id]);
   const documents = documentsLia(catalogue, { notion: notionId, metiers, langue, origine, nombre: config.DOCUMENTS_TUTEUR });
   const avenir = questionAvenir(question);
   const projet = questionProjet(question);
-  const actifs = agentsConsultables(env, offre);
   const { consultes: choisis, indisponibles, horsPerimetre } = choisirConsultations(
     { destinataires, notion, metiers, avenir, lab: labId, accessibilite, projet },
-    { actifs, max: config.MAX_CONSULTATIONS }
+    { actifs: relais ? profsActifs : actifs, max: config.MAX_CONSULTATIONS }
   );
 
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles, horsPerimetre };
@@ -572,7 +582,7 @@ export async function traiterLia(requete, env, outils) {
   noterQualite({ module: "lia", statut: "valide" });
   journaliser({ type: "reponse", langue, routage: "lia", detail: `consultations-${consultes.length}` });
   const { segments, sources } = sourcesLia(documents, avis, resultat.segments, langue);
-  const sourcesWeb = corps?.rechercheWeb !== false
+  const sourcesWeb = !mentionSeule && corps?.rechercheWeb !== false
     ? await chercherWeb(env, {
       compteId: session.compteId, agentId: "lia", delegation: consultes.filter((id) => PROFS.has(id)), sujet: notionId, langue
     }) : [];

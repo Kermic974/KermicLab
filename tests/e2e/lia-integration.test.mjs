@@ -98,6 +98,27 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     await envoyer("Lia, un autre exemple ?", /pas encore assez de contexte/);
     assert.equal(demandes.at(-1).corps.historique, undefined);
     assert.equal(demandes.at(-1).corps.notion, undefined);
+    // Le même groupe doit suivre deux notions différentes, et ne rien reprendre après remise à zéro.
+    for (const [question, notion] of [["Le théorème de Pythagore", "pythagore"], ["Les fractions", "fractions"]]) {
+      await champ.fill(question);
+      await champ.press("Enter");
+      await page.locator(`#fil [data-maquette="${notion}"]`).waitFor();
+      const debut = executions.length;
+      const relais = await envoyer("@maths", /une part sur quatre/);
+      assert.equal(demandes.at(-1).route, "/api/lia");
+      assert.equal(demandes.at(-1).corps.mentionSeule, true);
+      assert.equal(demandes.at(-1).corps.notion, notion);
+      assert.equal(demandes.at(-1).corps.historique, undefined);
+      assert.match(await relais.textContent(), /Maths, collège/);
+      assert.match(await relais.locator(".sources-lia a").first().getAttribute("href"), new RegExp(`/maquettes/${notion}\\b`));
+      assert.deepEqual(executions.slice(debut).map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+    }
+    await page.locator("#nouvelle-conversation-accueil").click();
+    const appels = executions.length;
+    await envoyer("@maths", /pas encore assez de contexte/);
+    assert.equal(demandes.at(-1).corps.notion, undefined);
+    assert.equal(executions.length, appels);
+
     await envoyer("Lia, explique-moi les fractions", /une part sur quatre/);
     invalide = true;
     reponse = await envoyer("Un autre exemple ?", /pas pu préparer une réponse fiable/);

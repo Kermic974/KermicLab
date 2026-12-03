@@ -53,3 +53,10 @@ Avec un compte de test autorisé, le Web désactivé et des messages fictifs uni
 5. Avec une indisponibilité du fournisseur simulée en environnement isolé, vérifier le repli catalogue sans seconde tentative Lia.
 
 Noter le commit, le contexte de test et le résultat de chaque étape. Les tests locaux avec modèle ou API simulés ne remplacent pas cette recette. Le workflow de la PR ne déploie pas de préproduction.
+
+
+## Recette conversationnelle : relais à un professeur
+
+Après une notion du catalogue ou une réponse de Lia ancrée dans une notion, une mention seule (par exemple `@maths`) reprend cette notion si un professeur demandé est actif et couvre sa matière et son niveau. Seul l’identifiant public de la notion est repris : pas de texte des échanges, ni de recherche Web pour ce relais. Sans notion compatible ou après « Nouvelle conversation », Lia demande une précision sans appel au modèle. Une nouvelle question explicite reste prioritaire.
+
+Le navigateur envoie les cookies pour `/api/lia` uniquement lorsque l’API est sur la même origine, comme en préproduction derrière Cloudflare Access. Une API sur une autre origine continue de ne recevoir que le jeton de compte, sans cookie du navigateur.
