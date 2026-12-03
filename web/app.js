@@ -6043,7 +6043,7 @@ function rendreUnivers() {
   $("#univers-accueil").hidden = false;
 }
 
-/** Équipe disponible (agents mentionnables), sous la question de l'onglet Discussions (ADR 0050 §8). */
+/** Équipe disponible (agents mentionnables), en haut de l'onglet Discussions (ADR 0050 §8). */
 function rendreHub() {
   const zone = $("#hub-equipe");
   if (!zone) return;

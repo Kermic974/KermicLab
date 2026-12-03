@@ -6,9 +6,9 @@
     "index.html": {
       "version": "1.148.1",
       "date": "2026-12-03",
-      "revision": "8cf63efce7251d9b4f77258a93abe7f431411bc1",
-      "squeletteSha256": "5f1516664eecd3f47e6bd0109c7c4bc06de564ed88658f28c14f94d3ffcbb32f",
-      "sourcesSha256": "a7d3cad5067692b8b5ff843b566db4636cebdf7f049c0389f027d497ed874b7c"
+      "revision": "fa7285b704998d56cd8a915db3576961e14c3123",
+      "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
+      "sourcesSha256": "e8ce81dce78ba7a346ecf10cd0fbea6ee6b223ba757b9d2df556085e5597722b"
     },
     "notion.html": {
       "version": "1.129.0",
@@ -41,9 +41,9 @@
     "inventaire.html": {
       "version": "1.148.1",
       "date": "2026-12-03",
-      "revision": "8cf63efce7251d9b4f77258a93abe7f431411bc1",
-      "squeletteSha256": "f924ef7f6e2a6f098f9e3226f283e59a3fe7dd5e98587c2d3607c4079096e2e0",
-      "sourcesSha256": "fe8d03bb91ad3cd42d0c35a90d13757942aebbaf5c50bc731b62941a17ff621e"
+      "revision": "fa7285b704998d56cd8a915db3576961e14c3123",
+      "squeletteSha256": "2a05bbeb35723055485b7f77340e579abc83da4739c0c4de4d7c9c159d992365",
+      "sourcesSha256": "bde7adb1c218190901d9acea5a3f5c5b0770cadad2f8c5381cd89d4f710a15b3"
     }
   },
   "historique": [
@@ -6330,16 +6330,16 @@
         "index.html": {
           "version": "1.148.1",
           "date": "2026-12-03",
-          "revision": "8cf63efce7251d9b4f77258a93abe7f431411bc1",
-          "squeletteSha256": "5f1516664eecd3f47e6bd0109c7c4bc06de564ed88658f28c14f94d3ffcbb32f",
-          "sourcesSha256": "a7d3cad5067692b8b5ff843b566db4636cebdf7f049c0389f027d497ed874b7c"
+          "revision": "fa7285b704998d56cd8a915db3576961e14c3123",
+          "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
+          "sourcesSha256": "e8ce81dce78ba7a346ecf10cd0fbea6ee6b223ba757b9d2df556085e5597722b"
         },
         "inventaire.html": {
           "version": "1.148.1",
           "date": "2026-12-03",
-          "revision": "8cf63efce7251d9b4f77258a93abe7f431411bc1",
-          "squeletteSha256": "f924ef7f6e2a6f098f9e3226f283e59a3fe7dd5e98587c2d3607c4079096e2e0",
-          "sourcesSha256": "fe8d03bb91ad3cd42d0c35a90d13757942aebbaf5c50bc731b62941a17ff621e"
+          "revision": "fa7285b704998d56cd8a915db3576961e14c3123",
+          "squeletteSha256": "2a05bbeb35723055485b7f77340e579abc83da4739c0c4de4d7c9c159d992365",
+          "sourcesSha256": "bde7adb1c218190901d9acea5a3f5c5b0770cadad2f8c5381cd89d4f710a15b3"
         }
       }
     }
