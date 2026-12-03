@@ -8,7 +8,7 @@ const MAX_OCTETS = 8192;
 const MAX_RESULTATS = 4;
 const DUREE_MS = 2500;
 
-async function politiqueDuCompte(env, compteId, agentId, delegation) {
+export async function politiqueDuCompte(env, compteId, agentId, delegation) {
   // D1 : une session commence sur le primaire pour chaque vérification, y compris après la réponse du service.
   const db = env.DB.withSession ? env.DB.withSession("first-primary") : env.DB;
   const config = lireConfiguration(await lireReglagesWeb(db));

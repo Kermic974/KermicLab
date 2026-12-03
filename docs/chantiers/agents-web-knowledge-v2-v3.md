@@ -12,7 +12,7 @@ Suite des PR #476, #479 et #482 (fusionnées) et de l’ADR 0051. Statut : spéc
 - [ ] Réévaluer les permissions plateforme/profil/agent/délégation avant et après chaque appel, y compris révocation concurrente; quotas atomiques et audit sans texte libre. Aucun contournement par cache.
 ## Lot C — Extraction et contexte (P0/P1)
 - [x] Prototyper hors réseau la sélection, la provenance, la validation des citations et le repli sur extraits fictifs. [Contrat et recette](agents-web-v2-cadre-de-lecture.md#prototype-de-recette-hors-réseau).
-- [ ] Qualifier cette chaîne via les routes de recette Lia et professeur avec un modèle simulé, sans lecture de page.
+- [x] Qualifier la composition d’un complément fictif avec les réponses des vraies routes Lia et professeur, sans réseau ni modification du contrat des routes. [Recette Worker](agents-web-v2-cadre-de-lecture.md#recette-sur-les-routes-worker).
 - [ ] Extraire du texte borné, sans scripts ni contenu actif; traiter toute source comme donnée non fiable, jamais comme instruction. Filtrer les contenus inadaptés et les données personnelles; empêcher les extraits de déclencher des outils ou de modifier les permissions. Sélectionner des passages pertinents et conserver URL canonique, titre, date de consultation et provenance.
 - [ ] Intégrer le contexte aux routes Lia et 22 professeurs via le skill mutualisé existant, préserver le catalogue et les limites du harness. Citer uniquement les sources effectivement consultées; distinguer faits, incertitudes et désaccords. Repli explicite sans Web en cas de refus, timeout ou absence de sources.
 ## Lot D — Recherche multi-sources (P2)
