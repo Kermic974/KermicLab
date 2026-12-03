@@ -1617,12 +1617,17 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   }
   const appels = [];
   let sansSource = false;
+  let echecLia = false;
   await page.route(`${api}/api/lia`, (route) => {
     appels.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
+    if (echecLia) return route.fulfill({
+      status: 503, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({ erreur: "lia-indisponible" })
+    });
     if (sansSource) return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
-        type: "conversation", intention: "lia-sans-source", code: "lia-sans-source",
+        type: "conversation", intention: "lia-sans-source", code: "lia-sans-source", clarification: "orientation",
         destinataires: { agents: ["conseiller-dys"], groupes: [], consultes: [], indisponibles: [], horsPerimetre: ["conseiller-dys"] },
         redirections: ["orientation", "metiers"], rappelOrientation: true
       })
@@ -1673,15 +1678,20 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.equal(await page.locator("#discussions-quota").isVisible(), true);
   // Mauvais agent : pas de faux avis, une clarification courte et des redirections directement actionnables.
   sansSource = true;
-  await page.fill("#question-accueil", "@conseiller-dys conseille-moi pour devenir ingénieur");
-  await page.press("#question-accueil", "Escape");
+  await page.fill("#question-accueil", "Conseiller accessibilité : conseille-moi pour devenir ingénieur");
   await page.press("#question-accueil", "Enter");
   await page.waitForTimeout(500);
   assert.equal(appels.length, 2, await page.locator("#fil").textContent());
   const redirection = page.locator("#fil li.reponse-lia").last();
   await page.waitForTimeout(100);
   assert.equal(await redirection.locator('[data-redirection-agent="orientation"]').count(), 1, await redirection.innerHTML());
-  assert.match(await redirection.textContent(), /n’a pas encore assez de contexte|concerne plutôt l’orientation/);
+  assert.deepEqual(appels[1].corps.destinataires, ["conseiller-dys"]);
+  assert.equal(appels[1].corps.message, "conseille-moi pour devenir ingénieur");
+  assert.match(await redirection.textContent(), /quel métier, quelle formation ou quelle matière/);
+  assert.match(await redirection.textContent(), /Aucun agent n’a été consulté/);
+  const dernier = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:conversations")).fils[0].messages.at(-1));
+  assert.match(dernier.texte, /Pour préciser ton orientation/, "le journal reprend la clarification affichée");
+
   assert.match(await redirection.textContent(), /je n’ai pas consulté.*Conseiller accessibilité/i);
   assert.equal(await redirection.locator(".avis-agent").count(), 0);
   assert.equal(await redirection.locator("text=ESSAIE PLUTÔT").count(), 0);
@@ -1696,7 +1706,30 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.deepEqual(suivi.actions.map((a) => [a.type, a.texte, a.agent, a.etat]), [["objectif", "Découvrir les statistiques cette semaine", "lia", "active"]]);
   assert.match(await page.locator('#mon-cap [data-cap="suivi"]').first().evaluate((b) => b.closest("li").textContent), /Objectif : Découvrir les statistiques/);
   await capturer(page, "chat-lia-consultations");
-  assert.deepEqual(erreurs.filter((e) => !/status of 404/.test(e)), []);
+  // Un nouveau fil ne réutilise ni la réponse sans source, ni l'ancienne discussion.
+  sansSource = false;
+  await page.fill("#question-accueil", "@avenir je veux devenir data analyst");
+  await page.press("#question-accueil", "Escape");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil li.reponse-lia").length === 3);
+  assert.equal(appels[2].corps.historique, undefined);
+  await page.fill("#question-accueil", "Un autre exemple ?");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil li.reponse-lia").length === 4);
+  assert.equal(appels[3].corps.historique[0].question, "je veux devenir data analyst");
+  assert.match(appels[3].corps.historique[0].reponse, /transforme des données/);
+  // Ici la relance suivante échoue ; le chat retombe sur son chemin catalogue sans rappeler Lia une seconde fois.
+  echecLia = true;
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({ type: "hors-catalogue", texte: "Essaie une notion du catalogue." })
+  }));
+  await page.fill("#question-accueil", "Pourquoi tu as choisi cet exemple ?");
+  await page.press("#question-accueil", "Enter");
+  await page.locator("#fil").getByText("Essaie une notion du catalogue.").waitFor();
+  assert.equal(appels.length, 5, "une seule tentative Lia par tour");
+  assert.equal(appels[4].corps.historique.length, 2);
+  assert.deepEqual(erreurs.filter((e) => !/status of (404|503)/.test(e)), []);
   await contexte.close();
 });
 
