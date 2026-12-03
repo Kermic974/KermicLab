@@ -47,7 +47,8 @@
    (statut « projet », toutes les fonctionnalités, 100 échanges par jour, gratuite) ; un agent dont la validation
    humaine est requise n'est servi qu'aux offres « projet » tant qu'il n'est pas dans `AGENTS_VALIDES`. La question à
    Lia et l'équipe disponible quittent l'accueil pour l'onglet **Discussions** (écran `#conversations`, entrée de
-   navigation « Discussions »), au-dessus du journal des conversations.
+   navigation « Discussions »). L'équipe disponible occupe toute la largeur en haut. Sur ordinateur, le journal
+   des conversations est à gauche du chat. Sur mobile, le journal s'ouvre dans une vue dédiée.
 9. **Carnet modifiable et immersion** (2026-12-01, demande du propriétaire) : le carnet d'orientation devient
    modifiable (`web/carnet.js`) — objectif, goûts et matières choisis dans des listes fixes, métiers suivis (actions de
    `web/suivi.js`), notes personnelles en texte libre **gardées sur l'appareil, jamais envoyées**. Les choix guidés

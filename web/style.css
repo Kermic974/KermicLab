@@ -1933,8 +1933,8 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .discussions-tete { display: flex; flex-direction: column; gap: 18px; width: 100%; }
 .discussions-tete[hidden] { display: none; }
 .messagerie:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
-.messagerie > .discussions-tete { order: 1; min-width: 0; }
-.messagerie-fils { order: 2; background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; min-width: 0; }
+.messagerie > .discussions-tete { min-width: 0; }
+.messagerie-fils { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; min-width: 0; }
 .messagerie-fils h2 { font-size: 1rem; margin-bottom: 12px; }
 .messagerie-fils .fils-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
 .messagerie .question-accueil { padding: 0; gap: 0; overflow: clip; }
@@ -1950,10 +1950,14 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 .messagerie[data-archive] #fil-accueil { display: none; }
 .messagerie .fil-messages .moi time { color: inherit; }
 .messagerie .messagerie-retour { display: none; }
+@media (width > 720px) {
+  .messagerie:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .messagerie > .hub-lia { grid-column: 1 / -1; }
+}
 @media (max-width: 720px) {
   .messagerie .messagerie-retour { display: inline-flex; min-height: 44px; align-items: center; }
   .messagerie:not([data-liste-mobile]) .messagerie-fils,
-  .messagerie[data-liste-mobile] .discussions-tete { display: none; }
+  .messagerie[data-liste-mobile] > :is(.hub-lia, .discussions-tete) { display: none; }
   .messagerie #messagerie-ouvrir { margin-bottom: 12px; }
   .messagerie #formulaire-accueil input { padding-inline: 5px; }
 }

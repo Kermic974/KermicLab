@@ -1529,18 +1529,20 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await page.fill("#question-accueil", "c'est quoi le sinus ?");
   await page.press("#question-accueil", "Enter");
   await page.locator("#fil li.maquette").waitFor({ state: "attached" });
-  // La question est posée depuis l'onglet Discussions : le journal est juste dessous.
+  // La question et le journal sont côte à côte sous l'équipe disponible.
   const ecran = page.locator("#conversations");
   await ecran.waitFor();
   assert.equal(new URL(page.url()).hash, "#conversations");
-  const geometrie = await page.evaluate(() => {
-    const chat = document.querySelector(".discussions-tete").getBoundingClientRect();
-    const liste = document.querySelector(".messagerie-fils").getBoundingClientRect();
-    const cadre = document.querySelector("#conversations").getBoundingClientRect();
-    return { chatLargeur: chat.width, chatBas: chat.bottom, listeHaut: liste.top, cadreLargeur: cadre.width };
-  });
-  assert.ok(geometrie.chatLargeur >= geometrie.cadreLargeur * 0.9, "le chat utilise toute la largeur disponible");
-  assert.ok(geometrie.listeHaut >= geometrie.chatBas - 1, "le cadre des conversations passe sous le chat");
+  const equipe = ecran.locator("#hub-lia");
+  await equipe.waitFor();
+  const [boiteEquipe, boiteListe, boiteChat] = await Promise.all([
+    equipe.boundingBox(), ecran.locator("#messagerie-fils").boundingBox(), ecran.locator(".discussions-tete").boundingBox()
+  ]);
+  assert.ok(boiteListe.x + boiteListe.width <= boiteChat.x, "le journal est à gauche du chat");
+  assert.ok(Math.abs(boiteListe.y - boiteChat.y) <= 1, "le journal et le chat sont sur la même rangée");
+  assert.ok(boiteEquipe.y + boiteEquipe.height <= boiteListe.y, "l'équipe est au-dessus de la rangée");
+  assert.ok(Math.abs(boiteEquipe.x - boiteListe.x) <= 1
+    && Math.abs(boiteEquipe.x + boiteEquipe.width - boiteChat.x - boiteChat.width) <= 1, "l'équipe couvre la largeur des deux cartes");
   const fils = ecran.locator(".fil-entree");
   assert.deepEqual(await fils.evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia", "prof-cm2"], "le plus récent en tête");
   assert.equal(await fils.first().getAttribute("aria-current"), "true");
@@ -1576,8 +1578,10 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await capturer(page, "conversations-1280");
   await page.setViewportSize({ width: 360, height: 760 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "pas de débordement à 360 px");
+  assert.ok((await equipe.boundingBox()).y < (await ecran.locator(".question-accueil").boundingBox()).y, "l'équipe est au-dessus du chat sur mobile");
   await capturer(page, "conversations-360");
   await page.click("#messagerie-retour");
+  assert.equal(await equipe.isHidden(), true, "le journal mobile s'affiche seul");
   await fils.first().click();
   await ecran.locator(".fil-entete h3").waitFor();
   await page.click("#messagerie-retour");
