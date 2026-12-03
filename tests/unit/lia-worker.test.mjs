@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { _reinitialiser, listeCatalogue } from "../../worker/src/index.js";
 import {
-  choisirConsultations, documentMetier, limiteLia, normaliserAvis, normaliserLia, questionAvenir, questionAccessibilite, questionProjet, cleQuotaLia
+  choisirConsultations, documentMetier, limiteLia, normaliserAvis, normaliserLia, questionAvenir, questionAccessibilite, questionProjet, cleQuotaLia, historiqueLiaValide
 } from "../../worker/src/lia-llm.js";
 import { REGISTRE_AGENTS } from "../../worker/src/generated/agents.js";
 import { validerDestinataires } from "../../web/agents.js";
@@ -143,6 +143,34 @@ test("question libre : un avis du professeur de la notion, puis Lia cite la page
   // Quota sans texte, sous une clé distincte de la conversation directe avec un professeur.
   const lignes = env.DB.sqlite.prepare("SELECT compte_id, echanges FROM equipe_llm_v2").all();
   assert.deepEqual(lignes.map((l) => [l.compte_id, l.echanges]), [[`lia:${COMPTE}`, 1]]);
+});
+
+test("Lia reprend deux tours sans transformer l'historique en source, ni le transmettre aux avis", async () => {
+  const historique = [];
+  for (const [message, reponse] of [
+    ["Explique-moi les fractions.", "Une fraction partage une unité en parts égales."],
+    ["Pourquoi tu as choisi cet exemple ?", "Le dessin permet de compter les parts."]
+  ]) {
+    const r = await demander({ message, notion: "fractions", historique });
+    assert.equal(r.donnees.type, "lia");
+    assert.equal(r.donnees.notion, "fractions");
+    historique.push({ question: message, reponse });
+  }
+  const r = await demander({ message: "Un autre exemple ?", notion: "fractions", historique });
+  assert.equal(r.donnees.type, "lia");
+  assert.deepEqual(JSON.parse(env.AI.appels.at(-1).user).historique, historique);
+  assert.doesNotMatch(env.AI.appels.at(-1).system, /Le dessin permet/);
+  assert.equal(JSON.parse(env.AI.appels.at(-2).user).historique, undefined);
+  assert.ok(r.donnees.sources.every((s) => ["maquette", "avis"].includes(s.type)));
+  await demander({ message: "Explique-moi les fractions.", historique });
+  assert.equal(JSON.parse(env.AI.appels.at(-1).user).historique, undefined, "nouveau sujet : pas d'ancien dialogue");
+});
+
+test("l'historique Lia est borné et rejette les tours incomplets, trop longs ou contenant une coordonnée", () => {
+  const bon = { question: "Donne un indice sur les fractions.", reponse: "Dessine les parts égales." };
+  assert.deepEqual(historiqueLiaValide(Array(8).fill(bon)), Array(6).fill(bon));
+  assert.deepEqual(historiqueLiaValide([bon, { ...bon, question: "Voici mon email : eleve@example.com" }, { ...bon, reponse: "x".repeat(601) }]), [bon]);
+  assert.deepEqual(historiqueLiaValide([{ question: "Bonjour" }, null]), []);
 });
 
 test("modèle et expérience changent avec la souscription sans ouvrir le socle de sécurité", async () => {

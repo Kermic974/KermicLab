@@ -1613,8 +1613,13 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   }
   const appels = [];
   let sansSource = false;
+  let echecLia = false;
   await page.route(`${api}/api/lia`, (route) => {
     appels.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
+    if (echecLia) return route.fulfill({
+      status: 503, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({ erreur: "lia-indisponible" })
+    });
     if (sansSource) return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
@@ -1692,7 +1697,30 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.deepEqual(suivi.actions.map((a) => [a.type, a.texte, a.agent, a.etat]), [["objectif", "Découvrir les statistiques cette semaine", "lia", "active"]]);
   assert.match(await page.locator('#mon-cap [data-cap="suivi"]').first().evaluate((b) => b.closest("li").textContent), /Objectif : Découvrir les statistiques/);
   await capturer(page, "chat-lia-consultations");
-  assert.deepEqual(erreurs.filter((e) => !/status of 404/.test(e)), []);
+  // Un nouveau fil ne réutilise ni la réponse sans source, ni l'ancienne discussion.
+  sansSource = false;
+  await page.fill("#question-accueil", "@avenir je veux devenir data analyst");
+  await page.press("#question-accueil", "Escape");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil li.reponse-lia").length === 3);
+  assert.equal(appels[2].corps.historique, undefined);
+  await page.fill("#question-accueil", "Un autre exemple ?");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil li.reponse-lia").length === 4);
+  assert.equal(appels[3].corps.historique[0].question, "je veux devenir data analyst");
+  assert.match(appels[3].corps.historique[0].reponse, /transforme des données/);
+  // Ici la relance suivante échoue ; le chat retombe sur son chemin catalogue sans rappeler Lia une seconde fois.
+  echecLia = true;
+  await page.route(`${api}/api/chat`, (route) => route.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": serveur.url, "access-control-allow-credentials": "true" },
+    body: JSON.stringify({ type: "hors-catalogue", texte: "Essaie une notion du catalogue." })
+  }));
+  await page.fill("#question-accueil", "Pourquoi tu as choisi cet exemple ?");
+  await page.press("#question-accueil", "Enter");
+  await page.locator("#fil").getByText("Essaie une notion du catalogue.").waitFor();
+  assert.equal(appels.length, 5, "une seule tentative Lia par tour");
+  assert.equal(appels[4].corps.historique.length, 2);
+  assert.deepEqual(erreurs.filter((e) => !/status of (404|503)/.test(e)), []);
   await contexte.close();
 });
 

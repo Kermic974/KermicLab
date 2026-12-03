@@ -17,6 +17,7 @@ import * as trophees from "./trophees.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
+import { MAX_TOURS_LIA, MAX_CARACTERES_TOUR_LIA, relanceLia } from "./continuite-lia.js";
 import * as positionnement from "./positionnement.js";
 import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
@@ -46,7 +47,7 @@ import * as entretien from "./entretien-orientation.js";
 const $ = (s) => document.querySelector(s);
 const etat = {
   config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true,
-  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false,
+  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false, contexteLia: null,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -4862,10 +4863,11 @@ function rafraichirBienvenue() {
 
 /**
  * Repart d'un fil vierge (message d'accueil et suggestions). Côté serveur, rien n'est effacé : le quota IA
- * de la session reste décompté, et aucun historique n'est envoyé au modèle de toute façon.
+ * de la session reste décompté. Le contexte éphémère de Lia, lui, est oublié.
  */
 function nouvelleConversation() {
   if (etat.envoiEnCours) return;
+  etat.contexteLia = null;
   $("#fil").replaceChildren();
   ajouterBienvenue();
   if (!$("#fil-accueil").hidden) {
@@ -6393,6 +6395,13 @@ function blocDonneesConversations() {
 
 /* ---------- Lia orchestratrice (sprint « Lia et l'équipe », lot 3, ADR 0049) ---------- */
 
+/** Ne pas réutiliser le contexte entre deux sessions ou après avoir coupé l'IA. */
+function contexteLiaCourant() {
+  const jeton = jetonCompte();
+  if (!jeton || !etat.llmActif || etat.contexteLia?.jeton !== jeton) etat.contexteLia = null;
+  return etat.contexteLia;
+}
+
 /** Lia peut-elle répondre avec l'IA pour ce visiteur : service ouvert, compte local connecté, « Utiliser l'IA » coché ? */
 const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true && Boolean(jetonCompte());
 
@@ -6401,19 +6410,36 @@ const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true &&
  * chat garde sa réponse sans IA (abonnement requis, quota, service indisponible, aucune source).
  */
 async function demanderLia(message, destinataires) {
+  const jeton = jetonCompte();
+  const contexte = contexteLiaCourant();
+  const relance = Boolean(contexte && relanceLia(message));
+  const notion = relance && contexte.notion ? contexte.notion : etat.notionCourante;
   try {
     const r = await fetch(urlApi("/api/lia"), {
       method: "POST", credentials: "omit", cache: "no-store",
-      headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
+      headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
       body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...progressionAPartager(),
-        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        ...(typeof notion === "string" && IDENTIFIANT_NOTION.test(notion) ? { notion } : {}),
+        ...(relance && contexte.tours.length ? { historique: contexte.tours } : {}),
         ...(labRecent() ? { lab: labRecent() } : {}) })
     });
     const donnees = await r.json().catch(() => null);
     // Raison d'un refus (abonnement requis, quota…), pour l'expliquer au lieu de répondre seule sans le dire.
     etat.liaDerniereErreur = !r.ok || !donnees ? donnees?.erreur ?? "indisponible" : donnees.erreur ?? null;
     if (!r.ok || !donnees || donnees.erreur) return null;
+    if (donnees.type === "lia" && typeof donnees.texte === "string" && jeton && jeton === jetonCompte() && etat.llmActif) {
+      const notionRetournee = typeof donnees.notion === "string" && IDENTIFIANT_NOTION.test(donnees.notion) ? donnees.notion : null;
+      etat.contexteLia = {
+        jeton,
+        notion: notionRetournee,
+        tours: [...(relance && notionRetournee === contexte.notion ? contexte.tours : []), {
+          question: message.slice(0, MAX_CARACTERES_TOUR_LIA), reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA)
+        }].slice(-MAX_TOURS_LIA)
+      };
+    } else {
+      etat.contexteLia = null;
+    }
     return ["lia", "moderation"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
   } catch {
     etat.liaDerniereErreur = "reseau";
@@ -7332,8 +7358,10 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     // « Présente-toi » adressé à un agent (ADR 0050 §9) : sa fiche répond, sans modèle ni appel au Worker.
     const presente = agentAPresenter(message, destinataires);
     if (presente) { attente.remove(); afficherPresentation(presente, question); return; }
-    // Lia orchestratrice (lot 3) : directement pour une mention explicite, sinon après une réponse sans page.
-    if (Array.isArray(destinataires) && destinataires.length && liaIaPossible()) {
+    // Priorité au catalogue, sauf mention explicite ou reprise du dernier échange avec Lia.
+    const contexte = contexteLiaCourant();
+    const dejaTentee = Boolean(liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte && relanceLia(message))));
+    if (dejaTentee) {
       const lia = await demanderLia(message, destinataires);
       if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
     }
@@ -7350,10 +7378,11 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
         ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
     });
     const donnees = await r.json();
-    if (donnees.type === "hors-catalogue" && liaIaPossible()) {
+    if (!dejaTentee && donnees.type === "hors-catalogue" && liaIaPossible()) {
       const lia = await demanderLia(message, destinataires);
       if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
     }
+    etat.contexteLia = null;
     attente.remove();
     noterEchange(question, donnees);
     if (donnees.type === "moderation") {
@@ -7533,6 +7562,7 @@ async function demarrer() {
   void chargerStatutLlm();
   $("#llm-actif").addEventListener("change", (e) => {
     etat.llmActif = e.currentTarget.checked;
+    if (!etat.llmActif) etat.contexteLia = null;
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });

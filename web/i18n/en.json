@@ -178,7 +178,7 @@
   "llmToggleLabel": "Use AI",
   "llmStatutChargement": "Checking availability…",
   "llmStatutIndisponible": "AI is disabled or unavailable on this site",
-  "llmStatutActif": "AI is enabled for this session",
+  "llmStatutActif": "AI is enabled for this session. On a follow-up, Lia may use up to six earlier exchanges from this chat.",
   "llmStatutInactif": "AI is disabled for this session",
   "ouvrirPage": "Show the page full screen, without leaving KermicLab",
   "pleinEcran": "Enlarge",

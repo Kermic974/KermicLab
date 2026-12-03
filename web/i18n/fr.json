@@ -178,7 +178,7 @@
   "llmToggleLabel": "Utiliser l’IA",
   "llmStatutChargement": "Vérification de la disponibilité…",
   "llmStatutIndisponible": "IA désactivée ou indisponible sur ce site",
-  "llmStatutActif": "L’IA est activée pour cette session",
+  "llmStatutActif": "L’IA est activée pour cette session. Pour une relance, Lia peut utiliser jusqu’à six échanges précédents de ce fil.",
   "llmStatutInactif": "L’IA est désactivée pour cette session",
   "ouvrirPage": "Afficher la page sur tout l'écran, sans quitter KermicLab",
   "pleinEcran": "Agrandir",

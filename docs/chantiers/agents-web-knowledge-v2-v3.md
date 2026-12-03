@@ -18,3 +18,20 @@ Suite des PR #476 et #479 et de l’ADR 0051. Statut : spécification proposée,
 
 ## Critère de livraison
 Une CI verte ne suffit pas : démontrer une réponse réellement enrichie par des extraits de sources autorisées et traçables, pour Lia et les professeurs, avec refus et révocation effectifs. Les lots ci-dessus restent à coder et valider; ce document ne constitue pas une implémentation fonctionnelle.
+
+## Conclusions de l’audit conversationnel du 3 décembre
+
+Le chat catalogue, Lia et le professeur direct sont trois parcours différents. Le catalogue privilégie une fiche connue ; Lia synthétise des avis mais ne reprenait pas le fil ; le professeur a un historique borné et ne transmet que la dernière question lors d’un changement d’interlocuteur. Augmenter le modèle, le budget ou le nombre d’avis ne corrige pas ces ruptures. L’index V1 renvoie des liens après la génération : il n’apporte pas de documents à Lia avant sa réponse. Ces problèmes doivent être traités et mesurés indépendamment du Web V2/V3.
+
+### Lot conversationnel P0 : reprise du fil et repli
+- [x] Pour une relance reconnue après une réponse de Lia, reprendre jusqu’à six allers-retours du fil actif et la dernière notion pertinente. Le contexte reste éphémère dans le navigateur, couvert par la session courante, filtré côté Worker et pseudonymisé avant le modèle. Il n’est partagé ni avec les agents d’avis ni avec le service Web ; il ne devient pas une source et n’est pas journalisé côté serveur. Un nouveau fil oublie ce contexte.
+- [x] N’essayer Lia qu’une fois par message avant le repli catalogue quand elle n’est pas exploitable.
+- [ ] Quand les sources manquent, clarifier le sujet ou proposer un point d’appui vérifié, sans fabriquer de réponse ni annoncer une consultation qui n’a pas eu lieu.
+- [ ] Réunir une recette à 3–5 tours, avec dialogue libre, erreur de fournisseur et nouveau fil, puis vérifier sur mobile et sur ordinateur avec un compte de test.
+
+### Lot conversationnel P1 : pertinence, consignes et performance
+- [ ] Vérifier la matière et le niveau des agents explicitement demandés ; expliquer une non-consultation. Ne pas confondre « discuter avec », « recevoir un avis » et « ouvrir une fiche ».
+- [ ] Distinguer une demande d’explication d’une demande de faire le devoir. Aligner la longueur affichée sur celle réellement utile par classe. Réserver les citations aux affirmations vérifiables, sans les inventer pour les questions de clarification.
+- [ ] Évaluer 0, 1 puis 2 avis à modèle constant et mesurer la latence et les replis. Tester séparément la continuité avec le Web désactivé et la pertinence des citations avec le Web activé. Aucun changement de modèle, d’autorisation ou de quota n’est inclus dans le premier incrément.
+
+Les lots Web A à E restent ouverts. La branche demeure en brouillon : ces premiers travaux conversationnels n’activent aucune fonctionnalité Web supplémentaire et ne justifient pas une fusion.
