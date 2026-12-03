@@ -1,6 +1,6 @@
 // Prototype V2 hors ligne. Non importé par les routes du Worker.
 // Corpus, contexte et politique sont fournis par le serveur de recette, jamais par un élève.
-import { politiqueWeb, urlWebAutorisee } from "../../worker/src/web-research-policy.js";
+import { urlWebAutorisee } from "../../worker/src/web-research-policy.js";
 
 const HOTE_FICTIF = "sources-recette.example.org";
 const DROIT_FICTIF = "fixture-interne";
@@ -51,10 +51,9 @@ export async function enrichirDepuisExtraitsFictifs({
   const { notion, langue, niveau, agentId } = contexte;
   const portee = Object.freeze({ agentId, delegation: Object.freeze([...contexte.delegation]) });
   const cadre = { notion, langue, niveau };
-  const politiqueCourante = async () => politiqueWeb({ ...await relirePolitique(portee), ...portee });
   try {
-    const politique = await politiqueCourante();
-    if (!politique.autorise) return repli();
+    const politique = await relirePolitique(portee);
+    if (politique?.autorise !== true) return repli();
     const maintenant = horloge();
     const idsVus = new Set();
     const extraits = [];
@@ -77,7 +76,7 @@ export async function enrichirDepuisExtraitsFictifs({
     const cites = sortie.citations.map((id) => extraits.find((source) => source.id === id));
     if (cites.some((source) => !source)) return repli();
     // Toute source mise à disposition de la synthèse compte, même si elle n'a pas été citée.
-    const recente = await politiqueCourante();
+    const recente = await relirePolitique(portee);
     const restitution = horloge();
     if (!extraits.every((source) => sourceValide(source, cadre, recente, restitution))) return repli();
     return {

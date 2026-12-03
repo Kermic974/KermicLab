@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { enrichirDepuisExtraitsFictifs } from "../../scripts/lib/web-extraits-recette.mjs";
 
+import { politiqueWeb } from "../../worker/src/web-research-policy.js";
+
 const hote = "sources-recette.example.org";
 const date = "2026-12-03T00:00:00.000Z";
 const maintenant = Date.parse(date);
@@ -27,7 +29,7 @@ function scenario(agentId = "lia", delegation = []) {
     relirePolitique: async (portee) => {
       assert.deepEqual(portee, { agentId, delegation });
       lectures++;
-      return etat;
+      return politiqueWeb({ ...etat, ...portee });
     },
     synthetiser: async (donnees) => {
       appels++;
