@@ -17,7 +17,6 @@ import * as trophees from "./trophees.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
-import { MAX_TOURS_LIA, MAX_CARACTERES_TOUR_LIA, relanceLia } from "./continuite-lia.js";
 import * as positionnement from "./positionnement.js";
 import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
@@ -47,7 +46,7 @@ import * as entretien from "./entretien-orientation.js";
 const $ = (s) => document.querySelector(s);
 const etat = {
   config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true,
-  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false, contexteLia: null,
+  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -4863,11 +4862,10 @@ function rafraichirBienvenue() {
 
 /**
  * Repart d'un fil vierge (message d'accueil et suggestions). Côté serveur, rien n'est effacé : le quota IA
- * de la session reste décompté. Le contexte éphémère de Lia, lui, est oublié.
+ * de la session reste décompté, et aucun historique n'est envoyé au modèle de toute façon.
  */
 function nouvelleConversation() {
   if (etat.envoiEnCours) return;
-  etat.contexteLia = null;
   $("#fil").replaceChildren();
   ajouterBienvenue();
   if (!$("#fil-accueil").hidden) {
@@ -4930,10 +4928,7 @@ function noteDestinataires(destinataires) {
   }
   const noms = [...(destinataires.agents ?? []).map((id) => libelleMention({ type: "agent", id }).nom),
     ...(destinataires.groupes ?? []).map((id) => libelleMention({ type: "groupe", id }).nom)].join(", ");
-  if (consultes.size) {
-    const nomsConsultes = [...consultes].map((id) => libelleMention({ type: "agent", id }).nom).join(", ");
-    bloc.append(element("span", { texte: t("mentionsConsultes", { noms: nomsConsultes }) }));
-  }
+  if (consultes.size) bloc.append(element("span", { texte: t("mentionsConsultes", { noms }) }));
   else {
     const raison = raisonSansAgent();
     bloc.append(element("span", { texte: t("mentionsLiaSeuleRaison", { noms, raison: t(raison.cle) }) }));
@@ -6398,13 +6393,6 @@ function blocDonneesConversations() {
 
 /* ---------- Lia orchestratrice (sprint « Lia et l'équipe », lot 3, ADR 0049) ---------- */
 
-/** Ne pas réutiliser le contexte entre deux sessions ou après avoir coupé l'IA. */
-function contexteLiaCourant() {
-  const jeton = jetonCompte();
-  if (!jeton || !etat.llmActif || etat.contexteLia?.jeton !== jeton) etat.contexteLia = null;
-  return etat.contexteLia;
-}
-
 /** Lia peut-elle répondre avec l'IA pour ce visiteur : service ouvert, compte local connecté, « Utiliser l'IA » coché ? */
 const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true && Boolean(jetonCompte());
 
@@ -6412,40 +6400,20 @@ const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true &&
  * Question envoyée à Lia (POST /api/lia, jeton du compte local) : la réponse si elle est exploitable, sinon null et le
  * chat garde sa réponse sans IA (abonnement requis, quota, service indisponible, aucune source).
  */
-async function demanderLia(message, destinataires, mentionSeule = false) {
-  const jeton = jetonCompte();
-  const contexte = contexteLiaCourant();
-  const relance = Boolean(!mentionSeule && contexte?.tours.length && relanceLia(message));
-  const notion = mentionSeule ? contexte?.notion : relance && contexte.notion ? contexte.notion : etat.notionCourante;
+async function demanderLia(message, destinataires) {
   try {
     const r = await fetch(urlApi("/api/lia"), {
-      // Recette sous Access : cookies même origine seulement ; aucun cookie vers l'API sur une autre origine.
-      method: "POST", credentials: "same-origin", cache: "no-store",
-      headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
+      method: "POST", credentials: "omit", cache: "no-store",
+      headers: { "content-type": "application/json", authorization: `Bearer ${jetonCompte()}` },
       body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
-        ...(mentionSeule ? { mentionSeule: true } : {}),
         ...progressionAPartager(),
-        ...(typeof notion === "string" && IDENTIFIANT_NOTION.test(notion) ? { notion } : {}),
-        ...(relance && contexte.tours.length ? { historique: contexte.tours } : {}),
-        ...(!mentionSeule && labRecent() ? { lab: labRecent() } : {}) })
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        ...(labRecent() ? { lab: labRecent() } : {}) })
     });
     const donnees = await r.json().catch(() => null);
     // Raison d'un refus (abonnement requis, quota…), pour l'expliquer au lieu de répondre seule sans le dire.
     etat.liaDerniereErreur = !r.ok || !donnees ? donnees?.erreur ?? "indisponible" : donnees.erreur ?? null;
     if (!r.ok || !donnees || donnees.erreur) return null;
-    if (donnees.type === "lia" && typeof donnees.texte === "string" && jeton && jeton === jetonCompte() && etat.llmActif) {
-      const notionRetournee = typeof donnees.notion === "string" && IDENTIFIANT_NOTION.test(donnees.notion) ? donnees.notion : null;
-      etat.contexteLia = {
-        jeton,
-        notion: notionRetournee,
-        tours: mentionSeule ? (notionRetournee === contexte?.notion ? contexte?.tours ?? [] : [])
-          : [...(relance && notionRetournee === contexte.notion ? contexte.tours : []), {
-          question: message.slice(0, MAX_CARACTERES_TOUR_LIA), reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA)
-        }].slice(-MAX_TOURS_LIA)
-      };
-    } else {
-      etat.contexteLia = null;
-    }
     return ["lia", "moderation"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
   } catch {
     etat.liaDerniereErreur = "reseau";
@@ -6536,24 +6504,11 @@ function carteActionsSuivi(actions, agent, sources = []) {
   return bloc;
 }
 
-const CLARIFICATIONS_LIA = new Map([
-  ["orientation", "liaClarifierAvenir"], ["metier", "liaClarifierMetier"], ["accessibilite", "liaClarifierAccessibilite"],
-  ["projet", "liaClarifierProjet"], ["lab", "liaClarifierLab"]
-]);
-
-function cleRepliLia(donnees) {
-  if (donnees.code === "lia-sans-source") {
-    return CLARIFICATIONS_LIA.get(donnees.clarification)
-      ?? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet");
-  }
-  return donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli";
-}
-
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
 function afficherReponseLia(question, donnees) {
   if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
   if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
-  noterEchange(question, { ...donnees, texte: donnees.texte ?? t(cleRepliLia(donnees)) });
+  noterEchange(question, { ...donnees, texte: donnees.texte ?? t("liaRepli") });
   if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
   ajouterReponseLia(donnees);
   appliquerResultat(progression.enregistrerQuestion(etat.progres));
@@ -6588,7 +6543,10 @@ function ajouterReponseLia(donnees) {
   const { li, bulle } = creerMessage();
   li.classList.add("reponse-lia");
   const repli = donnees.type !== "lia";
-  bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
+  const cleRepli = donnees.code === "lia-sans-source"
+    ? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet")
+    : donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli";
+  bulle.append(repli ? element("p", { classe: "texte", cle: cleRepli })
     : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
   if (ecoute) bulle.append(ecoute);
@@ -6616,9 +6574,6 @@ function ajouterReponseLia(donnees) {
       noms: horsPerimetre.map((id) => libelleMention({ type: "agent", id }).nom).join(", ")
     }) }));
   }
-  if (donnees.code === "lia-sans-source") {
-    bulle.append(element("p", { classe: "doux petit", cle: "liaConsultationSansSource" }));
-  }
   const redirections = (Array.isArray(donnees.redirections) ? donnees.redirections : []).filter((id) => ficheAgent(id)).slice(0, 2);
   if (redirections.length) {
     const bloc = element("div", { classe: "puces", attributs: { "aria-label": t("liaRedirectionTitre") } });
@@ -6631,7 +6586,7 @@ function ajouterReponseLia(donnees) {
         etat.agentImmersif = id;
         rendreImmersion();
         const fiche = ficheAgent(id);
-        const champ = $("#question-accueil").getClientRects().length > 0 ? $("#question-accueil") : $("#question");
+        const champ = $("#question-accueil");
         champ.value = `@${fiche.mention} `;
         champ.dispatchEvent(new Event("input", { bubbles: true }));
         champ.focus();
@@ -6694,13 +6649,12 @@ const optionsMentions = () => ({
 
 /**
  * Question saisie avec d'éventuelles @mentions : le fil montre le texte tel quel ; le serveur reçoit le texte sans les
- * mentions et les destinataires reconnus (validés de son côté). Une mention seule peut relayer le sujet du fil.
+ * mentions et les destinataires reconnus (validés de son côté). Une mention seule vaut une salutation.
  */
 function preparerEnvoi(saisie, mentions) {
   const analyse = mentions?.analyser();
   if (!analyse?.explicite) return { affiche: saisie, message: saisie };
-  return { affiche: saisie, message: analyse.texte || t("mentionsBonjour"), mentionSeule: !analyse.texte,
-    destinataires: [...analyse.agents, ...analyse.groupes] };
+  return { affiche: saisie, message: analyse.texte || t("mentionsBonjour"), destinataires: [...analyse.agents, ...analyse.groupes] };
 }
 
 /**
@@ -7364,10 +7318,9 @@ function ouvrirCatalogue() { naviguer("education"); }
 
 /* ---------- Échanges avec l'API ---------- */
 
-async function envoyer(question, { dejaAffichee = false, message = question, destinataires = null, mentionSeule = false } = {}) {
+async function envoyer(question, { dejaAffichee = false, message = question, destinataires = null } = {}) {
   if (etat.envoiEnCours) return;
   etat.envoiEnCours = true;
-  etat.liaDerniereErreur = null;
   document.body.classList.add("occupe");
   if (!dejaAffichee) ajouterQuestion(question);
   const attente = ajouterAttente();
@@ -7379,11 +7332,9 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     // « Présente-toi » adressé à un agent (ADR 0050 §9) : sa fiche répond, sans modèle ni appel au Worker.
     const presente = agentAPresenter(message, destinataires);
     if (presente) { attente.remove(); afficherPresentation(presente, question); return; }
-    // Priorité au catalogue, sauf mention explicite ou reprise du dernier échange avec Lia.
-    const contexte = contexteLiaCourant();
-    const dejaTentee = Boolean(liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte?.tours.length && relanceLia(message))));
-    if (dejaTentee) {
-      const lia = await demanderLia(message, destinataires, mentionSeule);
+    // Lia orchestratrice (lot 3) : directement pour une mention explicite, sinon après une réponse sans page.
+    if (Array.isArray(destinataires) && destinataires.length && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires);
       if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
     }
     const r = await fetch(`${etat.config.apiUrl}/api/chat`, {
@@ -7394,19 +7345,15 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
       body: JSON.stringify({ message, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
         // Sprint « Lia et l'équipe » : agents et groupes mentionnés (identifiants publics du registre).
         ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
-        ...(!mentionSeule && typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        ...(typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
         // Lia V3 : un profil adulte reçoit aussi les repères nationaux (« Le savais-tu ? »).
         ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
     });
     const donnees = await r.json();
-    if (!dejaTentee && donnees.type === "hors-catalogue" && liaIaPossible()) {
-      const lia = await demanderLia(message, destinataires, mentionSeule);
+    if (donnees.type === "hors-catalogue" && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires);
       if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
     }
-    const notionCatalogue = donnees.type === "maquette" ? donnees.maquette?.id : null;
-    // Le catalogue fournit un identifiant public, pas un aller-retour à redistribuer.
-    etat.contexteLia = liaIaPossible() && etat.registre.typeDe(notionCatalogue) === "notion" && IDENTIFIANT_NOTION.test(notionCatalogue)
-      ? { jeton: jetonCompte(), notion: notionCatalogue, tours: [] } : null;
     attente.remove();
     noterEchange(question, donnees);
     if (donnees.type === "moderation") {
@@ -7586,7 +7533,6 @@ async function demarrer() {
   void chargerStatutLlm();
   $("#llm-actif").addEventListener("change", (e) => {
     etat.llmActif = e.currentTarget.checked;
-    if (!etat.llmActif) etat.contexteLia = null;
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });

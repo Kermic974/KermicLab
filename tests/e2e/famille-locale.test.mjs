@@ -114,8 +114,8 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   // L'enfant : rechargement, le compte est rattaché, le cahier attend le calibrage.
   await enfant.page.reload();
   await enfant.page.evaluate(() => { location.hash = "compte"; });
-  // Le statut provisoire « L'Espace famille n'est pas disponible » contient aussi « famille ».
-  await enfant.page.locator("#famille-compte-statut", { hasText: /« Noé »/ }).waitFor();
+  await enfant.page.waitForFunction(() => /famille/.test(document.querySelector("#famille-compte-statut")?.textContent ?? ""));
+  assert.match(await enfant.page.locator("#famille-compte-statut").textContent(), /« Noé »/);
   await enfant.page.evaluate(() => { location.hash = "cahiers"; });
   await enfant.page.locator("#cahiers-famille").waitFor();
   await enfant.page.click("[data-cahier-famille]");

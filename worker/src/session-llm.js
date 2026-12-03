@@ -83,16 +83,6 @@ export async function reserverTokens(env, sessionId) {
   `).bind(parAppel, limite, parAppel, limite, sessionId, Math.floor(Date.now() / 1000), limite).first();
 }
 
-/** Lire le motif après un refus, sans réserver ni réessayer la génération. */
-export async function motifReservationRefusee(env, sessionId) {
-  const etat = await env.DB.prepare("SELECT en_cours, tokens_factures FROM sessions_llm_v2 WHERE id = ? AND expire_a > ?")
-    .bind(sessionId, Math.floor(Date.now() / 1000)).first();
-  if (etat?.en_cours === 1) return "generation-en-cours";
-  if (etat && etat.tokens_factures >= lireConfiguration(env).LIMITE_TOKENS_SESSION) return "quota-session";
-  // Réservation libérée entre les deux requêtes ou session expirée : ne rien affirmer de plus.
-  return "indisponible";
-}
-
 export async function solderTokens(env, sessionId, reservation, usage) {
   const limite = lireConfiguration(env).LIMITE_TOKENS_SESSION;
   const connu = Number.isSafeInteger(usage) && usage >= 0 && usage <= reservation;

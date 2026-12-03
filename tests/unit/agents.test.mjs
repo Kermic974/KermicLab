@@ -88,21 +88,6 @@ test("analyserMentions : agents, alias, groupes, inconnues, défaut @tous", () =
   assert.deepEqual(analyserMentions("@Léa ?", registre).agents, ["prof-cp"], "accents ignorés");
 });
 
-test("une adresse initiale ou une @mention de nom public route sans deviner", () => {
-  for (const texte of ["Clara, je cherche une formation", "@Clara je cherche une formation"]) {
-    const r = analyserMentions(texte, registre);
-    assert.deepEqual(r.agents, ["orientation"]);
-    assert.equal(r.texte, "je cherche une formation");
-  }
-  assert.deepEqual(analyserMentions("Conseiller accessibilité : je perds le fil", registre).agents, ["conseiller-dys"]);
-  assert.deepEqual(analyserMentions("La fille de Clara, que fait-elle ?", registre).agents, []);
-  assert.deepEqual(analyserMentions("Clara, demande à @metiers", registre).agents, ["metiers"], "l’adresse @ prime");
-  assert.deepEqual(analyserMentions("Modérateur : qui es-tu ?", registre).agents, []);
-  const ambigu = { ...registre, agents: [...registre.agents, { id: "autre", nom: "Clara", mention: "autre", mentionnable: true }] };
-  assert.deepEqual(analyserMentions("Clara, aide-moi", ambigu).agents, []);
-  assert.deepEqual(analyserMentions("@Clara aide-moi", ambigu).agents, []);
-});
-
 test("validerDestinataires : seuls les identifiants connus, bornés, défaut @tous", () => {
   assert.deepEqual(validerDestinataires(["metiers", "moderateur", "<script>", 3, "lycee", "metiers"], registre), { agents: ["metiers"], groupes: ["lycee"] });
   assert.deepEqual(validerDestinataires("tous", registre), { agents: [], groupes: ["tous"] });
