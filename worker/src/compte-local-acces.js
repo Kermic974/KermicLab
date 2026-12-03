@@ -34,6 +34,12 @@ export async function donneesCompteLocal(env, id) {
       cahiers: await liste(env, "SELECT id, parent_id, enfant_id, demande, statut, calibrage, reussis, total, cree_le, maj_le FROM familles_cahiers WHERE enfant_id = ? OR parent_id = ?", id, id),
       consommations: await liste(env, "SELECT jour, module, appels, tokens FROM familles_consommations WHERE compte_id = ? ORDER BY jour", id)
     },
+    rechercheWeb: {
+      consentements: await liste(env, "SELECT enfant_id, parent_id, recherche_web FROM familles_liens WHERE enfant_id = ? OR parent_id = ?", id, id),
+      quotas: await liste(env, "SELECT jour, appels FROM web_research_quotas WHERE compte_id = ?", id),
+      preferences: await une(env, "SELECT internet, agents FROM web_research_profils WHERE compte_id = ?", id),
+      sources: await liste(env, "SELECT domaine, statut FROM web_research_sources WHERE compte_id = ? ORDER BY domaine", id)
+    },
     // Expérience Professeur (ADR 0030) : profil, classes, affiliations (comme professeur ou comme élève) et bilan.
     professeur: {
       profil: await une(env, "SELECT nom_affiche, matieres, niveaux, maj_le FROM professeurs_profils WHERE compte_id = ?", id),

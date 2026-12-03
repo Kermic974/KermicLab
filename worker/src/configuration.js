@@ -86,6 +86,8 @@ export const AGENTS_EQUIPE = Object.freeze([
   "prof-lycee-physique-chimie", "prof-lycee-anglais"
 ]);
 
+export const AGENTS_RECHERCHE_WEB = Object.freeze(["lia", ...AGENTS_EQUIPE]);
+
 const ALIAS_VALIDE = /^[A-Za-z0-9@][A-Za-z0-9@/._:-]{0,99}$/;
 
 /**
@@ -94,6 +96,8 @@ const ALIAS_VALIDE = /^[A-Za-z0-9@][A-Za-z0-9@/._:-]{0,99}$/;
  * à `max` caractères). `prive` : réservé au back-office, absent de la vue publique.
  */
 export const PARAMETRES = Object.freeze([
+  { cle: "WEB_RESEARCH_ACTIF", module: "agents", type: "booleen", defaut: false, prive: true },
+  { cle: "WEB_RESEARCH_APPELS_JOUR", module: "agents", type: "entier", defaut: 5, min: 1, max: 30, prive: true },
   { cle: "LLM_ACTIF", module: "general", type: "booleen", defaut: false },
   { cle: "SKILLS_ACTIFS", module: "general", type: "liste", defaut: Object.keys(SKILLS), valeurs: Object.keys(SKILLS) },
   { cle: "LIMITE_PAR_MINUTE", module: "general", type: "entier", defaut: 20, min: 1, max: 120 },

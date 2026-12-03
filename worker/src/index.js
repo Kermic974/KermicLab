@@ -1,3 +1,4 @@
+import { purgerQuotasWeb } from "./web-research.js";
 import { CATALOGUE } from "./generated/catalogue.js";
 import { routerLocal } from "./router.js";
 import { analyser } from "./moderation.js";
@@ -928,10 +929,12 @@ const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/i
  * dépendances sont passées explicitement (testables) ; le catalogue est celui de l'`env` de la requête.
  */
 function traiterEquipeProfessorale(requete, env, ctx) {
+  const index = catalogueDe(env).index;
   return traiterEquipe(requete, env, {
     compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies,
     appeler: appelerAliasGateway,
-    catalogue: creerRegistre(listeCatalogue(catalogueDe(env).index)).entrees,
+    catalogue: creerRegistre(listeCatalogue(index)).entrees,
+    routerLocal: (message) => routerLocal(message, index),
     journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
     observer: observateur(env, ctx)
   });
@@ -1289,6 +1292,8 @@ export default {
     // Équipe professorale (ADR 0047) : compteurs d'échanges expirés (48 heures).
     ctx.waitUntil(purgerEquipeLlm(env, evenement.scheduledTime)
       .catch(() => console.error("purge équipe llm indisponible")));
+    ctx.waitUntil(purgerQuotasWeb(env, evenement.scheduledTime)
+      .catch(() => console.error("purge quotas recherche Web indisponible")));
     // Compte local (ADR 0024) : sessions expirées et données pseudonymisées inactives depuis 365 jours ; compteurs seuls.
     ctx.waitUntil(purgerCompteLocal(env, evenement.scheduledTime)
       .then((r) => r && console.log("purge compte local", JSON.stringify(r)))

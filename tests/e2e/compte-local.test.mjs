@@ -434,3 +434,29 @@ test("catalogue lent : le lien direct Discussions et « Se connecter » fonction
     await contexte.close();
   }
 });
+
+test("recherche Web : le profil respecte le consentement et permet de proposer puis retirer un domaine", async () => {
+  const { page, contexte } = await appareil("Élève");
+  try {
+    await page.click(".barre-laterale .profil-carte[data-action=profil]");
+    await page.click("#entree-compte");
+    await page.fill("#compte-identifiant", "profil.recherche");
+    await page.fill("#compte-mdp", MDP);
+    await page.fill("#compte-mdp2", MDP);
+    await page.check("#liaison-creer-d1");
+    await page.click("#formulaire-compte-creer button[type=submit]");
+    const recherche = page.locator("#compte-recherche-web");
+    await recherche.locator("summary").click();
+    const actif = recherche.getByLabel("Activer la recherche Web");
+    await actif.waitFor();
+    assert.equal(await actif.isDisabled(), true);
+    assert.match(await recherche.getByRole("status").textContent(), /Un parent rattaché/);
+    await recherche.getByLabel("Domaines personnels").fill("LUMNI.FR");
+    await recherche.getByRole("button", { name: "Proposer le domaine" }).click();
+    const ligne = recherche.getByRole("listitem").filter({ hasText: "lumni.fr · En attente" });
+    await ligne.waitFor();
+    await ligne.getByRole("button", { name: "Retirer" }).click();
+    await ligne.waitFor({ state: "detached" });
+    assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM web_research_sources WHERE domaine = 'lumni.fr'").get().n, 0);
+  } finally { await contexte.close(); }
+});

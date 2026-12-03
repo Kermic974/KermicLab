@@ -474,3 +474,31 @@ test("back-office : cartographie des 12 sphères (graphe typé réel), inspecteu
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("recherche Web : l’administration active un agent et valide puis révoque une source personnelle", async () => {
+  const compte = "00000000-0000-4000-8000-000000000033";
+  env.DB.sqlite.exec(`
+    INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES ('${compte}', 'web', 's', 'p', 1);
+    INSERT INTO web_research_sources (compte_id, domaine) VALUES ('${compte}', 'lumni.fr');
+  `);
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  try {
+    await brancherWorker(page);
+    await entrer(page);
+    await aller(page, "rechercheWeb");
+    const ecran = page.locator("#ecran");
+    await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === "/api/admin/web-research" && r.request().method() === "GET"),
+      ecran.getByLabel("lia", { exact: true }).check()
+    ]);
+    const ligne = ecran.getByRole("listitem").filter({ hasText: "lumni.fr" });
+    await ligne.getByRole("button", { name: "Valider", exact: true }).click();
+    await ligne.getByText("Validée", { exact: true }).waitFor();
+    assert.equal(env.DB.sqlite.prepare("SELECT internet FROM web_research_agents WHERE agent = 'lia'").get().internet, 1);
+    assert.equal(env.DB.sqlite.prepare("SELECT statut FROM web_research_sources WHERE compte_id = ?").get(compte).statut, "validee");
+    await ligne.getByRole("button", { name: "Refuser ou révoquer" }).click();
+    await ligne.waitFor({ state: "detached" });
+    assert.equal(env.DB.sqlite.prepare("SELECT statut FROM web_research_sources WHERE compte_id = ?").get(compte).statut, "refusee");
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});

@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- Recherche Web pour Lia et les professeurs sous contrôle parental, avec listes de domaines administrées, quota et liens complémentaires au catalogue (ADR 0051). L’activation reste conditionnée à la revue du fournisseur et de la liaison de service.
+
 - **Parcours UX (lots 2 à 6)** : visite sans pseudo, aide mobile intégrée, recherche par notion et classes,
   modes secondaires des Labs repliés, résultats Métiers avant la carte, prochaine étape de progression,
   accès directs aux enfants et aux classes, navigation commune du blog, de l’équipe et de la feuille de route.

@@ -350,3 +350,33 @@ test("tableau parent : travaux du professeur limités aux enfants liés et à le
   assert.equal(travaux.find((a) => a.id === 'collectif').resultat.reussis, 3);
   assert.equal(JSON.stringify(travaux).includes('autre-eleve'), false);
 });
+
+test("recherche Web : seul le parent lié peut consentir, et la révocation retire l’activation", async () => {
+  const { parent, enfant, enfantId } = await parentEtEnfant();
+  const tiers = await inscrire("tiers.kermic");
+  donnerRole(await compteIdDeJeton(tiers));
+  const route = `enfants/${enfantId}/web-research`;
+  const consentir = (jeton, autorise, motDePasseParent) => famille(route, {
+    methode: "PUT", jeton, corps: { autorise, motDePasseParent }
+  });
+  const configurer = (jeton, internet) => appeler("/api/compte-local/web-research", {
+    methode: "PUT", jeton, corps: { internet, agents: { lia: true } }
+  });
+  assert.equal((await configurer(null, true)).statut, 401);
+  assert.equal((await configurer(enfant, true)).statut, 403);
+  assert.equal((await configurer(tiers, true)).statut, 403);
+  assert.equal((await consentir(enfant, true, MDP_ENFANT)).statut, 403);
+  assert.equal((await consentir(tiers, true, MDP)).statut, 404);
+  const parentId = await compteIdDeJeton(parent);
+  sql().prepare("UPDATE attributions_roles SET role_id = 'visiteur', niveau = 'parent' WHERE compte_id = ?").run(parentId);
+  assert.equal((await consentir(parent, true, MDP)).donnees.erreur, "parent-non-verifie");
+  sql().prepare("UPDATE attributions_roles SET role_id = 'parent' WHERE compte_id = ?").run(parentId);
+  assert.equal((await consentir(parent, true, "mauvais")).statut, 403);
+  assert.equal((await consentir(parent, true, MDP)).statut, 200);
+  assert.equal((await configurer(enfant, true)).statut, 204);
+  assert.equal((await consentir(parent, false)).statut, 200);
+  const { donnees } = await appeler("/api/compte-local/web-research", { methode: "GET", jeton: enfant });
+  assert.equal(donnees.internet, false);
+  assert.equal(donnees.activationAutorisee, false);
+  assert.equal((await configurer(enfant, true)).statut, 403);
+});

@@ -53,3 +53,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 [MIT](LICENSE) for the generic engine (HTML template, tab registry, storage, routing).
 Page catalogue and generator parameters are private.
+
+[Web research](docs/chantiers/agents-web-research.md) is a proposed feature for Lia and digital teachers. It requires parental permission, approved sources, and administrative activation.
