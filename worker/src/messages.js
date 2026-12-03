@@ -11,7 +11,8 @@ export const MESSAGES = {
     profilSuspendu: "L'assistant est en pause pour le moment. Les pages du catalogue restent accessibles. Si tu penses que c'est une erreur, utilise « Signaler un problème ».",
     perimetreLlm: "Je reste dans les pages KermicLab pour te donner une réponse vérifiable. Ouvre une notion du catalogue : tu pourras ensuite me parler avec tes propres mots, me demander un exemple, une autre explication ou un petit défi.",
     sessionLlmRequise: "Ouvre d'abord une notion depuis le chat. Le cookie technique de session doit être autorisé pour appliquer le quota IA.",
-    quotaLlm: "La limite de tokens générés pour cette session est atteinte, ou une réponse est encore en cours. Les pages du catalogue restent accessibles.",
+    quotaLlm: "Le budget de génération de cette session est épuisé. Les pages du catalogue restent accessibles.",
+    generationEnCours: "Une réponse est déjà en cours. Attends qu’elle se termine avant de réessayer.",
     indisponible: "Je ne peux pas répondre à cette question pour le moment. Essaie une question sur une notion de maths, par exemple le sinus ou le cosinus.",
     tuteurRepli: (titre) => `Je préfère ne pas inventer : je n'ai pas pu préparer une réponse assez fiable sur « ${titre} ». Regardons plutôt la page ensemble. Dis-moi ce qui te bloque, ou choisis une relance pour repartir d'un angle différent.`,
     horsCatalogue: (titres, total = titres.length) => titres.length
@@ -89,7 +90,8 @@ export const MESSAGES = {
     profilSuspendu: "The assistant is paused for now. Catalogue pages are still available. If you think this is a mistake, use “Report a problem”.",
     perimetreLlm: "I stay with KermicLab pages so my answer is verifiable. Open a concept from the catalogue: then you can use your own words to ask for another explanation, an example or a small challenge.",
     sessionLlmRequise: "First open a concept through the chat. The technical session cookie must be allowed to enforce the AI quota.",
-    quotaLlm: "This session's limit of generated tokens has been reached, or a reply is still in progress. Catalogue pages remain available.",
+    quotaLlm: "This session’s generation budget has been used up. Catalogue pages remain available.",
+    generationEnCours: "A reply is already in progress. Wait for it to finish before trying again.",
     indisponible: "I can't answer that right now. Try a maths question, for example about sine or cosine.",
     tuteurRepli: (titre) => `I'd rather not guess: I couldn't prepare a reliable enough answer about "${titre}". Let's look at the page together. Tell me what is blocking you, or choose a follow-up to start from another angle.`,
     horsCatalogue: (titres, total = titres.length) => titres.length
