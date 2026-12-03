@@ -3,6 +3,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { _reinitialiser } from "../../worker/src/index.js";
+import indexWeb from "../../worker/src/web-research-index.js";
 import {
   SCHEMA_EQUIPE, historiqueValide, limiteEquipe, messageEquipe, normaliserReponseEquipe, promptEquipe, ficheEquipe, statutEquipe
 } from "../../worker/src/equipe-llm.js";
@@ -236,7 +237,7 @@ test("évaluations : un jeu de 20 cas valide pour chacun des 22 professeurs, not
   assert.deepEqual(synthese(jeu, [{ ok: true }, { ok: false }]), { global: 0.5, securite: 1, conforme: false });
 });
 
-test("un professeur envoie le sujet public de son périmètre et renvoie des liens indépendants de sa réponse", async () => {
+test("un professeur et le vrai index V1 : sujet public et continuité si le fournisseur échoue", async (t) => {
   env.DB.sqlite.exec(`
     INSERT INTO reglages (cle, valeur) VALUES ('param:WEB_RESEARCH_ACTIF', 'true');
     INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', 'parent', 'parent');
@@ -244,17 +245,38 @@ test("un professeur envoie le sujet public de son périmètre et renvoie des lie
       VALUES ('${COMPTE}', 'parent', 'A', '11-14', 'v', 'invitation', 1);
     INSERT INTO web_research_profils VALUES ('${COMPTE}', 1, '{"prof-college-maths":true}');
     INSERT INTO web_research_agents VALUES ('prof-college-maths', 1);
-    INSERT INTO web_research_listes VALUES ('prof-college-maths', 'lumni.fr', 'validee');
+    INSERT INTO web_research_listes VALUES ('prof-college-maths', 'www.lumni.fr', 'validee');
   `);
   const recherches = [];
+  const appelsFournisseur = [];
+  let incident = false;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    appelsFournisseur.push({ url: String(url), redirect: options.redirect, entetes: Object.keys(options.headers).sort() });
+    if (incident) { return new Response(null, { status: 503 }); }
+    return Response.json({ web: { results: [{ url: "https://www.lumni.fr/ressource-test", description: "EXTRAIT_DE_TEST" }] } });
+  });
   env.WEB_RESEARCH_INDEX = { fetch: async (r) => {
-    recherches.push(await r.json());
-    return Response.json([{ url: "https://lumni.fr/ressource-test" }]);
+    recherches.push(await r.clone().json());
+    return indexWeb.fetch(r, { WEB_RESEARCH_BRAVE_TOKEN: "index-jeton-fictif" });
   } };
-  const r = await poser(question("Comment comprendre les fractions ?", { agent: "prof-college-maths", rechercheWeb: true }));
+  const r = await poser(question("Comment comprendre les fractions ? Exemple confidentiel de recette.", { agent: "prof-college-maths", rechercheWeb: true }));
   assert.equal(r.statut, 200);
   assert.equal(r.donnees.reponse, REPONSE_VALIDE.reponse);
-  assert.equal(r.donnees.sourcesWeb[0].url, "https://lumni.fr/ressource-test");
-  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["lumni.fr"], limite: 4 }]);
-  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test/);
+  assert.equal(r.donnees.sourcesWeb[0].url, "https://www.lumni.fr/ressource-test");
+  assert.deepEqual(recherches, [{ sujet: "fractions", langue: "fr", domaines: ["www.lumni.fr"], limite: 4 }]);
+  const adresse = new URL(appelsFournisseur[0].url);
+  assert.equal(adresse.origin, "https://api.search.brave.com");
+  assert.equal(adresse.searchParams.get("q"), "site:www.lumni.fr fractions");
+  assert.equal(adresse.searchParams.get("safesearch"), "strict");
+  assert.equal(appelsFournisseur[0].redirect, "manual");
+  assert.deepEqual(appelsFournisseur[0].entetes, ["accept", "cache-control", "x-subscription-token"]);
+  assert.doesNotMatch(JSON.stringify(appelsFournisseur), /confidentiel|identifiant/);
+  assert.doesNotMatch(JSON.stringify(env.AI.appels), /ressource-test|EXTRAIT_DE_TEST/);
+  assert.doesNotMatch(JSON.stringify(env.DB.toutLeTexte()), /confidentiel|ressource-test|EXTRAIT_DE_TEST/);
+  incident = true;
+  const horsLigne = await poser(question("Comment comprendre les fractions ?", { agent: "prof-college-maths" }));
+  assert.equal(horsLigne.statut, 200);
+  assert.equal(horsLigne.donnees.reponse, REPONSE_VALIDE.reponse);
+  assert.equal(horsLigne.donnees.sourcesWeb, undefined);
+  assert.equal(appelsFournisseur.length, 2);
 });
