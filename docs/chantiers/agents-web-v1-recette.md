@@ -1,6 +1,6 @@
 # Qualification Web V1 en préproduction
 
-**État au 3 décembre 2026 :** recette automatisée hors ligne ; fournisseur réel, résultats et latence non validés. La préproduction Lia privée dispose d’une base isolée et ne dispose pas de la liaison `WEB_RESEARCH_INDEX`. Ne pas activer en production. L’index V1 renvoie des liens repérés, pas des citations de pages lues, ni des extraits exploitables par le modèle.
+**État au 3 décembre 2026 :** pilote réel Brave réussi pour Lia et sa délégation Maths en préproduction. Qualification partielle, aucun accès Web activé en production. La préproduction Lia privée dispose d’une base isolée et ne dispose pas de la liaison `WEB_RESEARCH_INDEX`. Ne pas activer en production. L’index V1 renvoie des liens repérés, pas des citations de pages lues, ni des extraits exploitables par le modèle.
 
 ## Décisions avant tout essai réel
 
@@ -27,3 +27,22 @@ D1 est représentée par SQLite. Lia et le professeur passent par l’adaptateur
 5. Avec un quota de recette bas, vérifier le refus de l’appel suivant, puis la révocation par le parent. Vérifier aussi le repli lorsque la liaison est indisponible. Repasser l’interrupteur à l’arrêt à la fin, confirmer le retour au catalogue et retirer la liaison ou révoquer la clé si la recette est terminée.
 
 La CI ne constitue pas un feu vert pour l’activation. Les résultats d’un essai réel et l’accord du propriétaire sont nécessaires avant toute recette impliquant un public réel.
+
+## Résultat du pilote Lia du 3 décembre 2026
+
+Compte parent et profil enfant fictifs, catalogue de recette et modèle simulé. Adaptateur Brave réel, hôte exact unique `www.lumni.fr`. Les huit cas renvoyés par le Worker ont conservé la réponse pédagogique ; trois appels ont atteint l’index privé, chacun limité à une requête fournisseur.
+
+| Cas | Appels à l’index | Liens Web renvoyés par Lia |
+| --- | ---: | ---: |
+| Plateforme désactivée | 0 | 0 |
+| Consentement absent | 0 | 0 |
+| Professeur délégué bloqué | 0 | 0 |
+| Fractions | 1 | 4 |
+| Pythagore | 1 | 4 |
+| Quota atteint | 0 | 0 |
+| Révocation pendant l’appel | 1 | 0 (quatre liens renvoyés par l’index, puis écartés) |
+| Après révocation | 0 | 0 |
+
+Les deux recherches autorisées comportaient au moins un résultat dont le chemin correspondait au sujet, sans validation du contenu ni de sa lecture depuis La Réunion. Sur les trois appels, le temps observé côté liaison d’index allait de 219 à 940 ms ; les deux parcours avec liens ont duré 5,47 à 5,86 s, modèle simulé compris. Cet échantillon ne constitue pas un objectif de performance.
+
+Après le test, le Worker de préproduction est revenu à sa version antérieure, sans liaison Web. La base de recette a été vérifiée : aucun compte, réglage, domaine pilote, autorisation d’agent ni verrou créé par la recette ne reste. Le secret reste sur l’index privé. Aucun changement de production. Restent à qualifier : le parcours professeur direct avec fournisseur réel, l’ouverture des liens côté élève et les conditions du pilote avant un public réel.

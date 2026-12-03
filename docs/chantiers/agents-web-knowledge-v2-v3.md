@@ -62,3 +62,7 @@ Noter le commit, le contexte de test et le résultat de chaque étape. Les tests
 Après une notion du catalogue ou une réponse de Lia ancrée dans une notion, une mention seule (par exemple `@maths`) reprend cette notion si un professeur demandé est actif et couvre sa matière et son niveau. Seul l’identifiant public de la notion est repris : pas de texte des échanges, ni de recherche Web pour ce relais. Sans notion compatible ou après « Nouvelle conversation », Lia demande une précision sans appel au modèle. Une nouvelle question explicite reste prioritaire.
 
 Le navigateur envoie les cookies pour `/api/lia` uniquement lorsque l’API est sur la même origine, comme en préproduction derrière Cloudflare Access. Une API sur une autre origine continue de ne recevoir que le jeton de compte, sans cookie du navigateur.
+
+### Suite Web V2
+
+Le [cadre de lecture V2](agents-web-v2-cadre-de-lecture.md) propose un premier incrément hors réseau, avec des extraits de test approuvés et traçables. Il ne valide ni le transport HTTPS de pages, ni l’intégration des résultats Brave au modèle. Le [pilote V1](agents-web-v1-recette.md#résultat-du-pilote-lia-du-3-décembre-2026) n’a qualifié que Lia et sa délégation Maths.
