@@ -10,7 +10,12 @@ import { navigateur, capturer } from "./outils.mjs";
 
 const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", webp: "image/webp", png: "image/png" };
 
+let numeroScenario = 0;
+
 async function serveurRecette(t) {
+  // Le serveur local simule un client distinct par scénario (plage de documentation RFC 5737).
+  // Lia et le professeur partagent toujours le même limiteur au sein d’un scénario.
+  const ipRecette = `192.0.2.${++numeroScenario}`;
   const DB = creerD1Complet();
   DB.sqlite.exec(await readFile(new URL("../../scripts/lib/web-extraits-preproduction.sql", import.meta.url), "utf8"));
   const appels = [];
@@ -26,7 +31,9 @@ async function serveurRecette(t) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const body = chunks.length ? Buffer.concat(chunks).toString() : undefined;
-      const r = new Request(u, { method: req.method, headers: req.headers, ...(body ? { body } : {}) });
+      const headers = new Headers(req.headers);
+      headers.set("cf-connecting-ip", ipRecette);
+      const r = new Request(u, { method: req.method, headers, ...(body ? { body } : {}) });
       const autorise = req.headers.cookie?.split(/;\s*/).includes("recette_access=fictif");
       if (body && ["/api/lia", "/api/equipe-professorale"].includes(u.pathname)) appels.push({ chemin: u.pathname, corps: JSON.parse(body), autorise });
       const ASSETS = { async fetch() {
