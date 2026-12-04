@@ -247,11 +247,13 @@ export function normaliserAvis(contenu, connus) {
 
 /* ---------- Réponse de Lia ---------- */
 
+// Anthropic ne prend pas en charge maxItems en sortie structurée. Les bornes restent
+// appliquées après génération par normaliserLia et actionsValides et annoncées dans le prompt.
 export const SCHEMA_LIA = Object.freeze({
   type: "object", additionalProperties: false, required: ["intention", "segments", "actions"],
   properties: {
     actions: {
-      type: "array", maxItems: MAX_ACTIONS,
+      type: "array",
       items: {
         type: "object", additionalProperties: false, required: ["type", "id", "texte"],
         properties: { type: { type: "string", enum: [...TYPES_ACTION] }, id: { type: "string" }, texte: { type: "string" } }
@@ -259,10 +261,10 @@ export const SCHEMA_LIA = Object.freeze({
     },
     intention: { type: "string", enum: ["apprendre", "hors-perimetre", "inapproprie"] },
     segments: {
-      type: "array", maxItems: MAX_SEGMENTS_LIA,
+      type: "array",
       items: {
         type: "object", additionalProperties: false, required: ["texte", "citations"],
-        properties: { texte: { type: "string" }, citations: { type: "array", maxItems: MAX_CITATIONS_LIA, items: { type: "string" } } }
+        properties: { texte: { type: "string" }, citations: { type: "array", items: { type: "string" } } }
       }
     }
   }
