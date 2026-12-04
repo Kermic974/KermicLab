@@ -155,6 +155,9 @@ test("l'administrateur importe, vérifie et publie le HTML, puis le lecteur gagn
       await trophee.scrollIntoViewIfNeeded();
       await capturer(page, "progression-labos");
     }
+    await page.reload();
+    await trophee.getByRole("heading", { name: "Levier et équilibre" }).waitFor();
+    assert.equal(await trophee.getByRole("link").getAttribute("href"), "#labs/levier");
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); DB.sqlite.close(); }
 });

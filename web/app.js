@@ -5210,23 +5210,32 @@ function barreLia(notion) {
 
 /** Le catalogue du build reste disponible si le Worker des imports est indisponible. */
 async function chargerLabs() {
-  const imports = chargerJson(`${etat.config.apiUrl}/api/labos`).then((d) => labos.labosImportes(d.labs)).catch(() => []);
   const statiques = await fetch("labs.json").then((r) => r.ok ? r.json() : null).then((d) => d?.labs).catch(() => []);
-  if (Array.isArray(statiques)) etat.labs = statiques;
-  const actualiser = () => {
-    rendreCartesLabos();
-    if (etat.ecran === "labs") afficherLabo(labos.lireAdresseLabo(location.hash));
-    if (etat.ecran === "progression") rendreProgression();
-  };
-  actualiser();
-  const ids = new Set(etat.labs.map((labo) => labo.id));
-  for (const labo of await imports) {
-    if (ids.has(labo.id)) continue;
-    ids.add(labo.id);
-    etat.labs.push(labo);
-  }
-  etat.labosCharges = true;
-  actualiser();
+  etat.labosStatiques = Array.isArray(statiques) ? statiques : [];
+  actualiserListeLabos();
+}
+
+/** Le catalogue des imports est lu à l'entrée dans Labs. Lia utilise le catalogue du build. */
+async function chargerLabsImportes() {
+  if (etat.labosImportes || etat.chargementLabosImportes) return;
+  etat.chargementLabosImportes = true;
+  const catalogue = await fetch(`${etat.config.apiUrl}/api/labos`, { cache: "no-cache" }).then(async (r) => {
+    const d = await r.json();
+    return r.ok ? d?.labs : null;
+  }).catch(() => []);
+  etat.labosImportes = labos.labosImportes(catalogue);
+  etat.chargementLabosImportes = false;
+  actualiserListeLabos();
+}
+
+function actualiserListeLabos() {
+  const statiques = etat.labosStatiques ?? [];
+  const imports = new Map((etat.labosImportes ?? []).map((labo) => [labo.id, labo]));
+  for (const labo of statiques) imports.delete(labo.id);
+  etat.labs = [...statiques, ...imports.values()];
+  rendreCartesLabos();
+  if (etat.ecran === "labs") afficherLabo(labos.lireAdresseLabo(location.hash));
+  if (etat.ecran === "progression") rendreProgression();
 }
 
 const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
@@ -5279,10 +5288,12 @@ function rendreCartesLabos() {
   const sections = [];
   for (const categorie of labos.CATEGORIES_LABOS) {
     const labosCategorie = etat.labs.filter((labo) => labo.categorie === categorie);
-    if (!labosCategorie.length) continue;
+    const cercleSansFiche = categorie === "mathematiques" && cercle && !labosCategorie.some(({ id }) => id === "cercle");
+    if (!labosCategorie.length && !cercleSansFiche) continue;
     const titre = element("h3", { cle: labos.cleCategorieLabo(categorie), attributs: { id: `labs-categorie-${categorie}` } });
     const section = element("section", { classe: "labos-categorie", attributs: { "aria-labelledby": titre.id, "data-categorie-labo": categorie } });
     const grille = element("div", { classe: "liste-outils" });
+    if (cercleSansFiche) grille.append(cercle);
     for (const labo of labosCategorie) {
       if (labo.id === "cercle" && cercle) { grille.append(cercle); continue; }
       const carte = element("article", { classe: "carte outil", attributs: { id: `lab-${labo.id}`, "data-espace-carte": "labs" } });
@@ -5417,7 +5428,8 @@ function afficherLabo(adresse, { focus = false } = {}) {
   if (!labo) {
     quitterLabo();
     const statut = $("#labos-etat");
-    const cle = adresse ? etat.labosCharges ? "labIntrouvable" : "labChargement" : !etat.labs.length && etat.labosCharges ? "labCatalogueIndisponible" : null;
+    const catalogueCharge = Boolean(etat.labosStatiques && etat.labosImportes);
+    const cle = adresse ? catalogueCharge ? "labIntrouvable" : "labChargement" : !etat.labs.length && catalogueCharge ? "labCatalogueIndisponible" : null;
     statut.hidden = !cle;
     statut.textContent = cle ? t(cle) : "";
     return;
@@ -8395,8 +8407,10 @@ function afficherEcran(cle, { focus = true } = {}) {
   if (!$("#menu-espaces").hidden) rendreMenuEspaces();
   rafraichirEntete();
   etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
-  if (ecran === "labs") afficherLabo(adresseLabo, { focus });
-  else quitterLabo();
+  if (ecran === "labs") {
+    void chargerLabsImportes();
+    afficherLabo(adresseLabo, { focus });
+  } else quitterLabo();
   decouvrirEnSilence("section", sectionDe(etat.ecran));
   if (changement && (ecran === "defi" || ecran === "positionnement")) {
     if (etat.catalogueEnCours) {
@@ -8412,7 +8426,11 @@ function afficherEcran(cle, { focus = true } = {}) {
   $("#ouvrir-chat").hidden = etat.ecran === "conversations";
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
-  if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }
+  if (etat.ecran === "progression") {
+    if (Object.keys(etat.trophees).some((id) => id.startsWith("lab-"))) void chargerLabsImportes();
+    rendreProgression();
+    if (changement) void preparerComptesSuivis();
+  }
   if (etat.ecran === "contributions" && changement) void ouvrirContributions();
   if (etat.ecran === "compte") rafraichirCompte();
   if (etat.ecran === "espace-famille" && changement) void ouvrirEspaceFamille();
