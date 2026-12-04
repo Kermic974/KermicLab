@@ -639,7 +639,7 @@ test("Technologie collège : la question du robinet et sa reformulation trouvent
     assert.equal(r.donnees.type, "lia", r.donnees.code);
     assert.equal(r.donnees.notion, "objets-techniques-6e");
     assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-technologie"]);
-    assert.ok(r.donnees.sources.some((source) => source.id === "objets-techniques-6e" && source.version === "1.0.3"));
+    assert.ok(r.donnees.sources.some((source) => source.id === "objets-techniques-6e" && source.version === "1.0.4"));
     assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
   }
 });

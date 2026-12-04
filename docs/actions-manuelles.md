@@ -236,6 +236,7 @@ Suivi : [issue #381](https://github.com/Kermic974/KermicLab/issues/381) (validat
 | # | Action | Où | Pourquoi | Comment confirmer | Statut |
 |---|---|---|---|---|---|
 | 43 | Ajouter le contrôle « Grille de relecture » aux contrôles obligatoires de la protection de `main` ; à chaque PR de notion, ouvrir l'aperçu Cloudflare Pages puis cocher la section « Relecture pédagogique » | GitHub → Settings → Branches → règle de `main` → « Require status checks » ; corps de chaque PR de notion | Sans contrôle obligatoire, une PR de notion pourrait être fusionnée avec sa grille vide | Une PR qui modifie un `contenu.json` reste bloquée tant qu'une case de la grille est vide, puis passe au vert une fois tout coché | à faire |
+| Relire la fiche Objets techniques 6e v1.0.4 et son aperçu sur téléphone et ordinateur | [PR #502](https://github.com/Kermic974/KermicLab/pull/502) | Vérifier notamment la distinction entre la chaîne d’information et le rôle de l’actionneur | Sept critères de la section « Relecture pédagogique » vérifiés, puis revue humaine du CODEOWNER | à faire |
 
 ## Relecture des jeux intégrés (issue #175)
 
