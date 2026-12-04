@@ -1,6 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { COMPLEMENT_V2, verifierComplementNonConserve } from "../helpers/complement-v2.mjs";
 import { servir, navigateur, ouvrir, racine, simulerApiKermiclab } from "./outils.mjs";
 
 let serveur, nav;
@@ -155,12 +156,16 @@ test("équipe professorale, phase 1 : conversation d'un abonné, notion proposé
   await page.route(`${api}/api/equipe-professorale`, (route) => {
     requetes.push({ corps: route.request().postDataJSON(), autorisation: route.request().headers().authorization });
     const premiere = requetes.length === 1;
+    const refus = requetes.length === 2;
     return route.fulfill({
-      status: premiere ? 200 : 403, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      status: refus ? 403 : 200, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify(premiere
         ? { reponse: "Que sais-tu déjà de l'intensité ? <b>pas de HTML</b>", type: "question", indiceNiveau: 0, notions: ["electricite"],
-          action: { type: "notion", id: "electricite" }, passageA: null, choix: ["Je ne sais pas", "Un peu"], quota: { limite: 20, utilisees: 1, restantes: 19 } }
-        : { erreur: "abonnement-requis" })
+          action: { type: "notion", id: "electricite" }, passageA: null, choix: ["Je ne sais pas", "Un peu"], quota: { limite: 20, utilisees: 1, restantes: 19 },
+          complementV2: COMPLEMENT_V2 }
+        : refus ? { erreur: "abonnement-requis" }
+          : { reponse: "Réponse sans citation valide.", type: "explication",
+            complementV2: { ...COMPLEMENT_V2, citations: [{ ...COMPLEMENT_V2.citations[0], url: "mailto:recette@example.org" }] } })
     });
   });
   await page.goto(serveur.url);
@@ -179,6 +184,10 @@ test("équipe professorale, phase 1 : conversation d'un abonné, notion proposé
   await reponse.waitFor();
   assert.match(await reponse.textContent(), /Que sais-tu déjà de l'intensité \? <b>pas de HTML<\/b>/, "texte brut, jamais interprété");
   assert.equal(await reponse.locator("b").count(), 0);
+  const complement = reponse.getByRole("region", { name: "Complément avec sources citées" });
+  assert.match(await complement.innerText(), /Atelier de partage[\s\S]*Éditeur fictif · Consulté le 2026-12-01/);
+  assert.equal(await complement.locator("a, b").count(), 0);
+  await verifierComplementNonConserve(page);
   assert.deepEqual(requetes[0], {
     corps: { agent: "prof-college-physique-chimie", langue: "fr", message: "C'est quoi un ampère ?", historique: [], notion: "" },
     autorisation: `Bearer ${JETON}`
@@ -193,6 +202,10 @@ test("équipe professorale, phase 1 : conversation d'un abonné, notion proposé
   ]);
   assert.equal(await fiche.locator(".equipe-message").count(), 2, "la question sans réponse ne reste pas dans le fil");
   assert.equal(await fiche.getByLabel("Ta question au professeur").inputValue(), "Un peu", "elle revient dans le champ");
+  assert.equal(await fiche.locator(".complement-web-v2").count(), 0, "le complément du tour précédent est retiré");
+  await fiche.getByRole("button", { name: "Envoyer" }).click();
+  await fiche.getByText("Réponse sans citation valide.").waitFor();
+  assert.equal(await fiche.locator(".complement-web-v2").count(), 0, "une citation invalide ne doit pas être rendue");
   // Effacement : le fil et le stockage local sont vidés.
   await fiche.getByRole("button", { name: "Effacer la conversation" }).click();
   assert.equal(await fiche.locator(".equipe-message").count(), 0);

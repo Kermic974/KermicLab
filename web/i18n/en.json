@@ -834,6 +834,8 @@
   "rechercheWebSource_attente": "Pending",
   "rechercheWebSource_validee": "Approved",
   "rechercheWebSource_refusee": "Declined",
+  "rechercheWebV2Titre": "Additional explanation with cited sources",
+  "rechercheWebV2Provenance": "{editeur} · Accessed {date}",
   "rechercheWebSources": "Web resources to explore",
   "rechercheWebAutoriser": "Allow Web research",
   "rechercheWebRevoquer": "Revoke Web research",

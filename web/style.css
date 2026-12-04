@@ -1776,6 +1776,15 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .puce-guide { font-size: .86rem; padding: 6px 12px; }
 .references-guide { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bord); font-size: .82rem; }
 .references-guide ul { margin: 6px 0 4px; padding-left: 20px; }
+.complement-web-v2 {
+  margin-block: .6rem; padding: .65rem .85rem;
+  border-inline-start: .25rem solid var(--accent);
+  border-radius: .5rem; background: var(--accent-doux); color: var(--accent-doux-texte);
+}
+.complement-web-v2 .complement-web-titre { font-weight: 700; }
+.complement-web-v2 ul { margin-block: .35rem 0; padding-inline-start: 1.25rem; }
+.complement-web-meta { display: block; font-size: .9em; overflow-wrap: anywhere; }
+
 .details-sources > summary { cursor: pointer; color: var(--doux); border-radius: 8px; padding: 2px 4px; margin-left: -4px; }
 .details-sources > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .compte-sources { font-weight: 400; }
