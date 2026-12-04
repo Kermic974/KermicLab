@@ -6494,6 +6494,31 @@
       }
     },
     {
+      "version": "1.148.11",
+      "date": "2026-12-04",
+      "modifies": [
+        "index.html",
+        "inventaire.html"
+      ],
+      "precedente": "1.148.10",
+      "artefacts": {
+        "index.html": {
+          "version": "1.148.11",
+          "date": "2026-12-04",
+          "revision": "2d1bc0747dcc90751ffc155209bba0120775e385",
+          "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
+          "sourcesSha256": "8fb9b1312f3e89fed16a42cd026f066e313cc8f5c34eff2c8f9f5f1b24e5fb2f"
+        },
+        "inventaire.html": {
+          "version": "1.148.11",
+          "date": "2026-12-04",
+          "revision": "2d1bc0747dcc90751ffc155209bba0120775e385",
+          "squeletteSha256": "bfce2eb2d554f6cf2f08122310e729c4adc540513b338e871dcd7e74529d2be5",
+          "sourcesSha256": "0bb2039e11f7777da295e3ef57d2f1d5fe0725402f67fa63d36941dadd95cf4c"
+        }
+      }
+    },
+    {
       "version": "1.149.0",
       "date": "2026-12-04",
       "modifies": [

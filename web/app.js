@@ -2016,7 +2016,7 @@ function carteEnfant(e) {
   const gestion = element("details", { classe: "famille-ajout ef-gestion" });
   if (familleEtat.ouverts.has(e.id)) gestion.open = true;
   gestion.addEventListener("toggle", () => { if (gestion.open) familleEtat.ouverts.add(e.id); else familleEtat.ouverts.delete(e.id); });
-  gestion.append(element("summary", { cle: "efGerer" }), formulaireGestion(e));
+  gestion.append(element("summary", { cle: "efGerer" }), formulaireGestion(e, familleEtat.tableau?.peutAutoriserRechercheWeb));
   carte.append(gestion);
   return carte;
 }
@@ -2027,7 +2027,7 @@ function champ(id, cle, attributs = {}) {
   return frag;
 }
 
-function formulaireGestion(e) {
+function formulaireGestion(e, peutAutoriserRechercheWeb) {
   const zone = element("div", { classe: "ef-gestion-corps" });
   const id = e.id.slice(0, 8);
   // Modifier le profil.
@@ -2037,52 +2037,125 @@ function formulaireGestion(e) {
   for (const tr of comptes.TRANCHES_AGE) tranche.append(option(tr, t(`tranche_${tr}`)));
   tranche.value = e.trancheAge;
   modif.append(tranche, element("button", { classe: "secondaire petit-bouton", cle: "efEnregistrer", attributs: { type: "submit" } }));
-  // Nouveau mot de passe (mot de passe du parent redemandé).
-  const mdp = element("form", { classe: "formulaire-profil", attributs: { "data-ef-mdp": e.id, novalidate: "" } });
-  mdp.append(element("p", { classe: "doux petit", cle: "efMdpResetAide" }),
-    champ(`ef-nmdp-${id}`, "efNouveauMdp", { type: "password", maxlength: "128", autocomplete: "new-password", name: "motDePasse" }),
-    champ(`ef-pmdp-${id}`, "efMdpParent", { type: "password", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }),
-    element("button", { classe: "secondaire petit-bouton", cle: "efChangerMdp", attributs: { type: "submit" } }));
-  const web = element("form", { classe: "formulaire-profil" });
-  const boutonWeb = element("button", { classe: "secondaire petit-bouton", cle: e.rechercheWeb ? "rechercheWebRevoquer" : "rechercheWebAutoriser", attributs: { type: "submit" } });
-  if (!e.rechercheWeb) web.append(champ(`ef-web-${id}`, "efMdpParent", { type: "password", required: "", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }));
-  web.append(boutonWeb);
-  web.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const motDePasseParent = new FormData(web).get("motDePasseParent");
-    web.reset();
-    void actionEnfant(e.id, "web-research", { autorise: !e.rechercheWeb, ...(motDePasseParent ? { motDePasseParent } : {}) },
-      { methode: "PUT", succes: t("rechercheWebConsentementSauve") });
-  });
-  // Détacher, supprimer.
-  const sortir = element("form", { classe: "formulaire-profil", attributs: { "data-ef-supprimer": e.id, novalidate: "" } });
-  sortir.append(element("p", { classe: "doux petit", cle: "efSortieAide" }),
-    champ(`ef-smdp-${id}`, "efMdpParent", { type: "password", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }));
+  const action = (cle, route, { danger = false } = {}) => {
+    const bouton = element("button", { classe: `${danger ? "danger" : "secondaire"} petit-bouton`, cle,
+      attributs: { type: "button", "data-ef-action": route } });
+    bouton.addEventListener("click", () => confirmerActionEnfant(e, route, cle, bouton));
+    return bouton;
+  };
+
+  const web = element("section", { classe: "ef-gestion-section", attributs: { "aria-labelledby": `ef-web-titre-${id}` } });
+  const etatWeb = e.rechercheWeb && peutAutoriserRechercheWeb === true ? "efWebAccordDonne" : "efWebSansAccord";
+  web.append(element("h5", { cle: "rechercheWebTitre", attributs: { id: `ef-web-titre-${id}` } }),
+    element("p", { cle: etatWeb }));
+  if (peutAutoriserRechercheWeb !== true) {
+    web.append(element("p", { classe: "doux petit", cle: peutAutoriserRechercheWeb === false
+      ? "rechercheWebParentNonVerifie" : "efWebRoleInconnu" }));
+  }
+  // Même sans rôle Parent, le compte rattaché peut retirer un accord existant.
+  if (e.rechercheWeb) web.append(action("rechercheWebRevoquer", "revoquer-web"));
+  else if (peutAutoriserRechercheWeb === true) web.append(action("rechercheWebAutoriser", "autoriser-web"));
+
+  const profilEnfant = element("details", { classe: "ef-gestion-section" });
+  profilEnfant.append(element("summary", { cle: "efProfilEnfant" }), modif);
+  const securite = element("details", { classe: "ef-gestion-section" });
+  securite.append(element("summary", { cle: "efSecurite" }), action("efChangerMdp", "mot-de-passe"));
+  const sortie = element("details", { classe: "ef-gestion-section" });
   const boutons = element("div", { classe: "actions" });
-  boutons.append(element("button", { classe: "secondaire petit-bouton", cle: "efDetacher", attributs: { type: "button", "data-ef-detacher": e.id } }),
-    element("button", { classe: "danger petit-bouton", cle: "efSupprimer", attributs: { type: "submit" } }));
-  sortir.append(boutons);
-  zone.append(modif, mdp, web, sortir, element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
+  boutons.append(action("efDetacher", "detacher"), action("efSupprimer", "supprimer", { danger: true }));
+  sortie.append(element("summary", { cle: "efLienCompte" }), boutons);
+  zone.append(web, profilEnfant, securite, sortie,
+    element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
   return zone;
+}
+
+/** Une action à la fois : aucun champ de mot de passe dans le panneau, et aucun secret gardé après fermeture. */
+function confirmerActionEnfant(e, action, cle, declencheur) {
+  if (familleEtat.occupe || document.querySelector("#ef-confirmation")) return;
+  const web = action === "autoriser-web" || action === "revoquer-web";
+  const exigeMotDePasse = ["mot-de-passe", "autoriser-web", "supprimer"].includes(action);
+  const aides = {
+    "mot-de-passe": "efMdpResetAide", "autoriser-web": "efWebAutoriserAide", "revoquer-web": "efWebRevoquerAide",
+    detacher: "efDetacherAide", supprimer: "efSupprimerAide"
+  };
+  const succes = {
+    "autoriser-web": "rechercheWebConsentementSauve", "revoquer-web": "efWebRevoque",
+    detacher: "efDetache", supprimer: "efSupprime"
+  };
+  const dialogue = element("dialog", { classe: "dialogue ef-confirmation",
+    attributs: { id: "ef-confirmation", "aria-labelledby": "ef-confirmation-titre", "aria-describedby": "ef-confirmation-aide" } });
+  const form = element("form", { classe: "formulaire-profil" });
+  const titre = element("h2", { texte: `${t(cle)} · ${e.prenom}`, attributs: { id: "ef-confirmation-titre" } });
+  const aide = element("p", { cle: aides[action], attributs: { id: "ef-confirmation-aide" } });
+  const erreur = element("p", { classe: "erreur-champ", attributs: { role: "status" } });
+  if (action === "mot-de-passe") form.append(champ("ef-confirmation-nouveau", "efNouveauMdp",
+    { type: "password", required: "", maxlength: "128", autocomplete: "new-password", name: "motDePasse" }));
+  if (exigeMotDePasse) form.append(champ("ef-confirmation-parent", "efMdpParent",
+    { type: "password", required: "", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }));
+  const annuler = element("button", { classe: "secondaire", cle: "efAnnuler", attributs: { type: "button" } });
+  const confirmer = element("button", { classe: action === "supprimer" ? "danger" : "bouton", cle, attributs: { type: "submit" } });
+  const boutons = element("div", { classe: "actions" });
+  boutons.append(annuler, confirmer);
+  form.append(boutons, erreur);
+  dialogue.append(titre, aide, form);
+  let attente = false;
+  annuler.addEventListener("click", () => dialogue.close());
+  dialogue.addEventListener("cancel", (ev) => { if (attente) ev.preventDefault(); });
+  dialogue.addEventListener("close", () => {
+    form.reset();
+    dialogue.remove();
+    if (declencheur.isConnected) declencheur.focus();
+    else {
+      const gestion = document.querySelector(`[data-enfant="${e.id}"] .ef-gestion > summary`);
+      (gestion ?? $("#ef-actualiser"))?.focus();
+    }
+  }, { once: true });
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (attente || familleEtat.occupe) return;
+    const donnees = Object.fromEntries(new FormData(form));
+    if (action === "mot-de-passe" && !compteLocal.validerMotDePasse(donnees.motDePasse).ok) {
+      erreur.textContent = t("efErreur_motDePasse", { min: compteLocal.MOT_DE_PASSE_MIN });
+      return;
+    }
+    form.reset();
+    attente = confirmer.disabled = annuler.disabled = true;
+    const ok = await actionEnfant(e.id, web ? "web-research" : action,
+      web ? { ...donnees, autorise: action === "autoriser-web" } : donnees, {
+        methode: web ? "PUT" : "POST", succes: succes[action] ? t(succes[action]) : undefined,
+        confirmer: action === "mot-de-passe" ? t("efMdpChange") : undefined,
+        afficher: (texte) => { erreur.textContent = texte; }
+      });
+    if (ok) { dialogue.close(); return; }
+    attente = confirmer.disabled = annuler.disabled = false;
+    (form.querySelector("input") ?? annuler).focus();
+  });
+  document.body.append(dialogue);
+  dialogue.showModal();
+  (form.querySelector("input") ?? annuler).focus();
 }
 
 const messageEnfant = (id, texte) => { const p = document.querySelector(`[data-ef-message="${id}"]`); if (p) p.textContent = texte; };
 
-async function actionEnfant(id, route, corps, { succes, confirmer, methode = "POST" } = {}) {
-  if (familleEtat.occupe) return;
+async function actionEnfant(id, route, corps, { succes, confirmer, methode = "POST", afficher = (texte) => messageEnfant(id, texte) } = {}) {
+  if (familleEtat.occupe) return false;
   familleEtat.occupe = true;
-  messageEnfant(id, t("synchroEnCours"));
+  afficher(t("synchroEnCours"));
   try {
     const r = await apiFamilleLocale(`enfants/${id}/${route}`, { methode, corps: corps ?? {} });
     if (r.statut >= 300) {
-      messageEnfant(id, r.donnees?.erreur === "parent-non-verifie" ? t("rechercheWebParentNonVerifie") : messageFamille(r));
-      return;
+      const code = r.donnees?.erreur;
+      afficher(code === "parent-non-verifie" ? t("rechercheWebParentNonVerifie")
+        : code === "mot-de-passe-invalide" && route === "web-research" ? t("efErreur_reauthentification") : messageFamille(r));
+      return false;
     }
     if (succes) notifier(succes, "👪");
     await chargerTableauFamille();
     if (confirmer) messageEnfant(id, confirmer);
+    return true;
   } catch {
-    messageEnfant(id, t("efErreur_generique"));
+    afficher(t("efErreur_generique"));
+    return false;
   } finally {
     familleEtat.occupe = false;
   }
@@ -2092,27 +2165,12 @@ function brancherEspaceFamille() {
   const zone = $("#ef-enfants");
   zone.addEventListener("submit", (ev) => {
     const f = ev.target;
+    if (!f.dataset.efModifier) return;
     ev.preventDefault();
     const donnees = Object.fromEntries(new FormData(f));
-    if (f.dataset.efModifier) void actionEnfant(f.dataset.efModifier, "modifier", donnees, { succes: t("efModifie") });
-    else if (f.dataset.efMdp) {
-      const v = compteLocal.validerMotDePasse(donnees.motDePasse);
-      if (!v.ok) { messageEnfant(f.dataset.efMdp, t("efErreur_motDePasse", { min: compteLocal.MOT_DE_PASSE_MIN })); return; }
-      void actionEnfant(f.dataset.efMdp, "mot-de-passe", donnees, { confirmer: t("efMdpChange") });
-    } else if (f.dataset.efSupprimer) {
-      const bouton = f.querySelector("button[type=submit]");
-      // Confirmation en deux temps : le compte de l'enfant et ses données en ligne sont effacés.
-      if (bouton.dataset.confirmer !== "1") { bouton.dataset.confirmer = "1"; bouton.textContent = t("efSupprimerConfirmer"); return; }
-      void actionEnfant(f.dataset.efSupprimer, "supprimer", donnees, { succes: t("efSupprime") });
-    }
+    void actionEnfant(f.dataset.efModifier, "modifier", donnees, { succes: t("efModifie") });
   });
   zone.addEventListener("click", (ev) => {
-    const detacher = ev.target.closest("[data-ef-detacher]");
-    if (detacher) {
-      if (detacher.dataset.confirmer !== "1") { detacher.dataset.confirmer = "1"; detacher.textContent = t("efDetacherConfirmer"); return; }
-      void actionEnfant(detacher.dataset.efDetacher, "detacher", {}, { succes: t("efDetache") });
-      return;
-    }
     const archiver = ev.target.closest("[data-ef-archiver]");
     if (archiver) {
       void apiFamilleLocale(`cahiers/${archiver.dataset.efArchiver}/archiver`, { methode: "POST", corps: {} }).then(chargerTableauFamille).catch(() => {});
