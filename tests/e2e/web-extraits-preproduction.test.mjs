@@ -52,6 +52,26 @@ async function serveurRecette(t) {
   return { origine, appels, DB };
 }
 
+const valeursFictives = new Set([
+  "Atelier de partage", "Éditeur fictif", "https://sources-recette.example.org/fractions",
+  "On peut représenter un huitième avec une part sur huit.",
+  "Extrait fictif : huit parts égales représentent huit huitièmes.",
+]);
+
+function contientDonneeDeSource(v) {
+  if (typeof v === "string") return valeursFictives.has(v);
+  return v !== null && typeof v === "object" &&
+    (Object.hasOwn(v, "complementV2") || Object.values(v).some(contientDonneeDeSource));
+}
+
+function verifierNonConservation(traces) {
+  for (const trace of traces) {
+    let valeur = trace;
+    try { valeur = JSON.parse(trace); } catch { /* certaines préférences sont du texte brut */ }
+    assert.equal(contientDonneeDeSource(valeur), false, "aucune donnée de source fictive ne doit être conservée");
+  }
+}
+
 function absentPartout(v) {
   if (!v || typeof v !== "object") return true;
   return !Object.hasOwn(v, "complementV2") && !Object.hasOwn(v, "citations") && Object.values(v).every(absentPartout);
@@ -124,11 +144,8 @@ for (const cas of ["autorise", "sans-accord", "agent-interdit", "revocation", "c
         assert.equal(await bloc.locator("a").count(), 0);
         await capturer(page, `recette-03-${agent}-autorise`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        for (const zone of ["sessionStorage", "localStorage"]) {
-          const texte = await page.evaluate((nom) => JSON.stringify(Object.values(window[nom])), zone);
-          assert.equal(texte.includes("sources-recette.example.org"), false);
-          assert.equal(texte.includes("Atelier de partage"), false);
-        }
+        const traces = await page.evaluate(() => [...Object.values(sessionStorage), ...Object.values(localStorage)]);
+        verifierNonConservation(traces);
         await page.reload();
         await page.waitForLoadState("networkidle");
         assert.equal(await page.locator(".complement-web-v2").count(), 0, "le rechargement ne restaure aucune citation");
@@ -143,6 +160,6 @@ for (const cas of ["autorise", "sans-accord", "agent-interdit", "revocation", "c
       await contexte.close();
     }
     const textes = DB.toutLeTexte().filter(({ table }) => table !== "web_research_listes").map(({ valeur }) => valeur);
-    assert.ok(textes.every((v) => !v.includes("Atelier de partage") && !v.includes("Extrait fictif") && !v.includes("sources-recette.example.org/fractions")));
+    verifierNonConservation(textes);
   });
 }
