@@ -11,7 +11,9 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "Tout objet technique répond à un **besoin** : se déplacer, éclairer, communiquer. On écrit un **cahier des charges** : ce que l'objet doit faire, avec quelles contraintes (coût, taille, matériaux, sécurité).",
-        "Plusieurs solutions sont possibles : on les compare avant de choisir."
+        "Plusieurs solutions sont possibles : on les compare avant de choisir.",
+        "La **fonction d'usage** est le service rendu par l'objet : elle répond à « À quoi sert-il ? » La **solution technique** répond à « Comment le réalise-t-il ? »",
+        "Un **robinet** sert à laisser couler, régler ou arrêter l'eau selon le besoin : c'est sa **fonction d'usage**. Sur un robinet à poignée, la poignée commande un mécanisme qui ouvre ou ferme le passage de l'eau : c'est une **solution technique**."
       ],
       "exemple": {
         "titre": "Exemple : un porte-clés",
@@ -21,7 +23,7 @@
           "Solution : bois ou plastique recyclé."
         ]
       },
-      "aRetenir": "Besoin → cahier des charges → solution."
+      "aRetenir": "Le besoin explique pourquoi on veut l'objet ; la fonction d'usage décrit son service ; la solution technique explique comment il le rend."
     },
     {
       "titre": "Matériaux, énergie et programmation",

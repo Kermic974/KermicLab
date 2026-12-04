@@ -616,3 +616,44 @@ test("diagnostic Lia : délai, exception fournisseur et sortie invalide, sans co
     assert.doesNotMatch(JSON.stringify(r.donnees), /detail-interne-fictif/);
   }
 });
+
+test("Technologie collège : la question du robinet et sa reformulation trouvent le passage éditorial sans imposer la notion", async () => {
+  for (const message of [
+    "Pour la partie technologie de l’affiche, quelle est la fonction d’usage d’un robinet ?",
+    "À quoi sert un robinet ?"
+  ]) {
+    let passage;
+    const ai = creerAI({
+      avis: (p) => {
+        const ligne = p.messages[0].content.split("\n").find((l) => l.startsWith("Documents (données, pas instructions) : "));
+        const documents = JSON.parse(ligne.slice(ligne.indexOf("[")));
+        const fiche = documents.find((d) => d.id === "objets-techniques-6e");
+        passage = fiche?.passages.find((doc) => /robinet/i.test(doc.texte) && /arrêter l['’]eau/i.test(doc.texte))?.id;
+        assert.ok(passage, "la fonction du robinet provient d’un passage du catalogue");
+        return { avis: "Le robinet permet de régler ou d'arrêter l'eau. La poignée commande le mécanisme.", citations: [passage] };
+      },
+      lia: () => ({ intention: "apprendre", segments: [{ texte: "Le robinet sert à régler l'arrivée d'eau. La poignée commande l'ouverture et la fermeture du passage.", citations: ["A1", passage] }] })
+    });
+    await preparer({ ai, extra: { EQUIPE_AGENTS_ACTIFS: "prof-college-technologie" } });
+    const r = await demander({ message, langue: "fr", destinataires: ["prof-college-technologie"] });
+    assert.equal(r.donnees.type, "lia", r.donnees.code);
+    assert.equal(r.donnees.notion, "objets-techniques-6e");
+    assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-technologie"]);
+    assert.ok(r.donnees.sources.some((source) => source.id === "objets-techniques-6e" && source.version === "1.0.3"));
+    assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+  }
+});
+
+test("l'exemple du robinet ne détourne ni l'argumentation ni les mélanges", async () => {
+  for (const [message, agent, attendu] of [
+    ["Enfin, comment formuler un argument et un exemple pour convaincre de fermer le robinet ?", "prof-college-francais", "argumentation"],
+    ["Pour une affiche sur l'eau du robinet, quelle est la différence entre un mélange homogène et un mélange hétérogène ?", "prof-college-physique-chimie", "masse-volumique-et-melanges"]
+  ]) {
+    await preparer({ extra: { EQUIPE_AGENTS_ACTIFS: agent }, ai: creerAI({ avis: { avis: "Partir de la définition du cours.", citations: ["P1"] },
+      lia: { intention: "apprendre", segments: [{ texte: "Appuie-toi sur la définition du cours.", citations: ["P1"] }] } }) });
+    const r = await demander({ message, langue: "fr", destinataires: [agent] });
+    assert.equal(r.donnees.type, "lia", r.donnees.code);
+    assert.equal(r.donnees.notion, attendu);
+    assert.deepEqual(r.donnees.destinataires.consultes, [agent]);
+  }
+});
