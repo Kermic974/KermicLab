@@ -7204,7 +7204,8 @@ function conversationProfesseur(prof) {
     let statut = 0, donnees = null;
     try {
       const r = await fetch(urlApi("/api/equipe-professorale"), {
-        method: "POST", credentials: "omit", cache: "no-store",
+        // Accès de recette de même origine ; ne transmet aucun cookie à une API sur une autre origine.
+        method: "POST", credentials: "same-origin", cache: "no-store",
         headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
         body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "", ...progressionAPartager() })
       });
