@@ -133,6 +133,10 @@ test("compte facultatif : site utilisable sans compte, aucun appel tant que la s
 test("synchronisation par clé : rien à mémoriser, appairage chiffré de bout en bout, kit de récupération", async () => {
   // Appareil 1 : création, activation par une clé de synchronisation créée sur l'appareil.
   const a = await appareil("Léa");
+  await a.page.locator(".barre-laterale [data-nav=labs]").click();
+  await a.page.locator("#lab-cercle a.bouton").click();
+  await a.page.frameLocator("#labo-cadre").locator('#quick [data-a="90"]').click();
+  await a.page.locator("#labo-avancement", { hasText: "1 / 2 étoiles" }).waitFor();
   await creerCompte(a.page);
   await a.page.fill("#synchro-mdp", MDP);
   await a.page.click("#formulaire-synchro-activer button[type=submit]");
@@ -175,6 +179,8 @@ test("synchronisation par clé : rien à mémoriser, appairage chiffré de bout 
   await Promise.all([b.page.waitForEvent("load"), b.page.click("#synchro-recuperer")]);
   await b.page.locator("#salut").waitFor();
   assert.equal(await b.page.evaluate(() => localStorage.getItem("kermiclab:pseudo")), "Léa", "pseudo de l'appareil 1 récupéré");
+  assert.deepEqual(await b.page.evaluate(() => JSON.parse(localStorage.getItem("kermiclab:trophees"))["lab-cercle"].etat),
+    { v: 1, jalons: ["angle"] });
 
   // Appareil 3 : le kit de récupération ; une faute de frappe est reconnue sans appel au serveur.
   const c = await appareil("Zoé");

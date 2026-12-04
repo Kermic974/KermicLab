@@ -35,6 +35,7 @@ import { PROFIL_ANONYME, actualiserProfil, enregistrerActivite, etatProfil, prof
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
 import { depenseCampagne, etatCampagne, trancheDe } from "../../web/admin/charge.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
+import { estRouteLabos, servirLabo } from "./labos.js";
 import { parcoursPublies } from "./contenus.js";
 import { purgerEquipeLlm, statutEquipe, traiterEquipe } from "./equipe-llm.js";
 import { statutLia, traiterLia } from "./lia-llm.js";
@@ -1011,6 +1012,10 @@ export default {
     const url = new URL(requete.url);
     const cors = enTetesCors(requete, envDeploiement);
     if (requete.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (estRouteLabos(url.pathname)) {
+      try { return await servirLabo(requete, envDeploiement, cors); }
+      catch { return json({ erreur: "labos-indisponibles" }, 503, cors); }
+    }
     // Réglages du back-office (ADR 0026) : paramètres surchargés et contenus masqués, lus au plus toutes les 15 s.
     let env = envAvecReglages(envDeploiement, await chargerReglages(envDeploiement));
 

@@ -283,6 +283,53 @@ details.config-serveur > summary { cursor: pointer; font-weight: 700; min-height
 .outil { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; min-width: 0; }
 .outil h3 { font-size: 17px; font-weight: 720; }
 .outil .bouton { width: auto; border-radius: 12px; text-decoration: none; }
+.outil h4 { margin: 0; font-size: 17px; font-weight: 720; overflow-wrap: anywhere; }
+#labos-catalogue .tete-section { margin-bottom: 16px; }
+#labos-categories { display: grid; gap: 24px; }
+.labos-categorie { min-width: 0; }
+.labos-categorie > h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.labos-categorie .liste-outils { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: stretch; }
+@media (min-width: 1120px) {
+  #labos-categories { grid-template-columns: 1fr 2fr 1fr; }
+  [data-categorie-labo="sciences"] { grid-column: 1 / -1; }
+  [data-categorie-labo="economie"] .liste-outils { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.labo-entete { display: grid; gap: 10px; margin-bottom: 12px; min-width: 0; }
+.labo-navigation { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.labo-navigation .lien-bouton, #labo-notions .lien-bouton, .labos-categorie .lien-bouton { color: var(--accent-doux-texte); }
+#labo-notions .lien-bouton:is(:hover, :focus-visible), .labos-categorie .lien-bouton:is(:hover, :focus-visible) {
+  background: var(--accent-doux); color: var(--accent-doux-texte);
+}
+#labo-titre { overflow-wrap: anywhere; }
+#labo-modes [aria-current="page"] { color: var(--lab); background: var(--lab-doux); font-weight: 750; }
+#labo-mission {
+  border: 1px solid var(--bord); border-radius: 12px; padding: 8px 12px;
+  background: var(--surface);
+}
+#labo-mission summary { cursor: pointer; font-weight: 700; }
+#labo-avancement { margin-inline-start: 10px; font-weight: 600; }
+#labo-jalons {
+  margin: 7px 0 2px; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+}
+#labo-jalons li { display: flex; align-items: baseline; gap: 6px; font-size: .88rem; }
+.labo-puce-defi { color: var(--lab); font-weight: 750; }
+#labo-jalons .reussi .labo-puce-defi { color: var(--ok, var(--lab)); }
+#labo-cadre {
+  display: block; width: 100%; max-width: 100%; height: clamp(29rem, 76dvh, 68rem);
+  border: 1px solid var(--bord); border-radius: 16px; background: var(--surface);
+}
+#labo-chargement { margin-bottom: 8px; }
+.labo-quiz { display: grid; gap: 12px; margin-top: 16px; padding: 16px; align-items: start; }
+.labo-quiz fieldset { display: grid; gap: 4px; min-width: 0; padding: 0; border: 0; }
+.labo-quiz legend { padding: 0 0 8px; font-weight: 750; overflow-wrap: anywhere; }
+.labo-quiz label { display: flex; align-items: center; gap: 8px; min-height: 36px; overflow-wrap: anywhere; }
+.labo-quiz .bouton { justify-self: start; }
+.labo-quiz p:empty { display: none; }
+@media (max-width: 640px) {
+  #labo-cadre { height: max(26rem, 72dvh); border-radius: 10px; }
+  #labo-jalons { flex-direction: column; }
+}
 .lien-mode { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 2px; }
 .minilab { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .minilab[hidden], .cahiers[hidden] { display: none; }

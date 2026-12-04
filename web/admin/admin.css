@@ -52,6 +52,9 @@
 .admin-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .admin-champ { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .admin-champ > span, .admin-champ > label { font-weight: 650; font-size: .85rem; }
+.admin-defi-labo { display: grid; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--bord); border-radius: 12px; }
+.admin-defi-labo legend { padding: 0 6px; font-weight: 700; }
+.admin-apercu-labo { width: 100%; height: clamp(24rem, 65dvh, 50rem); border: 1px solid var(--bord); border-radius: 12px; }
 .admin input[type="text"], .admin input[type="number"], .admin input[type="search"], .admin select, .admin textarea {
   min-height: 40px; padding: 8px 10px; border-radius: var(--rayon-petit); border: 1px solid var(--bord-fort); background: var(--surface); max-width: 100%;
 }

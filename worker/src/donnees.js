@@ -66,6 +66,7 @@ export const REGISTRE = Object.freeze([
   { table: "strategies_acces", finalite: "Stratégies d'accès", contenu: "Fonctionnalité, mode, rôles", donnees: "aucune", conservation: "Sans limite" },
   { table: "reglages", finalite: "Réglages du site", contenu: "Paramètres, charte graphique, souscriptions et hypothèses financières (ADR 0031)", donnees: "aucune", conservation: "Sans limite" },
   { table: "contenus_etats", finalite: "Publication des contenus", contenu: "Contenu masqué ou mis en avant", donnees: "aucune", conservation: "Sans limite" },
+  { table: "labos_importes", finalite: "Publication des laboratoires par le back-office", contenu: "HTML pédagogique, fiche, défi et statut ; aucune réponse ou progression", donnees: "aucune", conservation: "Le brouillon est conservé après retrait" },
   { table: "contenus_brouillons", finalite: "Brouillons éditoriaux", contenu: "Textes destinés à publication, sans donnée personnelle (filtrés)", donnees: "aucune", conservation: "Jusqu'à l'archivage" }
 ].map((t) => Object.freeze(t)));
 
