@@ -6492,14 +6492,14 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
         tours: [...toursResume, { notion: notionRetournee, question: message.slice(0, MAX_CARACTERES_TOUR_LIA),
           reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA) }].slice(-MAX_TOURS_RESUME_LIA)
       };
-    } else {
+    } else if (donnees.type !== "recherche-web") {
       etat.contexteLia = null;
     }
-    if (mentionSeule || jeton !== jetonCompte() || !etat.llmActif) {
+    if (mentionSeule || jeton !== jetonCompte() || (!etat.llmActif && donnees.type !== "recherche-web")) {
       delete donnees.complementV2;
       delete donnees.sourcesWeb;
     } else if (actionFil === "web") donnees.rechercheWebDemandee = true;
-    return ["lia", "moderation"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
+    return ["lia", "moderation", "recherche-web"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
   } catch {
     etat.liaDerniereErreur = "reseau";
     return null;
@@ -6604,6 +6604,17 @@ function cleRepliLia(donnees) {
 
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
 function afficherReponseLia(question, donnees) {
+  if (donnees.type === "recherche-web") {
+    const { li, bulle } = creerMessage();
+    li.classList.add("reponse-lia", "reponse-recherche-web");
+    const web = rendreSourcesWeb(donnees.sourcesWeb);
+    bulle.append(element("p", { classe: "texte", cle: web ? "rechercheWebLiensPourCeTour" : "rechercheWebAucunLienTour" }));
+    if (web) bulle.append(web);
+    const complement = rendreComplementWebV2(donnees.complementV2);
+    if (complement) bulle.append(complement);
+    defiler(li);
+    return;
+  }
   if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
   if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
   noterEchange(question, { ...donnees, texte: donnees.texte ?? t(cleRepliLia(donnees)) });
@@ -7455,7 +7466,8 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     if (presente) { attente.remove(); afficherPresentation(presente, question); return; }
     // Priorité au catalogue, sauf mention explicite ou reprise du dernier échange avec Lia.
     const contexte = contexteLiaCourant();
-    const dejaTentee = Boolean(liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte?.tours.length && relanceLia(message)) || (actionDeFilLia(message) && (contexte?.notion || etat.filResumeLia?.tours.length))));
+    const webDemande = !mentionSeule && actionDeFilLia(message) === "web" && Boolean(jetonCompte());
+    const dejaTentee = Boolean(webDemande || liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte?.tours.length && relanceLia(message)) || (actionDeFilLia(message) && (contexte?.notion || etat.filResumeLia?.tours.length))));
     if (dejaTentee) {
       const lia = await demanderLia(message, destinataires, mentionSeule);
       if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }

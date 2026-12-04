@@ -56,11 +56,12 @@ async function interrogerIndex(index, payload) {
   finally { clearTimeout(minuterie); }
 }
 
-export async function chercherWeb(env, { compteId, agentId, delegation = [], sujet, langue }) {
+export async function chercherWeb(env, { compteId, agentId, delegation = [], sujet, langue, verifierSession }) {
   // Le sujet est un identifiant public résolu par le catalogue côté serveur, jamais la saisie de l'élève.
   if (!env.WEB_RESEARCH_INDEX?.fetch || !env.DB ||
       typeof sujet !== "string" || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(sujet)) return [];
   try {
+    if (verifierSession && !(await verifierSession())) return [];
     let politique = await politiqueDuCompte(env, compteId, agentId, delegation);
     if (!politique?.autorise) return [];
     const jour = new Date().toISOString().slice(0, 10);
@@ -71,11 +72,11 @@ export async function chercherWeb(env, { compteId, agentId, delegation = [], suj
 
     // Seule sortie réseau : le service d'index préqualifié. Aucune page ni redirection n'est suivie ici.
     politique = await politiqueDuCompte(env, compteId, agentId, delegation);
-    if (!politique?.autorise) return [];
+    if (!politique?.autorise || verifierSession && !(await verifierSession())) return [];
     const resultats = await interrogerIndex(env.WEB_RESEARCH_INDEX, {
       sujet, langue: langue === "en" ? "en" : "fr", domaines: politique.domaines.slice(0, 100), limite: MAX_RESULTATS
     });
-    if (!Array.isArray(resultats)) return [];
+    if (!Array.isArray(resultats) || verifierSession && !(await verifierSession())) return [];
     const actuelle = await politiqueDuCompte(env, compteId, agentId, delegation);
     const sources = new Map();
     for (const resultat of resultats) {

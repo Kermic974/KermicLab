@@ -12,7 +12,7 @@ const cle = process.env.HAIKU_PILOTE_CLE;
 assert.match(cle ?? "", /^[0-9a-f]{64}$/u);
 
 const BLOCS = new Set(["avis_agent", "reponse_lia"]);
-const MAX_APPELS = 15, MAX_SORTIE = 2500, MAX_OCTETS = 16000;
+const MAX_APPELS = 13, MAX_SORTIE = 2500, MAX_OCTETS = 16000;
 const fetchPilote = globalThis.fetch;
 const appel = (chemin, init = {}) => fetchPilote(new URL(chemin, origine), {
   ...init, headers: { ...init.headers, "x-pilot-key": cle }, redirect: "error", signal: AbortSignal.timeout(25000)
@@ -50,6 +50,10 @@ try {
     },
     apresTour({ cas, donnees, statut }) {
       if (incident) throw incident;
+      if (cas.mode === "web") {
+        assert.ok(statut === 200 && donnees.type === "recherche-web" && !donnees.sourcesWeb?.length);
+        return;
+      }
       assert.ok(statut === 200 && donnees.type === "lia" && donnees.texte, `réponse inexploitable : ${cas.discipline}`);
       assert.equal(donnees.notion, cas.notion);
       assert.equal(donnees.sourcesWeb, undefined);

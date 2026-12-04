@@ -90,7 +90,8 @@ export async function jouerRecetteCinqBrave() {
         const { sourcesWeb: _v1, complementV2: _v2, ...reste } = donnees;
         assert.equal(statut, 200);
         assert.equal(reste.notion, cas.notion);
-        assert.deepEqual(reste.destinataires?.consultes, cas.id ? [cas.id] : []);
+        assert.deepEqual(reste.destinataires?.consultes, cas.id && cas.mode !== "web" ? [cas.id] : []);
+        if (cas.mode === "web") assert.equal(reste.type, "recherche-web");
         return reste;
       });
       if (!origine) origine = base;
@@ -98,7 +99,9 @@ export async function jouerRecetteCinqBrave() {
       assert.equal(appels, casWeb.appels);
       assert.equal(requetesIndex.length, casWeb.appels);
       assert.ok(requetesIndex.every((d) => d.sujet === "fractions" && d.langue === "fr" && d.limite === 4));
-      const premierWeb = tours.find(({ cas }) => cas.mode === "web").donnees;
+      const tourWeb = tours.find(({ cas }) => cas.mode === "web");
+      assert.deepEqual(tourWeb.schemas, [], "le skill n’appelle aucun modèle");
+      const premierWeb = tourWeb.donnees;
       assert.deepEqual(tours.at(-1).schemas, ["reponse_lia"]);
       const promptResume = messagesModele.at(-1);
       const historiqueResume = JSON.parse(promptResume[1].content).historique;

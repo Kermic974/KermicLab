@@ -1,4 +1,5 @@
 import { chercherWeb } from "./web-research.js";
+import { executerRechercheWeb } from "./skills/recherche-web.js";
 // Lia orchestratrice (ADR 0049) : Lia répond à partir du catalogue et des avis reçus.
 // Elle cite des identifiants ; le serveur rattache chaque avis au bon agent.
 //
@@ -6,7 +7,7 @@ import { chercherWeb } from "./web-research.js";
 // réservés aux comptes locaux dont la souscription inclut « ia.equipe » ; quota par compte et par jour dans la table
 // equipe_llm, sous une clé distincte (« lia:<compte> »), sans texte. Le prompt système ne contient que du texte du
 // serveur ; la question, les avis et la progression vont dans le message utilisateur, sérialisés en JSON.
-import { AGENTS_A_VALIDER, clesAgent, lireConfiguration, skillActif, skillAgent } from "./configuration.js";
+import { AGENTS_A_VALIDER, AGENTS_EQUIPE, clesAgent, lireConfiguration, skillActif, skillAgent } from "./configuration.js";
 import { EQUIPE } from "./generated/equipe-professorale.js";
 import { MISSIONS_AGENTS, REGISTRE_AGENTS } from "./generated/agents.js";
 import { METIERS_AGENTS } from "./generated/metiers-agents.js";
@@ -401,13 +402,16 @@ export async function traiterLia(requete, env, outils) {
     catalogue, entrees, routerLocal, origine, journaliser, noterQualite, observer = { execution() {}, passage() {} } } = outils;
   let config = lireConfiguration(env);
   const refus = (statut, erreur, extra = {}) => ({ statut, donnees: { erreur, ...extra } });
-  if (!liaIaPossible(env)) return refus(503, "lia-indisponible");
+  if (!env.DB) return refus(503, "lia-indisponible");
   let corps;
   try { corps = await requete.json(); } catch { return refus(400, "requete-invalide"); }
   const langue = corps?.langue === "en" ? "en" : "fr";
   let question = typeof corps?.message === "string" ? corps.message.replace(/[\u0000-\u001f\u007f]/g, " ").trim() : "";
   if (!question) return refus(400, "message-vide");
   if (question.split(/\s+/).filter(Boolean).length > MAX_MOTS_QUESTION_LIA) return refus(413, "trop-long", { max: MAX_MOTS_QUESTION_LIA, unite: "mots" });
+  const actionFil = corps?.mentionSeule !== true ? actionDeFilLia(question) : null;
+  const rechercheExplicite = actionFil === "web";
+  if (!rechercheExplicite && !liaIaPossible(env)) return refus(503, "lia-indisponible");
 
   // Modérateur : avant tout appel, et même avant le contrôle du compte (la détresse reçoit toujours de l'aide).
   const intervention = interventionEntree(question);
@@ -457,7 +461,6 @@ export async function traiterLia(requete, env, outils) {
   const requeteNotion = accessibilite && destinataires.agents.includes("conseiller-dys")
     ? question.normalize("NFC").replace(/\b(?:me|te|se|nous|vous)\s+g[êe]ne(?:nt)?\b/giu, " ")
     : question;
-  const actionFil = !mentionSeule ? actionDeFilLia(question) : null;
   const demandeResume = actionFil === "resume";
   const historiqueResume = demandeResume ? historiqueLiaValide(corps?.historiqueResume, MAX_TOURS_RESUME_LIA) : [];
   const historiqueRelance = !mentionSeule && relanceLia(question) ? historiqueLiaValide(corps?.historique) : [];
@@ -484,10 +487,22 @@ export async function traiterLia(requete, env, outils) {
   const projet = questionProjet(question);
   const { consultes: choisis, indisponibles, horsPerimetre } = choisirConsultations(
     { destinataires, notion, metiers, avenir, lab: labId, accessibilite, projet },
-    { actifs: relais ? profsActifs : actifs, max: demandeResume ? 0 : config.MAX_CONSULTATIONS }
+    { actifs: relais ? profsActifs : actifs, max: rechercheExplicite ? AGENTS_EQUIPE.length : demandeResume ? 0 : config.MAX_CONSULTATIONS }
   );
 
   const destinatairesReponse = { ...destinataires, consultes: [], indisponibles, horsPerimetre };
+  if (rechercheExplicite) {
+    // Ces professeurs encadrent la politique Web ; aucun avis n’est généré ni attribué.
+    const encadrementWeb = choisis.filter((id) => PROFS.has(id));
+    // Une demande explicite hors spécialité ou indisponible ne doit pas élargir les droits.
+    const autorisee = corps?.rechercheWeb === true && Boolean(notion) && !horsPerimetre.some((id) => PROFS.has(id))
+      && !indisponibles.some((id) => PROFS.has(id));
+    const { skill, sourcesWeb } = await executerRechercheWeb(env, { demandee: autorisee,
+      compteId: session.compteId, agentId: "lia", delegation: encadrementWeb, sujet: notion?.id, langue,
+      verifierSession: async () => (await compteDeSession(requete, env))?.compteId === session.compteId });
+    return { statut: 200, donnees: { type: "recherche-web", agent: "lia", ...(notion ? { notion: notion.id } : {}),
+      destinataires: { ...destinatairesReponse, encadrementWeb }, skill, sourcesWeb } };
+  }
   // Progression partagée (lot 9) : identifiants publics connus seulement, jamais conservés ; filtrée par rôle pour les avis.
   const resume = corps?.progression ? normaliserResume(corps.progression, { connu: (x) => ids.has(x), metierConnu: (x) => Boolean(METIERS_AGENTS[x]) }) : null;
   const progression = resume && !resumeVide(resume) ? resume : null;

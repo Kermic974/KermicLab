@@ -1624,6 +1624,12 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
       status: 503, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({ erreur: "lia-indisponible" })
     });
+    if (appels.at(-1).corps.rechercheWeb === true) return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({ type: "recherche-web", agent: "lia", sourcesWeb: [
+        { url: "https://www.lumni.fr/ressource-test", domaine: "www.lumni.fr", consulteLe: "2026-12-04" }
+      ] })
+    });
     if (sansSource) return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
@@ -1734,7 +1740,8 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   echecLia = false;
   await page.fill("#question-accueil", "Enrichis le sujet avec Brave.");
   await page.press("#question-accueil", "Enter");
-  await page.getByText("Aucun lien Web n’a été ajouté pour ce tour.").waitFor();
+  await page.getByText("Voici des ressources Web à explorer sur ce sujet.").waitFor();
+  assert.equal(await page.locator(".reponse-recherche-web a").count(), 1);
   assert.equal(appels[5].corps.rechercheWeb, true);
   assert.equal(appels[5].corps.historiqueResume, undefined);
   await page.fill("#question-accueil", "Fais-moi un résumé complet de notre discussion.");
