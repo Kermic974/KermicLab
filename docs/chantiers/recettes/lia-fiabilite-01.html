@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KermicLab · Recette 01 : diagnostic de la fiabilité Lia</title>
+<style>
+  body{font:1rem/1.6 system-ui,sans-serif;color:#14243a;background:#edf2f8;margin:0;padding:clamp(1rem,4vw,3rem)}
+  main{background:white;border:1px solid #c9d6e5;border-radius:1rem;max-width:65rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
+  h1,h2{line-height:1.2}.badge{color:#804407;background:#fff2cf;padding:.75rem;border-radius:.5rem}
+  .table{overflow:auto}table{width:100%;border-collapse:collapse;min-width:36rem}
+  th,td{padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid #d5deeb}thead{background:#e5effc}
+  code{overflow-wrap:anywhere}input{margin-right:.5rem}@media print{body{padding:0;background:white}main{border:0}}
+</style>
+<main>
+<p><strong>KermicLab · PR unique · Commit 01</strong></p>
+<h1>Fractions : distinguer la panne sans relancer le modèle</h1>
+<p class="badge"><strong>Diagnostic à relire.</strong> Le défaut intermittent vu en production après la #501 n’est pas déclaré corrigé. Les cas simulés et les contrôles avec le vrai modèle sont distincts.</p>
+<h2>Recette 01 vs référence après #501</h2>
+<div class="table"><table>
+<thead><tr><th>Scénario</th><th>N−1 · Après #501</th><th>N · Commit 01</th></tr></thead>
+<tbody>
+<tr><th scope="row">Fractions : envoi sain</th><td>Premier repli en production, puis synthèse correcte au deuxième essai.</td><td>Le test simulé vérifie trois premiers envois sur des états neufs, avec un avis Maths collège puis une synthèse. Répétition avec le vrai modèle à faire.</td></tr>
+<tr><th scope="row">Fournisseur indisponible</th><td>Repli exploitable, mais l’API ne distingue pas tous les motifs.</td><td>Le diagnostic distingue <code>delai</code> (expiration ou interruption signalée) et <code>appel-en-erreur</code>. L’avis valide et le catalogue restent disponibles. Aucun renvoi automatique.</td></tr>
+<tr><th scope="row">Sortie rejetée</th><td>Même famille de repli qu’en cas d’appel en erreur.</td><td><code>sortie-invalide</code> distingue la validation de la réponse ; aucun texte rejeté ni détail d’exception dans le diagnostic.</td></tr>
+</tbody>
+</table></div>
+<h2>Vérification manuelle en environnement isolé</h2>
+<ol>
+<li>Ouvrir une recette qui utilise exactement le commit 01 et un compte de test autorisé. Vérifier le modèle Sonnet de référence, une limite de sortie Lia à 2 500 jetons et l’absence de partage de progression ou de conversation synchronisée.</li>
+<li>Ouvrir l’onglet Réseau du navigateur. Dans un fil neuf, adresser à Maths collège : « Comment représenter 1/4 et 3/4 pour mon affiche sur les fractions ? ». Répéter dans deux autres fils neufs ; ne pas relancer un essai qui échoue.</li>
+<li>Pour chaque <code>POST /api/lia</code>, noter le statut HTTP, le délai navigateur et uniquement les valeurs <code>llm.diagnostic</code> de la réponse : durée serveur, étapes, statuts et durées. Ne pas exporter un fichier HAR ni copier les en-têtes ou corps complets. Sans réponse exploitable, noter la catégorie observée côté navigateur et laisser la cause serveur indéterminée.</li>
+<li>Valider si les trois synthèses aboutissent au premier essai, chacune avec deux étapes valides : avis, puis synthèse. S’il reste un repli, joindre uniquement le verdict et les mesures anonymes ; le diagnostic ne justifie ni une hausse des jetons ni un nouvel appel automatique.</li>
+</ol>
+<p><label><input type="checkbox">Diagnostic relu</label><br><label><input type="checkbox">Trois essais réels réussis au premier envoi</label></p>
+<p>Suites, après validation : source Technologie, résumé fidèle, puis pilote Brave limité à Lumni. Aucun appel Brave ni changement de configuration dans ce lot.</p>
+</main>
+</html>

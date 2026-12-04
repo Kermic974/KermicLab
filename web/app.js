@@ -6730,6 +6730,16 @@ function contexteLiaCourant() {
 /** Lia peut-elle répondre avec l'IA pour ce visiteur : service ouvert, compte local connecté, « Utiliser l'IA » coché ? */
 const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true && Boolean(jetonCompte());
 
+/** Historique éphémère, borné et séparé du journal de conversation. */
+function retenirTourResumeLia(jeton, question, { etatTour, reponse = "", notion = null }) {
+  if (!jeton || jeton !== jetonCompte() || !etat.llmActif || !question.trim() || actionDeFilLia(question)) return;
+  const tours = etat.filResumeLia?.jeton === jeton ? etat.filResumeLia.tours : [];
+  etat.filResumeLia = { jeton, tours: [...tours, {
+    etat: etatTour, notion, question: question.slice(0, MAX_CARACTERES_TOUR_LIA),
+    reponse: reponse.slice(0, MAX_CARACTERES_TOUR_LIA)
+  }].slice(-MAX_TOURS_RESUME_LIA) };
+}
+
 /**
  * Question envoyée à Lia (POST /api/lia, jeton du compte local) : la réponse si elle est exploitable, sinon null et le
  * chat garde sa réponse sans IA (abonnement requis, quota, service indisponible, aucune source).
@@ -6747,8 +6757,8 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
       method: "POST", credentials: "same-origin", cache: "no-store",
       headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
       body: JSON.stringify({ message, langue: etat.langue, rechercheWeb: actionFil === "web",
-        ...(actionFil === "resume" ? { historiqueResume: toursResume.map(({ question, reponse }) => ({ question, reponse })),
-          notionsResume: [...new Set(toursResume.map((t) => t.notion).filter(Boolean))] } : {}),
+        ...(actionFil === "resume" ? { historiqueResume: toursResume.map(({ question, reponse, etat }) => ({ question, reponse, etat })),
+          notionsResume: [...new Set(toursResume.filter((tour) => tour.etat !== "ouvert").map((tour) => tour.notion).filter(Boolean))] } : {}),
         ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...(mentionSeule ? { mentionSeule: true } : {}),
         ...progressionAPartager(),
@@ -6760,7 +6770,7 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
     // Raison d'un refus (abonnement requis, quota…), pour l'expliquer au lieu de répondre seule sans le dire.
     etat.liaDerniereErreur = !r.ok || !donnees ? donnees?.erreur ?? "indisponible" : donnees.erreur ?? null;
     if (!r.ok || !donnees || donnees.erreur) return null;
-    if (donnees.type === "lia" && typeof donnees.texte === "string" && jeton && jeton === jetonCompte() && etat.llmActif) {
+    if (actionFil !== "resume" && donnees.type === "lia" && typeof donnees.texte === "string" && jeton && jeton === jetonCompte() && etat.llmActif) {
       const notionRetournee = typeof donnees.notion === "string" && IDENTIFIANT_NOTION.test(donnees.notion) ? donnees.notion : null;
       etat.contexteLia = {
         jeton,
@@ -6770,13 +6780,14 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
           question: message.slice(0, MAX_CARACTERES_TOUR_LIA), reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA)
         }].slice(-MAX_TOURS_LIA)
       };
-      if (!mentionSeule && !actionFil) etat.filResumeLia = {
-        jeton,
-        tours: [...toursResume, { notion: notionRetournee, question: message.slice(0, MAX_CARACTERES_TOUR_LIA),
-          reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA) }].slice(-MAX_TOURS_RESUME_LIA)
-      };
+      if (!mentionSeule && !actionFil) retenirTourResumeLia(jeton, message, {
+        etatTour: "traite", notion: notionRetournee, reponse: donnees.texte
+      });
     } else if (donnees.type !== "recherche-web") {
-      etat.contexteLia = null;
+      if (jeton === jetonCompte() && (!actionFil || donnees.type === "moderation")) etat.contexteLia = null;
+      if (!mentionSeule && !actionFil && ["lia-repli", "lia-sans-source"].includes(donnees.code)) {
+        retenirTourResumeLia(jeton, message, { etatTour: "ouvert" });
+      }
     }
     if (mentionSeule || jeton !== jetonCompte() || (!etat.llmActif && donnees.type !== "recherche-web")) {
       delete donnees.complementV2;
@@ -6879,6 +6890,7 @@ const CLARIFICATIONS_LIA = new Map([
 
 function cleRepliLia(donnees) {
   if (donnees.code === "lia-sans-source") {
+    if (donnees.questionsOuvertes?.length) return "liaResumeAucunSujetTraite";
     return CLARIFICATIONS_LIA.get(donnees.clarification)
       ?? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet");
   }
@@ -6935,8 +6947,17 @@ function ajouterReponseLia(donnees) {
   const { li, bulle } = creerMessage();
   li.classList.add("reponse-lia");
   const repli = donnees.type !== "lia";
+  const ouvertes = (Array.isArray(donnees.questionsOuvertes) ? donnees.questionsOuvertes : [])
+    .filter((question) => typeof question === "string" && question.length <= MAX_CARACTERES_TOUR_LIA).slice(0, MAX_TOURS_RESUME_LIA);
   bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
     : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources, true));
+  if (ouvertes.length) {
+    const bloc = element("section", { classe: "avis-equipe recap-questions-ouvertes", attributs: { "aria-label": t("liaResumeQuestionsOuvertes") } });
+    const liste = element("ul");
+    for (const question of ouvertes) liste.append(element("li", { texte: question }));
+    bloc.append(element("h3", { classe: "avis-titre", cle: "liaResumeQuestionsOuvertes" }), liste);
+    bulle.append(bloc);
+  }
   const complement = repli ? null : rendreComplementWebV2(donnees.complementV2);
   if (complement) bulle.append(complement);
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
@@ -6973,7 +6994,7 @@ function ajouterReponseLia(donnees) {
       noms: horsPerimetre.map((id) => libelleMention({ type: "agent", id }).nom).join(", ")
     }) }));
   }
-  if (donnees.code === "lia-sans-source") {
+  if (donnees.code === "lia-sans-source" && !ouvertes.length) {
     bulle.append(element("p", { classe: "doux petit", cle: "liaConsultationSansSource" }));
   }
   const redirections = (Array.isArray(donnees.redirections) ? donnees.redirections : []).filter((id) => ficheAgent(id)).slice(0, 2);
@@ -7732,6 +7753,7 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
   document.body.classList.add("occupe");
   if (!dejaAffichee) ajouterQuestion(question);
   const attente = ajouterAttente();
+  const jetonResume = jetonCompte();
   const bouton = $("#formulaire button");
   bouton.disabled = true;
   $("#nouvelle-conversation").disabled = true;
@@ -7781,6 +7803,14 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
       ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires ?? mentionsEnvoyees(destinataires),
       horsCatalogue: donnees.type === "hors-catalogue", conversation: donnees.type === "conversation"
     });
+    if (!mentionSeule && liaIaPossible()) {
+      if (reussie && typeof donnees.texte === "string" && donnees.texte.trim()) {
+        const source = notionCatalogue ?? (Array.isArray(donnees.sources)
+          ? donnees.sources.find((s) => s?.type === "maquette")?.id : null);
+        retenirTourResumeLia(jetonResume, message, { etatTour: donnees.type === "maquette" ? "catalogue" : "traite",
+          reponse: donnees.texte, notion: typeof source === "string" && etat.registre.typeDe(source) === "notion" ? source : null });
+      } else if (!reussie) retenirTourResumeLia(jetonResume, message, { etatTour: "ouvert" });
+    }
     if (reussie) {
       appliquerResultat(progression.enregistrerQuestion(etat.progres));
       // Une page proposée par le chat est enregistrée selon son type au catalogue (notion ou jeu).
@@ -7789,6 +7819,7 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
   } catch {
     attente.remove();
     ajouterErreur(question);
+    if (!mentionSeule && liaIaPossible()) retenirTourResumeLia(jetonResume, message, { etatTour: "ouvert" });
   } finally {
     bouton.disabled = false;
     $("#nouvelle-conversation").disabled = false;

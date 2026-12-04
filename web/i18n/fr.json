@@ -2162,6 +2162,8 @@
   "liaAvisDe": "Avis de {nom}",
   "liaRappelOrientation": "Ton orientation t'appartient : parles-en aussi avec ta famille, ton professeur principal, le psychologue de l'Éducation nationale ou le CIO.",
   "liaIndisponibles": "Pas encore disponible pour être consulté : {noms}.",
+  "liaResumeQuestionsOuvertes": "Questions restées ouvertes",
+  "liaResumeAucunSujetTraite": "Je n’ai pas encore de réponse à résumer pour ces questions.",
   "liaDetails": "Modèle {modele} · {appels} appel(s) · {restants} échange(s) IA restant(s) aujourd'hui",
   "conversationsType_lia": "Réponse de Lia après consultation",
   "configModule_charge": "Campagne de charge",

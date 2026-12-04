@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KermicLab · Recette 04 : pilote Brave sur Lumni</title>
+<style>
+  body{font:1rem/1.6 system-ui,sans-serif;color:#14243a;background:#edf2f8;margin:0;padding:clamp(1rem,4vw,3rem)}
+  main{background:white;border:1px solid #c9d6e5;border-radius:1rem;max-width:65rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
+  h1,h2{line-height:1.2}.badge{color:#184383;background:#edf5ff;padding:.75rem;border-radius:.5rem}
+  .table{overflow:auto}table{width:100%;border-collapse:collapse;min-width:36rem}
+  th,td{padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid #d5deeb}thead{background:#e5effc}
+  input{margin-right:.5rem}@media print{body{padding:0;background:white;min-width:0}main{border:0}}
+</style>
+<main>
+<p><strong>KermicLab · PR #502 · Recette 04</strong></p>
+<h1>Brave : un compte pilote, Lumni uniquement</h1>
+<p class="badge"><strong>Périmètre :</strong> route Lia et index privés réels, fournisseur simulé. Aucun appel Brave ou déploiement de production pour cette recette.</p>
+<h2>Recette 04 vs 03</h2>
+<div class="table"><table>
+<thead><tr><th>Scénario</th><th>N−1 · Recette 03</th><th>N · Recette 04</th></tr></thead>
+<tbody>
+<tr><th scope="row">Compte absent ou autre compte</th><td>Le verrou du pilote n’existe pas ; la recherche en production n’est pas branchée.</td><td>En mode pilote, zéro appel, aucun quota pris.</td></tr>
+<tr><th scope="row">Plusieurs domaines autorisés</th><td>L’index peut interroger plusieurs domaines si le service est relié.</td><td>Une recherche explicite bien autorisée ne transmet que www.lumni.fr, un seul appel au plus par jour UTC et jusqu’à quatre liens. L’index refuse toute liste différente.</td></tr>
+<tr><th scope="row">Demande implicite, consentement ou délégation absents</th><td>Les validations existantes s’appliquent.</td><td>Les validations restent cumulatives ; zéro appel. Le pilote ne crée aucune autorisation.</td></tr>
+<tr><th scope="row">Révocation en cours</th><td>Le consentement est vérifié après le fournisseur.</td><td>Un appel peut déjà être parti ; aucun lien affiché et aucun nouvel appel après le retrait.</td></tr>
+<tr><th scope="row">Résumé ou question de cours</th><td>La recherche et le résumé sont séparés.</td><td>Toujours zéro Brave pendant le cours ou le résumé ; le tour Web ne génère ni synthèse ni avis.</td></tr>
+</tbody>
+</table></div>
+<h2>Procédure manuelle pour un pilote réel</h2>
+<ol>
+<li>Après validation, ouvrir ou déployer une copie isolée du commit 04 avec base distincte, compte fictif et partage de progression désactivé. Ne jamais utiliser le Worker de production comme environnement de recette.</li>
+<li>Configurer l’index privé sans URL publique ni aperçu, en mode <code>pilote-lumni</code>. Garder la clé Brave uniquement dans le secret <code>WEB_RESEARCH_BRAVE_TOKEN</code> de cet index.</li>
+<li>Sur le Worker Lia de recette uniquement, activer la liaison <code>WEB_RESEARCH_INDEX</code> et mettre l’identifiant du compte fictif dans le secret <code>WEB_RESEARCH_PILOTE_COMPTE</code>. Vérifier le mode pilote, le réglage Web, l’accord parental si nécessaire, Lia et le professeur délégué, ainsi que l’autorisation exacte de <code>www.lumni.fr</code>.</li>
+<li>Envoyer une question de cours sur les fractions : aucun appel Web. Puis demander une seule fois « Enrichis le sujet des fractions avec Brave ». Confirmer un appel au plus, zéro avis généré, quatre liens au maximum. Ouvrir les liens pour vérifier leur hôte final et leur pertinence, puis ne conserver que le verdict, l’hôte et les compteurs.</li>
+<li>Demander le résumé : aucun nouvel appel Brave. Une fois le test terminé, retirer la liaison de recette ou supprimer le secret du compte pilote. Le scénario de révocation en cours est vérifié par simulation sans réutiliser le budget réel.</li>
+</ol>
+<p><label><input type="checkbox"> Recette 04 relue avant l’essai avec le fournisseur réel.</label></p>
+</main>
+</html>

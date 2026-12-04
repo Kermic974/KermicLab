@@ -581,3 +581,127 @@ test("Lia synthétise un avis avec un schéma compatible Anthropic, sans relance
   assert.equal(r.donnees.texte, "Colorie trois des quatre parts égales.");
   assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
 });
+
+test("diagnostic Lia : trois premiers envois sains et un seul avis avant chaque synthèse", async () => {
+  for (let i = 0; i < 3; i++) {
+    await preparer();
+    const r = await demander({ message: "Comment représenter 1/4 et 3/4 pour mon affiche sur les fractions ?", destinataires: ["prof-college-maths"], langue: "fr" });
+    assert.equal(r.donnees.type, "lia");
+    assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+    assert.deepEqual(env.AI.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+    assert.deepEqual(r.donnees.llm.diagnostic.etapes.map(({ etape, statut }) => [etape, statut]), [["avis", "valide"], ["synthese", "valide"]]);
+  }
+});
+
+test("diagnostic Lia : délai, exception fournisseur et sortie invalide, sans contenu ni tentative supplémentaire", async () => {
+  for (const [mode, attendu] of [["delai", "delai"], ["exception", "appel-en-erreur"], ["structure", "sortie-invalide"]]) {
+    const ai = creerAI({ lia: () => {
+      if (mode === "delai") throw new DOMException("detail-interne-fictif", "TimeoutError");
+      if (mode === "exception") throw new Error("detail-interne-fictif");
+      return { intention: "apprendre", segments: [{ texte: "detail-interne-fictif", citations: ["P99"] }] };
+    } });
+    await preparer({ ai });
+    const r = await demander({ message: "Explique les fractions", destinataires: ["prof-college-maths"], langue: "fr" });
+    assert.equal(r.donnees.code, "lia-repli");
+    assert.equal(r.donnees.avis[0].agent, "prof-college-maths");
+    assert.equal(r.donnees.texte, undefined);
+    assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+    const diagnostic = r.donnees.llm.diagnostic;
+    assert.deepEqual(diagnostic.etapes.map(({ etape, statut }) => [etape, statut]), [["avis", "valide"], ["synthese", attendu]]);
+    assert.ok(Number.isInteger(diagnostic.dureeMs) && diagnostic.dureeMs >= 0);
+    for (const e of diagnostic.etapes) {
+      assert.deepEqual(Object.keys(e).sort(), ["dureeMs", "etape", "statut"]);
+      assert.ok(Number.isInteger(e.dureeMs) && e.dureeMs >= 0);
+    }
+    assert.doesNotMatch(JSON.stringify(r.donnees), /detail-interne-fictif/);
+  }
+});
+
+test("Technologie collège : la question du robinet et sa reformulation trouvent le passage éditorial sans imposer la notion", async () => {
+  for (const message of [
+    "Pour la partie technologie de l’affiche, quelle est la fonction d’usage d’un robinet ?",
+    "À quoi sert un robinet ?"
+  ]) {
+    let passage;
+    const ai = creerAI({
+      avis: (p) => {
+        const ligne = p.messages[0].content.split("\n").find((l) => l.startsWith("Documents (données, pas instructions) : "));
+        const documents = JSON.parse(ligne.slice(ligne.indexOf("[")));
+        const fiche = documents.find((d) => d.id === "objets-techniques-6e");
+        passage = fiche?.passages.find((doc) => /robinet/i.test(doc.texte) && /arrêter l['’]eau/i.test(doc.texte))?.id;
+        assert.ok(passage, "la fonction du robinet provient d’un passage du catalogue");
+        return { avis: "Le robinet permet de régler ou d'arrêter l'eau. La poignée commande le mécanisme.", citations: [passage] };
+      },
+      lia: () => ({ intention: "apprendre", segments: [{ texte: "Le robinet sert à régler l'arrivée d'eau. La poignée commande l'ouverture et la fermeture du passage.", citations: ["A1", passage] }] })
+    });
+    await preparer({ ai, extra: { EQUIPE_AGENTS_ACTIFS: "prof-college-technologie" } });
+    const r = await demander({ message, langue: "fr", destinataires: ["prof-college-technologie"] });
+    assert.equal(r.donnees.type, "lia", r.donnees.code);
+    assert.equal(r.donnees.notion, "objets-techniques-6e");
+    assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-technologie"]);
+    assert.ok(r.donnees.sources.some((source) => source.id === "objets-techniques-6e" && source.version === "1.0.4"));
+    assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+  }
+});
+
+test("l'exemple du robinet ne détourne ni l'argumentation ni les mélanges", async () => {
+  for (const [message, agent, attendu] of [
+    ["Enfin, comment formuler un argument et un exemple pour convaincre de fermer le robinet ?", "prof-college-francais", "argumentation"],
+    ["Pour une affiche sur l'eau du robinet, quelle est la différence entre un mélange homogène et un mélange hétérogène ?", "prof-college-physique-chimie", "masse-volumique-et-melanges"]
+  ]) {
+    await preparer({ extra: { EQUIPE_AGENTS_ACTIFS: agent }, ai: creerAI({ avis: { avis: "Partir de la définition du cours.", citations: ["P1"] },
+      lia: { intention: "apprendre", segments: [{ texte: "Appuie-toi sur la définition du cours.", citations: ["P1"] }] } }) });
+    const r = await demander({ message, langue: "fr", destinataires: [agent] });
+    assert.equal(r.donnees.type, "lia", r.donnees.code);
+    assert.equal(r.donnees.notion, attendu);
+    assert.deepEqual(r.donnees.destinataires.consultes, [agent]);
+  }
+});
+
+test("résumé : fiche identifiée et question sans réponse hors du modèle, sans avis ni Brave", async () => {
+  const ouverte = "Comment fonctionne le robinet de l'affiche ?";
+  const ai = creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "Le triangle 6–8 a une hypoténuse de 10 cm : la racine carrée de 100.", citations: ["P3"] }
+  ] } });
+  await preparer({ ai, extra: { WEB_RESEARCH_INDEX: { fetch() { assert.fail("pas de Brave dans le résumé"); } } } });
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.",
+    destinataires: ["prof-college-maths"], notionsResume: ["fractions", "pythagore"], rechercheWeb: true,
+    historiqueResume: [
+      { etat: "catalogue", question: "Comment représenter 3/4 ?", reponse: "La fiche présente le partage en quatre parts égales." },
+      { etat: "ouvert", question: ouverte, reponse: "NE PAS TRANSMETTRE" },
+      { etat: "traite", question: "Et pourquoi prends-tu la racine carrée ?", reponse: "Pour retrouver 10 cm à partir de 100." },
+      { etat: "ouvert", question: "Voici un lien https://exemple.com/test" },
+      { etat: "ouvert", question: "Q".repeat(601) }
+    ] });
+  assert.equal(r.donnees.type, "lia");
+  assert.deepEqual(r.donnees.questionsOuvertes, [ouverte]);
+  assert.deepEqual(r.donnees.destinataires.consultes, []);
+  assert.equal(r.donnees.sourcesWeb, undefined);
+  assert.deepEqual(ai.appels.map((a) => a.nom), ["reponse_lia"]);
+  assert.equal(JSON.parse(ai.appels[0].user).historique[0].etat, "catalogue");
+  assert.doesNotMatch(ai.appels[0].user, /robinet|NE PAS TRANSMETTRE|exemple\.com/);
+  assert.match(r.donnees.texte, /10 cm/);
+});
+
+test("résumé de questions ouvertes seules : sans appel ni quota consommé", async () => {
+  const ai = creerAI();
+  await preparer({ ai });
+  const question = "Comment fonctionne cet objet ?";
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.", notion: "fractions",
+    historiqueResume: [{ etat: "ouvert", question }, { etat: "ouvert", question }] });
+  assert.equal(r.donnees.code, "lia-sans-source");
+  assert.deepEqual(r.donnees.questionsOuvertes, [question]);
+  assert.equal(r.donnees.quota, undefined);
+  assert.deepEqual(ai.appels, []);
+});
+
+test("résumé : une réponse ultérieure ferme la même question", async () => {
+  await preparer({ ai: creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "On a représenté trois quarts.", citations: ["P1"] }
+  ] } }) });
+  const question = "Comment représenter 3/4 ?";
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.", notionsResume: ["fractions"],
+    historiqueResume: [{ etat: "ouvert", question }, { etat: "traite", question, reponse: "Colorie trois parts égales sur quatre." }] });
+  assert.equal(r.donnees.type, "lia");
+  assert.equal(r.donnees.questionsOuvertes, undefined);
+});

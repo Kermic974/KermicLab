@@ -2,10 +2,10 @@
   "id": "microskill.technologie.distinguer-capteur-traitement-et-actionneur-dans-une-chaine-d-information",
   "type": "microskill",
   "status": "review",
-  "version": 2,
+  "version": 3,
   "provenance": {
     "type": "editorial",
     "ref": "catalogue/objets-techniques-6e/contenu.json"
   },
-  "label": "Distinguer capteur, traitement et actionneur dans une chaîne d’information"
+  "label": "Distinguer le rôle du capteur et du traitement (information) de celui de l’actionneur (énergie)"
 }

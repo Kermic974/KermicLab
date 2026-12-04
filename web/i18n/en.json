@@ -2162,6 +2162,8 @@
   "liaAvisDe": "Advice from {nom}",
   "liaRappelOrientation": "Your path is yours to choose: talk about it with your family, your form teacher, the school guidance psychologist or a guidance centre too.",
   "liaIndisponibles": "Not available for consultation yet: {noms}.",
+  "liaResumeQuestionsOuvertes": "Open questions",
+  "liaResumeAucunSujetTraite": "I don’t have an answer to summarize for these questions yet.",
   "liaDetails": "Model {modele} · {appels} call(s) · {restants} AI exchange(s) left today",
   "conversationsType_lia": "Lia's answer after consulting",
   "configModule_charge": "Load campaign",
