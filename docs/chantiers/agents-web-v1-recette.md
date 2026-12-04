@@ -46,3 +46,18 @@ Compte parent et profil enfant fictifs, catalogue de recette et modèle simulé.
 Les deux recherches autorisées comportaient au moins un résultat dont le chemin correspondait au sujet, sans validation du contenu ni de sa lecture depuis La Réunion. Sur les trois appels, le temps observé côté liaison d’index allait de 219 à 940 ms ; les deux parcours avec liens ont duré 5,47 à 5,86 s, modèle simulé compris. Cet échantillon ne constitue pas un objectif de performance.
 
 Après le test, le Worker de préproduction est revenu à sa version antérieure, sans liaison Web. La base de recette a été vérifiée : aucun compte, réglage, domaine pilote, autorisation d’agent ni verrou créé par la recette ne reste. Le secret reste sur l’index privé. Aucun changement de production. Restent à qualifier : le parcours professeur direct avec fournisseur réel, l’ouverture des liens côté élève et les conditions du pilote avant un public réel.
+
+## Recette 02 : professeur direct, qualification locale
+
+Cette étape compare la recette 02 (liens V1 via le professeur direct) à la recette 01 (#489, rendu des compléments V2). Elle ne change ni les paramètres de production, ni les routes, ni l'interface.
+
+```sh
+npm ci
+npm run build
+node --test tests/unit/web-v1-professeur-recette.test.mjs
+node scripts/recette-web-v1-professeur.mjs /tmp/kermiclab-recette-02.html
+```
+
+Le test et le HTML rejouent les mêmes onze cas avec `/api/equipe-professorale`, l'index V1 du dépôt, une base SQLite en mémoire et des doubles du modèle et du fournisseur. Le HTML ne s'écrit pas si une assertion échoue. Il ne contient pas de données élève, de fournisseur ni de lien externe actif.
+
+La partie locale ne statue ni sur l'ouverture d'un lien depuis le navigateur élève ni sur la disponibilité réelle de Brave. Avant le pilote professeur direct, demander une décision distincte sur l'hôte exact et le plafond proposé de trois appels, vérifier le plan fournisseur et préparer le parcours professeur sur la préproduction privée. Aucun test réel n'est lancé par le générateur. Le HTML sépare la validation hors ligne de la décision sur ce pilote.
