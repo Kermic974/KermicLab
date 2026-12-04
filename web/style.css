@@ -1497,7 +1497,12 @@ main.feuille-route { max-width: 1040px; line-height: 1.6; }
 .ef-cahier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--bord); border-radius: var(--rayon-moyen); background: var(--surface-2); overflow-wrap: anywhere; }
 .ef-gestion { margin: 0; }
 .ef-gestion-corps { display: grid; gap: 14px; padding-top: 8px; }
-.ef-gestion-corps form { display: grid; gap: 6px; }
+.ef-gestion-corps form, .ef-confirmation form { display: grid; gap: 8px; }
+.ef-gestion-section { padding: 10px 12px; border: 1px solid var(--bord); border-radius: var(--rayon-moyen); }
+.ef-gestion-section > summary { cursor: pointer; font-weight: 650; }
+.ef-gestion-section[open] > summary { margin-bottom: 10px; }
+.ef-gestion-section p { margin: 6px 0; }
+.ef-confirmation h2 { margin-top: 0; }
 .ef-mode { border: 0; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .ef-tableau-defilant { overflow-x: auto; max-width: 100%; }
 .ef-conso { border-collapse: collapse; width: 100%; font-size: 14px; }

@@ -368,13 +368,24 @@ test("recherche Web : seul le parent lié peut consentir, et la révocation reti
   assert.equal((await consentir(enfant, true, MDP_ENFANT)).statut, 403);
   assert.equal((await consentir(tiers, true, MDP)).statut, 404);
   const parentId = await compteIdDeJeton(parent);
+  const etatParent = async () => {
+    const bilan = await famille("tableau", { methode: "GET", jeton: parent });
+    assert.equal(bilan.statut, 200);
+    assert.ok(bilan.donnees.enfants.some((e) => e.id === enfantId));
+    return bilan.donnees.peutAutoriserRechercheWeb;
+  };
+  assert.equal(await etatParent(), true);
   sql().prepare("UPDATE attributions_roles SET role_id = 'visiteur', niveau = 'parent' WHERE compte_id = ?").run(parentId);
+  assert.equal(await etatParent(), false, "le lien familial n’est pas une attribution manuelle");
   assert.equal((await consentir(parent, true, MDP)).donnees.erreur, "parent-non-verifie");
   sql().prepare("UPDATE attributions_roles SET role_id = 'parent' WHERE compte_id = ?").run(parentId);
+  assert.equal(await etatParent(), true);
   assert.equal((await consentir(parent, true, "mauvais")).statut, 403);
   assert.equal((await consentir(parent, true, MDP)).statut, 200);
   assert.equal((await configurer(enfant, true)).statut, 204);
-  assert.equal((await consentir(parent, false)).statut, 200);
+  sql().prepare("UPDATE attributions_roles SET role_id = 'visiteur' WHERE compte_id = ?").run(parentId);
+  assert.equal(await etatParent(), false);
+  assert.equal((await consentir(parent, false)).statut, 200, "le parent lié peut encore retirer un accord");
   const { donnees } = await appeler("/api/compte-local/web-research", { methode: "GET", jeton: enfant });
   assert.equal(donnees.internet, false);
   assert.equal(donnees.activationAutorisee, false);

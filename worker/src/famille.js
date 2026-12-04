@@ -255,10 +255,11 @@ async function supprimerEnfant(env, parentId, enfantId, corps) {
 }
 
 async function tableau(env, parentId, { quotaCahiers }) {
-  const [{ results: liens }, { results: bilans }, { results: cahiers }] = await Promise.all([
+  const [{ results: liens }, { results: bilans }, { results: cahiers }, peutAutoriserRechercheWeb] = await Promise.all([
     env.DB.prepare("SELECT enfant_id, prenom, tranche_age, origine, lie_le, recherche_web FROM familles_liens WHERE parent_id = ? ORDER BY lie_le, rowid").bind(parentId).all(),
     env.DB.prepare("SELECT b.enfant_id, b.bilan, b.maj_le FROM familles_bilans b JOIN familles_liens l ON l.enfant_id = b.enfant_id WHERE l.parent_id = ?").bind(parentId).all(),
-    env.DB.prepare("SELECT * FROM familles_cahiers WHERE parent_id = ? AND statut <> 'archive' ORDER BY cree_le DESC LIMIT 100").bind(parentId).all()
+    env.DB.prepare("SELECT * FROM familles_cahiers WHERE parent_id = ? AND statut <> 'archive' ORDER BY cree_le DESC LIMIT 100").bind(parentId).all(),
+    parentRechercheWebVerifie(env.DB, parentId)
   ]);
   const bilanDe = new Map((bilans ?? []).map((b) => [b.enfant_id, { bilan: validerBilan(lireJson(b.bilan)), maj: b.maj_le }]));
   const enfants = (liens ?? []).map((l) => ({
@@ -279,7 +280,7 @@ async function tableau(env, parentId, { quotaCahiers }) {
   ).bind(depuis, ...membres).all();
   const { activites, resultats } = await activitesDuParent(env, parentId);
   return json({
-    parent: parentId, enfants, maxEnfants: MAX_ENFANTS_FAMILLE,
+    parent: parentId, enfants, maxEnfants: MAX_ENFANTS_FAMILLE, peutAutoriserRechercheWeb,
     activites, resultats, limites: { activites: MAX_ACTIVITES_FAMILLE },
     consommations: { depuis, jours: JOURS_CONSOMMATIONS, lignes: conso ?? [] },
     cahiersIa: quotaCahiers

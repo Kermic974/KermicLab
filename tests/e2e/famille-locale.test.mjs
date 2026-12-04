@@ -96,6 +96,58 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   assert.match(await carte.textContent(), /Noé/);
   assert.match(await carte.textContent(), /aucun bilan reçu/);
 
+  // Lien familial et capacité de donner un accord Web sont distincts.
+  const mdpParent = "Grand-Hibou-77";
+  const gestion = carte.locator(".ef-gestion");
+  await gestion.locator(":scope > summary").click();
+  assert.equal(await gestion.locator('input[type="password"]').count(), 0, "pas de mot de passe dans le panneau");
+  const autoriserWeb = gestion.locator('[data-ef-action="autoriser-web"]');
+  const dialog = parent.page.locator("#ef-confirmation");
+  await autoriserWeb.click();
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('input[type="password"]').count(), 1);
+  assert.match(await dialog.locator("h2").textContent(), /Noé/);
+  assert.equal(await parent.page.locator(":focus").getAttribute("name"), "motDePasseParent");
+  await parent.page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await parent.page.locator(":focus").getAttribute("data-ef-action"), "autoriser-web");
+  assert.equal(env.DB.sqlite.prepare("SELECT recherche_web FROM familles_liens").get().recherche_web, 0);
+
+  await autoriserWeb.click();
+  const champParent = dialog.locator('input[name="motDePasseParent"]');
+  await champParent.fill("Mot-inexact-42");
+  const refusMdp = parent.page.waitForResponse((r) => r.url().endsWith("/web-research") && r.request().method() === "PUT");
+  await dialog.locator("button[type=submit]").click();
+  assert.equal((await refusMdp).status(), 403);
+  await dialog.getByRole("status").filter({ hasText: /mot de passe est incorrect/ }).waitFor();
+  assert.equal(await champParent.inputValue(), "", "la confirmation refusée est effacée");
+  await champParent.fill(mdpParent);
+  await dialog.locator("button[type=submit]").click();
+  await dialog.waitFor({ state: "detached" });
+  await gestion.getByText(/Accord parental donné/).waitFor();
+
+  env.DB.sqlite.prepare("UPDATE attributions_roles SET role_id='visiteur', niveau='parent' WHERE compte_id=?").run(ids[1]);
+  await parent.page.click("#ef-actualiser");
+  await gestion.getByText(/rattaché comme parent.*rôle/).waitFor();
+  await gestion.locator('[data-ef-action="revoquer-web"]').click();
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('input[type="password"]').count(), 0, "la révocation ne demande aucun mot de passe");
+  await dialog.locator("button[type=submit]").click();
+  await dialog.waitFor({ state: "detached" });
+  await gestion.getByText(/Aucun accord parental actif/).waitFor();
+  assert.equal(await autoriserWeb.count(), 0, "un parent rattaché sans attribution manuelle ne voit pas le bouton");
+  assert.equal(await gestion.locator('input[type="password"]').count(), 0);
+  env.DB.sqlite.prepare("UPDATE attributions_roles SET role_id='parent' WHERE compte_id=?").run(ids[1]);
+  await parent.page.click("#ef-actualiser");
+  await autoriserWeb.waitFor();
+  await gestion.getByText("Mot de passe", { exact: true }).click();
+  await gestion.locator('[data-ef-action="mot-de-passe"]').click();
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('input[autocomplete="new-password"]').count(), 1);
+  assert.equal(await dialog.locator('input[autocomplete="current-password"]').count(), 1);
+  await dialog.getByRole("button", { name: "Annuler" }).click();
+  await dialog.waitFor({ state: "detached" });
+
   // Cahier assigné (catalogue seul) : même constructeur, sans titre libre.
   await carte.locator("[data-ef-assigner]").click();
   await parent.page.locator("#constructeur-cahier[open]").waitFor();
@@ -259,7 +311,9 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   // Rien de ce qui est stocké ne contient le pseudo de l'enfant ni son identifiant.
   const bilan = env.DB.sqlite.prepare("SELECT bilan FROM familles_bilans").get().bilan;
   assert.equal(/Noé|noe\.k/.test(bilan), false);
-  assert.deepEqual([...enfant.erreurs, ...parent.erreurs], []);
+  assert.deepEqual(enfant.erreurs, []);
+  assert.equal(parent.erreurs.length, 1, "seul le refus de confirmation attendu est signalé par Chromium");
+  assert.match(parent.erreurs[0], /status of 403/);
   await enfant.contexte.close();
   await parent.contexte.close();
 });
