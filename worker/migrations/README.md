@@ -32,3 +32,11 @@ local et par jour, sans aucun texte, purgé après 48 heures par le cron quotidi
 ## 0014–0016 : recherche Web
 
 Préférences et sources personnelles (0014), consentement distinct sur le lien familial (0015), autorisations plateforme par agent, listes de domaines et quotas (0016). Aucun domaine ni autorisation n’est préinstallé. Le quota et les préférences associés à un compte sont supprimés avec celui-ci.
+
+## 0018 : baux pour Lia et les professeurs
+
+Ajoute un identifiant de bail et son échéance dans `equipe_llm_v2` sans modifier les compteurs.
+Une réservation du nouveau Worker expire après trois minutes ; sa libération exige le même jour UTC
+et le même identifiant de bail. Une réservation ancienne sans bail reste protégée jusqu'à la
+libération par le Worker d'origine ou la rotation au nouveau jour UTC. En cas de retour arrière,
+les anciens Workers continuent à lire et écrire le quota dans le même schéma.

@@ -6810,6 +6810,7 @@ function raisonSansAgent() {
   if (!jetonCompte()) return { cle: "mentionsRaison_connexion", nav: "compte", bouton: "mentionsAction_connexion" };
   if (etat.liaDerniereErreur === "abonnement-requis") return { cle: "mentionsRaison_offre", nav: "compte", bouton: "mentionsAction_offre" };
   if (etat.liaDerniereErreur === "quota") return { cle: "mentionsRaison_quota" };
+  if (etat.liaDerniereErreur === "echange-en-cours") return { cle: "mentionsRaison_echangeEnCours" };
   return { cle: "mentionsRaison_indisponible" };
 }
 
