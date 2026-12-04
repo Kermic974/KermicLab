@@ -41,3 +41,17 @@ Le scénario fixe le niveau et la notion. Lia doit avoir résolu la même notion
 L’adaptateur relit la session, le consentement, le profil, les habilitations des agents et les listes de domaines via les mêmes lecteurs que V1, avant la synthèse locale et avant restitution. Couverture : Lia seule, délégation ou professeur direct, refus de compte ou de source, désactivation par le navigateur, révocation pendant la synthèse, provenance exacte et citation inconnue. Les extraits ne rejoignent pas les prompts habituels ; le test vérifie l’absence d’appel réseau, de quota V1 supplémentaire et de conservation des textes de test.
 
 Cela valide la composition d’un complément avec la réponse Worker, pas encore l’intégration des extraits à la génération principale, le rendu des citations ni la qualité pédagogique. Avant une vraie lecture, faire revoir le contrat d’affichage, les droits éditoriaux et le transport. Le pilote réel du professeur direct V1 reste distinct.
+
+## Interface autonome de recette
+
+Générer la page hors du répertoire déployé :
+
+```sh
+npm run build
+node scripts/recette-citations-v2.mjs /tmp/recette-citations-v2.html
+node --test tests/e2e/web-extraits-recette.test.mjs
+```
+
+Ouvrir le fichier dans un navigateur. Les deux colonnes proviennent des routes réelles exécutées en mémoire au moment de la génération. Dans chacun des deux parcours, « Consentement accordé » affiche la réponse de l’agent et un complément séparé avec titre, éditeur, date et adresse fictive non cliquable. Les cas « Sans consentement » et « Consentement retiré pendant la synthèse » conservent la réponse sans citation externe. Les panneaux natifs s’ouvrent au clavier et sur mobile. Le document ne contient aucun script, formulaire ni chargement de ressource ; il ne déclenche pas de nouvelle conversation après ouverture.
+
+La page est une restitution de recette, pas l’interface Discussions ni une activation de V2. Une mise à disposition éventuelle en préproduction reste limitée à une route privée de recette ; le build de production n’inclut pas cette page.

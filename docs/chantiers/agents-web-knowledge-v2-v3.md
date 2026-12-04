@@ -18,6 +18,7 @@ Suite des PR #476, #479 et #482 (fusionnées) et de l’ADR 0051. Statut : spéc
 ## Lot D — Recherche multi-sources (P2)
 - [ ] Planifier des recherches bornées à partir des notions autorisées, dédupliquer, croiser des sources indépendantes, vérifier fraîcheur et contradictions, respecter budgets de temps/tokens/appels et restrictions de chaque agent. Aucun accès libre ni transmission de données personnelles. Arrêt déterministe et synthèse avec provenance.
 ## Lot E — UX, administration et qualification
+- [x] Vérifier sur ordinateur et mobile l’[interface autonome de recette](agents-web-v2-cadre-de-lecture.md#interface-autonome-de-recette), pour les réponses fictives Lia et professeur.
 - [ ] Afficher état de recherche, citations et erreurs accessibles; gérer activation V2/V3 séparée et désactivée par défaut, budgets et révocations dans le back-office; mettre à jour i18n, documentation et artefacts UX via générateur officiel.
 - [ ] Tests unitaires, intégration D1/Worker et E2E Lia/professeurs : refus par défaut, SSRF, redirections, rebinding, injection indirecte, contenu hostile, quotas concurrents, révocation, délégation, citations exactes, absence de fuite et repli. Tests pédagogiques avec sources contradictoires et obsolètes. Lint/build/CI et revue sécurité, CODEOWNER, qualification réelle en préproduction. Ne pas activer en production ni fusionner avant arbitrage humain.
 
