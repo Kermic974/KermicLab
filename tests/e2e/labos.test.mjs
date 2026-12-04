@@ -60,6 +60,29 @@ test("catalogue par catégories, ouverture mobile, étoile obtenue par manipulat
   } finally { await contexte.close(); }
 });
 
+test("Atomes : une liaison manuelle valide le défi du constructeur", async () => {
+  const { page, contexte, erreurs } = await session({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto(`${serveur.url}/#labs/atomes`);
+    const cadre = page.frameLocator("#labo-cadre");
+    await cadre.locator('[data-module="molecules"]').click();
+    await cadre.locator("#btn-clear-mol").click();
+    await cadre.locator('[data-add-atom="H"]').click();
+    await cadre.locator('[data-add-atom="H"]').click();
+    const toile = cadre.locator("#sim-canvas");
+    const centre = await toile.evaluate((n) => ({
+      x: n.width / devicePixelRatio / 2,
+      y: n.height / devicePixelRatio / 2
+    }));
+    // Le premier atome apparaît au centre, le second sur un rayon de 100 pixels à 2,1 radians.
+    await toile.click({ position: centre });
+    await toile.click({ position: { x: centre.x + Math.cos(2.1) * 100, y: centre.y + Math.sin(2.1) * 100 } });
+    assert.equal(await cadre.locator("#m1-val").textContent(), "H2");
+    await page.locator("#labo-avancement", { hasText: "1 / 3 étoiles" }).waitFor();
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});
+
 test("physique quantique : le montage et les deux mesures donnent chacun une étoile", async () => {
   const { page, contexte, erreurs } = await session({ viewport: { width: 390, height: 844 } });
   try {

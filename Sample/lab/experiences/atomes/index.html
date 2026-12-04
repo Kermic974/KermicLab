@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9WICgoAzoRZagyeToLfmdk3OvaK5ALHYBiDoBAQ6/Es='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rAhvkChu0JuKKM7gIIX8EKt8tSzCH+sq1wQeGLHBeuo='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KermicLab — Physique des Atomes, Molécules et Particules</title><script type="application/json" id="kermiclab-meta">{"id":"experiences-atomes","titre":"Atomes, molécules et particules","sujet":"Physique","version":"1.0.0","date":"2026-11-25","langue":"fr","onglets":["constructeur d’atomes"]}</script>
@@ -1166,6 +1166,7 @@
         const idx = m.bonds.findIndex(b => (b.a === idA && b.b === idB) || (b.a === idB && b.b === idA));
         if (idx === -1) {
           m.bonds.push({ a: idA, b: idB, order: 1 });
+          window.KermicLabLabo?.reussir("molecule");
         } else if (m.bonds[idx].order < 3) {
           m.bonds[idx].order += 1;
         } else {
