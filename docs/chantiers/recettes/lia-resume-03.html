@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KermicLab · Recette 03 : résumé fidèle du fil</title>
+<style>
+  body{font:1rem/1.6 system-ui,sans-serif;color:#14243a;background:#edf2f8;margin:0;padding:clamp(1rem,4vw,3rem)}
+  main{background:white;border:1px solid #c9d6e5;border-radius:1rem;max-width:65rem;margin:auto;padding:clamp(1rem,4vw,2rem)}
+  h1,h2{line-height:1.2}.badge{color:#184383;background:#edf5ff;padding:.75rem;border-radius:.5rem}
+  .table{overflow:auto}table{width:100%;border-collapse:collapse;min-width:36rem}
+  th,td{padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid #d5deeb}thead{background:#e5effc}
+  input{margin-right:.5rem}@media print{body{padding:0;background:white;min-width:0}main{border:0}}
+</style>
+<main>
+<p><strong>KermicLab · PR #502 · Recette 03</strong></p>
+<h1>Un résumé qui ne masque pas les questions ouvertes</h1>
+<p class="badge"><strong>Périmètre :</strong> vérification des règles de résumé, avec un modèle simulé. Le verdict ne vaut ni validation d'un dialogue avec Sonnet ni validation de Brave.</p>
+<h2>Recette 03 vs 02</h2>
+<div class="table"><table>
+<thead><tr><th>Scénario</th><th>N−1 · Recette 02</th><th>N · Recette 03</th></tr></thead>
+<tbody>
+<tr><th scope="row">Question sans source ou tour en repli</th><td>Omis du résumé, même s'il est visible dans le fil.</td><td>La question figure à part dans « Questions restées ouvertes », sans être transmise au modèle ni recevoir de réponse inventée.</td></tr>
+<tr><th scope="row">Réponse du catalogue</th><td>Omise si elle n'a pas été synthétisée par Lia.</td><td>Tour marqué « catalogue » pour le modèle ; la consigne interdit de l'attribuer à un professeur.</td></tr>
+<tr><th scope="row">Relance Pythagore</th><td>Le fil actif préserve le contexte de la relance.</td><td>Le résumé ne remplace pas le dernier tour pédagogique. Pythagore conserve le calcul 6² + 8² = 100, d'où √100 = 10 cm.</td></tr>
+<tr><th scope="row">Seulement des questions ouvertes</th><td>Pas d'historique résumable.</td><td>Liste déterministe, sans appel au modèle, aux professeurs ou à Brave.</td></tr>
+<tr><th scope="row">Recherche Web et nouveau fil</th><td>Les résultats Brave restent dans une bulle séparée.</td><td>Ni les recherches ni leurs résultats ne sont ajoutés au résumé ; le nouveau fil n'hérite pas de l'ancien historique de résumé.</td></tr>
+</tbody>
+</table></div>
+<h2>Relecture manuelle</h2>
+<ol>
+<li>Ouvrir un environnement isolé sur le commit 03 et utiliser un compte fictif. Couper la synchronisation et le partage de progression pour cette recette.</li>
+<li>Dans un fil neuf, parler de fractions, de mélanges, d'argumentation et de Pythagore. Demander l'hypoténuse pour 6 cm et 8 cm, puis « Et pourquoi prends-tu la racine carrée ? ».</li>
+<li>Ajouter une question de catalogue et une question hors catalogue dont le manque de source est confirmé. Demander « Fais-moi un résumé complet de notre discussion ».</li>
+<li>Vérifier que le résumé reprend les sujets répondus, attribue le tour catalogue à la fiche et affiche la question sans source à part. Il ne doit présenter ni avis fictif ni lien de recherche.</li>
+<li>Dans un autre fil neuf, tester le résumé d'une seule question hors catalogue : lister la question sans inventer de réponse. Vérifier que le seuil de génération n'a pas été consommé par le résumé de ce fil.</li>
+</ol>
+<p><label><input type="checkbox"> Recette 03 validée pour passer au pilote Web.</label></p>
+</main>
+</html>

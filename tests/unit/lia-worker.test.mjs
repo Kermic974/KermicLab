@@ -657,3 +657,51 @@ test("l'exemple du robinet ne détourne ni l'argumentation ni les mélanges", as
     assert.deepEqual(r.donnees.destinataires.consultes, [agent]);
   }
 });
+
+test("résumé : fiche identifiée et question sans réponse hors du modèle, sans avis ni Brave", async () => {
+  const ouverte = "Comment fonctionne le robinet de l'affiche ?";
+  const ai = creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "Le triangle 6–8 a une hypoténuse de 10 cm : la racine carrée de 100.", citations: ["P3"] }
+  ] } });
+  await preparer({ ai, extra: { WEB_RESEARCH_INDEX: { fetch() { assert.fail("pas de Brave dans le résumé"); } } } });
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.",
+    destinataires: ["prof-college-maths"], notionsResume: ["fractions", "pythagore"], rechercheWeb: true,
+    historiqueResume: [
+      { etat: "catalogue", question: "Comment représenter 3/4 ?", reponse: "La fiche présente le partage en quatre parts égales." },
+      { etat: "ouvert", question: ouverte, reponse: "NE PAS TRANSMETTRE" },
+      { etat: "traite", question: "Et pourquoi prends-tu la racine carrée ?", reponse: "Pour retrouver 10 cm à partir de 100." },
+      { etat: "ouvert", question: "Voici un lien https://exemple.com/test" },
+      { etat: "ouvert", question: "Q".repeat(601) }
+    ] });
+  assert.equal(r.donnees.type, "lia");
+  assert.deepEqual(r.donnees.questionsOuvertes, [ouverte]);
+  assert.deepEqual(r.donnees.destinataires.consultes, []);
+  assert.equal(r.donnees.sourcesWeb, undefined);
+  assert.deepEqual(ai.appels.map((a) => a.nom), ["reponse_lia"]);
+  assert.equal(JSON.parse(ai.appels[0].user).historique[0].etat, "catalogue");
+  assert.doesNotMatch(ai.appels[0].user, /robinet|NE PAS TRANSMETTRE|exemple\.com/);
+  assert.match(r.donnees.texte, /10 cm/);
+});
+
+test("résumé de questions ouvertes seules : sans appel ni quota consommé", async () => {
+  const ai = creerAI();
+  await preparer({ ai });
+  const question = "Comment fonctionne cet objet ?";
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.", notion: "fractions",
+    historiqueResume: [{ etat: "ouvert", question }, { etat: "ouvert", question }] });
+  assert.equal(r.donnees.code, "lia-sans-source");
+  assert.deepEqual(r.donnees.questionsOuvertes, [question]);
+  assert.equal(r.donnees.quota, undefined);
+  assert.deepEqual(ai.appels, []);
+});
+
+test("résumé : une réponse ultérieure ferme la même question", async () => {
+  await preparer({ ai: creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "On a représenté trois quarts.", citations: ["P1"] }
+  ] } }) });
+  const question = "Comment représenter 3/4 ?";
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.", notionsResume: ["fractions"],
+    historiqueResume: [{ etat: "ouvert", question }, { etat: "traite", question, reponse: "Colorie trois parts égales sur quatre." }] });
+  assert.equal(r.donnees.type, "lia");
+  assert.equal(r.donnees.questionsOuvertes, undefined);
+});
