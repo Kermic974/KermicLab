@@ -22,10 +22,11 @@ export const PROJET_CINQ = [
 ];
 const JETON = "F".repeat(43);
 
-export async function jouerProjetCinqAgents() {
+export async function jouerProjetCinqAgents({ web = false, configurer, executer } = {}) {
   const { db } = await preparerScenarioExtraits();
   const historique = [];
   try {
+    await configurer?.(db);
     const traces = [];
     for (const cas of PROJET_CINQ) {
       const schemas = [];
@@ -36,11 +37,13 @@ export async function jouerProjetCinqAgents() {
           : { intention: "apprendre", segments: cas.reponse.map((texte) => ({ texte, citations: ["A1"] })), actions: [] };
         return { choices: [{ message: { content: JSON.stringify(contenu) }, finish_reason: "stop" }] };
       } };
-      const r = await worker.fetch(new Request("https://api.kermiclab.test/api/lia", {
+      const requete = new Request("https://api.kermiclab.test/api/lia", {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${JETON}` },
-        body: JSON.stringify({ message: cas.question, notion: cas.notion, langue: "fr", destinataires: [cas.id], historique, rechercheWeb: false }),
-      }), { DB: db, AI, LLM_ACTIF: "true", LIA_IA_ACTIVE: "true", MAX_CONSULTATIONS: "1",
-        EQUIPE_AGENTS_ACTIFS: PROJET_CINQ.map(({ id }) => id).join(",") }, { waitUntil: () => {} });
+        body: JSON.stringify({ message: cas.question, notion: cas.notion, langue: "fr", destinataires: [cas.id], historique, rechercheWeb: web }),
+      });
+      const env = { DB: db, AI, LLM_ACTIF: "true", LIA_IA_ACTIVE: "true", MAX_CONSULTATIONS: "1",
+        EQUIPE_AGENTS_ACTIFS: PROJET_CINQ.map(({ id }) => id).join(",") };
+      const r = await (executer ? executer({ requete, env, cas }) : worker.fetch(requete, env, { waitUntil: () => {} }));
       const donnees = await r.json();
       traces.push({ cas, statut: r.status, donnees, schemas });
       if (donnees.texte) historique.push({ question: cas.question, reponse: donnees.texte });

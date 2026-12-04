@@ -10,12 +10,13 @@ import { enrichirDepuisCorpusRecette } from "./web-extraits-recette.mjs";
  * La recette, et non le navigateur ou le modèle, fixe la notion et le niveau du scénario.
  * En cas de refus, la réponse originale (y compris les sources catalogue) est inchangée.
  */
-export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette, sourceAdmise }) {
-  // Seules des dépendances locales explicites sont transmises au Worker. Pas d'index, de jeton ou de service externe.
+export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette, sourceAdmise, indexWebRecette }) {
+  // Seules des dépendances locales explicites sont transmises au Worker. Pas de jeton ni d'index par défaut ; le banc peut fournir une liaison dédiée.
   const env = {
     DB: db, AI: aiSimulee, LLM_ACTIF: "true",
     LIA_IA_ACTIVE: "true", EQUIPE_PROFESSORALE_ACTIVE: "true",
     ...(origineRecette ? { ORIGINES_AUTORISEES: origineRecette } : {}),
+    ...(indexWebRecette ? { WEB_RESEARCH_INDEX: indexWebRecette } : {}),
   };
   const chemin = new URL(requete.url).pathname;
   const lia = chemin === "/api/lia";
