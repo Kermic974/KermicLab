@@ -84,12 +84,14 @@ test("Atomes : une liaison manuelle valide le défi du constructeur", async () =
 });
 
 test("physique quantique : le montage et les deux mesures donnent chacun une étoile", async () => {
-  const { page, contexte, erreurs } = await session({ viewport: { width: 390, height: 844 } });
+  const { page, contexte, erreurs } = await session({ viewport: { width: 320, height: 720 } });
   try {
     await page.goto(`${serveur.url}/#labs/quantique`);
     const cadre = page.frameLocator("#labo-cadre");
+    const tientDansLeCadre = () => cadre.locator("html").evaluate((n) => n.scrollWidth <= n.clientWidth);
     const outils = cadre.getByRole("button").and(cadre.locator(".tool"));
     await outils.first().waitFor();
+    assert.equal(await tientDansLeCadre(), true);
     assert.equal(await outils.count(), 4);
     for (const outil of await outils.all()) await outil.click();
     await page.locator("#labo-avancement", { hasText: "1 / 3 étoiles" }).waitFor();
@@ -99,6 +101,7 @@ test("physique quantique : le montage et les deux mesures donnent chacun une ét
     await cadre.getByTestId("tab-bloch").click();
     await cadre.locator("#btn-measure-qubit").click();
     await page.locator("#labo-avancement", { hasText: "3 / 3 étoiles" }).waitFor();
+    assert.equal(await tientDansLeCadre(), true);
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); }
 });

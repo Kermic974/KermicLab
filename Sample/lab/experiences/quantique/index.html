@@ -496,6 +496,17 @@
     button.tool{text-align:left;width:100%}
     @media(max-width:640px){.mission-kpis,.protocol{grid-template-columns:repeat(2,1fr)}.player{grid-template-columns:1fr}.bench{grid-template-columns:1fr 1fr}.tool{grid-template-columns:28px 1fr}.tool-icon{width:28px;height:28px}}
 
+    @media (max-width: 330px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 1rem;
+      }
+
+      .bench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
 
     /* V4 : interactions materiel, mise en scene et tutoriel guide */
     body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,189,248,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.018) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 76%)}
