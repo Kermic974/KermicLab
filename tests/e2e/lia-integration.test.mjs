@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import worker, { _reinitialiser } from "../../worker/src/index.js";
 import { sha256Hex } from "../../web/compte-local.js";
 import { creerD1Complet } from "../helpers/d1-complet.mjs";
+import { COMPLEMENT_V2 } from "../helpers/complement-v2.mjs";
 import { servir, navigateur, ouvrir, racine } from "./outils.mjs";
 
 const COMPTE = "00000000-0000-4000-8000-000000000003";
@@ -35,6 +36,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     const demandes = [];
     const attentes = [];
     let invalide = false;
+    let ajouterComplement = false;
     const env = {
       DB, ORIGINES_AUTORISEES: serveur.url, LLM_ACTIF: "true", LIA_IA_ACTIVE: "true",
       AGENTS_ACTIFS: "orientation,metiers,conseiller-dys",
@@ -67,6 +69,13 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
       }
       const response = await worker.fetch(new Request(url, { method: r.method(), headers, ...(corps ? { body: corps } : {}) }),
         env, { waitUntil: (p) => attentes.push(Promise.resolve(p).catch(() => {})) });
+      if (ajouterComplement && url.pathname === "/api/lia" && response.ok) {
+        ajouterComplement = false;
+        return route.fulfill({
+          status: response.status, headers: Object.fromEntries(response.headers),
+          json: { ...await response.json(), complementV2: COMPLEMENT_V2 },
+        });
+      }
       await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: Buffer.from(await response.arrayBuffer()) });
     });
     await page.addInitScript((jeton) => {
@@ -96,11 +105,20 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     assert.equal(executions.length, 0);
     assert.equal(DB.sqlite.prepare("SELECT count(*) AS n FROM equipe_llm_v2").get().n, 0);
 
+    ajouterComplement = true;
     reponse = await envoyer("Lia, explique-moi les fractions", /une part sur quatre/);
     assert.equal(await reponse.locator(".note-source").count(), 1);
+    const complement = reponse.getByRole("region", { name: "Complément avec sources citées" });
+    assert.match(await complement.innerText(), /Atelier de partage[\s\S]*Éditeur fictif · Consulté le 2026-12-01/);
+    assert.match(await complement.innerText(), /<b>Texte brut<\/b>/);
+    assert.equal(await complement.locator("a, b").count(), 0);
+    assert.equal(await page.evaluate(() => JSON.stringify([Object.entries(sessionStorage), Object.entries(localStorage)]).includes("sources-recette.example.org")), false);
+
     // Cette relance doit emprunter /api/lia avant le catalogue et transporter la notion et le contexte.
     await envoyer("Un autre exemple ?", /une part sur quatre/);
+    assert.equal(await page.locator("#fil .complement-web-v2").count(), 0);
     const relance = demandes.at(-1);
+    assert.doesNotMatch(JSON.stringify(relance.corps), /sources-recette|Texte brut/);
     assert.equal(relance.route, "/api/lia");
     assert.equal(relance.corps.notion, "fractions");
     assert.equal(relance.corps.historique[0].question, "explique-moi les fractions");

@@ -1291,6 +1291,39 @@ function rendreSourcesWeb(sources) {
   return details;
 }
 
+/** Le complément V2 est facultatif, éphémère et distinct des liens de découverte V1. */
+function rendreComplementWebV2(complement) {
+  const borne = (v, max) => typeof v === "string" && v.length <= max && v.trim().length > 0;
+  if (!borne(complement?.reponse, 1500) || !Array.isArray(complement.citations) ||
+      complement.citations.length < 1 || complement.citations.length > 2) return null;
+  const ids = new Set();
+  const liste = element("ul");
+  for (const citation of complement.citations) {
+    if (typeof citation?.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,47}$/.test(citation.id) || ids.has(citation.id) ||
+        !borne(citation.titre, 120) || !borne(citation.editeur, 80) || !borne(citation.url, 1024) ||
+        typeof citation.consulteeLe !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(citation.consulteeLe)) return null;
+    let url;
+    try {
+      url = new URL(citation.url);
+      if (new Date(citation.consulteeLe).toISOString() !== citation.consulteeLe) return null;
+    } catch { return null; }
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash ||
+        url.href !== citation.url) return null;
+    ids.add(citation.id);
+    const ligne = element("li");
+    ligne.append(element("strong", { texte: citation.titre }),
+      element("span", { classe: "complement-web-meta", texte: t("rechercheWebV2Provenance", {
+        editeur: citation.editeur, date: citation.consulteeLe.slice(0, 10)
+      }) }),
+      element("span", { classe: "complement-web-meta", texte: url.href }));
+    liste.append(ligne);
+  }
+  const bloc = element("section", { classe: "complement-web-v2", attributs: { "aria-label": t("rechercheWebV2Titre") } });
+  bloc.append(element("p", { classe: "complement-web-titre", cle: "rechercheWebV2Titre" }),
+    element("p", { texte: complement.reponse }), liste);
+  return bloc;
+}
+
 /* ---------- Ce que Kermiclab sait de moi (ADR 0024 §3 ter) ---------- */
 // Droit d'accès en libre-service : le serveur renvoie exactement ce que verrait l'administrateur (export du
 // back-office), dont l'identifiant unique du compte, à donner au support pour une demande (réinitialisation, etc.).
@@ -4897,6 +4930,7 @@ function basculerPleinEcran(actif = !$("#panneau-chat").classList.contains("plei
 }
 
 function ajouterQuestion(question) {
+  for (const bloc of document.querySelectorAll("#fil .complement-web-v2")) bloc.remove();
   const { li, bulle } = creerMessage({ moi: true });
   bulle.append(element("p", { classe: "texte", texte: question }));
   defiler(li);
@@ -6446,6 +6480,7 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
     } else {
       etat.contexteLia = null;
     }
+    if (mentionSeule || jeton !== jetonCompte() || !etat.llmActif) delete donnees.complementV2;
     return ["lia", "moderation"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
   } catch {
     etat.liaDerniereErreur = "reseau";
@@ -6590,6 +6625,8 @@ function ajouterReponseLia(donnees) {
   const repli = donnees.type !== "lia";
   bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
     : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
+  const complement = repli ? null : rendreComplementWebV2(donnees.complementV2);
+  if (complement) bulle.append(complement);
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
   if (ecoute) bulle.append(ecoute);
   const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => typeof a?.agent === "string" && typeof a.texte === "string").slice(0, 3);
@@ -7099,6 +7136,7 @@ function conversationProfesseur(prof) {
   formulaire.append(element("label", { classe: "visuellement-cache", cle: "equipeSaisie", attributs: { for: "equipe-saisie" } }), champ, envoyer);
   const rapides = element("div", { classe: "equipe-rapides" });
   let messages = lireConversation(prof.id);
+  let complementCourant = null;
   let enCours = false;
 
   const afficher = () => {
@@ -7112,6 +7150,8 @@ function conversationProfesseur(prof) {
         li.append(ecouter);
       }
       const dernier = i === messages.length - 1 && m.de === "professeur";
+      const complement = dernier ? rendreComplementWebV2(complementCourant) : null;
+      if (complement) li.append(complement);
       const notion = m.action?.type === "notion" ? etat.registre.trouver(m.action.id) : null;
       if (notion) {
         const b = element("button", { classe: "lien-fleche", texte: t("equipeOuvrirNotion", { titre: notion.titre }), attributs: { type: "button" } });
@@ -7158,6 +7198,7 @@ function conversationProfesseur(prof) {
     etatTexte.textContent = t("equipeReflechit");
     const historique = messages.slice(-etat.equipeIa.historiqueMax * 2).map((m) => ({ de: m.de, texte: m.texte }));
     messages = [...messages, { de: "eleve", texte: question }];
+    complementCourant = null;
     afficher();
     champ.value = "";
     let statut = 0, donnees = null;
@@ -7173,6 +7214,8 @@ function conversationProfesseur(prof) {
     enCours = false;
     envoyer.disabled = false;
     if (statut === 200 && typeof donnees?.reponse === "string") {
+      complementCourant = jeton === jetonCompte() && ["explication", "question", "indice", "correction"].includes(donnees.type)
+        ? donnees.complementV2 : null;
       messages = [...messages, {
         de: "professeur", texte: donnees.reponse.slice(0, 2000),
         ...(Array.isArray(donnees.sourcesWeb) ? { sourcesWeb: donnees.sourcesWeb.slice(0, 4) } : {}),
@@ -7198,6 +7241,7 @@ function conversationProfesseur(prof) {
   const effacer = element("button", { classe: "lien-fleche equipe-effacer", cle: "equipeEffacer", attributs: { type: "button" } });
   effacer.addEventListener("click", () => {
     messages = [];
+    complementCourant = null;
     effacerCle(stockage(), CLE_EQUIPE + prof.id);
     sauverConversations(conversations.effacerFil(etat.conversations, prof.id));
     afficher();

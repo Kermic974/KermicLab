@@ -834,6 +834,8 @@
   "rechercheWebSource_attente": "En attente",
   "rechercheWebSource_validee": "Validée",
   "rechercheWebSource_refusee": "Refusée",
+  "rechercheWebV2Titre": "Complément avec sources citées",
+  "rechercheWebV2Provenance": "{editeur} · Consulté le {date}",
   "rechercheWebSources": "Ressources Web à consulter",
   "rechercheWebAutoriser": "Autoriser la recherche Web",
   "rechercheWebRevoquer": "Révoquer la recherche Web",
