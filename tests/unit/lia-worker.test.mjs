@@ -581,3 +581,38 @@ test("Lia synthétise un avis avec un schéma compatible Anthropic, sans relance
   assert.equal(r.donnees.texte, "Colorie trois des quatre parts égales.");
   assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
 });
+
+test("diagnostic Lia : trois premiers envois sains et un seul avis avant chaque synthèse", async () => {
+  for (let i = 0; i < 3; i++) {
+    await preparer();
+    const r = await demander({ message: "Comment représenter 1/4 et 3/4 pour mon affiche sur les fractions ?", destinataires: ["prof-college-maths"], langue: "fr" });
+    assert.equal(r.donnees.type, "lia");
+    assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+    assert.deepEqual(env.AI.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+    assert.deepEqual(r.donnees.llm.diagnostic.etapes.map(({ etape, statut }) => [etape, statut]), [["avis", "valide"], ["synthese", "valide"]]);
+  }
+});
+
+test("diagnostic Lia : délai, exception fournisseur et sortie invalide, sans contenu ni tentative supplémentaire", async () => {
+  for (const [mode, attendu] of [["delai", "delai"], ["exception", "appel-en-erreur"], ["structure", "sortie-invalide"]]) {
+    const ai = creerAI({ lia: () => {
+      if (mode === "delai") throw new DOMException("detail-interne-fictif", "TimeoutError");
+      if (mode === "exception") throw new Error("detail-interne-fictif");
+      return { intention: "apprendre", segments: [{ texte: "detail-interne-fictif", citations: ["P99"] }] };
+    } });
+    await preparer({ ai });
+    const r = await demander({ message: "Explique les fractions", destinataires: ["prof-college-maths"], langue: "fr" });
+    assert.equal(r.donnees.code, "lia-repli");
+    assert.equal(r.donnees.avis[0].agent, "prof-college-maths");
+    assert.equal(r.donnees.texte, undefined);
+    assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+    const diagnostic = r.donnees.llm.diagnostic;
+    assert.deepEqual(diagnostic.etapes.map(({ etape, statut }) => [etape, statut]), [["avis", "valide"], ["synthese", attendu]]);
+    assert.ok(Number.isInteger(diagnostic.dureeMs) && diagnostic.dureeMs >= 0);
+    for (const e of diagnostic.etapes) {
+      assert.deepEqual(Object.keys(e).sort(), ["dureeMs", "etape", "statut"]);
+      assert.ok(Number.isInteger(e.dureeMs) && e.dureeMs >= 0);
+    }
+    assert.doesNotMatch(JSON.stringify(r.donnees), /detail-interne-fictif/);
+  }
+});
