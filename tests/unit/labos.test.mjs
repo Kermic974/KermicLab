@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { readdir, readFile } from "node:fs/promises";
 import { creerD1Complet } from "../helpers/d1-complet.mjs";
 import worker from "../../worker/src/index.js";
+import { integrerHtmlLabo } from "../../worker/src/labos-html.js";
 import { adresseLabo, lireAdresseLabo, lireSignalLabo, tropheeLabo } from "../../web/labos.js";
 
 const cle = "a".repeat(40);
@@ -55,6 +57,27 @@ test("les adresses et les étoiles restent liées à un labo et à ses jalons", 
   assert.deepEqual(lireSignalLabo(message, source, origine), { action: "reussite", jalon: "a" });
   assert.equal(lireSignalLabo(message, {}, origine), null);
   assert.equal(lireSignalLabo(message, source, "null"), null);
+});
+
+test("l'intégrateur distingue le texte, les ressources et le JavaScript dans l'arbre HTML", async () => {
+  const fiche = { id: "balance", nom: "Balance", categorie: "sciences" };
+  const code = 'const mesure = "Une charge < deux charges";';
+  const document = `<!doctype html><!-- Atelier --><!-- Balance --><html lang="fr-FR"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width">
+    <script type="application/json" id="kermiclab-meta">{"id":"ancien"}</script>
+    <style>body { background: white; }</style>
+    </head><body><p>Une référence à &lt;script&gt; dans le cours.</p><script>${code}</script></body></html>`;
+  const integration = await integrerHtmlLabo(document, fiche);
+  const empreinte = createHash("sha256").update(code).digest("base64");
+  assert.ok(integration.csp.includes(`'sha256-${empreinte}'`));
+  assert.ok(integration.html.includes(`<script>${code}</script>`));
+  assert.match(integration.html, /<meta name="viewport" content="width=device-width">/);
+  assert.equal(integration.html.split('name="viewport"').length, 2);
+  assert.equal(integration.html.split('id="kermiclab-meta"').length, 2);
+  assert.match(integration.texte, /référence à <script> dans le cours/);
+  assert.doesNotMatch(integration.texte, /const mesure|background: white/);
+  const avecRessource = document.replace("<p>", '<p style="background-image:url(illustration.svg)">');
+  assert.deepEqual(await integrerHtmlLabo(avecRessource, fiche), { erreur: "labo-html-ressource" });
 });
 
 test("import, aperçu isolé, publication puis retrait par le back-office", async () => {

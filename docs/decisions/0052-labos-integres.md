@@ -23,7 +23,7 @@ Le profil conserve les identifiants des jalons dans `kermiclab:trophees`, sous `
 3. Renseigner une question, trois choix et la bonne réponse. Ce défi est évalué dans KermicLab. Le document fourni peut utiliser ses propres interactions.
 4. Importer en brouillon, ouvrir l’aperçu et vérifier les commandes, puis publier. Le retrait enlève la carte du catalogue. Pour remplacer un fichier, retirer sa publication, réimporter avec le même identifiant et publier le nouveau brouillon.
 
-Le Worker prépare les métadonnées, le viewport et les empreintes des scripts intégrés. Le fichier est servi dans un cadre à origine opaque avec une politique CSP qui limite les ressources aux données intégrées et bloque les connexions réseau. Le Worker conserve le HTML, le défi et son état de publication dans D1. L’aperçu utilise un identifiant de révision aléatoire remis par le back-office. Le catalogue public expose les fiches publiées. Le journal conserve l’action et l’identifiant du labo.
+Le Worker analyse le document avec parse5. Il contrôle les ressources, puis prépare les métadonnées, le viewport et les empreintes des scripts intégrés. Le fichier est servi dans un cadre à origine opaque avec une politique CSP qui limite les ressources aux données intégrées et bloque les connexions réseau. Le Worker conserve le HTML, le défi et son état de publication dans D1. L’aperçu utilise un identifiant de révision aléatoire remis par le back-office. Le catalogue public expose les fiches publiées. Le journal conserve l’action et l’identifiant du labo.
 
 ## Recette
 
