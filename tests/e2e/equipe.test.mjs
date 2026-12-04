@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { COMPLEMENT_V2 } from "../helpers/complement-v2.mjs";
+import { COMPLEMENT_V2, verifierComplementNonConserve } from "../helpers/complement-v2.mjs";
 import { servir, navigateur, ouvrir, racine, simulerApiKermiclab } from "./outils.mjs";
 
 let serveur, nav;
@@ -187,7 +187,7 @@ test("équipe professorale, phase 1 : conversation d'un abonné, notion proposé
   const complement = reponse.getByRole("region", { name: "Complément avec sources citées" });
   assert.match(await complement.innerText(), /Atelier de partage[\s\S]*Éditeur fictif · Consulté le 2026-12-01/);
   assert.equal(await complement.locator("a, b").count(), 0);
-  assert.equal(await page.evaluate(() => JSON.stringify([Object.entries(sessionStorage), Object.entries(localStorage)]).includes("sources-recette.example.org")), false);
+  await verifierComplementNonConserve(page);
   assert.deepEqual(requetes[0], {
     corps: { agent: "prof-college-physique-chimie", langue: "fr", message: "C'est quoi un ampère ?", historique: [], notion: "" },
     autorisation: `Bearer ${JETON}`

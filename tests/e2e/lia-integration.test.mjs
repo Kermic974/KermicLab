@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import worker, { _reinitialiser } from "../../worker/src/index.js";
 import { sha256Hex } from "../../web/compte-local.js";
 import { creerD1Complet } from "../helpers/d1-complet.mjs";
-import { COMPLEMENT_V2 } from "../helpers/complement-v2.mjs";
+import { COMPLEMENT_V2, verifierComplementNonConserve } from "../helpers/complement-v2.mjs";
 import { servir, navigateur, ouvrir, racine } from "./outils.mjs";
 
 const COMPTE = "00000000-0000-4000-8000-000000000003";
@@ -112,7 +112,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     assert.match(await complement.innerText(), /Atelier de partage[\s\S]*Éditeur fictif · Consulté le 2026-12-01/);
     assert.match(await complement.innerText(), /<b>Texte brut<\/b>/);
     assert.equal(await complement.locator("a, b").count(), 0);
-    assert.equal(await page.evaluate(() => JSON.stringify([Object.entries(sessionStorage), Object.entries(localStorage)]).includes("sources-recette.example.org")), false);
+    await verifierComplementNonConserve(page);
 
     // Cette relance doit emprunter /api/lia avant le catalogue et transporter la notion et le contexte.
     await envoyer("Un autre exemple ?", /une part sur quatre/);
