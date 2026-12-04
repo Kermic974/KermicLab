@@ -5592,19 +5592,22 @@ function boussoleLia() {
  * Texte d'une réponse du tuteur (Lia V4) : chaque segment suivi de ses notes [1], [2] qui renvoient aux passages cités
  * dans la liste des sources. Sans segments valides, le texte brut.
  */
-function texteAvecNotes(texte, segments, sources) {
+function texteAvecNotes(texte, segments, sources, paragraphes = false) {
   const p = element("p", { classe: "texte" });
   const notesConnues = new Set((Array.isArray(sources) ? sources : []).map((s) => s?.note).filter(Number.isSafeInteger));
   const valides = Array.isArray(segments) && segments.length && segments.every((s) => typeof s?.texte === "string" && Array.isArray(s.notes)
     && s.notes.every((n) => notesConnues.has(n)));
   if (!valides) { p.textContent = texte; return p; }
+  const bloc = paragraphes ? element("div", { classe: "lia-paragraphes" }) : p;
   for (const [i, s] of segments.entries()) {
-    p.append(document.createTextNode(`${i ? " " : ""}${s.texte}`));
+    const ligne = paragraphes ? element("p", { classe: "texte" }) : p;
+    ligne.append(document.createTextNode(`${!paragraphes && i ? " " : ""}${s.texte}`));
     for (const n of s.notes.slice(0, 3)) {
-      p.append(element("sup", { classe: "note-source", texte: `[${n}]`, attributs: { "aria-label": t("noteSource", { n }) } }));
+      ligne.append(element("sup", { classe: "note-source", texte: `[${n}]`, attributs: { "aria-label": t("noteSource", { n }) } }));
     }
+    if (paragraphes) bloc.append(ligne);
   }
-  return p;
+  return bloc;
 }
 
 /**
@@ -6624,16 +6627,23 @@ function ajouterReponseLia(donnees) {
   li.classList.add("reponse-lia");
   const repli = donnees.type !== "lia";
   bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
-    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
+    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources, true));
   const complement = repli ? null : rendreComplementWebV2(donnees.complementV2);
   if (complement) bulle.append(complement);
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
   if (ecoute) bulle.append(ecoute);
-  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => typeof a?.agent === "string" && typeof a.texte === "string").slice(0, 3);
+  const consultes = new Set(Array.isArray(donnees.destinataires?.consultes) ? donnees.destinataires.consultes : []);
+  const vus = new Set();
+  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => {
+    if (!consultes.has(a?.agent) || vus.has(a.agent) || typeof a.texte !== "string") return false;
+    vus.add(a.agent);
+    return true;
+  });
   if (avis.length) {
     const bloc = element("section", { classe: "avis-equipe", attributs: { "aria-label": t("liaConsultations") } });
     bloc.append(element("h3", { classe: "avis-titre", cle: "liaConsultations" }));
     const notes = new Map((donnees.sources ?? []).filter((s) => s?.type === "avis").map((s) => [s.id, s.note]));
+    const grille = element("div", { classe: "avis-grille" });
     for (const a of avis) {
       const figure = element("figure", { classe: "avis-agent", attributs: { "data-agent": a.agent } });
       figure.append(avatarAuteur(a.agent));
@@ -6643,8 +6653,9 @@ function ajouterReponseLia(donnees) {
       if (notes.has(a.id)) legende.append(element("span", { classe: "numero-source", texte: ` [${notes.get(a.id)}]` }));
       corps.append(legende, element("blockquote", { texte: a.texte }));
       figure.append(corps);
-      bloc.append(figure);
+      grille.append(figure);
     }
+    bloc.append(grille);
     bulle.append(bloc);
   }
   const horsPerimetre = donnees.destinataires?.horsPerimetre ?? [];
@@ -7142,7 +7153,9 @@ function conversationProfesseur(prof) {
   const afficher = () => {
     fil.replaceChildren(...messages.map((m, i) => {
       const li = element("li", { classe: `equipe-message ${m.de}` });
-      li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }), element("p", { texte: m.texte }));
+      li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }));
+      const paragraphes = m.de === "professeur" ? m.texte.split(/\r?\n[\t ]*\r?\n+/).map((partie) => partie.trim()).filter(Boolean) : [m.texte];
+      li.append(...paragraphes.map((texte) => element("p", { texte })));
       // Lecture à voix haute (phase 3) : synthèse vocale du navigateur, aucun appel réseau.
       if (m.de === "professeur" && "speechSynthesis" in window) {
         const ecouter = element("button", { classe: "lien-fleche equipe-ecouter", cle: "equipeEcouter", attributs: { type: "button" } });
