@@ -1,14 +1,14 @@
 {
-  "version": "1.148.9",
+  "version": "1.148.10",
   "site": "https://kermiclab.online/",
   "api": "https://kermiclab-api.kermic.workers.dev",
   "artefacts": {
     "index.html": {
-      "version": "1.148.9",
+      "version": "1.148.10",
       "date": "2026-12-04",
-      "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
+      "revision": "5f307ef4fa4ca1f07202629f3e6d562621896b2f",
       "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
-      "sourcesSha256": "2cccb99740f8087afcb10e8c0f570612bfa799beeb5f9f49a0a4ee59aa084bd1"
+      "sourcesSha256": "e5bc7c190a09c0d462458dd25e82d9c5a5bf2667c39cecbbaf8c1a0fc72cfd72"
     },
     "notion.html": {
       "version": "1.129.0",
@@ -39,11 +39,11 @@
       "sourcesSha256": "1a5130f3d56e6e6a2cfa2e8946ac4ddd67d667f1c1b199998f00c5bc76cd2967"
     },
     "inventaire.html": {
-      "version": "1.148.9",
+      "version": "1.148.10",
       "date": "2026-12-04",
-      "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
-      "squeletteSha256": "0b9a7ab9a1222a689d164451978805463fd80ce60e6ca1560471c33b18c76f32",
-      "sourcesSha256": "4c09d818a80e1b4258c6a67d4d536f40ff669ca8d471c0106a431c1db3dbb266"
+      "revision": "5f307ef4fa4ca1f07202629f3e6d562621896b2f",
+      "squeletteSha256": "9aa7075f3e2828c2dc850fa0409701c2e7eefb0f729abe27f70030f719a901b1",
+      "sourcesSha256": "b47b6106ded3025395f470dea82e7c669ecfe05676bc6845636ca3f64f24192c"
     }
   },
   "historique": [
@@ -6465,6 +6465,31 @@
           "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
           "squeletteSha256": "0b9a7ab9a1222a689d164451978805463fd80ce60e6ca1560471c33b18c76f32",
           "sourcesSha256": "4c09d818a80e1b4258c6a67d4d536f40ff669ca8d471c0106a431c1db3dbb266"
+        }
+      }
+    },
+    {
+      "version": "1.148.10",
+      "date": "2026-12-04",
+      "modifies": [
+        "index.html",
+        "inventaire.html"
+      ],
+      "precedente": "1.148.9",
+      "artefacts": {
+        "index.html": {
+          "version": "1.148.10",
+          "date": "2026-12-04",
+          "revision": "5f307ef4fa4ca1f07202629f3e6d562621896b2f",
+          "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
+          "sourcesSha256": "e5bc7c190a09c0d462458dd25e82d9c5a5bf2667c39cecbbaf8c1a0fc72cfd72"
+        },
+        "inventaire.html": {
+          "version": "1.148.10",
+          "date": "2026-12-04",
+          "revision": "5f307ef4fa4ca1f07202629f3e6d562621896b2f",
+          "squeletteSha256": "9aa7075f3e2828c2dc850fa0409701c2e7eefb0f729abe27f70030f719a901b1",
+          "sourcesSha256": "b47b6106ded3025395f470dea82e7c669ecfe05676bc6845636ca3f64f24192c"
         }
       }
     }
