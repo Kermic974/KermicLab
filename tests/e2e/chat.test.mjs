@@ -1730,6 +1730,20 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   await page.locator("#fil").getByText("Essaie une notion du catalogue.").waitFor();
   assert.equal(appels.length, 5, "une seule tentative Lia par tour");
   assert.equal(appels[4].corps.historique.length, 2);
+  assert.ok(appels.slice(0, 5).every((a) => a.corps.rechercheWeb === false));
+  echecLia = false;
+  await page.fill("#question-accueil", "Enrichis le sujet avec Brave.");
+  await page.press("#question-accueil", "Enter");
+  await page.getByText("Aucun lien Web n’a été ajouté pour ce tour.").waitFor();
+  assert.equal(appels[5].corps.rechercheWeb, true);
+  assert.equal(appels[5].corps.historiqueResume, undefined);
+  await page.fill("#question-accueil", "Fais-moi un résumé complet de notre discussion.");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil li.reponse-lia").length === 6);
+  assert.equal(appels[6].corps.rechercheWeb, false);
+  assert.ok(appels[6].corps.historiqueResume.some((tour) => tour.question === "Un autre exemple ?"));
+  assert.ok(appels[6].corps.historiqueResume.every((tour) => !tour.question.includes("Brave")));
+
   assert.deepEqual(erreurs.filter((e) => !/status of (404|503)/.test(e)), []);
   await contexte.close();
 });
