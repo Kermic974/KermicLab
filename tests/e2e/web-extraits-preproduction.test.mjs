@@ -131,9 +131,17 @@ for (const cas of ["autorise", "sans-accord", "agent-interdit", "revocation", "c
         await section.locator('[data-professeur="prof-college-maths"]').click();
         await page.locator("#equipe-fiche").getByRole("heading", { name: "Pose ta question" }).waitFor();
       }
-      const result = await envoi(agent === "lia" ? "@maths explique-moi les fractions" : "Comment comprendre les fractions ?");
       const attendu = agent === "lia" ? /Commence par partager une unité/ : /numérateur/;
       const fil = agent === "lia" ? page.locator("#fil") : page.locator("#equipe-fiche");
+      if (agent === "lia") {
+        const cours = await envoi("@maths explique-moi les fractions");
+        await fil.getByText(attendu).first().waitFor();
+        assert.equal(appels.at(-1)?.corps.rechercheWeb, false, "une question ordinaire ne demande pas le Web");
+        assert.equal(cours.complementV2, undefined);
+        assert.equal(cours.sourcesWeb, undefined);
+      }
+      const result = await envoi(agent === "lia" ? "@maths Enrichis le sujet des fractions avec Brave." : "Comment comprendre les fractions ?");
+      if (agent === "lia") assert.equal(appels.at(-1)?.corps.rechercheWeb, true, "seule la demande explicite active l’enrichissement");
       await fil.getByText(attendu).first().waitFor();
       const bloc = fil.getByRole("region", { name: "Complément avec sources citées" });
       assert.equal(Boolean(result.complementV2), cas === "autorise", `${cas}/${agent}`);

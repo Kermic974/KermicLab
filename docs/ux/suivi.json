@@ -6,7 +6,7 @@
     "index.html": {
       "version": "1.148.9",
       "date": "2026-12-04",
-      "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
+      "revision": "34df00cc54dfcb65e329ae62ed9ff15a1a3181d6",
       "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
       "sourcesSha256": "2cccb99740f8087afcb10e8c0f570612bfa799beeb5f9f49a0a4ee59aa084bd1"
     },
@@ -41,7 +41,7 @@
     "inventaire.html": {
       "version": "1.148.9",
       "date": "2026-12-04",
-      "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
+      "revision": "34df00cc54dfcb65e329ae62ed9ff15a1a3181d6",
       "squeletteSha256": "0b9a7ab9a1222a689d164451978805463fd80ce60e6ca1560471c33b18c76f32",
       "sourcesSha256": "4c09d818a80e1b4258c6a67d4d536f40ff669ca8d471c0106a431c1db3dbb266"
     }
@@ -6430,14 +6430,14 @@
         "index.html": {
           "version": "1.148.8",
           "date": "2026-12-04",
-          "revision": "15ff096b45af3c10109738344f2cf2174506c461",
+          "revision": "c782044b808ee06d6a04af87eb59659ab1c1ae28",
           "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
           "sourcesSha256": "ff713b64b0dd6a2bb75053a36c80c583da295bf6de18c6b621e041a91aa85c83"
         },
         "inventaire.html": {
           "version": "1.148.8",
           "date": "2026-12-04",
-          "revision": "15ff096b45af3c10109738344f2cf2174506c461",
+          "revision": "c782044b808ee06d6a04af87eb59659ab1c1ae28",
           "squeletteSha256": "6fe1782e06a592c84593ff53a3ff0bd66429a8f76fa67e5e38ea36b90f5c7414",
           "sourcesSha256": "6ad5df3932633dc718d9393d30c591900a0d8819d885cbfcbb085c7704400631"
         }
@@ -6455,14 +6455,14 @@
         "index.html": {
           "version": "1.148.9",
           "date": "2026-12-04",
-          "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
+          "revision": "34df00cc54dfcb65e329ae62ed9ff15a1a3181d6",
           "squeletteSha256": "18fc616174a3e5f1f68e6341a35b33f2ee2049cef07a83f149628cff609b338d",
           "sourcesSha256": "2cccb99740f8087afcb10e8c0f570612bfa799beeb5f9f49a0a4ee59aa084bd1"
         },
         "inventaire.html": {
           "version": "1.148.9",
           "date": "2026-12-04",
-          "revision": "c9df4de514d07114dc478c2e323706ab9a6f30d6",
+          "revision": "34df00cc54dfcb65e329ae62ed9ff15a1a3181d6",
           "squeletteSha256": "0b9a7ab9a1222a689d164451978805463fd80ce60e6ca1560471c33b18c76f32",
           "sourcesSha256": "4c09d818a80e1b4258c6a67d4d536f40ff669ca8d471c0106a431c1db3dbb266"
         }
