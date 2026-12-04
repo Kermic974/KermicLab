@@ -1663,6 +1663,7 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.deepEqual(appels[0].corps.destinataires, ["avenir"]);
   assert.equal(appels[0].corps.message, "je veux devenir data analyst");
   assert.equal(await reponse.locator(".note-source").count(), 2);
+  assert.equal(await reponse.locator(".lia-paragraphes > p").count(), 2);
   const avis = reponse.locator(".avis-agent");
   assert.deepEqual(await avis.evaluateAll((l) => l.map((f) => f.dataset.agent)), ["metiers", "orientation"]);
   assert.equal(await avis.first().locator("img").getAttribute("src"), "agents/metiers.svg");

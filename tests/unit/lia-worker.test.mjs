@@ -11,6 +11,7 @@ import { validerDestinataires } from "../../web/agents.js";
 import { creerRegistre } from "../../web/experiences.js";
 import { CATALOGUE } from "../../worker/src/generated/catalogue.js";
 import { sha256Hex } from "../../web/compte-local.js";
+import { jouerProjetCinqAgents, PROJET_CINQ } from "../helpers/lia-cinq-agents.mjs";
 import { creerD1Complet } from "../helpers/d1-complet.mjs";
 
 const COMPTE = "00000000-0000-4000-8000-000000000002";
@@ -162,7 +163,7 @@ test("question libre : un avis du professeur de la notion, puis Lia cite la page
   assert.deepEqual(r.donnees.sources.map((s) => s.type), ["maquette", "avis"]);
   assert.equal(r.donnees.sources[0].id, "fractions");
   assert.equal(r.donnees.llm.appels, 2);
-  assert.equal(r.donnees.llm.harness.prompt, "lia-orchestratrice-v1");
+  assert.equal(r.donnees.llm.harness.prompt, "lia-orchestratrice-v2");
   assert.equal(r.donnees.quota.utilisees, 1);
   // Le prompt système ne contient que du texte du serveur ; la question et l'avis vont dans le message utilisateur.
   const synthese = env.AI.appels[1];
@@ -478,4 +479,41 @@ test("Lia et le vrai index V1 : délégation, révocation pendant la recherche e
   assert.equal(nombre, 2);
   assert.equal((await demander(question)).donnees.sourcesWeb, undefined);
   assert.equal(appelsFournisseur.length, nombre, "pas d’appel après révocation");
+});
+
+test("le cas Lina : aucun nom-exemple ni auteur transmis à la synthèse, le faux crédit est rejeté", async () => {
+  const ai = creerAI({ lia: {
+    intention: "apprendre",
+    segments: [{ texte: "Lina, ta professeure de CM2, dirait de chercher un multiple.", citations: ["A1"] }],
+  } });
+  await preparer({ ai });
+  const r = await demander({ message: "Comment additionner ces fractions ?", notion: "fractions", destinataires: ["prof-college-maths"] });
+  assert.equal(r.donnees.code, "lia-repli");
+  assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+  assert.equal(r.donnees.avis[0].agent, "prof-college-maths");
+  assert.equal(r.donnees.texte, undefined);
+  const synthese = ai.appels.find((a) => a.nom === "reponse_lia");
+  assert.doesNotMatch(synthese.system, /Lina/);
+  assert.deepEqual(Object.keys(JSON.parse(synthese.user).avis[0]).sort(), ["id", "texte"]);
+  assert.doesNotThrow(() => normaliserLia({
+    intention: "apprendre", segments: [{ texte: "Dans cet exemple, Lina découpe une pizza.", citations: ["P1"] }],
+  }, new Set(["P1"])));
+});
+
+test("discussion à cinq : Lia consulte quatre professeurs distincts, un par tour", async (t) => {
+  const reseau = t.mock.method(globalThis, "fetch", async () => { throw new Error("réseau interdit"); });
+  const traces = await jouerProjetCinqAgents();
+  assert.equal(traces.length, 4);
+  for (const [i, { cas, statut, donnees, schemas }] of traces.entries()) {
+    assert.equal(statut, 200);
+    assert.equal(donnees.agent, "lia");
+    assert.equal(donnees.notion, PROJET_CINQ[i].notion);
+    assert.deepEqual(schemas, ["avis_agent", "reponse_lia"]);
+    assert.deepEqual(donnees.destinataires.consultes, [cas.id]);
+    assert.deepEqual(donnees.avis.map((a) => a.agent), [cas.id]);
+    assert.deepEqual(donnees.sources.filter((s) => s.type === "avis").map((s) => s.agent), [cas.id]);
+    assert.deepEqual(donnees.segments.map((s) => s.notes), [[1], [1]]);
+    assert.equal(donnees.sourcesWeb, undefined);
+  }
+  assert.equal(reseau.mock.callCount(), 0);
 });

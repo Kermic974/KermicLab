@@ -523,7 +523,10 @@ form.avec-mentions { position: relative; }
 .ressources-aide { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .ressources-aide a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--rayon-petit); background: var(--succes-doux); color: var(--succes); font-weight: 700; text-decoration: none; }
 .ressources-aide a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-/* Réponse de Lia après consultation (lot 3) : avis des agents, chacun avec son avatar et son nom. */
+/* Lia : texte principal et avis vérifiés dans des blocs séparés. */
+.lia-paragraphes { display: grid; gap: .65rem; overflow-wrap: anywhere; }
+.avis-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .55rem; }
+.avis-grille .avis-agent { background: var(--surface); padding: .55rem; border: 1px solid var(--bord); border-radius: var(--rayon-petit); }
 .avis-equipe { margin: 10px 0 4px; padding: 10px; border-radius: var(--rayon-moyen); background: var(--surface-2); border: 1px solid var(--bord); display: grid; gap: 8px; }
 .avis-equipe .avis-titre, .actions-suivi .avis-titre { margin: 0; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--doux); }
 .avis-agent { display: flex; gap: 10px; align-items: flex-start; margin: 0; }
@@ -1017,6 +1020,7 @@ main.equipe { max-width: 960px; }
 .equipe-message { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--bord); }
 .equipe-message.eleve { align-self: flex-end; background: var(--accent-doux); color: var(--accent-doux-texte); border-color: transparent; }
 .equipe-message p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.equipe-message.professeur p + p { margin-top: .65rem; }
 .equipe-auteur { font-size: .8rem; font-weight: 700; }
 .equipe-choix, .equipe-rapides { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .equipe-formulaire { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
