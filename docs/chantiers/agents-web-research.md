@@ -45,4 +45,10 @@ L’adaptateur privé utilise au maximum quatre hôtes sur la liste calculée, d
 
 Les migrations 0014 à 0016 sont additives. Une préproduction dédiée est nécessaire pour tester le fournisseur réel. Après approbation de son usage, configurer `WEB_RESEARCH_BRAVE_TOKEN` comme secret du Worker décrit dans `worker/wrangler.recherche-web.toml`, vérifier que celui-ci est privé, puis activer la liaison `WEB_RESEARCH_INDEX` dans le Worker principal de préproduction. L’interrupteur dépend d’une écriture D1 dans le back-office. Sa suppression rétablit le refus. Sans liaison utilisable, Lia et les professeurs continuent leur parcours catalogue.
 
+### Pilote Lia limité à Lumni (PR #502)
+
+Le Worker principal et l’index privé déclarent `WEB_RESEARCH_MODE=pilote-lumni`. Ce mode n’ouvre aucun droit : un compte local précis, une session Lia revérifiée, le consentement, les réglages du profil, la délégation et la liste effective doivent tous autoriser `www.lumni.fr` exactement. Aucun autre domaine n’est transmis à l’index, qui refuse lui-même toute liste différente. L’appel est limité à une tentative par jour UTC pour ce compte et à quatre liens. En cas de panne ou de révocation, aucun renvoi automatique et aucun lien si l’autorisation n’est plus valide.
+
+La liaison `WEB_RESEARCH_INDEX` reste commentée. Pour un essai réel **après validation**, configurer la liaison dans un environnement isolé, sans routes publiques sur l’index et avec une base distincte. Placer `WEB_RESEARCH_PILOTE_COMPTE` dans les secrets du Worker principal de cet environnement et `WEB_RESEARCH_BRAVE_TOKEN` uniquement dans les secrets de son index. Utiliser un compte fictif ; ne pas recopier une valeur de compte réelle dans le dépôt, la recette, les logs ou la discussion. Après l’essai, retirer la liaison ou effacer le secret pilote. Voir la [recette 04](recettes/lia-brave-pilote-04.html) pour les vérifications, compteurs et garde-fous.
+
 L’[ADR 0051](../decisions/0051-recherche-web-index.md) porte la décision proposée. Les actions nécessitant le propriétaire sont consignées dans [Actions manuelles](../actions-manuelles.md).

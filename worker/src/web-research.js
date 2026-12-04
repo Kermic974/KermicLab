@@ -2,13 +2,15 @@ import { lireReglagesWeb } from "./reglages.js";
 import { lireJsonWeb } from "./web-research-transport.js";
 import { lireConfiguration } from "./configuration.js";
 import { lireConsentementWeb, lireProfilWeb } from "./web-research-profils.js";
-import { politiqueWeb, urlWebAutorisee } from "./web-research-policy.js";
+import { accesPiloteWeb, HOTE_PILOTE_WEB, politiqueWeb, urlWebAutorisee } from "./web-research-policy.js";
 
 const MAX_OCTETS = 8192;
 const MAX_RESULTATS = 4;
 const DUREE_MS = 2500;
 
 export async function politiqueDuCompte(env, compteId, agentId, delegation) {
+  const cadre = accesPiloteWeb(env, compteId, agentId);
+  if (!cadre.autorise) return null;
   // D1 : une session commence sur le primaire pour chaque vérification, y compris après la réponse du service.
   const db = env.DB.withSession ? env.DB.withSession("first-primary") : env.DB;
   const config = lireConfiguration(await lireReglagesWeb(db));
@@ -28,7 +30,10 @@ export async function politiqueDuCompte(env, compteId, agentId, delegation) {
     agents: Object.fromEntries(regles.map(({ agent, internet }) => [agent, { internet: internet === 1, sources: sources(agent) }])),
     agentId, delegation
   });
-  return { ...politique, quota: config.WEB_RESEARCH_APPELS_JOUR };
+  if (!cadre.pilote) return { ...politique, quota: config.WEB_RESEARCH_APPELS_JOUR };
+  // Le périmètre pilote est restrictif : il ne confère jamais un droit absent de la politique normale.
+  if (!politique.autorise || !politique.domaines.includes(HOTE_PILOTE_WEB)) return null;
+  return { ...politique, domaines: [HOTE_PILOTE_WEB], quota: Math.min(1, config.WEB_RESEARCH_APPELS_JOUR) };
 }
 
 async function interrogerIndex(index, payload) {
@@ -58,12 +63,14 @@ async function interrogerIndex(index, payload) {
 
 export async function chercherWeb(env, { compteId, agentId, delegation = [], sujet, langue, verifierSession }) {
   // Le sujet est un identifiant public résolu par le catalogue côté serveur, jamais la saisie de l'élève.
-  if (!env.WEB_RESEARCH_INDEX?.fetch || !env.DB ||
+  const cadre = accesPiloteWeb(env, compteId, agentId);
+  if (!cadre.autorise || (cadre.pilote && typeof verifierSession !== "function") ||
+      !env.WEB_RESEARCH_INDEX?.fetch || !env.DB ||
       typeof sujet !== "string" || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(sujet)) return [];
   try {
     if (verifierSession && !(await verifierSession())) return [];
     let politique = await politiqueDuCompte(env, compteId, agentId, delegation);
-    if (!politique?.autorise) return [];
+    if (!politique?.autorise || politique.quota < 1) return [];
     const jour = new Date().toISOString().slice(0, 10);
     const quota = await env.DB.prepare(`INSERT INTO web_research_quotas (compte_id, jour, appels) VALUES (?, ?, 1)
       ON CONFLICT(compte_id, jour) DO UPDATE SET appels = appels + 1 WHERE appels < ? RETURNING appels`)
