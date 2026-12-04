@@ -161,7 +161,11 @@ test("événements (ADR 0025) : le cercle, page écrite à la main, émet le con
     const svg = defi.locator("svg[data-cercle=defi]");
     const toucher = async (angle) => {
       const b = await svg.boundingBox(); // viewBox -1,35 → 1,35, carré
-      await page.mouse.click(b.x + (0.9 * Math.cos(angle) + 1.35) / 2.7 * b.width, b.y + (-0.9 * Math.sin(angle) + 1.35) / 2.7 * b.height);
+      // Un clic ciblé laisse Playwright faire défiler l’iframe jusqu’au point choisi.
+      await svg.click({ position: {
+        x: (0.9 * Math.cos(angle) + 1.35) / 2.7 * b.width,
+        y: (-0.9 * Math.sin(angle) + 1.35) / 2.7 * b.height
+      } });
     };
     // Une cible manquée : réponse fausse et indice ; elle reste à réussir.
     const premiere = (await defi.locator("[data-sortie=cible]").textContent()).trim();
