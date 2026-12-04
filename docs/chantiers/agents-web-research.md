@@ -52,3 +52,18 @@ Le Worker principal et l’index privé déclarent `WEB_RESEARCH_MODE=pilote-lum
 La liaison `WEB_RESEARCH_INDEX` reste commentée. Pour un essai réel **après validation**, configurer la liaison dans un environnement isolé, sans routes publiques sur l’index et avec une base distincte. Placer `WEB_RESEARCH_PILOTE_COMPTE` dans les secrets du Worker principal de cet environnement et `WEB_RESEARCH_BRAVE_TOKEN` uniquement dans les secrets de son index. Utiliser un compte fictif ; ne pas recopier une valeur de compte réelle dans le dépôt, la recette, les logs ou la discussion. Après l’essai, retirer la liaison ou effacer le secret pilote. Voir la [recette 04](recettes/lia-brave-pilote-04.html) pour les vérifications, compteurs et garde-fous.
 
 L’[ADR 0051](../decisions/0051-recherche-web-index.md) porte la décision proposée. Les actions nécessitant le propriétaire sont consignées dans [Actions manuelles](../actions-manuelles.md).
+
+### Recette post-#502 : disponibilité de Lia
+
+En production, un repli « service momentanément indisponible » a été suivi d'un faux
+« quota épuisé » alors qu'il restait des échanges. Le compteur et le verrou ont des rôles
+distincts : le compteur conserve chaque réservation, le bail de trois minutes protège
+un seul échange à la fois et permet de reprendre après une interruption. Une fin tardive
+ne peut libérer que son propre bail, sur le jour UTC de départ. Le conflit renvoie
+`echange-en-cours`, le quota effectivement atteint renvoie `quota`. Aucun essai automatique
+ni réglage de Brave n'est ajouté. Les anciens verrous sans échéance suivent la rotation UTC.
+
+Vérification avant déploiement : migration 0018, cas concurrence/expiration/libération
+tardive, fin de journée UTC et absence d'appel supplémentaire. Après déploiement :
+confirmer le test de fumée, puis rejouer les sept tours hors Web en un fil neuf
+depuis le compte de recette et comparer au N−1. La cause du premier appel lent reste à isoler.

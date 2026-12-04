@@ -19,7 +19,7 @@ import { interventionEntree, interventionSortie, reponseModerateur } from "./mod
 import { analyser } from "./moderation.js";
 import { normaliser as normaliserTexte } from "./texte.js";
 import { sourceDonnees } from "./guide.js";
-import { FONCTIONNALITE_EQUIPE, intituleEquipe, libererEchangeEquipe, reserverEchangeEquipe, echangesEquipeUtilises } from "./equipe-llm.js";
+import { FONCTIONNALITE_EQUIPE, intituleEquipe, libererEchangeEquipe, reserverEchangeEquipe, motifRefusEchangeEquipe } from "./equipe-llm.js";
 import { GROUPE_DEFAUT, membresDuGroupe, validerDestinataires } from "../../web/agents.js";
 import { versionAgent } from "./agents-observes.js";
 import { couvre } from "../../web/equipe-professorale.js";
@@ -556,12 +556,15 @@ export async function traiterLia(requete, env, outils) {
     } };
   }
 
-  const utilises = await reserverEchangeEquipe(env, cleQuotaLia(session.compteId), limite).catch(() => undefined);
-  if (utilises === undefined) return refus(503, "lia-indisponible");
-  if (utilises === null) {
-    const deja = await echangesEquipeUtilises(env, cleQuotaLia(session.compteId)).catch(() => limite);
-    return refus(429, "quota", { quota: { limite, utilisees: deja, restantes: Math.max(0, limite - deja) } });
+  const debutReservation = Date.now();
+  const reservation = await reserverEchangeEquipe(env, cleQuotaLia(session.compteId), limite, debutReservation).catch(() => undefined);
+  if (reservation === undefined) return refus(503, "lia-indisponible");
+  if (reservation === null) {
+    const motif = await motifRefusEchangeEquipe(env, cleQuotaLia(session.compteId), limite, debutReservation).catch(() => null);
+    if (!motif) return refus(503, "lia-indisponible");
+    return refus(motif.code === "quota" ? 429 : 409, motif.code, { quota: motif.quota });
   }
+  const utilises = reservation.echanges;
   const quota = { limite, utilisees: utilises, restantes: Math.max(0, limite - utilises) };
   const connusDocuments = new Set(documents.flatMap((d) => d.passages.map((p) => p.id)));
   const appels = [];
@@ -652,7 +655,7 @@ export async function traiterLia(requete, env, outils) {
     if (traceSynthese && ["delai", "appel-en-erreur"].includes(traceSynthese.statut)) executer("lia", "invalide", traceSynthese);
     console.error("llm Lia appel ou sortie invalide");
   } finally {
-    await libererEchangeEquipe(env, cleQuotaLia(session.compteId)).catch(() => console.error("llm libération Lia indisponible"));
+    await libererEchangeEquipe(env, cleQuotaLia(session.compteId), reservation).catch(() => console.error("llm libération Lia indisponible"));
   }
   const consultes = avis.map((a) => a.agent);
   const llm = {

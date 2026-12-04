@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS equipe_llm_v2 (
   echanges INTEGER NOT NULL DEFAULT 0 CHECK (echanges BETWEEN 0 AND 5000),
   en_cours INTEGER NOT NULL DEFAULT 0 CHECK (en_cours IN (0, 1)),
   expire_a INTEGER NOT NULL,
+  bail_id TEXT,
+  bail_expire_a INTEGER,
   PRIMARY KEY (compte_id, jour)
 );
 CREATE INDEX IF NOT EXISTS idx_equipe_llm_v2_expiration ON equipe_llm_v2 (expire_a);

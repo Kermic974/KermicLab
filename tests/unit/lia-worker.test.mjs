@@ -298,6 +298,27 @@ test("avis invalide écarté, réponse invalide → repli sans texte généré ;
   assert.equal(refus.donnees.type, "moderation");
 });
 
+test("Lia distingue une réservation occupée du quota et reprend après expiration", async () => {
+  await preparer({ extra: { LIA_ECHANGES_JOUR: "3" } });
+  const question = { message: "les fractions", langue: "fr" };
+  assert.equal((await demander(question)).statut, 200);
+  const db = env.DB.sqlite;
+  db.exec("UPDATE equipe_llm_v2 SET en_cours=1, bail_id='interrompu', bail_expire_a=unixepoch('now')+180");
+  const occupe = await demander(question);
+  assert.equal(occupe.statut, 409);
+  assert.equal(occupe.donnees.erreur, "echange-en-cours");
+  assert.deepEqual(occupe.donnees.quota, { limite: 3, utilisees: 1, restantes: 2 });
+  assert.equal(env.AI.appels.length, 2, "le conflit ne déclenche aucun modèle");
+  db.exec("UPDATE equipe_llm_v2 SET bail_expire_a=unixepoch('now')-1");
+  const repris = await demander(question);
+  assert.equal(repris.statut, 200);
+  assert.equal(repris.donnees.quota.utilisees, 2);
+  const ligne = db.prepare("SELECT en_cours, bail_id, bail_expire_a FROM equipe_llm_v2").get();
+  assert.equal(ligne.en_cours, 0);
+  assert.equal(ligne.bail_id, null);
+  assert.equal(ligne.bail_expire_a, null);
+});
+
 test("quota : une fois la limite atteinte, 429 sans appel ; le Worker ne garde aucun texte", async () => {
   await preparer({ extra: { LIA_ECHANGES_JOUR: "1" } });
   assert.equal((await demander({ message: "les fractions", langue: "fr" })).statut, 200);
