@@ -566,3 +566,18 @@ test("conversation ordinaire : même avec Web autorisé, pas d'appel sans demand
   assert.equal(web.donnees.notion, "fractions");
   assert.equal(index, 1, JSON.stringify(web.donnees));
 });
+
+// Le fournisseur Anthropic rejette les contraintes de tableau non prises en charge avant la génération.
+test("Lia synthétise un avis avec un schéma compatible Anthropic, sans relancer le fournisseur", async () => {
+  const ai = creerAI({ lia: ({ response_format }) => {
+    const schema = response_format.json_schema.schema;
+    if (JSON.stringify(schema).includes('"maxItems"')) throw new Error("contrainte de tableau non prise en charge");
+    return { intention: "apprendre", segments: [{ texte: "Colorie trois des quatre parts égales.", citations: ["P1", "A1"] }], actions: [] };
+  } });
+  await preparer({ ai });
+  const r = await demander({ message: "Comment additionner ces fractions ?", notion: "fractions", destinataires: ["prof-college-maths"] });
+  assert.equal(r.statut, 200);
+  assert.equal(r.donnees.type, "lia");
+  assert.equal(r.donnees.texte, "Colorie trois des quatre parts égales.");
+  assert.deepEqual(ai.appels.map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
+});
