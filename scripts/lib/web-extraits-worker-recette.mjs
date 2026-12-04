@@ -1,4 +1,4 @@
-// Adaptateur exclusivement local : aucun import depuis le point d'entrée de production.
+// Adaptateur exclusivement de recette : aucun import depuis le point d'entrée de production.
 import worker from "../../worker/src/index.js";
 import { compteDeSession } from "../../worker/src/compte-local.js";
 import { AGENTS_EQUIPE } from "../../worker/src/configuration.js";
@@ -10,11 +10,12 @@ import { enrichirDepuisExtraitsFictifs } from "./web-extraits-recette.mjs";
  * La recette, et non le navigateur ou le modèle, fixe la notion et le niveau du scénario.
  * En cas de refus, la réponse originale (y compris les sources catalogue) est inchangée.
  */
-export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge }) {
+export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette }) {
   // Seules des dépendances locales explicites sont transmises au Worker. Pas d'index, de jeton ou de service externe.
   const env = {
     DB: db, AI: aiSimulee, LLM_ACTIF: "true",
     LIA_IA_ACTIVE: "true", EQUIPE_PROFESSORALE_ACTIVE: "true",
+    ...(origineRecette ? { ORIGINES_AUTORISEES: origineRecette } : {}),
   };
   const chemin = new URL(requete.url).pathname;
   const lia = chemin === "/api/lia";
