@@ -341,6 +341,7 @@ test("non-conservation : aucun fragment d'une requête n'est stocké, quelle que
         body: JSON.stringify({ action: "proposer", domaine: message })
       }), env, ctx);
       await admin("PUT", "/web-research", { action: "liste", agent: "global", domaine: message, decision: "validee" });
+      await admin("POST", "/labos", { id: "labo-essai", nom: message, html: message });
       await poster("/api/relectures", { notion_id: "pythagore", decision: "conforme", commentaire: message, criteres: { exactitude: message }, empreinte: message, version: message });
       await worker.fetch(new Request("https://api.kermiclab.test/api/relectures", {
         method: "POST",

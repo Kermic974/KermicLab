@@ -2,6 +2,12 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Laboratoires intégrés
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider le parcours Labs et l’import pour autoriser la mise en ligne | Revue de la PR et [ADR 0052](decisions/0052-labos-integres.md) | La publication expose les simulations et les défis aux élèves | Approbation du propriétaire dans la PR | à faire |
+
 ## Carnet d'orientation et entretien guidé (ADR 0050 §9)
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

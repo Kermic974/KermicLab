@@ -1,4 +1,5 @@
-import { LABS_EXPERIENCES } from "./lib/labs-experiences.mjs";
+import { lireLabosPublies, publierHtmlLabo, verifierTextesLabos } from "./lib/labs-publication.mjs";
+import { LABOS_RETIRES } from "../web/labos.js";
 import { lierReferencesRemediation } from "./lib/remediation-tdah.mjs";
 import { fileURLToPath } from "node:url";
 // Construit : 1) l'index du catalogue + pages pour le Worker, 2) le site statique dist/ publié sur Cloudflare Pages :
@@ -28,6 +29,7 @@ import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
+const labos = await lireLabosPublies(racine);
 for (const fiche of await synchroniserProjectionV0(racine, { ecrire: true })) console.log("Projection S4 mise à jour : " + fiche);
 const { sources, ...catalogue } = await chargerCatalogue([`${racine}catalogue`, `${racine}catalogue-prive`]);
 
@@ -167,10 +169,11 @@ for (const m of catalogue.index.maquettes) {
   await mkdir(`${racine}dist/admin`, { recursive: true });
   const branches = JSON.parse(await readFile(`${racine}referentiel/ontologie/branches-v4.json`, "utf8")).branches;
   // Labs (branche B) : publiés pour le site (« Tester dans le lab », missions guidées).
-  const labsPublies = JSON.parse(await readFile(`${racine}referentiel/ressources/labs.json`, "utf8")).labs.map(({ id, cle_titre: titre, url, notions }) => ({ id, titre, url, notions }));
+  const labsPublies = labos.map(({ source, chemin, ...labo }) => labo);
   await writeFile(`${racine}dist/labs.json`, `${JSON.stringify({ labs: labsPublies })}\n`);
   // Tuteur Labs (ADR 0050 §8) : le Worker reçoit l'identifiant du lab ouvert ; titre (français et anglais) et notions.
   const textesLabs = Object.fromEntries(await Promise.all(["fr", "en"].map(async (l) => [l, JSON.parse(await readFile(`${racine}web/i18n/${l}.json`, "utf8"))])));
+  verifierTextesLabos(labos, textesLabs);
   await writeFile(`${racine}worker/src/generated/labs.js`, `// Généré par npm run build depuis referentiel/ressources/labs.json : ne pas modifier.\nexport const LABS = ${JSON.stringify(Object.fromEntries(labsPublies.map((l) => [l.id, { titre: { fr: textesLabs.fr[l.titre] ?? l.id, en: textesLabs.en[l.titre] ?? l.id }, notions: l.notions }])))};\n`);
   // Hub Lia & 12 univers (ADR 0050, lot G) : sphères publiées pour l'accueil (numéro, titre, couleur).
   const spheresPubliees = JSON.parse(await readFile(`${racine}referentiel/ontologie/spheres.json`, "utf8")).spheres.map(({ id, num, titre, couleur }) => ({ id, num, titre, couleur }));
@@ -209,7 +212,7 @@ await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
 {
   const empreinte = async (fichier) => createHash("sha256").update(await readFile(`${racine}dist/${fichier}`)).digest("hex").slice(0, 10);
   let adminJs = await readFile(`${racine}dist/admin/admin.js`, "utf8");
-  for (const module of ["./financier.js", "../graphe-referentiel.js", "../graphe-vue.js"]) {
+  for (const module of ["./financier.js", "../graphe-referentiel.js", "../graphe-vue.js", "../labos.js"]) {
     const avant = adminJs;
     adminJs = adminJs.replaceAll(`from "${module}"`, `from "${module}?v=${await empreinte(`admin/${module}`)}"`);
     if (adminJs === avant) throw new Error(`Back-office : import de ${module} introuvable dans admin.js`);
@@ -226,9 +229,6 @@ await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
 // Le chat (Pages) appelle l'API du Worker kermiclab-api ; KERMICLAB_API_URL permet de pointer ailleurs (CI, local).
 const API_PAR_DEFAUT = "https://kermiclab-api.kermic.workers.dev";
 const apiUrl = (process.env.KERMICLAB_API_URL ?? API_PAR_DEFAUT).replace(/\/$/, "");
-// Application autonome (index.html racine, générée depuis src/) servie sous /cercle/.
-await mkdir(`${racine}dist/cercle`, { recursive: true });
-await writeFile(`${racine}dist/cercle/index.html`, index);
 const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", "")).sort();
 // Google Analytics 4, soumis au consentement (ADR 0027, web/audience.js). L'identifiant de mesure est public.
 // KERMICLAB_GA_ID permet d'en changer ; vide, la mesure est désactivée (ni bandeau, ni origine Google dans la CSP).
@@ -255,7 +255,12 @@ await writeFile(`${racine}dist/_headers`, `/*
 // L'ancienne maquette /dashboard/ est devenue l'accueil : les liens existants y mènent.
 // Ne pas réécrire /equipe vers equipe.html : Pages sert déjà chaque page.html à l'adresse sans
 // extension et renvoie l'adresse avec extension vers elle. Une réécriture 200 boucle (308).
-await writeFile(`${racine}dist/_redirects`, "/dashboard/* / 301\n/dashboard / 301\n");
+const redirectionsLabos = [
+  "/labs/experiences /#labs 301",
+  ...LABOS_RETIRES.map((id) => `/labs/experiences/${id} /#labs/titrage 301`)
+];
+await writeFile(`${racine}dist/_redirects`, ["/dashboard/* / 301", "/dashboard / 301",
+  ...redirectionsLabos.flatMap((regle) => [regle, regle.replace(" ", "/ ")]), ""].join("\n"));
 // L'application autonome porte sa propre CSP (meta, hashes des scripts et styles en ligne) : celle du chat,
 // sans 'unsafe-inline', la bloquerait ; on la retire donc pour /cercle/*.
 
@@ -265,7 +270,6 @@ const sourceRemediation = `${racine}Sample/lab/remediation-tdah.html`;
 const avantRemediation = await readFile(sourceRemediation, "utf8");
 const apresRemediation = await lierReferencesRemediation(avantRemediation, racine, apiUrl);
 if (avantRemediation !== apresRemediation) await writeFile(sourceRemediation, apresRemediation);
-const LABS_PUBLIES = [{ id: "systeme-solaire", source: "Sample/lab/systeme-solaire.html" }, { id: "business-plan", source: "Sample/lab/business-plan.html" }, { id: "remediation-tdah", source: "Sample/lab/remediation-tdah.html" }];
 // Repères éditoriaux publics, embarqués au build pour rester lisibles hors ligne.
 const reperesPetitsPas = await Promise.all(["problemes-a-etapes-cm", "algorithmes-programmation-cm"].map(async id => {
   const notion = catalogue.index.maquettes.find(notion => notion.id === id);
@@ -274,13 +278,17 @@ const reperesPetitsPas = await Promise.all(["problemes-a-etapes-cm", "algorithme
   if (!notion || typeof repere !== "string" || !repere.trim()) throw new Error(`Repère À petits pas absent : ${id}`);
   return `<li data-notion="${id}"><strong>${echapperXml(notion.titre)}</strong> — ${echapperXml(repere)}</li>`;
 }));
-for (const lab of [...LABS_PUBLIES, ...LABS_EXPERIENCES]) {
-  await mkdir(`${racine}dist/labs/${lab.id}`, { recursive: true });
-  const source = await readFile(`${racine}${lab.source}`, "utf8");
+for (const lab of labos) {
+  const dossier = `${racine}dist/${lab.chemin}`;
+  await mkdir(dossier, { recursive: true });
+  const fichier = `${racine}${lab.source}`;
+  const source = lab.id === "cercle" ? index : await readFile(fichier, "utf8");
+  const autonome = appliquerCsp(source, { styles: lab.id === "cercle" });
+  if (source !== autonome) await writeFile(fichier, autonome);
   const page = lab.id === "remediation-tdah"
-    ? source.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
-    : source;
-  await writeFile(`${racine}dist/labs/${lab.id}/index.html`, appliquerCsp(page));
+    ? autonome.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
+    : autonome;
+  await writeFile(`${dossier}index.html`, publierHtmlLabo(page, { cercle: lab.id === "cercle" }));
 }
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
@@ -305,7 +313,7 @@ console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
   const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js", "agents.js", "mentions-ui.js"];
+  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "labos.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js", "agents.js", "mentions-ui.js"];
   for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
   const appSource = await readFile(`${dossier}/app.js`, "utf8");
   let app = appSource;

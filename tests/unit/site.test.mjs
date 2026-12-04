@@ -2,16 +2,18 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { scriptsEnLigne } from "../../scripts/lib/catalogue.mjs";
 
 // Ces tests lisent dist/ : ils supposent `npm run build` (déjà lancé par `npm run ci` avant `npm test`).
 const racine = fileURLToPath(new URL("../..", import.meta.url));
 
-test("dist/ publie l'application autonome sous /cercle/, identique à index.html", async () => {
+test("dist/ publie le moteur autonome du cercle et son raccordement au profil", async () => {
   const [source, publie] = await Promise.all([
     readFile(`${racine}index.html`, "utf8"),
     readFile(`${racine}dist/cercle/index.html`, "utf8")
   ]);
-  assert.equal(publie, source);
+  assert.match(publie, /id="kermiclab-pont-labo"/);
+  assert.deepEqual(scriptsEnLigne(publie).slice(2), scriptsEnLigne(source));
 });
 
 test("la CSP du chat n'est pas appliquée à /cercle/ (l'application garde sa propre CSP)", async () => {
@@ -21,7 +23,7 @@ test("la CSP du chat n'est pas appliquée à /cercle/ (l'application garde sa pr
 
 test("le chat propose un lien vers l'application, traduit dans chaque langue", async () => {
   const html = await readFile(`${racine}web/index.html`, "utf8");
-  assert.match(html, /<a href="cercle\/" data-i18n="application">/);
+  assert.match(html, /<a href="#labs\/cercle" data-i18n="application">/);
   for (const l of ["fr", "en"]) {
     const textes = JSON.parse(await readFile(`${racine}web/i18n/${l}.json`, "utf8"));
     assert.ok(textes.application, `clé « application » absente de ${l}.json`);

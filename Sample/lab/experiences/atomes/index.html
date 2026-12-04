@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jcoh40Xd69Obl6Us/o3vSlOore6T4uuh8GmCfXLR1y4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9WICgoAzoRZagyeToLfmdk3OvaK5ALHYBiDoBAQ6/Es='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KermicLab — Physique des Atomes, Molécules et Particules</title><script type="application/json" id="kermiclab-meta">{"id":"experiences-atomes","titre":"Atomes, molécules et particules","sujet":"Physique","version":"1.0.0","date":"2026-11-25","langue":"fr","onglets":["constructeur d’atomes"]}</script>
@@ -1038,7 +1038,9 @@
         updateAtomUI();
       });
       document.getElementById('slider-N').addEventListener('input', e => {
-        state.atom.N = Number(e.target.value);
+        const neutrons = Number(e.target.value);
+        if (state.atom.N !== neutrons) window.KermicLabLabo?.reussir("isotopes");
+        state.atom.N = neutrons;
         rebuildNucleusLayout();
         updateAtomUI();
       });
@@ -1050,6 +1052,7 @@
       document.querySelectorAll('[data-atom-preset]').forEach(btn => {
         btn.addEventListener('click', () => {
           const [z, n, elCount] = btn.dataset.atomPreset.split(',').map(Number);
+          if (state.atom.Z === z && state.atom.N !== n) window.KermicLabLabo?.reussir("isotopes");
           state.atom.Z = z;
           state.atom.N = n;
           state.atom.E = elCount;
@@ -1187,6 +1190,7 @@
           }
         }
         updateMoleculeMetrics(true);
+        if (m.bonds.length) window.KermicLabLabo?.reussir("molecule");
       }
 
       const MOLECULE_CATALOG = {
@@ -1573,6 +1577,7 @@
         const dE = Math.abs(E2 - E1);
         const lambdaNm = 1239.84 / dE;
         state.spectrum.n = newN;
+        window.KermicLabLabo?.reussir("photon");
         state.spectrum.photons.push({
           type: deltaN < 0 ? 'emit' : 'absorb',
           progress: 0,

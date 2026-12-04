@@ -8,6 +8,7 @@ import { csvCampagne } from "./charge.js";
 import { decompacterGrapheType, revueSpheres } from "../graphe-type.js";
 import { cheminLePlusCourt, decompacter, filtrer, indicateurs, notionsDemandees } from "../graphe-referentiel.js";
 import { COULEUR_METIER, COULEUR_TRANS, couleurs, creerVue } from "../graphe-vue.js";
+import { CATEGORIES_LABOS, TAILLE_MAX_HTML_LABO, cleCategorieLabo } from "../labos.js";
 
 const CLE_SESSION = "kermiclab:admin:cle";
 const $ = (s) => document.querySelector(s);
@@ -101,6 +102,18 @@ const CHAMPS_BORNES = {
   fraisPaiementPourcent: "frais de paiement (%)", fraisPaiementFixe: "frais de paiement fixes"
 };
 const messageErreur = (e) => {
+  const erreursLabos = {
+    "labo-identifiant": "Choisis un identifiant court en minuscules, avec des chiffres ou des tirets. Certains identifiants sont déjà réservés.",
+    "labo-fiche": "Renseigne tous les champs et trois réponses distinctes.",
+    "labo-taille": "Le fichier HTML dépasse 512 Kio.",
+    "labo-html-document": "Le fichier doit contenir un document HTML complet en UTF-8.",
+    "labo-html-ressource": "Intègre les ressources dans le fichier et utilise des ancres pour la navigation.",
+    "labo-html-balise": "Le fichier contient une balise ou un attribut incompatible avec le cadre du labo.",
+    "labo-html-script": "Utilise des scripts intégrés au document, sans appel réseau ni code évalué dynamiquement.",
+    "labo-publie": "Ce laboratoire est en ligne. Retire-le du catalogue avant d’importer son remplacement.",
+    "labo-revision": "Ce brouillon a été remplacé. Recharge l’écran pour relire la version actuelle."
+  };
+  if (Object.hasOwn(erreursLabos, e.code)) return erreursLabos[e.code];
   if (String(e.code).startsWith("hors-bornes:")) {
     const champ = e.code.slice(12);
     return `Valeur hors des bornes permises : ${CHAMPS_BORNES[champ] ?? champ.replace(/^(prix|ratio)-/, "$1 du module ")}.`;
@@ -728,6 +741,75 @@ async function ecranTheme() {
       h("h3", { text: "Aperçu" }), apercus, contrastes,
       h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "bouton", onclick: () => agir(() => api("PUT", "/theme", choisi()), "Charte graphique enregistrée : le site l'applique dans la minute.") }, "Appliquer au site"))),
     h("p", { class: "doux", text: "Limite actuelle : les pages de notion, les jeux et le blog gardent leur propre habillage (pages autonomes, lisibles hors ligne)." })
+  ];
+}
+
+async function ecranLabos() {
+  const [{ labos }, textes] = await Promise.all([api("GET", "/labos"), fetch("../i18n/fr.json").then((r) => r.json())]);
+  const categories = CATEGORIES_LABOS.map((categorie) => [categorie, textes[cleCategorieLabo(categorie)]]);
+  const etiquettes = Object.fromEntries(categories);
+  const champ = (texte, controle) => h("label", { class: "admin-champ" }, h("span", { text: texte }), controle);
+  const saisie = (name, maxlength, props = {}) => h("input", { type: "text", name, maxlength, required: true, ...props });
+  const fichier = h("input", { type: "file", name: "html", accept: ".html,.htm,text/html", required: true, "aria-describedby": "labo-html-aide" });
+  const importer = h("button", { class: "bouton", type: "submit" }, "Importer en brouillon");
+  const formulaire = h("form", { class: "admin-bloc", onsubmit: async (e) => {
+    e.preventDefault();
+    const page = fichier.files?.[0];
+    if (!page || page.size > TAILLE_MAX_HTML_LABO) return annoncer("Choisis un fichier HTML de 512 Kio maximum.", { erreur: true });
+    const champs = new FormData(e.currentTarget);
+    importer.disabled = true;
+    try {
+      const html = new TextDecoder("utf-8", { fatal: true }).decode(await page.arrayBuffer());
+      await agir(() => api("POST", "/labos", {
+        id: champs.get("id"), nom: champs.get("nom"), description: champs.get("description"),
+        categorie: champs.get("categorie"), html,
+        quiz: { question: champs.get("question"), choix: [1, 2, 3].map((i) => champs.get(`choix${i}`)), reponse: Number(champs.get("reponse")) }
+      }), "Brouillon importé. Ouvre l’aperçu pour le vérifier avant publication.");
+    } catch { annoncer("Enregistre le fichier en UTF-8, puis réessaie.", { erreur: true }); }
+    finally { importer.disabled = false; }
+  } },
+  h("div", { class: "admin-grille" },
+    champ("Titre", saisie("nom", 120)),
+    champ("Identifiant dans l’adresse", saisie("id", 60, { placeholder: "ex. optique-geometrique" })),
+    champ("Catégorie", selecteur(categories, "sciences", { name: "categorie", required: true }))),
+  champ("Description du labo", h("textarea", { name: "description", maxlength: 300, rows: 2, required: true })),
+  champ("Fichier HTML autonome", fichier),
+  h("p", { id: "labo-html-aide", class: "petit doux", text: "Un seul fichier UTF-8, jusqu’à 512 Kio, avec ses scripts et ses ressources intégrés." }),
+  h("fieldset", { class: "admin-defi-labo" },
+    h("legend", { text: "Défi à la fin de la simulation" }),
+    champ("Question", saisie("question", 240)),
+    h("div", { class: "admin-grille" }, [1, 2, 3].map((i) => champ(`Réponse ${i}`, saisie(`choix${i}`, 160)))),
+    champ("Bonne réponse", selecteur([["0", "Réponse 1"], ["1", "Réponse 2"], ["2", "Réponse 3"]], "0", { name: "reponse" }))),
+  h("div", { class: "admin-ligne" }, importer));
+
+  const zoneApercu = h("section", { class: "carte admin-bloc", hidden: true });
+  const apercu = (labo) => {
+    const titre = h("h2", { text: `Aperçu de ${labo.nom}`, tabindex: -1 });
+    const fermer = h("button", { type: "button", class: "secondaire", onclick: () => { zoneApercu.hidden = true; zoneApercu.replaceChildren(); } }, "Fermer l’aperçu");
+    zoneApercu.replaceChildren(titre, h("div", { class: "admin-ligne" }, fermer),
+      h("iframe", { class: "admin-apercu-labo", src: `${apiUrl}/api/labos/apercu/${labo.revision}`, title: labo.nom,
+        sandbox: "allow-scripts allow-downloads", referrerpolicy: "no-referrer" }),
+      h("p", { text: labo.quiz.question }), h("ol", {}, labo.quiz.choix.map((option, i) =>
+        h("li", {}, i === labo.quiz.reponse ? h("strong", { text: option }) : option))));
+    zoneApercu.hidden = false;
+    titre.focus();
+  };
+  const actions = (labo) => h("div", { class: "admin-ligne" },
+    h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => apercu(labo) }, "Aperçu"),
+    h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => agir(
+      () => api("PUT", `/labos/${labo.id}`, { publie: !labo.publie, revision: labo.revision }),
+      labo.publie ? "Laboratoire retiré du catalogue." : "Laboratoire publié dans le catalogue."
+    ) }, labo.publie ? "Retirer" : "Publier"),
+    labo.publie ? h("a", { class: "lien-bouton", href: `../#labs/${labo.id}` }, "Voir dans Labs") : null);
+  return [
+    bloc("Importer un laboratoire", formulaire),
+    bloc("Laboratoires importés", tableau("Brouillons et publications", [
+      { titre: "Titre", cellule: (labo) => h("strong", { text: labo.nom }) },
+      { titre: "Catégorie", cellule: (labo) => etiquettes[labo.categorie] },
+      { titre: "Statut", cellule: (labo) => pastille(labo.publie ? "En ligne" : "Brouillon", labo.publie ? "ok" : "") },
+      { titre: "Actions", cellule: actions }
+    ], labos, "Aucun laboratoire importé.")),
+    zoneApercu
   ];
 }
 
@@ -1920,6 +2002,7 @@ const ECRANS = {
   telemetrie: { titre: "Télémétrie", intro: "Tokens, modèles et requêtes, en compteurs anonymes.", rendre: ecranTelemetrie },
   theme: { titre: "Charte graphique", intro: "Les couleurs du site.", rendre: ecranTheme },
   contenus: { titre: "Contenus", intro: "Blog, cours, parcours, labs et jeux.", rendre: ecranContenus },
+  labos: { titre: "Laboratoires", intro: "Intégrer un HTML autonome dans le catalogue Labs et lui associer un défi.", rendre: ecranLabos },
   graphe: { titre: "Graphe du référentiel", intro: "Les notions, leurs MicroSkills et leurs prérequis, en 3D : filtrer, isoler un voisinage, tracer un chemin.", rendre: ecranGraphe },
   souscriptions: { titre: "Souscriptions", intro: "Composer les offres à partir des rôles, des fonctionnalités et des limites, et en estimer le coût et la marge.", rendre: ecranSouscriptions },
   cartographie: { titre: "Cartographie", intro: "Les 12 sphères, les agents et les ressources reliés par des relations typées : tout vient du graphe construit au build depuis les données réelles.", rendre: ecranCartographie },

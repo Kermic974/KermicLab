@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "description": "Labs de KermicLab (écran Labs) et notions qu'ils font pratiquer : source des arêtes PRACTICES du graphe typé (ADR 0050). L'écran Labs reste la présentation ; ce fichier est la donnée.",
+  "version": "1.1.0",
+  "description": "Inventaire des laboratoires publiés : cartes, fichiers autonomes, défis et liens PRACTICES du graphe typé (ADR 0050).",
   "labs": [
     {
       "id": "cercle",
@@ -8,6 +8,14 @@
       "url": "cercle/?mode=explore",
       "notions": [
         "trigo-cercle"
+      ],
+      "categorie": "mathematiques",
+      "source": "index.html",
+      "cle_description": "labCercleDescription",
+      "cle_niveaux": "labCercleNiveaux",
+      "defis": [
+        "angle",
+        "jeu"
       ]
     },
     {
@@ -16,6 +24,14 @@
       "url": "labs/business-plan/",
       "notions": [
         "ses-economie-et-croissance-l"
+      ],
+      "categorie": "economie",
+      "source": "Sample/lab/business-plan.html",
+      "cle_description": "labBusinessPlanDescription",
+      "defis": [
+        "scenario",
+        "simulation",
+        "objectif"
       ]
     },
     {
@@ -24,6 +40,14 @@
       "url": "labs/experiences/quantique/",
       "notions": [
         "diffraction-et-interferences"
+      ],
+      "categorie": "sciences",
+      "source": "Sample/lab/experiences/quantique/index.html",
+      "cle_description": "labDirect_quantique_description",
+      "defis": [
+        "montage",
+        "tunnel",
+        "qubit"
       ]
     },
     {
@@ -33,6 +57,14 @@
       "notions": [
         "atomes-et-molecules",
         "univers-et-atome-l"
+      ],
+      "categorie": "sciences",
+      "source": "Sample/lab/experiences/atomes/index.html",
+      "cle_description": "labDirect_atomes_description",
+      "defis": [
+        "isotopes",
+        "molecule",
+        "photon"
       ]
     },
     {
@@ -41,6 +73,14 @@
       "url": "labs/experiences/marche-ses/",
       "notions": [
         "ses-marches-et-prix-l"
+      ],
+      "categorie": "economie",
+      "source": "Sample/lab/experiences/marche-ses/index.html",
+      "cle_description": "labDirect_marche_ses_description",
+      "defis": [
+        "demande",
+        "taxe",
+        "prix"
       ]
     },
     {
@@ -50,22 +90,14 @@
       "notions": [
         "acides-bases-et-ph-l",
         "acides-et-bases"
-      ]
-    },
-    {
-      "id": "titrage-v5",
-      "cle_titre": "labDirect_titrage_v5_titre",
-      "url": "labs/experiences/titrage-v5/",
-      "notions": [
-        "acides-bases-et-ph-l"
-      ]
-    },
-    {
-      "id": "titrage-v4",
-      "cle_titre": "labDirect_titrage_v4_titre",
-      "url": "labs/experiences/titrage-v4/",
-      "notions": [
-        "acides-bases-et-ph-l"
+      ],
+      "categorie": "sciences",
+      "source": "Sample/lab/experiences/titrage/index.html",
+      "cle_description": "labDirect_titrage_description",
+      "defis": [
+        "demi",
+        "equivalence",
+        "comparaison"
       ]
     },
     {
@@ -75,13 +107,30 @@
       "notions": [
         "terre-dans-le-systeme-solaire-6e",
         "terre-et-systeme-solaire-cm"
+      ],
+      "categorie": "sciences",
+      "source": "Sample/lab/systeme-solaire.html",
+      "cle_description": "labSolaireDescription",
+      "cle_niveaux": "labSolaireNiveaux",
+      "defis": [
+        "panorama",
+        "jour-nuit",
+        "astronome"
       ]
     },
     {
       "id": "remediation-tdah",
       "cle_titre": "labRemediationTitre",
       "url": "labs/remediation-tdah/",
-      "notions": []
+      "notions": [],
+      "categorie": "apprentissage",
+      "source": "Sample/lab/remediation-tdah.html",
+      "cle_description": "labRemediationDescription",
+      "cle_niveaux": "labRemediationNiveaux",
+      "defis": [
+        "petit-pas",
+        "focus"
+      ]
     }
   ]
 }
