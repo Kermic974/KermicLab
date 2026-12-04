@@ -38,6 +38,8 @@ import { chargerTarifsCloudflare, mesuresTelemetrie, tarifsCloudflareDisponibles
 import { creerOuCommenterIssue } from "./github.js";
 import { TAILLE_MAX_CONSIGNE, proposerActions } from "./assistant-utilisateurs.js";
 import { THEMES, THEME_PERSONNALISE, contraste, couleursTheme, deriverVariables, validerTheme } from "../../web/theme.js";
+import { idLaboValide } from "../../web/labos.js";
+import { importerLabo, listerLabos, publierLabo } from "./labos.js";
 
 export const PREFIXE_ADMIN = "/api/admin";
 const TAILLE_MAX_CORPS = 64 * 1024;
@@ -549,6 +551,23 @@ export async function gererApiAdmin(requete, env, { index, autoriser = () => tru
   const envEffectif = envAvecReglages(env, reglages);
   const corps = async () => lireCorps(requete);
   let m;
+
+  if (est("GET", "/labos")) return json({ labos: await listerLabos(env, { admin: true }) });
+  if (est("POST", "/labos")) {
+    const r = await importerLabo(requete, env);
+    if (r.erreur) return erreur(r.erreur, r.statut);
+    await noter(env, "labo.importation", r.id);
+    return json({ id: r.id, revision: r.revision }, r.statut);
+  }
+  if (methode === "PUT" && chemin.startsWith("/labos/") && idLaboValide(chemin.slice(7))) {
+    const id = chemin.slice(7);
+    const c = await corps();
+    if (c.erreur) return c.erreur;
+    const r = await publierLabo(env, id, c.corps);
+    if (r.erreur) return erreur(r.erreur, r.statut);
+    await noter(env, c.corps.publie ? "labo.publication" : "labo.retrait", id);
+    return json({ ok: true });
+  }
 
   if (est("GET", "/web-research")) return json(await etatAdminWeb(envEffectif, entierBorne(url.searchParams.get("page"), 1, 1, 100000)));
   if (est("PUT", "/web-research")) {

@@ -14,6 +14,7 @@ import * as relectures from "./relectures.js";
 import * as demoContrib from "./demo-contributions.js";
 import { monterCercle } from "./cercle.js";
 import * as trophees from "./trophees.js";
+import * as labos from "./labos.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
@@ -147,6 +148,8 @@ async function appliquerLangue(langue) {
   rafraichirPastille();
   rendreCatalogue();
   rendreJeux();
+  rendreCartesLabos();
+  if (etat.vueLabo) rendreEnteteLabo(etat.vueLabo.labo);
   rafraichirEntete();
   rafraichirTheme();
   rafraichirControleLlm();
@@ -5256,7 +5259,7 @@ function barreLia(notion) {
   }
   // Branche B (ADR 0050) : un lab fait pratiquer cette notion → « Tester dans le lab ».
   for (const lab of labsDeNotion(notion)) {
-    const lien = element("a", { classe: "puce puce-guide puce-lab", texte: t("labTester", { lab: t(lab.titre) }), attributs: { href: lab.url, "data-lab": lab.id } });
+    const lien = element("a", { classe: "puce puce-guide puce-lab", texte: t("labTester", { lab: titreLabo(lab) }), attributs: { href: labos.adresseLabo(lab.id) } });
     barre.append(lien);
   }
   return barre;
@@ -5264,30 +5267,57 @@ function barreLia(notion) {
 
 /* ---------- Labs reliés aux notions (ADR 0050, branche B) ---------- */
 
-/** Labs publiés (dist/labs.json, depuis referentiel/ressources/labs.json) et missions guidées sur l'écran Labs. */
+/** Le catalogue du build reste disponible si le Worker des imports est indisponible. */
 async function chargerLabs() {
-  try {
-    const r = await fetch("labs.json");
-    const d = r.ok ? await r.json() : null;
-    etat.labs = Array.isArray(d?.labs) ? d.labs.filter((l) => /^[a-z0-9-]+$/.test(l.id) && typeof l.url === "string" && !/^[a-z]+:/i.test(l.url)) : [];
-  } catch { etat.labs = []; }
-  ajouterMissionsLabs();
+  const statiques = await fetch("labs.json").then((r) => r.ok ? r.json() : null).then((d) => d?.labs).catch(() => []);
+  etat.labosStatiques = Array.isArray(statiques) ? statiques : [];
+  actualiserListeLabos();
+}
+
+/** Le catalogue des imports est lu à l'entrée dans Labs. Lia utilise le catalogue du build. */
+async function chargerLabsImportes() {
+  if (etat.labosImportes || etat.chargementLabosImportes) return;
+  etat.chargementLabosImportes = true;
+  const catalogue = await fetch(`${etat.config.apiUrl}/api/labos`, { cache: "no-cache" }).then(async (r) => {
+    const d = await r.json();
+    return r.ok ? d?.labs : null;
+  }).catch(() => []);
+  etat.labosImportes = labos.labosImportes(catalogue);
+  etat.chargementLabosImportes = false;
+  actualiserListeLabos();
+}
+
+function actualiserListeLabos() {
+  const statiques = etat.labosStatiques ?? [];
+  const imports = new Map((etat.labosImportes ?? []).map((labo) => [labo.id, labo]));
+  for (const labo of statiques) imports.delete(labo.id);
+  etat.labs = [...statiques, ...imports.values()];
+  rendreCartesLabos();
+  if (etat.ecran === "labs") afficherLabo(labos.lireAdresseLabo(location.hash));
+  if (etat.ecran === "progression") rendreProgression();
 }
 
 const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
+const titreLabo = (labo) => labo.nom ?? t(labo.titre);
+const tropheeDuLabo = (labo) => etat.trophees[labos.cleTropheeLabo(labo.id)];
+const avancementLabo = (labo) => t(labo.defis.length === 1 ? "labAvancementUnique" : "labAvancement",
+  { n: labos.jalonsReussis(labo, tropheeDuLabo(labo)).length, m: labo.defis.length });
 
 /* Tuteur Labs (ADR 0050 §8) : dernier lab ouvert depuis le site, gardé en mémoire 30 minutes (jamais stocké) et joint
    aux questions posées à Lia, qui consulte alors le Tuteur des labs. */
 const DUREE_LAB_RECENT = 30 * 60 * 1000;
 const labRecent = () => (etat.labOuvert && Date.now() - etat.labOuvert.depuis < DUREE_LAB_RECENT ? etat.labOuvert.id : null);
-function noterLabOuvert(e) {
-  const lien = e.target.closest?.("a[href]");
-  if (!lien) return;
-  const chemin = new URL(lien.getAttribute("href"), location.href).pathname;
-  const lab = (etat.labs ?? []).find((l) => l.id === lien.dataset.lab || new URL(l.url, location.href).pathname === chemin);
-  if (lab) etat.labOuvert = { id: lab.id, depuis: Date.now() };
+
+function boutonsNotionsLabo(labo) {
+  return labo.notions.flatMap((id) => {
+    const notion = notionParId(id);
+    const titre = notion?.titre ?? etat.textes[`labDirect_${id.replaceAll("-", "_")}_notion`];
+    if (!titre) return [];
+    const b = element("button", { classe: "lien-bouton", texte: titre, attributs: { type: "button", "data-lab-notion": id } });
+    b.addEventListener("click", () => ouvrirNotion(notionParId(id) ?? { id, titre }));
+    return [b];
+  });
 }
-document.addEventListener("click", noterLabOuvert, true);
 
 /**
  * Mission guidée (branche B) : sur la carte d'un lab, Lia lance l'expédition vers la notion que le lab fait pratiquer
@@ -5309,6 +5339,198 @@ function ajouterMissionsLabs() {
     actions.append(b);
     carte.append(actions);
   }
+}
+
+function rendreCartesLabos() {
+  if (!etat.labs.length) return;
+  const cercle = $("#lab-cercle");
+  const sections = [];
+  for (const categorie of labos.CATEGORIES_LABOS) {
+    const labosCategorie = etat.labs.filter((labo) => labo.categorie === categorie);
+    const cercleSansFiche = categorie === "mathematiques" && cercle && !labosCategorie.some(({ id }) => id === "cercle");
+    if (!labosCategorie.length && !cercleSansFiche) continue;
+    const titre = element("h3", { cle: labos.cleCategorieLabo(categorie), attributs: { id: `labs-categorie-${categorie}` } });
+    const section = element("section", { classe: "labos-categorie", attributs: { "aria-labelledby": titre.id, "data-categorie-labo": categorie } });
+    const grille = element("div", { classe: "liste-outils" });
+    if (cercleSansFiche) grille.append(cercle);
+    for (const labo of labosCategorie) {
+      if (labo.id === "cercle" && cercle) { grille.append(cercle); continue; }
+      const carte = element("article", { classe: "carte outil", attributs: { id: `lab-${labo.id}`, "data-espace-carte": "labs" } });
+      carte.append(element("h4", { texte: titreLabo(labo) }));
+      if (labo.niveaux) carte.append(element("span", { classe: "etiquette-niveau", cle: labo.niveaux }));
+      carte.append(element("p", { classe: "doux", texte: labo.importe ? labo.description : t(labo.description) }),
+        element("p", { classe: "petit doux", attributs: { "data-progression-labo": "", hidden: "" } }));
+      const actions = element("div", { classe: "outil-actions" });
+      actions.append(element("a", { classe: "bouton lab", cle: "labDirectOuvrir", attributs: { href: labos.adresseLabo(labo.id) } }));
+      carte.append(actions);
+      const notions = boutonsNotionsLabo(labo);
+      if (notions.length) {
+        const liens = element("div", { classe: "outil-actions" });
+        liens.append(...notions);
+        carte.append(element("p", { classe: "petit doux", cle: "labDirectNotions" }), liens);
+      }
+      grille.append(carte);
+    }
+    section.append(titre, grille);
+    sections.push(section);
+  }
+  $("#labos-categories").replaceChildren(...sections);
+  cercle?.querySelector(".mission-lab")?.remove();
+  ajouterMissionsLabs();
+  actualiserCartesLabos();
+}
+
+function actualiserCartesLabos() {
+  for (const labo of etat.labs) {
+    const indice = document.getElementById(`lab-${labo.id}`)?.querySelector("[data-progression-labo]");
+    if (!indice) continue;
+    indice.hidden = !tropheeDuLabo(labo);
+    indice.textContent = avancementLabo(labo);
+  }
+}
+
+function rendreDefisLabo(labo) {
+  const reussis = labos.jalonsReussis(labo, tropheeDuLabo(labo));
+  $("#labo-avancement").textContent = avancementLabo(labo);
+  $("#labo-jalons").replaceChildren(...labo.defis.map((id) => {
+    const li = element("li");
+    const fait = reussis.includes(id);
+    li.append(element("span", { classe: "labo-puce-defi", texte: fait ? "✓" : "○", attributs: { "aria-hidden": "true" } }),
+      element("span", { classe: "visuellement-cache", cle: fait ? "labDefiReussi" : "labDefiAFaire" }),
+      document.createTextNode(labo.importe ? t("labDefiQuiz") : t(labos.cleDefiLabo(labo.id, id))));
+    li.classList.toggle("reussi", fait);
+    return li;
+  }));
+}
+
+function validerJalonLabo(labo, jalon) {
+  const cle = labos.cleTropheeLabo(labo.id);
+  const module = labos.tropheeLabo(labo, etat.trophees[cle], jalon, t);
+  if (!module) return;
+  etat.trophees[cle] = module;
+  trophees.sauver(stockage(), etat.trophees);
+  actualiserCartesLabos();
+  rendreDefisLabo(labo);
+  if (module.badges[0].obtenu) notifier(t("labMissionReussie"), "🏅");
+}
+
+function rendreQuizLabo(labo) {
+  const zone = $("#labo-quiz");
+  zone.hidden = !labo.quiz;
+  zone.replaceChildren();
+  if (!labo.quiz) return;
+  const { question, choix, reponse } = labo.quiz;
+  const form = element("form", { classe: "carte labo-quiz" });
+  const champs = element("fieldset");
+  const feedback = element("p", { classe: "petit doux", attributs: { role: "status" } });
+  const valider = element("button", { classe: "bouton lab", cle: "labQuizValider", attributs: { type: "submit" } });
+  champs.append(element("legend", { texte: question }));
+  for (const [i, texte] of choix.entries()) {
+    const label = element("label");
+    label.append(element("input", { attributs: { type: "radio", name: "choix", value: i, required: "" } }), document.createTextNode(texte));
+    champs.append(label);
+  }
+  const reussi = () => {
+    champs.disabled = true;
+    valider.hidden = true;
+    feedback.textContent = t("labQuizReussi");
+  };
+  if (labos.jalonsReussis(labo, tropheeDuLabo(labo)).includes("quiz")) reussi();
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const choixSoumis = new FormData(form).get("choix");
+    if (choixSoumis === null) return;
+    if (Number(choixSoumis) === reponse) { validerJalonLabo(labo, "quiz"); reussi(); }
+    else feedback.textContent = t("labQuizReessayer");
+  });
+  form.append(champs, valider, feedback);
+  zone.append(form);
+}
+
+function rendreNotionsLabo(labo) {
+  const liens = boutonsNotionsLabo(labo);
+  $("#labo-notions").replaceChildren(...liens);
+  $("#labo-notions").hidden = !liens.length;
+}
+
+function rendreEnteteLabo(labo) {
+  $("#labo-titre").textContent = titreLabo(labo);
+  $("#labo-categorie").textContent = t(labos.cleCategorieLabo(labo.categorie));
+  rendreNotionsLabo(labo);
+  const modes = $("#labo-modes");
+  modes.hidden = labo.id !== "cercle";
+  modes.replaceChildren();
+  if (!modes.hidden) {
+    const actif = new URLSearchParams(etat.vueLabo.adresse.split("?")[1]).get("mode") ?? "explore";
+    for (const [i, mode] of labos.MODES_CERCLE.entries()) {
+      const href = labos.adresseLabo(labo.id, { mode: mode === "explore" ? undefined : mode });
+      modes.append(element("a", { classe: "puce", cle: ["labModeExplorer", "parcoursV3Manipuler", "parcoursV3Entrainement"][i],
+        attributs: { href, ...(actif === mode ? { "aria-current": "page" } : {}) } }));
+    }
+  }
+  rendreDefisLabo(labo);
+  rendreQuizLabo(labo);
+}
+
+function quitterLabo() {
+  if (!etat.vueLabo) return;
+  clearTimeout(etat.vueLabo.delai);
+  etat.vueLabo = null;
+  $("#labo-simulation").replaceChildren();
+  $("#labo-quiz").replaceChildren();
+}
+
+function afficherLabo(adresse, { focus = false } = {}) {
+  const labo = adresse && etat.labs.find(({ id }) => id === adresse.id);
+  $("#labos-catalogue").hidden = !!labo;
+  $("#labo-vue").hidden = !labo;
+  if (!labo) {
+    quitterLabo();
+    const statut = $("#labos-etat");
+    const catalogueCharge = Boolean(etat.labosStatiques && etat.labosImportes);
+    const cle = adresse ? catalogueCharge ? "labIntrouvable" : "labChargement" : !etat.labs.length && catalogueCharge ? "labCatalogueIndisponible" : null;
+    statut.hidden = !cle;
+    statut.textContent = cle ? t(cle) : "";
+    return;
+  }
+  etat.moteur?.contexte({ section: "labs", experience: `lab:${labo.id}` });
+  if (etat.vueLabo?.adresse === adresse.adresse) return;
+  quitterLabo();
+  if ($("#bulle-lab").open) $("#bulle-lab").close();
+  etat.labOuvert = labo.importe ? null : { id: labo.id, depuis: Date.now() };
+  const url = new URL(labo.importe ? `${etat.config.apiUrl}/api/labos/${labo.id}` : labo.url, location.href);
+  for (const [cle, valeur] of new URLSearchParams(adresse.adresse.split("?")[1])) url.searchParams.set(cle, valeur);
+  const cadre = element("iframe", { attributs: { id: "labo-cadre", title: titreLabo(labo), referrerpolicy: "no-referrer", allowfullscreen: "" } });
+  // Les sources versionnées ont leur CSP et gardent leurs propres sauvegardes sur l'appareil.
+  if (labo.importe) cadre.setAttribute("sandbox", "allow-scripts allow-downloads");
+  const chargement = $("#labo-chargement");
+  chargement.textContent = t("labChargement");
+  chargement.hidden = false;
+  const delai = setTimeout(() => { chargement.textContent = t("labSimulationIndisponible"); }, 12000);
+  etat.vueLabo = { adresse: adresse.adresse, labo, cadre, delai };
+  rendreEnteteLabo(labo);
+  cadre.src = url.href;
+  $("#labo-simulation").replaceChildren(cadre);
+  if (focus) {
+    $("#labo-titre").focus({ preventScroll: true });
+    if (matchMedia("(max-width: 640px)").matches) $("#labo-vue").scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+
+function brancherMessagesLabos() {
+  window.addEventListener("message", (e) => {
+    const vue = etat.vueLabo;
+    if (!vue || etat.ecran !== "labs") return;
+    const { cadre, labo, delai } = vue;
+    const signal = labos.lireSignalLabo(e, cadre.contentWindow, labo.importe ? "null" : location.origin);
+    if (signal?.action === "pret") {
+      clearTimeout(delai);
+      $("#labo-chargement").hidden = true;
+    }
+    if (signal?.action === "activite") etat.moteur?.signal();
+    if (signal?.action === "reussite" && !labo.importe) validerJalonLabo(labo, signal.jalon);
+  });
 }
 
 /**
@@ -5863,7 +6085,9 @@ function rendreTrophees() {
     for (const [id, m] of selection) {
       const carte = element("article", { classe: "trophee-module", attributs: { "data-trophee-module": id } });
       const notion = notionParId(id);
-      carte.append(element("h4", { texte: id === "mini-cercle" ? t("minilabTitre") : id === lia.MODULE ? t("liaTropheesTitre") : notion?.titre ?? id }));
+      const labo = genre === "labs" ? etat.labs.find((l) => labos.cleTropheeLabo(l.id) === id) : null;
+      carte.append(element("h4", { texte: labo ? titreLabo(labo) : id === "mini-cercle" ? t("minilabTitre") : id === lia.MODULE ? t("liaTropheesTitre") : notion?.titre ?? id.replace(/^lab-/, "") }));
+      if (labo) carte.append(element("a", { classe: "lien-bouton", cle: "rouvrir", attributs: { href: labos.adresseLabo(labo.id) } }));
       if (id === "mini-cercle") carte.append(element("p", { cle: "tropheesMiniLab" }));
       if (id === lia.MODULE) carte.append(element("p", { cle: "liaTropheesDesc" }));
       carte.append(chiffresModule(m));
@@ -6094,7 +6318,8 @@ async function chargerCatalogue() {
   chargerEquipe();
   chargerSpheres();
   rendreBoussole();
-  void chargerLabs();
+  rendreCartesLabos();
+  if (etat.vueLabo) rendreNotionsLabo(etat.vueLabo.labo);
 }
 
 /**
@@ -7422,13 +7647,11 @@ function ouvrirBulle(n, url) {
   $("#bulle-contexte").textContent = contexte;
   $("#bulle-titre").textContent = n.titre;
   const labsAssocies = $("#bulle-labs-associes");
-  const cartes = [...document.querySelectorAll("[data-lab-notion]")]
-    .filter((bouton) => bouton.dataset.labNotion === n.id)
-    .map((bouton) => bouton.closest("article"));
-  labsAssocies.replaceChildren(...cartes.map((carte) => element("a", {
+  const cartes = labsDeNotion(n.id);
+  labsAssocies.replaceChildren(...cartes.map((labo) => element("a", {
     classe: "lien-bouton",
-    texte: carte.querySelector("h3").textContent,
-    attributs: { href: carte.querySelector("a").getAttribute("href") },
+    texte: titreLabo(labo),
+    attributs: { href: labos.adresseLabo(labo.id) },
   })));
   labsAssocies.hidden = !cartes.length;
   $("#bulle-plein-ecran").dataset.url = url;
@@ -7488,12 +7711,6 @@ function brancherBulle() {
     const agrandie = $("#bulle-lab").classList.toggle("agrandie");
     e.currentTarget.setAttribute("aria-pressed", String(agrandie));
   });
-  for (const bouton of document.querySelectorAll("[data-lab-notion]")) {
-    bouton.addEventListener("click", () => {
-      const id = bouton.dataset.labNotion;
-      ouvrirNotion(notionParId(id) ?? { id, titre: bouton.textContent });
-    });
-  }
   const bulle = $("#bulle-lab");
   brancherDialogue(bulle, $("#fermer-bulle"));
   // Fermée : on décharge la page pour arrêter ses animations et libérer la mémoire.
@@ -7507,7 +7724,8 @@ function brancherBulle() {
     fermerRelecture();
     delete $("#bulle-cadre").dataset.module;
     delete bulle.dataset.notion;
-    etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
+    const labo = etat.vueLabo?.labo;
+    etat.moteur?.contexte({ section: sectionDe(etat.ecran), ...(etat.ecran === "labs" && labo ? { experience: `lab:${labo.id}` } : {}) });
     if (etat.ecran === "jeux") document.querySelector(`[data-jeu="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     if (etat.ecran === "progression") document.querySelector(`[data-trophee-module="${CSS.escape(id)}"] button, [data-experience="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   });
@@ -7746,6 +7964,7 @@ async function demarrer() {
   etat.suivi = suivi.charger(stockage());
   etat.carnet = carnetModule.charger(stockage());
   brancherTrophees();
+  brancherMessagesLabos();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
   void chargerCharte();
@@ -7926,10 +8145,11 @@ async function demarrer() {
   } });
   $("#minilab-page").addEventListener("click", () => {
     const n = notionParId("trigo-cercle");
-    if (n) ouvrirNotion(n); else location.href = "cercle/";
+    if (n) ouvrirNotion(n); else location.hash = labos.adresseLabo("cercle");
   });
   afficherEcran(location.hash.slice(1), { focus: false });
   rafraichirTableau();
+  void chargerLabs();
   void chargerAgents();
   await chargerCatalogue();
   if (etat.ecran === "defi") ouvrirDefi();
@@ -8290,7 +8510,8 @@ function resoudreTableauDeBord(cle) {
 }
 
 function afficherEcran(cle, { focus = true } = {}) {
-  const demande = resoudreTableauDeBord(ALIAS_ECRANS[cle] ?? cle);
+  const adresseLabo = labos.lireAdresseLabo(`#${cle}`);
+  const demande = resoudreTableauDeBord(adresseLabo ? "labs" : ALIAS_ECRANS[cle] ?? cle);
   const ecran = ECRANS.includes(demande) && (demande !== "contributions" || contributionsActives()) ? demande : "accueil";
   const changement = ecran !== etat.ecran;
   etat.ecran = ecran;
@@ -8316,6 +8537,10 @@ function afficherEcran(cle, { focus = true } = {}) {
   if (!$("#menu-espaces").hidden) rendreMenuEspaces();
   rafraichirEntete();
   etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
+  if (ecran === "labs") {
+    void chargerLabsImportes();
+    afficherLabo(adresseLabo, { focus });
+  } else quitterLabo();
   decouvrirEnSilence("section", sectionDe(etat.ecran));
   if (changement && (ecran === "defi" || ecran === "positionnement")) {
     if (etat.catalogueEnCours) {
@@ -8331,7 +8556,11 @@ function afficherEcran(cle, { focus = true } = {}) {
   $("#ouvrir-chat").hidden = etat.ecran === "conversations";
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
-  if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }
+  if (etat.ecran === "progression") {
+    if (Object.keys(etat.trophees).some((id) => id.startsWith("lab-"))) void chargerLabsImportes();
+    rendreProgression();
+    if (changement) void preparerComptesSuivis();
+  }
   if (etat.ecran === "contributions" && changement) void ouvrirContributions();
   if (etat.ecran === "compte") rafraichirCompte();
   if (etat.ecran === "espace-famille" && changement) void ouvrirEspaceFamille();
@@ -8342,9 +8571,9 @@ function afficherEcran(cle, { focus = true } = {}) {
   if (etat.ecran === "profil" && changement && profActif()) remplirProfilProf();
   const ancre = ANCRES_ALIAS[cle] ? $(ANCRES_ALIAS[cle]) : null;
   if (ancre?.hidden && ancre.id === "ecran-cahiers") basculerAccordeonFixe(document.querySelector('[aria-controls="ecran-cahiers"]'), true);
-  if (focus) {
+  if (focus && !etat.vueLabo) {
     window.scrollTo({ top: 0, behavior: "instant" });
-    $("#salut").focus({ preventScroll: true });
+    $(ecran === "labs" ? "#labs-titre" : "#salut").focus({ preventScroll: true });
     if (ancre && !ancre.hidden) ancre.scrollIntoView({ block: "start", behavior: "instant" });
   }
 }
@@ -8792,7 +9021,7 @@ function formaterDuree(ms) {
 function brancherNavigation() {
   const suivreAdresse = () => {
     const cle = location.hash.slice(1);
-    if (!cle || ECRANS.includes(ALIAS_ECRANS[cle] ?? cle)) afficherEcran(cle);
+    if (!cle || ECRANS.includes(ALIAS_ECRANS[cle] ?? cle) || labos.lireAdresseLabo(location.hash)) afficherEcran(cle);
   };
   window.addEventListener("popstate", suivreAdresse);
   window.addEventListener("hashchange", suivreAdresse);
@@ -9043,7 +9272,7 @@ function rendreDetailMetiers(actifs) {
     enfants.push(element("a", {
       classe: "bouton lab",
       cle: "labBusinessPlanAction",
-      attributs: { href: `labs/business-plan/?activite=${encodeURIComponent(scenarioBusinessPlan)}` },
+      attributs: { href: labos.adresseLabo("business-plan", { activite: scenarioBusinessPlan }) },
     }));
   }
   if (metier?.niveauAcces) enfants.push(element("p", { classe: "petit metiers-niveau-acces", texte: t("metiersNiveauMetier", { niveau: t(`metiersNiveau_${metier.niveauAcces}`) }) }));

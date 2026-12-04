@@ -18,7 +18,8 @@ const definitions = {
       ["premiere-visite", "", "Première visite : commencer une activité sans pseudo, avec choix du pseudo à la demande"],
       ["accueil", "#accueil", "Accueil : Reprendre ou commencer une activité, quatre accès rapides, aide et 12 univers repliés"],
       ["catalogue", "#education", "Éducation : recherche, Ma classe, Niveau › Matière › Notions, outils puis équipe professorale"],
-      ["labs", "#labs", "Labs : cercle (trois modes, mini-lab), Business Plan, sciences et SES, système solaire et À petits pas (organisation et attention, adultes)"],
+      ["labs", "#labs", "Catalogue des labos par catégorie, avec liens vers les notions et étoiles acquises"],
+      ["labo-integre", "#labs/titrage", "Titrage V6 dans le cadre KermicLab, avec retour au catalogue et défis du profil"],
       ["metiers", "#metiers", "Métiers : notions KermicLab → disciplines → métiers → gestes, détail avec les notions et leur graphe 3D (ADR 0041)"],
       ["jeux", "#jeux", "Jeux : cartes, résumé et recherche"],
       ["progression", "#progression", "Progression : tableau de bord personnel et Mes badges"],
@@ -42,7 +43,8 @@ const definitions = {
       ["rejoindre", "", "Rejoindre un professeur : lien ou code d'invitation ouvert par un élève connecté"],
       ["contributions", "#contributions", "Contributions (prof, contributeur) : écran dédié, masqué tant que connexionActive vaut false ; démo ?demo=contributions"],
       ["comptes", null, "Type de profil : dialogue Profil, bloc masqué tant que connexionActive vaut false"],
-      ["backoffice", "admin/", "Back-office : page séparée /admin/, clé partagée, douze écrans dont le graphe du référentiel (ADR 0026, 0031, 0040)"]
+      ["backoffice", "admin/", "Back-office : accès par clé partagée (ADR 0026)"],
+      ["labo-admin", "admin/#labos", "Import HTML autonome, défi, aperçu et publication (ADR 0052)"]
     ]
   },
   "notion.html": {

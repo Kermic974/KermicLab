@@ -1118,13 +1118,20 @@ test("navigation : 7 entrées latérales (Discussions, ADR 0050 §8 ; Métiers, 
   assert.equal(await page.locator("#catalogue").isVisible(), false);
   assert.equal(await page.locator(".barre-laterale [data-nav=labs]").getAttribute("aria-current"), "page");
   assert.equal(await page.locator("#salut").textContent(), "Labs");
+  await page.locator("#lab-systeme-solaire").waitFor();
   assert.deepEqual(await page.locator("#ecran-labs .outil a").evaluateAll((liens) => liens.map((l) => l.getAttribute("href"))), [
-    "cercle/?mode=explore", "cercle/?mode=learn", "cercle/?mode=play", "labs/business-plan/", "labs/experiences/quantique/", "labs/experiences/atomes/", "labs/experiences/marche-ses/", "labs/experiences/titrage/", "labs/experiences/titrage-v5/", "labs/experiences/titrage-v4/", "labs/systeme-solaire/", "labs/remediation-tdah/"
+    "#labs/quantique", "#labs/atomes", "#labs/titrage", "#labs/systeme-solaire", "#labs/cercle",
+    "#labs/cercle?mode=learn", "#labs/cercle?mode=play", "#labs/business-plan", "#labs/marche-ses", "#labs/remediation-tdah"
   ]);
   await page.click("#lab-atomes [data-lab-notion=atomes-et-molecules]");
   await page.locator("#bulle-lab[open][data-notion=atomes-et-molecules]").waitFor();
-  assert.equal(await page.locator("#bulle-labs-associes a").getAttribute("href"), "labs/experiences/atomes/");
-  await page.click("#fermer-bulle");
+  assert.equal(await page.locator("#bulle-labs-associes a").getAttribute("href"), "#labs/atomes");
+  await page.click("#bulle-labs-associes a");
+  await page.locator("#labo-cadre").waitFor();
+  assert.equal(await page.locator("#bulle-lab").isVisible(), false);
+  assert.equal(await page.locator(".barre-laterale [data-nav=labs]").getAttribute("aria-current"), "page");
+  await page.goBack();
+  await page.locator("#labos-catalogue").waitFor();
   await page.click("#ecran-labs [data-nav=education]");
   assert.equal(await page.locator("#catalogue").isVisible(), true);
   await page.fill("#recherche-notion", "echecs");
@@ -1211,7 +1218,7 @@ test("jeux : états vides explicites sans bloquer Éducation", async () => {
   assert.equal(await page.locator("#catalogue-indisponible").isVisible(), true);
   await page.locator(".barre-laterale [data-nav=labs]").click();
   assert.equal(await page.locator("#lab-cercle a").count(), 3, "le Lab du cercle reste accessible hors ligne");
-  assert.equal(await page.locator("#lab-systeme-solaire a").getAttribute("href"), "labs/systeme-solaire/", "le Lab du système solaire aussi");
+  assert.equal(await page.locator("#lab-systeme-solaire a").getAttribute("href"), "#labs/systeme-solaire", "le Lab du système solaire aussi");
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
@@ -1808,10 +1815,11 @@ test("labs (ADR 0050, branche B) : « Tester dans le lab » sur une notion prati
   await page.waitForLoadState("networkidle");
   await page.fill("#question-accueil", "c'est quoi le sinus ?");
   await page.press("#question-accueil", "Enter");
-  const lien = page.locator("#fil li.maquette .barre-lia [data-lab=cercle]");
+  const lien = page.locator('#fil li.maquette .barre-lia a[href="#labs/cercle"]');
   await lien.waitFor({ state: "attached" });
-  assert.equal(await lien.getAttribute("href"), "cercle/?mode=explore");
   assert.match(await lien.textContent(), /Tester dans le lab/);
+  await lien.click();
+  await page.waitForURL(`${serveur.url}/#labs/cercle`);
   await page.click(".barre-laterale [data-nav=labs]");
   const mission = page.locator('#lab-cercle [data-mission-lab="cercle"]');
   await mission.waitFor();

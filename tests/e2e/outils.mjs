@@ -49,6 +49,9 @@ export async function ouvrir(nav, url, options = {}) {
   await page.route(/\/api\/parcours$/, (r) => r.fulfill({
     contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ parcours: [] })
   }));
+  await page.route(/\/api\/labos$/, (r) => r.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ labs: [] })
+  }));
   const erreurs = [];
   page.on("console", (m) => { if (m.type() === "error") erreurs.push(m.text()); });
   page.on("pageerror", (e) => erreurs.push(e.message));

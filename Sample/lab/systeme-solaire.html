@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OvT0t7nYRbB3+SglNo/shON4P2ys7EzFJ4zTghuBieU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A2F3a5Tkm6rxb639FQsIvrLydMMhin6ok3wbRCFrHt4='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Lab interactif du système solaire : le Soleil, les huit planètes dans l’ordre, le jour, la nuit et l’année, avec un modèle à manipuler et cinq questions.">
 <title>Le système solaire – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
@@ -465,7 +465,12 @@
       meilleur: Number.isInteger(brut && brut.meilleur) ? Math.min(5, Math.max(0, brut.meilleur)) : 0
     };
   }
+  const jalonsLabo = { explorateur: "panorama", "jour-nuit": "jour-nuit", astronome: "astronome" };
+  function transmettreJalon(id) {
+    if (Object.hasOwn(jalonsLabo, id)) window.KermicLabLabo?.reussir(jalonsLabo[id]);
+  }
   let suivi = charger();
+  suivi.faits.forEach(transmettreJalon);
   const xpTotal = () => OBJECTIFS.filter((o) => suivi.faits.includes(o.id)).reduce((t, o) => t + o.xp, 0) + suivi.meilleur * XP_PAR_BONNE_REPONSE;
   const toast = document.getElementById("toast");
   let minuteurToast = 0;
@@ -512,6 +517,7 @@
     if (suivi.faits.includes(id)) return;
     const o = OBJECTIFS.find((x) => x.id === id);
     suivi.faits.push(id);
+    transmettreJalon(id);
     sauver();
     annoncer("Badge « " + o.titre + " » obtenu : +" + o.xp + " XP");
   }

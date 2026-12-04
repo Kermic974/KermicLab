@@ -363,7 +363,7 @@ test("Labs : le Lab du cercle, ses trois modes et le mini-lab replié ; Éducati
   await page.click("#rebond-labs");
   assert.equal(await page.evaluate(() => location.hash), "#labs");
   assert.deepEqual(await page.locator("#lab-cercle a").evaluateAll((liens) => liens.map((l) => l.getAttribute("href"))), [
-    "cercle/?mode=explore", "cercle/?mode=learn", "cercle/?mode=play"
+    "#labs/cercle", "#labs/cercle?mode=learn", "#labs/cercle?mode=play"
   ]);
   const bascule = page.locator("[aria-controls=minilab]");
   assert.equal(await bascule.getAttribute("aria-expanded"), "false");
@@ -381,12 +381,20 @@ test("Labs : le Lab du système solaire est publié, s'ouvre depuis sa carte et 
   await choisirPseudo(page, "Lina");
   await page.click(".barre-laterale [data-nav=labs]");
   const carte = page.locator("#lab-systeme-solaire");
-  assert.equal(await carte.locator("h3").textContent(), "Le système solaire");
-  assert.equal(await carte.locator("a").textContent(), "Ouvrir le Lab");
+  assert.equal(await carte.locator("h4").textContent(), "Le système solaire");
+  assert.equal(await carte.locator("a").textContent(), "Ouvrir le labo");
+  await carte.locator("a").click();
+  await page.waitForURL(`${serveur.url}/#labs/systeme-solaire`);
+  const integre = page.frameLocator("#labo-cadre");
+  await integre.locator("#rail button", { hasText: "Terre" }).click();
+  await integre.locator("#pause").click();
+  await page.locator("#labo-avancement", { hasText: "1 / 3 étoiles" }).waitFor();
+  assert.equal(await page.locator(".barre-laterale [data-nav=labs]").getAttribute("aria-current"), "page");
   const reseau = [];
   page.on("request", (r) => { if (!r.url().startsWith(serveur.url)) reseau.push(r.url()); });
-  await carte.locator("a").click();
-  await page.waitForURL(`${serveur.url}/labs/systeme-solaire/`);
+  await page.goto(`${serveur.url}/labs/systeme-solaire/`);
+  await page.evaluate(() => localStorage.removeItem("kermiclab:systeme-solaire:progression"));
+  await page.reload();
   // Page autonome publiée : indexable, métadonnées du contrat, aucune requête hors du site.
   assert.equal(await page.locator('meta[name="robots"]').count(), 0);
   assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"), /\/labs\/systeme-solaire\/$/);
