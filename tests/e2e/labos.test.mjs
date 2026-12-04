@@ -88,7 +88,8 @@ test("physique quantique : le montage et les deux mesures donnent chacun une ét
   try {
     await page.goto(`${serveur.url}/#labs/quantique`);
     const cadre = page.frameLocator("#labo-cadre");
-    const tientDansLeCadre = () => cadre.locator("html").evaluate((n) => n.scrollWidth <= n.clientWidth);
+    const documentCadre = cadre.locator("html");
+    const tientDansLeCadre = () => documentCadre.evaluate((n) => n.scrollWidth <= n.clientWidth);
     const outils = cadre.getByRole("button").and(cadre.locator(".tool"));
     await outils.first().waitFor();
     assert.equal(await tientDansLeCadre(), true);
@@ -102,6 +103,8 @@ test("physique quantique : le montage et les deux mesures donnent chacun une ét
     await cadre.locator("#btn-measure-qubit").click();
     await page.locator("#labo-avancement", { hasText: "3 / 3 étoiles" }).waitFor();
     assert.equal(await tientDansLeCadre(), true);
+    await documentCadre.evaluate((n) => n.style.setProperty("--font-sans", "Verdana, sans-serif"));
+    assert.equal(await tientDansLeCadre(), true, "Le titre de Bloch tient aussi avec une police plus large.");
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); }
 });
