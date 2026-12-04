@@ -59,7 +59,7 @@ export const clesAgent = (id) => ({ modele: `MODELE_AGENT_${suffixeAgent(id)}`, 
 export const skillAgent = (id) => `avis-${id}`;
 
 /**
- * Skills LLM : une consigne système versionnée par module, activable séparément via `SKILLS_ACTIFS`.
+ * Skills versionnés et activables séparément via `SKILLS_ACTIFS`. Les skills déterministes n’appellent pas de LLM.
  * Leur description sert de « harness » dans les métadonnées de fin de réponse.
  */
 export const SKILLS = Object.freeze({
@@ -71,6 +71,8 @@ export const SKILLS = Object.freeze({
   "equipe-professorale": Object.freeze({ module: "equipe", version: "1.0.0", prompt: "equipe-professorale-v1", perimetre: "catalogue-kermiclab", interrupteur: "EQUIPE_PROFESSORALE_ACTIVE" }),
   // Lia orchestratrice (ADR 0049) : consulte 1 à 2 agents puis répond en citant pages et avis ; interrupteur dédié.
   "lia-orchestratrice": Object.freeze({ module: "lia", version: "1.0.0", prompt: "lia-orchestratrice-v1", perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" }),
+  "recherche-web": Object.freeze({ module: "agents", version: "1.0.0", prompt: "recherche-web-v1",
+    perimetre: "liens-web-autorises", interrupteur: "WEB_RESEARCH_ACTIF", deterministe: true }),
   // Avis des agents consultés par Lia (ADR 0050 §8) : une skill versionnée par agent, avec ses propres réglages.
   ...Object.fromEntries(AGENTS_CONSULTABLES.map((id) => [skillAgent(id), Object.freeze({ module: "agents", version: "1.0.0", prompt: `avis-${id}-v1`, perimetre: "catalogue-kermiclab", interrupteur: "LIA_IA_ACTIVE" })]))
 });
@@ -278,9 +280,10 @@ function vueConfiguration(env, modules, garder) {
         ...(p.type === "texte" ? { max: p.max } : {}),
         ...(p.type === "liste" ? { valeurs: p.valeurs } : {})
       })),
-      skills: Object.entries(SKILLS).filter(([, s]) => s.module === id).map(([skill, s]) => ({
+      skills: Object.entries(SKILLS).filter(([, s]) => s.module === id &&
+          (!s.deterministe || !s.interrupteur || garder(PAR_CLE.get(s.interrupteur)))).map(([skill, s]) => ({
         id: skill, prompt: s.prompt, version: s.version,
-        actif: config.LLM_ACTIF && config.SKILLS_ACTIFS.includes(skill) && (!s.interrupteur || config[s.interrupteur] === true)
+        actif: (s.deterministe || config.LLM_ACTIF) && config.SKILLS_ACTIFS.includes(skill) && (!s.interrupteur || config[s.interrupteur] === true)
       }))
     }))
   };

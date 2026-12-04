@@ -31,9 +31,9 @@ export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, c
   const { donnees } = base;
   const { notion, niveau, langue } = scenario;
   let cadre;
-  if (lia && donnees.type === "lia" && donnees.notion === notion &&
-      Array.isArray(donnees.destinataires?.consultes)) {
-    const delegation = donnees.destinataires.consultes.filter((id) => AGENTS_EQUIPE.includes(id));
+  const rolesWeb = donnees.type === "recherche-web" ? donnees.destinataires?.encadrementWeb : donnees.destinataires?.consultes;
+  if (lia && ["lia", "recherche-web"].includes(donnees.type) && donnees.notion === notion && Array.isArray(rolesWeb)) {
+    const delegation = rolesWeb.filter((id) => AGENTS_EQUIPE.includes(id));
     cadre = { notion, langue, niveau, agentId: "lia", delegation };
   } else if (!lia && entrees.notion === notion && AGENTS_EQUIPE.includes(donnees.agent) &&
       ["explication", "question", "indice", "correction"].includes(donnees.type) &&

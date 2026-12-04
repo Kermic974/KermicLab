@@ -1,5 +1,6 @@
 import { preparerScenarioExtraits } from "./web-extraits-scenario.mjs";
 import worker from "../../worker/src/index.js";
+import { MAX_CARACTERES_TOUR_LIA } from "../../web/continuite-lia.js";
 
 // Même fil Lia ; les quatre spécialités interviennent à leur tour. Modèle simulé.
 export const PROJET_CINQ = [
@@ -51,7 +52,8 @@ export async function jouerProjetCinqAgents({ web = false, configurer, executer,
       const trace = { cas, statut: r.status, donnees, schemas };
       traces.push(trace);
       await apresTour?.(trace);
-      if (donnees.texte && !["resume", "web"].includes(cas.mode)) historique.push({ question: cas.question, reponse: donnees.texte });
+      if (donnees.texte && !["resume", "web"].includes(cas.mode)) historique.push({ question: cas.question.slice(0, MAX_CARACTERES_TOUR_LIA),
+        reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA) });
     }
     return traces;
   } finally { db.sqlite.close(); }

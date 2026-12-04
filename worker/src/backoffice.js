@@ -435,7 +435,8 @@ function etatHarness(envEffectif, reglages) {
     configuration: configurationAdmin(envEffectif),
     surcharges: clesSurchargees(reglages),
     plafondsSchema: PLAFONDS_SCHEMA,
-    skills: Object.entries(SKILLS).map(([id, s]) => ({ id, module: s.module, version: s.version, prompt: s.prompt, perimetre: s.perimetre, actif: config.LLM_ACTIF && config.SKILLS_ACTIFS.includes(id) }))
+    skills: Object.entries(SKILLS).map(([id, s]) => ({ id, module: s.module, version: s.version, prompt: s.prompt, perimetre: s.perimetre,
+      actif: config.SKILLS_ACTIFS.includes(id) && (s.deterministe ? config[s.interrupteur] === true : config.LLM_ACTIF) }))
   };
 }
 

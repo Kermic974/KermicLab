@@ -148,11 +148,20 @@ for (const cas of ["autorise", "sans-accord", "agent-interdit", "revocation", "c
         assert.equal(cours.sourcesWeb, undefined);
       }
       const result = await envoi(agent === "lia" ? "@maths Enrichis le sujet des fractions avec Brave." : "Comment comprendre les fractions ?");
-      if (agent === "lia") assert.equal(appels.at(-1)?.corps.rechercheWeb, true, "seule la demande explicite active l’enrichissement");
-      await fil.getByText(attendu).first().waitFor();
-      const bloc = fil.getByRole("region", { name: "Complément avec sources citées" });
+      const message = agent === "lia" ? fil.locator(".reponse-recherche-web") : fil;
+      if (agent === "lia") {
+        assert.equal(appels.at(-1)?.corps.rechercheWeb, true, "seule la demande explicite active l’enrichissement");
+        assert.equal(result.type, "recherche-web");
+        assert.deepEqual(result.destinataires?.consultes, [], "le skill ne consulte aucun professeur");
+        assert.deepEqual(result.destinataires?.encadrementWeb, ["prof-college-maths"]);
+        assert.deepEqual(result.sourcesWeb, [], "aucun index Brave n’est lié à cette recette");
+        await message.waitFor();
+      } else {
+        await fil.getByText(attendu).first().waitFor();
+        assert.equal(result.sourcesWeb, undefined);
+      }
+      const bloc = message.getByRole("region", { name: "Complément avec sources citées" });
       assert.equal(Boolean(result.complementV2), cas === "autorise", `${cas}/${agent}`);
-      assert.equal(result.sourcesWeb, undefined);
       if (cas === "autorise") {
         await bloc.waitFor();
         assert.match(await bloc.innerText(), /Atelier de partage[\s\S]*Éditeur fictif/);
