@@ -10,7 +10,12 @@ import { navigateur, capturer } from "./outils.mjs";
 
 const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", webp: "image/webp", png: "image/png" };
 
+let numeroScenario = 0;
+
 async function serveurRecette(t) {
+  // Le serveur local simule un client distinct par scénario (plage de documentation RFC 5737).
+  // Lia et le professeur partagent toujours le même limiteur au sein d’un scénario.
+  const ipRecette = `192.0.2.${++numeroScenario}`;
   const DB = creerD1Complet();
   DB.sqlite.exec(await readFile(new URL("../../scripts/lib/web-extraits-preproduction.sql", import.meta.url), "utf8"));
   const appels = [];
@@ -26,7 +31,9 @@ async function serveurRecette(t) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const body = chunks.length ? Buffer.concat(chunks).toString() : undefined;
-      const r = new Request(u, { method: req.method, headers: req.headers, ...(body ? { body } : {}) });
+      const headers = new Headers(req.headers);
+      headers.set("cf-connecting-ip", ipRecette);
+      const r = new Request(u, { method: req.method, headers, ...(body ? { body } : {}) });
       const autorise = req.headers.cookie?.split(/;\s*/).includes("recette_access=fictif");
       if (body && ["/api/lia", "/api/equipe-professorale"].includes(u.pathname)) appels.push({ chemin: u.pathname, corps: JSON.parse(body), autorise });
       const ASSETS = { async fetch() {
@@ -131,13 +138,30 @@ for (const cas of ["autorise", "sans-accord", "agent-interdit", "revocation", "c
         await section.locator('[data-professeur="prof-college-maths"]').click();
         await page.locator("#equipe-fiche").getByRole("heading", { name: "Pose ta question" }).waitFor();
       }
-      const result = await envoi(agent === "lia" ? "@maths explique-moi les fractions" : "Comment comprendre les fractions ?");
       const attendu = agent === "lia" ? /Commence par partager une unité/ : /numérateur/;
       const fil = agent === "lia" ? page.locator("#fil") : page.locator("#equipe-fiche");
-      await fil.getByText(attendu).first().waitFor();
-      const bloc = fil.getByRole("region", { name: "Complément avec sources citées" });
+      if (agent === "lia") {
+        const cours = await envoi("@maths explique-moi les fractions");
+        await fil.getByText(attendu).first().waitFor();
+        assert.equal(appels.at(-1)?.corps.rechercheWeb, false, "une question ordinaire ne demande pas le Web");
+        assert.equal(cours.complementV2, undefined);
+        assert.equal(cours.sourcesWeb, undefined);
+      }
+      const result = await envoi(agent === "lia" ? "@maths Enrichis le sujet des fractions avec Brave." : "Comment comprendre les fractions ?");
+      const message = agent === "lia" ? fil.locator(".reponse-recherche-web") : fil;
+      if (agent === "lia") {
+        assert.equal(appels.at(-1)?.corps.rechercheWeb, true, "seule la demande explicite active l’enrichissement");
+        assert.equal(result.type, "recherche-web");
+        assert.deepEqual(result.destinataires?.consultes, [], "le skill ne consulte aucun professeur");
+        assert.deepEqual(result.destinataires?.encadrementWeb, ["prof-college-maths"]);
+        assert.deepEqual(result.sourcesWeb, [], "aucun index Brave n’est lié à cette recette");
+        await message.waitFor();
+      } else {
+        await fil.getByText(attendu).first().waitFor();
+        assert.equal(result.sourcesWeb, undefined);
+      }
+      const bloc = message.getByRole("region", { name: "Complément avec sources citées" });
       assert.equal(Boolean(result.complementV2), cas === "autorise", `${cas}/${agent}`);
-      assert.equal(result.sourcesWeb, undefined);
       if (cas === "autorise") {
         await bloc.waitFor();
         assert.match(await bloc.innerText(), /Atelier de partage[\s\S]*Éditeur fictif/);

@@ -371,6 +371,8 @@ test("activités : le professeur donne une évaluation à la classe, l'élève l
   const profId = env.DB.sqlite.prepare("SELECT id FROM comptes_locaux ORDER BY rowid DESC").get().id;
   env.DB.sqlite.prepare("INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', ?, 'prof')").run(profId);
   await prof.page.reload();
+  // Attendre que le rôle professeur soit chargé avant d’ouvrir le profil.
+  await prof.page.locator("#nav-classes").waitFor();
   // Profil et classe, puis un lien.
   await prof.page.click(".barre-laterale .profil-carte[data-action=profil]");
   await prof.page.locator("#profil-prof").waitFor();
