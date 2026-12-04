@@ -22,31 +22,36 @@ export const PROJET_CINQ = [
 ];
 const JETON = "F".repeat(43);
 
-export async function jouerProjetCinqAgents({ web = false, configurer, executer } = {}) {
+export async function jouerProjetCinqAgents({ web = false, configurer, executer, suite = [], appelerModele, apresTour } = {}) {
   const { db } = await preparerScenarioExtraits();
   const historique = [];
   try {
     await configurer?.(db);
     const traces = [];
-    for (const cas of PROJET_CINQ) {
+    for (const cas of [...PROJET_CINQ, ...suite]) {
       const schemas = [];
       const AI = { async run(_, parametres) {
         const name = parametres.response_format.json_schema.name;
         schemas.push(name);
+        if (appelerModele) return appelerModele({ modele: _, parametres, cas });
         const contenu = name === "avis_agent" ? { avis: cas.avis, citations: ["P1"] }
-          : { intention: "apprendre", segments: cas.reponse.map((texte) => ({ texte, citations: ["A1"] })), actions: [] };
+          : { intention: "apprendre", segments: cas.reponse.map((texte, i) => ({ texte, citations: [cas.citations?.[i] ?? "A1"] })), actions: [] };
         return { choices: [{ message: { content: JSON.stringify(contenu) }, finish_reason: "stop" }] };
       } };
       const requete = new Request("https://api.kermiclab.test/api/lia", {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${JETON}` },
-        body: JSON.stringify({ message: cas.question, notion: cas.notion, langue: "fr", destinataires: [cas.id], historique, rechercheWeb: web }),
+        body: JSON.stringify({ message: cas.question, notion: cas.notion, langue: "fr", destinataires: cas.id ? [cas.id] : [], historique,
+          ...(cas.mode === "resume" ? { historiqueResume: historique, notionsResume: [...new Set(traces.filter((t) => t.cas.mode !== "web").map((t) => t.donnees.notion))] } : {}),
+          rechercheWeb: web && (suite.length === 0 || cas.mode === "web") }),
       });
       const env = { DB: db, AI, LLM_ACTIF: "true", LIA_IA_ACTIVE: "true", MAX_CONSULTATIONS: "1",
         EQUIPE_AGENTS_ACTIFS: PROJET_CINQ.map(({ id }) => id).join(",") };
       const r = await (executer ? executer({ requete, env, cas }) : worker.fetch(requete, env, { waitUntil: () => {} }));
       const donnees = await r.json();
-      traces.push({ cas, statut: r.status, donnees, schemas });
-      if (donnees.texte) historique.push({ question: cas.question, reponse: donnees.texte });
+      const trace = { cas, statut: r.status, donnees, schemas };
+      traces.push(trace);
+      await apresTour?.(trace);
+      if (donnees.texte && !["resume", "web"].includes(cas.mode)) historique.push({ question: cas.question, reponse: donnees.texte });
     }
     return traces;
   } finally { db.sqlite.close(); }

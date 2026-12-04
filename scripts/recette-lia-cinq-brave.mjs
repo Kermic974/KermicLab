@@ -30,21 +30,21 @@ const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta n
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${hash}'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><title>KermicLab · Lia et Brave V1</title><style>${style}</style></head>
 <body><main><header><p class="tag">KermicLab · Suite de la recette à cinq · 4 décembre 2026</p>
-<h1>Des liens Brave, sans changer la réponse de Lia</h1><p>Vraie route Lia et vrai code d’index. Réponses du modèle et du fournisseur Brave simulées. Ce HTML n’envoie aucune requête.</p></header>
+<h1>Discussion, recherche sur demande, puis résumé</h1><p>Vraie route Lia et vrai code d’index. Réponses du modèle et du fournisseur Brave simulées. Ce HTML n’envoie aucune requête.</p></header>
 <section><h2>Avant vs maintenant</h2><div class="grille"><article><h3>Avant · Lia et quatre professeurs</h3><p>Un fil sur l’eau, quatre avis, aucun lien Web dans la conversation de référence.</p></article>
-<article><h3>Maintenant · enrichissement contrôlé</h3><p>Mêmes réponses et avis. Sur Fractions, un lien de découverte V1 et un extrait éditorial V2 peuvent apparaître sous la réponse, dans deux blocs distincts. Aucune page n’est lue.</p></article></div></section>
-<section><h2>Discussion · quatre tours</h2>
+<article><h3>Maintenant · enrichissement contrôlé</h3><p>Mêmes réponses et avis. Pas de Brave pendant la discussion. À la demande explicite sur les fractions, un lien de découverte V1 et un extrait éditorial V2 s’affichent séparément. Le résumé reprend le fil sans autre recherche.</p></article></div></section>
+<section><h2>Parcours complet · huit tours</h2>
 ${positif.tours.map(({ cas, donnees }, i) => `<details${i===0 ? " open" : ""}><summary>${i+1}. ${esc(cas.discipline)}</summary>
 <p class="question"><strong>Élève fictif :</strong> ${esc(cas.question)}</p>
 <div class="reponse"><h3>Lia</h3>${donnees.segments.map((x)=>`<p>${esc(x.texte)}</p>`).join("")}</div>
-<p class="muted">Avis reçu : ${esc(donnees.avis[0].nom)}.</p>
+${donnees.avis?.length ? `<p class="muted">Avis reçu : ${esc(donnees.avis[0].nom)}.</p>` : `<p class="muted">Résumé de Lia sans nouvelle consultation.</p>`}
 ${donnees.sourcesWeb?.length ? `<div class="grille"><article><h3>À explorer · Brave V1</h3><p>${donnees.sourcesWeb.length} lien d’essai sur <strong>${esc(donnees.sourcesWeb[0].domaine)}</strong>. Adresse fictive volontairement non cliquable. Ni titre ni extrait fournisseur ne rejoignent la réponse ou sa génération.</p></article>
 <article><h3>Complément éditorial · V2</h3><p>${esc(donnees.complementV2.reponse)}</p><p class="muted">${esc(donnees.complementV2.citations[0].titre)} · ${esc(donnees.complementV2.citations[0].editeur)}.</p></article></div>`
-: '<p class="muted">Aucun enrichissement Web sur ce tour : professeur non autorisé dans le scénario de recette.</p>'}</details>`).join("")}</section>
+: '<p class="muted">Pas de recherche Web sur ce tour.</p>'}</details>`).join("")}</section>
 <section><h2>Les contrôles observés</h2><table><thead><tr><th scope="col">Scénario</th><th scope="col">Brave simulé</th><th scope="col">Liens V1</th><th scope="col">Citations V2</th></tr></thead><tbody>
 ${bilan.map((x)=>`<tr><th scope="row">${esc(x.titre)}</th><td>${x.appels}</td><td>${x.liens}</td><td>${x.corpus}</td></tr>`).join("")}</tbody></table>
 <p>Sur chaque scénario, la réponse et les avis sont inchangés. Le doublon, le lien hors domaine et le paramètre de suivi sont écartés. Aucun lien ou extrait Brave n’est transmis au modèle ni enregistré dans la base.</p></section>
-<section><h2>Validation humaine</h2><ol><li>Ouvrir Maths et vérifier que les deux blocs sont bien distincts.</li><li>Comparer les cinq scénarios. Sans accord ou après révocation, aucun lien ni extrait ne doit rester.</li><li>Répondre « Je valide la recette Brave » si c’est bon. Aucun compte, clé ou réglage requis. Une recette fournisseur réelle demanderait un plafond séparé ; aucune activation de production ici.</li></ol></section>
+<section><h2>Validation humaine</h2><ol><li>Vérifier que la relance « Et pourquoi prends-tu la racine carrée ? » reste dans Pythagore et explique le passage de 100 à 10 cm.</li><li>Ouvrir « Demande Web » et vérifier les deux blocs. Sans accord, ou après révocation, ils disparaissent. En cas de panne Brave, le corpus subsiste.</li><li>Ouvrir « Résumé final » : la réponse doit reprendre les quatre matières et l’exemple de Pythagore, sans refaire de recherche ni citer un extrait Brave. Les huit derniers tours Lia sont la borne du résumé, sans envoi de l’archive.</li><li>Ces preuves sont simulées, modèle et Brave. Le test Haiku à 2 500 jetons reste à exécuter. Aucun compte ni réglage pour ce HTML.</li></ol></section>
 </main></body></html>\n`;
 await mkdir(dirname(destination), { recursive: true });
 await writeFile(destination, html);

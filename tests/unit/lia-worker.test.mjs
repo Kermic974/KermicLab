@@ -517,3 +517,52 @@ test("discussion à cinq : Lia consulte quatre professeurs distincts, un par tou
   }
   assert.equal(reseau.mock.callCount(), 0);
 });
+
+test("racine carrée : une relance reste sur Pythagore et reçoit les tours du fil", async () => {
+  const ai = creerAI({ lia: { intention: "apprendre", segments: [{ texte: "Le théorème donne BC² ; la racine permet de retrouver BC.", citations: ["P1"] }] } });
+  await preparer({ ai });
+  const historique = [{ question: "Le triangle est rectangle, les côtés mesurent 6 et 8 cm. Quelle est l’hypoténuse ?", reponse: "On obtient BC² = 100." }];
+  const suite = await demander({ message: "Et pourquoi prends-tu la racine carrée ?", notion: "pythagore", historique });
+  assert.equal(suite.donnees.notion, "pythagore");
+  assert.deepEqual(JSON.parse(ai.appels.at(-1).user).historique, historique);
+  const nouveau = await demander({ message: "Explique-moi la racine carrée de 100.", notion: "pythagore", historique });
+  assert.equal(nouveau.donnees.notion, "racines-carrees-c4");
+  assert.equal(JSON.parse(ai.appels.at(-1).user).historique, undefined);
+});
+
+test("demande de résumé : plusieurs notions de l'historique, un modèle, aucun avis ni Brave", async () => {
+  const ai = creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "On a partagé l’unité en parts égales.", citations: ["P1"] },
+    { texte: "Dans le triangle rectangle, le calcul du carré précède la racine.", citations: ["P3"] },
+  ] } });
+  await preparer({ ai, extra: { WEB_RESEARCH_INDEX: { fetch() { assert.fail("pas de recherche depuis le résumé"); } } } });
+  const historiqueResume = [{ question: "Comment représenter 3/4 ?", reponse: "Colorie trois parts sur quatre." },
+    { question: "Pourquoi une racine dans Pythagore ?", reponse: "Pour passer de BC² à BC." }];
+  const r = await demander({ message:"Fais-moi un résumé complet de notre discussion.", notion: "pythagore",
+    destinataires: ["maths"], historiqueResume, notionsResume: ["fractions", "pythagore"], rechercheWeb: true });
+  assert.equal(r.donnees.type, "lia");
+  assert.equal(r.donnees.sourcesWeb, undefined);
+  assert.deepEqual(ai.appels.map((a) => a.nom), ["reponse_lia"]);
+  assert.deepEqual(JSON.parse(ai.appels[0].user).historique, historiqueResume);
+  assert.deepEqual(r.donnees.sources.map((s) => s.id), ["fractions", "pythagore"]);
+});
+
+test("conversation ordinaire : même avec Web autorisé, pas d'appel sans demande explicite", async () => {
+  let index = 0;
+  await preparer({ extra: { WEB_RESEARCH_INDEX: { fetch() { index++; return Response.json([]); } } } });
+  env.DB.sqlite.exec(`
+    INSERT INTO reglages (cle, valeur) VALUES ('param:WEB_RESEARCH_ACTIF', 'true');
+    INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', 'parent', 'parent');
+    INSERT INTO familles_liens (enfant_id, parent_id, prenom, tranche_age, consentement_version, origine, recherche_web)
+      VALUES ('${COMPTE}', 'parent', 'A', '11-14', 'v', 'invitation', 1);
+    INSERT INTO web_research_profils VALUES ('${COMPTE}', 1, '{"lia":true,"prof-college-maths":true}');
+    INSERT INTO web_research_agents VALUES ('lia', 1), ('prof-college-maths', 1);
+    INSERT INTO web_research_listes VALUES ('global', 'www.lumni.fr', 'validee');
+  `);
+  const ordinaire = await demander({ message:"Explique-moi les fractions.", notion:"fractions" });
+  assert.equal(ordinaire.donnees.type, "lia");
+  assert.equal(index, 0);
+  const web = await demander({ message:"Enrichis le sujet des fractions avec Brave.", notion:"pythagore", destinataires:["maths"], rechercheWeb:true });
+  assert.equal(web.donnees.notion, "fractions");
+  assert.equal(index, 1, JSON.stringify(web.donnees));
+});

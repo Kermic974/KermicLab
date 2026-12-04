@@ -4,7 +4,7 @@ import index from "../../worker/src/web-research-index.js";
 import { jouerRecetteExtraits } from "../../scripts/lib/web-extraits-worker-recette.mjs";
 import { CORPUS_INTERNE, HOTE_CORPUS, restituerPassage, verifierSourceEditoriale } from
   "../../scripts/lib/web-extraits-corpus-editorial.mjs";
-import { jouerProjetCinqAgents } from "./lia-cinq-agents.mjs";
+import { jouerSuiteFinaleLia } from "./lia-suite-finale.mjs";
 
 const HOTE = "www.lumni.fr";
 const LIEN_TEST = `https://${HOTE}/recette-brave-fictive-fractions`;
@@ -61,7 +61,7 @@ export async function jouerRecetteCinqBrave() {
           body: JSON.stringify({ ...d, domaines: [HOTE] }) }), { WEB_RESEARCH_BRAVE_TOKEN: "valeur-fictive" });
       } };
       let stockage = [];
-      const tours = await jouerProjetCinqAgents({ web: casWeb.web,
+      const tours = await jouerSuiteFinaleLia({ web: casWeb.web,
         configurer: (base) => {
           db = base;
           db.sqlite.prepare("DELETE FROM web_research_listes").run();
@@ -74,7 +74,7 @@ export async function jouerRecetteCinqBrave() {
         },
         executer: async ({ requete, env, cas }) => {
           const ai = { async run(modele, p) { messagesModele.push(p.messages); return env.AI.run(modele, p); } };
-          if (cas.id !== PROF) {
+          if (cas.mode !== "web") {
             // Les autres professeurs ne sont pas habilités au Web dans cette base de recette.
             const r = await worker.fetch(requete, { ...env, AI: ai, WEB_RESEARCH_INDEX: indexWebRecette }, { waitUntil: () => {} });
             stockage = db.toutLeTexte();
@@ -90,7 +90,7 @@ export async function jouerRecetteCinqBrave() {
         const { sourcesWeb: _v1, complementV2: _v2, ...reste } = donnees;
         assert.equal(statut, 200);
         assert.equal(reste.notion, cas.notion);
-        assert.deepEqual(reste.destinataires?.consultes, [cas.id]);
+        assert.deepEqual(reste.destinataires?.consultes, cas.id ? [cas.id] : []);
         return reste;
       });
       if (!origine) origine = base;
@@ -98,7 +98,15 @@ export async function jouerRecetteCinqBrave() {
       assert.equal(appels, casWeb.appels);
       assert.equal(requetesIndex.length, casWeb.appels);
       assert.ok(requetesIndex.every((d) => d.sujet === "fractions" && d.langue === "fr" && d.limite === 4));
-      const first = tours[0].donnees;
+      const premierWeb = tours.find(({ cas }) => cas.mode === "web").donnees;
+      assert.deepEqual(tours.at(-1).schemas, ["reponse_lia"]);
+      const promptResume = messagesModele.at(-1);
+      const historiqueResume = JSON.parse(promptResume[1].content).historique;
+      assert.equal(historiqueResume.length, 6);
+      assert.match(historiqueResume.at(-1).question, /racine carrée/);
+      assert.deepEqual(tours.at(-1).donnees.sources.map((s) => s.id),
+        ["fractions", "masse-volumique-et-melanges", "objets-techniques-6e", "argumentation", "pythagore"]);
+      const first = premierWeb;
       assert.equal(first.sourcesWeb?.length ?? 0, casWeb.liens);
       assert.equal(first.complementV2?.citations?.length ?? 0, casWeb.corpus);
       if (casWeb.liens) {
@@ -106,7 +114,7 @@ export async function jouerRecetteCinqBrave() {
         assert.equal(first.sourcesWeb[0].domaine, HOTE);
         assert.equal(first.sourcesWeb[0].url, LIEN_TEST);
       }
-      assert.equal(tours.slice(1).some(({ donnees }) => donnees.sourcesWeb || donnees.complementV2), false);
+      assert.equal(tours.some(({ cas, donnees }) => cas.mode !== "web" && (donnees.sourcesWeb || donnees.complementV2)), false);
       for (const donnees of [messagesModele, stockage, tours]) {
         assert.ok(!JSON.stringify(donnees).includes(EXTRAIT_TEST), "l’extrait Brave ne sort pas de l’index");
       }
