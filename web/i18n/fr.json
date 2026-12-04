@@ -836,6 +836,8 @@
   "rechercheWebSource_refusee": "Refusée",
   "rechercheWebV2Titre": "Complément avec sources citées",
   "rechercheWebV2Provenance": "{editeur} · Consulté le {date}",
+  "rechercheWebLiensPourCeTour": "Voici des ressources Web à explorer sur ce sujet.",
+  "rechercheWebAucunLienTour": "Aucun lien Web n’a été ajouté pour ce tour.",
   "rechercheWebSources": "Ressources Web à consulter",
   "rechercheWebAutoriser": "Autoriser la recherche Web",
   "rechercheWebRevoquer": "Révoquer la recherche Web",

@@ -3,19 +3,20 @@ import worker from "../../worker/src/index.js";
 import { compteDeSession } from "../../worker/src/compte-local.js";
 import { AGENTS_EQUIPE } from "../../worker/src/configuration.js";
 import { politiqueDuCompte } from "../../worker/src/web-research.js";
-import { enrichirDepuisExtraitsFictifs } from "./web-extraits-recette.mjs";
+import { enrichirDepuisCorpusRecette } from "./web-extraits-recette.mjs";
 
 /**
- * Joue un vrai parcours Worker en mémoire, puis compose un complément fictif à part.
+ * Joue un vrai parcours Worker en mémoire, puis compose un complément de recette à part.
  * La recette, et non le navigateur ou le modèle, fixe la notion et le niveau du scénario.
  * En cas de refus, la réponse originale (y compris les sources catalogue) est inchangée.
  */
-export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette }) {
-  // Seules des dépendances locales explicites sont transmises au Worker. Pas d'index, de jeton ou de service externe.
+export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette, sourceAdmise, indexWebRecette }) {
+  // Seules des dépendances locales explicites sont transmises au Worker. Pas de jeton ni d'index par défaut ; le banc peut fournir une liaison dédiée.
   const env = {
     DB: db, AI: aiSimulee, LLM_ACTIF: "true",
     LIA_IA_ACTIVE: "true", EQUIPE_PROFESSORALE_ACTIVE: "true",
     ...(origineRecette ? { ORIGINES_AUTORISEES: origineRecette } : {}),
+    ...(indexWebRecette ? { WEB_RESEARCH_INDEX: indexWebRecette } : {}),
   };
   const chemin = new URL(requete.url).pathname;
   const lia = chemin === "/api/lia";
@@ -30,9 +31,9 @@ export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, c
   const { donnees } = base;
   const { notion, niveau, langue } = scenario;
   let cadre;
-  if (lia && donnees.type === "lia" && donnees.notion === notion &&
-      Array.isArray(donnees.destinataires?.consultes)) {
-    const delegation = donnees.destinataires.consultes.filter((id) => AGENTS_EQUIPE.includes(id));
+  const rolesWeb = donnees.type === "recherche-web" ? donnees.destinataires?.encadrementWeb : donnees.destinataires?.consultes;
+  if (lia && ["lia", "recherche-web"].includes(donnees.type) && donnees.notion === notion && Array.isArray(rolesWeb)) {
+    const delegation = rolesWeb.filter((id) => AGENTS_EQUIPE.includes(id));
     cadre = { notion, langue, niveau, agentId: "lia", delegation };
   } else if (!lia && entrees.notion === notion && AGENTS_EQUIPE.includes(donnees.agent) &&
       ["explication", "question", "indice", "correction"].includes(donnees.type) &&
@@ -44,8 +45,8 @@ export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, c
   // La requête a été consommée par le Worker, mais ses en-têtes restent lisibles.
   const session = await compteDeSession(requete, env).catch(() => null);
   if (!session) return base;
-  const complement = await enrichirDepuisExtraitsFictifs({
-    contexte: cadre, corpus, synthetiser, horloge,
+  const complement = await enrichirDepuisCorpusRecette({
+    contexte: cadre, corpus, synthetiser, horloge, sourceAdmise,
     catalogue: lia ? donnees.texte : donnees.reponse,
     relirePolitique: async ({ agentId, delegation }) => {
       // La session peut elle aussi avoir expiré ou été révoquée pendant la recette.

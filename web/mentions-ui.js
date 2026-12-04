@@ -131,7 +131,13 @@ export function brancherMentions(champ, options) {
 
   champ.addEventListener("input", () => { ouvrir(); majDestinataires(); });
   champ.addEventListener("click", ouvrir);
-  champ.addEventListener("blur", () => setTimeout(fermer, 120));
+  let fermetureDifferee;
+  const annulerFermeture = () => clearTimeout(fermetureDifferee);
+  champ.addEventListener("focus", annulerFermeture);
+  champ.addEventListener("blur", () => {
+    annulerFermeture();
+    fermetureDifferee = setTimeout(fermer, 120);
+  });
   champ.addEventListener("keydown", (e) => {
     if (liste.hidden || e.isComposing) return;
     const traite = { ArrowDown: () => marquer((active + 1) % suggestions.length), ArrowUp: () => marquer((active - 1 + suggestions.length) % suggestions.length),

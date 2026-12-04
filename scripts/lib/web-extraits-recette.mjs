@@ -21,25 +21,27 @@ function dateValide(valeur) {
   return Number.isFinite(ms) && new Date(ms).toISOString() === valeur ? ms : NaN;
 }
 
-function sourceValide(source, contexte, politique, maintenant) {
-  if (typeof source?.id !== "string" || !ID.test(source.id) || source.droit !== DROIT_FICTIF ||
+function sourceValide(source, contexte, politique, maintenant, sourceAdmise) {
+  if (typeof source?.id !== "string" || !ID.test(source.id) ||
       source.notion !== contexte.notion || source.langue !== contexte.langue || source.niveau !== contexte.niveau ||
       !texteValide(source.titre, 120) || !texteValide(source.editeur, 80) ||
       !texteValide(source.texte, MAX_TEXTE) || !urlWebAutorisee(source.url, politique)) return false;
   const url = new URL(source.url);
   const consultee = dateValide(source.consulteeLe);
   const expiration = dateValide(source.expireLe);
-  return url.hostname === HOTE_FICTIF && url.href === source.url && !url.search && !url.hash &&
-    consultee <= maintenant && maintenant < expiration;
+  return url.href === source.url && !url.search && !url.hash &&
+    consultee <= maintenant && maintenant < expiration && sourceAdmise(source, url) === true;
 }
+
+const sourceFictive = (source, url) => source.droit === DROIT_FICTIF && url.hostname === HOTE_FICTIF;
 
 /**
  * Une simulation de synthèse reçoit des données textuelles, sans URL, outils ou politique.
  * La restitution associe les seuls identifiants sélectionnés à la provenance du corpus.
  * Cela vérifie l'attribution structurelle, pas la véracité pédagogique d'une synthèse.
  */
-export async function enrichirDepuisExtraitsFictifs({
-  contexte, corpus, catalogue, relirePolitique, synthetiser, horloge = Date.now,
+export async function enrichirDepuisCorpusRecette({
+  contexte, corpus, catalogue, relirePolitique, synthetiser, horloge = Date.now, sourceAdmise = sourceFictive,
 } = {}) {
   const repli = () => ({ reponse: catalogue, citations: [] });
   if (!contexte || !Array.isArray(corpus) || corpus.length > 32 ||
@@ -58,7 +60,7 @@ export async function enrichirDepuisExtraitsFictifs({
     const idsVus = new Set();
     const extraits = [];
     for (const source of corpus) {
-      if (!sourceValide(source, cadre, politique, maintenant)) continue;
+      if (!sourceValide(source, cadre, politique, maintenant, sourceAdmise)) continue;
       if (idsVus.has(source.id)) return repli();
       idsVus.add(source.id);
       if (extraits.length >= MAX_EXTRAITS) continue;
@@ -78,7 +80,7 @@ export async function enrichirDepuisExtraitsFictifs({
     // Toute source mise à disposition de la synthèse compte, même si elle n'a pas été citée.
     const recente = await relirePolitique(portee);
     const restitution = horloge();
-    if (!extraits.every((source) => sourceValide(source, cadre, recente, restitution))) return repli();
+    if (!extraits.every((source) => sourceValide(source, cadre, recente, restitution, sourceAdmise))) return repli();
     return {
       reponse,
       citations: cites.map(({ id, url, titre, editeur, consulteeLe }) => ({ id, url, titre, editeur, consulteeLe })),
@@ -86,4 +88,9 @@ export async function enrichirDepuisExtraitsFictifs({
   } catch {
     return repli();
   }
+}
+
+// Le parcours 03 reste strictement fictif, même si un appelant fournit une autre politique.
+export function enrichirDepuisExtraitsFictifs(options) {
+  return enrichirDepuisCorpusRecette({ ...options, sourceAdmise: sourceFictive });
 }

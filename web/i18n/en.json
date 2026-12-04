@@ -836,6 +836,8 @@
   "rechercheWebSource_refusee": "Declined",
   "rechercheWebV2Titre": "Additional explanation with cited sources",
   "rechercheWebV2Provenance": "{editeur} · Accessed {date}",
+  "rechercheWebLiensPourCeTour": "Here are web resources to explore on this topic.",
+  "rechercheWebAucunLienTour": "No web links were added for this turn.",
   "rechercheWebSources": "Web resources to explore",
   "rechercheWebAutoriser": "Allow Web research",
   "rechercheWebRevoquer": "Revoke Web research",

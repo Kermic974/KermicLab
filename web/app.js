@@ -18,7 +18,7 @@ import * as labos from "./labos.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
-import { MAX_TOURS_LIA, MAX_CARACTERES_TOUR_LIA, relanceLia } from "./continuite-lia.js";
+import { MAX_TOURS_LIA, MAX_TOURS_RESUME_LIA, MAX_CARACTERES_TOUR_LIA, actionDeFilLia, relanceLia } from "./continuite-lia.js";
 import * as positionnement from "./positionnement.js";
 import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
@@ -48,7 +48,7 @@ import * as entretien from "./entretien-orientation.js";
 const $ = (s) => document.querySelector(s);
 const etat = {
   config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true,
-  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false, contexteLia: null,
+  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false, contexteLia: null, filResumeLia: null,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -4904,6 +4904,7 @@ function rafraichirBienvenue() {
 function nouvelleConversation() {
   if (etat.envoiEnCours) return;
   etat.contexteLia = null;
+  etat.filResumeLia = null;
   $("#fil").replaceChildren();
   ajouterBienvenue();
   if (!$("#fil-accueil").hidden) {
@@ -5814,19 +5815,22 @@ function boussoleLia() {
  * Texte d'une réponse du tuteur (Lia V4) : chaque segment suivi de ses notes [1], [2] qui renvoient aux passages cités
  * dans la liste des sources. Sans segments valides, le texte brut.
  */
-function texteAvecNotes(texte, segments, sources) {
+function texteAvecNotes(texte, segments, sources, paragraphes = false) {
   const p = element("p", { classe: "texte" });
   const notesConnues = new Set((Array.isArray(sources) ? sources : []).map((s) => s?.note).filter(Number.isSafeInteger));
   const valides = Array.isArray(segments) && segments.length && segments.every((s) => typeof s?.texte === "string" && Array.isArray(s.notes)
     && s.notes.every((n) => notesConnues.has(n)));
   if (!valides) { p.textContent = texte; return p; }
+  const bloc = paragraphes ? element("div", { classe: "lia-paragraphes" }) : p;
   for (const [i, s] of segments.entries()) {
-    p.append(document.createTextNode(`${i ? " " : ""}${s.texte}`));
+    const ligne = paragraphes ? element("p", { classe: "texte" }) : p;
+    ligne.append(document.createTextNode(`${!paragraphes && i ? " " : ""}${s.texte}`));
     for (const n of s.notes.slice(0, 3)) {
-      p.append(element("sup", { classe: "note-source", texte: `[${n}]`, attributs: { "aria-label": t("noteSource", { n }) } }));
+      ligne.append(element("sup", { classe: "note-source", texte: `[${n}]`, attributs: { "aria-label": t("noteSource", { n }) } }));
     }
+    if (paragraphes) bloc.append(ligne);
   }
-  return p;
+  return bloc;
 }
 
 /**
@@ -6661,6 +6665,7 @@ function blocDonneesConversations() {
 function contexteLiaCourant() {
   const jeton = jetonCompte();
   if (!jeton || !etat.llmActif || etat.contexteLia?.jeton !== jeton) etat.contexteLia = null;
+  if (!jeton || !etat.llmActif || etat.filResumeLia?.jeton !== jeton) etat.filResumeLia = null;
   return etat.contexteLia;
 }
 
@@ -6675,13 +6680,18 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
   const jeton = jetonCompte();
   const contexte = contexteLiaCourant();
   const relance = Boolean(!mentionSeule && contexte?.tours.length && relanceLia(message));
-  const notion = mentionSeule ? contexte?.notion : relance && contexte.notion ? contexte.notion : etat.notionCourante;
+  const actionFil = !mentionSeule ? actionDeFilLia(message) : null;
+  const toursResume = etat.filResumeLia?.tours ?? [];
+  const notion = mentionSeule ? contexte?.notion : (relance || actionFil) && contexte?.notion ? contexte.notion : etat.notionCourante;
   try {
     const r = await fetch(urlApi("/api/lia"), {
       // Recette sous Access : cookies même origine seulement ; aucun cookie vers l'API sur une autre origine.
       method: "POST", credentials: "same-origin", cache: "no-store",
       headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
-      body: JSON.stringify({ message, langue: etat.langue, ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
+      body: JSON.stringify({ message, langue: etat.langue, rechercheWeb: actionFil === "web",
+        ...(actionFil === "resume" ? { historiqueResume: toursResume.map(({ question, reponse }) => ({ question, reponse })),
+          notionsResume: [...new Set(toursResume.map((t) => t.notion).filter(Boolean))] } : {}),
+        ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
         ...(mentionSeule ? { mentionSeule: true } : {}),
         ...progressionAPartager(),
         ...(typeof notion === "string" && IDENTIFIANT_NOTION.test(notion) ? { notion } : {}),
@@ -6702,11 +6712,19 @@ async function demanderLia(message, destinataires, mentionSeule = false) {
           question: message.slice(0, MAX_CARACTERES_TOUR_LIA), reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA)
         }].slice(-MAX_TOURS_LIA)
       };
-    } else {
+      if (!mentionSeule && !actionFil) etat.filResumeLia = {
+        jeton,
+        tours: [...toursResume, { notion: notionRetournee, question: message.slice(0, MAX_CARACTERES_TOUR_LIA),
+          reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA) }].slice(-MAX_TOURS_RESUME_LIA)
+      };
+    } else if (donnees.type !== "recherche-web") {
       etat.contexteLia = null;
     }
-    if (mentionSeule || jeton !== jetonCompte() || !etat.llmActif) delete donnees.complementV2;
-    return ["lia", "moderation"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
+    if (mentionSeule || jeton !== jetonCompte() || (!etat.llmActif && donnees.type !== "recherche-web")) {
+      delete donnees.complementV2;
+      delete donnees.sourcesWeb;
+    } else if (actionFil === "web") donnees.rechercheWebDemandee = true;
+    return ["lia", "moderation", "recherche-web"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
   } catch {
     etat.liaDerniereErreur = "reseau";
     return null;
@@ -6811,6 +6829,17 @@ function cleRepliLia(donnees) {
 
 /** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
 function afficherReponseLia(question, donnees) {
+  if (donnees.type === "recherche-web") {
+    const { li, bulle } = creerMessage();
+    li.classList.add("reponse-lia", "reponse-recherche-web");
+    const web = rendreSourcesWeb(donnees.sourcesWeb);
+    bulle.append(element("p", { classe: "texte", cle: web ? "rechercheWebLiensPourCeTour" : "rechercheWebAucunLienTour" }));
+    if (web) bulle.append(web);
+    const complement = rendreComplementWebV2(donnees.complementV2);
+    if (complement) bulle.append(complement);
+    defiler(li);
+    return;
+  }
   if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
   if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
   noterEchange(question, { ...donnees, texte: donnees.texte ?? t(cleRepliLia(donnees)) });
@@ -6849,16 +6878,23 @@ function ajouterReponseLia(donnees) {
   li.classList.add("reponse-lia");
   const repli = donnees.type !== "lia";
   bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
-    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources));
+    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources, true));
   const complement = repli ? null : rendreComplementWebV2(donnees.complementV2);
   if (complement) bulle.append(complement);
   const ecoute = repli ? null : boutonEcouter(donnees.texte);
   if (ecoute) bulle.append(ecoute);
-  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => typeof a?.agent === "string" && typeof a.texte === "string").slice(0, 3);
+  const consultes = new Set(Array.isArray(donnees.destinataires?.consultes) ? donnees.destinataires.consultes : []);
+  const vus = new Set();
+  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => {
+    if (!consultes.has(a?.agent) || vus.has(a.agent) || typeof a.texte !== "string") return false;
+    vus.add(a.agent);
+    return true;
+  });
   if (avis.length) {
     const bloc = element("section", { classe: "avis-equipe", attributs: { "aria-label": t("liaConsultations") } });
     bloc.append(element("h3", { classe: "avis-titre", cle: "liaConsultations" }));
     const notes = new Map((donnees.sources ?? []).filter((s) => s?.type === "avis").map((s) => [s.id, s.note]));
+    const grille = element("div", { classe: "avis-grille" });
     for (const a of avis) {
       const figure = element("figure", { classe: "avis-agent", attributs: { "data-agent": a.agent } });
       figure.append(avatarAuteur(a.agent));
@@ -6868,8 +6904,9 @@ function ajouterReponseLia(donnees) {
       if (notes.has(a.id)) legende.append(element("span", { classe: "numero-source", texte: ` [${notes.get(a.id)}]` }));
       corps.append(legende, element("blockquote", { texte: a.texte }));
       figure.append(corps);
-      bloc.append(figure);
+      grille.append(figure);
     }
+    bloc.append(grille);
     bulle.append(bloc);
   }
   const horsPerimetre = donnees.destinataires?.horsPerimetre ?? [];
@@ -6908,6 +6945,7 @@ function ajouterReponseLia(donnees) {
   if (indisponibles.length) bulle.append(element("p", { classe: "doux petit", texte: t("liaIndisponibles", { noms: indisponibles.map((id) => libelleMention({ type: "agent", id }).nom).join(", ") }) }));
   const web = rendreSourcesWeb(donnees.sourcesWeb);
   if (web) bulle.append(web);
+  else if (donnees.rechercheWebDemandee) bulle.append(element("p", { classe: "doux petit", cle: "rechercheWebAucunLienTour" }));
   const liste = sourcesLia(donnees.sources);
   if (liste.childElementCount) {
     const pied = element("footer", { classe: "references-guide" });
@@ -7367,7 +7405,9 @@ function conversationProfesseur(prof) {
   const afficher = () => {
     fil.replaceChildren(...messages.map((m, i) => {
       const li = element("li", { classe: `equipe-message ${m.de}` });
-      li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }), element("p", { texte: m.texte }));
+      li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }));
+      const paragraphes = m.de === "professeur" ? m.texte.split(/\r?\n[\t ]*\r?\n+/).map((partie) => partie.trim()).filter(Boolean) : [m.texte];
+      li.append(...paragraphes.map((texte) => element("p", { texte })));
       // Lecture à voix haute (phase 3) : synthèse vocale du navigateur, aucun appel réseau.
       if (m.de === "professeur" && "speechSynthesis" in window) {
         const ecouter = element("button", { classe: "lien-fleche equipe-ecouter", cle: "equipeEcouter", attributs: { type: "button" } });
@@ -7644,7 +7684,8 @@ async function envoyer(question, { dejaAffichee = false, message = question, des
     if (presente) { attente.remove(); afficherPresentation(presente, question); return; }
     // Priorité au catalogue, sauf mention explicite ou reprise du dernier échange avec Lia.
     const contexte = contexteLiaCourant();
-    const dejaTentee = Boolean(liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte?.tours.length && relanceLia(message))));
+    const webDemande = !mentionSeule && actionDeFilLia(message) === "web" && Boolean(jetonCompte());
+    const dejaTentee = Boolean(webDemande || liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte?.tours.length && relanceLia(message)) || (actionDeFilLia(message) && (contexte?.notion || etat.filResumeLia?.tours.length))));
     if (dejaTentee) {
       const lia = await demanderLia(message, destinataires, mentionSeule);
       if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
@@ -7850,7 +7891,7 @@ async function demarrer() {
   void chargerStatutLlm();
   $("#llm-actif").addEventListener("change", (e) => {
     etat.llmActif = e.currentTarget.checked;
-    if (!etat.llmActif) etat.contexteLia = null;
+    if (!etat.llmActif) { etat.contexteLia = null; etat.filResumeLia = null; }
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });

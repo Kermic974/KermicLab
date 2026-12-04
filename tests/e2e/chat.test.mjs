@@ -1472,10 +1472,18 @@ test("@mentions : liste au clavier, destinataires affichés et envoyés, texte s
   assert.equal(await note.locator("img").count(), 1);
   assert.equal(await rangee.isHidden(), true);
   // Une mention seule vaut une salutation ; sans mention, aucun destinataire n'est envoyé.
-  await champ.fill("@metiers");
-  // La liste s'ouvre à la saisie : attendre qu'elle soit affichée avant Échap (course sous charge en CI).
-  await liste.waitFor({ state: "visible" });
-  await page.keyboard.press("Escape");
+  // Une perte de focus suivie d’un retour immédiat ne doit pas refermer la nouvelle liste.
+  await champ.evaluate(async (input) => {
+    input.blur();
+    input.focus();
+    input.value = "@metiers";
+    input.setSelectionRange(input.value.length, input.value.length);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise((ok) => setTimeout(ok, 150));
+  });
+  assert.equal(await liste.isVisible(), true, "le retour du focus conserve les suggestions");
+  await champ.press("Escape");
+  assert.equal(await liste.isVisible(), false, "Échap ferme la liste");
   assert.equal(await page.locator("#panneau-chat").isVisible(), true, "Échap ferme d'abord la liste, pas le panneau");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelectorAll("#fil .moi").length === 2);
@@ -1631,6 +1639,12 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
       status: 503, contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({ erreur: "lia-indisponible" })
     });
+    if (appels.at(-1).corps.rechercheWeb === true) return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({ type: "recherche-web", agent: "lia", sourcesWeb: [
+        { url: "https://www.lumni.fr/ressource-test", domaine: "www.lumni.fr", consulteLe: "2026-12-04" }
+      ] })
+    });
     if (sansSource) return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
@@ -1670,6 +1684,7 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.deepEqual(appels[0].corps.destinataires, ["avenir"]);
   assert.equal(appels[0].corps.message, "je veux devenir data analyst");
   assert.equal(await reponse.locator(".note-source").count(), 2);
+  assert.equal(await reponse.locator(".lia-paragraphes > p").count(), 2);
   const avis = reponse.locator(".avis-agent");
   assert.deepEqual(await avis.evaluateAll((l) => l.map((f) => f.dataset.agent)), ["metiers", "orientation"]);
   assert.equal(await avis.first().locator("img").getAttribute("src"), "agents/metiers.svg");
@@ -1736,6 +1751,21 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   await page.locator("#fil").getByText("Essaie une notion du catalogue.").waitFor();
   assert.equal(appels.length, 5, "une seule tentative Lia par tour");
   assert.equal(appels[4].corps.historique.length, 2);
+  assert.ok(appels.slice(0, 5).every((a) => a.corps.rechercheWeb === false));
+  echecLia = false;
+  await page.fill("#question-accueil", "Enrichis le sujet avec Brave.");
+  await page.press("#question-accueil", "Enter");
+  await page.getByText("Voici des ressources Web à explorer sur ce sujet.").waitFor();
+  assert.equal(await page.locator(".reponse-recherche-web a").count(), 1);
+  assert.equal(appels[5].corps.rechercheWeb, true);
+  assert.equal(appels[5].corps.historiqueResume, undefined);
+  await page.fill("#question-accueil", "Fais-moi un résumé complet de notre discussion.");
+  await page.press("#question-accueil", "Enter");
+  await page.waitForFunction(() => document.querySelectorAll("#fil li.reponse-lia").length === 6);
+  assert.equal(appels[6].corps.rechercheWeb, false);
+  assert.ok(appels[6].corps.historiqueResume.some((tour) => tour.question === "Un autre exemple ?"));
+  assert.ok(appels[6].corps.historiqueResume.every((tour) => !tour.question.includes("Brave")));
+
   assert.deepEqual(erreurs.filter((e) => !/status of (404|503)/.test(e)), []);
   await contexte.close();
 });
