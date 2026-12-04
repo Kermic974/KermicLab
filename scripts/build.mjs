@@ -56,7 +56,11 @@ await writeFile(`${racine}dist/progression-jeux.js`,
   `${await readFile(`${racine}gabarit/jeux/progression.js`, "utf8")}\nexport { ProgressionJeux };\n`);
 for (const fichier of (await readdir(`${racine}dist`)).filter((f) => f.endsWith(".html"))) {
   const chemin = `${racine}dist/${fichier}`;
-  await writeFile(chemin, ajouterBoiteIdees(await readFile(chemin, "utf8"), { page: fichier, version, externe: true }));
+  const html = (await readFile(chemin, "utf8")).replace(
+    '<span class="pied-version" id="version-site"></span>',
+    `<span class="pied-version" id="version-site">v${version}</span>`
+  );
+  await writeFile(chemin, ajouterBoiteIdees(html, { page: fichier, version, externe: true }));
 }
 await ecrireContenus(`${racine}dist/contenus`, [`${racine}catalogue`, `${racine}catalogue-prive`], catalogue.index);
 await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTrophees(catalogue))}\n`);

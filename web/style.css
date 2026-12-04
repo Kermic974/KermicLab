@@ -164,8 +164,38 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .jeu-carte .bouton { margin-top: auto; }
 .jeu-carte > p { color: var(--doux); }
 
-/* ---------- Accueil : une prochaine action, deux entrées, un aperçu ---------- */
+/* ---------- Accueil ---------- */
 .accueil-depart { display: flex; flex-direction: column; gap: 18px; }
+.accueil-espaces, .accueil-suivi, .accueil-activites, .accueil-progression { display: contents; }
+@media (min-width: 1024px) {
+  .accueil-progression:has(> :not([hidden]) + :not([hidden])) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start;
+  }
+}
+@media (min-width: 1440px) {
+  .enveloppe:has(> .accueil-depart:not([hidden])) { max-width: 1880px; }
+  .enveloppe:has(> .accueil-depart:not([hidden])) > :is(.entete, .avertissement) {
+    width: 100%; max-width: 1240px; align-self: center;
+  }
+  .accueil-espaces:has(.carte-role:not([hidden]), .accueil-suivi > :not([hidden])) {
+    display: flex; gap: 18px;
+  }
+  .accueil-espaces > .carte-role { flex: 1 1 18%; min-width: 0; overflow-wrap: anywhere; }
+  .accueil-espaces > .carte-role .bouton { margin-top: auto; }
+  .accueil-suivi:has(> :not([hidden])) {
+    display: flex; flex: 6 1 0; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .accueil-activites {
+    display: grid; grid-template-columns: minmax(0, 18fr) minmax(0, 65fr) minmax(0, 15fr);
+    gap: 18px; align-items: stretch;
+  }
+  .accueil-activites > .suggestion { grid-area: 1 / 2; min-width: 0; }
+  .accueil-activites > .entrees-accueil { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr); }
+  .accueil-activites > .entree-discussions {
+    grid-area: 1 / 3; align-content: start; padding: 18px;
+    background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon-moyen);
+  }
+}
 .a-la-une, .parcours { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 .a-la-une h3, .parcours > h3 { font-size: 16px; font-weight: 720; }
 .une-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
@@ -218,8 +248,8 @@ details.config-serveur > summary { cursor: pointer; font-weight: 700; min-height
 .carte-role[data-espace-carte="famille"] { border-top-color: #0f766e; }
 .carte-role[data-espace-carte="professeur"] { border-top-color: #4338ca; }
 .carte-role h3 { font-size: 17px; }
-.journal-accueil { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; }
-.journal-accueil h3 { font-size: 17px; }
+.journal-accueil, .accueil-indicateurs { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; }
+.journal-accueil h3, .accueil-indicateurs h3 { font-size: 17px; }
 .journal-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .journal-entree {
   display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; width: 100%;
@@ -831,6 +861,8 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 .pied { display: flex; gap: 6px 18px; flex-wrap: wrap; justify-content: center; font-size: .8rem; color: var(--doux); padding-top: 4px; }
 .pied a, .pied button.lien { color: var(--doux); display: inline-flex; align-items: center; min-height: 28px; padding: 4px 2px; }
 .pied a:hover, .pied button.lien:hover { color: var(--accent); background: none; }
+.pied-version { align-self: center; padding-inline: 2px; }
+.pied-version:empty { display: none; }
 
 /* ---------- Notifications ---------- */
 /* Ordinateur : en haut à droite, hors du titre de l'écran. Mobile : centré en haut (règle plus bas). */
@@ -881,6 +913,7 @@ dialog .actions { justify-content: flex-end; margin-top: 8px; }
 .niveau-details { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .niveau-details progress { width: 100%; height: 10px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 6px; }
+.stats-accueil { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; overflow-wrap: anywhere; }
 .stats-progression { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stats div { background: var(--surface-2); border-radius: 14px; padding: 10px; text-align: center; }
 .stats dt { font-size: .75rem; color: var(--doux); }

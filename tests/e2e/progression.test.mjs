@@ -209,13 +209,18 @@ test("accessibilité : navigation au clavier, une seule page courante, accordéo
 test("écran d'arrivée unifié : rien avant la première activité, puis chiffres clés et journal des découvertes (ADR 0039)", async () => {
   const vierge = await demarrer({ horloge: true });
   assert.equal(await vierge.page.locator("#chiffres-accueil").isHidden(), true, "aucun zéro affiché à la première visite");
+  assert.equal(await vierge.page.locator("#accueil-indicateurs").isHidden(), true);
   assert.equal(await vierge.page.locator("#journal-accueil").isHidden(), true);
   assert.deepEqual(vierge.erreurs, []);
   await vierge.contexte.close();
 
   const { page, contexte, erreurs } = await demarrer({ horloge: true, progression: {
     version: 1, questions: 3, xp: 140, notions: ["pythagore", "la-cellule"], serie: 2, serieMax: 4, dernierJour: "2026-11-06",
-    badges: [], jours: { "2026-11-06": { q: 1, n: 0, xp: 40 } }, derniereNotion: "pythagore", defiJour: null,
+    badges: [], jours: {
+      "2026-10-07": { q: 1, n: 1, xp: 80 },
+      "2026-10-08": { q: 1, n: 1, xp: 20 },
+      "2026-11-06": { q: 1, n: 0, xp: 40 },
+    }, derniereNotion: "pythagore", defiJour: null,
     decouvertes: {
       notion: { pythagore: { premiere: "2026-11-05", ouvertures: 2 }, "la-cellule": { premiere: "2026-11-02", ouvertures: 1 } },
       jeu: { demineur: { premiere: "2026-11-06", ouvertures: 1 } },
@@ -227,6 +232,8 @@ test("écran d'arrivée unifié : rien avant la première activité, puis chiffr
   assert.equal(await page.locator("#accueil-notions-aide").textContent(), "sur 3 au catalogue");
   assert.equal(await page.locator("#accueil-serie").textContent(), "2 j");
   assert.equal(await page.locator("#accueil-serie-aide").textContent(), "record : 4 j");
+  await page.locator("#accueil-indicateurs").waitFor();
+  assert.deepEqual(await page.locator("#accueil-indicateurs dd").allTextContents(), ["60", "2", "40"]);
   const lignes = page.locator("#journal-liste .journal-entree");
   assert.equal(await lignes.count(), 3);
   assert.deepEqual(await page.locator("#journal-liste strong").allTextContents(), ["Démineur", "Le théorème de Pythagore", "La cellule"], "du plus récent au plus ancien");
