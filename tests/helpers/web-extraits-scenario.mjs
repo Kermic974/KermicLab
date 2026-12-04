@@ -23,7 +23,7 @@ export const SORTIES = {
   },
 };
 
-export async function preparerScenarioExtraits() {
+export async function preparerScenarioExtraits({ scenario = SUJET, question = QUESTION } = {}) {
   _reinitialiser();
   const db = creerD1Complet();
   db.sqlite.exec(`
@@ -44,21 +44,22 @@ export async function preparerScenarioExtraits() {
   const aiSimulee = { async run(_, parametres) {
     const nom = parametres.response_format.json_schema.name;
     modeles.push({ nom, messages: parametres.messages });
-    return { choices: [{ message: { content: JSON.stringify(SORTIES[nom]) }, finish_reason: "stop" }],
+    return { choices: [{ message: { content: JSON.stringify(nom === "reponse_professeur" && scenario.notion !== SUJET.notion
+      ? { ...SORTIES[nom], reponse: "Que sait-on du triangle ?", notions: [scenario.notion] } : SORTIES[nom]) }, finish_reason: "stop" }],
       usage: { completion_tokens: 31, prompt_tokens: 800 } };
   } };
-  async function jouer({ lia = true, corps = {}, jeton = JETON, incident, citation = "parts", corpus = [EXTRAIT] } = {}) {
+  async function jouer({ lia = true, corps = {}, jeton = JETON, incident, citation = "parts", corpus = [EXTRAIT], sourceAdmise, synthese, horloge = () => Date.parse("2026-12-03T00:00:00.000Z") } = {}) {
     const requete = new Request(`https://api.kermiclab.test/api/${lia ? "lia" : "equipe-professorale"}`, {
       method: "POST",
       headers: { "content-type": "application/json", ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
-      body: JSON.stringify({ message: QUESTION, langue: "fr", ...(lia ? { destinataires: ["maths"] } : { agent: PROF, notion: SUJET.notion }), ...corps }),
+      body: JSON.stringify({ message: question, langue: "fr", ...(lia ? { destinataires: ["maths"] } : { agent: PROF, notion: scenario.notion }), ...corps }),
     });
     return jouerRecetteExtraits({
-      requete, db, aiSimulee, scenario: SUJET, corpus,
-      horloge: () => Date.parse("2026-12-03T00:00:00.000Z"),
+      requete, db, aiSimulee, scenario, corpus, sourceAdmise, horloge,
       synthetiser: async (passages) => {
         appelsV2.push(passages);
         if (incident) await incident();
+        if (synthese) return synthese(passages);
         return { reponse: "On peut représenter un huitième avec une part sur huit.", citations: [citation] };
       },
     });

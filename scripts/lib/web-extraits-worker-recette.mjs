@@ -3,14 +3,14 @@ import worker from "../../worker/src/index.js";
 import { compteDeSession } from "../../worker/src/compte-local.js";
 import { AGENTS_EQUIPE } from "../../worker/src/configuration.js";
 import { politiqueDuCompte } from "../../worker/src/web-research.js";
-import { enrichirDepuisExtraitsFictifs } from "./web-extraits-recette.mjs";
+import { enrichirDepuisCorpusRecette } from "./web-extraits-recette.mjs";
 
 /**
- * Joue un vrai parcours Worker en mémoire, puis compose un complément fictif à part.
+ * Joue un vrai parcours Worker en mémoire, puis compose un complément de recette à part.
  * La recette, et non le navigateur ou le modèle, fixe la notion et le niveau du scénario.
  * En cas de refus, la réponse originale (y compris les sources catalogue) est inchangée.
  */
-export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette }) {
+export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, corpus, synthetiser, horloge, origineRecette, sourceAdmise }) {
   // Seules des dépendances locales explicites sont transmises au Worker. Pas d'index, de jeton ou de service externe.
   const env = {
     DB: db, AI: aiSimulee, LLM_ACTIF: "true",
@@ -44,8 +44,8 @@ export async function jouerRecetteExtraits({ requete, db, aiSimulee, scenario, c
   // La requête a été consommée par le Worker, mais ses en-têtes restent lisibles.
   const session = await compteDeSession(requete, env).catch(() => null);
   if (!session) return base;
-  const complement = await enrichirDepuisExtraitsFictifs({
-    contexte: cadre, corpus, synthetiser, horloge,
+  const complement = await enrichirDepuisCorpusRecette({
+    contexte: cadre, corpus, synthetiser, horloge, sourceAdmise,
     catalogue: lia ? donnees.texte : donnees.reponse,
     relirePolitique: async ({ agentId, delegation }) => {
       // La session peut elle aussi avoir expiré ou été révoquée pendant la recette.
