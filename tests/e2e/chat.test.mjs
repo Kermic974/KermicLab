@@ -26,6 +26,33 @@ async function ouvrirConfiguration(page) {
   await page.locator(".profil-carte[data-action=profil]:visible").first().click();
 }
 
+test("démarrage : l’accueil ne charge pas un ancien module Lia sans empreinte", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR" });
+  try {
+    await simulerApi(page);
+    const demandes = [];
+    let ancien = 0;
+    await page.route((url) => url.pathname === "/continuite-lia.js", async (route) => {
+      const url = new URL(route.request().url());
+      demandes.push(url.searchParams.get("v"));
+      if (url.searchParams.has("v")) return route.continue();
+      // Même nom de fichier et ancienne API : reproduit le module périmé servi par un cache navigateur.
+      ancien++;
+      return route.fulfill({ contentType: "text/javascript", body: "export const MAX_TOURS_LIA = 6;" });
+    });
+    await page.goto(serveur.url);
+    assert.ok(ancien === 0, "une URL sans version réutilise le module incompatible");
+    await page.locator("#depart-titre", { hasText: "Par où commencer" }).waitFor({ timeout: 8000 });
+    const entree = await page.locator('script[src^="app.js"]').getAttribute("src");
+    const version = new URL(entree, serveur.url).searchParams.get("v");
+    assert.match(version, /^[a-f0-9]{10}$/);
+    assert.deepEqual(demandes, [version]);
+    await page.locator("#ouvrir-chat").click();
+    assert.equal(await page.locator("#panneau-chat").isVisible(), true);
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});
+
 test("avatar : chat replié, accessible au clavier sur chaque écran, conversation et brouillon conservés", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   const requetes = await simulerApi(page);

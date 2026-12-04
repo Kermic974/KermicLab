@@ -26,6 +26,7 @@ import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
 import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
+import { versionnerModules } from "./lib/versions-modules.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
@@ -305,23 +306,13 @@ console.log(`Blog : ${blog.publies.length} article(s) publié(s) sous /blog/ au 
 console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/, labs sous /labs/ ; API ${apiUrl || "même origine"})`);
 
 /**
- * Ajoute l'empreinte du contenu aux URL des CSS et JS du chat (`style.css?v=…`). Cloudflare Pages les met en cache
- * 4 h dans le navigateur alors que le HTML est revalidé à chaque visite : sans empreinte, une nouvelle page HTML
- * pouvait s'afficher avec l'ancien CSS ou l'ancien JS. Les modules importés passent d'abord, pour que l'empreinte
- * d'app.js change aussi quand seul un module change.
+ * Empreinte du CSS et du graphe JavaScript complet. Versionner seulement certains imports directs permettait
+ * à un module périmé gardé en cache de bloquer tout le démarrage (export manquant).
  */
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
-  const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "labos.js", "trophees.js", "evenements.js", "recommandation.js", "lia.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js", "equipe-professorale.js", "agents.js", "mentions-ui.js"];
-  for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
-  const appSource = await readFile(`${dossier}/app.js`, "utf8");
-  let app = appSource;
-  for (const module of modules) {
-    const avant = app;
-    app = app.replaceAll(`from "./${module}"`, `from "./${module}?v=${versions[module]}"`);
-    if (app === avant) throw new Error(`versionnerRessources : import de ${module} introuvable dans app.js`);
-  }
+  const versions = { "style.css": empreinte(await readFile(`${dossier}/style.css`)) };
+  let app = await readFile(`${dossier}/app.js`, "utf8");
   // Données chargées par app.js (Espace Métiers, ADR 0041 ; repères nationaux, ADR 0044) : leur URL porte aussi l'empreinte de leur contenu.
   for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json", "agents.json", "labs.json", "spheres.json"]) {
     const avant = app;
@@ -329,7 +320,7 @@ async function versionnerRessources(dossier) {
     if (app === avant) throw new Error(`versionnerRessources : chargement de ${donnees} introuvable dans app.js`);
   }
   await writeFile(`${dossier}/app.js`, app);
-  versions["app.js"] = empreinte(app);
+  versions["app.js"] = versions["audience.js"] = await versionnerModules(dossier, ["app.js", "audience.js"]);
   for (const page of (await readdir(dossier)).filter((f) => f.endsWith(".html"))) {
     const source = await readFile(`${dossier}/${page}`, "utf8");
     const html = source.replace(/(href|src)="(style\.css|app\.js|audience\.js)"/g, (tout, attribut, fichier) => `${attribut}="${fichier}?v=${versions[fichier]}"`);
