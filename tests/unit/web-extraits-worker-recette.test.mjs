@@ -1,3 +1,4 @@
+import { sansDureesDiagnosticLia } from "../helpers/diagnostic-lia.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EXTRAIT, PROF, SORTIES, preparerScenarioExtraits } from "../helpers/web-extraits-scenario.mjs";
@@ -48,7 +49,7 @@ for (const lia of [true, false]) {
     assert.deepEqual(appelsV2, [[{ id: EXTRAIT.id, texte: EXTRAIT.texte }]]);
     assert.equal(avecRevocation.statut, 200);
     const sansCompteurs = ({ quota, llm: { quota: quotaLia, ...llm }, ...donnees }) => ({ ...donnees, llm });
-    assert.deepEqual(sansCompteurs(avecRevocation.donnees), sansCompteurs(base.donnees));
+    assert.deepEqual(sansDureesDiagnosticLia(sansCompteurs(avecRevocation.donnees)), sansDureesDiagnosticLia(sansCompteurs(base.donnees)));
     const echanges = (r) => lia ? r.donnees.llm.quota.consommes : r.donnees.quota.utilisees;
     assert.equal(echanges(avecRevocation), echanges(base) + 1, "aucun échange supplémentaire pour la V2");
     const sansAccord = await jouer({ lia });
