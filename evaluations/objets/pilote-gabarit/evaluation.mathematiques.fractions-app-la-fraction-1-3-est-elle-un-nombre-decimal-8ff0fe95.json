@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "comprendre une fraction — entraînement",
+  "experience": {
+    "id": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.mathematiques.comprendre-une-fraction",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.mathematiques.fractions",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/fractions/contenu.json",
+          "anchor": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "fractions"
+    }
+  ]
+}

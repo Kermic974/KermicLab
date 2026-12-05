@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.philosophie.liberte-philosophie-app-laquelle-releve-directement-d-une-liberte-politique-204b49d7",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Analyser une situation de liberté politique et ses limites — entraînement",
+  "experience": {
+    "id": "experience.philosophie.liberte-philosophie-app-laquelle-releve-directement-d-une-liberte-politique-204b49d7",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.philosophie.liberte-philosophie-app-laquelle-releve-directement-d-une-liberte-politique-204b49d7",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.philosophie.analyser-une-situation-de-liberte-politique-et-ses-limites",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.philosophie.liberte-philosophie",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/liberte-philosophie/contenu.json",
+          "anchor": "experience.philosophie.liberte-philosophie-app-laquelle-releve-directement-d-une-liberte-politique-204b49d7:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "liberte-philosophie"
+    }
+  ]
+}

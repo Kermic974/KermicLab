@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.mathematiques.pythagore-app-un-triangle-est-rectangle-les-cotes-de-l-angle-droit-me-d8c01888",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "calculer l hypotenuse — entraînement",
+  "experience": {
+    "id": "experience.mathematiques.pythagore-app-un-triangle-est-rectangle-les-cotes-de-l-angle-droit-me-d8c01888",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.mathematiques.pythagore-app-un-triangle-est-rectangle-les-cotes-de-l-angle-droit-me-d8c01888",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.mathematiques.calculer-l-hypotenuse",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.mathematiques.pythagore",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/pythagore/contenu.json",
+          "anchor": "experience.mathematiques.pythagore-app-un-triangle-est-rectangle-les-cotes-de-l-angle-droit-me-d8c01888:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "pythagore"
+    }
+  ]
+}

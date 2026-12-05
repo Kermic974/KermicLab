@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Prévoir le nombre de cellules obtenues après des mitoses successives — défi",
+  "experience": {
+    "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
+    "version": 2
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
+        "version": 2
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.svt.prevoir-le-nombre-de-cellules-obtenues-apres-des-mitoses-successives",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.svt.adn-et-division-cellulaire",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+          "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "adn-et-division-cellulaire"
+    }
+  ]
+}

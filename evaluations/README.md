@@ -26,6 +26,8 @@ Les définitions commencent en draft, sans extension implicite de la dérogation
 
 ## Suite et limites
 
+Les [premières définitions candidates S7-C](../docs/evaluation/gabarit-pilote-s7.md) couvrent 51 des 56 exercices du gabarit dans les sept fiches JSON du pilote. Leurs références S4, S6 et méthodes V1 sont exactes. Les cinq exercices sans cible diagnostique adaptée restent ouverts. Ces premières révisions suivent le statut `draft` exigé par S7-01, avant revue et activation.
+
 S7-C doit réutiliser le correcteur dans les producteurs réels, fournir les expériences/ancres/mappings du pilote S6, respecter le pont v1, produire des observations qualifiées et couvrir les autres unités publiques. Les ressources non évaluables sont classées explicitement. Le comportement des saisies invalides/non finies, des aides, du clavier, des feedbacks et des pages manuelles doit être qualifié dans cette intégration ; le test du correcteur contre les réponses JSON préparées ne le remplace pas.
 
 S7-D doit établir le bilan de couverture, les revues humaines, le build reproductible et les preuves du déploiement/production. Un PASS avec zéro définition ne clôture aucun de ces lots. Les agrégats V0 ne deviennent pas des tentatives reconstituées et ne reçoivent pas une maîtrise MicroSkill par défaut.

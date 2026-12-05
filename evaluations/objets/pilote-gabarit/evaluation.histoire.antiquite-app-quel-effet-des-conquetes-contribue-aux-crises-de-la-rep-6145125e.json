@@ -1,0 +1,65 @@
+{
+  "id": "evaluation.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Expliquer le passage de la République à l’Empire — entraînement",
+  "experience": {
+    "id": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.histoire.expliquer-le-passage-de-la-republique-a-l-empire",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.histoire.antiquite",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/antiquite/contenu.json",
+          "anchor": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "antiquite"
+    }
+  ]
+}

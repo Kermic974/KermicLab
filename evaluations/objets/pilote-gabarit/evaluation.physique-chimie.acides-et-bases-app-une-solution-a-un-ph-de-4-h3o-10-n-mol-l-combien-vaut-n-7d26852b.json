@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-4-h3o-10-n-mol-l-combien-vaut-n-7d26852b",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Calculer le pH à partir de la concentration en ions oxonium — entraînement",
+  "experience": {
+    "id": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-4-h3o-10-n-mol-l-combien-vaut-n-7d26852b",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-4-h3o-10-n-mol-l-combien-vaut-n-7d26852b",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.physique-chimie.calculer-le-ph-depuis-la-concentration-en-ions-h3o",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.physique-chimie.acides-et-bases",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/acides-et-bases/contenu.json",
+          "anchor": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-4-h3o-10-n-mol-l-combien-vaut-n-7d26852b:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "acides-et-bases"
+    }
+  ]
+}
