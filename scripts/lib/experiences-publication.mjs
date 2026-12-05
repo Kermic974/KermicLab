@@ -26,7 +26,7 @@ function sourcesObjet(o, resultat = []) {
  * Contrôle sémantique du manifeste dans un snapshot déjà vérifié du dépôt.
  * Les trois vérificateurs sont des implémentations internes du contrôleur Git,
  * jamais des options déclarées dans le manifeste. Ils doivent confirmer les
- * documents archivés, la conservation réelle et l'inventaire complet de l'entrée.
+ * documents archivés, la conservation réelle et l'inventaire complet du lot.
  * L'absence d'un vérificateur interdit l'export ; aucun fallback n'est ajouté.
  */
 export async function controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures,
@@ -47,7 +47,7 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
   }
   const entrees = new Set(), unites = new Set(), autorisations = new Map(), references = [];
   for (const e of manifeste.entries) {
-    const k = cle(e), historique = inventaire.get(k), objets = [];
+    const k = cle(e), historique = inventaire.get(k);
     exiger(!entrees.has(k), "entrée publiée en double : " + k); entrees.add(k);
     const sourcesPubliees = new Set();
     for (const u of e.units) {
@@ -68,7 +68,7 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
           sourcePaths: [...new Set([...historique.sources.map(s => s.path), ...(f?.adoption?.status === "adopted" ? f.paths || [] : [])])] });
       }
       for (const s of sourcesObjet(o)) sourcesPubliees.add(cleSource(s));
-      objets.push(o); references.push(u.experience);
+      references.push(u.experience);
     }
     const exclusions = new Set();
     for (const x of e.exclusions) {
@@ -77,7 +77,8 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
       exclusions.add(s);
       exiger(await verifierDocument(x.review.source, x.review.revision) === true, "revue d'exclusion non vérifiée : " + s);
     }
-    exiger(await verifierCouverture({ entree: e, entreeHistorique: historique || null, objets }) === true, "couverture réelle non démontrée : " + k);
   }
+  exiger(await verifierCouverture({ entrees: manifeste.entries, perimetre, experiences, fermetures,
+    revisionInventaires: manifeste.adoption.revision }) === true, "couverture réelle du lot non démontrée.");
   return construireIndexExperiences({ references, experiences, cibles, fermetures, autorisations });
 }

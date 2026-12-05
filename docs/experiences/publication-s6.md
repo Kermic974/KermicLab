@@ -20,7 +20,7 @@ La forme interne d'une autorisation est `{kind: "legacy-review", definitionSha25
 
 `experiences/schemas/publication.schema.json` distingue l'adoption du manifeste, les entrées `fiche`/`lab`, les unités S6 exactes et les exclusions. Une unité historique `legacy-review` exige une justification documentaire ; `validated` n'est pas une permission pour publier une définition d'un autre statut. Une adoption déclarée exige une référence à un commit de preuve ; le contrôle du document et de son autorité reste du ressort du contrôleur Git. Une exclusion exige une source précise, un motif et une référence de revue avec révision. Une entrée vide ne simule pas une couverture ; un manifeste vide est représentable pour un index sans publication.
 
-Les deux tests de schéma couvrent ces formes et les refus de propriétés inconnues, état individuel, permission `allowDraft`, version `latest`, adoption sans preuve et exclusion sans source. La conformité de forme ne prouve ni l'adoption ni la couverture. Les doublons sémantiques d'entrée/unité et les contradictions entre publication et exclusion doivent encore être traités par le contrôleur.
+Les tests de schéma couvrent ces formes et les refus de propriétés inconnues, état individuel, permission `allowDraft`, version `latest`, adoption sans preuve et exclusion sans source. Le contrôleur vérifie ensuite les doublons sémantiques, les contradictions et la couverture.
 
 ## Contrôle sémantique et documents archivés
 
@@ -42,10 +42,18 @@ Pour la fermeture ES `circle-runtime@1`, la conservation appelle `experiences-as
 
 Les deux livrables `index.html` et `versions/v1.4/standalone.html` doivent correspondre à leurs archives et avoir la même empreinte LF. Les entrées sont comparées à la révision historique, avec les ajouts d'ancres des leçons et l'incrément de version 1.4.0 à 1.4.1. Le contrôle réutilise le type et les chemins transmis par le contrôleur des fermetures. La commande `python3 scripts/build-standalone.py --check` reste la preuve de reproduction locale. La qualification navigateur et l'adoption humaine restent distinctes du relevé technique.
 
+## Couverture exacte du pilote
+
+`creerVerificateurCouverturePilote({ lecteur })` fournit le contrôle de couverture à `controlerPublicationExperiences`. Le contrôleur lui soumet le lot entier, y compris si le manifeste est vide. En publication, les six inventaires sont lus à la révision de la preuve d'adoption déclarée et vérifiée. Le lecteur exige un blob Git régulier pour chacun et compare la copie de travail après normalisation LF. Le contrôle technique peut être exécuté sur le SHA de préparation, indépendamment de la procédure d'adoption.
+
+Les inventaires recoupent 314 définitions canoniques sur 10 fiches et le lab solaire. Le cercle catalogue et le cercle autonome partagent l'entrée historique `fiche:trigo-cercle`, avec 18 et 26 unités respectivement. Les références restent dans les inventaires existants. Le contrôle vérifie leurs révisions, leur rattachement à la fiche ou au lab de l'annexe et leurs liens avec les fermetures préparées. Il refuse toute entrée ou définition du pilote omise, ajoutée, déplacée ou périmée.
+
+Ce relevé n'atteste aucune exclusion unitaire. Les inventaires signalent les agrégats de jeu et de sauvegarde (records, XP, badges et progression), ainsi que les onglets self-test inactifs des pages manuelles et du lab solaire. Les deux meilleurs scores du cercle autonome relèvent aussi des agrégats. Ces éléments restent distingués des unités pédagogiques actives, dont les cinq questions de la mission solaire. Un futur retrait d'unité demandera une source exacte, un motif et une revue archivés avant d'être reconnu par le contrôle.
+
 ## Raccordement restant à livrer
 
-L'inventaire réel des unités et exclusions motivées, les preuves de couverture et les correspondances historiques, les diagnostics S5, le branchement au build et les scénarios réels du pilote restent requis. Le contrôleur doit d'abord refuser toute erreur structurelle, sémantique ou historique du corpus, notamment les cycles et invariants de composition ou de variante. Le rapport et les Map doivent provenir du même snapshot contrôlé du dépôt.
+Les correspondances historiques, les diagnostics S5, le manifeste de publication et le branchement au build restent requis. Le rapport et les Map doivent provenir du même snapshot contrôlé du dépôt. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles et invariants de composition ou de variante.
 
-L'export public ne sera activé qu'avec les adoptions et justifications applicables. Les tests synthétiques du module ne certifient ni les 314 candidats ni leur éligibilité publique. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
+L'export public reste soumis aux adoptions et justifications applicables. La portée du contrôle de couverture s'arrête aux six inventaires du pilote sur cette révision. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
 
-English summary: implement exact publication selection and deterministic projection, with explicit historical authorization context. Manifest/proof loading, build integration and public qualification remain pending.
+English summary: exact publication selection, deterministic projection, archived source evidence and the pilot coverage check are prepared. Publication manifest, build integration and public qualification remain pending.

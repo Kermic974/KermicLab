@@ -25,12 +25,21 @@ test("publication S6 : preuves explicites avant sélection, sans promotion de re
   x.verifierCompatibilite = async ({ objet, entreeHistorique, fermeture }) => {
     assert.equal(objet.provenance.migration.slug, entreeHistorique.id); assert.equal(fermeture, null); return true;
   };
-  x.verifierCouverture = async ({ entree, entreeHistorique, objets }) => {
-    assert.equal(entree.id, entreeHistorique.id); assert.equal(objets.length, 1); return true;
+  x.verifierCouverture = async ({ entrees, perimetre, experiences, revisionInventaires }) => {
+    assert.equal(entrees[0].id, perimetre.entries[0].id); assert.equal(experiences.size, 1);
+    assert.equal(revisionInventaires, revision);
+    return true;
   };
   const index = await controlerPublicationExperiences(x);
   assert.equal(index.experiences.length, 1); assert.equal(index.experiences[0].status, "review");
   assert.deepEqual(appels, [[doc, revision], [doc, revision]]);
+});
+
+test("publication S6 : un manifeste vide reste soumis au contrôle de couverture du lot", async () => {
+  const x = contexte();
+  x.manifeste.entries = [];
+  x.verifierCouverture = async ({ entrees }) => { assert.deepEqual(entrees, []); return false; };
+  await assert.rejects(controlerPublicationExperiences(x), /couverture réelle/);
 });
 
 test("publication S6 : aucun contrôle de preuve absent ou non concluant n'est un PASS", async () => {

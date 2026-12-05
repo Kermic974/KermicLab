@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { extraireSectionDocumentaire } from "./experiences-sources.mjs";
 import { estFichierAssemblageCercle } from "./experiences-assemblage-cercle.mjs";
+import { estInventairePilote } from "./experiences-publication-couverture.mjs";
 
 const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const revisionExacte = r => typeof r === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(r);
@@ -82,6 +83,10 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
     listerTraductionsCercle,
     async lireFichierAssemblageCercle(path, r = null) {
       if (!estFichierAssemblageCercle(path)) throw new Error("Fichier hors de l'assemblage du cercle.");
+      return r === null ? lireCourant(path) : lireArchive(path, r);
+    },
+    async lireInventairePilote(path, r = null) {
+      if (!estInventairePilote(path)) throw new Error("Fichier hors des inventaires du pilote S6.");
       return r === null ? lireCourant(path) : lireArchive(path, r);
     },
     async lireSourceArchive(path, r) {
