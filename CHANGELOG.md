@@ -10,8 +10,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
   modes secondaires des Labs repliés, résultats Métiers avant la carte, prochaine étape de progression,
   accès directs aux enfants et aux classes, navigation commune du blog, de l’équipe et de la feuille de route.
 
-- **Discussions** : liste des fils à gauche sur ordinateur et navigation entre liste et fil sur mobile.
-  La saisie reste sous les messages et chaque fil garde son historique et ses sources.
+- **Discussions** : liste compacte des fils avec Lia épinglée, bouton de nouvelle conversation et navigation
+  entre liste et fil sur mobile. Le bouton @ utilise la saisie à mentions existante et les mentions reconnues
+  ressortent dans les messages. L’onglet Ressources regroupe les sources citées dans le fil.
 
 - **Accueil et navigation** : sur grand écran, les accès Famille et Classes côtoient le suivi de progression.
   Les raccourcis sont à gauche de l’activité suggérée et l’accès aux discussions à droite. « Tes 30 derniers jours »

@@ -1527,6 +1527,40 @@ test("@mentions : liste au clavier, destinataires affichés et envoyés, texte s
   await contexte.close();
 });
 
+test("Discussions : le bouton @ et la saisie adressent le message aux agents choisis", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  try {
+    const requetes = await simulerApi(page);
+    await page.goto(`${serveur.url}/#conversations`);
+    const ecran = page.locator("#conversations");
+    const champ = ecran.locator("#question-accueil");
+    const suggestions = ecran.locator("#formulaire-accueil .mentions-liste");
+    await champ.waitFor();
+    await page.waitForLoadState("networkidle");
+    assert.equal(await ecran.locator("select").count(), 0, "le choix d'agent se fait dans la saisie");
+
+    await ecran.locator("#discussions-mention").click();
+    await suggestions.waitFor();
+    assert.equal(await champ.inputValue(), "@");
+    await champ.pressSequentially("professeurs");
+    await suggestions.locator("[data-mention=professeurs]").click();
+    await champ.pressSequentially("et @ori");
+    await suggestions.locator("[data-mention=orientation]").waitFor();
+    await champ.press("Enter");
+    assert.equal(await champ.inputValue(), "@professeurs et @orientation ");
+    assert.equal(requetes.length, 0, "Entrée choisit la mention sans envoyer");
+
+    await champ.pressSequentially("comment réviser ?");
+    await champ.press("Enter");
+    await ecran.locator("#fil li", { hasText: "Réponse simple." }).waitFor();
+    assert.deepEqual(requetes[0].destinataires, ["orientation", "professeurs"]);
+    assert.equal(requetes[0].message, "et comment réviser ?");
+    await ecran.locator(".fil-entree[data-fil=lia]").click();
+    assert.deepEqual(await ecran.locator(".fil-messages .moi .mention-texte").allTextContents(), ["@professeurs", "@orientation"]);
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});
+
 test("Modérateur : bulle à son nom, numéros d'aide en liens d'appel, silencieux sinon", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 390, height: 844 } });
   await simulerApi(page);
@@ -1571,28 +1605,35 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await page.fill("#question-accueil", "c'est quoi le sinus ?");
   await page.press("#question-accueil", "Enter");
   await page.locator("#fil li.maquette").waitFor({ state: "attached" });
-  // La question et le journal sont côte à côte sous l'équipe disponible.
+  // La question et le journal sont côte à côte ; l'équipe est accessible dans la colonne du journal.
   const ecran = page.locator("#conversations");
   await ecran.waitFor();
   assert.equal(new URL(page.url()).hash, "#conversations");
   const equipe = ecran.locator("#hub-lia");
   await equipe.waitFor();
-  const [boiteEquipe, boiteListe, boiteChat] = await Promise.all([
-    equipe.boundingBox(), ecran.locator("#messagerie-fils").boundingBox(), ecran.locator(".discussions-tete").boundingBox()
+  const [boiteListe, boiteChat] = await Promise.all([
+    ecran.locator("#messagerie-fils").boundingBox(), ecran.locator(".discussions-tete").boundingBox()
   ]);
   assert.ok(boiteListe.x + boiteListe.width <= boiteChat.x, "le journal est à gauche du chat");
   assert.ok(Math.abs(boiteListe.y - boiteChat.y) <= 1, "le journal et le chat sont sur la même rangée");
-  assert.ok(boiteEquipe.y + boiteEquipe.height <= boiteListe.y, "l'équipe est au-dessus de la rangée");
-  assert.ok(Math.abs(boiteEquipe.x - boiteListe.x) <= 1
-    && Math.abs(boiteEquipe.x + boiteEquipe.width - boiteChat.x - boiteChat.width) <= 1, "l'équipe couvre la largeur des deux cartes");
+  assert.equal(await ecran.locator("#messagerie-fils #hub-lia").count(), 1);
+  assert.equal(await equipe.evaluate((panneau) => panneau.open), false, "l'équipe est repliée au départ");
   const fils = ecran.locator(".fil-entree");
-  assert.deepEqual(await fils.evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia", "prof-cm2"], "le plus récent en tête");
+  assert.deepEqual(await fils.evaluateAll((l) => l.map((b) => b.dataset.fil)), ["lia", "prof-cm2"], "Lia reste épinglée");
   assert.equal(await fils.first().getAttribute("aria-current"), "true");
   const messages = ecran.locator(".fil-messages > li");
   assert.equal(await messages.count(), 2);
   assert.match(await messages.nth(1).textContent(), /Le cercle trigonométrique/);
+  const echange = ecran.locator("#discussions-onglet-echange");
+  const ressources = ecran.locator("#discussions-onglet-ressources");
+  await ressources.click();
+  assert.equal(await ressources.getAttribute("aria-selected"), "true");
+  await ecran.locator("#discussions-ressources-corps").getByText("Le cercle trigonométrique", { exact: true }).waitFor();
+  await ressources.press("ArrowLeft");
+  assert.equal(await echange.getAttribute("aria-selected"), "true");
   const audit = messages.nth(1).locator("details.audit");
-  await ecran.locator(".messagerie-archive > summary").click();
+  const archive = ecran.locator(".messagerie-archive");
+  if (!await archive.evaluate((panneau) => panneau.open)) await archive.locator(":scope > summary").click();
   await audit.locator("summary").click();
   assert.match(await audit.textContent(), /Page du catalogue/);
   assert.match(await audit.textContent(), /Aucun : réponse tirée des pages/);
@@ -1620,10 +1661,15 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await capturer(page, "conversations-1280");
   await page.setViewportSize({ width: 360, height: 760 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "pas de débordement à 360 px");
-  assert.ok((await equipe.boundingBox()).y < (await ecran.locator(".question-accueil").boundingBox()).y, "l'équipe est au-dessus du chat sur mobile");
+  assert.equal(await equipe.isHidden(), true, "la colonne de gauche est repliée pendant la lecture");
   await capturer(page, "conversations-360");
   await page.click("#messagerie-retour");
-  assert.equal(await equipe.isHidden(), true, "le journal mobile s'affiche seul");
+  assert.equal(await ecran.locator(".discussions-tete").isHidden(), true, "le journal mobile s'affiche seul");
+  assert.equal(await equipe.isVisible(), true);
+  await ecran.locator("#nouvelle-conversation-accueil").click();
+  await ecran.locator("#question-accueil").waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "question-accueil");
+  await page.click("#messagerie-retour");
   await fils.first().click();
   await ecran.locator(".fil-entete h3").waitFor();
   await page.click("#messagerie-retour");
@@ -1631,7 +1677,7 @@ test("Mes conversations : fil de Lia avec trace d'audit, reprise de l'équipe, e
   await page.click("#conversations-effacer-tout");
   await page.click("#conversations-effacer-tout");
   assert.equal(await ecran.locator(".fil-entree").count(), 0);
-  assert.equal(await ecran.locator("#conversations-corps .doux").first().isVisible(), true);
+  assert.equal(await ecran.getByText("Aucun fil pour l’instant.").isVisible(), true);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

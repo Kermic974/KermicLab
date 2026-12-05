@@ -393,7 +393,7 @@ test("charte graphique : le thème choisi dans le back-office recolore le site, 
   const lagon = await accentDuSite();
   assert.notEqual(lagon, "#3d4fd6");
   assert.match(lagon, /^#[0-9a-f]{6}$/);
-  assert.notEqual(await page.locator("#formulaire-accueil button").evaluate((b) => getComputedStyle(b).backgroundColor), "rgb(61, 79, 214)", "le bouton prend la couleur du thème");
+  assert.notEqual(await page.locator('#formulaire-accueil button[type="submit"]').evaluate((b) => getComputedStyle(b).backgroundColor), "rgb(61, 79, 214)", "le bouton d’envoi prend la couleur du thème");
   await capturer(page, "accueil-theme-lagon");
   await page.click("#bascule-theme");
   const sombre = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());

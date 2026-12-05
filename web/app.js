@@ -4834,6 +4834,7 @@ function incrusterFil() {
   fermerChat();
   $("#conversations").removeAttribute("data-liste-mobile");
   $("#conversations").removeAttribute("data-archive");
+  selectionnerOngletDiscussions();
   if (!hote.contains($("#fil"))) hote.prepend($("#fil"));
   hote.hidden = false;
 }
@@ -4991,10 +4992,25 @@ function basculerPleinEcran(actif = !$("#panneau-chat").classList.contains("plei
   fil.scrollTop = fil.scrollHeight;
 }
 
+/** Préserve le texte du message et distingue seulement les @mentions présentes dans le registre. */
+function paragrapheDiscussion(texte) {
+  const mentions = etat.agents ? agentsModule.mentionsReconnues(texte, etat.agents) : [];
+  if (!mentions.length) return element("p", { classe: "texte", texte });
+  const p = element("p", { classe: "texte" });
+  let position = 0;
+  for (const { debut, fin } of mentions) {
+    p.append(document.createTextNode(texte.slice(position, debut)),
+      element("span", { classe: "mention-texte", texte: texte.slice(debut, fin) }));
+    position = fin;
+  }
+  p.append(document.createTextNode(texte.slice(position)));
+  return p;
+}
+
 function ajouterQuestion(question) {
   for (const bloc of document.querySelectorAll("#fil .complement-web-v2")) bloc.remove();
   const { li, bulle } = creerMessage({ moi: true });
-  bulle.append(element("p", { classe: "texte", texte: question }));
+  bulle.append(etat.ecran === "conversations" ? paragrapheDiscussion(question) : element("p", { classe: "texte", texte: question }));
   defiler(li);
 }
 
@@ -6337,6 +6353,7 @@ async function chargerAgents() {
   // Une mention saisie avant le chargement est reconnue dès qu'il arrive.
   for (const m of etat.saisiesMentions) m.rafraichir();
   rendreHub();
+  if (etat.ecran === "conversations") rendreConversations();
 }
 
 /* ---------- Hub Lia & 12 univers (ADR 0050, lot G) ---------- */
@@ -6367,7 +6384,7 @@ function rendreUnivers() {
   $("#univers-accueil").hidden = false;
 }
 
-/** Équipe disponible (agents mentionnables), en haut de l'onglet Discussions (ADR 0050 §8). */
+/** Équipe disponible dans la liste des discussions (ADR 0050 §8). */
 function rendreHub() {
   const zone = $("#hub-equipe");
   if (!zone) return;
@@ -6378,6 +6395,8 @@ function rendreHub() {
     if (a.type === "agent") b.append(avatarAuteur(a.id));
     b.append(element("span", { texte: a.nom ?? a.id }));
     b.addEventListener("click", () => {
+      $("#conversations").removeAttribute("data-liste-mobile");
+      selectionnerOngletDiscussions();
       // Un agent s'ouvre en mode immersif (ADR 0050 §9) ; un groupe insère seulement sa mention.
       if (a.type === "agent") { entrerImmersion(a.id); return; }
       const champ = $("#question-accueil");
@@ -6458,7 +6477,10 @@ function entrerImmersion(id) {
   if (!fiche) return;
   etat.agentImmersif = id;
   if (etat.ecran !== "conversations") naviguer("conversations");
+  $("#conversations").removeAttribute("data-liste-mobile");
+  selectionnerOngletDiscussions();
   rendreImmersion();
+  rendreTitreDiscussions();
   const champ = $("#question-accueil");
   if (!champ.value.startsWith(`@${fiche.mention} `)) champ.value = `@${fiche.mention} `;
   champ.dispatchEvent(new Event("input", { bubbles: true }));
@@ -6471,6 +6493,7 @@ function quitterImmersion() {
   const champ = $("#question-accueil");
   if (fiche && champ.value.startsWith(`@${fiche.mention}`)) { champ.value = champ.value.slice(fiche.mention.length + 1).trimStart(); champ.dispatchEvent(new Event("input", { bubbles: true })); }
   rendreImmersion();
+  rendreTitreDiscussions();
   champ.focus({ preventScroll: true });
 }
 
@@ -6527,6 +6550,7 @@ function enregistrerFil(filId, messages) {
   const date = new Date().toISOString();
   // Discussions (ADR 0050 §8) : le fil qui vient d'avancer s'ouvre sous la question.
   etat.filOuvert = filId;
+  $("#conversations").removeAttribute("data-nouveau");
   sauverConversations(conversations.ajouter(etat.conversations, filId, messages.map((m) => ({ ...m, date }))));
 }
 
@@ -6549,6 +6573,68 @@ const horodatageMessage = (iso) => {
   try { return new Intl.DateTimeFormat(etat.langue, { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return iso; }
 };
 
+/** Les sources de l'audit sont normalisées par conversations.js avant d'être affichées. */
+function listeSourcesConversations(sources) {
+  const liste = element("ul", { classe: "audit-sources" });
+  for (const src of sources) {
+    const item = element("li");
+    const notion = src.id ? etat.registre.trouver(src.id) : null;
+    if (notion) {
+      const b = element("button", { classe: "lien-fleche", texte: src.titre ?? notion.titre, attributs: { type: "button" } });
+      b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
+      item.append(b);
+    } else if (src.type === "metier" && src.id) {
+      const b = element("button", { classe: "lien-fleche", texte: src.titre ?? src.id, attributs: { type: "button" } });
+      b.addEventListener("click", () => void ouvrirMetierDepuisChat(src.id));
+      item.append(b);
+    } else if (src.url) item.append(element("a", { texte: src.titre ?? src.url, attributs: { href: src.url, rel: "noopener noreferrer", target: "_blank" } }));
+    else item.textContent = src.titre ?? src.id;
+    liste.append(item);
+  }
+  return liste;
+}
+
+function rendreRessourcesDiscussions(fil) {
+  const zone = $("#discussions-ressources-corps");
+  const sources = new Map();
+  for (const message of [...(fil?.messages ?? [])].reverse()) {
+    for (const source of message.audit?.sources ?? []) {
+      const cle = source.id ? `${source.type}:${source.id}` : source.url;
+      if (!sources.has(cle)) sources.set(cle, source);
+    }
+  }
+  if (!sources.size) {
+    zone.replaceChildren(element("p", { classe: "doux", cle: "discussionsRessourcesVides" }));
+    return;
+  }
+  const liste = listeSourcesConversations(sources.values());
+  liste.classList.add("discussions-sources");
+  zone.replaceChildren(liste);
+}
+
+function selectionnerOngletDiscussions(onglet = $("#discussions-onglet-echange"), { focus = false } = {}) {
+  for (const bouton of [$("#discussions-onglet-echange"), $("#discussions-onglet-ressources")]) {
+    const actif = bouton === onglet;
+    bouton.setAttribute("aria-selected", String(actif));
+    bouton.tabIndex = actif ? 0 : -1;
+    document.getElementById(bouton.getAttribute("aria-controls")).hidden = !actif;
+  }
+  if (focus) onglet.focus({ preventScroll: true });
+}
+
+function brancherOngletsDiscussions() {
+  const onglets = [$("#discussions-onglet-echange"), $("#discussions-onglet-ressources")];
+  for (const [index, onglet] of onglets.entries()) {
+    onglet.addEventListener("click", () => selectionnerOngletDiscussions(onglet));
+    onglet.addEventListener("keydown", (e) => {
+      const suivant = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[e.key];
+      if (!Number.isInteger(suivant)) return;
+      e.preventDefault();
+      selectionnerOngletDiscussions(onglets[suivant], { focus: true });
+    });
+  }
+}
+
 /** Détail d'audit d'une réponse, replié : agent, type, sources, modèle, consultations, modération, quota. */
 function detailAudit(audit, date) {
   const details = element("details", { classe: "audit" });
@@ -6564,21 +6650,7 @@ function detailAudit(audit, date) {
   ligne("conversationsAuditAgent", nomAgent(audit.agent));
   ligne("conversationsAuditDate", horodatageMessage(date));
   ligne("conversationsAuditType", t(`conversationsType_${audit.type}`));
-  if (audit.sources.length) {
-    const liste = element("ul", { classe: "audit-sources" });
-    for (const src of audit.sources) {
-      const item = element("li");
-      const notion = src.id ? etat.registre.trouver(src.id) : null;
-      if (notion) {
-        const b = element("button", { classe: "lien-fleche", texte: src.titre ?? notion.titre, attributs: { type: "button" } });
-        b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
-        item.append(b);
-      } else if (src.url) item.append(element("a", { texte: src.titre ?? src.url, attributs: { href: src.url, rel: "noopener", target: "_blank" } }));
-      else item.textContent = src.titre ?? src.id;
-      liste.append(item);
-    }
-    ligne("conversationsAuditSources", liste);
-  }
+  if (audit.sources.length) ligne("conversationsAuditSources", listeSourcesConversations(audit.sources));
   ligne("conversationsAuditDestinataires", audit.destinataires.map((id) => `@${id}`));
   ligne("conversationsAuditConsultes", audit.consultes.map(nomAgent));
   ligne("conversationsAuditModeration", audit.moderation ? t(`conversationsModeration_${audit.moderation}`) : null);
@@ -6594,6 +6666,14 @@ function avatarAuteur(id) {
   if (id === "lia") return avatarLia();
   const portrait = libelleMention({ type: "agent", id }).portrait;
   return portrait ? element("img", { classe: "avatar avatar-agent", attributs: { src: portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : element("span", { classe: "avatar" });
+}
+
+function rendreTitreDiscussions() {
+  const agent = etat.agentImmersif || etat.filOuvert || "lia";
+  $("#discussions-avatar").replaceChildren(avatarAuteur(agent));
+  $("#question-accueil-titre").textContent = agent !== "lia"
+    ? nomAgent(agent)
+    : etat.filOuvert ? t("discussionsLiaEquipe") : t("questionAccueilTitre");
 }
 
 /** Continuer un fil : Lia dans le chat ; un autre agent, dans le chat avec sa mention prête. */
@@ -6618,32 +6698,40 @@ function rendreConversations() {
   const corps = $("#conversations-corps");
   if (!corps) return;
   const fils = conversations.resume(etat.conversations);
-  if (!fils.some((f) => f.id === etat.filOuvert)) etat.filOuvert = fils[0]?.id ?? null;
-  const liste = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("conversationsListe") } });
+  if (!$("#conversations").hasAttribute("data-nouveau") && !fils.some((f) => f.id === etat.filOuvert)) {
+    etat.filOuvert = fils[0]?.id ?? null;
+  }
+  rendreTitreDiscussions();
+  const epingles = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("discussionsEpinglees") } });
+  const recents = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("discussionsRecentes") } });
   for (const f of fils) {
     const item = element("li");
     const b = element("button", { classe: "fil-entree", attributs: { type: "button", "aria-current": String(f.id === etat.filOuvert), "data-fil": f.id } });
     const textes = element("span", { classe: "fil-textes" });
-    textes.append(element("strong", { texte: nomAgent(f.id) }), element("span", { classe: "doux petit", texte: `${f.auteur === "moi" ? `${t("vous")} : ` : ""}${f.apercu}` }),
-      element("span", { classe: "doux petit", texte: t("conversationsResume", { n: f.nombre, date: horodatageMessage(f.date) }) }));
+    const date = new Date(f.date);
+    const optionsDate = progression.jourLocal(date) === progression.jourLocal() ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" };
+    textes.append(element("strong", { texte: nomAgent(f.id) }),
+      element("time", { classe: "doux", texte: date.toLocaleString(etat.langue, optionsDate), attributs: { datetime: f.date, title: horodatageMessage(f.date) } }),
+      element("span", { classe: "doux petit fil-dernier-message", texte: `${f.auteur === "moi" ? `${t("vous")} : ` : ""}${f.apercu}` }));
     b.append(avatarAuteur(f.id), textes);
     b.addEventListener("click", () => {
+      if (etat.agentImmersif) quitterImmersion();
       etat.filOuvert = f.id;
+      $("#conversations").removeAttribute("data-nouveau");
       $("#conversations").removeAttribute("data-liste-mobile");
       $("#conversations").setAttribute("data-archive", "");
+      selectionnerOngletDiscussions();
       rendreConversations();
       $("#question-accueil-titre").focus({ preventScroll: true });
     });
     item.append(b);
-    liste.append(item);
+    (f.id === "lia" ? epingles : recents).append(item);
   }
   const detail = element("section", { classe: "fil-detail", attributs: { "aria-live": "polite" } });
   const fil = etat.conversations.fils.find((f) => f.id === etat.filOuvert);
+  rendreRessourcesDiscussions(fil);
   if (!fil) {
-    detail.append(element("p", { classe: "doux", cle: "conversationsVide" }));
-    const commencer = element("button", { classe: "bouton", cle: "conversationsCommencer", attributs: { type: "button" } });
-    commencer.addEventListener("click", () => continuerFil("lia"));
-    detail.append(commencer);
+    detail.append(element("p", { classe: "doux", cle: "discussionsNouvelleInvite" }));
   } else {
     const entete = element("div", { classe: "fil-entete" });
     entete.append(avatarAuteur(fil.id), element("h3", { texte: nomAgent(fil.id) }));
@@ -6661,7 +6749,7 @@ function rendreConversations() {
       const li = element("li", { classe: `message ${m.auteur === "moi" ? "moi" : "assistant"} agent-${m.auteur}` });
       if (m.auteur !== "moi") li.append(avatarAuteur(m.auteur));
       const bulle = element("div", { classe: "bulle" });
-      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), element("p", { classe: "texte", texte: m.texte }),
+      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), paragrapheDiscussion(m.texte),
         element("time", { classe: "doux petit", texte: horodatageMessage(m.date), attributs: { datetime: m.date } }));
       if (m.audit) bulle.append(detailAudit(m.audit, m.date));
       li.append(bulle);
@@ -6669,7 +6757,15 @@ function rendreConversations() {
     }
     detail.append(entete, messages);
   }
-  corps.replaceChildren(fils.length ? liste : element("p", { classe: "doux", cle: "conversationsVide" }), blocDonneesConversations());
+  const groupes = [[epingles, "discussionsEpinglees"], [recents, "discussionsRecentes"]]
+    .filter(([liste]) => liste.childElementCount)
+    .map(([liste, cle]) => {
+      const groupe = element("section", { classe: "fils-groupe" });
+      groupe.append(element("h3", { cle }), liste);
+      return groupe;
+    });
+  if (!groupes.length) groupes.push(element("p", { classe: "doux petit", cle: "discussionsFilsVides" }));
+  corps.replaceChildren(...groupes, blocDonneesConversations());
   const historique = $("#messagerie-historique");
   if (fil) {
     const panneau = element("details", { classe: "messagerie-archive" });
@@ -7964,6 +8060,7 @@ async function demarrer() {
   chargerConversations();
   etat.suivi = suivi.charger(stockage());
   etat.carnet = carnetModule.charger(stockage());
+  brancherOngletsDiscussions();
   brancherTrophees();
   brancherMessagesLabos();
   brancherFichierProgression();
@@ -8063,7 +8160,7 @@ async function demarrer() {
   });
 
   // Discussions reprend le même fil que le chat flottant et garde la saisie sous les messages.
-  const mentionsAccueil = brancherMentions($("#question-accueil"), optionsMentions());
+  const mentionsAccueil = brancherMentions($("#question-accueil"), { ...optionsMentions(), bouton: $("#discussions-mention") });
   etat.saisiesMentions.push(mentionsAccueil);
   $("#formulaire-accueil").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -8078,18 +8175,31 @@ async function demarrer() {
   });
   // En capture : le fil est en place avant que la puce n'envoie sa question.
   $("#puces-accueil").addEventListener("click", (e) => { if (e.target.closest(".puce") && !etat.envoiEnCours) incrusterFil(); }, { capture: true });
-  $("#nouvelle-conversation-accueil").addEventListener("click", nouvelleConversation);
+  $("#nouvelle-conversation-accueil").addEventListener("click", () => {
+    if (etat.envoiEnCours) return;
+    if (etat.agentImmersif) quitterImmersion();
+    incrusterFil();
+    nouvelleConversation();
+    etat.filOuvert = null;
+    $("#conversations").setAttribute("data-nouveau", "");
+    $("#question-accueil").value = "";
+    mentionsAccueil.reinitialiser();
+    rendreConversations();
+    $("#question-accueil").focus({ preventScroll: true });
+  });
   $("#messagerie-retour").addEventListener("click", () => {
     $("#conversations").setAttribute("data-liste-mobile", "");
     ($("#conversations-corps .fil-entree") ?? $("#messagerie-ouvrir")).focus();
   });
   $("#messagerie-ouvrir").addEventListener("click", () => {
     $("#conversations").removeAttribute("data-liste-mobile");
+    selectionnerOngletDiscussions();
     $("#question-accueil").focus();
   });
   // Accueil → Discussions : la saisie prend le focus une fois l'onglet affiché.
   $("#ouvrir-discussions").addEventListener("click", () => {
     $("#conversations").removeAttribute("data-liste-mobile");
+    selectionnerOngletDiscussions();
     requestAnimationFrame(() => $("#question-accueil").focus({ preventScroll: true }));
   });
 

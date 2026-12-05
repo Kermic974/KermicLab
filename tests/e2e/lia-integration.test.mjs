@@ -87,6 +87,10 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     await page.goto(`${serveur.url}/#conversations`);
     await page.waitForLoadState("networkidle");
     const champ = page.locator("#question-accueil");
+    const nouvelleDiscussion = async () => {
+      if (ecran === "mobile") await page.locator("#messagerie-retour").click();
+      await page.locator("#nouvelle-conversation-accueil").click();
+    };
     const envoyer = async (texte, attendu) => {
       const reponses = page.locator("#fil .reponse-lia");
       const avant = await reponses.count();
@@ -123,7 +127,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
     assert.equal(relance.corps.notion, "fractions");
     assert.equal(relance.corps.historique[0].question, "explique-moi les fractions");
 
-    await page.locator("#nouvelle-conversation-accueil").click();
+    await nouvelleDiscussion();
     await envoyer("Lia, un autre exemple ?", /pas encore assez de contexte/);
     assert.equal(demandes.at(-1).corps.historique, undefined);
     assert.equal(demandes.at(-1).corps.notion, undefined);
@@ -142,7 +146,7 @@ for (const [ecran, viewport] of [["ordinateur", { width: 1280, height: 900 }], [
       assert.match(await relais.locator(".sources-lia a").first().getAttribute("href"), new RegExp(`/maquettes/${notion}\\b`));
       assert.deepEqual(executions.slice(debut).map(({ nom }) => nom), ["avis_agent", "reponse_lia"]);
     }
-    await page.locator("#nouvelle-conversation-accueil").click();
+    await nouvelleDiscussion();
     const appels = executions.length;
     await envoyer("@maths", /pas encore assez de contexte/);
     assert.equal(demandes.at(-1).corps.notion, undefined);
