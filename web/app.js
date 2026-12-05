@@ -7810,16 +7810,20 @@ function brancherBulle() {
   });
   const bulle = $("#bulle-lab");
   brancherDialogue(bulle, $("#fermer-bulle"));
-  // Fermée : on décharge la page pour arrêter ses animations et libérer la mémoire.
+  // Fermée : on détruit le contexte de la page pour arrêter ses animations.
   bulle.addEventListener("close", () => {
     const id = bulle.dataset.notion;
     historiqueBulle.length = 0;
     bulle.classList.remove("agrandie");
     $("#bulle-plein-ecran").setAttribute("aria-pressed", "false");
-    $("#bulle-cadre").removeAttribute("src");
+    const cadre = $("#bulle-cadre");
+    const cadreVide = cadre.cloneNode();
+    // Retirer src d'un cadre connecté naviguerait vers about:blank et ajouterait une entrée à l'historique.
+    cadreVide.removeAttribute("src");
+    delete cadreVide.dataset.module;
+    cadre.replaceWith(cadreVide);
     fermerEdition();
     fermerRelecture();
-    delete $("#bulle-cadre").dataset.module;
     delete bulle.dataset.notion;
     const labo = etat.vueLabo?.labo;
     etat.moteur?.contexte({ section: sectionDe(etat.ecran), ...(etat.ecran === "labs" && labo ? { experience: `lab:${labo.id}` } : {}) });
