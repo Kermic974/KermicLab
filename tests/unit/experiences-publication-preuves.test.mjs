@@ -88,3 +88,36 @@ test("preuves publication : sources régulières archivées/courantes, cache sta
   await writeFile(join(root, "catalogue/test/invalide.json"), Buffer.from([255]));
   await assert.rejects(lecteur.lireSourceCourante("catalogue/test/invalide.json"));
 });
+
+test("preuves publication : la section d'adoption lie un manifeste proposé archivé", async t => {
+  const { root, git, revision } = await depot(t);
+  const path = "experiences/publication.json";
+  await mkdir(join(root, "experiences"));
+  const proposition = { formatVersion: 1, sourceRevision: revision, adoption: { status: "proposed", source: doc }, entries: [] };
+  await writeFile(join(root, path), JSON.stringify(proposition));
+  git("add", path); git("commit", "-qm", "manifeste proposé de test");
+  const revisionProposition = git("rev-parse", "HEAD");
+  await writeFile(join(root, doc.path), "# Adoption\n\nManifeste S6 adopté : `"+ revisionProposition + "`.\n");
+  git("add", doc.path); git("commit", "-qm", "preuve synthétique");
+  const preuve = git("rev-parse", "HEAD");
+  const lecteur = creerLecteurPreuvesPublication(root);
+  await writeFile(join(root, path), "{}\n");
+  await writeFile(join(root, doc.path), "# Adoption\n\nDocument courant sans référence.\n");
+  assert.deepEqual(await lecteur.lirePropositionAdoptee(doc, preuve), { proposition, revisionProposition });
+  await assert.rejects(lecteur.lirePropositionAdoptee(doc, revisionProposition), /sans référence exacte/);
+});
+
+test("preuves publication : une proposition de branche sœur ne peut pas être adoptée rétroactivement", async t => {
+  const { root, git, revision } = await depot(t);
+  const path = "experiences/publication.json";
+  await mkdir(join(root, "experiences"));
+  await writeFile(join(root, path), "{}\n");
+  git("add", path); git("commit", "-qm", "proposition sur une autre branche");
+  const proposition = git("rev-parse", "HEAD");
+  await writeFile(join(root, doc.path), "# Adoption\n\nManifeste S6 adopté : `" + proposition + "`.\n");
+  git("add", doc.path);
+  const arbre = git("write-tree"), preuve = git("commit-tree", arbre, "-p", revision, "-m", "preuve sur une autre branche");
+  const fusion = git("commit-tree", arbre, "-p", proposition, "-p", preuve, "-m", "deux parents");
+  git("update-ref", "HEAD", fusion);
+  await assert.rejects(creerLecteurPreuvesPublication(root).lirePropositionAdoptee(doc, preuve), /merge-base --is-ancestor/);
+});

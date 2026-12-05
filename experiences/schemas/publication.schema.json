@@ -31,10 +31,12 @@
             "type": "array", "uniqueItems": true,
             "items": {
               "type": "object", "additionalProperties": false,
-              "required": ["experience", "mode"],
+              "required": ["experience", "mode", "definitionSha256", "sourceSignature"],
               "properties": {
                 "experience": { "$ref": "primitives.schema.json#/$defs/reference" },
                 "mode": { "enum": ["legacy-review", "validated"] },
+                "definitionSha256": { "$ref": "#/$defs/sha256" },
+                "sourceSignature": { "$ref": "#/$defs/sha256" },
                 "justification": { "$ref": "primitives.schema.json#/$defs/documentRef" }
               },
               "if": { "properties": { "mode": { "const": "legacy-review" } } },
@@ -69,6 +71,7 @@
     }
   },
   "$defs": {
-    "revision": { "type": "string", "pattern": "^[a-f0-9]{40}(?![\\s\\S])" }
+    "revision": { "type": "string", "pattern": "^[a-f0-9]{40}(?![\\s\\S])" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])" }
   }
 }

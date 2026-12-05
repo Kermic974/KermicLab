@@ -14,13 +14,21 @@ Le résultat est une copie canonique triée, sérialisée sans date de générat
 
 `experiences` est une Map d'ID vers les entrées `{objet, signature, revueValide, accessibiliteValide}` produites par le contrôle S6. `cibles` contient le corpus canonique contrôlé. `fermetures` contient les fermetures vérifiées par le contrôleur Git. `autorisations` est une Map de `id@version` vers les preuves de compatibilité déjà vérifiées. Ces Map sont un contexte privé du build : elles ne sont jamais désérialisées depuis un manifeste, un index public ou une requête cliente.
 
-La forme interne d'une autorisation est `{kind: "legacy-review", definitionSha256, sourceSignature, sourceRevision, entry: {kind, id}, allowedTargets, sourcePaths}`. Ce n'est pas une attestation humaine sérialisable ou un nouveau droit déclaratif. Le contrôleur devra construire ces valeurs après rapprochement avec l'annexe adoptée, les sources Git, les preuves documentaires et les exceptions exactes. Un hash seul n'établit pas la compatibilité.
+La forme interne d'une autorisation est `{kind: "legacy-review", definitionSha256, sourceSignature, sourceRevision, entry: {kind, id}, allowedTargets, sourcePaths}`. Elle associe les empreintes de la proposition archivée aux limites de l'annexe et aux preuves de compatibilité vérifiées.
 
 ## Manifeste fermé préparé
 
-`experiences/schemas/publication.schema.json` distingue l'adoption du manifeste, les entrées `fiche`/`lab`, les unités S6 exactes et les exclusions. Une unité historique `legacy-review` exige une justification documentaire ; `validated` n'est pas une permission pour publier une définition d'un autre statut. Une adoption déclarée exige une référence à un commit de preuve ; le contrôle du document et de son autorité reste du ressort du contrôleur Git. Une exclusion exige une source précise, un motif et une référence de revue avec révision. Une entrée vide ne simule pas une couverture ; un manifeste vide est représentable pour un index sans publication.
+`experiences/schemas/publication.schema.json` distingue l'adoption du manifeste, les entrées `fiche`/`lab`, les unités S6 exactes et les exclusions. Chaque unité versionnée porte `definitionSha256`, calculée sur la définition canonique, et `sourceSignature`, produite par le contrôle S6 des sources. Le mode `legacy-review` exige aussi une justification documentaire. Le mode `validated` exige une définition validée. Une exclusion exige une source précise, un motif et une référence de revue avec révision.
 
 Les tests de schéma couvrent ces formes et les refus de propriétés inconnues, état individuel, permission `allowDraft`, version `latest`, adoption sans preuve et exclusion sans source. Le contrôleur vérifie ensuite les doublons sémantiques, les contradictions et la couverture.
+
+## Proposition et preuve d'adoption
+
+1. Le commit de proposition contient `experiences/publication.json` en statut `proposed`, avec la sélection et les empreintes issues du contrôle S6 à cette révision. Les inventaires et les justifications sont conservés au même commit.
+2. Une fois la proposition adoptée par le propriétaire, un commit ultérieur conserve le document de preuve. La section ancrée contient une seule ligne au format `Manifeste S6 adopté :` suivi du SHA complet du commit de proposition entre accents graves et d'un point. Les détails de la revue peuvent être consignés dans une section distincte.
+3. Le manifeste courant passe en statut `adopted` avec le document et son commit de preuve dans `adoption.source` et `adoption.revision`. La sélection, le périmètre, les empreintes et les exclusions reprennent ceux de la proposition. Chaque référence pointe vers un commit déjà écrit.
+
+Le lecteur Git `lirePropositionAdoptee` résout cette section, exige que le commit de proposition soit un ancêtre strict du commit de preuve et charge le manifeste proposé dans l'archive. Le contrôleur vérifie la correspondance de la sélection courante avec l'archive, puis compare les définitions et signatures de sources courantes aux empreintes archivées. Une mise à jour des empreintes dans le manifeste courant échoue si elle diverge de l'archive. Ce contrôle établit le lien Git avec la proposition exacte. L'autorité de la preuve demeure liée à la revue et à la fusion humaines.
 
 ## Contrôle sémantique et documents archivés
 
@@ -44,7 +52,7 @@ Les deux livrables `index.html` et `versions/v1.4/standalone.html` doivent corre
 
 ## Couverture exacte du pilote
 
-`creerVerificateurCouverturePilote({ lecteur })` fournit le contrôle de couverture à `controlerPublicationExperiences`. Le contrôleur lui soumet le lot entier, y compris si le manifeste est vide. En publication, les six inventaires sont lus à la révision de la preuve d'adoption déclarée et vérifiée. Le lecteur exige un blob Git régulier pour chacun et compare la copie de travail après normalisation LF. Le contrôle technique peut être exécuté sur le SHA de préparation, indépendamment de la procédure d'adoption.
+`creerVerificateurCouverturePilote({ lecteur })` fournit le contrôle de couverture à `controlerPublicationExperiences`. Le contrôleur lui soumet le lot entier, y compris si le manifeste est vide. En publication, les six inventaires sont lus au commit de la proposition explicitement cité par la preuve d'adoption. Le lecteur exige un blob Git régulier pour chacun et compare la copie de travail après normalisation LF. Le contrôle technique peut être exécuté sur le SHA de préparation.
 
 Les inventaires recoupent 314 définitions canoniques sur 10 fiches et le lab solaire. Le cercle catalogue et le cercle autonome partagent l'entrée historique `fiche:trigo-cercle`, avec 18 et 26 unités respectivement. Les références restent dans les inventaires existants. Le contrôle vérifie leurs révisions, leur rattachement à la fiche ou au lab de l'annexe et leurs liens avec les fermetures préparées. Il refuse toute entrée ou définition du pilote omise, ajoutée, déplacée ou périmée.
 

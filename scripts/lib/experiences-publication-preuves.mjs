@@ -10,6 +10,7 @@ const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal
 const revisionExacte = r => typeof r === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(r);
 const cheminDocument = p => typeof p === "string" && /^(?:docs|catalogue|Sample\/lab)\/[A-Za-z0-9._/-]+\.md(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
 const cheminSource = p => typeof p === "string" && /^(?:catalogue|Sample\/lab|src|gabarit)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
+const manifestePath = "experiences/publication.json";
 
 /** Lecteur de preuves archivées, figé sur un commit du dépôt ; aucune écriture. */
 export function creerLecteurPreuvesPublication(cwd, revision = null) {
@@ -78,6 +79,11 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
     }
     return noms.filter(nom => nom.endsWith(".json")).map(nom => dossier + "/" + nom).sort();
   }
+  async function lireSection(ref, r) {
+    if (!ref || typeof ref.anchor !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(ref.anchor)) throw new Error("Ancre documentaire requise.");
+    if (!cheminDocument(ref.path)) throw new Error("Chemin documentaire public interdit.");
+    return extraireSectionDocumentaire(await lireArchive(ref.path, r), ref.anchor);
+  }
   return {
     instantane,
     listerTraductionsCercle,
@@ -98,10 +104,18 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
       return lireCourant(path);
     },
     async verifierDocument(ref, r) {
-      if (!ref || typeof ref.anchor !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(ref.anchor)) throw new Error("Ancre documentaire requise.");
-      if (!cheminDocument(ref.path)) throw new Error("Chemin documentaire public interdit.");
-      extraireSectionDocumentaire(await lireArchive(ref.path, r), ref.anchor);
+      await lireSection(ref, r);
       return true;
+    },
+    async lirePropositionAdoptee(ref, r) {
+      const section = await lireSection(ref, r);
+      const lignes = section.split("\n").slice(1).map(l => l.trim()).filter(Boolean);
+      const citation = lignes.length === 1 && lignes[0].match(/^Manifeste S6 adopté : `([a-f0-9]{40})`\.$/);
+      if (!citation || citation[1] === r) throw new Error("Preuve d'adoption sans référence exacte à une proposition antérieure.");
+      const revisionProposition = citation[1];
+      await verifierCommit(revisionProposition);
+      await git(["merge-base", "--is-ancestor", revisionProposition, r]);
+      return { proposition: JSON.parse(await lireArchive(manifestePath, revisionProposition)), revisionProposition };
     }
   };
 }
