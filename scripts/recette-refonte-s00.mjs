@@ -19,7 +19,7 @@ if (ancestor.status !== 0 || clean.status !== 0 || untracked.status !== 0 || unt
 const env = Object.fromEntries(['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'ComSpec', 'TEMP', 'TMP', 'TMPDIR', 'HOME', 'USERPROFILE', 'LANG'].filter(k => process.env[k] !== undefined).map(k => [k, process.env[k]]));
 const run = args => spawnSync(process.execPath, args, { encoding: 'utf8', env, timeout: 120000, maxBuffer: 8 * 1024 * 1024 });
 const build = run(['scripts/build.mjs']);
-const tests = run(['--test', ...suites.map(s => 'tests/unit/' + s + '.test.mjs')]);
+const tests = run(['--test', '--test-reporter=tap', ...suites.map(s => 'tests/unit/' + s + '.test.mjs')]);
 const counts = Object.fromEntries(['tests', 'pass', 'fail', 'skipped'].map(k => [k, Number(tests.stdout?.match(new RegExp('^# ' + k + ' (\\d+)$', 'm'))?.[1] ?? 0)]));
 const ok = build.status === 0 && tests.status === 0 && counts.pass > 0 && counts.pass === counts.tests && counts.fail === 0 && counts.skipped === 0;
 const e = x => String(x ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
