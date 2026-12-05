@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const base = 'fe32052bb5c3c8d8a164c3c4f42f71b377e93150';
 const suites = ['profil', 'famille-worker', 'professeur-worker', 'configuration', 'financier', 'web-research-profils'];
-const appPaths = ['web', 'worker', 'tests', 'scripts', 'package.json', 'package-lock.json'];
+const appPaths = ['web', 'worker', 'tests', 'scripts', 'package.json', 'package-lock.json', ':(exclude)scripts/recette-refonte-s00.mjs'];
 const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
 const head = git('rev-parse', 'HEAD').stdout?.trim();
 if (!head) throw new Error('Lancer la recette depuis la racine du dépôt.');
