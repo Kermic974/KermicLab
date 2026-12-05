@@ -1,8 +1,8 @@
 # Livrer S7 puis S8 puis S9 puis S10
 
-Objectif utilisateur du 24 novembre 2026. Suivi : [#427](https://github.com/Kermic974/KermicLab/issues/427). Sources : [relevé des 36 pages](sources-notion-s7-s10.json), [audit du dépôt](audit-s7-s10.md). Toutes les PR ciblent `main`, citent leur dépendance fusionnée et sont soumises au CODEOWNER après contrôle du diff et `npm run ci`. Le propriétaire adopte les décisions et fusionne ; les agents ne s'auto-approuvent pas.
+Le propriétaire demande une seule PR vers `main` pour le solde de S7 à S10. Elle regroupe la dépendance S6, l'intégration S7 et les trois séries suivantes, avec une revue par lot et une CI sur le SHA final. Le propriétaire valide les décisions et la fusion selon les règles du dépôt. Suivi [#427](https://github.com/Kermic974/KermicLab/issues/427). Sources [relevé des 36 pages](sources-notion-s7-s10.json) et [audit du dépôt](audit-s7-s10.md).
 
-## Chaîne et conditions d'ouverture
+## Ordre des lots dans la PR
 
 | Lot | Dépendance | Livrable et acceptation |
 | --- | --- | --- |
@@ -10,17 +10,21 @@ Objectif utilisateur du 24 novembre 2026. Suivi : [#427](https://github.com/Kerm
 | S7-B | S7-A fusionné | Schémas fermés des définitions/tentatives/observations/décisions ; histoire, correcteur déterministe, modes assisté/humain ; fixtures pour chaque règle, validateur/rapports S5/CI |
 | S7-C | S7-B et pilote S6 disponibles | Brancher les producteurs et consommateurs réels : gabarit, cercle, jeux et lab ; cibles réellement évaluées, versions/ancres exactes ; pont v1 conservé, limites V0 explicites ; couvrir tout le périmètre public S6 |
 | S7-D | S7-C | Bilan complet de couverture, ressources non évaluables classées, revue pédagogique/humaine, parité/clavier/mobile, deux builds identiques, déploiement et vérification de production ; clôture S7 |
-| S8-A | **S7 livré et vérifié** | Fermer les décisions des huit pages avec exemples : catégories/finalités, journal, modèle MicroSkill, agrégation Skill, progression, répétition, recommandation, recalcul, rétention/accès ; adoption humaine |
+| S8-A | **S7 qualifié en préproduction** | Fermer les décisions des huit pages avec exemples : catégories/finalités, journal, modèle MicroSkill, agrégation Skill, progression, répétition, recommandation, recalcul, rétention/accès ; adoption humaine |
 | S8-B | S8-A | Contrats/journal/projections et moteurs versionnés ; preuve des absences, contradictions, obsolescence et recalcul ; aucun poids implicite sur contributesTo |
 | S8-C | S8-B | Intégration des données et écrans actuels, migration non destructive V0, accès/import/export/effacement, revue et production ; clôture S8 |
-| S9-A | **S8 livré et vérifié** | Matrice réelle responsabilité→entrée→sortie→autorité→accès ; décisions d'exécution, messages/erreurs, compatibilité, cache et migration après audit ; adoption humaine |
+| S9-A | **S8 qualifié en préproduction** | Matrice réelle responsabilité→entrée→sortie→autorité→accès ; décisions d'exécution, messages/erreurs, compatibilité, cache et migration après audit ; adoption humaine |
 | S9-B | S9-A | Résolution exacte, rendu, orchestration S7/S8, transport/idempotence/permissions, cache reconstruisible et migration ; preuve pour chaque composant audité |
 | S9-C | S9-B | Qualification de bout en bout S6→S9, pannes/retries/doublons/messages retardés/rollback, revue et production ; clôture S9 |
-| S10-A | **S9 livré et vérifié** | Audit effectif rôles/rulesets/approbations/CI/releases/canaux ; décisions de contribution, revue, IA, publication et changements normatifs ; adoption humaine |
+| S10-A | **S9 qualifié en préproduction** | Audit effectif rôles/rulesets/approbations/CI/releases/canaux ; décisions de contribution, revue, IA, publication et changements normatifs ; adoption humaine |
 | S10-B | S10-A | Gates et registres exécutables, preuves au SHA testé, manifeste et publication, dépréciation/migration/rollback ; aucune exception transformée en PASS |
 | S10-C | S10-B | Scénarios de refus, publication et retour arrière, audit transversal S1–S10 et vérification distribuée ; clôture S10 et objectif |
 
-Ce sont des lots vérifiables, pas une limite artificielle au nombre de PR : scinder un lot si nécessaire en conservant les dépendances et l'intégralité des exigences. Ne pas lancer une série aval avant qualification de la précédente. Les contrats techniques ne se limitent pas au vocabulaire conceptuel : ils devront fermer cardinalités, identités, transitions, bornes et erreurs avec fixtures, sans contredire le contrat adopté.
+Les lots restent vérifiables par des commits et des preuves distincts dans la même PR. Les PR S7-A et S7-B déjà fusionnées restent les références du socle. En préproduction, chaque série est qualifiée avec ses producteurs et consommateurs réels avant de qualifier la suivante. Les contrats ferment cardinalités, identités, transitions, bornes et erreurs avec des fixtures conformes aux décisions adoptées.
+
+## Mise en service successive
+
+La PR doit fournir un moyen de déclencher et vérifier les quatre mises en service sur le même SHA fusionné, dans l'ordre S7 → S8 → S9 → S10. Au déploiement, chaque série attend son activation. Le passage au palier suivant exige la preuve de production du précédent et la revue applicable. Le retour à un palier antérieur doit être vérifié avec les données et formats déjà servis. Le workflow actuel doit être adapté et testé pour ce déroulement.
 
 ## Dépendance S6
 
