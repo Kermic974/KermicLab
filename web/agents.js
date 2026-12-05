@@ -152,6 +152,14 @@ function indexMentions(registre) {
 
 const MOTIF_MENTION = /(^|[\s(«"'])@([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9-]{0,40})/g;
 
+/** Positions des @mentions reconnues, sans modifier le texte affiché. */
+export function mentionsReconnues(texte, registre) {
+  const index = indexMentions(registre);
+  return Array.from(String(texte ?? "").matchAll(MOTIF_MENTION))
+    .filter((m) => index.has(normaliser(m[2])))
+    .map((m) => ({ debut: m.index + m[1].length, fin: m.index + m[0].length }));
+}
+
 /**
  * Mentions d'un message : agents et groupes reconnus (dans l'ordre, sans doublon, au plus MAX_DESTINATAIRES),
  * mentions inconnues, et texte sans les mentions reconnues. Sans mention reconnue, le groupe par défaut (@tous).
@@ -230,8 +238,10 @@ export function mentionEnCours(texte, curseur) {
 export function insererMention(texte, curseur, mention) {
   const enCours = mentionEnCours(texte, curseur);
   const debut = enCours ? enCours.debut : curseur;
-  const apres = String(texte ?? "").slice(curseur).replace(/^\S*/, "");
-  const insere = `@${mention} `;
-  const nouveau = `${String(texte ?? "").slice(0, debut)}${insere}${apres.replace(/^\s+/, "")}`;
-  return { texte: nouveau, curseur: debut + insere.length };
+  const suite = String(texte ?? "").slice(curseur);
+  const apres = enCours ? suite.replace(/^[A-Za-zÀ-ÿ0-9-]*/, "") : suite;
+  const espace = /^[\s,.;:!?)\]}»"'…]/.test(apres) ? "" : " ";
+  const insere = `@${mention}${espace}`;
+  const nouveau = `${String(texte ?? "").slice(0, debut)}${insere}${apres}`;
+  return { texte: nouveau, curseur: debut + insere.length + (/^\s/.test(apres) ? 1 : 0) };
 }

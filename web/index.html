@@ -1756,18 +1756,19 @@
   <div id="positionnement-corps"></div>
 </section>
 
-<!-- Discussions (ADR 0050 §8) : la question au centre, même fil que le chat, incrusté sous le champ (le panneau flottant
-     ne s'ouvre pas ici), puis l'équipe disponible ; le journal des conversations suit. -->
+<!-- Discussions (ADR 0050 §8) : la liste des fils, l'échange et les ressources citées. -->
 <section id="conversations" class="messagerie" data-ecrans="conversations" data-i18n-aria="navDiscussions" hidden>
-  <!-- Équipe disponible (ADR 0050, lot G puis §8) : une puce insère la mention dans la question. -->
-  <section class="carte hub-lia" id="hub-lia" aria-labelledby="hub-lia-titre" hidden>
-    <h3 id="hub-lia-titre" data-i18n="hubEquipeTitre"></h3>
-    <div class="hub-equipe" id="hub-equipe"></div>
-  </section>
   <aside class="messagerie-fils" id="messagerie-fils" aria-labelledby="conversations-titre">
-    <h2 id="conversations-titre" data-i18n="conversationsTitre"></h2>
+    <header class="messagerie-fils-entete">
+      <h2 id="conversations-titre" data-i18n="navDiscussions"></h2>
+      <button type="button" class="secondaire" id="nouvelle-conversation-accueil" data-i18n-aria="chatNouvelle" data-i18n-title="chatNouvelle"><span aria-hidden="true">+</span></button>
+    </header>
     <button type="button" class="secondaire messagerie-retour" id="messagerie-ouvrir" data-i18n="discussionsOuvrir"></button>
     <div id="conversations-corps"></div>
+    <details class="hub-lia" id="hub-lia" hidden>
+      <summary id="hub-lia-titre" data-i18n="hubEquipeTitre"></summary>
+      <div class="hub-equipe" id="hub-equipe"></div>
+    </details>
   </aside>
 <section class="discussions-tete" id="discussions-tete" aria-labelledby="question-accueil-titre">
   <!-- Mode immersif (ADR 0050 §9) : l'agent choisi, à son image (portrait, rôle, ce qu'il sait faire, suggestions). -->
@@ -1776,21 +1777,35 @@
   <section class="carte question-accueil" aria-labelledby="question-accueil-titre">
     <header class="messagerie-entete">
       <button type="button" class="secondaire messagerie-retour" id="messagerie-retour" aria-controls="messagerie-fils" data-i18n="conversationsTitre"></button>
-      <h3 id="question-accueil-titre" data-i18n="questionAccueilTitre" tabindex="-1"></h3>
+      <div class="messagerie-identite">
+        <span id="discussions-avatar" aria-hidden="true"></span>
+        <h3 id="question-accueil-titre" tabindex="-1"></h3>
+      </div>
+      <div class="messagerie-onglets" role="tablist" data-i18n-aria="discussionsOnglets">
+        <button type="button" role="tab" id="discussions-onglet-echange" aria-controls="discussions-echange" aria-selected="true" tabindex="0" data-i18n="discussionsOngletEchange"></button>
+        <button type="button" role="tab" id="discussions-onglet-ressources" aria-controls="discussions-ressources" aria-selected="false" tabindex="-1" data-i18n="discussionsOngletRessources"></button>
+      </div>
       <output id="discussions-quota" class="discussions-quota" aria-live="polite" hidden></output>
     </header>
-    <div class="messagerie-messages">
-      <div id="messagerie-historique"></div>
-      <div class="fil-accueil" id="fil-accueil" hidden>
-        <button type="button" class="secondaire petit-bouton" id="nouvelle-conversation-accueil" data-i18n="chatNouvelleCourt" data-i18n-aria="chatNouvelle"></button>
+    <div class="messagerie-echange" id="discussions-echange" role="tabpanel" aria-labelledby="discussions-onglet-echange">
+      <div class="messagerie-messages">
+        <div id="messagerie-historique"></div>
+        <div class="fil-accueil" id="fil-accueil" hidden></div>
       </div>
+      <div class="puces" id="puces-accueil"></div>
+      <form id="formulaire-accueil" autocomplete="off">
+        <label for="question-accueil" class="visuellement-cache" data-i18n="placeholder"></label>
+        <input id="question-accueil" type="text" maxlength="500" required data-i18n-placeholder="placeholder" aria-describedby="discussions-confidentialite">
+        <button type="button" class="secondaire" id="discussions-mention" data-i18n-aria="discussionsMention" data-i18n-title="discussionsMention"><span aria-hidden="true">@</span></button>
+        <button type="submit" data-i18n="envoyer"></button>
+      </form>
+      <p class="doux petit discussions-confidentialite" id="discussions-confidentialite">
+        <span aria-hidden="true">🛡️</span><span data-i18n="avertissement"></span>
+      </p>
     </div>
-    <div class="puces" id="puces-accueil"></div>
-    <form id="formulaire-accueil" autocomplete="off">
-      <label for="question-accueil" class="visuellement-cache" data-i18n="placeholder"></label>
-      <input id="question-accueil" type="text" required data-i18n-placeholder="placeholder">
-      <button type="submit" data-i18n="envoyer"></button>
-    </form>
+    <div class="messagerie-ressources" id="discussions-ressources" role="tabpanel" aria-labelledby="discussions-onglet-ressources" tabindex="0" hidden>
+      <div id="discussions-ressources-corps"></div>
+    </div>
   </section>
 </section>
 </section>

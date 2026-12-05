@@ -1075,6 +1075,7 @@ test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 
   // L'équipe disponible : les 6 agents conversationnels actifs et le groupe des professeurs ; une puce insère la mention.
   assert.deepEqual(await page.locator("#hub-equipe [data-hub-mention]").evaluateAll((l) => l.map((b) => b.dataset.hubMention)),
     ["lia", "metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs", "professeurs"]);
+  await page.locator("#hub-lia-titre").click();
   await page.locator("#hub-equipe [data-hub-mention=professeurs]").click();
   assert.match(await page.inputValue("#question-accueil"), /^@professeurs /);
   await capturer(page, "discussions-1280", { pleinePage: true });

@@ -8,7 +8,7 @@ let compteur = 0;
 
 /**
  * Branche un champ (input ou textarea). `options` : registre() (null tant qu'il n'est pas chargé), libelle(suggestion)
- * → { nom, detail, portrait }, classe() (facultative), textes : { liste, destinataires, retirer }.
+ * → { nom, detail, portrait }, classe() et bouton (facultatifs), textes : { liste, destinataires, retirer }.
  * À appeler avant les autres écouteurs `keydown` du champ : une touche utilisée par la liste ne les atteint pas.
  */
 export function brancherMentions(champ, options) {
@@ -26,6 +26,9 @@ export function brancherMentions(champ, options) {
   champ.setAttribute("aria-expanded", "false");
   champ.setAttribute("aria-controls", liste.id);
   const parent = champ.closest("form") ?? champ.parentElement;
+  const bouton = options.bouton;
+  bouton?.setAttribute("aria-controls", liste.id);
+  bouton?.setAttribute("aria-expanded", "false");
   parent.classList.add("avec-mentions");
   parent.append(liste);
   parent.before(rangee);
@@ -39,6 +42,7 @@ export function brancherMentions(champ, options) {
     suggestions = [];
     active = -1;
     champ.setAttribute("aria-expanded", "false");
+    bouton?.setAttribute("aria-expanded", "false");
     champ.removeAttribute("aria-activedescendant");
   };
 
@@ -55,10 +59,11 @@ export function brancherMentions(champ, options) {
     const s = suggestions[i];
     if (!s) return;
     const { texte, curseur } = insererMention(champ.value, champ.selectionStart ?? champ.value.length, s.mention);
+    if (champ.maxLength >= 0 && texte.length > champ.maxLength) { fermer(); return; }
     champ.value = texte;
     champ.setSelectionRange?.(curseur, curseur);
-    fermer();
     champ.dispatchEvent(new Event("input", { bubbles: true }));
+    fermer();
     champ.focus();
   };
 
@@ -126,8 +131,30 @@ export function brancherMentions(champ, options) {
     liste.setAttribute("aria-label", options.textes.liste);
     liste.hidden = false;
     champ.setAttribute("aria-expanded", "true");
+    bouton?.setAttribute("aria-expanded", "true");
     marquer(0);
   };
+
+  bouton?.addEventListener("click", () => {
+    if (!options.registre()) return;
+    const debut = champ.selectionStart ?? champ.value.length;
+    const fin = champ.selectionEnd ?? debut;
+    if (debut === fin && mentionEnCours(champ.value, debut)) {
+      champ.focus();
+      ouvrir();
+      return;
+    }
+    const avant = champ.value.slice(0, debut);
+    const prefixe = mentionEnCours(`${avant}@`, debut + 1) ? "" : " ";
+    const suffixe = /^[A-Za-zÀ-ÿ0-9-]/.test(champ.value.slice(fin)) ? " " : "";
+    const ajout = `${prefixe}@${suffixe}`;
+    if (champ.maxLength >= 0 && champ.value.length - (fin - debut) + ajout.length > champ.maxLength) return;
+    champ.setRangeText(ajout, debut, fin);
+    const curseur = debut + prefixe.length + 1;
+    champ.setSelectionRange(curseur, curseur);
+    champ.focus();
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 
   champ.addEventListener("input", () => { ouvrir(); majDestinataires(); });
   champ.addEventListener("click", ouvrir);
