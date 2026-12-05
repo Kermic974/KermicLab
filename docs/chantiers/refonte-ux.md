@@ -1,5 +1,17 @@
 # Refonte UX/UI — analyse de la maquette « revisitée »
 
+## Disposition de l’accueil sur grand écran
+
+À partir de 1 440 px, les cartes Famille et Classes occupent le haut de l’accueil avec les blocs de reprise,
+d’activités assignées et de progression disponibles. Les quatre raccourcis sont empilés à gauche de l’activité
+suggérée, et l’accès aux discussions occupe la colonne de droite. Quand « Reprendre » est affiché et masque
+la suggestion, les raccourcis et les discussions se partagent la rangée sans colonne vide. Sur les écrans
+plus étroits, les sections s’empilent.
+
+« Tes 30 derniers jours » se place sous les cartes XP, Notions explorées et Série. Elle affiche les XP gagnés,
+les jours actifs et la meilleure journée de la période. À partir de 1 024 px, « Ce que tu as découvert » est
+à gauche de « Mon cap ». Quand une seule de ces cartes est visible, elle utilise toute la largeur disponible.
+
 ## Revue du 2 décembre 2026
 
 Suite implémentée dans les lots 2 à 6 : activité accessible dès l'arrivée sans pseudo, aide mobile dans le flux,

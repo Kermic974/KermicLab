@@ -1730,6 +1730,7 @@
   "abonnementIndisponible": "Cette offre n'est plus proposée. Recharge la page.",
   "monEspace": "Mon espace",
   "accueilChiffresTitre": "Ta progression en bref",
+  "accueilIndicateursTitre": "Tes 30 derniers jours",
   "accueilXp": "XP",
   "accueilXpAide": "Niveau {n} · encore {reste} XP",
   "accueilNotions": "Notions explorées",

@@ -13,9 +13,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 - **Discussions** : liste des fils à gauche sur ordinateur et navigation entre liste et fil sur mobile.
   La saisie reste sous les messages et chaque fil garde son historique et ses sources.
 
-- **Accueil et navigation** : la reprise et la prochaine activité passent avant les raccourcis et les statistiques.
-  Les titres utilisent un liseré coloré, les raccourcis décrivent les actions et Éducation ouvre sur la recherche des
-  notions. Les liens directs fonctionnent pendant le chargement du catalogue.
+- **Accueil et navigation** : sur grand écran, les accès Famille et Classes côtoient le suivi de progression.
+  Les raccourcis sont à gauche de l’activité suggérée et l’accès aux discussions à droite. « Tes 30 derniers jours »
+  affiche les XP gagnés, les jours actifs et la meilleure journée sous les compteurs. Le journal des découvertes
+  et « Mon cap » sont côte à côte sur ordinateur. Le pied de page affiche la version du site.
+  Éducation ouvre sur la recherche des notions et les liens directs fonctionnent pendant le chargement du catalogue.
 
 - **Carnet d'orientation modifiable et échanges immersifs avec les agents** (ADR 0050 §9) : objectif, goûts, matières
   préférées, métiers suivis (ajout par recherche, retrait) et notes personnelles qui restent sur l'appareil ; entretien

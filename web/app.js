@@ -10478,8 +10478,7 @@ function rendreApercu() {
 }
 
 /**
- * Écran d'arrivée unifié (ADR 0039 § 3) : trois chiffres clés et le journal des découvertes récentes. Comme l'aperçu,
- * rien n'apparaît avant une activité réelle (aucun zéro affiché à la première visite).
+ * Écran d'arrivée unifié (ADR 0039 § 3) : chiffres clés, activité des 30 derniers jours et découvertes récentes.
  */
 function rendreSyntheseAccueil(c = experiences.compteurs(etat.progres, etat.registre)) {
   const p = etat.progres;
@@ -10493,6 +10492,14 @@ function rendreSyntheseAccueil(c = experiences.compteurs(etat.progres, etat.regi
     $("#accueil-notions-aide").textContent = t("accueilNotionsAide", { total: etat.registre.deType("notion").length });
     $("#accueil-serie").textContent = t("accueilSerieValeur", { n: progression.serieCourante(p) });
     $("#accueil-serie-aide").textContent = t("accueilSerieAide", { n: p.serieMax });
+  }
+  const { xp30Jours, joursActifs30Jours, meilleureJournee30Jours } = progression.indicateurs(p);
+  $("#accueil-indicateurs").hidden = !joursActifs30Jours;
+  if (joursActifs30Jours) {
+    const format = new Intl.NumberFormat(etat.langue);
+    $("#accueil-xp-30-jours").textContent = format.format(xp30Jours);
+    $("#accueil-jours-actifs-30-jours").textContent = format.format(joursActifs30Jours);
+    $("#accueil-meilleure-journee-30-jours").textContent = format.format(meilleureJournee30Jours);
   }
   const recents = experiences.journalRecent(p, etat.registre, { max: 5 });
   $("#journal-accueil").hidden = !recents.length;
