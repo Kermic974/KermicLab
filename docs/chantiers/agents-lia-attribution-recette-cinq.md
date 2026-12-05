@@ -13,3 +13,11 @@ node scripts/recette-lia-cinq-agents.mjs /tmp/kermiclab-recette-lia-cinq-agents.
 ```
 
 Ouvrir le HTML en local, comparer l’anomalie observée et le rendu corrigé, puis vérifier les quatre avis et leurs auteurs. Pas de compte, clé ou réglage requis. Ne pas confondre ces traces Worker mises en page avec une capture du site en production.
+
+### Repli après un avis valide (5 décembre 2026)
+
+Le rejeu Fractions après déverrouillage du compte de recette affichait « service momentanément indisponible » et la fiche catalogue. Sur le même créneau, D1 comptait un avis Maths collège valide, 1 464 jetons de sortie et 18,2 s pour l’avis. AI Gateway rapportait une génération Sonnet HTTP 200 avec les mêmes volumes de jetons ; aucune exécution de synthèse n’était enregistrée dans D1. Ces compteurs ne désignent pas la cause du second appel : absence de résultat enregistrée ne signifie pas absence de requête envoyée.
+
+L’avis interne d’un professeur est désormais concis et plafonné à 2 500 jetons, indépendamment du plafond d'une discussion directe. Le modèle et le plafond de la synthèse restent configurés comme avant. Si le budget de 34 s après réservation est atteint, le Worker renvoie le repli existant avec tout avis déjà validé, libère le bail et ne relance pas le modèle. La durée borne l’attente de Lia, pas une éventuelle exécution ou facturation distante. Le compteur horaire de repli distingue délai, erreur d’appel et sortie invalide, sans contenu ni identifiant.
+
+Recette : simuler une synthèse qui ne répond plus, vérifier le repli avec avis attribué, puis l'admission du prochain échange ; vérifier en préproduction un vrai scénario Fractions, sans Brave. Mesurer séparément avis et synthèse. Ne considérer la production corrigée qu’après avoir obtenu l’avis **et** une vraie synthèse au premier envoi sur le compte de recette.

@@ -726,3 +726,46 @@ test("résumé : une réponse ultérieure ferme la même question", async () => 
   assert.equal(r.donnees.type, "lia");
   assert.equal(r.donnees.questionsOuvertes, undefined);
 });
+
+test("un avis interne de professeur reste à 2 500 jetons sans changer la synthèse", async () => {
+  const ai = creerAI();
+  await preparer({ ai, extra: { MAX_TOKENS_EQUIPE: "50000", MAX_TOKENS_LIA: "3200" } });
+  const r = await demander({ message: "Explique les fractions", destinataires: ["prof-college-maths"], langue: "fr" });
+  assert.equal(r.donnees.type, "lia");
+  assert.deepEqual(ai.appels.map(({ nom, maxTokens }) => [nom, maxTokens]), [["avis_agent", 2500], ["reponse_lia", 3200]]);
+});
+
+test("une synthèse bloquée ne masque plus l'avis valide et rend le bail sans relance", async (t) => {
+  let signalerSynthese;
+  const syntheseLancee = new Promise((resoudre) => { signalerSynthese = resoudre; });
+  const ai = creerAI();
+  const simuler = ai.run;
+  const demandes = [];
+  let bloquer = true;
+  ai.run = async (modele, p) => {
+    const nom = p.response_format.json_schema.name;
+    demandes.push(nom);
+    if (nom === "reponse_lia" && bloquer) {
+      signalerSynthese();
+      return new Promise(() => {});
+    }
+    return simuler(modele, p);
+  };
+  await preparer({ ai });
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const question = { message: "Explique les fractions", destinataires: ["prof-college-maths"], langue: "fr" };
+  const enCours = demander(question);
+  await syntheseLancee;
+  t.mock.timers.tick(34_000);
+  const r = await enCours;
+  assert.equal(r.statut, 200);
+  assert.equal(r.donnees.code, "lia-repli");
+  assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+  assert.equal(r.donnees.avis[0].agent, "prof-college-maths");
+  assert.equal(r.donnees.texte, undefined);
+  assert.deepEqual(r.donnees.llm.diagnostic.etapes.map(({ etape, statut }) => [etape, statut]), [["avis", "valide"], ["synthese", "delai"]]);
+  assert.deepEqual(demandes, ["avis_agent", "reponse_lia"]);
+  bloquer = false;
+  const suivant = await demander(question);
+  assert.equal(suivant.donnees.type, "lia", "la demande suivante est autorisée sans attendre l’expiration du bail");
+});
