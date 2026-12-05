@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { servir, navigateur, ouvrir, racine, simulerApiKermiclab, capturer } from "./outils.mjs";
 import { injecterOriginesParent } from "../../worker/src/origines-pages.js";
+import { lireFrontMatter } from "../../scripts/lib/fiche-catalogue.mjs";
 
 let serveur, nav, api;
 const modules = [
@@ -176,7 +177,9 @@ test("événements (ADR 0025) : le cercle, page écrite à la main, émet le con
     }
     const notion = await lire();
     assert.equal(notion.termine, true);
-    assert.equal(notion.version, "1.1.0");
+    const fiche = lireFrontMatter(await readFile(`${racine}catalogue/trigo-cercle/fiche.md`, "utf8"));
+    assert.match(fiche.version, /^\d+\.\d+\.\d+$/);
+    assert.equal(notion.version, fiche.version);
     assert.deepEqual(Object.keys(notion.exercices).sort(), Object.values(ID).sort());
     assert.ok(Object.values(notion.exercices).every((e) => e.reussi));
     assert.equal(notion.exercices[ID[premiere]].apresIndice, true, "la cible manquée est réussie après l'indice");
