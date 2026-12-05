@@ -1,3 +1,4 @@
+import { parentRechercheWebVerifie } from "./web-research-profils.js";
 // Espace famille des comptes locaux (ADR 0029). Routes `/api/famille/…`, session porteuse du compte local (ADR 0024).
 //
 // - Un compte « parent » est un compte local dont le rôle (back-office, ADR 0026) donne la permission `famille`.
@@ -23,6 +24,8 @@ import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
 import { MATIERES_PROF, parametresActivite, validerActivite, validerResultat } from "../../web/professeur.js";
 import { activitesPourEleve } from "./professeur.js";
+import { reglagesDe } from "./reglages.js";
+import { envPourOffre, limitesEffectives } from "./souscriptions.js";
 
 export const PREFIXE = "/api/famille/";
 const TAILLE_MAX_CORPS = 64 * 1024;
@@ -252,14 +255,15 @@ async function supprimerEnfant(env, parentId, enfantId, corps) {
 }
 
 async function tableau(env, parentId, { quotaCahiers }) {
-  const [{ results: liens }, { results: bilans }, { results: cahiers }] = await Promise.all([
-    env.DB.prepare("SELECT enfant_id, prenom, tranche_age, origine, lie_le FROM familles_liens WHERE parent_id = ? ORDER BY lie_le, rowid").bind(parentId).all(),
+  const [{ results: liens }, { results: bilans }, { results: cahiers }, peutAutoriserRechercheWeb] = await Promise.all([
+    env.DB.prepare("SELECT enfant_id, prenom, tranche_age, origine, lie_le, recherche_web FROM familles_liens WHERE parent_id = ? ORDER BY lie_le, rowid").bind(parentId).all(),
     env.DB.prepare("SELECT b.enfant_id, b.bilan, b.maj_le FROM familles_bilans b JOIN familles_liens l ON l.enfant_id = b.enfant_id WHERE l.parent_id = ?").bind(parentId).all(),
-    env.DB.prepare("SELECT * FROM familles_cahiers WHERE parent_id = ? AND statut <> 'archive' ORDER BY cree_le DESC LIMIT 100").bind(parentId).all()
+    env.DB.prepare("SELECT * FROM familles_cahiers WHERE parent_id = ? AND statut <> 'archive' ORDER BY cree_le DESC LIMIT 100").bind(parentId).all(),
+    parentRechercheWebVerifie(env.DB, parentId)
   ]);
   const bilanDe = new Map((bilans ?? []).map((b) => [b.enfant_id, { bilan: validerBilan(lireJson(b.bilan)), maj: b.maj_le }]));
   const enfants = (liens ?? []).map((l) => ({
-    id: l.enfant_id, prenom: l.prenom, trancheAge: l.tranche_age, origine: l.origine, lieLe: l.lie_le,
+    id: l.enfant_id, prenom: l.prenom, trancheAge: l.tranche_age, origine: l.origine, lieLe: l.lie_le, rechercheWeb: l.recherche_web === 1,
     bilan: bilanDe.get(l.enfant_id)?.bilan ?? null, bilanMaj: bilanDe.get(l.enfant_id)?.maj ?? null,
     cahiers: (cahiers ?? []).filter((c) => c.enfant_id === l.enfant_id).map((c) => cahierPublic(c))
   }));
@@ -276,7 +280,7 @@ async function tableau(env, parentId, { quotaCahiers }) {
   ).bind(depuis, ...membres).all();
   const { activites, resultats } = await activitesDuParent(env, parentId);
   return json({
-    parent: parentId, enfants, maxEnfants: MAX_ENFANTS_FAMILLE,
+    parent: parentId, enfants, maxEnfants: MAX_ENFANTS_FAMILLE, peutAutoriserRechercheWeb,
     activites, resultats, limites: { activites: MAX_ACTIVITES_FAMILLE },
     consommations: { depuis, jours: JOURS_CONSOMMATIONS, lignes: conso ?? [] },
     cahiersIa: quotaCahiers
@@ -285,7 +289,11 @@ async function tableau(env, parentId, { quotaCahiers }) {
 
 /** Générations de cahiers par l'IA pour la famille aujourd'hui (plafond : CAHIERS_GENERATIONS_JOUR par parent). */
 async function quotaCahiersFamille(env, parentId, iaCahier) {
-  const limite = iaCahier ? lireConfiguration(env).CAHIERS_GENERATIONS_JOUR : 0;
+  const attribution = await roleDuCompte(env, parentId);
+  const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
+  const config = lireConfiguration(envPourOffre(env, offre));
+  const limiteOffre = offre ? limitesEffectives(offre, config).cahiersJour : config.CAHIERS_GENERATIONS_JOUR;
+  const limite = iaCahier ? Math.min(config.CAHIERS_GENERATIONS_JOUR, limiteOffre) : 0;
   const ligne = await env.DB.prepare("SELECT appels FROM familles_consommations WHERE compte_id = ? AND jour = ? AND module = 'cahier-famille'")
     .bind(parentId, jourUtc()).first();
   const utilisees = ligne?.appels ?? 0;
@@ -299,7 +307,22 @@ async function reserverCahierFamille(env, parentId, limite) {
   return (meta?.changes ?? 0) > 0;
 }
 
+async function idCahierReprise(requeteId, enfantId) {
+  const octets = new TextEncoder().encode(`${requeteId}:${enfantId}`);
+  const empreinte = new Uint8Array(await crypto.subtle.digest("SHA-256", octets));
+  empreinte[6] = (empreinte[6] & 0x0f) | 0x40;
+  empreinte[8] = (empreinte[8] & 0x3f) | 0x80;
+  const hex = [...empreinte.slice(0, 16)].map((v) => v.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
+  const attribution = await roleDuCompte(env, parentId);
+  const offre = reglagesDe(env).souscriptions.find((s) => s.id === attribution.niveau);
+  const envIa = envPourOffre(env, offre);
+  const requeteId = typeof corps?.requeteId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(corps.requeteId)
+    ? corps.requeteId
+    : null;
   // Un enfant, ou toute la famille (corps.famille === true) : une seule génération, une copie par enfant.
   let enfants;
   if (corps?.famille === true) {
@@ -310,6 +333,20 @@ async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
     const enfantId = String(corps?.enfantId ?? "");
     if (!(await enfantDuParent(env, parentId, enfantId))) return erreur("introuvable", 404);
     enfants = [enfantId];
+  }
+  if (requeteId && enfants.length === 1) {
+    const existant = await env.DB.prepare("SELECT * FROM familles_cahiers WHERE id = ? AND parent_id = ?").bind(requeteId, parentId).first();
+    if (existant) {
+      return json({ id: existant.id, ids: [existant.id], groupe: existant.groupe, source: existant.cahier ? "ia" : "catalogue", raison: null,
+        quota: await quotaCahiersFamille(env, parentId, iaCahier) }, 201);
+    }
+  } else if (requeteId && corps?.famille === true) {
+    const { results } = await env.DB.prepare("SELECT * FROM familles_cahiers WHERE groupe = ? AND parent_id = ? ORDER BY cree_le")
+      .bind(requeteId, parentId).all();
+    if (results?.length === enfants.length) {
+      return json({ id: results[0].id, ids: results.map((l) => l.id), groupe: requeteId,
+        source: results[0].cahier ? "ia" : "catalogue", raison: null, quota: await quotaCahiersFamille(env, parentId, iaCahier) }, 201);
+    }
   }
   for (const enfantId of enfants) {
     const actifs = await env.DB.prepare("SELECT count(*) AS n FROM familles_cahiers WHERE enfant_id = ? AND statut IN ('assigne', 'en-cours')").bind(enfantId).first();
@@ -328,9 +365,9 @@ async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
     if (!iaCahier) raison = "ia-indisponible";
     else if (!(await reserverCahierFamille(env, parentId, quota.limite))) raison = "quota";
     else {
-      const config = lireConfiguration(env);
+      const config = lireConfiguration(envIa);
       try {
-        const generation = await appelerAliasGateway(env, {
+        const generation = await appelerAliasGateway(envIa, {
           system: promptCahier(langue), message: messageCahier(catalogue, demande, langue),
           schema: SCHEMA_CAHIER, maxTokens: config.MAX_TOKENS_CAHIERS, cleModele: "MODELE_CAHIERS", nomSchema: "cahier"
         });
@@ -351,9 +388,11 @@ async function assignerCahier(env, parentId, corps, { catalogue, iaCahier }) {
       }
     }
   }
-  const groupe = enfants.length > 1 || corps?.famille === true ? crypto.randomUUID() : null;
-  const ids = enfants.map(() => crypto.randomUUID());
-  await env.DB.batch(enfants.map((enfantId, i) => env.DB.prepare("INSERT INTO familles_cahiers (id, parent_id, enfant_id, demande, cahier, groupe) VALUES (?, ?, ?, ?, ?, ?)")
+  const groupe = enfants.length > 1 || corps?.famille === true ? requeteId ?? crypto.randomUUID() : null;
+  const ids = await Promise.all(enfants.map((enfantId) => requeteId
+    ? enfants.length === 1 ? requeteId : idCahierReprise(requeteId, enfantId)
+    : crypto.randomUUID()));
+  await env.DB.batch(enfants.map((enfantId, i) => env.DB.prepare("INSERT OR IGNORE INTO familles_cahiers (id, parent_id, enfant_id, demande, cahier, groupe) VALUES (?, ?, ?, ?, ?, ?)")
     .bind(ids[i], parentId, enfantId, JSON.stringify(resumeDemande), cahier ? JSON.stringify(cahier) : null, groupe)));
   return json({ id: ids[0], ids, groupe, source: cahier ? "ia" : "catalogue", raison, quota: await quotaCahiersFamille(env, parentId, iaCahier) }, 201);
 }
@@ -524,6 +563,24 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
   if (est("POST", "enfants")) {
     if (!autoriser(`famille:${ip}`)) return erreur("trop-de-tentatives", 429);
     return creerEnfant(env, moi, corps);
+  }
+  if (methode === "PUT" && (m = route.match(new RegExp(`^enfants/(${UUID})/web-research$`)))) {
+    if (typeof corps?.autorise !== "boolean") return erreur("corps-invalide", 400);
+    if (!autoriser(`famille-web-research:${moi}`)) return erreur("trop-de-tentatives", 429);
+    if (corps.autorise) {
+      if (!await parentRechercheWebVerifie(env.DB, moi)) return erreur("parent-non-verifie", 403);
+      if (!await reauthentifier(env, moi, corps)) return erreur("mot-de-passe-invalide", 403);
+    }
+    const id = m[1];
+    const valeur = Number(corps.autorise);
+    const [, resultat] = await env.DB.batch([
+      env.DB.prepare(`UPDATE web_research_profils SET internet = 0 WHERE compte_id = ?
+        AND EXISTS (SELECT 1 FROM familles_liens WHERE enfant_id = ? AND parent_id = ?
+          AND (? = 0 OR recherche_web = 0))`).bind(id, id, moi, valeur),
+      env.DB.prepare("UPDATE familles_liens SET recherche_web = ? WHERE enfant_id = ? AND parent_id = ?")
+        .bind(valeur, id, moi)
+    ]);
+    return resultat.meta.changes ? json({ autorise: corps.autorise }) : erreur("introuvable", 404);
   }
   if (methode === "POST" && (m = route.match(new RegExp(`^enfants/(${UUID})/(modifier|mot-de-passe|detacher|supprimer)$`)))) {
     const [, id, action] = m;

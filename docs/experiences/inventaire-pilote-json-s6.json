@@ -413,7 +413,7 @@
       "part": "situation.etape",
       "experience": {
         "id": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
-        "version": 1
+        "version": 2
       },
       "sources": [
         {
@@ -433,7 +433,7 @@
       "part": "situation",
       "experience": {
         "id": "experience.mathematiques.pythagore-mission",
-        "version": 1
+        "version": 2
       },
       "sources": [
         {
@@ -1740,7 +1740,7 @@
       "part": "situation.etape",
       "experience": {
         "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
-        "version": 1
+        "version": 2
       },
       "sources": [
         {
@@ -1800,7 +1800,7 @@
       "part": "situation",
       "experience": {
         "id": "experience.svt.adn-et-division-cellulaire-mission",
-        "version": 1
+        "version": 2
       },
       "sources": [
         {

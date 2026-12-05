@@ -1,0 +1,69 @@
+{
+  "id": "missions-labs",
+  "version": "1.1.0",
+  "nom": "Missions guidées des labs",
+  "role": "service",
+  "mention": "missions-labs",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Missions guidées vers un lab, tirées des notions qu'il fait pratiquer.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/missions-labs.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_missions-labs",
+  "active_par_defaut": false,
+  "sphere": "labs",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "mission-guidee",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "tuteur-labs",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "constructeur-cahiers",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Une mission de lab devient un cahier"
+    },
+    {
+      "cible": "jour-metier",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Une mission de lab tirée d'un geste métier"
+    },
+    {
+      "cible": "micro-quiz",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Une question après la mission"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Prolonger la mission par un jeu"
+    },
+    {
+      "cible": "copilote-enseignant",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "Suivi des TP par le professeur"
+    }
+  ],
+  "correspondance_v4": [
+    "scenariste-missions-labs"
+  ]
+}

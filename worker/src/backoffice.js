@@ -1,3 +1,4 @@
+import { etatAdminWeb, modifierAdminWeb } from "./web-research-admin.js";
 // API du back-office (ADR 0026), sous `/api/admin/`. Accès par clé partagée (`BACKOFFICE_JETON`, secret Cloudflare)
 // pendant la bêta : sans clé configurée, l'API répond 503 (fermée par défaut). Le contrôle par rôle des
 // fonctionnalités du site n'est pas appliqué (CONTROLE_ACCES_ACTIF à false) ; il est seulement préparé ici.
@@ -17,11 +18,15 @@ import {
   ecrireSouscriptions, ecrireTheme, envAvecReglages, validerParametre
 } from "./reglages.js";
 import {
-  FINANCES_PAR_DEFAUT, LIMITES_CONSOMMATION, MAX_SOUSCRIPTIONS, SOUSCRIPTION_GRATUITE, bornesLimites, decrireSouscription, validerFinances, validerSouscription
+  EXPERIENCES_AGENTIQUES, FINANCES_PAR_DEFAUT, LIMITES_CONSOMMATION, MAX_SOUSCRIPTIONS, MODELES_SOUSCRIPTION, SOUSCRIPTION_GRATUITE,
+  bornesLimites, decrireSouscription, validerFinances, validerSouscription
 } from "./souscriptions.js";
 import { BORNES_FINANCES, DEVISES, MODULES_COUT } from "../../web/admin/financier.js";
 import { REGISTRE, controlerNonConservation, volumes } from "./donnees.js";
-import { purgerTelemetrie, syntheseTelemetrie } from "./telemetrie.js";
+import { heureCourante, purgerTelemetrie, syntheseTelemetrie } from "./telemetrie.js";
+import { depenseCampagne, etatCampagne, rapportCampagne } from "../../web/admin/charge.js";
+import { purgerExecutions, syntheseAgents } from "./agents-observes.js";
+import { MISSIONS_AGENTS, REGISTRE_AGENTS, VERSIONS_AGENTS } from "./generated/agents.js";
 import {
   LABEL_PROPOSITION, STATUTS_BROUILLON, TYPES_BROUILLON, corpsIssueBrouillon, inventaireCatalogue, validerBrouillon, versBrouillon
 } from "./contenus.js";
@@ -33,6 +38,8 @@ import { chargerTarifsCloudflare, mesuresTelemetrie, tarifsCloudflareDisponibles
 import { creerOuCommenterIssue } from "./github.js";
 import { TAILLE_MAX_CONSIGNE, proposerActions } from "./assistant-utilisateurs.js";
 import { THEMES, THEME_PERSONNALISE, contraste, couleursTheme, deriverVariables, validerTheme } from "../../web/theme.js";
+import { idLaboValide } from "../../web/labos.js";
+import { importerLabo, listerLabos, publierLabo } from "./labos.js";
 
 export const PREFIXE_ADMIN = "/api/admin";
 const TAILLE_MAX_CORPS = 64 * 1024;
@@ -308,7 +315,8 @@ export async function purgerBackoffice(env, maintenant = Date.now()) {
   const config = lireConfiguration(env);
   const signaux = await tenter(() => purgerSignaux(env, config.CONSERVATION_SIGNAUX_JOURS, maintenant), { signaux: 0, profils: 0 });
   const telemetrie = await tenter(() => purgerTelemetrie(env, config.CONSERVATION_TELEMETRIE_JOURS, maintenant), 0);
-  return { ...signaux, telemetrie };
+  const executions = await tenter(() => purgerExecutions(env, config.CONSERVATION_TELEMETRIE_JOURS, maintenant), 0);
+  return { ...signaux, telemetrie, executions };
 }
 
 // ---------- Télémétrie ----------
@@ -322,6 +330,36 @@ async function etatTelemetrie(env, jours) {
     tenter(() => toutes(env, "SELECT coalesce(routage, 'sans') AS routage, count(*) AS n FROM evenements WHERE type IN ('maquette_servie', 'reponse') AND horodatage >= ? GROUP BY 1 ORDER BY 2 DESC", depuis), [])
   ]);
   return { jours, llm, requetes: { parJour, refus, routages } };
+}
+
+// ---------- Agents (ADR 0050, lot D3) ----------
+
+async function etatAgents(env, jours) {
+  const config = lireConfiguration(env);
+  const actifs = new Set([...config.AGENTS_ACTIFS, ...config.EQUIPE_AGENTS_ACTIFS]);
+  const agents = REGISTRE_AGENTS.agents.map((a) => {
+    const m = MISSIONS_AGENTS[a.id];
+    return {
+      id: a.id, nom: a.nom ?? a.mention, type: a.type, sphere: a.sphere, nature: a.nature, statut: a.statut,
+      version: VERSIONS_AGENTS[a.id] ? `${VERSIONS_AGENTS[a.id].version}+${VERSIONS_AGENTS[a.id].empreinte}` : "—",
+      capacites: m?.capacites ?? (a.type === "professeur" ? ["avis", "dialogue"] : []), ouvert: a.id === "lia" ? config.LIA_IA_ACTIVE : actifs.has(a.id)
+    };
+  });
+  return { agents, observation: await syntheseAgents(env, jours) };
+}
+
+// ---------- Campagne de charge (ADR 0049, lot 8) ----------
+
+async function etatCharge(env, finances, maintenant = Date.now()) {
+  const config = lireConfiguration(env);
+  const sansDepense = etatCampagne(config, maintenant, 0);
+  const debut = /^\d{4}-\d{2}-\d{2}$/.test(sansDepense.debut) ? `${sansDepense.debut}T00` : heureCourante(maintenant - 30 * 86400000);
+  const lignes = await tenter(() => toutes(env, `SELECT module, statut, sum(appels) AS appels, sum(tokens_entree) AS tokensEntree, sum(tokens_sortie) AS tokensSortie,
+    sum(duree_ms) AS dureeMs FROM telemetrie_llm WHERE heure >= ? AND module LIKE '%@x%' GROUP BY module, statut`, debut), []);
+  const appels = lignes.filter((l) => !String(l.module).endsWith("-qualite"));
+  const qualite = lignes.filter((l) => String(l.module).endsWith("-qualite")).map((l) => ({ module: l.module, statut: l.statut, n: l.appels }));
+  const depense = depenseCampagne(appels, finances);
+  return { campagne: etatCampagne(config, maintenant, depense), depense: Math.round(depense * 10000) / 10000, rapport: rapportCampagne(appels, qualite, finances) };
 }
 
 // ---------- Charte graphique ----------
@@ -399,7 +437,8 @@ function etatHarness(envEffectif, reglages) {
     configuration: configurationAdmin(envEffectif),
     surcharges: clesSurchargees(reglages),
     plafondsSchema: PLAFONDS_SCHEMA,
-    skills: Object.entries(SKILLS).map(([id, s]) => ({ id, module: s.module, version: s.version, prompt: s.prompt, perimetre: s.perimetre, actif: config.LLM_ACTIF && config.SKILLS_ACTIFS.includes(id) }))
+    skills: Object.entries(SKILLS).map(([id, s]) => ({ id, module: s.module, version: s.version, prompt: s.prompt, perimetre: s.perimetre,
+      actif: config.SKILLS_ACTIFS.includes(id) && (s.deterministe ? config[s.interrupteur] === true : config.LLM_ACTIF) }))
   };
 }
 
@@ -418,8 +457,11 @@ async function etatSouscriptions(env, envEffectif, reglages) {
     roles: (await listerRoles(env)).map(({ id, libelle, permissions }) => ({ id, libelle, permissions: permissions.filter((p) => FONCTIONNALITES.includes(p)) })),
     fonctionnalites: FONCTIONNALITES,
     bornes: { limites: bornesLimites(), finances: BORNES_FINANCES },
+    experiences: EXPERIENCES_AGENTIQUES,
+    modelesOffre: MODELES_SOUSCRIPTION,
+    modelesHarness: Object.fromEntries(MODELES_SOUSCRIPTION.map((m) => [m.cle, config[m.cle]])),
     plafondsSchema: PLAFONDS_SCHEMA,
-    tokensParGeneration: { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS },
+    tokensParGeneration: { defi: config.MAX_TOKENS_DEFI, cahiers: config.MAX_TOKENS_CAHIERS, equipe: config.MAX_TOKENS_EQUIPE },
     modulesCout: MODULES_COUT,
     devises: DEVISES,
     max: MAX_SOUSCRIPTIONS,
@@ -509,6 +551,31 @@ export async function gererApiAdmin(requete, env, { index, autoriser = () => tru
   const envEffectif = envAvecReglages(env, reglages);
   const corps = async () => lireCorps(requete);
   let m;
+
+  if (est("GET", "/labos")) return json({ labos: await listerLabos(env, { admin: true }) });
+  if (est("POST", "/labos")) {
+    const r = await importerLabo(requete, env);
+    if (r.erreur) return erreur(r.erreur, r.statut);
+    await noter(env, "labo.importation", r.id);
+    return json({ id: r.id, revision: r.revision }, r.statut);
+  }
+  if (methode === "PUT" && chemin.startsWith("/labos/") && idLaboValide(chemin.slice(7))) {
+    const id = chemin.slice(7);
+    const c = await corps();
+    if (c.erreur) return c.erreur;
+    const r = await publierLabo(env, id, c.corps);
+    if (r.erreur) return erreur(r.erreur, r.statut);
+    await noter(env, c.corps.publie ? "labo.publication" : "labo.retrait", id);
+    return json({ ok: true });
+  }
+
+  if (est("GET", "/web-research")) return json(await etatAdminWeb(envEffectif, entierBorne(url.searchParams.get("page"), 1, 1, 100000)));
+  if (est("PUT", "/web-research")) {
+    const c = await corps();
+    if (c.erreur) return c.erreur;
+    const statut = await modifierAdminWeb(env.DB, c.corps);
+    return statut === 200 ? json({ ok: true }) : erreur(statut === 404 ? "introuvable" : "corps-invalide", statut);
+  }
 
   if (est("GET", "/etat")) {
     const config = lireConfiguration(envEffectif);
@@ -617,6 +684,10 @@ export async function gererApiAdmin(requete, env, { index, autoriser = () => tru
   }
 
   if (est("GET", "/telemetrie")) return json(await etatTelemetrie(env, entierBorne(url.searchParams.get("jours"), 7, 1, 90)));
+  // Campagne de charge (ADR 0049, lot 8) : état, dépense et rapport par tranche (compteurs seulement).
+  if (est("GET", "/charge")) return json(await etatCharge(envEffectif, reglages.finances));
+  // Agents versionnés et observés (ADR 0050) : registre, versions, activation, exécutions et passages (compteurs).
+  if (est("GET", "/agents")) return json(await etatAgents(envEffectif, entierBorne(url.searchParams.get("jours"), 7, 1, 90)));
 
   if (est("GET", "/theme")) {
     return json({

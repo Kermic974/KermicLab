@@ -10,7 +10,7 @@
       "titre": "D'où viennent les aliments ?",
       "niveau": "6e",
       "paragraphes": [
-        "Les aliments viennent d'êtres vivants : végétaux (fruits, céréales, légumes) et animaux (viande, œufs, lait). Les végétaux fabriquent leur matière avec l'eau, les sels minéraux et la lumière (photosynthèse) ; les animaux mangent des végétaux ou d'autres animaux.",
+        "Les aliments viennent d'êtres vivants : végétaux (fruits, céréales, légumes) et animaux (viande, œufs, lait). Les végétaux chlorophylliens fabriquent leur matière avec l'eau, les sels minéraux, le dioxyde de carbone de l'air et la lumière (photosynthèse) ; les animaux mangent des végétaux ou d'autres animaux.",
         "Les êtres humains ont des **besoins** : énergie (glucides, lipides), construction du corps (protéines), protection (vitamines, minéraux), eau."
       ],
       "exemple": {
@@ -18,7 +18,7 @@
         "etapes": [
           "Le blé donne la farine du pain.",
           "Le lait donne le beurre.",
-          "Le blé a poussé grâce au soleil, à l'eau et aux minéraux."
+          "Le blé a poussé grâce au soleil, à l'eau, aux minéraux et au dioxyde de carbone de l'air."
         ]
       },
       "aRetenir": "Toute chaîne alimentaire commence par un végétal."
@@ -47,7 +47,7 @@
       {
         "type": "qcm",
         "titre": "Exercice 1",
-        "question": "Quel être vivant fabrique sa matière à partir de lumière, d'eau et de sels minéraux ?",
+        "question": "Quel être vivant fabrique sa matière à partir de lumière, d'eau, de sels minéraux et de dioxyde de carbone ?",
         "choix": [
           "Un humain",
           "Un champignon",

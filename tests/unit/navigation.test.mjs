@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as navigation from "../../web/navigation.js";
 
-test("navigation : six destinations par défaut dont Métiers (ADR 0041), « Mon tableau de bord » fusionné avec l'Accueil (ADR 0039)", () => {
-  assert.deepEqual(navigation.ORDRE_NAVIGATION_DEFAUT, ["accueil", "education", "labs", "metiers", "jeux", "progression"]);
+test("navigation : sept destinations par défaut dont Discussions (ADR 0050 §8) et Métiers (ADR 0041), « Mon tableau de bord » fusionné avec l'Accueil (ADR 0039)", () => {
+  assert.deepEqual(navigation.ORDRE_NAVIGATION_DEFAUT, ["accueil", "discussions", "education", "labs", "metiers", "jeux", "progression"]);
   assert.ok(navigation.ENTREES_NAVIGATION.includes("tableau-de-bord"), "l'entrée reste configurable");
   assert.deepEqual(navigation.ordreNavigation(undefined), [...navigation.ORDRE_NAVIGATION_DEFAUT]);
   assert.deepEqual(navigation.ordreNavigation([]), [...navigation.ORDRE_NAVIGATION_DEFAUT]);
@@ -36,7 +36,8 @@ test("navigation : chaque entrée connue existe dans la page, une seule fois par
 test("navigation : vue ouverte par « Mon tableau de bord »", () => {
   const tout = ["profil", "compte", "contributions", "suivi", "classes", "eleves"];
   assert.equal(navigation.vueTableauDeBord(), "profil");
-  assert.equal(navigation.vueTableauDeBord({ disponibles: tout, prof: true }), "suivi");
+  assert.equal(navigation.vueTableauDeBord({ disponibles: tout, prof: true }), "classes");
+  assert.equal(navigation.vueTableauDeBord({ disponibles: ["profil", "espace-famille"] }), "espace-famille");
   assert.equal(navigation.vueTableauDeBord({ disponibles: ["profil", "compte"], prof: true }), "profil");
   assert.equal(navigation.vueTableauDeBord({ derniere: "classes", disponibles: tout, prof: true }), "classes");
   assert.equal(navigation.vueTableauDeBord({ derniere: "espace-famille", disponibles: ["profil", "compte"] }), "profil", "vue plus proposée : défaut");
@@ -67,7 +68,7 @@ test("menu « Mes espaces » : sections selon la famille, le rôle de professeur
   assert.deepEqual(sectionsEspaces({ famille: "membre" })[0].liens, [{ type: "ecran", cle: "compte", texte: "famille" }]);
   const tout = sectionsEspaces({ famille: "parent", prof: true, classes: [{ id: "c1", nom: "4e B" }], contributions: true });
   assert.deepEqual(tout.map((s) => s.id), ["famille", "professeur", "contributions"]);
-  assert.deepEqual(tout[1].liens.filter((l) => l.type === "ecran").map((l) => l.cle), ["suivi", "classes", "eleves"]);
+  assert.deepEqual(tout[1].liens.filter((l) => l.type === "ecran").map((l) => l.cle), ["classes", "suivi", "eleves"]);
   assert.deepEqual(tout[1].liens.find((l) => l.type === "classe"), { type: "classe", id: "c1", texte: "4e B" });
 });
 

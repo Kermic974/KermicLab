@@ -1,4 +1,4 @@
-import { LABS_EXPERIENCES } from "./lib/labs-experiences.mjs";
+import { lireLabosPublies } from "./lib/labs-publication.mjs";
 import { fileURLToPath } from "node:url";
 // Contrôle de sécurité des pages HTML du catalogue : CSP stricte à jour, aucun script ou ressource externe,
 // aucun appel réseau, métadonnées et onglets de base présents.
@@ -16,20 +16,16 @@ if (fichesObsoletes.length) {
 const { sources, pages } = await chargerCatalogue([`${racine}catalogue`, `${racine}catalogue-prive`]);
 const publiees = Object.entries(pages).flatMap(([id, traductions]) =>
   Object.entries(traductions).map(([langue, html]) => ({ fichier: `Worker/${id}/${langue}`, aJour: true, html })));
-const pilotes = await Promise.all(["systeme-solaire", "business-plan"].map(async (id) => {
-  const fichier = `${racine}Sample/lab/${id}.html`;
-  const html = await readFile(fichier, "utf8");
-  return { fichier, aJour: html === appliquerCsp(html), html };
-}));
-const experiences = await Promise.all(LABS_EXPERIENCES.map(async ({ source }) => {
+const labos = await lireLabosPublies(racine);
+const pilotes = await Promise.all(labos.filter(({ id }) => id !== "cercle").map(async ({ source }) => {
   const fichier = racine + source;
   const html = await readFile(fichier, "utf8");
-  return { fichier, aJour: html === appliquerCsp(html), html, experience: true };
+  return { fichier, aJour: html === appliquerCsp(html), html, experience: source.startsWith("Sample/lab/experiences/") };
 }));
 const ONGLETS_DE_BASE = ["explication", "application", "mise-en-situation"];
 const erreurs = [];
 
-for (const { fichier, aJour, html, experience } of [...sources, ...publiees, ...pilotes, ...experiences]) {
+for (const { fichier, aJour, html, experience } of [...sources, ...publiees, ...pilotes]) {
   const err = (m) => erreurs.push(`${fichier.replace(racine, "")}: ${m}`);
   if (!aJour) err("page obsolète (hashes CSP ou page générée depuis contenu.json) — lancer `npm run build` et committer");
   const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)?.[1];

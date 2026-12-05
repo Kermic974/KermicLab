@@ -86,7 +86,7 @@ test("back-office : clé refusée puis acceptée, douze écrans sans erreur ni v
 
   const attendus = {
     utilisateurs: /Aucun e-mail, aucun nom, aucune adresse IP/, roles: /Contrôle d'accès inactif/, securite: /Garde-fous en observation/,
-    donnees: /aucune donnée personnelle détectée/, telemetrie: /Télémétrie anonyme/, theme: /Trois thèmes au choix/,
+    donnees: /aucune donnée personnelle détectée/, telemetrie: /Télémétrie anonyme[^]*réponses servies sans modèle[^]*hypothèses à remplacer/, theme: /Trois thèmes au choix/,
     contenus: /Catalogue en ligne/, graphe: /Explorer le graphe/, souscriptions: /Offres pressenties/, harness: /socle de sécurité/, journal: /Journal des actions/, apercu: /État du site/
   };
   for (const [ecran, texte] of Object.entries(attendus)) {
@@ -217,7 +217,7 @@ test("back-office : rôle d'un compte, banc d'essai, décision sur un profil, pa
   await page.locator("#message", { hasText: "Paramètres enregistrés" }).waitFor();
   assert.equal(env.DB.sqlite.prepare("SELECT valeur FROM reglages WHERE cle = 'param:DEFI_GENERATIONS_JOUR'").get().valeur, "5");
   assert.equal(await page.locator(".admin-parametre", { hasText: "DEFI_GENERATIONS_JOUR" }).locator(".admin-pastille", { hasText: "Réglé ici" }).count(), 1);
-  await page.locator('input[data-parametre="LIMITE_TOKENS_SESSION"]').fill("3000");
+  await page.locator('input[data-parametre="LIMITE_TOKENS_SESSION"]').fill("200001");
   await page.locator(".admin-bloc", { has: page.locator('input[data-parametre="LIMITE_TOKENS_SESSION"]') }).locator("button", { hasText: "Enregistrer ce module" }).click();
   await page.locator("#message.erreur", { hasText: "hors des bornes permises" }).waitFor();
 
@@ -247,10 +247,11 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   await entrer(page);
   await aller(page, "souscriptions");
   const comparaison = page.locator(".admin-bloc", { hasText: "Vue comparée" });
-  for (const offre of ["Gratuit", "Solo", "Parent", "Professeur"]) assert.equal(await comparaison.locator("tbody tr", { hasText: offre }).count(), 1, offre);
+  // Le libellé ouvre la ligne (l'offre « Test », de rôle Professeur, ne doit pas être confondue).
+  for (const offre of ["Gratuit", "Solo", "Parent", "Professeur", "Test"]) assert.equal(await comparaison.locator("tbody tr", { hasText: new RegExp(`^\\s*${offre}`) }).count(), 1, offre);
 
   // Professeur : marge visée de 60 %, le prix est calculé.
-  await comparaison.locator("tbody tr", { hasText: "Professeur" }).locator("button", { hasText: "Composer" }).click();
+  await comparaison.locator("tbody tr", { hasText: /^\s*Professeur/ }).locator("button", { hasText: "Composer" }).click();
   assert.equal(await page.locator("#souscription-mode-marge").isChecked(), true);
   assert.equal(await page.locator("#souscription-prix").isEditable(), false, "prix calculé : en lecture seule");
   const prixCalcule = Number(await page.locator("#souscription-prix").inputValue());
@@ -279,7 +280,7 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   await page.fill("#souscription-libelle", "École");
   await page.check('[data-fonctionnalite="professeur"]');
   await page.locator("#ecran p", { hasText: "Hors des permissions du rôle" }).waitFor();
-  await page.fill('[data-limite="tokensSession"]', "9000");
+  await page.fill('[data-limite="tokensSession"]', "200001");
   await page.locator("#ecran button", { hasText: "Enregistrer la souscription" }).click();
   await page.locator("#message.erreur", { hasText: "tokens par session" }).waitFor();
 
@@ -290,22 +291,39 @@ test("souscriptions : composer une offre, prix calculé depuis la marge puis mar
   }
 
   // Hypothèses : un poste de coût fixe ajouté relève le coût de revient de toutes les offres, avant même d'enregistrer.
-  const coutAvant = await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(4).textContent();
+  const coutAvant = await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(6).textContent();
   await page.locator("#ecran button", { hasText: "Ajouter un poste" }).click();
   const poste = page.locator("[data-poste-fixe]").last();
   await poste.locator("[data-poste=libelle]").fill("Bureaux");
   await poste.locator("[data-poste=montant]").fill("2970");
   assert.match(await page.locator("#ecran").textContent(), /Total des coûts fixes : 3\s?000,00/);
-  assert.notEqual(await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(4).textContent(), coutAvant);
+  assert.notEqual(await comparaison.locator("tbody tr", { hasText: "Gratuit" }).locator("td").nth(6).textContent(), coutAvant);
   // Tarifs Cloudflare : indisponibles sans identifiant de compte ni jeton ; cache et frais de plateforme saisissables.
   assert.equal(await page.locator("#ecran button", { hasText: "Charger les tarifs Cloudflare" }).isDisabled(), true);
   await page.fill('[data-modele="cahiers.partCache"]', "50");
+  // Grille de prix (2026-12-01) : Haiku 5.5 (deux paliers), Sonnet 5.5, Llama Guard ; « Rétablir » ne touche qu'aux prix.
+  const grille = page.locator(".admin-bloc table", { hasText: "Claude Sonnet 5.5" });
+  assert.match(await grille.textContent(), /Claude Haiku 5\.5[^]*> 100\s?000 tokens[^]*Llama Guard/);
+  await page.fill('[data-modele="cahiers.cache"]', "0.2");
+  await page.click("#retablir-grille");
+  assert.equal(await page.inputValue('[data-modele="cahiers.cache"]'), "0.1", "lecture du cache de Sonnet 5.5");
+  assert.equal(await page.inputValue('[data-modele="cahiers.partCache"]'), "50", "les parts de cache ne bougent pas");
+  // Garde-fou de la passerelle : décoché, le coût de revient baisse ; recoché, il revient.
+  // Offre Professeur : usage assez fort pour que l'écart se voie au centime.
+  const coutGratuit = () => comparaison.locator("tbody tr", { hasText: /^\s*Professeur/ }).locator("td").nth(6).textContent();
+  const avecGarde = await coutGratuit();
+  await page.uncheck("#garde-actif");
+  assert.notEqual(await coutGratuit(), avecGarde);
+  await page.check("#garde-actif");
+  assert.equal(await coutGratuit(), avecGarde);
   await page.locator("#ecran button", { hasText: "Enregistrer les hypothèses" }).click();
   await page.locator("#message", { hasText: "Hypothèses financières enregistrées." }).waitFor();
   const finances = JSON.parse(env.DB.sqlite.prepare("SELECT valeur FROM reglages WHERE cle = 'finances'").get().valeur);
   assert.equal(finances.coutsFixesMensuels, 3000);
   assert.equal(finances.coutsFixes.at(-1).libelle, "Bureaux");
   assert.equal(finances.modeles.cahiers.partCache, 50);
+  assert.equal(finances.modeles.cahiers.cache, 0.1);
+  assert.deepEqual([finances.garde.actif, finances.garde.entree, finances.garde.partCache], [true, 0.484, 28]);
   assert.deepEqual(erreurs.filter((e) => !/status of 400/.test(e)), []);
   await contexte.close();
 });
@@ -322,12 +340,12 @@ test("finance simplifiée : coûts fixes répartis par abonnés visés, graphiqu
   }
   assert.match(await finance.textContent(), /200abonnés visés, toutes offres/);
   // 30 de coûts fixes pour 200 abonnés visés : 0,15 par abonné.
-  assert.match(await comparaison.locator("tbody tr", { hasText: "Solo" }).locator("td").nth(3).textContent(), /0,15/);
+  assert.match(await comparaison.locator("tbody tr", { hasText: "Solo" }).locator("td").nth(5).textContent(), /0,15/);
 
   // Plus d'abonnés visés pour Solo : la part de chacun baisse partout, avant même d'enregistrer.
   await page.fill('[data-cible="solo"]', "225");
   assert.match(await finance.textContent(), /400abonnés visés, toutes offres/);
-  assert.match(await comparaison.locator("tbody tr", { hasText: "Parent" }).locator("td").nth(3).textContent(), /0,08/);
+  assert.match(await comparaison.locator("tbody tr", { hasText: "Parent" }).locator("td").nth(5).textContent(), /0,08/);
   assert.match(await finance.locator("figure", { hasText: "Répartition des coûts fixes" }).textContent(), /0,08\s?\$US par abonné/);
 
   // Infobulle au survol et au clavier ; vue tableau.
@@ -337,7 +355,7 @@ test("finance simplifiée : coûts fixes répartis par abonnés visés, graphiqu
   await page.keyboard.press("Tab");
   const resultat = finance.locator("figure", { hasText: "Résultat mensuel par offre" });
   await resultat.locator("summary", { hasText: "Voir les données en tableau" }).click();
-  assert.equal(await resultat.locator("details tbody tr").count(), 5, "quatre offres et le total");
+  assert.equal(await resultat.locator("details tbody tr").count(), 6, "cinq offres (dont Test, ADR 0050 §8) et le total");
   const courbe = finance.locator(".viz-zone");
   await courbe.hover({ position: { x: 40, y: 100 } });
   await finance.locator("figure", { hasText: "selon le nombre" }).locator(".viz-infobulle:visible").waitFor();
@@ -357,7 +375,7 @@ test("charte graphique : le thème choisi dans le back-office recolore le site, 
   await brancherWorker(page);
   await page.addInitScript(() => { try { if (!sessionStorage.getItem("kermiclab:pseudo")) sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe */ } });
   const accentDuSite = async () => {
-    await page.goto(serveur.url);
+    await page.goto(`${serveur.url}/#conversations`); // la question à Lia est dans Discussions (ADR 0050 §8)
     await page.locator("#formulaire-accueil").waitFor();
     await page.waitForTimeout(400);
     return page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
@@ -375,7 +393,7 @@ test("charte graphique : le thème choisi dans le back-office recolore le site, 
   const lagon = await accentDuSite();
   assert.notEqual(lagon, "#3d4fd6");
   assert.match(lagon, /^#[0-9a-f]{6}$/);
-  assert.notEqual(await page.locator("#formulaire-accueil button").evaluate((b) => getComputedStyle(b).backgroundColor), "rgb(61, 79, 214)", "le bouton prend la couleur du thème");
+  assert.notEqual(await page.locator('#formulaire-accueil button[type="submit"]').evaluate((b) => getComputedStyle(b).backgroundColor), "rgb(61, 79, 214)", "le bouton d’envoi prend la couleur du thème");
   await capturer(page, "accueil-theme-lagon");
   await page.click("#bascule-theme");
   const sombre = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
@@ -422,4 +440,65 @@ test("la liste Utilisateurs affiche automatiquement un nouveau compte D1", async
   } finally {
     await contexte.close();
   }
+});
+
+test("back-office : cartographie des 12 sphères (graphe typé réel), inspecteur, plan des branches et écran Agents", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await brancherWorker(page);
+  await entrer(page);
+  await aller(page, "cartographie");
+  const etat = page.locator("#carte-etat");
+  await etat.waitFor();
+  assert.match(await etat.textContent(), /Affichés : [\d\s ]+ nœud\(s\)/);
+  assert.ok(await page.locator("#carte-canvas").evaluate((c) => c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)), "canvas dessiné");
+  assert.match(await page.locator(".admin-tuile").nth(3).textContent(), /66 \/ 66/);
+  assert.equal(await page.locator(".graphe-legende [data-sphere]").count(), 12);
+  // Recherche → inspecteur : relations typées, ponts suggérés distingués, provenance au survol.
+  await page.fill("#carte-recherche", "Lia");
+  await page.locator("#carte-resultats button", { hasText: /^Lia$/ }).click();
+  const details = page.locator("#carte-details");
+  await details.locator("h3").waitFor();
+  assert.match(await details.textContent(), /HANDOFF_TO/);
+  assert.match(await details.textContent(), /HANDOFF_TO \(suggéré\)/);
+  assert.ok((await details.locator(".graphe-lien").first().getAttribute("title")).startsWith("Provenance : referentiel/agents/lia"));
+  await page.selectOption("#carte-implementation", "suggere");
+  assert.match(await etat.textContent(), /dont [\d\s ]+ suggérée/);
+  await page.selectOption("#carte-categorie", "metier");
+  await page.locator(".graphe-legende [data-sphere=metiers]").click();
+  assert.match(await etat.textContent(), /Affichés : 11 nœud\(s\)/, "les sphères seules restent quand Métiers est masquée");
+  assert.match(await page.locator("table").filter({ hasText: "Branche" }).textContent(), /A · Accueil[\s\S]*F · Gouvernance/);
+  await capturer(page, "backoffice-cartographie");
+  await aller(page, "agents");
+  await page.locator("table").filter({ hasText: "Agents par sphère" }).waitFor();
+  assert.match(await page.locator(".admin-tuile").first().textContent(), /62/);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("recherche Web : l’administration active un agent et valide puis révoque une source personnelle", async () => {
+  const compte = "00000000-0000-4000-8000-000000000033";
+  env.DB.sqlite.exec(`
+    INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES ('${compte}', 'web', 's', 'p', 1);
+    INSERT INTO web_research_sources (compte_id, domaine) VALUES ('${compte}', 'lumni.fr');
+  `);
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  try {
+    await brancherWorker(page);
+    await entrer(page);
+    await aller(page, "rechercheWeb");
+    const ecran = page.locator("#ecran");
+    await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === "/api/admin/web-research" && r.request().method() === "GET"),
+      ecran.getByLabel("lia", { exact: true }).check()
+    ]);
+    const ligne = ecran.getByRole("listitem").filter({ hasText: "lumni.fr" });
+    await ligne.getByRole("button", { name: "Valider", exact: true }).click();
+    await ligne.getByText("Validée", { exact: true }).waitFor();
+    assert.equal(env.DB.sqlite.prepare("SELECT internet FROM web_research_agents WHERE agent = 'lia'").get().internet, 1);
+    assert.equal(env.DB.sqlite.prepare("SELECT statut FROM web_research_sources WHERE compte_id = ?").get(compte).statut, "validee");
+    await ligne.getByRole("button", { name: "Refuser ou révoquer" }).click();
+    await ligne.waitFor({ state: "detached" });
+    assert.equal(env.DB.sqlite.prepare("SELECT statut FROM web_research_sources WHERE compte_id = ?").get(compte).statut, "refusee");
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
 });

@@ -59,6 +59,7 @@ async function appareil(pseudo) {
     return gererApiRelectures(req, env, { compteId: s.compteId, origine: "local" }, { catalogue: CATALOGUE });
   }));
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   await page.click("#formulaire-pseudo button[type=submit]");

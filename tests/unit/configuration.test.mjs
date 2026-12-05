@@ -21,11 +21,13 @@ test("défauts : sans variable, la configuration reprend les valeurs historiques
 });
 
 test("entiers bornés min–max, valeurs invalides ramenées au défaut", () => {
-  assert.equal(parametre({ LIMITE_TOKENS_SESSION: "99999" }, "LIMITE_TOKENS_SESSION"), 4000);
+  assert.equal(parametre({ LIMITE_TOKENS_SESSION: "999999" }, "LIMITE_TOKENS_SESSION"), 200000);
+  assert.equal(parametre({ DEFI_GENERATIONS_JOUR: "999" }, "DEFI_GENERATIONS_JOUR"), 500);
   assert.equal(parametre({ LIMITE_TOKENS_SESSION: "10" }, "LIMITE_TOKENS_SESSION"), 200);
   assert.equal(parametre({ DEFI_GENERATIONS_JOUR: "-2" }, "DEFI_GENERATIONS_JOUR"), 0);
   assert.equal(parametre({ DEFI_GENERATIONS_JOUR: "2.5" }, "DEFI_GENERATIONS_JOUR"), 3);
-  assert.equal(parametre({ TAILLE_MAX_MESSAGE: "abc" }, "TAILLE_MAX_MESSAGE"), 500);
+  assert.equal(parametre({ MAX_CONSULTATIONS: "10" }, "MAX_CONSULTATIONS"), 10);
+  assert.equal(parametre({ MAX_CONSULTATIONS: "11" }, "MAX_CONSULTATIONS"), 10);
   assert.equal(parametre({ MAX_TOKENS_CAHIERS: "200000" }, "MAX_TOKENS_CAHIERS"), 128000);
   assert.equal(parametre({ MAX_TOKENS_CAHIERS: "10" }, "MAX_TOKENS_CAHIERS"), 1000);
   assert.throws(() => parametre({}, "INCONNU"));
@@ -61,7 +63,16 @@ test("vue publique : chaque paramètre appartient à un module affiché, skills 
   const vue = configurationPublique({ LLM_ACTIF: "false" });
   assert.equal(vue.modules.flatMap((m) => m.parametres).length, PARAMETRES.filter((p) => !p.prive).length);
   assert.ok(vue.modules.flatMap((m) => m.skills).every((s) => s.actif === false));
-  assert.ok(configurationPublique({ LLM_ACTIF: "true" }).modules.flatMap((m) => m.skills).every((s) => s.actif));
+  // L'équipe professorale (ADR 0047) a en plus son interrupteur, désactivé par défaut.
+  const skills = (env) => configurationPublique(env).modules.flatMap((m) => m.skills);
+  // Lia orchestratrice (ADR 0049) aussi.
+  // Les avis des agents consultés (ADR 0050 §8) suivent l'interrupteur de Lia.
+  const interrupteurs = ["equipe-professorale", "lia-orchestratrice", ...Object.keys(SKILLS).filter((id) => id.startsWith("avis-"))];
+  assert.ok(skills({ LLM_ACTIF: "true" }).filter((s) => !interrupteurs.includes(s.id)).every((s) => s.actif));
+  assert.equal(skills({ LLM_ACTIF: "true" }).find((s) => s.id === "equipe-professorale").actif, false);
+  assert.equal(skills({ LLM_ACTIF: "true" }).find((s) => s.id === "lia-orchestratrice").actif, false);
+  assert.equal(skills({ LLM_ACTIF: "true" }).find((s) => s.id === "avis-metiers").actif, false);
+  assert.ok(skills({ LLM_ACTIF: "true", EQUIPE_PROFESSORALE_ACTIVE: "true", LIA_IA_ACTIVE: "true" }).every((s) => s.actif));
 });
 
 test("paramètres privés (ADR 0026) : absents de la vue publique, présents dans la vue du back-office", () => {
@@ -79,10 +90,27 @@ test("paramètres du back-office : défauts sûrs pendant la bêta, seuils cohé
   const c = lireConfiguration({});
   assert.equal(c.CONTROLE_ACCES_ACTIF, false, "contrôle d'accès préparé, non appliqué");
   assert.equal(c.GARDE_FOUS_ACTIFS, false, "garde-fous en observation");
-  assert.equal(c.INSTRUCTIONS_TUTEUR, "");
+  assert.match(c.INSTRUCTIONS_TUTEUR, /reformulation simple/);
   const incoherent = lireConfiguration({ SEUIL_SURVEILLANCE: "20", SEUIL_RESTRICTION: "5", SEUIL_CONSO_ELEVEE: "500", SEUIL_SURCONSOMMATION: "50" });
   assert.equal(incoherent.SEUIL_RESTRICTION, 20, "la restriction n'arrive jamais avant la surveillance");
   assert.equal(incoherent.SEUIL_SURCONSOMMATION, 500);
-  assert.equal(lireConfiguration({ INSTRUCTIONS_DEFI: `  Sois bref.\u0000\u0007 ${"x".repeat(5000)}` }).INSTRUCTIONS_DEFI.length, 2000);
+  assert.equal(lireConfiguration({ INSTRUCTIONS_DEFI: `  Sois bref.\u0000\u0007 ${"x".repeat(7000)}` }).INSTRUCTIONS_DEFI.length, 6000);
   assert.equal(lireConfiguration({ INSTRUCTIONS_DEFI: "Ligne 1\nLigne 2\u0000" }).INSTRUCTIONS_DEFI, "Ligne 1\nLigne 2");
+});
+
+test("À petits pas : profils privés, budgets distincts et désactivation par défaut", () => {
+  const c = lireConfiguration({});
+  assert.equal(c.PETITS_PAS_IA_ACTIF, false);
+  assert.equal(c.PETITS_PAS_OPUS_ACTIF, false);
+  assert.equal(c.MODELE_PETITS_PAS_HAIKU, "custom/haiku");
+  assert.equal(c.MAX_TOKENS_PETITS_PAS_HAIKU, 1500);
+  assert.equal(c.MAX_TOKENS_PETITS_PAS_OPUS, 8000);
+  assert.equal(c.MAX_ENTREE_PETITS_PAS_HAIKU, 6000);
+  assert.equal(c.MAX_ENTREE_PETITS_PAS_OPUS, 24000);
+  assert.equal(c.PETITS_PAS_PLANS_HAIKU_JOUR, 5);
+  assert.equal(c.PETITS_PAS_PLANS_OPUS_JOUR, 2);
+  assert.equal(configurationPublique({}).modules.some(m => m.id === "petits-pas"), false);
+  assert.equal(configurationAdmin({}).modules.find(m => m.id === "petits-pas").parametres.length, 11);
+  assert.equal(lireConfiguration({ MAX_TOKENS_PETITS_PAS_OPUS: "999999" }).MAX_TOKENS_PETITS_PAS_OPUS, 128000);
+  assert.equal(lireConfiguration({ PETITS_PAS_PLANS_HAIKU_JOUR: "-1" }).PETITS_PAS_PLANS_HAIKU_JOUR, 0);
 });

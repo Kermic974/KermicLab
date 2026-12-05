@@ -1,6 +1,6 @@
 /**
  * Journalisation anonyme des KPI dans D1. Aucune IP, aucun texte de message n'est stocké.
- * Types : demande, maquette_servie, exception, reponse, refus, erreur, support, idee, defi.
+ * Types : demande, maquette_servie, exception, reponse, refus, erreur, support, idee, defi, equipe.
  */
 export async function journaliser(env, evenement) {
   if (!env.DB) return;

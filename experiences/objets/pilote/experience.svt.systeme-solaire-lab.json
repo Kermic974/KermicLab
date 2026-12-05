@@ -1,7 +1,7 @@
 {
   "id": "experience.svt.systeme-solaire-lab",
   "type": "lab",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Lab du système solaire",
   "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
@@ -135,7 +135,7 @@
     },
     {
       "id": "experience.svt.systeme-solaire-corps-earth",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.systeme-solaire-corps-moon",
@@ -151,11 +151,11 @@
     },
     {
       "id": "experience.svt.systeme-solaire-corps-saturn",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.systeme-solaire-corps-uranus",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.systeme-solaire-corps-neptune",
@@ -163,11 +163,11 @@
     },
     {
       "id": "experience.svt.systeme-solaire-cours-guide",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.systeme-solaire-mission-observatoire",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.systeme-solaire-fiche-lecture",

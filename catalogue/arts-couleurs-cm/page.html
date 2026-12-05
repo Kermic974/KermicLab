@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-ddWgiZeuHjUgMCsv7Mv693T2R2FNumFCtQZqY+qavUs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-wEExqnhBTWHHA3gdPKNLAPjIm1hp3RYZ5s0wa5JX8nk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Arts plastiques : couleurs et matières – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "arts-couleurs-cm",
   "titre": "Arts plastiques : couleurs et matières",
   "sujet": "arts-plastiques/arts-couleurs-cm",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "date": "2026-11-21",
   "langue": "fr",
   "onglets": [
@@ -36,23 +36,23 @@
       "titre": "Intuition : le mélange",
       "niveau": "pour démarrer",
       "paragraphes": [
-        "Les **couleurs primaires** sont le jaune, le rouge et le bleu : on ne peut pas les fabriquer en mélangeant d'autres couleurs. (En imprimerie, on utilise plutôt le jaune, le magenta et le cyan.) En les mélangeant deux à deux, on obtient les **couleurs secondaires** : jaune + bleu = vert, jaune + rouge = orange, rouge + bleu = violet."
+        "Au quotidien, on dit souvent « rouge » et « bleu », mais les trois **couleurs primaires** des peintres et des imprimantes sont le **magenta** (un rose vif), le **cyan** (un bleu clair) et le **jaune**. En les mélangeant deux à deux, on obtient les **couleurs secondaires** : magenta + jaune = rouge, cyan + jaune = vert, magenta + cyan = bleu violet. Avec beaucoup de jaune et un peu de magenta, on obtient de l'orange."
       ],
       "exemple": {
         "titre": "Exemple",
         "etapes": [
-          "Jaune + bleu → vert.",
-          "Rouge + jaune → orange.",
-          "Bleu + rouge → violet."
+          "Cyan + jaune → vert.",
+          "Magenta + jaune → rouge.",
+          "Magenta + cyan → bleu violet."
         ]
       },
-      "aRetenir": "Primaires : jaune, rouge, bleu."
+      "aRetenir": "Primaires : magenta, cyan, jaune."
     },
     {
       "titre": "Chaud, froid et contrastes",
       "niveau": "CM1 / CM2",
       "paragraphes": [
-        "Les couleurs **chaudes** (rouge, orange, jaune) évoquent le feu, le soleil ; les couleurs **froides** (bleu, vert, violet) l'eau, la glace. Une couleur **claire** s'obtient en ajoutant du blanc, une couleur **foncée** en ajoutant du noir. Les **couleurs complémentaires** (rouge/vert, bleu/orange, jaune/violet) se renforcent l'une l'autre."
+        "Les couleurs **chaudes** (rouge, orange, jaune) évoquent le feu, le soleil ; les couleurs **froides** (bleu, vert, violet) l'eau, la glace. Une couleur **claire** s'obtient en ajoutant du blanc, une couleur **foncée** en ajoutant du noir. Chaque couleur primaire a pour **couleur complémentaire** le mélange des deux autres : magenta et vert, cyan et rouge, jaune et bleu violet. Deux complémentaires côte à côte se renforcent l'une l'autre."
       ],
       "exemple": {
         "titre": "Exemple : un coucher de soleil",
@@ -87,15 +87,15 @@
     "exercices": [
       {
         "type": "qcm",
-        "question": "Quelle est la couleur complémentaire du rouge ?",
+        "question": "Quelle est la couleur complémentaire du magenta ?",
         "choix": [
-          "le bleu",
+          "le cyan",
           "le jaune",
           "le vert",
-          "le violet"
+          "le bleu violet"
         ],
         "bonne": 2,
-        "explication": "Rouge et vert se renforcent l'un l'autre.",
+        "explication": "Le vert est le mélange des deux autres primaires (cyan + jaune) : c'est le complémentaire du magenta.",
         "titre": "Exercice 1"
       },
       {
@@ -118,7 +118,7 @@
         "choix": [
           "du noir",
           "du rouge",
-          "de l'eau seulement",
+          "de la colle",
           "du blanc"
         ],
         "bonne": 3,
@@ -142,7 +142,7 @@
   "situation": {
     "titre": "L'atelier peinture",
     "histoire": [
-      "Tu dois peindre un paysage avec trois tubes de peinture — jaune, rouge, bleu — et un tube de blanc."
+      "Tu dois peindre un paysage avec trois tubes de peinture — magenta, cyan, jaune — et un tube de blanc."
     ],
     "etapes": [
       {
@@ -150,26 +150,26 @@
         "titre": "Exercice 1",
         "question": "Comment faire de l'herbe verte ?",
         "choix": [
-          "Jaune + bleu",
-          "Rouge + bleu",
-          "Rouge + jaune",
+          "Cyan + jaune",
+          "Magenta + cyan",
+          "Magenta + jaune",
           "Blanc seul"
         ],
         "bonne": 0,
-        "explication": "Jaune + bleu."
+        "explication": "Cyan + jaune donne du vert."
       },
       {
         "type": "qcm",
         "titre": "Exercice 2",
         "question": "Comment faire un ciel de soir orangé ?",
         "choix": [
-          "Rouge + jaune",
-          "Bleu + jaune",
-          "Bleu + rouge",
-          "Noir"
+          "Beaucoup de jaune + un peu de magenta",
+          "Cyan + jaune",
+          "Cyan + magenta",
+          "Blanc seul"
         ],
         "bonne": 0,
-        "explication": "Orange."
+        "explication": "Beaucoup de jaune avec un peu de magenta donne de l'orange."
       }
     ],
     "conclusion": "Beau tableau !"
@@ -286,6 +286,8 @@ footer { max-width: 760px; margin: 0 auto; padding: 16px; color: var(--doux); fo
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 .exercice .indice-bouton:not([hidden]) { display: block; }
+/* Passage cité par une source de Lia (ancre #onglet=…&bloc=…). */
+.bloc-cite { outline: 3px solid var(--accent, #3d4fd6); outline-offset: 3px; border-radius: 10px; }
 </style>
 <script id="trophees" data-inclure="gabarit/jeux/trophees.js">
 // Pont local des pages autonomes : aucun réseau, et aucun accès au stockage du parent.
@@ -429,7 +431,7 @@ const Evenements = (() => {
 <header>
   <div>
     <h1>Arts plastiques : couleurs et matières</h1>
-    <div class="meta">arts-couleurs-cm · v1.0.2</div>
+    <div class="meta">arts-couleurs-cm · v1.0.4</div>
   </div>
   <div class="entete-actions">
     <span id="etoiles" class="etoiles" role="status"></span>
@@ -777,6 +779,29 @@ const Evenements = (() => {
   const memo = actifs.findIndex((o) => o.id === stockage.lire("onglet"));
   choisir(memo >= 0 ? memo : 0);
   majEtoiles();
+
+  /* ---------- Ancre « #onglet=<id>&bloc=<n> » : une source citée ouvre le passage exact (ADR 0046) ---------- */
+  function suivreAncre() {
+    const ancre = new URLSearchParams(location.hash.slice(1));
+    const i = actifs.findIndex((o) => o.id === ancre.get("onglet"));
+    if (i < 0) return;
+    choisir(i);
+    const panneau = document.getElementById(`panneau-${actifs[i].id}`);
+    const n = Number(ancre.get("bloc"));
+    if (!Number.isInteger(n) || n < 1) return;
+    const blocs = actifs[i].id === "explication" ? panneau.querySelectorAll(":scope > details")
+      : actifs[i].id === "memo" ? panneau.querySelectorAll(":scope > .exemple")
+        : panneau.querySelectorAll(":scope > .exercice");
+    const bloc = blocs[n - 1];
+    // Une étape du défi encore verrouillée n'est pas dévoilée : l'onglet suffit.
+    if (!bloc || bloc.hidden) return;
+    if (bloc.tagName === "DETAILS") bloc.open = true;
+    document.querySelectorAll(".bloc-cite").forEach((x) => x.classList.remove("bloc-cite"));
+    bloc.classList.add("bloc-cite");
+    bloc.scrollIntoView({ block: "start" });
+  }
+  suivreAncre();
+  window.addEventListener("hashchange", suivreAncre);
 
   document.getElementById("connexion").hidden = !CONFIG.connexionActive;
   window.kermiclab = { META, registre, CONFIG, lireNombre };

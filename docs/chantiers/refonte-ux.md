@@ -1,5 +1,55 @@
 # Refonte UX/UI — analyse de la maquette « revisitée »
 
+## Disposition de l’accueil sur grand écran
+
+À partir de 1 440 px, les cartes Famille et Classes occupent le haut de l’accueil avec les blocs de reprise,
+d’activités assignées et de progression disponibles. Les quatre raccourcis sont empilés à gauche de l’activité
+suggérée, et l’accès aux discussions occupe la colonne de droite. Quand « Reprendre » est affiché et masque
+la suggestion, les raccourcis et les discussions se partagent la rangée sans colonne vide. Sur les écrans
+plus étroits, les sections s’empilent.
+
+« Tes 30 derniers jours » se place sous les cartes XP, Notions explorées et Série. Elle affiche les XP gagnés,
+les jours actifs et la meilleure journée de la période. À partir de 1 024 px, « Ce que tu as découvert » est
+à gauche de « Mon cap ». Quand une seule de ces cartes est visible, elle utilise toute la largeur disponible.
+
+## Revue du 2 décembre 2026
+
+Suite implémentée dans les lots 2 à 6 : activité accessible dès l'arrivée sans pseudo, aide mobile dans le flux,
+recherche dédupliquée avec classes, modes secondaires du cercle repliés, transfert de progression à la demande,
+prochaine activité proposée dans Progression, résultats Métiers avant la carte et graphe du détail à la demande,
+entrée par les enfants ou les classes et navigation éditoriale commune.
+
+Direction proposée : un atelier pédagogique. L'accueil fait choisir une activité et met la reprise en premier.
+Éducation sert à trouver une notion, Labs et Jeux à pratiquer, Discussions à échanger avec un agent.
+La couleur repère les espaces par un liseré et laisse les contenus tenir le premier rôle.
+
+Premier lot : titres allégés, barre d'actions mobile compacte, accès d'accueil formulés en actions, 12 univers
+repliés, recherche des notions avant l'équipe professorale. Les écrans accessibles directement par leur adresse
+s'affichent pendant le chargement du catalogue.
+
+Vues publiques parcourues à 1 360 px et, pour les écrans principaux, à 390 px. La revue a couvert l'arrivée sans
+compte, puis les écrans avec un pseudo de test. L'interface authentifiée des parents et enseignants et le
+back-office ont été lus dans le code, sans manipulation de comptes réels.
+Les parcours de démonstration parent/enfant et professeur ont été vérifiés dans la suite navigateur locale.
+
+Sur une page de 390 × 844 px avec le même catalogue et le même thème avant et après, le haut du bouton
+« Commencer » passe de 783 à 469 px, et celui de la recherche d'Éducation de 692 à 290 px. Le rendu modifié a
+aussi été vérifié en français à 1 360 px et en anglais, thème sombre, à 320 px.
+
+| Écran | Ce que la revue montre | Suite proposée |
+|---|---|---|
+| Première visite | Le dialogue de pseudo arrive avant l'activité et le catalogue peut afficher une erreur pendant qu'il charge. | Laisser essayer une notion avant de demander un pseudo. Afficher l'état de chargement prévu dans ce lot. |
+| Accueil et navigation | L'invitation à discuter, les actions flottantes et les accès rapides mettent plusieurs choix au même niveau. | Faire de la reprise ou d'une activité le premier choix. Dégager l'espace de lecture en regroupant les actions flottantes sur mobile. |
+| Éducation et notion | Le catalogue contient sa recherche, mais l'équipe professorale passe avant. Une notion peut apparaître plusieurs fois si elle couvre plusieurs classes. | Garder la recherche en tête. Regrouper les résultats par notion, afficher les classes et rendre le retour aux résultats explicite après une activité. |
+| Discussions | Retrouver un fil, mentionner un agent et consulter les sources d’un échange. | Liste compacte avec Lia épinglée et nouvelle conversation, retour à la liste sur mobile, bouton @ dans la saisie, mentions visibles dans les messages et onglet Ressources pour les sources citées. |
+| Labs, Jeux et Défi | Labs propose de commencer, manipuler, s'entraîner et lancer une mission au même endroit. Jeux possède déjà des filtres. Défi et Positionnement gagnent à être distingués par leur usage. | Un bouton principal par expérience. Présenter le défi comme entraînement court et le positionnement comme diagnostic. Donner une notion ou un objectif concret pour chaque jeu. |
+| Métiers | La recherche, le carnet, les catégories et le graphe répondent à des besoins différents. Les filtres passent avant les résultats sur mobile. | Une liste de résultats prioritaire, quelques filtres sous une commande unique, puis un graphe ouvert à la demande depuis un métier. |
+| Progression | « Changer d'appareil » occupe beaucoup de place quand aucune activité n'a été faite. | Mettre en avant la prochaine action, les acquis et les reprises. Déplacer transfert et export dans les actions de données. |
+| Profil, compte, famille et classes | Les données locales, le compte et les actions métier sont répartis sur plusieurs vues. | Regrouper les réglages par objectif. Pour un parent ou un enseignant, ouvrir sur les enfants ou les classes et la prochaine action utile. Valider ces parcours en démo. |
+| Blog, Équipe, feuille de route et pages d'information | Ces pages ont chacune leur mode de présentation et cohabitent en pied de page avec les actions d'assistance. | Un en-tête éditorial commun, des dates et auteurs lisibles, un retour simple au site. Garder les tâches administratives dans leur espace. |
+
+## Historique de la refonte de novembre
+
 Maturité : **refonte livrée (lots 1 à 8)**. Décisions D1 à D7 validées le 2026-11-21 ([ADR 0039](../decisions/0039-refonte-ux.md)).
 Lot 1 (jetons et bandeaux) : bandeau d'en-tête coloré par espace (`data-espace`, `espaceDe` de `web/navigation.js`),
 cartes de chiffres avec libellé au-dessus et liseré de l'espace. Lot 2 (écran d'arrivée unifié) : chiffres clés,

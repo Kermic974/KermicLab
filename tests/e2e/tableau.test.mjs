@@ -1,7 +1,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { servir, navigateur, ouvrir, racine, simulerApiKermiclab, defisIa } from "./outils.mjs";
+import { servir, navigateur, ouvrir, racine, simulerApiKermiclab, defisIa, capturer } from "./outils.mjs";
+import { prochainesVacances } from "../../web/cahier-vacances.js";
 
 // Tableau de bord élève (accueil) : pseudo au premier lancement, mémorisation par cookie local, données de la session.
 let serveur, nav, htmlMaquette, api;
@@ -23,6 +24,7 @@ async function demarrer(options = {}, avant, simulation = {}) {
 }
 
 async function choisirPseudo(page, pseudo, { memoriser = false } = {}) {
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   if (memoriser) await page.check("#pseudo-memoriser");
@@ -45,25 +47,30 @@ async function lancerDefi(page) {
   await page.click("#lancer-defi");
 }
 
-test("premier lancement : pseudo obligatoire et validé, données gardées pour la session seulement", async () => {
+test("premier lancement : pseudo facultatif et validé, données gardées pour la session seulement", async () => {
   const { page, contexte, erreurs } = await demarrer();
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), true, "Échap ne contourne pas le pseudo");
+  assert.equal(await page.locator("#dialogue-pseudo").evaluate((d) => d.open), false, "Échap ferme le choix du pseudo");
+  await page.locator("#choisir-pseudo").click();
   await page.fill("#pseudo", "Léa 0612345678");
   await page.click("#formulaire-pseudo button[type=submit]");
   assert.match(await texte(page, "#pseudo-erreur"), /numéro de téléphone/);
   assert.equal(await page.getAttribute("#pseudo", "aria-invalid"), "true");
+  await page.keyboard.press("Escape");
   await choisirPseudo(page, "  Léa  ");
   assert.equal(await texte(page, "#salut"), "Bonjour Léa 👋");
   assert.equal(await texte(page, ".barre-laterale [data-profil=pseudo]"), "Léa");
   assert.deepEqual(await contexte.cookies(), [], "aucun cookie sans accord");
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), "Léa");
   assert.equal(await page.evaluate(() => localStorage.getItem("kermiclab:pseudo")), null);
-  // Un nouvel onglet (nouvelle session) ne connaît pas le pseudo : la fenêtre revient.
+  // Un nouvel onglet peut explorer en visiteur et ouvrir le choix du pseudo.
   const autre = await contexte.newPage();
   await simulerApiKermiclab(autre, { origine: serveur.url, api, htmlMaquette });
   await autre.goto(serveur.url);
+  assert.equal(await autre.locator("#dialogue-pseudo").isVisible(), false);
+  await autre.locator("#choisir-pseudo").click();
   await autre.locator("#dialogue-pseudo[open]").waitFor();
   assert.deepEqual(erreurs, []);
   await contexte.close();
@@ -339,7 +346,7 @@ test("Mes cahiers : constructeur enrichi par l'IA, notes gardées sur l'appareil
 
   // L'écran Configuration montre le module Mes cahiers et son skill.
   await page.click(".barre-laterale .profil-carte[data-action=profil]");
-  assert.equal(await texte(page, '#config-modules [data-cle="CAHIERS_GENERATIONS_JOUR"] dd'), "2 (0–5)");
+  assert.equal(await texte(page, '#config-modules [data-cle="CAHIERS_GENERATIONS_JOUR"] dd'), "2 (0–250)");
   assert.match(await texte(page, '#config-modules [data-skill="constructeur-cahier"] dd'), /Actif\s+constructeur-cahier-v2 · v2\.0\.0/);
   await page.setViewportSize({ width: 360, height: 740 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
@@ -356,7 +363,7 @@ test("Labs : le Lab du cercle, ses trois modes et le mini-lab replié ; Éducati
   await page.click("#rebond-labs");
   assert.equal(await page.evaluate(() => location.hash), "#labs");
   assert.deepEqual(await page.locator("#lab-cercle a").evaluateAll((liens) => liens.map((l) => l.getAttribute("href"))), [
-    "cercle/?mode=explore", "cercle/?mode=learn", "cercle/?mode=play"
+    "#labs/cercle", "#labs/cercle?mode=learn", "#labs/cercle?mode=play"
   ]);
   const bascule = page.locator("[aria-controls=minilab]");
   assert.equal(await bascule.getAttribute("aria-expanded"), "false");
@@ -374,12 +381,20 @@ test("Labs : le Lab du système solaire est publié, s'ouvre depuis sa carte et 
   await choisirPseudo(page, "Lina");
   await page.click(".barre-laterale [data-nav=labs]");
   const carte = page.locator("#lab-systeme-solaire");
-  assert.equal(await carte.locator("h3").textContent(), "Le système solaire");
-  assert.equal(await carte.locator("a").textContent(), "Ouvrir le Lab");
+  assert.equal(await carte.locator("h4").textContent(), "Le système solaire");
+  assert.equal(await carte.locator("a").textContent(), "Ouvrir le labo");
+  await carte.locator("a").click();
+  await page.waitForURL(`${serveur.url}/#labs/systeme-solaire`);
+  const integre = page.frameLocator("#labo-cadre");
+  await integre.locator("#rail button", { hasText: "Terre" }).click();
+  await integre.locator("#pause").click();
+  await page.locator("#labo-avancement", { hasText: "1 / 3 étoiles" }).waitFor();
+  assert.equal(await page.locator(".barre-laterale [data-nav=labs]").getAttribute("aria-current"), "page");
   const reseau = [];
   page.on("request", (r) => { if (!r.url().startsWith(serveur.url)) reseau.push(r.url()); });
-  await carte.locator("a").click();
-  await page.waitForURL(`${serveur.url}/labs/systeme-solaire/`);
+  await page.goto(`${serveur.url}/labs/systeme-solaire/`);
+  await page.evaluate(() => localStorage.removeItem("kermiclab:systeme-solaire:progression"));
+  await page.reload();
   // Page autonome publiée : indexable, métadonnées du contrat, aucune requête hors du site.
   assert.equal(await page.locator('meta[name="robots"]').count(), 0);
   assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"), /\/labs\/systeme-solaire\/$/);
@@ -501,11 +516,11 @@ test("défi express IA : 5 défis inédits via /api/defi, lot incomplet complét
   assert.equal(await page.evaluate(() => localStorage.getItem("kermiclab:defi:ia-par-jour")), "2");
   // Paramètres du site centralisés par module (ADR 0019) : alias, budgets min–max et skills.
   assert.deepEqual(await page.locator("#config-modules .config-module h4").allTextContents(),
-    ["Général", "Tuteur IA et boîte à idées", "Défi express", "Mes cahiers"]);
+    ["Général", "Tuteur IA et boîte à idées", "Défi express", "Mes cahiers", "Équipe professorale", "Lia et les agents", "Agents consultés par Lia"]);
   assert.equal(await texte(page, '#config-modules [data-cle="MODELE_DEFI"] dd'), "custom/haiku");
   assert.equal(await texte(page, '#config-modules [data-cle="MODELE_CAHIERS"] dd'), "custom/sonnet-5-5");
   assert.equal(await texte(page, '#config-modules [data-cle="MAX_TOKENS_CAHIERS"] dd'), "100000 (1000–128000)");
-  assert.equal(await texte(page, '#config-modules [data-cle="LIMITE_TOKENS_SESSION"] dd'), "1000 (200–4000)");
+  assert.equal(await texte(page, '#config-modules [data-cle="LIMITE_TOKENS_SESSION"] dd'), "1000 (200–200000)");
   assert.match(await texte(page, '#config-modules [data-skill="defi-express"] dd'), /Actif\s+defi-express-v2 · v1\.1\.0/);
 
   await lancerDefi(page);
@@ -612,7 +627,7 @@ test("configuration : un seul interrupteur (l'IA), dans l'écran Profil où le p
   assert.equal(await page.locator("#profil input[role=switch]").count(), 1);
   // Le bloc « Profil professeur » (ADR 0030) n'apparaît que pour le rôle Professeur : il reste masqué ici.
   assert.equal(await page.locator("#profil-prof").isHidden(), true);
-  assert.deepEqual(await page.locator("#profil input:not(#profil-prof input)").evaluateAll((l) => l.map((n) => n.id)), ["profil-pseudo", "profil-memoriser", "llm-actif"]);
+  assert.deepEqual(await page.locator("#profil input:not(#profil-prof input)").evaluateAll((l) => l.map((n) => n.id)), ["profil-pseudo", "profil-memoriser", "llm-actif", "lecture-facilitee", "lecteur-vocal", "lia-adulte"], "Lia V3 et branche A : des cases (adulte, lecture facilitée, lecteur vocal), pas un second interrupteur");
   assert.deepEqual(await page.locator("#profil form:not(#profil-prof form)").evaluateAll((l) => l.map((n) => n.id)), ["formulaire-profil"], "seul le pseudo passe par un formulaire");
   assert.equal(await page.locator("#panneau-chat [role=switch]").count(), 0);
   const interrupteur = page.locator("#profil [role=switch]");
@@ -660,6 +675,7 @@ test("écran Profil : changer de pseudo, retirer le cookie, puis tout effacer av
   await page.click("#effacer-donnees");
   assert.equal(await texte(page, "#effacer-donnees"), "Confirmer : tout effacer");
   await Promise.all([page.waitForEvent("load"), page.click("#effacer-donnees")]);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   assert.equal(await page.evaluate(() => sessionStorage.getItem("kermiclab:pseudo")), null);
   assert.deepEqual(erreurs, []);
@@ -703,6 +719,36 @@ test("recommandation (issue #186) : prérequis maîtrisés puis révision due, r
     assert.deepEqual(erreurs, []);
     await contexte.close();
   }
+});
+
+test("cahier de vacances : la zone choisie préremplit les dates des prochaines vacances (calendrier scolaire, ADR 0044)", async () => {
+  const notions = [{ id: "fractions", titre: "Les fractions", niveau: "college", niveaux: ["cycle-3"], prerequis: [], matiere: "mathematiques", version: "1.0.0" }];
+  const { page, contexte, erreurs } = await demarrer({}, (p) => p.route(`${api}/api/catalogue`, (r) => r.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ notions })
+  })));
+  await choisirPseudo(page, "Inès");
+  await page.locator(".barre-laterale [data-nav=education]").click();
+  await page.locator("[aria-controls=ecran-cahiers]").click();
+  await page.locator('[data-cahier-type="vacances"]').click();
+  await page.locator("#constructeur-vacances[open]").waitFor();
+  await page.locator('#vacances-zone option[value="Zone A"]').waitFor({ state: "attached" });
+  const zones = await page.locator("#vacances-zone option").allTextContents();
+  assert.deepEqual(zones.slice(0, 5), ["Choisir une zone…", "Zone A", "Zone B", "Zone C", "Corse"]);
+  assert.ok(zones.includes("Réunion"));
+  const { periodes } = JSON.parse(await readFile(new URL("../../referentiel/sources-ouvertes/calendrier-scolaire.json", import.meta.url), "utf8"));
+  const jour = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+  const attendue = prochainesVacances(periodes, "Réunion", jour);
+  await page.selectOption("#vacances-zone", "Réunion");
+  if (attendue) {
+    assert.equal(await page.inputValue("#vacances-debut"), attendue.debut);
+    assert.equal(await page.inputValue("#vacances-fin"), attendue.fin);
+    const echapper = (t) => t.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&");
+    assert.match(await texte(page, "#vacances-zone-periode"), new RegExp(`^${echapper(attendue.nom)} : du `));
+  } else {
+    assert.match(await texte(page, "#vacances-zone-periode"), /Aucune période de vacances à venir/);
+  }
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
 });
 
 test("cahier de vacances (issue #188) : réglages, diagnostic court, planning jour par jour et journée type", async () => {
@@ -787,6 +833,7 @@ test("changer d'appareil (issue #189) : export dans un fichier, import sur un au
   await premier.page.locator("#bulle-lab[open][data-notion=trigo-cercle]").waitFor();
   await premier.page.click("#fermer-bulle");
   await premier.page.click(".barre-laterale [data-nav=progression]");
+  await premier.page.click("#fichier-titre");
   const [telechargement] = await Promise.all([premier.page.waitForEvent("download"), premier.page.click("#exporter-progression")]);
   assert.match(telechargement.suggestedFilename(), /^kermiclab-progression-\d{4}-\d{2}-\d{2}\.json$/);
   // Le fichier téléchargé disparaît avec le contexte du navigateur : on garde son contenu.
@@ -805,6 +852,7 @@ test("changer d'appareil (issue #189) : export dans un fichier, import sur un au
   await choisirPseudo(page, "Zoé");
   await catalogueCharge(page);
   await page.click(".barre-laterale [data-nav=progression]");
+  await page.click("#fichier-titre");
   await page.setInputFiles("#importer-progression", { name: "faux.json", mimeType: "application/json", buffer: Buffer.from('{"format":"autre"}') });
   await page.locator("#fichier-etat", { hasText: "pas une sauvegarde" }).waitFor();
   assert.equal(await page.locator("#confirmer-import").isVisible(), false, "rien à confirmer pour un fichier refusé");
@@ -826,6 +874,7 @@ test("reprise : une progression d'une version précédente est proposée à la m
   const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript((a) => {
     try { if (!sessionStorage.getItem("init")) { localStorage.setItem("kermiclab:progression", JSON.stringify(a)); sessionStorage.setItem("init", "1"); } } catch { /* iframe sandboxée */ }
   }, ancienne));
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   assert.equal(await page.locator("#pseudo-reprise").isVisible(), true);
   assert.equal(await page.isChecked("#pseudo-memoriser"), true);
@@ -894,7 +943,12 @@ test("bulle : les pages ouvertes depuis le tableau de bord s'affichent par-dessu
   await page.frameLocator("#bulle-cadre").locator("[role=tab]").first().waitFor();
   assert.equal(await texte(page, "#bulle-titre"), "Le cercle trigonométrique");
   assert.equal(await texte(page, "#bulle-contexte"), "Maths · Seconde");
-  assert.match(await page.getAttribute("#bulle-plein-ecran", "href"), /\/maquettes\/trigo-cercle\?lang=fr$/);
+  // « Agrandir » occupe tout l'écran sans ouvrir d'onglet.
+  assert.equal(await page.locator("#bulle-plein-ecran").evaluate((n) => n.tagName), "BUTTON");
+  await page.click("#bulle-plein-ecran");
+  assert.equal(await page.locator("#bulle-lab.agrandie").count(), 1);
+  assert.equal(await page.getAttribute("#bulle-plein-ecran", "aria-pressed"), "true");
+  assert.equal(contexte.pages().length, 1, "aucun nouvel onglet");
   assert.equal(await page.getAttribute("#bulle-cadre", "sandbox"), "allow-scripts allow-popups allow-popups-to-escape-sandbox");
   assert.equal(await page.locator("#fil li[data-maquette]").count(), 0, "rien n'est ajouté au fil du chat");
   // Fermer décharge la page ; « Rouvrir la page » la rouvre dans la bulle.
@@ -921,6 +975,150 @@ test("bulle mobile : plein écran, sans débordement", async () => {
   assert.deepEqual(await page.locator("#bulle-lab").evaluate((d) => [d.offsetWidth, d.offsetHeight]), [360, 740]);
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(debord <= 0, `déborde de ${debord}px`);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("rétention (ADR 0050, lot E3) : micro-quiz J+1 depuis Mon cap, sans le défi du jour ; radar et passeport", async () => {
+  // Pythagore validée hier : son jalon J+1 est dû aujourd'hui.
+  const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript(() => {
+    try {
+      const jour = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+      if (sessionStorage.getItem("kermiclab:evenements")) return;
+      sessionStorage.setItem("kermiclab:evenements", JSON.stringify({ v: 1, notions: { pythagore: {
+        version: "1.1.0", ouvertures: 2, dernierJour: jour(-1), termine: true, validations: 1, derniereValidation: jour(-1),
+        exercices: { "app-1": { reponses: 1, reussi: true, indice: 0, apresIndice: false } } } } }));
+    } catch { /* iframe sandboxée */ }
+  }));
+  await choisirPseudo(page, "Sam");
+  await catalogueCharge(page);
+  const ligne = page.locator('#mon-cap [data-cap="micro-quiz"]');
+  await ligne.waitFor();
+  assert.match(await ligne.evaluate((b) => b.closest("li").textContent), /Micro-quiz : 1 question/);
+  await ligne.click();
+  const question = page.locator("#defi .reponse").first();
+  await question.waitFor();
+  await question.click();
+  await page.locator("#defi button", { hasText: "Voir mon résultat" }).click();
+  await page.locator("#defi", { hasText: /reviendront au bon moment/ }).waitFor({ timeout: 10000 });
+  const faits = await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:micro-quiz")));
+  assert.deepEqual(Object.keys(faits), ["pythagore"]);
+  assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem("kermiclab:progression")).defiJour ?? null), null, "le défi du jour reste disponible");
+  await page.click(".barre-laterale [data-nav=progression]");
+  const radar = page.locator("#bloc-radar");
+  await radar.waitFor();
+  assert.match(await radar.textContent(), /Maths[\s\S]*1 \/ \d+ acquise/);
+  await page.click("#ouvrir-passeport");
+  const passeport = page.locator("#passeport[open]");
+  await passeport.waitFor();
+  assert.match(await passeport.textContent(), /Le théorème de Pythagore — validée 1 fois/);
+  assert.match(await passeport.textContent(), /Mon bilan[^]*Niveau \d+ · \d+ XP/, "export bilan (branche F)");
+  await capturer(page, "passeport");
+  await page.click("#fermer-passeport");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("accessibilité (ADR 0050, branche A) : boussole d'accueil, lecture facilitée et lecteur vocal du navigateur", async () => {
+  const { page, contexte, erreurs } = await demarrer({}, (p) => p.addInitScript(() => {
+    // Synthèse vocale simulée : on vérifie qu'elle est appelée avec le texte de Lia, rien n'est envoyé.
+    globalThis.__lus = [];
+    Object.defineProperty(globalThis, "speechSynthesis", { configurable: true, value: { speak: (u) => { globalThis.__lus.push(u.text); }, cancel() {} } });
+    globalThis.SpeechSynthesisUtterance = class extends EventTarget { constructor(text) { super(); this.text = text; } };
+  }));
+  await choisirPseudo(page, "Sam");
+  await catalogueCharge(page);
+  const boussole = page.locator("#boussole");
+  await boussole.waitFor();
+  await page.selectOption("#boussole-objectif", "metiers");
+  await page.check("#boussole-lecture");
+  await page.check("#boussole-vocal");
+  await page.click("#formulaire-boussole button[type=submit]");
+  assert.equal(await boussole.isHidden(), true, "la boussole ne revient pas une fois remplie");
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute("data-lecture-facilitee")), true);
+  assert.match(await page.locator('#mon-cap [data-cap="objectif"]').evaluate((b) => b.closest("li").textContent), /découvrir des métiers/);
+  await capturer(page, "accueil-boussole-lecture-facilitee");
+  await page.click("#ouvrir-discussions");
+  await page.fill("#question-accueil", "bonjour");
+  await page.press("#question-accueil", "Enter");
+  const ecouter = page.locator("#fil .ecouter").last();
+  await ecouter.waitFor();
+  await ecouter.click();
+  assert.equal(await page.evaluate(() => globalThis.__lus.length), 1);
+  await page.click(".barre-laterale .profil-carte[data-action=profil]");
+  assert.equal(await page.isChecked("#lecture-facilitee"), true);
+  await page.uncheck("#lecture-facilitee");
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute("data-lecture-facilitee")), false);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("hub Lia & 12 univers (ADR 0050, lot G) puis onglet Discussions (§8) : 12 accès réels, équipe disponible, 360 px", async () => {
+  const { page, contexte, erreurs } = await demarrer({}, null, { lia: true });
+  await choisirPseudo(page, "Léa");
+  await catalogueCharge(page);
+  const grille = page.locator("#univers-grille .univers");
+  const detailsUnivers = page.locator("#univers-accueil details");
+  await detailsUnivers.waitFor();
+  if (!await detailsUnivers.evaluate((d) => d.open)) await page.locator("#univers-accueil summary").click();
+  await grille.first().waitFor();
+  assert.equal(await grille.count(), 12);
+  assert.deepEqual(await grille.evaluateAll((l) => l.map((b) => b.dataset.univers)),
+    ["accueil", "professeurs", "education", "cahiers", "harness", "labs", "metiers", "defis", "jeux", "progression", "espaces", "gouvernance"]);
+  // La question à Lia a quitté l'accueil pour l'onglet Discussions, ouvert par l'entrée « Discuter avec Lia ».
+  assert.equal(await page.locator("#question-accueil").isVisible(), false);
+  await capturer(page, "accueil-hub-1280", { pleinePage: true });
+  await page.click("#ouvrir-discussions");
+  assert.equal(new URL(page.url()).hash, "#conversations");
+  await page.waitForFunction(() => document.activeElement?.id === "question-accueil");
+  assert.equal(await page.locator(".nav .nav-bouton[data-nav-id=discussions]").getAttribute("aria-current"), "page");
+  // L'équipe disponible : les 6 agents conversationnels actifs et le groupe des professeurs ; une puce insère la mention.
+  assert.deepEqual(await page.locator("#hub-equipe [data-hub-mention]").evaluateAll((l) => l.map((b) => b.dataset.hubMention)),
+    ["lia", "metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs", "professeurs"]);
+  await page.locator("#hub-lia-titre").click();
+  await page.locator("#hub-equipe [data-hub-mention=professeurs]").click();
+  assert.match(await page.inputValue("#question-accueil"), /^@professeurs /);
+  await capturer(page, "discussions-1280", { pleinePage: true });
+  // Mode immersif (ADR 0050 §9) : Clara à son image, saisie adressée à elle, présentation sans modèle.
+  await page.fill("#question-accueil", "");
+  await page.locator("#hub-equipe [data-hub-mention=orientation]").click();
+  const vue = page.locator("#agent-immersif");
+  await vue.waitFor({ state: "visible" });
+  assert.match(await vue.textContent(), /Clara/);
+  assert.match(await page.inputValue("#question-accueil"), /^@orientation $/);
+  assert.match(await page.getAttribute("#question-accueil", "placeholder"), /Écris à Clara/);
+  await vue.locator("[data-question-agent]", { hasText: "Qui es-tu ?" }).click();
+  const presentation = page.locator("#fil .message.agent-orientation").last();
+  await presentation.waitFor();
+  assert.match(await presentation.textContent(), /Je suis Clara[^]*programme, pas une personne/);
+  await capturer(page, "discussions-immersion-1280", { pleinePage: true });
+  // Sans IA (non connectée, IA désactivée) : la vraie raison et l'écran qui la règle, plus de « bientôt ».
+  await page.fill("#question-accueil", "@orientation j'aime la nature, des pistes ?");
+  await page.press("#question-accueil", "Enter");
+  const note = page.locator("#fil .note-equipe").last();
+  await note.waitFor();
+  assert.match(await note.textContent(), /l'IA est désactivée sur cet appareil/);
+  assert.doesNotMatch(await note.textContent(), /bientôt/);
+  assert.equal(await note.locator("[data-nav=profil]").count(), 1);
+  await page.click("#quitter-immersion");
+  assert.equal(await vue.isHidden(), true);
+  // Un univers mène à son écran réel.
+  await page.click(".barre-laterale nav [data-nav=accueil]");
+  await page.click("#univers-grille [data-univers=metiers]");
+  await page.locator("#metiers:not([hidden]), [data-ecrans=metiers]:not([hidden])").first().waitFor();
+  assert.equal(new URL(page.url()).hash, "#metiers");
+  await page.goto(`${serveur.url}/#accueil`);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await detailsUnivers.waitFor();
+  if (!await detailsUnivers.evaluate((d) => d.open)) await page.locator("#univers-accueil summary").click();
+  await grille.first().waitFor();
+  const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(largeur <= 360, `pas de défilement horizontal à 360 px (${largeur})`);
+  await capturer(page, "accueil-hub-360", { pleinePage: true });
+  await page.goto(`${serveur.url}/#conversations`);
+  await page.locator("#question-accueil").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 360, "Discussions sans défilement horizontal à 360 px");
+  await capturer(page, "discussions-360", { pleinePage: true });
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
-const SCHEMAS = ["schema.sql", "schema-comptes.sql", "schema-compte-local.sql", "schema-backoffice.sql", "schema-famille.sql", "schema-professeur.sql"];
+const SCHEMAS = ["schema.sql", "schema-comptes.sql", "schema-compte-local.sql", "schema-backoffice.sql", "schema-famille.sql", "schema-professeur.sql", "schema-web-research.sql"];
 
 /** D1 factice sur SQLite avec tous les schémas de référence (KPI, comptes, compte local, back-office). */
 export function creerD1Complet() {
@@ -14,7 +14,7 @@ export function creerD1Complet() {
   });
   return {
     sqlite,
-    prepare: (sql) => ({ bind: (...valeurs) => lie(sql, valeurs) }),
+    prepare: (sql) => ({ ...lie(sql, []), bind: (...valeurs) => lie(sql, valeurs) }),
     batch: async (instructions) => {
       sqlite.exec("BEGIN");
       try {

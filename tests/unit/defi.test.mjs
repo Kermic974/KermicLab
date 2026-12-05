@@ -116,7 +116,7 @@ test("défi : sans consentement IA, IA coupée ou sans binding → banque fixe, 
     assert.deepEqual(donnees.defis, []);
   }
   assert.equal(cookie, "");
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM defis_llm").get().n, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM defis_llm_v2").get().n, 0);
 });
 
 test("défi : quota de 3 générations par session, puis banque fixe ; la variable DEFI_GENERATIONS_JOUR le règle", async () => {
@@ -132,7 +132,8 @@ test("défi : quota de 3 générations par session, puis banque fixe ; la variab
   assert.equal(env.AI.appels.length, 3);
   assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "1" }), 1);
   assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "0" }), 0);
-  assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "99" }), 10);
+  assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "99" }), 99);
+  assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "999" }), 500);
   assert.equal(generationsDefiParJour({ DEFI_GENERATIONS_JOUR: "beaucoup" }), 3);
   assert.equal(generationsDefiParJour({}), 3);
 });
@@ -154,7 +155,7 @@ test("défi : panne du fournisseur ou JSON inutilisable → banque fixe, génér
   r = await defi({ langue: "fr", utiliserLlm: true });
   assert.equal(r.donnees.raison, "sortie-invalide");
   assert.equal(r.donnees.quota.utilisees, 2);
-  assert.equal(env.DB.sqlite.prepare("SELECT en_cours FROM defis_llm").get().en_cours, 0);
+  assert.equal(env.DB.sqlite.prepare("SELECT en_cours FROM defis_llm_v2").get().en_cours, 0);
 });
 
 test("défi : les défis invalides, liés ou non modérés sont retirés (la page complète avec sa banque)", async () => {
@@ -290,4 +291,19 @@ test("fiabilité : vérification interne demandée avant la bonne réponse, jama
   assert.equal(positions.size, 3);
   const vf = { format: "vrai-faux", choix: ["Vrai", "Faux"], bonne: 1 };
   assert.deepEqual(melangerChoix(vf), vf);
+});
+
+test("positionnement (ADR 0048) : défis IA sur une seule notion, QCM ou vrai-faux, quota séparé de celui du défi", async () => {
+  env.POSITIONNEMENT_GENERATIONS_JOUR = "1";
+  const r = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement", notion: "pythagore", matiere: "svt" });
+  assert.equal(r.donnees.source, "ia");
+  assert.ok(r.donnees.defis.every((d) => d.notion === "pythagore" && ["qcm", "vrai-faux"].includes(d.format)), "notion seule, formats fermés");
+  assert.deepEqual(r.donnees.quota, { limite: 1, utilisees: 1, restantes: 0 });
+  const epuise = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement", notion: "pythagore" });
+  assert.equal(epuise.donnees.raison, "quota");
+  const normal = await defi({ langue: "fr", utiliserLlm: true });
+  assert.equal(normal.donnees.source, "ia", "le quota du défi express n'est pas entamé");
+  assert.equal(normal.donnees.quota.utilisees, 1);
+  const sansNotion = await defi({ langue: "fr", utiliserLlm: true, usage: "positionnement" });
+  assert.equal(sansNotion.donnees.raison, "perimetre-vide");
 });

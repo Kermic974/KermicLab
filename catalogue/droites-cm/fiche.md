@@ -2,7 +2,7 @@
 id: droites-cm
 titre: Droites parallèles et perpendiculaires
 sujet: mathematiques/droites-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM1, CM2

@@ -1,10 +1,14 @@
 import { test } from "node:test";
+import * as carnet from "../../web/carnet.js";
 import assert from "node:assert/strict";
 import { FORMAT, CHAMPS, TAILLE_MAX, exporter, lireFichier, appliquer, texteFichier, nomFichier } from "../../web/fichier-progression.js";
 import * as progression from "../../web/progression.js";
 import * as trophees from "../../web/trophees.js";
 import * as evenements from "../../web/evenements.js";
 import * as profil from "../../web/profil.js";
+import * as positionnement from "../../web/positionnement.js";
+import * as conversations from "../../web/conversations.js";
+import * as suivi from "../../web/suivi.js";
 
 // Export et import de la progression en fichier (feuille de route, phase 2 ; issue #189), avec les vraies fonctions de
 // chargement du tableau de bord comme normaliseurs (mêmes règles que dans web/app.js).
@@ -15,7 +19,11 @@ const normaliser = {
   progression: (v) => (estObjet(v) ? progression.charger(zone(progression.CLE_STOCKAGE, v)) : null),
   trophees: (v) => (estObjet(v) ? trophees.charger(zone(trophees.CLE_STOCKAGE, v)) : null),
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zone(evenements.CLE_STOCKAGE, v)) : null),
-  cahiers: (v) => (Array.isArray(v) ? v : null)
+  cahiers: (v) => (Array.isArray(v) ? v : null),
+  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null),
+  carnet: (v) => (estObjet(v) ? carnet.normaliser(v) : null)
 };
 
 /** Un appareil : un stockage en mémoire, avec une progression réaliste produite par les modules eux-mêmes. */
@@ -37,6 +45,17 @@ function remplir(a) {
   a.ecrire("trophees", JSON.stringify({ pythagore: { genre: "notions", etat: [1, 2], etoiles: 2, etoilesTotal: 6, badges: [] } }));
   a.ecrire("evenements", JSON.stringify(e));
   a.ecrire("cahiers", JSON.stringify([{ id: "c1", titre: "Mon cahier" }]));
+  a.ecrire("carnet", JSON.stringify({ v: 1, objectif: "metiers", gouts: ["aider"], matieres: ["svt"], notes: "Mes notes" }));
+  // Tests de positionnement (ADR 0048) : exportés comme le reste, sans consentement à la synchronisation.
+  const t = positionnement.repondre(positionnement.creerTest({ id: "t1", jour: "2026-11-07", cible: { matieres: ["mathematiques"] }, duree: "court", notions: ["pythagore"] }),
+    { notion: "pythagore", exercice: "app-1", source: "catalogue", juste: true });
+  a.ecrire("positionnement", JSON.stringify(positionnement.enregistrerTest(positionnement.etatInitial(), t)));
+  // Conversations avec les agents (lot 6) : le journal et ses traces d'audit suivent le fichier.
+  a.ecrire("conversations", JSON.stringify(conversations.ajouter(conversations.etatInitial(), "lia", [
+    { auteur: "moi", texte: "c'est quoi le sinus ?", date: "2026-11-07T10:00:00.000Z" },
+    { auteur: "lia", texte: "Voici la page.", date: "2026-11-07T10:00:01.000Z", audit: { type: "maquette", sources: [{ type: "maquette", id: "trigo-cercle" }] } }
+  ])));
+  a.ecrire("suivi", JSON.stringify(suivi.accepter(suivi.etatInitial(), { type: "revoir", id: "pythagore", texte: "" }, { agent: "lia", jour: "2026-11-07" })));
 }
 
 test("fichier : aller-retour export → import sans perte, d'un appareil à l'autre", () => {

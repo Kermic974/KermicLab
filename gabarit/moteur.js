@@ -336,6 +336,29 @@
   choisir(memo >= 0 ? memo : 0);
   majEtoiles();
 
+  /* ---------- Ancre « #onglet=<id>&bloc=<n> » : une source citée ouvre le passage exact (ADR 0046) ---------- */
+  function suivreAncre() {
+    const ancre = new URLSearchParams(location.hash.slice(1));
+    const i = actifs.findIndex((o) => o.id === ancre.get("onglet"));
+    if (i < 0) return;
+    choisir(i);
+    const panneau = document.getElementById(`panneau-${actifs[i].id}`);
+    const n = Number(ancre.get("bloc"));
+    if (!Number.isInteger(n) || n < 1) return;
+    const blocs = actifs[i].id === "explication" ? panneau.querySelectorAll(":scope > details")
+      : actifs[i].id === "memo" ? panneau.querySelectorAll(":scope > .exemple")
+        : panneau.querySelectorAll(":scope > .exercice");
+    const bloc = blocs[n - 1];
+    // Une étape du défi encore verrouillée n'est pas dévoilée : l'onglet suffit.
+    if (!bloc || bloc.hidden) return;
+    if (bloc.tagName === "DETAILS") bloc.open = true;
+    document.querySelectorAll(".bloc-cite").forEach((x) => x.classList.remove("bloc-cite"));
+    bloc.classList.add("bloc-cite");
+    bloc.scrollIntoView({ block: "start" });
+  }
+  suivreAncre();
+  window.addEventListener("hashchange", suivreAncre);
+
   document.getElementById("connexion").hidden = !CONFIG.connexionActive;
   window.kermiclab = { META, registre, CONFIG, lireNombre };
 })();

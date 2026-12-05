@@ -1,7 +1,7 @@
 {
   "id": "experience.svt.systeme-solaire-modele-visuel",
   "type": "visualization",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Modèle visuel accéléré du système solaire",
   "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",

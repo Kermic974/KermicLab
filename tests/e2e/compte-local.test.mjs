@@ -47,6 +47,7 @@ async function appareil(pseudo) {
     body: JSON.stringify({ role: "visiteur", professeur: false, profil: null, professeurs: 0 })
   }));
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   await page.check("#pseudo-memoriser");
@@ -132,6 +133,10 @@ test("compte facultatif : site utilisable sans compte, aucun appel tant que la s
 test("synchronisation par clé : rien à mémoriser, appairage chiffré de bout en bout, kit de récupération", async () => {
   // Appareil 1 : création, activation par une clé de synchronisation créée sur l'appareil.
   const a = await appareil("Léa");
+  await a.page.locator(".barre-laterale [data-nav=labs]").click();
+  await a.page.locator("#lab-cercle a.bouton").click();
+  await a.page.frameLocator("#labo-cadre").locator('#quick [data-a="90"]').click();
+  await a.page.locator("#labo-avancement", { hasText: "1 / 2 étoiles" }).waitFor();
   await creerCompte(a.page);
   await a.page.fill("#synchro-mdp", MDP);
   await a.page.click("#formulaire-synchro-activer button[type=submit]");
@@ -174,6 +179,8 @@ test("synchronisation par clé : rien à mémoriser, appairage chiffré de bout 
   await Promise.all([b.page.waitForEvent("load"), b.page.click("#synchro-recuperer")]);
   await b.page.locator("#salut").waitFor();
   assert.equal(await b.page.evaluate(() => localStorage.getItem("kermiclab:pseudo")), "Léa", "pseudo de l'appareil 1 récupéré");
+  assert.deepEqual(await b.page.evaluate(() => JSON.parse(localStorage.getItem("kermiclab:trophees"))["lab-cercle"].etat),
+    { v: 1, jalons: ["angle"] });
 
   // Appareil 3 : le kit de récupération ; une faute de frappe est reconnue sans appel au serveur.
   const c = await appareil("Zoé");
@@ -404,7 +411,7 @@ test("nouvel appareil : un compte en ligne existant se retrouve avec son identif
   }
 });
 
-test("catalogue lent : « Se connecter » et la navigation répondent avant la fin du chargement", async () => {
+test("catalogue lent : le lien direct Discussions et « Se connecter » fonctionnent avant la fin du chargement", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   try {
     await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette });
@@ -412,11 +419,14 @@ test("catalogue lent : « Se connecter » et la navigation répondent avant la f
     const catalogueRetenu = new Promise((resolve) => { liberer = resolve; });
     // Route ajoutée en dernier : prioritaire sur celle de simulerApiKermiclab, qui répond une fois libérée.
     await page.route(`${api}/api/catalogue`, async (route) => { await catalogueRetenu; await route.fallback(); });
-    await page.goto(serveur.url);
+    await page.goto(`${serveur.url}/#conversations`);
+    await page.locator("#choisir-pseudo").click();
     await page.locator("#dialogue-pseudo[open]").waitFor();
     await page.fill("#pseudo", "Lou");
     await page.click("#formulaire-pseudo button[type=submit]");
     await page.locator("#dialogue-pseudo").waitFor({ state: "hidden" });
+    await page.locator("#question-accueil").waitFor({ timeout: 3000 });
+    assert.equal(await page.locator("#salut").textContent(), "Discussions");
     await page.click("#ouvrir-connexion");
     await page.locator("#compte-creation").waitFor({ timeout: 3000 });
     assert.equal(new URL(page.url()).hash, "#compte");
@@ -429,4 +439,30 @@ test("catalogue lent : « Se connecter » et la navigation répondent avant la f
   } finally {
     await contexte.close();
   }
+});
+
+test("recherche Web : le profil respecte le consentement et permet de proposer puis retirer un domaine", async () => {
+  const { page, contexte } = await appareil("Élève");
+  try {
+    await page.click(".barre-laterale .profil-carte[data-action=profil]");
+    await page.click("#entree-compte");
+    await page.fill("#compte-identifiant", "profil.recherche");
+    await page.fill("#compte-mdp", MDP);
+    await page.fill("#compte-mdp2", MDP);
+    await page.check("#liaison-creer-d1");
+    await page.click("#formulaire-compte-creer button[type=submit]");
+    const recherche = page.locator("#compte-recherche-web");
+    await recherche.locator("summary").click();
+    const actif = recherche.getByLabel("Activer la recherche Web");
+    await actif.waitFor();
+    assert.equal(await actif.isDisabled(), true);
+    assert.match(await recherche.getByRole("status").textContent(), /Un parent rattaché/);
+    await recherche.getByLabel("Domaines personnels").fill("LUMNI.FR");
+    await recherche.getByRole("button", { name: "Proposer le domaine" }).click();
+    const ligne = recherche.getByRole("listitem").filter({ hasText: "lumni.fr · En attente" });
+    await ligne.waitFor();
+    await ligne.getByRole("button", { name: "Retirer" }).click();
+    await ligne.waitFor({ state: "detached" });
+    assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM web_research_sources WHERE domaine = 'lumni.fr'").get().n, 0);
+  } finally { await contexte.close(); }
 });

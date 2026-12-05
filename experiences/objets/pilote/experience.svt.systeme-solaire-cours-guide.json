@@ -1,7 +1,7 @@
 {
   "id": "experience.svt.systeme-solaire-cours-guide",
   "type": "guided-activity",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Suivre le cours du ciel",
   "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
@@ -62,7 +62,7 @@
     },
     {
       "id": "experience.svt.systeme-solaire-exploration",
-      "version": 1
+      "version": 2
     }
   ]
 }

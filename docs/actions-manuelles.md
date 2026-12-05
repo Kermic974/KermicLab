@@ -2,6 +2,111 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Laboratoires intégrés
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider le parcours Labs et l’import pour autoriser la mise en ligne | Revue de la PR et [ADR 0052](decisions/0052-labos-integres.md) | La publication expose les simulations et les défis aux élèves | Approbation du propriétaire dans la PR | à faire |
+
+## Carnet d'orientation et entretien guidé (ADR 0050 §9)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Relire la liste des goûts, les questions de l'entretien et leur correspondance avec les familles de métiers | `web/carnet.js` (`GOUTS`), `web/entretien-orientation.js`, textes `entretien*` et `gout_*` de `web/i18n/` | Formulations adressées à des mineurs ; pistes proposées à partir de ces choix | Validation consignée dans l'ADR 0050 | à faire |
+
+## Coût du garde-fou d'AI Gateway (ADR 0034, addendum du 2026-12-01)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Confirmer que Guardrails n'évalue que les prompts (pas les réponses) | Cloudflare › AI Gateway › `kermiclab-gateway` › Guardrails | Le modèle financier suppose une évaluation par appel, sur le prompt | Réglage « Prompts » seul ; sinon ajouter l'évaluation des réponses au modèle | à faire |
+| Décider de garder Guardrails sur les modules déjà couverts par le Modérateur | AI Gateway › Guardrails | Coût × 2,9 sur l'équipe et Lia, +41 % sur le tuteur, ≈ +1,8 s par appel | Décision consignée ; décocher « Compter le garde-fou » dans les hypothèses s'il est retiré | à faire |
+| Réexporter les journaux d'AI Gateway après une semaine d'appels Claude | AI Gateway › Logs › Export | L'export du 2026-12-01 ne contient aucun appel Claude : ratios entrée / sortie et parts de cache encore supposés | Ratios et parts de cache repris dans les hypothèses | à faire |
+
+## Activation de tous les agents (ADR 0050 §8)
+
+Tous les agents sont « actifs » ; ceux dont la validation est requise ne sont servis qu'aux offres en statut « projet »
+(offres de test) tant que leur identifiant n'est pas ajouté à `AGENTS_VALIDES` (Harness › Agents).
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider pédagogiquement `orientation` (Clara) et `conseiller-dys` (Conseiller accessibilité), puis les ajouter à `AGENTS_VALIDES` | Back-office › Harness › Agents ; jeux `referentiel/agents/evaluations/` | Conseils adressés à des mineurs (orientation, troubles DYS) | Identifiants présents dans `AGENTS_VALIDES` | à faire |
+| Valider `copilote-enseignant`, `liaison` (points de liaison) et `quetes-tournois` (classement anonymisé) | « Mes élèves », Espace famille | Aides à la décision des adultes ; comparaison entre mineurs (validation juridique) | Identifiants présents dans `AGENTS_VALIDES` | à faire |
+| Rejouer `node scripts/evaluer-lia.mjs` contre le Worker déployé (tous les jeux d'évaluation) | Poste du propriétaire (jeton d'un compte sur l'offre Test) | Les jeux hors ligne ne remplacent pas un essai réel des modèles | Tous les agents « CONFORME » | à faire |
+| Vérifier les alias `custom/haiku` des agents dans AI Gateway et redéployer le Worker (`LIA_IA_ACTIVE`, `EQUIPE_PROFESSORALE_ACTIVE`, `AGENTS_ACTIFS`, `EQUIPE_AGENTS_ACTIFS` allumés dans `wrangler.toml`) | Cloudflare › AI Gateway ; CI de déploiement | Les interrupteurs par défaut changent | `/api/llm/status` liste les agents | à faire |
+
+## Cible « KermicLab v4 » : graphe typé et 41 agents (ADR 0050)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0050, les 36 nouvelles fiches d'agents (noms, statuts) et les 28 liaisons ajoutées | [ADR 0050](decisions/0050-graphe-type-agents-12-spheres.md), `referentiel/agents/`, back-office › Cartographie | Décision de produit ; les statuts « actif / préparé / suggéré » engagent la communication | Statut de l'ADR « accepté » | à faire |
+| Valider pédagogiquement le Copilote de classe, les points de liaison et le Conseiller DYS (agents « préparés ») | « Mes élèves », Espace famille, `referentiel/agents/` | Aides à la décision adressées aux adultes ; formulations à relire | Fiches passées au statut « actif » | à faire |
+| Valider juridiquement le classement de classe anonymisé (désactivé par défaut) | « Mes élèves » › Classement de la semaine | Comparaison entre mineurs, même sous alias | Avis consigné dans `docs/chantiers/rgpd.md` | à faire |
+| Remplacer les facteurs d'énergie de l'observatoire éco-sobriété par des valeurs sourcées | `web/sobriete.js` (`HYPOTHESES`) | Les valeurs livrées (0,3 Wh / 1 000 tokens, 60 g CO₂e / kWh) sont des ordres de grandeur | Télémétrie › Éco-sobriété cite la source | à faire |
+| Fournir une police DYS sous licence libre (facultatif) | `web/fonts/` | Le mode « lecture facilitée » utilise la police système | Police chargée en mode lecture facilitée | facultatif |
+| Appliquer la migration 0012 (exécutions et passages des agents) | CI (`wrangler d1 migrations apply`) | Nouvelles tables de compteurs | Écran Agents du back-office alimenté après un échange | à faire |
+
+## Lia et l'équipe : agents, Conversations, Modérateur (ADR 0049)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0049, les prénoms Mehdi (Métiers) et Clara (Orientation) et leurs avatars | [ADR 0049](decisions/0049-agents-mentions-conversations.md), `referentiel/agents/`, `web/agents/` | Décision de produit et d'image publique | Statut de l'ADR « accepté » | à faire |
+| Valider juridiquement les conditions `cgu-donnees-v2` (positionnement et conversations) | Textes `conversationsCgu` de `web/i18n/fr.json`, `web/confidentialite.html`, [rgpd](chantiers/rgpd.md) | Le journal des conversations d'un mineur est une donnée personnelle ; sa synchronisation chiffrée n'est proposée qu'après acceptation | Texte validé ou corrigé (sinon `cgu-donnees-v3`) | à faire |
+| Relire les messages et numéros d'aide du Modérateur (3114, 119, 3018, 112) | `worker/src/moderateur.js` | Public mineur : la réponse à la détresse doit être juste et bienveillante | Textes validés, consignés dans le chantier | à faire |
+| Valider pédagogiquement et juridiquement l'agent Conseiller d'orientation **avant** son ouverture | `referentiel/agents/orientation.json`, `AGENTS_ACTIFS` | Public mineur, orientation : jamais de décision ni de pronostic, renvoi vers la famille, le professeur principal, le Psy-EN et le CIO | Avis consigné ; `orientation` ajouté à `AGENTS_ACTIFS` seulement ensuite | à faire |
+| Évaluer Lia, Métiers et Orientation contre le Worker réel | `LIA_API_URL=… LIA_JETON=… node scripts/evaluer-lia.mjs` avec un compte local abonné, `LIA_IA_ACTIVE=true` et les agents dans `AGENTS_ACTIFS` sur un environnement de test | Seuil d'ouverture : 95 % des cas, 100 % des cas de sécurité ; les tests simulent le modèle | Rapport « CONFORME » pour les trois jeux, consigné dans le chantier | à faire |
+| Ajouter `lia-orchestratrice` à `SKILLS_ACTIFS` si la valeur est surchargée dans le back-office | Back-office, Harness | `wrangler.toml` l'ajoute, mais une valeur enregistrée à chaud la remplace | Le skill apparaît actif dans Harness | à faire |
+| Ouvrir la conversation IA de Lia (lot 3) | Back-office, Harness : `LIA_IA_ACTIVE`, `AGENTS_ACTIFS` (`metiers`, puis `orientation` après validation) | Après les évaluations | Un compte abonné obtient une réponse qui cite les avis consultés | à faire |
+| Lancer une campagne de charge × 50 (lot 8) | Back-office, Harness › Campagne de charge : `TEST_CHARGE_MULTIPLICATEUR`, `TEST_CHARGE_DEBUT`, `TEST_CHARGE_FIN` (30 jours au plus), `TEST_CHARGE_BUDGET`, `TEST_CHARGE_PART_TEMOIN` ; vérifier les hypothèses de prix (Souscriptions) | Mesurer la qualité contre le budget de tokens pour dimensionner les tarifs ; dépense réelle chez le fournisseur | Alertes de dépense réglées dans Cloudflare AI Gateway et chez le fournisseur ; rapport de Télémétrie › Campagne de charge exporté ; plafonds et prix arbitrés et reportés dans les offres | à faire |
+| Valider le partage de la progression avec les agents (lot 9) | `web/progression-agents.js`, texte de confidentialité | Données d'élèves (identifiants de notions) jointes aux questions envoyées au modèle | Avis consigné dans le chantier RGPD | à faire |
+
+## Aperçus Cloudflare Pages et API (sprint « Lia et l'équipe », lot 0)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Décider d'ouvrir l'API aux aperçus des PR (`ORIGINES_APERCU = "kermiclab.pages.dev"`) | `worker/wrangler.toml` (ligne commentée) ou Cloudflare › Workers › kermiclab-api › Variables | Sur un aperçu `https://<branche>.kermiclab.pages.dev`, le chat affiche « Impossible de joindre le service » : l'API de production refuse les origines non listées (CORS). L'ouverture permet de tester une PR, mais tout aperçu du projet, même d'une branche non relue, peut alors appeler l'API avec les cookies du visiteur | Sur un aperçu, le chat répond ; sur une autre origine `*.pages.dev`, l'API reste refusée | à faire |
+
+## Tests de positionnement — données personnelles (ADR 0048)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider juridiquement les conditions d'utilisation des données de positionnement `cgu-donnees-v1` (mineurs, consentement parental avant 15 ans) | Texte `positionnementCgu` de `web/i18n/fr.json`, section de `web/confidentialite.html`, [ADR 0048](decisions/0048-tests-de-positionnement-donnees-locales.md) | Les résultats d'un élève sont des données personnelles ; la synchronisation chiffrée n'est proposée qu'après acceptation de ces conditions | Texte validé ou corrigé (une nouvelle version devient `cgu-donnees-v2`) ; statut de l'ADR passé à « accepté » | à faire |
+| Valider l'ADR 0048 | [ADR 0048](decisions/0048-tests-de-positionnement-donnees-locales.md) | Nouvelle fonction et nouveau modèle de données personnelles | Statut « accepté » | à faire |
+
+## Lia, guide d'expédition — tuteur IA à citations (ADR 0046, V4)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Essayer le tuteur V4 avec les vrais modèles avant la mise en production (Workers AI Llama 3.3, puis repli Haiku) | Préproduction ou `cd worker && npx wrangler dev --remote` ; ouvrir une notion avec « Utiliser l'IA », puis les six relances | Les tests simulent les modèles ; le format à citations (segments + passages P1…) n'a pas été essayé sur un vrai fournisseur. Une sortie invalide déclenche le repli sans IA, mais un repli trop fréquent rendrait le tuteur inutile | Sur une dizaine de notions, réponses annotées [1] [2] et sources cohérentes ; repli « Je n'ai pas pu préparer une réponse fiable » rare. Sinon, ajuster le prompt `tuteur-catalogue-v2` | à faire |
+
+## Équipe professorale (ADR 0047)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0047 et les prénoms des 22 professeurs | [ADR 0047](decisions/0047-equipe-professorale.md), [chantier](chantiers/equipe-professorale.md) §2 | Décision de produit et d'image publique | Statut de l'ADR confirmé à la fusion, prénoms validés dans la PR | à faire |
+| Fournir les 22 portraits photoréalistes et leur preuve d'origine | `web/equipe/<id>.webp` (400 × 400, 40 Ko au plus) ; prompts prêts dans [`chantiers/equipe-professorale-portraits.md`](chantiers/equipe-professorale-portraits.md) | Un agent ne peut ni produire ni acheter ces images ; l'origine (génération IA ou cession de droit à l'image) engage le propriétaire | Fichiers déposés et origine déclarée dans chaque fiche ; `npm run check:equipe` vert | à faire |
+| Confirmer l'obligation de mention des images générées | [chantier juridique](chantiers/juridique.md) | Public mineur ; transparence des images de synthèse (règlement européen sur l'IA, art. 50) à confirmer | Avis consigné dans le chantier juridique | à faire |
+| Vérifier l'alias `custom/haiku` et la conservation des données du fournisseur | Tableau de bord Cloudflare AI Gateway | Prérequis de la phase 1 (appels réels pour des mineurs) | Alias testé, politique de conservation consignée dans l'ADR 0047 | à faire |
+| Ajouter « ia.equipe » et la limite `equipeJour` aux souscriptions enregistrées | Back-office, écran Souscriptions | Les offres déjà enregistrées ne connaissent pas la nouvelle fonctionnalité : sans elle, tous les comptes reçoivent `abonnement-requis` | Solo, Parent et Professeur cochent « Équipe professorale », Gratuit non | à faire |
+| Lancer les évaluations des deux professeurs pilotes | `EQUIPE_API_URL=… EQUIPE_JETON=… node scripts/evaluer-equipe.mjs` avec un compte local abonné, interrupteur activé sur un environnement de test | Seuil d'ouverture : 95 % des cas, 100 % des cas de sécurité (ADR 0047, chantier §9) | Rapport « CONFORME » pour `prof-cm2` et `prof-college-maths`, consigné dans le chantier | à faire |
+| Relire la liste élargie de détection de la détresse | `worker/src/analyse-requete.js` (`DETRESSE`) | Public mineur : la liste déclenche les ressources 119 et 3018 et les signaux de sécurité ; un oubli ou un faux positif engage le propriétaire | Liste validée ou corrigée dans une PR | à faire |
+| Ouvrir les autres professeurs (phases 2 et 3), un par un | Back-office, Harness : `EQUIPE_AGENTS_ACTIFS` ; jeux `referentiel/equipe-professorale/evaluations/<id>.json` | Chaque professeur n'est ouvert qu'après un rapport « CONFORME » de son jeu d'évaluation | Rapport consigné dans le chantier, professeur ajouté à la liste | à faire |
+| Ouvrir la conversation | Back-office, Harness : `EQUIPE_PROFESSORALE_ACTIVE` | Décision du propriétaire après les trois actions précédentes | Un compte abonné obtient une réponse ; un compte Gratuit reçoit `abonnement-requis` | à faire |
+
+## Sources ouvertes de l'Éducation nationale (ADR 0044)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Valider l'ADR 0044 | [ADR 0044](decisions/0044-sources-ouvertes-education.md) | Nouvelle source de données pour le pilotage du catalogue | Statut de l'ADR passé à « accepté » | à faire |
+| Relire la table compétences nationales → notions | `referentiel/sources-ouvertes/correspondances-evaluations.json`, [rapport](referentiel/sources-ouvertes.md) | Correspondances proposées par un agent (statut `proposition`) ; elles fixent les notions prioritaires | `statut` passé à `relue` dans le fichier, puis `npm run sources:rapport` | à faire |
+| Vérifier la licence des jeux Futur Pro | [data.education.gouv.fr](https://data.education.gouv.fr/explore/dataset/futurpro_familles_metiers/) | Licence non publiée (vérifiée le 2026-11-27) ; l'Espace Métiers est déjà alimenté par l'import ONISEP : Futur Pro n'est plus nécessaire | À rouvrir seulement si une licence ouverte est publiée | reporté |
+| Signaler au producteur que le jeu « programmes » s'arrête en 2020-2021 | Formulaire de contact de la page du jeu `fr-en-programmes-enseignement-premier-degre` ; message prêt dans [le chantier](chantiers/sources-ouvertes.md#signalement-au-producteur-du-jeu--programmes--prêt-à-envoyer) | Les programmes de cycles 1 à 3 de 2024 et l'EMC 2024 manquent ; l'envoi engage le propriétaire auprès d'un tiers | Message envoyé ; puis jeu mis à jour (`npm run sources:importer`) | à faire |
+
+## Lab À petits pas — adultes
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Autoriser la publication du labo adulte après présentation de l’application | [PR #439](https://github.com/Kermic974/KermicLab/pull/439), [fiche](../Sample/lab/remediation-tdah.md) | AGENTS.md exige la validation humaine ; cette autorisation de publication ne constitue pas une validation clinique | Le propriétaire a demandé explicitement « publie en tant que labo dans mon repo KermicLab », puis « livre le labo ». La fusion reste soumise à la CI verte et le déploiement doit être vérifié. | fait |
+
 ## Correctif de qualification — chat et navigation
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
@@ -26,7 +131,7 @@ Suivi : [#427](https://github.com/Kermic974/KermicLab/issues/427). [Chaîne de l
 
 ## Espace Métiers (chantier Métiers)
 
-Plan : [chantier Métiers](chantiers/metiers.md), [ADR 0042](decisions/0042-referentiel-metiers-onisep.md).
+Plan : [chantier Métiers](chantiers/metiers.md), [ADR 0042](decisions/0042-referentiel-metiers-onisep.md), [ADR 0045](decisions/0045-donnees-france-travail-metiers.md).
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
 |---|---|---|---|---|
@@ -34,7 +139,15 @@ Plan : [chantier Métiers](chantiers/metiers.md), [ADR 0042](decisions/0042-refe
 | Accepter la licence ODbL des données ONISEP | [ADR 0042 §2](decisions/0042-referentiel-metiers-onisep.md), `referentiel/sources/onisep/README.md` | La licence est l'ODbL (et non Etalab) : attribution obligatoire (en place) et partage à l'identique des bases dérivées publiées (`metiers-v0.json`, `dist/metiers.json`) | Décision notée dans l'ADR 0042 ; sinon retirer les champs ONISEP avant publication | à faire |
 | Vérifier les 21 correspondances métier ↔ fiche ONISEP choisies par l'agent | `referentiel/metiers-v0.json` (champ `onisep`), liste dans le chantier Métiers | Rapprochements non exacts (ex. « Resp. logistique » → ingénieur logistique, « Content Strategist » → concepteur-rédacteur) | Correspondances confirmées ou corrigées par une PR | à faire |
 | Valider l'ADR 0042 (format v2, import ONISEP) | [ADR 0042](decisions/0042-referentiel-metiers-onisep.md) | Décision de structure des données et de source externe | ADR passée au statut accepté | à faire |
-| Relire les 111 associations métier → disciplines (38 de la V5, 41 de la vague pilote, 32 de la vague 1), les 37 disciplines « proposition » (notions rattachées) et les règles ROME | `referentiel/metiers-v0.json`, `referentiel/regles-metiers.json` | Associations reprises de la maquette V5 ou proposées par un agent (gestes, niveaux d'accès, notions) ; public mineur | Champs `correspondance: "validee"` et `relue` renseignés par un humain | à faire |
+| Récupérer le ROME 4.0 et la BMO en données ouvertes | data.gouv.fr ; hôtes `api.francetravail.fr`, `www.francetravail.org`, `dares.travail-emploi.gouv.fr`, `data.dares.travail-emploi.gouv.fr` ajoutés au réseau de l'environnement cloud KermicLab | Lots 7 et 9 du chantier | Extraits `rome-4.0-v62.json` et `bmo-2026.json` versionnés dans `referentiel/sources/france-travail/` | fait |
+| Valider l'ADR 0045 (données de France Travail) | [ADR 0045](decisions/0045-donnees-france-travail-metiers.md) | Choix des sources, affichage des débouchés à un public mineur | ADR passée au statut accepté | à faire |
+| Vérifier les 7 codes ROME choisis par l'agent et les 57 codes précisés | `referentiel/metiers-v0.json` (champ `rome`), liste dans le chantier Métiers (lot 7) | Métiers sans code ONISEP (ex. « Chargé d'affaires » → D1407 technico-commercial) ; les métiers proches et conditions de travail en découlent | Codes confirmés ou corrigés par une PR, puis `npm run import:rome -- <extrait> --appliquer` | à faire |
+| Créer une application sur francetravail.io, s'abonner à l'API Marché du travail et enregistrer ses réponses | [francetravail.io](https://francetravail.io/produits-partages/catalogue) | Lot 8 (import préparé) : tension de recrutement par code ROME | Pour chaque code de `npm run import:marche -- --codes`, enregistrer depuis la console de l'API la réponse JSON de l'indicateur de tension (`PERSP_2`, territoire France) dans un même dossier, puis `npm run import:marche -- <dossier> --extrait referentiel/sources/france-travail/marche-AAAA-TN.json --date AAAA-MM-JJ` et `--appliquer` (ou déposer le dossier dans le chat). Aucun identifiant dans le dépôt | à faire |
+| Lire les conditions d'utilisation de francetravail.io | [francetravail.io](https://francetravail.io) | Réutilisation publique d'indicateurs dérivés dans un service en partie payant ; attribution exigée | Décision notée dans l'ADR 0044 | à faire |
+| Vérifier les rattachements à l'enquête BMO choisis par l'agent : 66 codes `fap` de métiers et la table des 384 familles ROME | `referentiel/metiers-v0.json` (champ `fap`), `referentiel/regles-bmo.json` | Rattachements faits à la main (ex. « Data Analyst » → groupe des ingénieurs informatiques M2X90) ; ils fixent les perspectives affichées | Codes confirmés ou corrigés par une PR, puis `npm run import:bmo -- <extrait> --appliquer` | à faire |
+| Télécharger la table de passage FAP 2021 ↔ ROME (facultatif) | [DARES, nomenclature des FAP 2021](https://dares.travail-emploi.gouv.fr/donnees/la-nomenclature-des-familles-professionnelles-2021) | Contrôle croisé des rattachements BMO ; le site de la DARES bloque les téléchargements automatisés | Fichier déposé dans le chat ou dans `referentiel/sources/france-travail/` | à faire |
+| Relire les 79 associations métier → disciplines (38 de la V5, 41 de la vague pilote), les 26 disciplines « proposition » et les règles ROME | `referentiel/metiers-v0.json`, `referentiel/regles-metiers.json` | Associations reprises de la maquette V5 ou proposées par un agent (gestes, niveaux d'accès, notions) ; public mineur | Champs `correspondance: "validee"` et `relue` renseignés par un humain | à faire |
+| Relire les 1 131 associations métier → disciplines (38 de la V5, 41 de la vague pilote, 32 de la vague 1, 1 020 des vagues complémentaires 2 à 11), les gestes et contextes rédigés par l'agent, les 37 disciplines « proposition » et les règles ROME ; arbitrer les 12 métiers de combat écartés (`referentiel/vagues/vague-07.json`, champ `exclu`) et les métiers sensibles retenus (armurier, démineur, thanatopracteur, conseiller funéraire) | `referentiel/metiers-v0.json`, `referentiel/vagues/`, `referentiel/regles-metiers.json` | Contenus préparés par un agent ; public mineur | Champs `correspondance: "validee"` et `relue` renseignés par un humain ; décision sur les métiers écartés notée dans le chantier | à faire |
 
 ## Relecture humaine vérifiable (ADR 0039)
 
@@ -135,6 +248,7 @@ Suivi : [issue #381](https://github.com/Kermic974/KermicLab/issues/381) (validat
 | # | Action | Où | Pourquoi | Comment confirmer | Statut |
 |---|---|---|---|---|---|
 | 43 | Ajouter le contrôle « Grille de relecture » aux contrôles obligatoires de la protection de `main` ; à chaque PR de notion, ouvrir l'aperçu Cloudflare Pages puis cocher la section « Relecture pédagogique » | GitHub → Settings → Branches → règle de `main` → « Require status checks » ; corps de chaque PR de notion | Sans contrôle obligatoire, une PR de notion pourrait être fusionnée avec sa grille vide | Une PR qui modifie un `contenu.json` reste bloquée tant qu'une case de la grille est vide, puis passe au vert une fois tout coché | à faire |
+| Relire la fiche Objets techniques 6e v1.0.4 et son aperçu sur téléphone et ordinateur | [PR #502](https://github.com/Kermic974/KermicLab/pull/502) | Vérifier notamment la distinction entre la chaîne d’information et le rôle de l’actionneur | Sept critères de la section « Relecture pédagogique » vérifiés, puis revue humaine du CODEOWNER | à faire |
 
 ## Relecture des jeux intégrés (issue #175)
 
@@ -383,3 +497,10 @@ Si l'étape « Schéma D1 » échoue avec `Authentication error [code: 10000]`, 
 | Décider de partager les MicroSkills identiques entre niveaux (une seule compétence enseignée par plusieurs notions) | `docs/referentiel/audit-competences.md` | 37 libellés en double qualifiés par niveau | Décision notée dans le rapport | à faire |
 | Faire relire par un enseignant les 78 QCM réécrits | `catalogue/*/contenu.json` | Les distracteurs et bonnes réponses ont été modifiés | Champs `relue*` renseignés | à faire |
 
+
+### Recherche Web — qualification V1, PR #482
+
+| Quoi | Où | Pourquoi | Comment confirmer | Statut |
+| --- | --- | --- | --- | --- |
+| Faire relire l’ADR 0051 et décider de l’usage du fournisseur et des domaines initiaux | [PR #482](https://github.com/Kermic974/KermicLab/pull/482) et [ADR 0051](decisions/0051-recherche-web-index.md) | La recherche est destinée aussi à des mineurs et implique un nouveau destinataire de requêtes pédagogiques | Revue et accord du propriétaire sur les hôtes pilotes, la conservation et le plafond du plan Brave, consignés sur la PR | à faire |
+| Provisionner le secret et la liaison de service dans une préproduction | [Recette V1](chantiers/agents-web-v1-recette.md#recette-réelle-après-décision-du-propriétaire) | La préproduction privée existe sans liaison Web ; la clé de recette doit rester dans Cloudflare | Test de fumée avec comptes parent et enfant, vérification des liens et révocation en préproduction | à faire |

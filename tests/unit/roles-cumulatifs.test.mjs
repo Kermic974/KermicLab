@@ -82,7 +82,7 @@ test("mon abonnement : niveau, rôles et offres, sans coût ni marge ; changemen
   assert.equal(etat.niveau, "gratuit");
   assert.equal(etat.paiement, "dev");
   assert.deepEqual(etat.roles, [{ id: "visiteur", libelle: "Visiteur" }]);
-  assert.deepEqual(etat.offres.map((o) => o.id), ["gratuit", "solo", "parent", "professeur"], "offres en projet proposées en phase de développement");
+  assert.deepEqual(etat.offres.map((o) => o.id), ["gratuit", "solo", "parent", "professeur", "test"], "offres en projet proposées en phase de développement");
   assert.doesNotMatch(JSON.stringify(etat), /coutRevient|marge|estimation/, "jamais le coût ni la marge");
   assert.ok(etat.offres.find((o) => o.id === "parent").prix.mensuelTTC > 0);
 

@@ -23,3 +23,20 @@ chacune ne s'exécute qu'une fois.
 `0001_schema_initial.sql` réunit les trois schémas appliqués jusqu'ici (`schema.sql` par la CI, `schema-comptes.sql` et
 `schema-compte-local.sql` à la main). Uniquement des `CREATE … IF NOT EXISTS` : sur la base de production existante,
 elle ne crée que les tables éventuellement manquantes et ne modifie aucune donnée.
+
+## 0011 : équipe professorale
+
+`0011_equipe_professorale.sql` crée `equipe_llm` (ADR 0047) : nombre d'échanges avec un professeur numérique par compte
+local et par jour, sans aucun texte, purgé après 48 heures par le cron quotidien.
+
+## 0014–0016 : recherche Web
+
+Préférences et sources personnelles (0014), consentement distinct sur le lien familial (0015), autorisations plateforme par agent, listes de domaines et quotas (0016). Aucun domaine ni autorisation n’est préinstallé. Le quota et les préférences associés à un compte sont supprimés avec celui-ci.
+
+## 0018 : baux pour Lia et les professeurs
+
+Ajoute un identifiant de bail et son échéance dans `equipe_llm_v2` sans modifier les compteurs.
+Une réservation du nouveau Worker expire après trois minutes ; sa libération exige le même jour UTC
+et le même identifiant de bail. Une réservation ancienne sans bail reste protégée jusqu'à la
+libération par le Worker d'origine ou la rotation au nouveau jour UTC. En cas de retour arrière,
+les anciens Workers continuent à lire et écrire le quota dans le même schéma.

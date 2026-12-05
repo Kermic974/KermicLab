@@ -43,6 +43,7 @@ async function demarrer({ connexion = false, connecte = false, enfants = [], com
       : r.fulfill({ contentType: "application/json", headers: cors(), body: "[]" }));
   }
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Léa");
   await page.click("#formulaire-pseudo button[type=submit]");

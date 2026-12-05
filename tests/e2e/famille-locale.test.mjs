@@ -37,6 +37,7 @@ async function appareil(pseudo) {
   await page.route(`${api}/api/famille/**`, relayer((req) => gererApiFamille(req, env, { catalogue: CATALOGUE })));
   await page.route(`${api}/api/professeur/**`, relayer((req) => gererApiProfesseur(req, env, { catalogue: CATALOGUE })));
   await page.goto(serveur.url);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", pseudo);
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -95,11 +96,66 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   assert.match(await carte.textContent(), /Noé/);
   assert.match(await carte.textContent(), /aucun bilan reçu/);
 
+  // Lien familial et capacité de donner un accord Web sont distincts.
+  const mdpParent = "Grand-Hibou-77";
+  const gestion = carte.locator(".ef-gestion");
+  await gestion.locator(":scope > summary").click();
+  assert.equal(await gestion.locator('input[type="password"]').count(), 0, "pas de mot de passe dans le panneau");
+  const autoriserWeb = gestion.locator('[data-ef-action="autoriser-web"]');
+  const dialog = parent.page.locator("#ef-confirmation");
+  await autoriserWeb.click();
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('input[type="password"]').count(), 1);
+  assert.match(await dialog.locator("h2").textContent(), /Noé/);
+  assert.equal(await parent.page.locator(":focus").getAttribute("name"), "motDePasseParent");
+  await parent.page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await parent.page.locator(":focus").getAttribute("data-ef-action"), "autoriser-web");
+  assert.equal(env.DB.sqlite.prepare("SELECT recherche_web FROM familles_liens").get().recherche_web, 0);
+
+  await autoriserWeb.click();
+  const champParent = dialog.locator('input[name="motDePasseParent"]');
+  await champParent.fill("Mot-inexact-42");
+  const refusMdp = parent.page.waitForResponse((r) => r.url().endsWith("/web-research") && r.request().method() === "PUT");
+  await dialog.locator("button[type=submit]").click();
+  assert.equal((await refusMdp).status(), 403);
+  await dialog.getByRole("status").filter({ hasText: /mot de passe est incorrect/ }).waitFor();
+  assert.equal(await champParent.inputValue(), "", "la confirmation refusée est effacée");
+  await champParent.fill(mdpParent);
+  await dialog.locator("button[type=submit]").click();
+  await dialog.waitFor({ state: "detached" });
+  await gestion.getByText(/Accord parental donné/).waitFor();
+
+  env.DB.sqlite.prepare("UPDATE attributions_roles SET role_id='visiteur', niveau='parent' WHERE compte_id=?").run(ids[1]);
+  await parent.page.click("#ef-actualiser");
+  await gestion.getByText(/rattaché comme parent.*rôle/).waitFor();
+  await gestion.locator('[data-ef-action="revoquer-web"]').click();
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('input[type="password"]').count(), 0, "la révocation ne demande aucun mot de passe");
+  await dialog.locator("button[type=submit]").click();
+  await dialog.waitFor({ state: "detached" });
+  await gestion.getByText(/Aucun accord parental actif/).waitFor();
+  assert.equal(await autoriserWeb.count(), 0, "un parent rattaché sans attribution manuelle ne voit pas le bouton");
+  assert.equal(await gestion.locator('input[type="password"]').count(), 0);
+  env.DB.sqlite.prepare("UPDATE attributions_roles SET role_id='parent' WHERE compte_id=?").run(ids[1]);
+  await parent.page.click("#ef-actualiser");
+  await autoriserWeb.waitFor();
+  await gestion.getByText("Mot de passe", { exact: true }).click();
+  await gestion.locator('[data-ef-action="mot-de-passe"]').click();
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('input[autocomplete="new-password"]').count(), 1);
+  assert.equal(await dialog.locator('input[autocomplete="current-password"]').count(), 1);
+  await dialog.getByRole("button", { name: "Annuler" }).click();
+  await dialog.waitFor({ state: "detached" });
+
   // Cahier assigné (catalogue seul) : même constructeur, sans titre libre.
   await carte.locator("[data-ef-assigner]").click();
   await parent.page.locator("#constructeur-cahier[open]").waitFor();
   assert.equal(await parent.page.locator("#cahier-titre-zone").isHidden(), true);
   assert.match(await parent.page.locator("#cahier-famille-pour").textContent(), /Noé/);
+  await parent.page.selectOption("#cahier-type-famille", "fiches");
+  assert.match(await parent.page.locator("#constructeur-titre").textContent(), /Fiches de notes.*Noé/);
+  await parent.page.selectOption("#cahier-type-famille", "exercices");
   await parent.page.locator('#cahier-notions input[value="fractions"]').check();
   await parent.page.locator('#cahier-notions input[value="pythagore"]').check();
   await parent.page.click("#construire-cahier");
@@ -110,8 +166,8 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   // L'enfant : rechargement, le compte est rattaché, le cahier attend le calibrage.
   await enfant.page.reload();
   await enfant.page.evaluate(() => { location.hash = "compte"; });
-  await enfant.page.waitForFunction(() => /famille/.test(document.querySelector("#famille-compte-statut")?.textContent ?? ""));
-  assert.match(await enfant.page.locator("#famille-compte-statut").textContent(), /« Noé »/);
+  // Le statut provisoire « L'Espace famille n'est pas disponible » contient aussi « famille ».
+  await enfant.page.locator("#famille-compte-statut", { hasText: /« Noé »/ }).waitFor();
   await enfant.page.evaluate(() => { location.hash = "cahiers"; });
   await enfant.page.locator("#cahiers-famille").waitFor();
   await enfant.page.click("[data-cahier-famille]");
@@ -168,6 +224,15 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   assert.match(await parent.page.locator("#ef-engagement").textContent(), /enfants actifs/);
   assert.match(await parent.page.locator("#ef-comparatif").textContent(), /Noé/);
   assert.match(await parent.page.locator("#ef-performance").textContent(), /\d+ %/);
+  // Le second parcours visible dans l'UI (Donner une activité → Cahier) attribue le même objet serveur.
+  await parent.page.click("#ef-donner-activite");
+  await parent.page.selectOption("#activite-cible", { label: "Noé" });
+  await parent.page.check('input[name="activite-type"][value="cahier"]');
+  await parent.page.selectOption("#activite-matiere", "mathematiques");
+  await parent.page.locator('#activite-notions input[value="fractions"]').check();
+  await parent.page.click("#activite-valider");
+  await parent.page.locator("#dialogue-activite").waitFor({ state: "hidden" });
+  await parent.page.waitForFunction(() => [...document.querySelectorAll(".ef-enfant .ef-cahier")].some((e) => /à commencer/.test(e.textContent ?? "")));
   await capturer(parent.page, "espace-famille-tableau-de-bord", { pleinePage: true });
   // Lot 6 (ADR 0039) : pastille à l'initiale de l'enfant sur sa carte.
   assert.equal(await parent.page.locator('#espace-famille .ef-enfant .pastille-initiale').first().textContent(), "N");
@@ -246,7 +311,9 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   // Rien de ce qui est stocké ne contient le pseudo de l'enfant ni son identifiant.
   const bilan = env.DB.sqlite.prepare("SELECT bilan FROM familles_bilans").get().bilan;
   assert.equal(/Noé|noe\.k/.test(bilan), false);
-  assert.deepEqual([...enfant.erreurs, ...parent.erreurs], []);
+  assert.deepEqual(enfant.erreurs, []);
+  assert.equal(parent.erreurs.length, 1, "seul le refus de confirmation attendu est signalé par Chromium");
+  assert.match(parent.erreurs[0], /status of 403/);
   await enfant.contexte.close();
   await parent.contexte.close();
 });

@@ -126,13 +126,13 @@
       },
       {
         "type": "nombre",
-        "titre": "Valeur remarquable",
-        "question": "Combien vaut e⁰ ?",
-        "reponse": 1,
+        "titre": "Quotient",
+        "question": "e⁷ / e² s'écrit eⁿ. Combien vaut n ?",
+        "reponse": 5,
         "indices": [
-          "Toute base non nulle élevée à la puissance 0 vaut 1."
+          "eᵃ / eᵇ = eᵃ⁻ᵇ."
         ],
-        "solution": "e⁰ = 1."
+        "solution": "e⁷ / e² = e⁷⁻² = e⁵ : n = 5."
       }
     ]
   },

@@ -2,7 +2,7 @@
 id: poesie-et-lyrisme-l
 titre: La poésie du Moyen Âge au XXIe siècle
 sujet: francais/poesie-et-lyrisme-l
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: seconde
 duree: 30

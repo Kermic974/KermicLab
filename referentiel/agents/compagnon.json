@@ -1,0 +1,48 @@
+{
+  "id": "compagnon",
+  "version": "1.0.0",
+  "nom": "Compagnon du jour",
+  "role": "service",
+  "mention": "compagnon",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Rituels du jour : reprise de la dernière notion, série, défi du jour et prochaine action dans Mon cap.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/compagnon.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_compagnon",
+  "active_par_defaut": false,
+  "sphere": "accueil",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "reprise-session",
+      "niveau_risque": "faible"
+    },
+    {
+      "code": "rituel-quotidien",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "xp-series",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "defi-express",
+      "type": "RECOMMENDS",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "accueil-compagnon-quotidien"
+  ]
+}

@@ -262,3 +262,20 @@ test("géographie : une erreur donne un indice, le corrigé donne une étoile et
     await contexte.close();
   }
 });
+
+test("ancre de source (lot 3) : « #onglet=…&bloc=… » active l'onglet et met le bloc cité en évidence, sans erreur", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, url("pythagore"), { viewport: { width: 1280, height: 800 } });
+  await page.goto(`${url("pythagore")}#onglet=explication&bloc=3`);
+  assert.equal(await page.getAttribute("#onglet-explication", "aria-selected"), "true");
+  const cite = page.locator("#panneau-explication > details.bloc-cite");
+  assert.equal(await cite.count(), 1);
+  assert.equal(await cite.evaluate((n) => n.open && [...n.parentElement.querySelectorAll(":scope > details")].indexOf(n)), 2);
+  await page.evaluate(() => { location.hash = "onglet=application&bloc=2"; });
+  await page.locator("#panneau-application > .exercice.bloc-cite").waitFor();
+  assert.equal(await page.getAttribute("#onglet-application", "aria-selected"), "true");
+  assert.equal(await page.locator("#panneau-application > .exercice.bloc-cite").getAttribute("data-exercice"), "app-2");
+  await page.evaluate(() => { location.hash = "onglet=inconnu&bloc=99"; });
+  assert.equal(await page.getAttribute("#onglet-application", "aria-selected"), "true", "ancre inconnue ignorée");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});

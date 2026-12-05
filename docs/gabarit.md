@@ -111,6 +111,13 @@ référence (fiche avec niveaux, prérequis et compétences, défi qui émet le 
 Dans la bulle du tableau de bord, l'iframe est isolée sans `allow-forms` : un composant d'exercice ne doit **jamais**
 compter sur l'événement `submit` d'un formulaire (il n'y est pas déclenché). Utiliser un bouton et la touche Entrée.
 
+## 3 ter. Ancre de source (lot 3, ADR 0046)
+
+Une page du gabarit lit `#onglet=<id>&bloc=<n>` à l'ouverture et à chaque changement d'ancre : l'onglet est activé,
+le n-ième niveau (explication), formule (mémo) ou exercice (S'entraîner, Défi) est déplié et entouré (`.bloc-cite`).
+Une étape de défi encore verrouillée n'est pas dévoilée ; une ancre inconnue est ignorée. Le chat de Lia s'en sert
+pour que chaque source citée mène au passage exact.
+
 ## 4. Ajouter un composant
 
 **Nouvelle figure** (ADR 0020) : chaque figure est un fichier à part, inséré par le build dans le moteur des seules pages qui l'utilisent.

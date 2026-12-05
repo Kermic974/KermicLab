@@ -1,7 +1,7 @@
 {
   "id": "experience.svt.adn-et-division-cellulaire-mission",
   "type": "mission",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "La cicatrisation",
   "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
@@ -49,7 +49,7 @@
   "components": [
     {
       "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",

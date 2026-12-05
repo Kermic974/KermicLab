@@ -2,7 +2,7 @@
 id: pythagore
 titre: Le théorème de Pythagore
 sujet: mathematiques/theoreme-de-pythagore
-version: 1.2.0
+version: 1.2.1
 date: 2026-11-01
 niveau: college
 classes: 4e

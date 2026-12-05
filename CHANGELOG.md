@@ -38,6 +38,97 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 - **Pilote S6, préparation** : ancres persistantes et 116 expériences candidates sur sept fiches JSON, lecteurs HTML/JS statiques et audit des dépendances préparées du cercle. Le gabarit v1.2.1 utilise `legacyEventId` pour conserver étoiles et événements après réordonnancement ; le build refuse les collisions, y compris avec un ID de repli. Les sources manuelles, compléments normatifs, revues et publication restent à livrer. / Prepare S6 pilot candidates and preserve historical exercise identities; full pilot delivery remains pending.
 
+- Recherche Web pour Lia et les professeurs sous contrôle parental, avec listes de domaines administrées, quota et liens complémentaires au catalogue (ADR 0051). L’activation reste conditionnée à la revue du fournisseur et de la liaison de service.
+
+- **Parcours UX (lots 2 à 6)** : visite sans pseudo, aide mobile intégrée, recherche par notion et classes,
+  modes secondaires des Labs repliés, résultats Métiers avant la carte, prochaine étape de progression,
+  accès directs aux enfants et aux classes, navigation commune du blog, de l’équipe et de la feuille de route.
+
+- **Discussions** : liste compacte des fils avec Lia épinglée, bouton de nouvelle conversation et navigation
+  entre liste et fil sur mobile. Le bouton @ utilise la saisie à mentions existante et les mentions reconnues
+  ressortent dans les messages. L’onglet Ressources regroupe les sources citées dans le fil.
+
+- **Accueil et navigation** : sur grand écran, les accès Famille et Classes côtoient le suivi de progression.
+  Les raccourcis sont à gauche de l’activité suggérée et l’accès aux discussions à droite. « Tes 30 derniers jours »
+  affiche les XP gagnés, les jours actifs et la meilleure journée sous les compteurs. Le journal des découvertes
+  et « Mon cap » sont côte à côte sur ordinateur. Le pied de page affiche la version du site.
+  Éducation ouvre sur la recherche des notions et les liens directs fonctionnent pendant le chargement du catalogue.
+
+- **Carnet d'orientation modifiable et échanges immersifs avec les agents** (ADR 0050 §9) : objectif, goûts, matières
+  préférées, métiers suivis (ajout par recherche, retrait) et notes personnelles qui restent sur l'appareil ; entretien
+  guidé avec Clara, sans IA, qui remplit le carnet et propose trois métiers à explorer ; choix guidés partagés avec
+  Clara et Mehdi (jamais les notes) ; mode immersif pour chaque agent de Discussions, présentation sans modèle, et la
+  vraie raison quand l'IA ne peut pas consulter un agent (au lieu de « bientôt »).
+
+- **Coût par token : grille de prix et garde-fou d'AI Gateway** (ADR 0034, addendum) : prix par défaut tirés d'une
+  grille unique (Claude Haiku 5.5 avec ses deux paliers de contexte, Claude Sonnet 5.5, Llama Guard 3 8B), écriture du
+  cache modélisée, lecture du cache de Sonnet 5.5 corrigée (0,10 $) ; le garde-fou Llama Guard d'AI Gateway, mesuré
+  sur l'export des journaux (0,484 $ / M, prompts seulement, 28 % en cache), est compté dans le coût de chaque module
+  et réglable dans le back-office (colonne « dont garde-fou »).
+
+- **Activation de tous les agents et onglet Discussions** (ADR 0050 §8) : les 40 agents sont actifs ; chaque agent
+  consulté par Lia a sa skill versionnée et ses réglages dans le Harness (module « Agents » : modèle, tokens,
+  instructions, agents validés) ; Lia, les 22 professeurs et les 5 agents consultables sont allumés par défaut. Nouvelle
+  offre « Test » avec toutes les fonctionnalités et tous les agents ; les agents à valider restent réservés aux offres
+  en projet. Le Tuteur des labs reçoit le lab ouvert ; jeux d'évaluation pour tous les agents conversationnels. La
+  question à Lia et l'équipe disponible ont leur onglet « Discussions » ; l'accueil y mène par « Discuter avec Lia ».
+
+- **Cible « KermicLab v4 », PR E à G : maîtrise expliquée, rétention, branches A–F et hub des 12 univers** (ADR 0050) :
+  recommandation expliquée (« Pourquoi cette suggestion ? »), micro-quiz J+1/J+7/J+30, radar par matière, passeport et
+  bilan imprimables ; boussole découverte, lecture facilitée, lecteur vocal ; missions vers les labs ; « Un jour dans
+  ce métier » et carnet d'orientation, contrôle `check:qualite` ; copilote de classe, groupes de besoin, classement
+  anonymisé (désactivé par défaut), points de liaison famille ; éco-sobriété dans la Télémétrie, banc de tests hors
+  ligne ; accueil avec l'équipe disponible, les conversations récentes et les 12 univers. Tout est calculé sur
+  l'appareil, sans IA ni nouvelle donnée envoyée.
+
+- **Cible « KermicLab v4 », PR D : graphe typé, 41 agents et cartographie des 12 sphères** (ADR 0050) : ontologie et graphe typé construits au build depuis les données réelles (7 197 nœuds, 11 623 relations avec sens, provenance, poids et confiance ; aucun cycle de prérequis, `npm run check:graphe`) ; registre des 41 agents de la cartographie (services, accompagnement, arrière-plan) avec sphère, statut, capacités et liaisons ; agents versionnés (empreinte du prompt) et observés (exécutions et passages, sans texte) ; écrans « Cartographie » et « Agents » du back-office (66/66 paires de sphères, ponts suggérés distingués). / Typed graph, 41-agent registry and 12-sphere map from real data.
+
+- **Lia et l'équipe, PR B : Lia orchestratrice, Métiers, Orientation, campagne de charge, progression partagée** (ADR 0049) : pour un compte abonné, Lia consulte 1 à 2 membres de l'équipe (professeur de la notion, Mehdi des Métiers, Clara l'orientation) puis répond en citant les pages et leurs avis, attribués par leur nom (« J'ai consulté l'équipe ») ; fiches métiers ONISEP / France Travail ; orientation sans décision ni pronostic, avec renvoi vers la famille, le professeur principal, le Psy-EN et le CIO ; jeux d'évaluation. Campagne de charge × 1 à × 50 des budgets de tokens, bornée (dates, budget, groupe témoin), mesurée par tranche dans le back-office pour dimensionner les tarifs. Progression partagée en identifiants publics (désactivable) et actions de suivi ajoutées d'un clic à « Mon cap ». Tout est désactivé par défaut. / Lia consults the team and cites their advice; load campaign; shared progress and follow-up actions.
+
+- **Lia et l'équipe : agents, @mentions, Modérateur et Mes conversations** (ADR 0049, sprint « Lia et l'équipe », PR A) : registre des agents (Lia, Mehdi des Métiers, Clara l'orientation, le Modérateur, les 22 professeurs) avec avatars ; mention d'un agent ou d'un groupe (`@tous`, `@college`, `@maths`, `@avenir`…) au clavier dans le chat et à l'accueil ; le Modérateur veille en arrière-plan et propose des numéros d'aide (3114, 119, 3018) à un élève en détresse au lieu d'un refus ; écran « Mes conversations » : tous les fils, une trace d'audit par réponse, export JSON et effacement, synchronisation chiffrée seulement après acceptation des conditions v2. Aperçus Cloudflare Pages ouvrables à l'API sur option (`ORIGINES_APERCU`). / Lia and the team: agents, @mentions, background moderator with help lines, auditable conversation log.
+
+- **Lia, sprint « cap et positionnement », lot 3** (ADR 0046) : la première réponse de Lia donne l'essentiel de la notion (tiré de sa page, cité), à approfondir avec « Ouvrir la notion » ; chaque source citée ouvre l'onglet et le passage exacts de la page (`#onglet=…&bloc=…`, lu par le gabarit). / Lia's first reply is a short summary to dig into; sources open the exact tab and passage.
+
+- **Tests de positionnement et « Mon cap »** (ADR 0048, sprint « Lia, cap et positionnement », PR 2) : un test qui s'adapte aux réponses (balayage, ciblage, consolidation) sur une matière, une classe, une discipline, un métier ou un mélange, avec un plan en plusieurs sessions quand la cible est large ; 2 896 exercices corrigés du catalogue, complétés par l'IA pour les notions sans exercice (quota séparé) ; carte de positionnement, plan de travail à suivre comme une expédition, sources citées. Résultats gardés sur l'appareil, synchronisés chiffrés seulement après acceptation des conditions d'utilisation. Lia comprend « Me positionner pour devenir infirmier ». Carte « Mon cap » à l'accueil. **Notions sans nouvel onglet** : « Agrandir » dans la bulle, navigation Avant / Après / Retour, sources ouvertes dans la bulle. / Placement tests, "My course" card, and in-app concept navigation without new tabs.
+
+- **Lia, sprint « cap et positionnement », PR 1** (ADR 0046) : la zone de saisie reste visible au-dessus des réponses (en tête du panneau, collée en haut à l'accueil) ; une barre d'actions sous chaque page du chat (avant, après, à quoi ça sert, expédition, énigme, chasse aux sources) ; énigmes à réponse numérique corrigées sur l'appareil et énigmes choisies dans la langue demandée ; qualité des réponses du tuteur IA dans le back-office (valides, citations refusées, replis) ; pastille « Relue par l'équipe le … » sur les notions et sources relues. / Lia: always-visible prompt, action bar, numeric riddles, tutor quality counters, reviewed badge.
+
+- **Équipe professorale, phases 2 et 3** (ADR 0047) : « Demander au professeur » depuis une notion ouverte ; lecture à voix haute des réponses (voix du navigateur) ; lien direct vers un professeur, que l'enseignant copie depuis Mes classes pour sa classe ; jeux d'évaluation pour les 22 professeurs ; coût de l'équipe dans l'estimation financière ; détection de la détresse élargie. La conversation reste désactivée par défaut. / Teaching team, phases 2 and 3: ask the teacher from a topic, read-aloud, teacher deep links, evaluations for all 22 teachers.
+
+- **Équipe professorale, phase 1 (désactivée)** (ADR 0047) : conversation avec un professeur numérique, réservée aux souscriptions incluant « ia.equipe » (Solo, Parent, Professeur), avec Claude Haiku. Route `POST /api/equipe-professorale`, quota par compte et par jour (migration 0011), réponses validées strictement, historique gardé dans le navigateur, jeux d'évaluation des deux pilotes (`prof-cm2`, `prof-college-maths`). Désactivée par défaut (`EQUIPE_PROFESSORALE_ACTIVE`). / Teaching team, phase 1 (disabled): subscriber-only conversation with a digital teacher.
+
+- **Équipe professorale, phase 0** (ADR 0047) : 22 professeurs numériques (un par classe du CP au CM2, un par matière au collège et au lycée) présentés dans l'écran Éducation et sur la page `/equipe`, avec des avatars dessinés. La fiche d'un professeur liste ses notions du catalogue et propose la prochaine à explorer, sans IA (zéro token). Fiches dans `referentiel/equipe-professorale/`, contrôlées par `npm run check:equipe`. / Teaching team, phase 0: 22 digital teachers with drawn avatars, listing their catalogue topics (no AI).
+
+- **Assistant : Lia, guide d'expédition, tranche V5** (ADR 0046) : « Une énigme » propose un QCM publié de la notion ouverte, ou l'énigme du jour, vérifié sur l'appareil avec son explication ; « Une chasse aux sources » cite une phrase de la page et demande de retrouver son niveau, réponses verrouillées tant que la page n'est pas ouverte. Deux trophées : Sphinx et Détective. Sans IA. / Assistant: riddles and source hunts, without AI.
+
+- **Assistant : Lia, guide d'expédition, tranche V4** (ADR 0046) : le tuteur IA lit enfin le contenu des pages (il ne recevait que le titre des pages du gabarit), découpé en passages numérotés, avec un prérequis ; chaque phrase de sa réponse porte une note [1], [2] qui renvoie au passage cité (onglet et titre). Trois nouvelles relances : « Raconte-moi une histoire », « Relie à la vraie vie », « Pose-moi une question piège ». Une réponse mal sourcée est remplacée par les repères de la page. Nouveau paramètre `DOCUMENTS_TUTEUR`. / Assistant: AI tutor answers now cite the exact passages of the page, with three new follow-ups.
+
+- **Assistant : Lia, guide d'expédition, tranche V3** (ADR 0046) : « À quoi ça sert ? » montre, sans IA, jusqu'à trois métiers qui utilisent la notion ouverte (avec un geste professionnel), cite l'ONISEP et France Travail avec leur licence, et ouvre le métier dans l'Espace Métiers (trophée Visionnaire). Une nouvelle case « Je suis un adulte » ajoute les repères nationaux de la DEPP (« Le savais-tu ? »), jamais montrés aux élèves. / Assistant: "What is it for?" shows related jobs with cited open data; adults can see national benchmarks.
+
+- **Assistant : Lia, guide d'expédition, tranche V2** (ADR 0046) : Lia se présente dans le chat avec son visage ; sur une notion ouverte, elle répond sans IA à « Qu'est-ce que je dois savoir avant ? », « Et après ? », « Un jeu sur cette notion » et « Lance une expédition » (parcours de 5 étapes au plus tiré des prérequis, avec l'avancement d'après ta maîtrise) ; « Où j'en suis ? » ajoute une boussole ; trois trophées d'explorateur (Enquêteur, Cartographe, Éclaireur) sont calculés sur l'appareil. / Assistant: Lia's face, expeditions, compass and explorer trophies, all without AI.
+
+- **Assistant : Lia, guide d'expédition, tranche V1** (ADR 0046) : chaque réponse du chat cite désormais ses sources (pages du catalogue ou règles de l'assistant), pas seulement les réponses de l'IA ; une page ouverte par le chat affiche des cartes de repérage cliquables (« Tu es ici » : à connaître avant, pour aller plus loin ; le jeu qui entraîne la notion), sans modèle ni donnée envoyée. / Assistant: every chat reply now cites its sources; pages opened from the chat show clickable orientation cards.
+
+- Huit micro-skills transversaux partagés dans le labo À petits pas 2.3.0, avec repères contextuels et rebonds hors ligne vers les mémos de six notions du catalogue.
+
+- **Espace Métiers : import de la tension de recrutement préparé** (ADR 0045, lot 8) : `npm run import:marche` lit les réponses de l'API « Marché du travail » de France Travail enregistrées depuis francetravail.io et affichera, dans les perspectives d'un métier, sa difficulté à recruter (de très faible à très élevée). Aucune donnée réelle tant que le compte francetravail.io n'est pas créé. / Careers space: labour market API import prepared (hiring difficulty), pending a francetravail.io account.
+
+- **Espace Métiers : perspectives de recrutement** (ADR 0045, lot 9) : l'enquête « Besoins en main-d'œuvre » 2026 de France Travail (`npm run import:bmo`, Licence Ouverte) indique pour 888 des 1 131 métiers si les employeurs prévoient beaucoup, moyennement ou peu de recrutements, avec le nombre de projets en France et la part jugée difficile, pour le groupe de métiers concerné (rattachement par le métier ou par sa famille ROME, `referentiel/regles-bmo.json`, à relire ; métiers recrutés par concours publics exclus). / Careers space: hiring outlook from France Travail's labour needs survey.
+
+- **Espace Métiers : données du ROME 4.0 de France Travail** (ADR 0045) : 935 des 1 131 métiers sont rattachés au ROME 4.0 (version 62) par un extrait daté et versionné (`npm run import:rome`, Licence Ouverte). Le détail d'un métier montre s'il relève de la transition écologique ou numérique, ses conditions de travail (horaires, lieux, statuts) et des métiers proches cliquables. 57 codes ROME sont précisés, 7 ajoutés (à relire). Plan des lots suivants : tension de recrutement (API Marché du travail) et enquête BMO. / Careers space: France Travail ROME 4.0 data (working conditions, green and digital transitions, related jobs).
+
+- **Espace Métiers, vagues 5 à 11** (chantier Métiers) : 698 métiers ONISEP de plus (industries et électronique, mécanique et BTP, sécurité et transport, sciences et informatique, communication et enseignement, droit et gestion, commerce, banque et hôtellerie), en « proposition » ; 12 métiers de combat armé écartés pour un public dès 7 ans. Le référentiel compte 1 131 métiers, soit la quasi-totalité des fiches ONISEP. / Careers waves 5–11: 1,131 careers in total.
+
+- **Espace Métiers, vague 4 « environnement, énergies ; agriculture, animaux »** (chantier Métiers) : 123 métiers ONISEP de plus (énergies renouvelables, eau, déchets, climat, forêt, élevage, soins aux animaux…), en « proposition ». 433 métiers. / Careers wave 4: 123 environment, energy, farming and animal careers.
+
+- **Espace Métiers, vague 3 « arts, culture, artisanat »** (chantier Métiers) : 99 métiers ONISEP de plus (métiers d'art, spectacle, design, mode, joaillerie, jeu vidéo…), gestes et contexte rédigés par KermicLab, en « proposition ». 310 métiers. / Careers wave 3: 99 arts, culture and crafts careers.
+
+- **Espace Métiers, vague 2 « santé, social, sport »** (chantier Métiers) : 100 métiers ONISEP de plus (soins, rééducation, médecine, sport, travail social, petite enfance…), avec gestes et contexte rédigés par KermicLab, en « proposition ». 211 métiers au total. / Careers wave 2: 100 health, social and sport careers.
+
+- **À petits pas (1.0.1)** : navigation mobile en grille, cibles tactiles agrandies, champs pleine largeur, focus contrasté et tests responsive.
+
+- Lab « À petits pas » pour adultes : organisation, mini-étapes, cycles de travail, progression et récompenses locales, publié sous `/labs/remediation-tdah/` depuis la section Labs.
+
 - **Chat sur ordinateur peu haut** : le panneau flottant réserve la hauteur de la navigation collante ; à 1 280 × 720, il ne recouvre plus « À propos ». Le mode plein écran conserve sa couverture prévue. / Keep navigation accessible above the floating chat on short desktop screens.
 
 - **Vagues complémentaires de métiers** (chantier Métiers) : outil `npm run vague:metiers` pour faire entrer les 1 032 fiches ONISEP restantes par vagues (squelette par domaine avec nom affiché, famille et disciplines proposées, vérification, garde anti-recopie, fusion en « proposition ») ; repli des disciplines par domaine ONISEP pour les fiches sans code ROME ; le test de l'écran Métiers suit la limite des anneaux au-delà de 120 métiers. / Tooling for further ONISEP career waves.

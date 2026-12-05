@@ -133,13 +133,13 @@ test("paramètres : validation stricte, bornes du registre et plafonds du schém
   assert.deepEqual(validerParametre("LLM_ACTIF", false), { ok: true, valeur: "false" });
   assert.deepEqual(validerParametre("LIMITE_PAR_MINUTE", "121"), { ok: false, code: "hors-bornes" });
   assert.deepEqual(validerParametre("LIMITE_PAR_MINUTE", 30), { ok: true, valeur: "30" });
-  assert.equal(PLAFONDS_SCHEMA.LIMITE_TOKENS_SESSION, 1000);
-  assert.deepEqual(validerParametre("LIMITE_TOKENS_SESSION", 1001), { ok: false, code: "hors-bornes" }, "au-delà, la contrainte CHECK de sessions_llm ferait échouer la réservation");
+  assert.equal(PLAFONDS_SCHEMA.LIMITE_TOKENS_SESSION, 200000);
+  assert.deepEqual(validerParametre("LIMITE_TOKENS_SESSION", 200001), { ok: false, code: "hors-bornes" }, "au-delà, la contrainte CHECK v2 ferait échouer la réservation");
   assert.deepEqual(validerParametre("MODELE_CHAT", "claude haiku"), { ok: false, code: "alias-invalide" });
   assert.deepEqual(validerParametre("MODELE_CHAT", " claude-haiku-5-5 "), { ok: true, valeur: "claude-haiku-5-5" });
   assert.deepEqual(validerParametre("SKILLS_ACTIFS", ["tuteur", "fantome"]), { ok: false, code: "valeur-inconnue" });
   assert.deepEqual(validerParametre("SKILLS_ACTIFS", "tuteur, defi-express"), { ok: true, valeur: "tuteur,defi-express" });
-  assert.deepEqual(validerParametre("INSTRUCTIONS_TUTEUR", "x".repeat(2001)), { ok: false, code: "trop-long" });
+  assert.deepEqual(validerParametre("INSTRUCTIONS_TUTEUR", "x".repeat(6001)), { ok: false, code: "trop-long" });
   assert.deepEqual(validerParametre("INSTRUCTIONS_TUTEUR", "  "), { ok: true, valeur: null });
   assert.deepEqual(validerParametre("LIMITE_PAR_MINUTE", ""), { ok: true, valeur: null }, "vide : retour à la valeur du déploiement");
 });
@@ -166,7 +166,7 @@ test("réglages : une valeur stockée devenue invalide est ignorée ; sans table
   const reglages = await chargerReglages(env);
   assert.deepEqual(reglages.parametres, {});
   assert.deepEqual(reglages.theme, { id: "indigo" });
-  assert.deepEqual(reglages.niveaux.map((n) => n.id), ["solo", "parent", "professeur"], "liste illisible : offres pressenties");
+  assert.deepEqual(reglages.niveaux.map((n) => n.id), ["solo", "parent", "professeur", "test"], "liste illisible : offres pressenties");
   assert.equal(reglages.souscriptionsParDefaut, true);
   invaliderReglages();
   const sansTable = await chargerReglages({ DB: { prepare: () => { throw new Error("no such table"); } } });
@@ -179,7 +179,7 @@ test("niveaux de souscription : bornes du registre, identifiants uniques, « gra
   assert.deepEqual(validerNiveaux([premium]), { ok: true, niveaux: [premium] });
   assert.equal(validerNiveaux([{ ...premium, id: "gratuit" }]).code, "identifiant-invalide");
   assert.equal(validerNiveaux([premium, premium]).code, "identifiant-invalide");
-  assert.equal(validerNiveaux([{ ...premium, tokensSession: 4001 }]).code, "hors-bornes:tokensSession");
+  assert.equal(validerNiveaux([{ ...premium, tokensSession: 200001 }]).code, "hors-bornes:tokensSession");
   assert.equal(validerNiveaux([{ ...premium, cahiersJour: "beaucoup" }]).code, "hors-bornes:cahiersJour");
   assert.equal(validerNiveaux([{ ...premium, libelle: "" }]).code, "libelle-requis");
   assert.equal(validerNiveaux("premium").code, "liste-invalide");
@@ -189,12 +189,13 @@ test("anciens niveaux repris en souscriptions ; les souscriptions enregistrées 
   const niveau = { id: "famille", libelle: "Famille", tokensSession: 1000, tokensAppel: 500, defisJour: 6, cahiersJour: 3 };
   env.DB.sqlite.prepare("INSERT INTO reglages (cle, valeur) VALUES ('niveaux', ?)").run(JSON.stringify([niveau]));
   let reglages = await chargerReglages(env);
-  assert.deepEqual(reglages.niveaux, [{ id: "famille", libelle: "Famille" }]);
-  assert.deepEqual(reglages.souscriptions[1].limites, { ...niveau.limites, tokensSession: 1000, tokensAppel: 500, defisJour: 6, cahiersJour: 3, cahiersMois: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
+  // L'offre de test (ADR 0050 §8) s'ajoute aux listes enregistrées avant elle.
+  assert.deepEqual(reglages.niveaux, [{ id: "famille", libelle: "Famille" }, { id: "test", libelle: "Test" }]);
+  assert.deepEqual(reglages.souscriptions[1].limites, { ...niveau.limites, tokensSession: 1000, tokensAppel: 500, defisJour: 6, cahiersJour: 3, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
   assert.equal(reglages.souscriptionsParDefaut, false);
   await ecrireSouscriptions(env, reglages.souscriptions.slice(0, 1));
   reglages = await chargerReglages(env);
-  assert.deepEqual(reglages.souscriptions.map((s) => s.id), ["gratuit"]);
+  assert.deepEqual(reglages.souscriptions.map((s) => s.id), ["gratuit", "test"]);
   assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM reglages WHERE cle = 'niveaux'").get().n, 0, "la clé historique est retirée");
 });
 

@@ -213,10 +213,11 @@ function page({ titre, description, contenu, css }) {
 <title>${echapper(titre)}</title>
 <meta name="description" content="${echapper(description)}">
 <link rel="stylesheet" href="${css}">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="blog-entete">
-<nav aria-label="Navigation du blog"><a href="/">${NOM_SITE}</a> · <a href="/blog/">Blog</a> · <a href="/blog/auteurs/">Les auteurs</a></nav>
+<nav class="editorial-nav" aria-label="KermicLab"><a class="editorial-marque" href="/">${NOM_SITE}</a><a href="/#education">Explorer les activités</a><a href="/blog/">Blog</a><a href="/equipe.html">Équipe</a><a href="/feuille-de-route.html">Feuille de route</a><a href="/blog/auteurs/">Les auteurs</a></nav>
 </header>
 <main class="blog">
 ${contenu}

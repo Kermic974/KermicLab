@@ -1,7 +1,7 @@
 {
   "id": "experience.svt.systeme-solaire-mission-observatoire",
   "type": "mission",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Mission observatoire du système solaire",
   "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
@@ -45,7 +45,7 @@
   "components": [
     {
       "id": "experience.svt.systeme-solaire-exploration",
-      "version": 1
+      "version": 2
     },
     {
       "id": "experience.svt.systeme-solaire-cinq-questions",

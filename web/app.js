@@ -14,10 +14,16 @@ import * as relectures from "./relectures.js";
 import * as demoContrib from "./demo-contributions.js";
 import { monterCercle } from "./cercle.js";
 import * as trophees from "./trophees.js";
+import * as labos from "./labos.js";
 import * as evenements from "./evenements.js";
 import * as recommandation from "./recommandation.js";
+import * as lia from "./lia.js";
+import { MAX_TOURS_LIA, MAX_TOURS_RESUME_LIA, MAX_CARACTERES_TOUR_LIA, actionDeFilLia, relanceLia } from "./continuite-lia.js";
+import * as positionnement from "./positionnement.js";
+import { corrigerCritere } from "./evaluation-correction-v1.js";
 import * as fichierProgression from "./fichier-progression.js";
 import * as vacances from "./cahier-vacances.js";
+import * as visuelProf from "./visuel-prof.js";
 // Module partagé des jeux (boîtes de Leitner, ADR 0015), produit par le build depuis gabarit/jeux/progression.js.
 import { ProgressionJeux } from "./progression-jeux.js";
 import * as experiences from "./experiences.js";
@@ -28,10 +34,21 @@ import * as navigation from "./navigation.js";
 import * as metiers from "./metiers.js";
 import * as grapheRef from "./graphe-referentiel.js";
 import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe-vue.js";
+import * as equipe from "./equipe-professorale.js";
+import * as agentsModule from "./agents.js";
+import { brancherMentions } from "./mentions-ui.js";
+import * as conversations from "./conversations.js";
+import * as progressionAgents from "./progression-agents.js";
+import * as suivi from "./suivi.js";
+import * as retention from "./retention.js";
+import * as univers from "./univers.js";
+import * as carnetModule from "./carnet.js";
+import * as entretien from "./entretien-orientation.js";
 
 const $ = (s) => document.querySelector(s);
 const etat = {
-  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [],
+  config: null, langue: "fr", textes: {}, envoiEnCours: false, progres: null, suggestions: [], notions: [], catalogueEnCours: true,
+  quotasDiscussion: { tuteur: null, lia: null }, retourBulle: false, contexteLia: null, filResumeLia: null,
   notionCourante: null, compte: null, enfants: [], familleChargee: false, familleErreur: false,
   memoire: false, pseudo: null, reprise: false, cercle: null, trophees: {},
   ecran: "accueil", registre: experiences.creerRegistre([]), ouverts: new Set(), moteur: null, llmActif: false, llmDisponible: false,
@@ -44,16 +61,27 @@ const etat = {
   defiIa: { ia: false, generationsParJour: 0, restantesServeur: null },
   cahiersIa: { ia: false, generationsParJour: 0, restantesServeur: null, modele: "" },
   // Configuration centralisée exposée par le Worker (/api/llm/status, ADR 0019) et skills actifs.
-  configurationServeur: null, skills: {}
+  configurationServeur: null, skills: {},
+  // Équipe professorale (ADR 0047) : données publiées et professeur dont la fiche est ouverte.
+  equipe: null, professeurOuvert: null, agents: null, labs: [], saisiesMentions: [], conversations: null, filOuvert: null, liaIa: { ia: false, agents: [] }, suivi: null,
+  // Phase 1 : conversation ouverte ou non (/api/llm/status), professeurs actifs et bornes de saisie.
+  equipeIa: { ia: false, agents: [], historiqueMax: 0, saisieMaxPetits: 120 }
 };
 const NIVEAUX = ["primaire", "college", "seconde", "premiere", "terminale", "autres"];
 const MATIERES = ["mathematiques", "physique-chimie", "svt", "histoire", "geographie", "emc", "philosophie", "francais", "ses", "technologie", "anglais", "arts-plastiques", "musique", "eps", "jeux"];
 const CLE_MATIERE = "kermiclab:matiere";
 const CLE_CLASSE = "kermiclab:classe";
+// Branche A (ADR 0050) : confort de lecture et boussole d'accueil, préférences de l'appareil.
+const CLE_LECTURE = "kermiclab:lecture-facilitee";
+const CLE_VOCAL = "kermiclab:lecteur-vocal";
+const CLE_BOUSSOLE = "kermiclab:boussole";
+const OBJECTIFS_BOUSSOLE = ["comprendre", "positionner", "reviser", "metiers"];
 const CLE_THEME = "kermiclab:theme";
 const CLE_CAHIERS = "kermiclab:cahiers";
 const TYPES_CAHIERS = ["brouillon", "fiches", "vacances", "exercices"];
 const CLE_LLM = "kermiclab:llm:actif";
+/** Lia V3 : profil d'affichage « adulte » (parent, enseignant), choisi sur l'appareil, jamais une autorisation. */
+const CLE_LIA_ADULTE = "kermiclab:lia:adulte";
 const DEFI_BONNES = [1, 0, 1, 0, 0];
 const CLE_DEFI_IA = "kermiclab:defi:ia-par-jour";
 const CLE_DEFI_COMPTE = "kermiclab:defi:ia-generations";
@@ -120,6 +148,8 @@ async function appliquerLangue(langue) {
   rafraichirPastille();
   rendreCatalogue();
   rendreJeux();
+  rendreCartesLabos();
+  if (etat.vueLabo) rendreEnteteLabo(etat.vueLabo.labo);
   rafraichirEntete();
   rafraichirTheme();
   rafraichirControleLlm();
@@ -422,6 +452,17 @@ function brancherFamille() {
 // facultative : écartée si l'instantané devient trop grand, et jamais effacée par un instantané qui ne la contient pas.
 const CLES_FACULTATIVES = [evenements.CLE_STOCKAGE];
 const CLES_SYNCHRONISEES = [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, CLE_CAHIERS, ...CLES_FACULTATIVES];
+/**
+ * Clés de l'instantané chiffré envoyé (ADR 0024) : les données de positionnement n'y entrent qu'après acceptation des
+ * conditions d'utilisation des données et choix de la synchronisation (ADR 0048). Retrait : absentes du prochain envoi.
+ */
+const clesAEnvoyer = () => [...CLES_SYNCHRONISEES, ...(positionnement.doitSynchroniser(etat.positionnement) ? [positionnement.CLE_STOCKAGE] : []),
+  // Conversations avec les agents (lot 6) : seulement après acceptation de cgu-donnees-v2 et choix de la synchronisation.
+  // Carnet d'orientation (ADR 0050 §9) : même consentement que les conversations.
+  ...(conversations.doitSynchroniser(etat.conversations) ? [conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE] : [])];
+/** À la récupération, une copie en ligne de ces données (venue d'un appareil qui a consenti) est reprise ; absente, la valeur locale reste. */
+const CLES_RECUPEREES = [...CLES_SYNCHRONISEES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE];
+const CLES_FACULTATIVES_RECUPERATION = [...CLES_FACULTATIVES, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE];
 // `provisoire` : mot de passe donné par le support, gardé en mémoire seulement le temps de le remplacer.
 const compteEtat = { enregistrement: null, session: null, occupe: false, provisoire: null, minuteurAppairage: null };
 const bornesCompte = {
@@ -524,6 +565,12 @@ function rafraichirCompte() {
   // Mon abonnement (ADR 0034) : compte lié au serveur, session en ligne ouverte.
   const enLigne = !!e && !!s && estLie(e) && !!jetonCompte();
   $("#compte-souscription").hidden = !enLigne;
+  $("#compte-recherche-web").hidden = !enLigne;
+  if (!enLigne) {
+    $("#compte-recherche-web").open = false;
+    $("#recherche-web-reglages").replaceChildren();
+    $("#recherche-web-message").textContent = "";
+  }
   if (enLigne) void chargerSouscription();
   if (!e || !s) { masquerZonesSynchro(); return; }
   const active = !!e.synchro;
@@ -835,7 +882,7 @@ async function envoyerInstantane() {
   const { synchro } = compteEtat.session;
   const e = compteEtat.enregistrement;
   sauverSession();
-  const instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), CLES_SYNCHRONISEES), CLES_FACULTATIVES);
+  const instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), clesAEnvoyer()), CLES_FACULTATIVES);
   const boite = await compteLocal.chiffrer(synchro.cle, synchro.pseudonyme, instant);
   const r = await apiCompte("donnees", { methode: "PUT", jeton: synchro.jetonServeur, corps: { ...preuveSynchro(), versionAttendue: e.synchro.version, ...boite } });
   if (r.statut === 200) {
@@ -1037,7 +1084,7 @@ async function migrerSynchro(ev) {
     const ancienne = compteEtat.session.synchro;
     const lu = await apiCompte("donnees/lire", { jeton: ancienne.jetonServeur, corps: preuveSynchro() });
     if (lu.statut !== 200) { messageSynchro(erreurServeur(lu)); return; }
-    let instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), CLES_SYNCHRONISEES), CLES_FACULTATIVES);
+    let instant = compteLocal.alleger(compteLocal.instantane((cle) => lireCle(stockage(), cle), clesAEnvoyer()), CLES_FACULTATIVES);
     if (lu.donnees?.version > 0) {
       try { instant = await compteLocal.dechiffrer(ancienne.cle, ancienne.pseudonyme, lu.donnees); } catch { messageSynchro("synchroIllisible"); return; }
     }
@@ -1143,7 +1190,7 @@ async function recupererSynchro(ev) {
     if (!(lu.donnees?.version > 0)) { messageSynchro("synchroAucuneDonnee"); return; }
     let instant;
     try { instant = await compteLocal.dechiffrer(synchro.cle, synchro.pseudonyme, lu.donnees); } catch { messageSynchro("synchroIllisible"); return; }
-    if (!compteLocal.restaurer(instant, CLES_SYNCHRONISEES, (cle, v) => ecrireCle(stockage(), cle, v), (cle) => effacerCle(stockage(), cle), CLES_FACULTATIVES)) {
+    if (!compteLocal.restaurer(instant, CLES_RECUPEREES, (cle, v) => ecrireCle(stockage(), cle, v), (cle) => effacerCle(stockage(), cle), CLES_FACULTATIVES_RECUPERATION)) {
       messageSynchro("synchroIllisible");
       return;
     }
@@ -1158,6 +1205,126 @@ async function recupererSynchro(ev) {
   } finally {
     compteEtat.occupe = false;
   }
+}
+
+async function chargerProfilWeb() {
+  const jeton = jetonCompte();
+  const zone = $("#recherche-web-reglages");
+  const message = $("#recherche-web-message");
+  zone.replaceChildren();
+  if (!jeton) return;
+  message.textContent = t("synchroEnCours");
+  try {
+    const { statut, donnees } = await apiCompte("web-research", { methode: "GET", jeton });
+    if (jeton !== jetonCompte() || !$("#compte-recherche-web").open) return;
+    if (statut !== 200) { message.textContent = t("rechercheWebErreur"); return; }
+    message.textContent = donnees.activationAutorisee ? "" : t("rechercheWebParentRequis");
+    const agir = async (route, corps, bouton) => {
+      if (jeton !== jetonCompte()) return;
+      bouton.disabled = true;
+      try {
+        const r = await apiCompte(route, { methode: "PUT", corps, jeton });
+        if (jeton !== jetonCompte()) return;
+        if (r.statut === 204) await chargerProfilWeb();
+        else message.textContent = t(r.statut === 403 ? "rechercheWebParentRequis" : "rechercheWebErreur");
+      } catch {
+        if (jeton === jetonCompte()) message.textContent = t("rechercheWebErreur");
+      } finally { bouton.disabled = false; }
+    };
+    const formulaire = element("form", { classe: "formulaire-profil" });
+    const internet = element("input", { attributs: { type: "checkbox" } });
+    internet.checked = donnees.internet && donnees.activationAutorisee;
+    internet.disabled = !donnees.activationAutorisee;
+    const groupe = element("fieldset");
+    groupe.append(element("legend", { cle: "rechercheWebAgents" }));
+    const cases = donnees.agentsDisponibles.map((id) => {
+      const entree = element("input", { attributs: { type: "checkbox" } });
+      entree.checked = donnees.agents[id] === true;
+      const nom = ficheAgent(id)?.nom;
+      const etiquette = typeof nom === "string" ? nom : nom?.[etat.langue] ?? id;
+      const label = element("label", { classe: "admin-ligne" });
+      label.append(entree, document.createTextNode(etiquette));
+      groupe.append(label, document.createElement("br"));
+      return [id, entree];
+    });
+    const optIn = element("label");
+    optIn.append(internet, element("span", { cle: "rechercheWebActiver" }));
+    const sauver = element("button", { classe: "secondaire", cle: "efEnregistrer", attributs: { type: "submit" } });
+    formulaire.append(optIn, groupe, sauver);
+    formulaire.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      void agir("web-research", { internet: internet.checked, agents: Object.fromEntries(cases.map(([id, c]) => [id, c.checked])) }, sauver);
+    });
+    const sources = element("ul");
+    for (const { domaine, statut: etatSource } of donnees.sources) {
+      const retirer = element("button", { classe: "secondaire petit-bouton", cle: "rechercheWebRetirer", attributs: { type: "button" } });
+      retirer.addEventListener("click", () => agir("web-research/sources", { action: "retirer", domaine }, retirer));
+      const ligne = element("li");
+      ligne.append(document.createTextNode(`${domaine} · ${t(`rechercheWebSource_${etatSource}`)} `), retirer);
+      sources.append(ligne);
+    }
+    const proposition = element("form", { classe: "formulaire-profil" });
+    proposition.append(champ("recherche-web-domaine", "rechercheWebDomaine", { type: "text", name: "domaine", required: "", maxlength: "253", spellcheck: "false" }));
+    const ajouter = element("button", { classe: "secondaire", cle: "rechercheWebProposer", attributs: { type: "submit" } });
+    proposition.append(ajouter);
+    proposition.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      void agir("web-research/sources", { action: "proposer", domaine: new FormData(proposition).get("domaine") }, ajouter);
+    });
+    zone.replaceChildren(formulaire, sources, proposition);
+  } catch {
+    if (jeton === jetonCompte()) message.textContent = t("rechercheWebErreur");
+  }
+}
+
+function rendreSourcesWeb(sources) {
+  const liens = element("ul");
+  for (const source of Array.isArray(sources) ? sources.slice(0, 4) : []) {
+    let url;
+    try { url = new URL(source.url); } catch { continue; }
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) continue;
+    const item = element("li");
+    item.append(element("a", { texte: url.hostname, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } }));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(source.consulteLe)) item.append(document.createTextNode(` · ${source.consulteLe}`));
+    liens.append(item);
+  }
+  if (!liens.childElementCount) return null;
+  const details = element("details", { classe: "details-sources" });
+  details.append(element("summary", { cle: "rechercheWebSources" }), liens);
+  return details;
+}
+
+/** Le complément V2 est facultatif, éphémère et distinct des liens de découverte V1. */
+function rendreComplementWebV2(complement) {
+  const borne = (v, max) => typeof v === "string" && v.length <= max && v.trim().length > 0;
+  if (!borne(complement?.reponse, 1500) || !Array.isArray(complement.citations) ||
+      complement.citations.length < 1 || complement.citations.length > 2) return null;
+  const ids = new Set();
+  const liste = element("ul");
+  for (const citation of complement.citations) {
+    if (typeof citation?.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,47}$/.test(citation.id) || ids.has(citation.id) ||
+        !borne(citation.titre, 120) || !borne(citation.editeur, 80) || !borne(citation.url, 1024) ||
+        typeof citation.consulteeLe !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(citation.consulteeLe)) return null;
+    let url;
+    try {
+      url = new URL(citation.url);
+      if (new Date(citation.consulteeLe).toISOString() !== citation.consulteeLe) return null;
+    } catch { return null; }
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash ||
+        url.href !== citation.url) return null;
+    ids.add(citation.id);
+    const ligne = element("li");
+    ligne.append(element("strong", { texte: citation.titre }),
+      element("span", { classe: "complement-web-meta", texte: t("rechercheWebV2Provenance", {
+        editeur: citation.editeur, date: citation.consulteeLe.slice(0, 10)
+      }) }),
+      element("span", { classe: "complement-web-meta", texte: url.href }));
+    liste.append(ligne);
+  }
+  const bloc = element("section", { classe: "complement-web-v2", attributs: { "aria-label": t("rechercheWebV2Titre") } });
+  bloc.append(element("p", { classe: "complement-web-titre", cle: "rechercheWebV2Titre" }),
+    element("p", { texte: complement.reponse }), liste);
+  return bloc;
 }
 
 /* ---------- Ce que Kermiclab sait de moi (ADR 0024 §3 ter) ---------- */
@@ -1217,6 +1384,7 @@ function rendreSouscription() {
       element("strong", { texte: o.libelle }),
       ...(o.description ? [element("span", { classe: "doux petit", texte: o.description })] : []),
       element("span", { classe: "offre-prix", texte: o.prix.annuelTTC > 0 ? `${prixOffre(o)} · ${t("abonnementPrixAn", { prix: prixLisible(o.prix.annuelTTC, o.prix.devise) })}` : prixOffre(o) }),
+      element("span", { classe: "doux petit", texte: t(`abonnementExperience_${o.experience ?? "essentiel"}`) }),
       element("span", { classe: "doux petit", texte: t("abonnementLimites", { tokens: l.tokensSession ?? 0, defis: l.defisJour ?? 0, cahiers: l.cahiersJour ?? 0 }) }),
       element("span", { classe: "doux petit", texte: t("abonnementRole", { role: o.roleLibelle }) }),
       bouton);
@@ -1343,6 +1511,9 @@ async function supprimerCompteLocal(ev) {
 
 function brancherCompte() {
   chargerCompte();
+  $("#compte-recherche-web").addEventListener("toggle", (ev) => {
+    if (ev.target.open) void chargerProfilWeb();
+  });
   $("#formulaire-compte-creer").addEventListener("submit", creerCompteLocal);
   $("#compte-mdp").addEventListener("input", marquerReglesMdp);
   $("#formulaire-compte-connexion").addEventListener("submit", connecterCompteLocal);
@@ -1392,11 +1563,11 @@ const enteteFamille = () => {
   return jeton && m && (m.enfant || m.enfants > 0) ? { authorization: `Bearer ${jeton}` } : {};
 };
 
-async function apiFamilleLocale(route, { methode = "GET", corps } = {}) {
+async function apiFamilleLocale(route, { methode = "GET", corps, signal } = {}) {
   const jeton = jetonFamille();
   if (!jeton) return { statut: 401, donnees: { erreur: "non-connecte" } };
   const r = await fetch(urlApi(`/api/famille/${route}`), {
-    method: methode, credentials: "omit", cache: "no-store",
+    method: methode, credentials: "omit", cache: "no-store", signal,
     headers: { authorization: `Bearer ${jeton}`, ...(corps ? { "content-type": "application/json" } : {}) },
     body: corps ? JSON.stringify(corps) : undefined
   });
@@ -1466,6 +1637,7 @@ function rafraichirFamilleCompte() {
   }
   marquerNavigation(sectionDe(etat.ecran));
   rendreMenuEspaces();
+  rendreUnivers();
   $("#famille-compte-solo").hidden = !m || !!m.parent || !!m.enfant;
   $("#famille-compte-statut").textContent = !lie ? t("fcNonLie")
     : !m ? t("fcIndisponible")
@@ -1680,7 +1852,7 @@ async function chargerTableauFamille() {
   if (!familleEtat.moi?.parent) { familleEtat.tableau = null; rendreEspaceFamille(); return; }
   $("#ef-etat").textContent = t("efChargement");
   try {
-    const r = await apiFamilleLocale("tableau");
+    const [r] = await Promise.all([apiFamilleLocale("tableau"), chargerReperesNationaux()]);
     familleEtat.tableau = r.statut === 200 ? r.donnees : null;
     $("#ef-etat").textContent = r.statut === 200 ? "" : messageFamille(r);
   } catch {
@@ -1786,6 +1958,17 @@ function barresSemaine(bilan, jour) {
 /** Pastille décorative à l'initiale d'un enfant ou d'un élève (lot 6, ADR 0039), aux couleurs de l'espace. */
 const pastilleInitiale = (nom) => element("span", { classe: "pastille-initiale", texte: profil.initiale(String(nom ?? "")), attributs: { "aria-hidden": "true" } });
 
+/** Points de liaison (Médiateur co-éducation) : repères générés depuis le bilan, sans texte libre ni stockage. */
+function blocLiaison(bilan, jour) {
+  const bloc = element("div", { classe: "points-liaison" });
+  bloc.append(element("h5", { cle: "liaisonTitre" }));
+  const ul = element("ul");
+  ul.append(...familleModule.pointsDeLiaison(bilan, jour).map((p) =>
+    element("li", { attributs: { "data-liaison": p.code }, texte: t(`liaison_${p.code}`, { n: p.n ?? "", notion: p.notion ? notionParId(p.notion)?.titre ?? p.notion : "" }) })));
+  bloc.append(ul);
+  return bloc;
+}
+
 function carteEnfant(e) {
   const carte = element("article", { classe: "carte ef-enfant", attributs: { "data-enfant": e.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
@@ -1810,6 +1993,7 @@ function carteEnfant(e) {
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
   }
+  carte.append(blocLiaison(b, jour));
   // Cahiers assignés.
   const cahiers = element("div", { classe: "ef-cahiers" });
   cahiers.append(element("h5", { cle: "efCahiersAssignes" }));
@@ -1832,7 +2016,7 @@ function carteEnfant(e) {
   const gestion = element("details", { classe: "famille-ajout ef-gestion" });
   if (familleEtat.ouverts.has(e.id)) gestion.open = true;
   gestion.addEventListener("toggle", () => { if (gestion.open) familleEtat.ouverts.add(e.id); else familleEtat.ouverts.delete(e.id); });
-  gestion.append(element("summary", { cle: "efGerer" }), formulaireGestion(e));
+  gestion.append(element("summary", { cle: "efGerer" }), formulaireGestion(e, familleEtat.tableau?.peutAutoriserRechercheWeb));
   carte.append(gestion);
   return carte;
 }
@@ -1843,7 +2027,7 @@ function champ(id, cle, attributs = {}) {
   return frag;
 }
 
-function formulaireGestion(e) {
+function formulaireGestion(e, peutAutoriserRechercheWeb) {
   const zone = element("div", { classe: "ef-gestion-corps" });
   const id = e.id.slice(0, 8);
   // Modifier le profil.
@@ -1853,38 +2037,125 @@ function formulaireGestion(e) {
   for (const tr of comptes.TRANCHES_AGE) tranche.append(option(tr, t(`tranche_${tr}`)));
   tranche.value = e.trancheAge;
   modif.append(tranche, element("button", { classe: "secondaire petit-bouton", cle: "efEnregistrer", attributs: { type: "submit" } }));
-  // Nouveau mot de passe (mot de passe du parent redemandé).
-  const mdp = element("form", { classe: "formulaire-profil", attributs: { "data-ef-mdp": e.id, novalidate: "" } });
-  mdp.append(element("p", { classe: "doux petit", cle: "efMdpResetAide" }),
-    champ(`ef-nmdp-${id}`, "efNouveauMdp", { type: "password", maxlength: "128", autocomplete: "new-password", name: "motDePasse" }),
-    champ(`ef-pmdp-${id}`, "efMdpParent", { type: "password", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }),
-    element("button", { classe: "secondaire petit-bouton", cle: "efChangerMdp", attributs: { type: "submit" } }));
-  // Détacher, supprimer.
-  const sortir = element("form", { classe: "formulaire-profil", attributs: { "data-ef-supprimer": e.id, novalidate: "" } });
-  sortir.append(element("p", { classe: "doux petit", cle: "efSortieAide" }),
-    champ(`ef-smdp-${id}`, "efMdpParent", { type: "password", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }));
+  const action = (cle, route, { danger = false } = {}) => {
+    const bouton = element("button", { classe: `${danger ? "danger" : "secondaire"} petit-bouton`, cle,
+      attributs: { type: "button", "data-ef-action": route } });
+    bouton.addEventListener("click", () => confirmerActionEnfant(e, route, cle, bouton));
+    return bouton;
+  };
+
+  const web = element("section", { classe: "ef-gestion-section", attributs: { "aria-labelledby": `ef-web-titre-${id}` } });
+  const etatWeb = e.rechercheWeb && peutAutoriserRechercheWeb === true ? "efWebAccordDonne" : "efWebSansAccord";
+  web.append(element("h5", { cle: "rechercheWebTitre", attributs: { id: `ef-web-titre-${id}` } }),
+    element("p", { cle: etatWeb }));
+  if (peutAutoriserRechercheWeb !== true) {
+    web.append(element("p", { classe: "doux petit", cle: peutAutoriserRechercheWeb === false
+      ? "rechercheWebParentNonVerifie" : "efWebRoleInconnu" }));
+  }
+  // Même sans rôle Parent, le compte rattaché peut retirer un accord existant.
+  if (e.rechercheWeb) web.append(action("rechercheWebRevoquer", "revoquer-web"));
+  else if (peutAutoriserRechercheWeb === true) web.append(action("rechercheWebAutoriser", "autoriser-web"));
+
+  const profilEnfant = element("details", { classe: "ef-gestion-section" });
+  profilEnfant.append(element("summary", { cle: "efProfilEnfant" }), modif);
+  const securite = element("details", { classe: "ef-gestion-section" });
+  securite.append(element("summary", { cle: "efSecurite" }), action("efChangerMdp", "mot-de-passe"));
+  const sortie = element("details", { classe: "ef-gestion-section" });
   const boutons = element("div", { classe: "actions" });
-  boutons.append(element("button", { classe: "secondaire petit-bouton", cle: "efDetacher", attributs: { type: "button", "data-ef-detacher": e.id } }),
-    element("button", { classe: "danger petit-bouton", cle: "efSupprimer", attributs: { type: "submit" } }));
-  sortir.append(boutons);
-  zone.append(modif, mdp, sortir, element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
+  boutons.append(action("efDetacher", "detacher"), action("efSupprimer", "supprimer", { danger: true }));
+  sortie.append(element("summary", { cle: "efLienCompte" }), boutons);
+  zone.append(web, profilEnfant, securite, sortie,
+    element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
   return zone;
+}
+
+/** Une action à la fois : aucun champ de mot de passe dans le panneau, et aucun secret gardé après fermeture. */
+function confirmerActionEnfant(e, action, cle, declencheur) {
+  if (familleEtat.occupe || document.querySelector("#ef-confirmation")) return;
+  const web = action === "autoriser-web" || action === "revoquer-web";
+  const exigeMotDePasse = ["mot-de-passe", "autoriser-web", "supprimer"].includes(action);
+  const aides = {
+    "mot-de-passe": "efMdpResetAide", "autoriser-web": "efWebAutoriserAide", "revoquer-web": "efWebRevoquerAide",
+    detacher: "efDetacherAide", supprimer: "efSupprimerAide"
+  };
+  const succes = {
+    "autoriser-web": "rechercheWebConsentementSauve", "revoquer-web": "efWebRevoque",
+    detacher: "efDetache", supprimer: "efSupprime"
+  };
+  const dialogue = element("dialog", { classe: "dialogue ef-confirmation",
+    attributs: { id: "ef-confirmation", "aria-labelledby": "ef-confirmation-titre", "aria-describedby": "ef-confirmation-aide" } });
+  const form = element("form", { classe: "formulaire-profil" });
+  const titre = element("h2", { texte: `${t(cle)} · ${e.prenom}`, attributs: { id: "ef-confirmation-titre" } });
+  const aide = element("p", { cle: aides[action], attributs: { id: "ef-confirmation-aide" } });
+  const erreur = element("p", { classe: "erreur-champ", attributs: { role: "status" } });
+  if (action === "mot-de-passe") form.append(champ("ef-confirmation-nouveau", "efNouveauMdp",
+    { type: "password", required: "", maxlength: "128", autocomplete: "new-password", name: "motDePasse" }));
+  if (exigeMotDePasse) form.append(champ("ef-confirmation-parent", "efMdpParent",
+    { type: "password", required: "", maxlength: "128", autocomplete: "current-password", name: "motDePasseParent" }));
+  const annuler = element("button", { classe: "secondaire", cle: "efAnnuler", attributs: { type: "button" } });
+  const confirmer = element("button", { classe: action === "supprimer" ? "danger" : "bouton", cle, attributs: { type: "submit" } });
+  const boutons = element("div", { classe: "actions" });
+  boutons.append(annuler, confirmer);
+  form.append(boutons, erreur);
+  dialogue.append(titre, aide, form);
+  let attente = false;
+  annuler.addEventListener("click", () => dialogue.close());
+  dialogue.addEventListener("cancel", (ev) => { if (attente) ev.preventDefault(); });
+  dialogue.addEventListener("close", () => {
+    form.reset();
+    dialogue.remove();
+    if (declencheur.isConnected) declencheur.focus();
+    else {
+      const gestion = document.querySelector(`[data-enfant="${e.id}"] .ef-gestion > summary`);
+      (gestion ?? $("#ef-actualiser"))?.focus();
+    }
+  }, { once: true });
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (attente || familleEtat.occupe) return;
+    const donnees = Object.fromEntries(new FormData(form));
+    if (action === "mot-de-passe" && !compteLocal.validerMotDePasse(donnees.motDePasse).ok) {
+      erreur.textContent = t("efErreur_motDePasse", { min: compteLocal.MOT_DE_PASSE_MIN });
+      return;
+    }
+    form.reset();
+    attente = confirmer.disabled = annuler.disabled = true;
+    const ok = await actionEnfant(e.id, web ? "web-research" : action,
+      web ? { ...donnees, autorise: action === "autoriser-web" } : donnees, {
+        methode: web ? "PUT" : "POST", succes: succes[action] ? t(succes[action]) : undefined,
+        confirmer: action === "mot-de-passe" ? t("efMdpChange") : undefined,
+        afficher: (texte) => { erreur.textContent = texte; }
+      });
+    if (ok) { dialogue.close(); return; }
+    attente = confirmer.disabled = annuler.disabled = false;
+    (form.querySelector("input") ?? annuler).focus();
+  });
+  document.body.append(dialogue);
+  dialogue.showModal();
+  (form.querySelector("input") ?? annuler).focus();
 }
 
 const messageEnfant = (id, texte) => { const p = document.querySelector(`[data-ef-message="${id}"]`); if (p) p.textContent = texte; };
 
-async function actionEnfant(id, route, corps, { succes, confirmer } = {}) {
-  if (familleEtat.occupe) return;
+async function actionEnfant(id, route, corps, { succes, confirmer, methode = "POST", afficher = (texte) => messageEnfant(id, texte) } = {}) {
+  if (familleEtat.occupe) return false;
   familleEtat.occupe = true;
-  messageEnfant(id, t("synchroEnCours"));
+  afficher(t("synchroEnCours"));
   try {
-    const r = await apiFamilleLocale(`enfants/${id}/${route}`, { methode: "POST", corps: corps ?? {} });
-    if (r.statut >= 300) { messageEnfant(id, messageFamille(r)); return; }
+    const r = await apiFamilleLocale(`enfants/${id}/${route}`, { methode, corps: corps ?? {} });
+    if (r.statut >= 300) {
+      const code = r.donnees?.erreur;
+      afficher(code === "parent-non-verifie" ? t("rechercheWebParentNonVerifie")
+        : code === "mot-de-passe-invalide" && route === "web-research" ? t("efErreur_reauthentification") : messageFamille(r));
+      return false;
+    }
     if (succes) notifier(succes, "👪");
     await chargerTableauFamille();
     if (confirmer) messageEnfant(id, confirmer);
+    return true;
   } catch {
-    messageEnfant(id, t("efErreur_generique"));
+    afficher(t("efErreur_generique"));
+    return false;
   } finally {
     familleEtat.occupe = false;
   }
@@ -1894,27 +2165,12 @@ function brancherEspaceFamille() {
   const zone = $("#ef-enfants");
   zone.addEventListener("submit", (ev) => {
     const f = ev.target;
+    if (!f.dataset.efModifier) return;
     ev.preventDefault();
     const donnees = Object.fromEntries(new FormData(f));
-    if (f.dataset.efModifier) void actionEnfant(f.dataset.efModifier, "modifier", donnees, { succes: t("efModifie") });
-    else if (f.dataset.efMdp) {
-      const v = compteLocal.validerMotDePasse(donnees.motDePasse);
-      if (!v.ok) { messageEnfant(f.dataset.efMdp, t("efErreur_motDePasse", { min: compteLocal.MOT_DE_PASSE_MIN })); return; }
-      void actionEnfant(f.dataset.efMdp, "mot-de-passe", donnees, { confirmer: t("efMdpChange") });
-    } else if (f.dataset.efSupprimer) {
-      const bouton = f.querySelector("button[type=submit]");
-      // Confirmation en deux temps : le compte de l'enfant et ses données en ligne sont effacés.
-      if (bouton.dataset.confirmer !== "1") { bouton.dataset.confirmer = "1"; bouton.textContent = t("efSupprimerConfirmer"); return; }
-      void actionEnfant(f.dataset.efSupprimer, "supprimer", donnees, { succes: t("efSupprime") });
-    }
+    void actionEnfant(f.dataset.efModifier, "modifier", donnees, { succes: t("efModifie") });
   });
   zone.addEventListener("click", (ev) => {
-    const detacher = ev.target.closest("[data-ef-detacher]");
-    if (detacher) {
-      if (detacher.dataset.confirmer !== "1") { detacher.dataset.confirmer = "1"; detacher.textContent = t("efDetacherConfirmer"); return; }
-      void actionEnfant(detacher.dataset.efDetacher, "detacher", {}, { succes: t("efDetache") });
-      return;
-    }
     const archiver = ev.target.closest("[data-ef-archiver]");
     if (archiver) {
       void apiFamilleLocale(`cahiers/${archiver.dataset.efArchiver}/archiver`, { methode: "POST", corps: {} }).then(chargerTableauFamille).catch(() => {});
@@ -2022,13 +2278,13 @@ async function assignerCahierFamille({ type, ids, longueur, univers, objectif })
   $("#construire-cahier").disabled = true;
   retour.textContent = t($("#cahier-ia").checked ? "cahierPreparation" : "synchroEnCours");
   try {
-    const r = await apiFamilleLocale("cahiers", {
-      methode: "POST",
-      corps: { enfantId: enfant.id, type, notions: ids, longueur, univers, objectif, langue: etat.langue, utiliserLlm: $("#cahier-ia").checked }
+    const avecIa = $("#cahier-ia").checked;
+    const { r, repli } = await envoyerCahierFamille({
+      enfantId: enfant.id, type, notions: ids, longueur, univers, objectif, langue: etat.langue, utiliserLlm: avecIa
     });
     if (r.statut !== 201) { retour.textContent = messageFamille(r); return; }
     $("#constructeur-cahier").close();
-    notifier(t(r.donnees.source === "ia" ? "efCahierAssigneIa" : "efCahierAssigne", { prenom: enfant.prenom }), "📒");
+    notifier(t(repli ? "actCahierRepli" : r.donnees.source === "ia" ? "efCahierAssigneIa" : "efCahierAssigne", { prenom: enfant.prenom }), "📒");
     await chargerTableauFamille();
   } catch {
     retour.textContent = t("efErreur_generique");
@@ -2036,6 +2292,30 @@ async function assignerCahierFamille({ type, ids, longueur, univers, objectif })
     constructeur.envoi = false;
     $("#construire-cahier").disabled = false;
   }
+}
+
+async function envoyerCahierFamille(corps) {
+  const requeteId = window.crypto?.randomUUID?.() ?? `00000000-0000-4000-8000-${Date.now().toString().slice(-12).padStart(12, "0")}`;
+  const appel = async (utiliserLlm) => {
+    const controle = new AbortController();
+    const minuteur = setTimeout(() => controle.abort(), 45_000);
+    try {
+      return await apiFamilleLocale("cahiers", {
+        methode: "POST", signal: controle.signal,
+        corps: { ...corps, utiliserLlm, requeteId }
+      });
+    } finally {
+      clearTimeout(minuteur);
+    }
+  };
+  try {
+    const r = await appel(corps.utiliserLlm === true);
+    if (r.statut < 500) return { r, repli: corps.utiliserLlm === true && r.statut === 201 && r.donnees?.source !== "ia" };
+    if (!corps.utiliserLlm) return { r, repli: false };
+  } catch (erreur) {
+    if (!corps.utiliserLlm) throw erreur;
+  }
+  return { r: await appel(false), repli: true };
 }
 
 function brancherFamilleLocale() {
@@ -2055,7 +2335,10 @@ function brancherFamilleLocale() {
   });
   $("#formulaire-calibrage").addEventListener("submit", validerCalibrage);
   brancherDialogue($("#calibrage-cahier"), $("#fermer-calibrage"));
-  $("#cahier-type-famille").addEventListener("change", (e) => { constructeur.type = e.target.value; });
+  $("#cahier-type-famille").addEventListener("change", (e) => {
+    constructeur.type = e.target.value;
+    rafraichirPresentationConstructeur();
+  });
   $("#constructeur-cahier").addEventListener("close", () => { constructeur.enfant = null; basculerModeFamilleConstructeur(); });
   brancherEspaceFamille();
   brancherActivitesFamille();
@@ -2283,10 +2566,11 @@ function carteClasse(c, donnees) {
     carte.append(ul);
   }
   const actions = element("div", { classe: "actions" });
-  actions.append(selectDuree({ "data-duree-classe": c.id }),
-    element("button", { classe: "bouton petit-bouton", cle: "profLienClasse", attributs: { type: "button", "data-classe-lien": c.id } }),
-    element("button", { classe: "secondaire petit-bouton", cle: "profVoirEleves", attributs: { type: "button", "data-classe-eleves": c.id } }),
-    element("button", { classe: "secondaire petit-bouton", cle: "actDonnerClasse", attributs: { type: "button", "data-activite-classe": c.id } }));
+  actions.append(
+    element("button", { classe: "bouton petit-bouton", cle: "profVoirEleves", attributs: { type: "button", "data-classe-eleves": c.id } }),
+    element("button", { classe: "secondaire petit-bouton", cle: "actDonnerClasse", attributs: { type: "button", "data-activite-classe": c.id } }),
+    selectDuree({ "data-duree-classe": c.id }),
+    element("button", { classe: "secondaire petit-bouton", cle: "profLienClasse", attributs: { type: "button", "data-classe-lien": c.id } }));
   carte.append(actions);
   // Modifier, supprimer.
   const gestion = element("details", { classe: "famille-ajout ef-gestion" });
@@ -2401,13 +2685,26 @@ function brancherClasses() {
   });
 }
 
+/* Repères nationaux (ADR 0044) : taux de maîtrise nationaux par notion, fichier statique du build, chargé une fois. */
+const reperes = { promesse: null, parNotion: {} };
+function chargerReperesNationaux() {
+  reperes.promesse ??= fetch("reperes-nationaux.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { reperes.parNotion = d?.reperes ?? {}; })
+    .catch(() => {});
+  return reperes.promesse;
+}
+/** « Titre (n) », suivi du repère national quand la notion en a un. */
+const libellesARevoir = (eleves) => professeur.avecReperes(professeur.notionsARevoir(eleves), reperes.parNotion).map((n) =>
+  `${notionParId(n.id)?.titre ?? n.id} (${n.n})${n.repere ? t("profRepereNational", { taux: new Intl.NumberFormat(etat.langue).format(n.repere.taux), niveau: n.repere.niveau }) : ""}`);
+
 /* Mes élèves */
 
 async function ouvrirEleves() {
   if (!profActif()) { profEtat.eleves = null; rendreEleves(); return; }
   $("#eleves-etat").textContent = t("efChargement");
   try {
-    const [r] = await Promise.all([apiProf("eleves"), chargerActivitesProf()]);
+    const [r] = await Promise.all([apiProf("eleves"), chargerActivitesProf(), chargerReperesNationaux()]);
     profEtat.eleves = r.statut === 200 ? r.donnees : null;
     $("#eleves-etat").textContent = r.statut === 200 ? "" : messageProf(r);
   } catch {
@@ -2439,12 +2736,34 @@ function rendreEleves() {
     chiffre(t("profChiffreEleves"), s.eleves), chiffre(t("profChiffreActifs"), s.actifs),
     chiffre(t("efChiffreTemps"), formatMinutes(s.minutes)), chiffre(t("profChiffreARevoir"), s.aRevoir)
   );
-  const aRevoir = professeur.notionsARevoir(liste).map((n) => `${notionParId(n.id)?.titre ?? n.id} (${n.n})`);
+  const aRevoir = libellesARevoir(liste);
   $("#eleves-a-revoir").textContent = aRevoir.length ? t("profARevoirGroupe", { liste: aRevoir.join(", ") }) : "";
   const pseudoDe = (id) => liste.find((e) => e.id === id)?.pseudo ?? "";
   $("#eleves-alertes").replaceChildren(...s.alertes.map((a) => element("li", { texte: t(`profAlerte_${a.type}`, { pseudo: pseudoDe(a.eleve), n: a.n ?? a.jours ?? "" }) })));
   $("#eleves-vide").hidden = liste.length > 0;
   $("#eleves-liste").replaceChildren(...liste.map(carteEleve));
+  rendreCopilote(liste, jour, pseudoDe);
+}
+
+/* Copilote enseignant et classement anonymisé (ADR 0050, branche E) : calculés ici, sans IA, à partir des bilans
+   déjà partagés ; le classement n'est affiché que si le professeur l'active (préférence de l'appareil). */
+const CLE_CLASSEMENT = "kermiclab:classement-classe";
+function rendreCopilote(liste, jour, pseudoDe) {
+  const c = professeur.copiloteClasse(liste, jour);
+  const titre = (id) => notionParId(id)?.titre ?? id;
+  $("#copilote-constats").replaceChildren(...c.constats.map((x) =>
+    element("li", { texte: t(`copilote_${x.code}`, { n: x.n, total: x.total ?? "", notion: x.notion ? titre(x.notion) : "" }) })));
+  $("#copilote-groupes-vide").hidden = c.groupes.length > 0;
+  $("#copilote-groupes").replaceChildren(...c.groupes.map((g) => {
+    const li = element("li", { attributs: { "data-groupe-notion": g.notion } });
+    li.append(element("strong", { texte: titre(g.notion) }), element("span", { classe: "doux", texte: ` · ${t("copiloteMembres", { n: g.eleves.length })} : ${g.eleves.map(pseudoDe).join(", ")}` }));
+    return li;
+  }));
+  const actif = lireCle(preferences(), CLE_CLASSEMENT) === "1";
+  $("#classement-actif").checked = actif;
+  const lignes = actif ? professeur.classementAnonyme(liste, jour) : [];
+  $("#classement-liste").hidden = !actif;
+  $("#classement-liste").replaceChildren(...lignes.map((l) => element("li", { texte: t("classementLigne", { alias: l.alias, xp: l.xp }) })));
 }
 
 function carteEleve(e) {
@@ -2471,6 +2790,7 @@ function carteEleve(e) {
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
   }
+  carte.append(blocLiaison(b, jour));
   const activitesBloc = activitesDeLEleve(e);
   if (activitesBloc) carte.append(activitesBloc);
   const agir = element("div", { classe: "actions" });
@@ -2497,6 +2817,7 @@ function carteEleve(e) {
 function brancherEleves() {
   $("#eleves-actualiser").addEventListener("click", () => void ouvrirEleves());
   $("#eleves-filtre").addEventListener("change", (e) => { profEtat.filtre = e.currentTarget.value; rendreEleves(); });
+  $("#classement-actif").addEventListener("change", (e) => { ecrireCle(preferences(), CLE_CLASSEMENT, e.currentTarget.checked ? "1" : "0"); rendreEleves(); });
   const zone = $("#eleves-liste");
   const message = (id) => (m) => { const p = document.querySelector(`[data-eleve-message="${id}"]`); if (p) p.textContent = m; };
   zone.addEventListener("submit", (ev) => {
@@ -2654,7 +2975,7 @@ async function ouvrirTableauProf() {
   if (!profActif()) { profEtat.eleves = null; rendreTableauProf(); return; }
   $("#suivi-etat").textContent = t("efChargement");
   try {
-    const [r] = await Promise.all([apiProf("eleves"), chargerActivitesProf()]);
+    const [r] = await Promise.all([apiProf("eleves"), chargerActivitesProf(), chargerReperesNationaux()]);
     profEtat.eleves = r.statut === 200 ? r.donnees : null;
     $("#suivi-etat").textContent = r.statut === 200 ? "" : messageProf(r);
   } catch {
@@ -2690,7 +3011,7 @@ function rendreTableauProf() {
     chiffre(t("suiviScoreEvaluations"), pct(g.scoreEvaluations)), chiffre(t("suiviScoreDefis"), pct(g.scoreDefis)),
     chiffre(t("suiviMaitrise"), pct(g.maitrise)), chiffre(t("profChiffreARevoir"), g.aRevoir)
   );
-  const aRevoir = professeur.notionsARevoir(eleves).map((n) => `${notionParId(n.id)?.titre ?? n.id} (${n.n})`);
+  const aRevoir = libellesARevoir(eleves);
   $("#suivi-a-revoir").textContent = aRevoir.length ? t("profARevoirGroupe", { liste: aRevoir.join(", ") }) : "";
   // Par classe.
   const ligne = (cellules, entete = false) => {
@@ -2922,6 +3243,7 @@ function brancherActivitesProf() {
   ECRANS.push("suivi");
   $("#suivi-actualiser").addEventListener("click", () => void ouvrirTableauProf());
   $("#suivi-activite").addEventListener("click", () => ouvrirDialogueActivite());
+  brancherGenerateurVisuel();
   $("#suivi-filtre").addEventListener("change", (e) => { profEtat.filtreSuivi = e.currentTarget.value; rendreTableauProf(); });
   $("#suivi-activites").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
@@ -2950,6 +3272,75 @@ function brancherActivitesProf() {
   $("#formulaire-activite").addEventListener("submit", validerDialogueActivite);
   $("#activite-annuler").addEventListener("click", () => $("#dialogue-activite").close());
   brancherActivitesEleve();
+}
+
+let svgVisuelCourant = null;
+
+function exempleVisuel(type) {
+  return {
+    etapes: "Observer\nFormuler une hypothèse\nTester\nConclure",
+    relations: "Énergie\nSoleil\nPlantes\nAnimaux\nMouvement",
+    barres: "Rouge : 12\nVert : 8\nBleu : 15\nOrange : 6",
+    progression: "Comprendre : 60\nS'entraîner : 45\nRéviser : 80"
+  }[type];
+}
+
+function actualiserGenerateurVisuel() {
+  const type = $("#visuel-prof-type").value;
+  $("#visuel-prof-contenu-libelle").textContent = t(type === "barres" || type === "progression" ? "profVisuelContenuValeurs" : "profVisuelContenuLignes");
+  $("#visuel-prof-format").textContent = t(type === "barres" || type === "progression" ? "profVisuelFormatValeurs" : "profVisuelFormatLignes");
+  const resultat = visuelProf.validerVisuel({
+    type, titre: $("#visuel-prof-titre-champ").value, contenu: $("#visuel-prof-contenu").value
+  });
+  if (!resultat.ok) {
+    svgVisuelCourant = null;
+    $("#visuel-prof-preview").replaceChildren();
+    $("#visuel-prof-erreur").textContent = t(`profVisuelErreur_${resultat.code}`);
+    $("#visuel-prof-svg").disabled = $("#visuel-prof-png").disabled = true;
+    return;
+  }
+  svgVisuelCourant = visuelProf.rendreVisuel(resultat.visuel);
+  $("#visuel-prof-preview").replaceChildren(svgVisuelCourant);
+  $("#visuel-prof-erreur").textContent = "";
+  $("#visuel-prof-svg").disabled = $("#visuel-prof-png").disabled = false;
+}
+
+function ouvrirGenerateurVisuel() {
+  if (!profActif()) return;
+  $("#visuel-prof").querySelector("[data-fermer-dialogue]").addEventListener("click", () => $("#visuel-prof").close(), { once: true });
+  const type = $("#visuel-prof-type").value || "etapes";
+  $("#visuel-prof-type").value = type;
+  if (!$("#visuel-prof-titre-champ").value) $("#visuel-prof-titre-champ").value = t(`profVisuelExemple_${type}_titre`);
+  if (!$("#visuel-prof-contenu").value) $("#visuel-prof-contenu").value = exempleVisuel(type);
+  actualiserGenerateurVisuel();
+  $("#visuel-prof").showModal();
+}
+
+function brancherGenerateurVisuel() {
+  $("#visuel-prof-type").replaceChildren(...visuelProf.TYPES_VISUEL.map((type) => option(type, t(`profVisuelType_${type}`))));
+  $("#visuel-prof-type").dataset.precedent = $("#visuel-prof-type").value || "etapes";
+  $("#suivi-visuel").addEventListener("click", ouvrirGenerateurVisuel);
+  $("#visuel-prof-type").addEventListener("change", () => {
+    const champ = $("#visuel-prof-type");
+    const type = champ.value;
+    const precedent = champ.dataset.precedent;
+    const titre = $("#visuel-prof-titre-champ");
+    const contenu = $("#visuel-prof-contenu");
+    if (!titre.value || titre.value === t(`profVisuelExemple_${precedent}_titre`)) titre.value = t(`profVisuelExemple_${type}_titre`);
+    if (!contenu.value || contenu.value === exempleVisuel(precedent)) contenu.value = exempleVisuel(type);
+    champ.dataset.precedent = type;
+    actualiserGenerateurVisuel();
+  });
+  $("#visuel-prof-titre-champ").addEventListener("input", actualiserGenerateurVisuel);
+  $("#visuel-prof-contenu").addEventListener("input", actualiserGenerateurVisuel);
+  $("#visuel-prof-svg").addEventListener("click", () => {
+    if (svgVisuelCourant) visuelProf.telechargerSvg(svgVisuelCourant, visuelProf.nomFichierVisuel($("#visuel-prof-titre-champ").value, "svg"));
+  });
+  $("#visuel-prof-png").addEventListener("click", async () => {
+    if (!svgVisuelCourant) return;
+    try { await visuelProf.telechargerPng(svgVisuelCourant, visuelProf.nomFichierVisuel($("#visuel-prof-titre-champ").value, "png")); }
+    catch { $("#visuel-prof-erreur").textContent = t("profVisuelErreur_export"); }
+  });
 }
 
 /* Côté élève : travail donné par les professeurs */
@@ -3177,26 +3568,35 @@ async function validerActiviteFamille() {
     if (!disponibles) { erreurDialogue(t("actErreur_sans-questions")); return; }
   }
   familleEtat.occupe = true;
-  $("#activite-valider").disabled = true;
+  const bouton = $("#activite-valider");
+  const libelleBouton = bouton.textContent;
+  bouton.disabled = true;
+  bouton.setAttribute("aria-busy", "true");
+  if (type === "cahier") bouton.textContent = t("actCahierEnPreparation");
   erreurDialogue(t(type === "cahier" && corps.cahier.ia ? "cahierPreparation" : "synchroEnCours"));
   try {
-    const r = type === "cahier"
-      ? await apiFamilleLocale("cahiers", { methode: "POST", corps: {
+    const resultat = type === "cahier"
+      ? await envoyerCahierFamille({
         ...(cible.famille ? { famille: true } : { enfantId: cible.enfantId }), type: corps.cahier.type, notions: v.activite.notions,
         longueur: corps.cahier.longueur, univers: corps.cahier.univers, objectif: corps.cahier.objectif, langue: etat.langue, utiliserLlm: corps.cahier.ia
-      } })
-      : await apiFamilleLocale("activites", { methode: "POST", corps });
+      })
+      : { r: await apiFamilleLocale("activites", { methode: "POST", corps }), repli: false };
+    const { r, repli } = resultat;
     if (r.statut !== 201) { erreurDialogue(messageFamille(r)); return; }
     $("#dialogue-activite").close();
     const demande = corps.nbQuestions ?? (type === "defi" ? professeur.QUESTIONS_DEFI : 0);
-    notifier(disponibles !== null && disponibles < demande ? t("actDonneeMoinsQuestions", { n: disponibles }) : t("actDonnee"), "👪");
+    const message = repli ? t("actCahierRepli") : disponibles !== null && disponibles < demande ? t("actDonneeMoinsQuestions", { n: disponibles }) : t("actDonnee");
+    notifier(message, "👪");
     familleEtat.occupe = false;
     await chargerTableauFamille();
-  } catch {
-    erreurDialogue(t("efErreur_generique"));
+  } catch (erreur) {
+    erreurDialogue(t(type === "cahier" ? "efErreurCahier" : "efErreur_generique"));
+    console.error("activité famille indisponible", erreur);
   } finally {
     familleEtat.occupe = false;
-    $("#activite-valider").disabled = false;
+    bouton.disabled = false;
+    bouton.removeAttribute("aria-busy");
+    bouton.textContent = libelleBouton;
   }
 }
 
@@ -3220,7 +3620,7 @@ function rendreTableauFamille(tableau) {
     chiffre(t("suiviScoreEvaluations"), pct(g.scoreEvaluations)), chiffre(t("suiviScoreDefis"), pct(g.scoreDefis)),
     chiffre(t("suiviMaitrise"), pct(g.maitrise)), chiffre(t("profChiffreARevoir"), g.aRevoir)
   );
-  const aRevoir = professeur.notionsARevoir(eleves).map((n) => `${notionParId(n.id)?.titre ?? n.id} (${n.n})`);
+  const aRevoir = libellesARevoir(eleves);
   $("#ef-a-revoir").textContent = aRevoir.length ? t("profARevoirGroupe", { liste: aRevoir.join(", ") }) : "";
   // Comparatif : une ligne par enfant, mêmes indicateurs, calculés sur ses seules activités.
   const ligne = (cellules, entete = false) => {
@@ -4432,6 +4832,9 @@ function defiler(li, bloc = "end") {
 function incrusterFil() {
   const hote = $("#fil-accueil");
   fermerChat();
+  $("#conversations").removeAttribute("data-liste-mobile");
+  $("#conversations").removeAttribute("data-archive");
+  selectionnerOngletDiscussions();
   if (!hote.contains($("#fil"))) hote.prepend($("#fil"));
   hote.hidden = false;
 }
@@ -4440,7 +4843,8 @@ function incrusterFil() {
 function rendreFilAuChat() {
   const fil = $("#fil");
   const panneau = $("#panneau-chat");
-  if (!panneau.contains(fil)) panneau.insertBefore(fil, panneau.querySelector(".zone-saisie"));
+  // La saisie est au-dessus du fil : le fil revient juste après elle.
+  if (!panneau.contains(fil)) panneau.querySelector(".zone-saisie").after(fil);
   $("#fil-accueil").hidden = true;
 }
 
@@ -4462,12 +4866,41 @@ function fermerChat({ rendreFocus = false } = {}) {
   if (rendreFocus || focusDansChat) $("#ouvrir-chat").focus({ preventScroll: true });
 }
 
+/**
+ * Visage de Lia (V2, ADR 0046), dessiné en SVG par le DOM : décoratif (aria-hidden), sans ressource externe.
+ * Les clignements d'yeux sont coupés par prefers-reduced-motion (style.css).
+ */
+function avatarLia() {
+  const ns = "http://www.w3.org/2000/svg";
+  const forme = (balise, attributs) => {
+    const n = document.createElementNS(ns, balise);
+    for (const [k, v] of Object.entries(attributs)) n.setAttribute(k, v);
+    return n;
+  };
+  const conteneur = element("span", { classe: "avatar avatar-lia", attributs: { "aria-hidden": "true" } });
+  const svg = forme("svg", { viewBox: "0 0 32 32", width: "32", height: "32", focusable: "false" });
+  svg.append(
+    forme("circle", { cx: "16", cy: "17", r: "11", class: "lia-visage" }),
+    forme("path", { d: "M5 15c1-7 6-10 11-10s10 3 11 10c-3-3-7-4-11-4S8 12 5 15z", class: "lia-cheveux" }),
+    forme("path", { d: "M22 6l1.2 2.4L26 9l-2.2 1.6.6 2.6-2.4-1.4-2.4 1.4.6-2.6L18 9l2.8-.6z", class: "lia-etoile" }),
+    forme("ellipse", { cx: "12", cy: "18", rx: "1.4", ry: "1.8", class: "lia-oeil" }),
+    forme("ellipse", { cx: "20", cy: "18", rx: "1.4", ry: "1.8", class: "lia-oeil" }),
+    forme("path", { d: "M12.5 22.5q3.5 3 7 0", class: "lia-sourire" })
+  );
+  conteneur.append(svg);
+  return conteneur;
+}
+
 /** Crée une bulle du fil. `cleAuteur` reste lié à i18n pour suivre un changement de langue. */
-function creerMessage({ moi = false } = {}) {
-  const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}` });
-  if (!moi) li.append(element("span", { classe: "avatar", texte: "K", attributs: { "aria-hidden": "true" } }));
+function creerMessage({ moi = false, agent = null } = {}) {
+  const li = element("li", { classe: `message ${moi ? "moi" : "assistant"}${agent ? ` agent-${agent}` : ""}` });
+  // Un autre agent que Lia (le Modérateur) parle sous son nom et avec son avatar.
+  const fiche = agent ? etat.agents?.agents.find((a) => a.id === agent) : null;
+  if (!moi) {
+    li.append(fiche ? element("img", { classe: "avatar avatar-agent", attributs: { src: fiche.portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : avatarLia());
+  }
   const bulle = element("div", { classe: "bulle" });
-  bulle.append(element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
+  bulle.append(agent ? element("span", { classe: "auteur", texte: fiche?.nom ?? t(`agentNom_${agent}`) }) : element("span", { classe: "auteur", cle: moi ? "vous" : "assistant" }));
   li.append(bulle);
   $("#fil").append(li);
   return { li, bulle };
@@ -4525,10 +4958,12 @@ function rafraichirBienvenue() {
 
 /**
  * Repart d'un fil vierge (message d'accueil et suggestions). Côté serveur, rien n'est effacé : le quota IA
- * de la session reste décompté, et aucun historique n'est envoyé au modèle de toute façon.
+ * de la session reste décompté. Le contexte éphémère de Lia, lui, est oublié.
  */
 function nouvelleConversation() {
   if (etat.envoiEnCours) return;
+  etat.contexteLia = null;
+  etat.filResumeLia = null;
   $("#fil").replaceChildren();
   ajouterBienvenue();
   if (!$("#fil-accueil").hidden) {
@@ -4557,9 +4992,25 @@ function basculerPleinEcran(actif = !$("#panneau-chat").classList.contains("plei
   fil.scrollTop = fil.scrollHeight;
 }
 
+/** Préserve le texte du message et distingue seulement les @mentions présentes dans le registre. */
+function paragrapheDiscussion(texte) {
+  const mentions = etat.agents ? agentsModule.mentionsReconnues(texte, etat.agents) : [];
+  if (!mentions.length) return element("p", { classe: "texte", texte });
+  const p = element("p", { classe: "texte" });
+  let position = 0;
+  for (const { debut, fin } of mentions) {
+    p.append(document.createTextNode(texte.slice(position, debut)),
+      element("span", { classe: "mention-texte", texte: texte.slice(debut, fin) }));
+    position = fin;
+  }
+  p.append(document.createTextNode(texte.slice(position)));
+  return p;
+}
+
 function ajouterQuestion(question) {
+  for (const bloc of document.querySelectorAll("#fil .complement-web-v2")) bloc.remove();
   const { li, bulle } = creerMessage({ moi: true });
-  bulle.append(element("p", { classe: "texte", texte: question }));
+  bulle.append(etat.ecran === "conversations" ? paragrapheDiscussion(question) : element("p", { classe: "texte", texte: question }));
   defiler(li);
 }
 
@@ -4568,12 +5019,54 @@ function ajouterAttente() {
   li.classList.add("attente");
   const points = element("span", { classe: "points", attributs: { "aria-hidden": "true" } });
   points.append(element("span"), element("span"), element("span"));
-  bulle.append(points, element("span", { classe: "visuellement-cache", cle: "chargement" }));
+  // Mode immersif (ADR 0050 §9) : « Clara écrit… » plutôt qu'une attente anonyme.
+  const ecrit = etat.agentImmersif ? element("span", { classe: "ecrit doux petit", texte: t("immersionEcrit", { nom: libelleMention({ type: "agent", id: etat.agentImmersif }).nom }) }) : null;
+  bulle.append(...[points, ecrit, element("span", { classe: "visuellement-cache", cle: "chargement" })].filter(Boolean));
   defiler(li);
   return li;
 }
 
-function carteMaquette(maquette) {
+/**
+ * Destinataires mentionnés (renvoyés validés par le serveur) : Lia dit qui elle a consulté ; tant que la consultation
+ * des agents n'est pas ouverte (lot 3, LIA_IA_ACTIVE), elle répond seule et le dit, sans parler à leur place.
+ */
+function noteDestinataires(destinataires) {
+  if (!destinataires || !etat.agents) return null;
+  const ids = [...(destinataires.agents ?? []), ...(destinataires.groupes ?? [])];
+  if (!ids.length || (destinataires.groupes?.length === 1 && destinataires.groupes[0] === agentsModule.GROUPE_DEFAUT && !destinataires.agents?.length)) return null;
+  const consultes = new Set(destinataires.consultes ?? []);
+  const bloc = element("p", { classe: "note-equipe" });
+  for (const id of destinataires.agents ?? []) {
+    const { portrait } = libelleMention({ type: "agent", id });
+    if (portrait) bloc.append(element("img", { attributs: { src: portrait, alt: "", width: "24", height: "24", decoding: "async" } }));
+  }
+  const noms = [...(destinataires.agents ?? []).map((id) => libelleMention({ type: "agent", id }).nom),
+    ...(destinataires.groupes ?? []).map((id) => libelleMention({ type: "groupe", id }).nom)].join(", ");
+  if (consultes.size) {
+    const nomsConsultes = [...consultes].map((id) => libelleMention({ type: "agent", id }).nom).join(", ");
+    bloc.append(element("span", { texte: t("mentionsConsultes", { noms: nomsConsultes }) }));
+  }
+  else {
+    const raison = raisonSansAgent();
+    bloc.append(element("span", { texte: t("mentionsLiaSeuleRaison", { noms, raison: t(raison.cle) }) }));
+    if (raison.nav) bloc.append(element("button", { classe: "lien-fleche petit", cle: raison.bouton, attributs: { type: "button", "data-nav": raison.nav, "data-raison-agent": raison.cle } }));
+  }
+  return bloc;
+}
+
+/**
+ * Première réponse (demande du propriétaire) : l'essentiel de la notion, tiré de sa page par le serveur, cité comme
+ * source ; la page complète s'ouvre ensuite à la demande, dans le fil.
+ */
+function apercuNotion(apercu) {
+  if (typeof apercu?.texte !== "string" || !apercu.texte.trim()) return null;
+  const bloc = element("figure", { classe: "apercu-notion" });
+  if (typeof apercu.titre === "string" && apercu.titre) bloc.append(element("figcaption", { texte: apercu.titre }));
+  bloc.append(element("blockquote", { texte: apercu.texte }));
+  return bloc;
+}
+
+function carteMaquette(maquette, { replie = false } = {}) {
   const carte = element("div", { classe: "carte-maquette" });
   const entete = element("div", { classe: "carte-entete" });
   const titre = element("div", { classe: "carte-titre" });
@@ -4581,13 +5074,23 @@ function carteMaquette(maquette) {
   const actions = element("div", { classe: "carte-actions" });
   const lien = element("a", { classe: "bouton-lien plein-ecran", attributs: { href: maquette.url, target: "_blank", rel: "noopener" } });
   lien.append(element("span", { cle: "pleinEcran" }));
+  // Ouvrir en grand reste dans KermicLab : la bulle agrandie (clic du milieu ou Ctrl : nouvel onglet, comme d'habitude).
+  lien.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    ouvrirNotion(notionParId(maquette.id) ?? { id: maquette.id, titre: maquette.titre });
+    $("#bulle-lab").classList.add("agrandie");
+    $("#bulle-plein-ecran").setAttribute("aria-pressed", "true");
+  });
   lien.title = t("ouvrirPage");
   lien.dataset.i18nTitle = "ouvrirPage";
-  const bascule = element("button", { classe: "secondaire petit-bouton", cle: "reduire", attributs: { type: "button", "aria-expanded": "true" } });
+  const bascule = element("button", { classe: replie ? "bouton petit-bouton" : "secondaire petit-bouton", cle: replie ? "ouvrirNotionChat" : "reduire", attributs: { type: "button", "aria-expanded": String(!replie) } });
   actions.append(bascule, lien);
   entete.append(titre, actions);
 
-  const cadre = element("iframe", { attributs: { src: maquette.url, title: maquette.titre, loading: "lazy" } });
+  // Repliée (première réponse en aperçu) : la page n'est chargée qu'à l'ouverture.
+  const cadre = element("iframe", { attributs: { ...(replie ? {} : { src: maquette.url }), title: maquette.titre, loading: "lazy" } });
+  cadre.hidden = replie;
   // Même origine que le chat : pas d'allow-same-origin, pour que la maquette reste isolée de la page.
   // Les modules compatibles confient leur progression locale au tableau de bord par postMessage.
   cadre.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
@@ -4597,7 +5100,10 @@ function carteMaquette(maquette) {
     bascule.setAttribute("aria-expanded", String(!ouvert));
     bascule.dataset.i18n = ouvert ? "afficher" : "reduire";
     bascule.textContent = t(bascule.dataset.i18n);
+    bascule.className = "secondaire petit-bouton";
+    if (!ouvert && !cadre.getAttribute("src")) cadre.src = maquette.url;
     cadre.hidden = ouvert;
+    if (!ouvert) defiler(carte.closest("li") ?? carte, "start");
   });
   carte.append(entete, cadre);
   return carte;
@@ -4613,30 +5119,650 @@ function ajouterRelances(bulle, questions, cleTitre) {
   bulle.append(bloc);
 }
 
+/** Pages du site citables par l'assistant (liste fermée, comme PAGES_KERMICLAB dans worker/src/guide.js). */
+const PAGES_SOURCES = new Set(["confidentialite.html"]);
+/** Portails de données ouvertes citables (Lia V3 : ONISEP et France Travail sur data.gouv.fr, DEPP sur data.education). */
+const HOTES_DONNEES = new Set(["www.data.gouv.fr", "data.gouv.fr", "data.education.gouv.fr"]);
+
+/**
+ * Adresse d'une source citée, ou null si elle n'est pas autorisée : une page du catalogue servie par l'API
+ * (/maquettes/<id>) ou une page du site de la liste fermée. Le serveur construit les sources ; on vérifie quand même.
+ */
+function urlSource(source) {
+  try {
+    if (source?.type === "kermiclab") {
+      return PAGES_SOURCES.has(source.chemin) ? new URL(source.chemin, document.baseURI) : null;
+    }
+    if (source?.type === "donnees-ouvertes") {
+      const url = new URL(source.url);
+      return url.protocol === "https:" && HOTES_DONNEES.has(url.hostname) ? url : null;
+    }
+    const url = new URL(source.url, etat.config.apiUrl || location.origin);
+    const origineApi = new URL(etat.config.apiUrl || location.origin).origin;
+    return ["http:", "https:"].includes(url.protocol) && url.origin === origineApi && /^\/maquettes\/[a-z0-9-]+$/.test(url.pathname) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function listeSources(sources) {
+  const liste = element("ul");
+  for (const source of sources) {
+    const url = urlSource(source);
+    if (!url) { console.error("source non autorisée"); continue; }
+    const ligne = element("li");
+    if (Number.isSafeInteger(source.note)) ligne.append(element("span", { classe: "numero-source", texte: `[${source.note}] ` }));
+    const lienSource = element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } });
+    // Trophée Enquêteur (Lia V2) : une source citée ouverte compte une fois, sur l'appareil seulement.
+    lienSource.addEventListener("click", (e) => {
+      modifierLia((x) => lia.noterSource(x, source.id));
+      // Une page du catalogue s'ouvre dans la bulle, sans quitter KermicLab (Ctrl ou clic du milieu : nouvel onglet).
+      if (source.type === "kermiclab" || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      ouvrirNotion(notionParId(source.id) ?? { id: source.id, titre: source.titre }, { ancre: url.hash });
+    });
+    ligne.append(lienSource, element("span", { classe: "source-description", texte: source.description }));
+    // Lot F1 : relecture humaine de la page citée, dans sa version publiée.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(source.relue))) ligne.append(element("span", { classe: "pastille ok pastille-relue", texte: t("guideRelue", { date: dateCourte(source.relue) }) }));
+    liste.append(ligne);
+  }
+  return liste;
+}
+
+/**
+ * Sources citées d'une réponse sans modèle (contrat de citation, chantier assistant-vnext) : visibles, repliables
+ * quand elles sont nombreuses pour ne pas allonger le fil.
+ */
+function referencesGuide(sources) {
+  const liste = listeSources(sources);
+  const nombre = liste.childElementCount;
+  if (!nombre) return null;
+  const bloc = element("footer", { classe: "references-guide" });
+  const details = element("details", { classe: "details-sources" });
+  details.open = nombre <= 2;
+  const resume = element("summary");
+  resume.append(element("strong", { cle: "guideSources" }), element("span", { classe: "compte-sources", texte: ` (${nombre})` }));
+  details.append(resume, liste);
+  bloc.append(details);
+  return bloc;
+}
+
+/** Cartes de repérage de Lia (V1) : la notion, avant / après, et le jeu qui l'entraîne. Ouvertes sans appel au chat. */
+function cartesGuide(cartes) {
+  const valides = (Array.isArray(cartes) ? cartes : []).filter((c) => c && typeof c === "object");
+  if (!valides.length) return null;
+  const bloc = element("div", { classe: "cartes-guide" });
+  const boutons = (liens) => {
+    const rangee = element("div", { classe: "puces" });
+    for (const l of (Array.isArray(liens) ? liens : []).slice(0, 3)) {
+      if (typeof l?.id !== "string" || !/^[a-z0-9-]+$/.test(l.id) || typeof l.titre !== "string") continue;
+      const b = element("button", { classe: "puce puce-guide", texte: l.titre, attributs: { type: "button", "data-guide-notion": l.id } });
+      b.addEventListener("click", () => ouvrirNotion(notionParId(l.id) ?? { id: l.id, titre: l.titre }));
+      rangee.append(b);
+    }
+    return rangee;
+  };
+  for (const c of valides) {
+    if (c.type === "lieu") {
+      const infos = [
+        Number.isSafeInteger(c.duree) ? t("guideDuree", { n: c.duree }) : null,
+        Number.isSafeInteger(c.onglets) && c.onglets > 0 ? t("guideOnglets", { n: c.onglets }) : null,
+        Array.isArray(c.classes) ? c.classes.filter((x) => typeof x === "string").join(", ") : null
+      ].filter(Boolean);
+      const relue = /^\d{4}-\d{2}-\d{2}$/.test(String(c.relue));
+      if (infos.length || relue) {
+        const lieu = element("p", { classe: "carte-guide carte-lieu", texte: infos.join(" · ") });
+        if (relue) lieu.append(element("span", { classe: "pastille ok pastille-relue", texte: t("guideRelue", { date: dateCourte(c.relue) }) }));
+        bloc.append(lieu);
+      }
+    } else if (c.type === "tu-es-ici") {
+      const carte = element("section", { classe: "carte-guide carte-tu-es-ici" });
+      carte.append(element("h3", { cle: "guideTuEsIci" }));
+      for (const [cle, liens] of [["guideAvant", c.amont], ["guideApres", c.aval]]) {
+        const rangee = boutons(liens);
+        if (rangee.childElementCount) carte.append(element("p", { classe: "carte-guide-etiquette", cle }), rangee);
+      }
+      if (carte.childElementCount > 1) bloc.append(carte);
+    } else if (c.type === "positionnement") {
+      const carte = cartePositionnementChat(c);
+      if (carte) bloc.append(carte);
+    } else if (c.type === "enigme" || c.type === "chasse") {
+      const carte = carteJeuLia(c);
+      if (carte) bloc.append(carte);
+    } else if (c.type === "destination") {
+      const carte = carteDestination(c);
+      if (carte) bloc.append(carte);
+    } else if (c.type === "repere") {
+      if (!Number.isFinite(c.taux) || typeof c.competence !== "string" || typeof c.niveau !== "string") continue;
+      const carte = element("section", { classe: "carte-guide carte-repere" });
+      carte.append(element("h3", { cle: "guideSavaisTu" }),
+        element("p", { texte: t("guideRepere", { niveau: c.niveau, annee: String(c.annee ?? ""), taux: String(c.taux).replace(".", etat.langue === "fr" ? "," : "."), competence: c.competence }) }));
+      if (c.proposition) carte.append(element("p", { classe: "doux petit", cle: "guideCorrespondanceProposee" }));
+      bloc.append(carte);
+    } else if (c.type === "expedition") {
+      const carte = carteExpedition(c);
+      if (carte) bloc.append(carte);
+    } else if (c.type === "entrainement") {
+      const rangee = boutons(c.liens);
+      if (!rangee.childElementCount) continue;
+      const carte = element("section", { classe: "carte-guide carte-entrainement" });
+      carte.append(element("h3", { cle: c.sens === "notions" ? "guideNotionsJeu" : "guideJeux" }), rangee);
+      bloc.append(carte);
+    }
+  }
+  return bloc.childElementCount ? bloc : null;
+}
+
+const IDENTIFIANT_NOTION = /^[a-z0-9-]{1,80}$/;
+const acquise = (id) => ["maitrisee", "a-revoir"].includes(maitriseDe(id));
+
+/** Actions de Lia sous une page du chat (lot D) : formules fermées déjà reconnues par le Worker, sans modèle. */
+const ACTIONS_LIA = ["liaActionAvant", "liaActionApres", "liaActionMetiers", "liaActionExpedition", "liaActionEnigme", "liaActionChasse", "liaActionPositionner"];
+
+function barreLia(notion) {
+  const barre = element("div", { classe: "barre-lia", attributs: { role: "group", "aria-label": t("liaActionsAria") } });
+  for (const cle of ACTIONS_LIA) {
+    const b = element("button", { classe: "puce puce-guide", cle, attributs: { type: "button", "data-action-lia": cle } });
+    b.addEventListener("click", () => {
+      if (etat.envoiEnCours) return;
+      // « Me positionner » : test sur cette notion et ses voisines, préparé sur l'appareil, sans appel au chat.
+      if (cle === "liaActionPositionner") { ouvrirPositionnementAvec({ notions: [notion] }); return; }
+      // L'action porte sur cette page, même si une autre a été ouverte depuis.
+      etat.notionCourante = notion;
+      envoyer(t(cle));
+    });
+    barre.append(b);
+  }
+  // Branche B (ADR 0050) : un lab fait pratiquer cette notion → « Tester dans le lab ».
+  for (const lab of labsDeNotion(notion)) {
+    const lien = element("a", { classe: "puce puce-guide puce-lab", texte: t("labTester", { lab: titreLabo(lab) }), attributs: { href: labos.adresseLabo(lab.id) } });
+    barre.append(lien);
+  }
+  return barre;
+}
+
+/* ---------- Labs reliés aux notions (ADR 0050, branche B) ---------- */
+
+/** Le catalogue du build reste disponible si le Worker des imports est indisponible. */
+async function chargerLabs() {
+  const statiques = await fetch("labs.json").then((r) => r.ok ? r.json() : null).then((d) => d?.labs).catch(() => []);
+  etat.labosStatiques = Array.isArray(statiques) ? statiques : [];
+  actualiserListeLabos();
+}
+
+/** Le catalogue des imports est lu à l'entrée dans Labs. Lia utilise le catalogue du build. */
+async function chargerLabsImportes() {
+  if (etat.labosImportes || etat.chargementLabosImportes) return;
+  etat.chargementLabosImportes = true;
+  const catalogue = await fetch(`${etat.config.apiUrl}/api/labos`, { cache: "no-cache" }).then(async (r) => {
+    const d = await r.json();
+    return r.ok ? d?.labs : null;
+  }).catch(() => []);
+  etat.labosImportes = labos.labosImportes(catalogue);
+  etat.chargementLabosImportes = false;
+  actualiserListeLabos();
+}
+
+function actualiserListeLabos() {
+  const statiques = etat.labosStatiques ?? [];
+  const imports = new Map((etat.labosImportes ?? []).map((labo) => [labo.id, labo]));
+  for (const labo of statiques) imports.delete(labo.id);
+  etat.labs = [...statiques, ...imports.values()];
+  rendreCartesLabos();
+  if (etat.ecran === "labs") afficherLabo(labos.lireAdresseLabo(location.hash));
+  if (etat.ecran === "progression") rendreProgression();
+}
+
+const labsDeNotion = (id) => (etat.labs ?? []).filter((l) => (l.notions ?? []).includes(id));
+const titreLabo = (labo) => labo.nom ?? t(labo.titre);
+const tropheeDuLabo = (labo) => etat.trophees[labos.cleTropheeLabo(labo.id)];
+const avancementLabo = (labo) => t(labo.defis.length === 1 ? "labAvancementUnique" : "labAvancement",
+  { n: labos.jalonsReussis(labo, tropheeDuLabo(labo)).length, m: labo.defis.length });
+
+/* Tuteur Labs (ADR 0050 §8) : dernier lab ouvert depuis le site, gardé en mémoire 30 minutes (jamais stocké) et joint
+   aux questions posées à Lia, qui consulte alors le Tuteur des labs. */
+const DUREE_LAB_RECENT = 30 * 60 * 1000;
+const labRecent = () => (etat.labOuvert && Date.now() - etat.labOuvert.depuis < DUREE_LAB_RECENT ? etat.labOuvert.id : null);
+
+function boutonsNotionsLabo(labo) {
+  return labo.notions.flatMap((id) => {
+    const notion = notionParId(id);
+    const titre = notion?.titre ?? etat.textes[`labDirect_${id.replaceAll("-", "_")}_notion`];
+    if (!titre) return [];
+    const b = element("button", { classe: "lien-bouton", texte: titre, attributs: { type: "button", "data-lab-notion": id } });
+    b.addEventListener("click", () => ouvrirNotion(notionParId(id) ?? { id, titre }));
+    return [b];
+  });
+}
+
+/**
+ * Mission guidée (branche B) : sur la carte d'un lab, Lia lance l'expédition vers la notion que le lab fait pratiquer
+ * (ses prérequis d'abord), puis le lab. Rien de nouveau côté serveur : c'est l'expédition de Lia.
+ */
+function ajouterMissionsLabs() {
+  for (const lab of etat.labs ?? []) {
+    const carte = document.getElementById(`lab-${lab.id}`);
+    const notion = (lab.notions ?? []).find((n) => notionParId(n));
+    if (!carte || !notion || carte.querySelector("[data-mission-lab]")) continue;
+    const b = element("button", { classe: "lien-bouton", texte: t("labMission", { titre: notionParId(notion).titre }), attributs: { type: "button", "data-mission-lab": lab.id } });
+    b.addEventListener("click", () => {
+      if (etat.envoiEnCours) return;
+      etat.notionCourante = notion;
+      ouvrirChat();
+      envoyer(t("liaActionExpedition"));
+    });
+    const actions = element("div", { classe: "outil-actions mission-lab" });
+    actions.append(b);
+    carte.append(actions);
+  }
+}
+
+function rendreCartesLabos() {
+  if (!etat.labs.length) return;
+  const cercle = $("#lab-cercle");
+  const sections = [];
+  for (const categorie of labos.CATEGORIES_LABOS) {
+    const labosCategorie = etat.labs.filter((labo) => labo.categorie === categorie);
+    const cercleSansFiche = categorie === "mathematiques" && cercle && !labosCategorie.some(({ id }) => id === "cercle");
+    if (!labosCategorie.length && !cercleSansFiche) continue;
+    const titre = element("h3", { cle: labos.cleCategorieLabo(categorie), attributs: { id: `labs-categorie-${categorie}` } });
+    const section = element("section", { classe: "labos-categorie", attributs: { "aria-labelledby": titre.id, "data-categorie-labo": categorie } });
+    const grille = element("div", { classe: "liste-outils" });
+    if (cercleSansFiche) grille.append(cercle);
+    for (const labo of labosCategorie) {
+      if (labo.id === "cercle" && cercle) { grille.append(cercle); continue; }
+      const carte = element("article", { classe: "carte outil", attributs: { id: `lab-${labo.id}`, "data-espace-carte": "labs" } });
+      carte.append(element("h4", { texte: titreLabo(labo) }));
+      if (labo.niveaux) carte.append(element("span", { classe: "etiquette-niveau", cle: labo.niveaux }));
+      carte.append(element("p", { classe: "doux", texte: labo.importe ? labo.description : t(labo.description) }),
+        element("p", { classe: "petit doux", attributs: { "data-progression-labo": "", hidden: "" } }));
+      const actions = element("div", { classe: "outil-actions" });
+      actions.append(element("a", { classe: "bouton lab", cle: "labDirectOuvrir", attributs: { href: labos.adresseLabo(labo.id) } }));
+      carte.append(actions);
+      const notions = boutonsNotionsLabo(labo);
+      if (notions.length) {
+        const liens = element("div", { classe: "outil-actions" });
+        liens.append(...notions);
+        carte.append(element("p", { classe: "petit doux", cle: "labDirectNotions" }), liens);
+      }
+      grille.append(carte);
+    }
+    section.append(titre, grille);
+    sections.push(section);
+  }
+  $("#labos-categories").replaceChildren(...sections);
+  cercle?.querySelector(".mission-lab")?.remove();
+  ajouterMissionsLabs();
+  actualiserCartesLabos();
+}
+
+function actualiserCartesLabos() {
+  for (const labo of etat.labs) {
+    const indice = document.getElementById(`lab-${labo.id}`)?.querySelector("[data-progression-labo]");
+    if (!indice) continue;
+    indice.hidden = !tropheeDuLabo(labo);
+    indice.textContent = avancementLabo(labo);
+  }
+}
+
+function rendreDefisLabo(labo) {
+  const reussis = labos.jalonsReussis(labo, tropheeDuLabo(labo));
+  $("#labo-avancement").textContent = avancementLabo(labo);
+  $("#labo-jalons").replaceChildren(...labo.defis.map((id) => {
+    const li = element("li");
+    const fait = reussis.includes(id);
+    li.append(element("span", { classe: "labo-puce-defi", texte: fait ? "✓" : "○", attributs: { "aria-hidden": "true" } }),
+      element("span", { classe: "visuellement-cache", cle: fait ? "labDefiReussi" : "labDefiAFaire" }),
+      document.createTextNode(labo.importe ? t("labDefiQuiz") : t(labos.cleDefiLabo(labo.id, id))));
+    li.classList.toggle("reussi", fait);
+    return li;
+  }));
+}
+
+function validerJalonLabo(labo, jalon) {
+  const cle = labos.cleTropheeLabo(labo.id);
+  const module = labos.tropheeLabo(labo, etat.trophees[cle], jalon, t);
+  if (!module) return;
+  etat.trophees[cle] = module;
+  trophees.sauver(stockage(), etat.trophees);
+  actualiserCartesLabos();
+  rendreDefisLabo(labo);
+  if (module.badges[0].obtenu) notifier(t("labMissionReussie"), "🏅");
+}
+
+function rendreQuizLabo(labo) {
+  const zone = $("#labo-quiz");
+  zone.hidden = !labo.quiz;
+  zone.replaceChildren();
+  if (!labo.quiz) return;
+  const { question, choix, reponse } = labo.quiz;
+  const form = element("form", { classe: "carte labo-quiz" });
+  const champs = element("fieldset");
+  const feedback = element("p", { classe: "petit doux", attributs: { role: "status" } });
+  const valider = element("button", { classe: "bouton lab", cle: "labQuizValider", attributs: { type: "submit" } });
+  champs.append(element("legend", { texte: question }));
+  for (const [i, texte] of choix.entries()) {
+    const label = element("label");
+    label.append(element("input", { attributs: { type: "radio", name: "choix", value: i, required: "" } }), document.createTextNode(texte));
+    champs.append(label);
+  }
+  const reussi = () => {
+    champs.disabled = true;
+    valider.hidden = true;
+    feedback.textContent = t("labQuizReussi");
+  };
+  if (labos.jalonsReussis(labo, tropheeDuLabo(labo)).includes("quiz")) reussi();
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const choixSoumis = new FormData(form).get("choix");
+    if (choixSoumis === null) return;
+    if (Number(choixSoumis) === reponse) { validerJalonLabo(labo, "quiz"); reussi(); }
+    else feedback.textContent = t("labQuizReessayer");
+  });
+  form.append(champs, valider, feedback);
+  zone.append(form);
+}
+
+function rendreNotionsLabo(labo) {
+  const liens = boutonsNotionsLabo(labo);
+  $("#labo-notions").replaceChildren(...liens);
+  $("#labo-notions").hidden = !liens.length;
+}
+
+function rendreEnteteLabo(labo) {
+  $("#labo-titre").textContent = titreLabo(labo);
+  $("#labo-categorie").textContent = t(labos.cleCategorieLabo(labo.categorie));
+  rendreNotionsLabo(labo);
+  const modes = $("#labo-modes");
+  modes.hidden = labo.id !== "cercle";
+  modes.replaceChildren();
+  if (!modes.hidden) {
+    const actif = new URLSearchParams(etat.vueLabo.adresse.split("?")[1]).get("mode") ?? "explore";
+    for (const [i, mode] of labos.MODES_CERCLE.entries()) {
+      const href = labos.adresseLabo(labo.id, { mode: mode === "explore" ? undefined : mode });
+      modes.append(element("a", { classe: "puce", cle: ["labModeExplorer", "parcoursV3Manipuler", "parcoursV3Entrainement"][i],
+        attributs: { href, ...(actif === mode ? { "aria-current": "page" } : {}) } }));
+    }
+  }
+  rendreDefisLabo(labo);
+  rendreQuizLabo(labo);
+}
+
+function quitterLabo() {
+  if (!etat.vueLabo) return;
+  clearTimeout(etat.vueLabo.delai);
+  etat.vueLabo = null;
+  $("#labo-simulation").replaceChildren();
+  $("#labo-quiz").replaceChildren();
+}
+
+function afficherLabo(adresse, { focus = false } = {}) {
+  const labo = adresse && etat.labs.find(({ id }) => id === adresse.id);
+  $("#labos-catalogue").hidden = !!labo;
+  $("#labo-vue").hidden = !labo;
+  if (!labo) {
+    quitterLabo();
+    const statut = $("#labos-etat");
+    const catalogueCharge = Boolean(etat.labosStatiques && etat.labosImportes);
+    const cle = adresse ? catalogueCharge ? "labIntrouvable" : "labChargement" : !etat.labs.length && catalogueCharge ? "labCatalogueIndisponible" : null;
+    statut.hidden = !cle;
+    statut.textContent = cle ? t(cle) : "";
+    return;
+  }
+  etat.moteur?.contexte({ section: "labs", experience: `lab:${labo.id}` });
+  if (etat.vueLabo?.adresse === adresse.adresse) return;
+  quitterLabo();
+  if ($("#bulle-lab").open) $("#bulle-lab").close();
+  etat.labOuvert = labo.importe ? null : { id: labo.id, depuis: Date.now() };
+  const url = new URL(labo.importe ? `${etat.config.apiUrl}/api/labos/${labo.id}` : labo.url, location.href);
+  for (const [cle, valeur] of new URLSearchParams(adresse.adresse.split("?")[1])) url.searchParams.set(cle, valeur);
+  const cadre = element("iframe", { attributs: { id: "labo-cadre", title: titreLabo(labo), referrerpolicy: "no-referrer", allowfullscreen: "" } });
+  // Les sources versionnées ont leur CSP et gardent leurs propres sauvegardes sur l'appareil.
+  if (labo.importe) cadre.setAttribute("sandbox", "allow-scripts allow-downloads");
+  const chargement = $("#labo-chargement");
+  chargement.textContent = t("labChargement");
+  chargement.hidden = false;
+  const delai = setTimeout(() => { chargement.textContent = t("labSimulationIndisponible"); }, 12000);
+  etat.vueLabo = { adresse: adresse.adresse, labo, cadre, delai };
+  rendreEnteteLabo(labo);
+  cadre.src = url.href;
+  $("#labo-simulation").replaceChildren(cadre);
+  if (focus) {
+    $("#labo-titre").focus({ preventScroll: true });
+    if (matchMedia("(max-width: 640px)").matches) $("#labo-vue").scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+
+function brancherMessagesLabos() {
+  window.addEventListener("message", (e) => {
+    const vue = etat.vueLabo;
+    if (!vue || etat.ecran !== "labs") return;
+    const { cadre, labo, delai } = vue;
+    const signal = labos.lireSignalLabo(e, cadre.contentWindow, labo.importe ? "null" : location.origin);
+    if (signal?.action === "pret") {
+      clearTimeout(delai);
+      $("#labo-chargement").hidden = true;
+    }
+    if (signal?.action === "activite") etat.moteur?.signal();
+    if (signal?.action === "reussite" && !labo.importe) validerJalonLabo(labo, signal.jalon);
+  });
+}
+
+/**
+ * Carte d'expédition (Lia V2) : étapes ordonnées, état de chacune d'après la maîtrise locale, prochaine étape mise en
+ * avant, bouton pour suivre l'expédition (trophée Cartographe quand toutes les étapes sont maîtrisées).
+ */
+function carteExpedition(c) {
+  const etapes = (Array.isArray(c.etapes) ? c.etapes : [])
+    .filter((x) => typeof x?.id === "string" && IDENTIFIANT_NOTION.test(x.id) && typeof x.titre === "string").slice(0, lia.MAX_ETAPES);
+  if (!etapes.length || typeof c.cible?.titre !== "string" || !IDENTIFIANT_NOTION.test(String(c.cible?.id))) return null;
+  const { faites, total, prochaine } = lia.avancement(etapes.map((x) => x.id), acquise);
+  const carte = element("section", { classe: "carte-guide carte-expedition", attributs: { "data-expedition": c.cible.id } });
+  carte.append(element("h3", { texte: t("guideExpedition", { titre: c.cible.titre }) }));
+  carte.append(element("progress", { attributs: { max: total, value: faites, "aria-label": t("guideExpeditionAvancement", { n: faites, m: total }) } }),
+    element("p", { classe: "carte-guide-etiquette", texte: t("guideExpeditionAvancement", { n: faites, m: total }) }));
+  const liste = element("ol", { classe: "etapes-expedition" });
+  for (const [i, x] of etapes.entries()) {
+    const etatEtape = acquise(x.id) ? "faite" : x.id === prochaine ? "prochaine" : "a-venir";
+    const li = element("li", { classe: `etape-${etatEtape}` });
+    const b = element("button", { classe: "puce puce-guide", attributs: { type: "button", "data-guide-notion": x.id } });
+    b.append(element("span", { classe: "etape-marque", texte: etatEtape === "faite" ? "✓" : String(i + 1), attributs: { "aria-hidden": "true" } }),
+      element("span", { texte: x.titre }), element("span", { classe: "visuellement-cache", texte: ` (${t(`guideEtape_${etatEtape}`)})` }));
+    b.addEventListener("click", () => ouvrirNotion(notionParId(x.id) ?? { id: x.id, titre: x.titre }));
+    li.append(b);
+    liste.append(li);
+  }
+  carte.append(liste);
+  const suivre = element("button", { classe: "secondaire petit-bouton", attributs: { type: "button", "data-suivre-expedition": c.cible.id } });
+  const marquer = () => {
+    const deja = lia.suivie(etatLia(), c.cible.id);
+    suivre.dataset.i18n = deja ? "guideExpeditionSuivie" : "guideExpeditionSuivre";
+    suivre.textContent = t(suivre.dataset.i18n);
+    suivre.disabled = deja;
+  };
+  suivre.addEventListener("click", () => { modifierLia((e) => lia.suivre(e, { cible: c.cible, etapes })); marquer(); });
+  marquer();
+  carte.append(suivre);
+  return carte;
+}
+
+/**
+ * « À quoi ça sert ? » (Lia V3) : métiers reliés à la notion. Un clic ouvre le métier dans l'Espace Métiers et compte
+ * pour le trophée Visionnaire. Les correspondances non relues sont signalées « à relire ».
+ */
+function carteDestination(c) {
+  const metiersValides = (Array.isArray(c.metiers) ? c.metiers : [])
+    .filter((m) => typeof m?.id === "string" && IDENTIFIANT_NOTION.test(m.id) && typeof m.nom === "string").slice(0, 3);
+  if (!metiersValides.length) return null;
+  const carte = element("section", { classe: "carte-guide carte-destination" });
+  carte.append(element("h3", { cle: "guideDestination" }));
+  const liste = element("ul", { classe: "destinations" });
+  for (const m of metiersValides) {
+    const li = element("li");
+    const b = element("button", { classe: "puce puce-guide", texte: m.nom, attributs: { type: "button", "data-guide-metier": m.id } });
+    b.addEventListener("click", () => void ouvrirMetierDepuisChat(m.id));
+    li.append(b);
+    const details = [typeof m.geste === "string" ? m.geste : null, typeof m.discipline === "string" ? m.discipline : null].filter(Boolean).join(" · ");
+    if (details) li.append(element("span", { classe: "doux petit", texte: details }));
+    if (m.proposition === true) li.append(element("span", { classe: "pastille pastille-proposition", cle: "guideARelire" }));
+    liste.append(li);
+  }
+  carte.append(liste);
+  return carte;
+}
+
+/**
+ * Énigme et chasse aux sources (Lia V5) : choix vérifiés sur l'appareil. La chasse se joue page ouverte : ses réponses
+ * restent verrouillées tant que la page citée n'a pas été ouverte (apprendre à vérifier une source). Une réussite
+ * compte pour les trophées Sphinx et Détective.
+ */
+/** Carte « Me positionner » (ADR 0048) : cible repérée dans le message, à vérifier dans le configurateur sur l'appareil. */
+function cartePositionnementChat(c) {
+  const brut = c.cible && typeof c.cible === "object" ? c.cible : {};
+  const cible = Object.fromEntries(Object.keys(CIBLE_VIDE()).map((k) => [k, (Array.isArray(brut[k]) ? brut[k] : [])
+    .filter((x) => typeof x === "string" && /^[A-Za-z0-9][A-Za-z0-9-]{0,79}$/.test(x)).slice(0, 6)]));
+  const noms = {};
+  for (const type of ["metiers", "disciplines", "notions"]) {
+    noms[type] = (Array.isArray(c.noms?.[type]) ? c.noms[type] : []).filter((x) => typeof x?.id === "string" && typeof x.nom === "string").slice(0, 6);
+  }
+  const carte = element("section", { classe: "carte-guide carte-positionnement" });
+  carte.append(element("h3", { cle: "positionnementCarteChat" }));
+  const libelles = libellesCible(cible, noms);
+  if (libelles.length) {
+    const zone = element("div", { classe: "puces" });
+    zone.append(...libelles.map((l) => element("span", { classe: "pastille", texte: l })));
+    carte.append(zone);
+  }
+  const b = element("button", { classe: "bouton petit-bouton", cle: libelles.length ? "positionnementPreparer" : "positionnementChoisirCible", attributs: { type: "button", "data-positionnement": "ouvrir" } });
+  b.addEventListener("click", () => {
+    if ($("#panneau-chat").classList.contains("plein-ecran") || window.matchMedia?.("(max-width: 720px)").matches) fermerChat();
+    ouvrirPositionnementAvec(cible);
+  });
+  carte.append(b);
+  return carte;
+}
+
+/** Méthode figée de correction des réponses numériques (S7, evaluations/methodes.json). */
+const METHODE_NOMBRE = Object.freeze({ id: "catalogue-number", version: 1, mode: "deterministic" });
+
+/**
+ * Énigme à réponse numérique (lot G) : saisie libre d'un nombre, corrigée sur l'appareil par la méthode figée
+ * `catalogue-number`. Une saisie illisible ne compte pas comme une tentative ; la saisie n'est jamais conservée.
+ */
+function carteEnigmeNombre(c) {
+  if (!Number.isFinite(c.reponse) || typeof c.question !== "string" || typeof c.cle !== "string" || !IDENTIFIANT_NOTION.test(c.cle)
+    || typeof c.notion?.titre !== "string" || (c.tolerance !== undefined && !(Number.isFinite(c.tolerance) && c.tolerance >= 0))) return null;
+  const carte = element("section", { classe: "carte-guide carte-enigme", attributs: { "data-jeu-lia": c.cle } });
+  carte.append(element("h3", { cle: c.duJour ? "guideEnigmeDuJour" : "guideEnigme" }), element("p", { classe: "jeu-lia-question", texte: c.question }));
+  const formulaire = element("form", { classe: "jeu-lia-nombre" });
+  const champ = element("input", { attributs: { type: "text", inputmode: "decimal", autocomplete: "off", maxlength: "40", "aria-label": t("guideReponseNombre") } });
+  const valider = element("button", { classe: "bouton petit-bouton", cle: "guideValider", attributs: { type: "submit" } });
+  formulaire.append(champ);
+  if (typeof c.unite === "string") formulaire.append(element("span", { classe: "doux", texte: c.unite }));
+  formulaire.append(valider);
+  const retour = element("p", { classe: "jeu-lia-retour", attributs: { "aria-live": "polite" } });
+  formulaire.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const saisie = champ.value.trim();
+    const r = corrigerCritere({ method: METHODE_NOMBRE }, { type: "nombre", reponse: c.reponse, tolerance: c.tolerance, fractionIrreductible: c.fractionIrreductible === true },
+      { responseState: saisie ? "provided" : "empty", value: saisie });
+    if (r.outcome !== "success" && r.outcome !== "failure") { retour.textContent = t("guideNombreIllisible"); return; }
+    const juste = r.outcome === "success";
+    champ.disabled = true; valider.disabled = true;
+    champ.classList.add(juste ? "juste" : "faux");
+    const attendu = `${String(c.reponse).replace(".", etat.langue === "fr" ? "," : ".")}${typeof c.unite === "string" ? ` ${c.unite}` : ""}`;
+    retour.textContent = juste ? t("guideBravo") : t("guideRate", { reponse: attendu });
+    if (typeof c.solution === "string") retour.textContent += ` ${c.solution}`;
+    if (juste) modifierLia((x) => lia.noterReussite(x, "enigmes", c.cle));
+  });
+  carte.append(formulaire, retour);
+  return carte;
+}
+
+function carteJeuLia(c) {
+  if (c.type === "enigme" && c.format === "nombre") return carteEnigmeNombre(c);
+  const enigme = c.type === "enigme";
+  const choix = Array.isArray(c.choix) ? c.choix.filter((x) => typeof x === "string").slice(0, 6) : [];
+  if (choix.length < 2 || choix.length !== c.choix.length || !Number.isInteger(c.bonne) || c.bonne < 0 || c.bonne >= choix.length
+    || typeof c.cle !== "string" || !IDENTIFIANT_NOTION.test(c.cle) || typeof c.notion?.titre !== "string" || !IDENTIFIANT_NOTION.test(String(c.notion?.id))
+    || typeof (enigme ? c.question : c.phrase) !== "string") return null;
+  const carte = element("section", { classe: `carte-guide carte-${c.type}`, attributs: { "data-jeu-lia": c.cle } });
+  carte.append(element("h3", { cle: enigme ? (c.duJour ? "guideEnigmeDuJour" : "guideEnigme") : (c.duJour ? "guideChasseDuJour" : "guideChasse") }));
+  if (enigme) carte.append(element("p", { classe: "jeu-lia-question", texte: c.question }));
+  else carte.append(element("blockquote", { classe: "jeu-lia-phrase", texte: c.phrase }), element("p", { classe: "carte-guide-etiquette", cle: "guideChasseQuestion" }));
+  const reponses = element("div", { classe: "puces jeu-lia-choix", attributs: { role: "group" } });
+  const retour = element("p", { classe: "jeu-lia-retour", attributs: { "aria-live": "polite" } });
+  const boutons = choix.map((texte, i) => {
+    const b = element("button", { classe: "puce puce-guide", texte, attributs: { type: "button", "data-choix": String(i) } });
+    b.addEventListener("click", () => {
+      const juste = i === c.bonne;
+      for (const autre of boutons) autre.disabled = true;
+      b.classList.add(juste ? "juste" : "faux");
+      boutons[c.bonne].classList.add("juste");
+      retour.textContent = juste ? t("guideBravo") : t("guideRate", { reponse: choix[c.bonne] });
+      if (enigme && typeof c.explication === "string") retour.textContent += ` ${c.explication}`;
+      if (juste) modifierLia((e) => lia.noterReussite(e, enigme ? "enigmes" : "chasses", c.cle));
+    });
+    return b;
+  });
+  reponses.append(...boutons);
+  if (!enigme) {
+    for (const b of boutons) b.disabled = true;
+    const ouvrir = element("button", { classe: "secondaire petit-bouton", texte: t("guideChasseOuvrir", { titre: c.notion.titre }), attributs: { type: "button", "data-chasse-ouvrir": c.notion.id } });
+    const verrou = element("p", { classe: "doux petit", cle: "guideChasseVerrou" });
+    ouvrir.addEventListener("click", () => {
+      ouvrirNotion(notionParId(c.notion.id) ?? { id: c.notion.id, titre: c.notion.titre });
+      for (const b of boutons) b.disabled = false;
+      verrou.remove();
+    });
+    carte.append(ouvrir, verrou);
+  }
+  carte.append(reponses, retour);
+  return carte;
+}
+
+async function ouvrirMetierDepuisChat(id) {
+  modifierLia((e) => lia.noterMetier(e, id));
+  if ($("#panneau-chat").classList.contains("plein-ecran") || window.matchMedia?.("(max-width: 720px)").matches) fermerChat();
+  naviguer("metiers");
+  await ouvrirMetiers();
+  if (espaceMetiers.carte?.donnees.metiers.some((m) => m.id === id) && espaceMetiers.selection?.id !== id) choisirMetiers({ type: "metier", id });
+}
+
+/** État local de Lia (module « lia » des trophées). */
+const etatLia = () => lia.normaliserEtat(etat.trophees?.[lia.MODULE]?.etat);
+
+/** Matières des notions découvertes sur l'appareil (trophée Éclaireur). */
+function matieresDecouvertes() {
+  return Object.keys(etat.progres?.decouvertes?.notion ?? {}).map((id) => notionParId(id)).filter(Boolean).map(matiereDe);
+}
+
+/**
+ * Recalcule le module « lia » des trophées et annonce les trophées nouvellement obtenus. Le module n'existe qu'après
+ * une première interaction avec Lia (source ouverte, expédition suivie) : les autres écrans gardent leur état vide.
+ */
+function actualiserLia(etatSuivant = etatLia(), { annoncer = true } = {}) {
+  const positionnements = (etat.positionnement?.tests ?? []).filter((x) => x.termine).length;
+  if (!etatSuivant.sources.length && !Object.keys(etatSuivant.expeditions).length && !etatSuivant.metiers.length
+    && !etatSuivant.enigmes.length && !etatSuivant.chasses.length && !positionnements) return;
+  const avant = new Set((etat.trophees[lia.MODULE]?.badges ?? []).filter((b) => b.obtenu).map((b) => b.id));
+  const module = lia.instantane(etatSuivant, { acquise, matieres: matieresDecouvertes(), positionnements },
+    (id) => ({ nom: t(`badge_${id}`), description: t(`badge_${id}_desc`) }));
+  etat.trophees[lia.MODULE] = module;
+  trophees.sauver(stockage(), etat.trophees);
+  if (annoncer) for (const b of module.badges) if (b.obtenu && !avant.has(b.id)) notifier(t("badgeDebloque", { nom: b.nom }), b.icone);
+  if (etat.ecran === "progression") rendreTrophees();
+}
+
+function modifierLia(transformer) {
+  actualiserLia(transformer(etatLia()));
+}
+
 function referencesLlm(sources, llm) {
   const bloc = element("footer", { classe: "references-llm" });
   bloc.append(element("strong", { cle: "llmSources" }));
-  const liste = element("ul");
-  for (const source of sources) {
-    let url;
-    try { url = new URL(source.url, etat.config.apiUrl || location.origin); } catch {
-      console.error("source LLM invalide");
-      continue;
-    }
-    const origineApi = new URL(etat.config.apiUrl || location.origin).origin;
-    if (!["http:", "https:"].includes(url.protocol) || url.origin !== origineApi
-      || !/^\/maquettes\/[a-z0-9-]+$/.test(url.pathname)) {
-      console.error("source LLM non autorisée");
-      continue;
-    }
-    const ligne = element("li");
-    ligne.append(
-      element("a", { texte: source.titre, attributs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } }),
-      element("span", { classe: "source-description", texte: source.description })
-    );
-    liste.append(ligne);
-  }
-  bloc.append(liste);
+  bloc.append(listeSources(sources));
   // Métadonnées techniques repliées derrière un chevron : présentes (ADR 0016) sans surcharger le fil.
   const details = element("details", { classe: "details-llm" });
   details.append(element("summary", { cle: "llmDetails" }));
@@ -4650,6 +5776,7 @@ function referencesLlm(sources, llm) {
   ]) {
     metadonnees.append(element("dt", { cle }), element("dd", { texte: valeur, ...(cle === "llmAcces" ? { cle: "llmAccesGratuit" } : {}) }));
   }
+
   details.append(metadonnees);
   for (const appel of llm.appels) {
     const ligne = element("p", { classe: "llm-appel" });
@@ -4662,6 +5789,24 @@ function referencesLlm(sources, llm) {
   if (llm.repli) details.append(element("p", { cle: "llmRepli" }));
   bloc.append(details);
   return bloc;
+}
+
+function mettreAJourQuotaDiscussion({ tuteur, lia } = {}) {
+  if (tuteur) etat.quotasDiscussion.tuteur = tuteur;
+  if (lia) etat.quotasDiscussion.lia = lia;
+  const sortie = $("#discussions-quota");
+  if (!sortie) return;
+  const blocs = [];
+  const tokens = etat.quotasDiscussion.tuteur;
+  if (Number.isSafeInteger(tokens?.limite) && Number.isSafeInteger(tokens?.restants)) {
+    blocs.push(t("discussionsQuotaTokens", { restants: tokens.restants, limite: tokens.limite }));
+  }
+  const echanges = etat.quotasDiscussion.lia;
+  if (Number.isSafeInteger(echanges?.limite) && Number.isSafeInteger(echanges?.restantes)) {
+    blocs.push(t("discussionsQuotaLia", { restants: echanges.restantes, limite: echanges.limite }));
+  }
+  sortie.textContent = blocs.join(" · ");
+  sortie.hidden = !blocs.length;
 }
 
 /** Écrans que l'assistant peut proposer d'ouvrir (liste fermée : la réponse du serveur ne choisit rien d'autre). */
@@ -4706,13 +5851,95 @@ function resumeProgression() {
     ligne.append(element("dt", { cle }), element("dd", { texte: valeur }));
     liste.append(ligne);
   }
-  return liste;
+  const zone = element("div", { classe: "resume-progression-zone" });
+  zone.append(liste);
+  const boussole = boussoleLia();
+  if (boussole) zone.append(boussole);
+  return zone;
 }
 
-function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume }) {
-  const { li, bulle } = creerMessage();
-  if (conversation) li.classList.add("conversation");
+/**
+ * Boussole de Lia (V2) : notions découvertes par matière (les quatre premières) et prochaine étape conseillée par la
+ * recommandation déterministe (recommandation.js). Tout est calculé sur l'appareil.
+ */
+function boussoleLia() {
+  const parMatiere = new Map();
+  for (const m of matieresDecouvertes()) parMatiere.set(m, (parMatiere.get(m) ?? 0) + 1);
+  const reco = recommandationCourante();
+  if (!parMatiere.size && !reco) return null;
+  const bloc = element("section", { classe: "carte-guide boussole-lia" });
+  bloc.append(element("h3", { cle: "guideBoussole" }));
+  if (parMatiere.size) {
+    const liste = element("ul", { classe: "boussole-matieres" });
+    for (const [matiere, n] of [...parMatiere].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4)) {
+      liste.append(element("li", { texte: t("guideBoussoleMatiere", { matiere: t(`matiere_${matiere}`), n }) }));
+    }
+    bloc.append(liste);
+  }
+  if (reco) {
+    bloc.append(element("p", { classe: "carte-guide-etiquette", cle: "guideBoussoleProchaine" }));
+    const b = element("button", { classe: "puce puce-guide", texte: reco.notion.titre, attributs: { type: "button", "data-guide-notion": reco.notion.id } });
+    b.addEventListener("click", () => ouvrirNotion(reco.notion));
+    bloc.append(b, element("p", { classe: "doux petit", texte: texteRaison(reco.raison) }));
+  }
+  return bloc;
+}
+
+/**
+ * Texte d'une réponse du tuteur (Lia V4) : chaque segment suivi de ses notes [1], [2] qui renvoient aux passages cités
+ * dans la liste des sources. Sans segments valides, le texte brut.
+ */
+function texteAvecNotes(texte, segments, sources, paragraphes = false) {
+  const p = element("p", { classe: "texte" });
+  const notesConnues = new Set((Array.isArray(sources) ? sources : []).map((s) => s?.note).filter(Number.isSafeInteger));
+  const valides = Array.isArray(segments) && segments.length && segments.every((s) => typeof s?.texte === "string" && Array.isArray(s.notes)
+    && s.notes.every((n) => notesConnues.has(n)));
+  if (!valides) { p.textContent = texte; return p; }
+  const bloc = paragraphes ? element("div", { classe: "lia-paragraphes" }) : p;
+  for (const [i, s] of segments.entries()) {
+    const ligne = paragraphes ? element("p", { classe: "texte" }) : p;
+    ligne.append(document.createTextNode(`${!paragraphes && i ? " " : ""}${s.texte}`));
+    for (const n of s.notes.slice(0, 3)) {
+      ligne.append(element("sup", { classe: "note-source", texte: `[${n}]`, attributs: { "aria-label": t("noteSource", { n }) } }));
+    }
+    if (paragraphes) bloc.append(ligne);
+  }
+  return bloc;
+}
+
+/**
+ * Intervention du Modérateur (lot 5) : bulle à son nom ; pour la détresse, les numéros d'aide sont des liens d'appel.
+ * Il n'intervient que si nécessaire : le reste du temps, il ne se montre pas.
+ */
+function ajouterModeration({ texte, ressources, intervention }) {
+  const { li, bulle } = creerMessage({ agent: "moderateur" });
+  li.dataset.intervention = intervention ?? "";
   bulle.append(element("p", { classe: "texte", texte }));
+  const ecoute = boutonEcouter(texte);
+  if (ecoute) bulle.append(ecoute);
+  if (Array.isArray(ressources) && ressources.length) {
+    const liste = element("ul", { classe: "ressources-aide" });
+    for (const r of ressources) {
+      if (!/^\d{2,5}$/.test(String(r?.numero))) continue;
+      const lien = element("a", { texte: `${r.numero} · ${t(`moderateurRessource_${r.libelle}`)}`, attributs: { href: `tel:${r.numero}` } });
+      const item = element("li");
+      item.append(lien);
+      liste.append(item);
+    }
+    bulle.append(liste);
+  }
+  defiler(li);
+}
+
+function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversation, sources, llm, actions, resume, cartes, segments, apercu, equipeMentionnee }) {
+  if (llm?.quota) mettreAJourQuotaDiscussion({ tuteur: llm.quota });
+  const { li, bulle } = creerMessage();
+  const noteEquipe = noteDestinataires(equipeMentionnee);
+  if (noteEquipe) bulle.append(noteEquipe);
+  if (conversation) li.classList.add("conversation");
+  bulle.append(llm ? texteAvecNotes(texte, segments, sources) : element("p", { classe: "texte", texte }));
+  const ecoute = boutonEcouter([texte, apercu?.texte].filter(Boolean).join(" "));
+  if (ecoute) bulle.append(ecoute);
   if (conversation && resume === "progression") {
     const carte = resumeProgression();
     if (carte) bulle.append(carte);
@@ -4724,12 +5951,22 @@ function ajouterReponse({ texte, maquette, suggestions, horsCatalogue, conversat
   if (maquette) {
     li.classList.add("maquette");
     li.dataset.maquette = maquette.id;
-    bulle.append(carteMaquette(maquette));
+    const resume = apercuNotion(apercu);
+    if (resume) bulle.append(resume);
+    bulle.append(carteMaquette(maquette, { replie: Boolean(resume) }));
+    etat.notionCourante = maquette.id;
+    bulle.append(barreLia(maquette.id));
   }
+  const reperes = cartesGuide(cartes);
+  if (reperes) bulle.append(reperes);
   const questions = pucesValides(suggestions);
   if (horsCatalogue) li.classList.add("hors-catalogue");
   if (questions.length) ajouterRelances(bulle, questions, horsCatalogue ? "horsCatalogueTitre" : conversation ? "conversationTitre" : "relancesTitre");
   if (llm && Array.isArray(sources)) bulle.append(referencesLlm(sources, llm));
+  else if (Array.isArray(sources) && sources.length) {
+    const references = referencesGuide(sources);
+    if (references) bulle.append(references);
+  }
   defiler(li, maquette ? "start" : "end");
   return li;
 }
@@ -4864,8 +6101,11 @@ function rendreTrophees() {
     for (const [id, m] of selection) {
       const carte = element("article", { classe: "trophee-module", attributs: { "data-trophee-module": id } });
       const notion = notionParId(id);
-      carte.append(element("h4", { texte: id === "mini-cercle" ? t("minilabTitre") : notion?.titre ?? id }));
+      const labo = genre === "labs" ? etat.labs.find((l) => labos.cleTropheeLabo(l.id) === id) : null;
+      carte.append(element("h4", { texte: labo ? titreLabo(labo) : id === "mini-cercle" ? t("minilabTitre") : id === lia.MODULE ? t("liaTropheesTitre") : notion?.titre ?? id.replace(/^lab-/, "") }));
+      if (labo) carte.append(element("a", { classe: "lien-bouton", cle: "rouvrir", attributs: { href: labos.adresseLabo(labo.id) } }));
       if (id === "mini-cercle") carte.append(element("p", { cle: "tropheesMiniLab" }));
+      if (id === lia.MODULE) carte.append(element("p", { cle: "liaTropheesDesc" }));
       carte.append(chiffresModule(m));
       if (m.etoilesTotal) carte.append(element("progress", { attributs: { max: m.etoilesTotal, value: m.etoiles, "aria-label": t("tropheesEtoiles") } }));
       const activite = activiteNotion(id);
@@ -4949,7 +6189,8 @@ function activiteNotion(id) {
 /** Clé de stockage de chaque champ du fichier de progression. */
 const CLES_FICHIER = {
   pseudo: profil.CLE_PSEUDO, progression: progression.CLE_STOCKAGE, trophees: trophees.CLE_STOCKAGE,
-  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS
+  evenements: evenements.CLE_STOCKAGE, cahiers: CLE_CAHIERS, positionnement: positionnement.CLE_STOCKAGE,
+  conversations: conversations.CLE_STOCKAGE, suivi: suivi.CLE_STOCKAGE, carnet: carnetModule.CLE_STOCKAGE
 };
 const estObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** Zone de stockage en mémoire qui ne contient qu'une valeur : réutilise les fonctions de chargement de chaque module. */
@@ -4959,7 +6200,11 @@ const NORMALISEURS_FICHIER = {
   progression: (v) => (estObjet(v) ? progression.charger(zoneUnique(progression.CLE_STOCKAGE, v)) : null),
   trophees: (v) => (estObjet(v) ? trophees.charger(zoneUnique(trophees.CLE_STOCKAGE, v)) : null),
   evenements: (v) => (estObjet(v) && v.v === evenements.VERSION_CONTRAT ? evenements.charger(zoneUnique(evenements.CLE_STOCKAGE, v)) : null),
-  cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null)
+  cahiers: (v) => (Array.isArray(v) ? v.slice(0, 50).map(cahierValide).filter(Boolean) : null),
+  positionnement: (v) => (estObjet(v) ? positionnement.normaliser(v) : null),
+  conversations: (v) => (estObjet(v) ? conversations.normaliser(v) : null),
+  suivi: (v) => (estObjet(v) ? suivi.normaliser(v) : null),
+  carnet: (v) => (estObjet(v) ? carnetModule.normaliser(v) : null)
 };
 
 function brancherFichierProgression() {
@@ -5036,6 +6281,7 @@ function brancherTrophees() {
       const avant = etat.evenements;
       etat.evenements = evenements.enregistrer(avant, ev, progression.jourLocal(), { planifier: ProgressionJeux.planifierCarte });
       evenements.sauver(stockage(), etat.evenements);
+      actualiserLia();
       // L'XP récompense l'apprentissage : exercice réussi la première fois, notion validée ou révisée.
       const gains = evenements.gainsApprentissage(avant, etat.evenements, ev);
       const resultat = progression.enregistrerApprentissage(etat.progres, gains, progression.jourLocal());
@@ -5073,6 +6319,8 @@ async function chargerCatalogue() {
   } catch {
     etat.notions = [];
   }
+  etat.catalogueEnCours = false;
+  $("#catalogue-chargement").hidden = true;
   etat.registre = experiences.creerRegistre(etat.notions);
   // Matière de référence du défi généré par l'IA : la dernière ouverte dans Éducation.
   etat.matiere = lireCle(preferences(), CLE_MATIERE) || "mathematiques";
@@ -5083,6 +6331,911 @@ async function chargerCatalogue() {
   etat.classe = parcours.classeValide(lireCle(preferences(), CLE_CLASSE), niveauxDuCatalogue());
   rendreCatalogue();
   rafraichirTableau();
+  chargerEquipe();
+  chargerSpheres();
+  rendreBoussole();
+  rendreCartesLabos();
+  if (etat.vueLabo) rendreNotionsLabo(etat.vueLabo.labo);
+}
+
+/**
+ * Agents et groupes (sprint « Lia et l'équipe », ADR 0049) : registre publié par le build (dist/agents.json), utilisé
+ * par la saisie à @mentions. Sans réponse, la saisie reste un champ simple.
+ */
+async function chargerAgents() {
+  try {
+    const r = await fetch("agents.json");
+    const donnees = r.ok ? await r.json() : null;
+    etat.agents = Array.isArray(donnees?.agents) && Array.isArray(donnees?.groupes) ? donnees : null;
+  } catch {
+    etat.agents = null;
+  }
+  // Une mention saisie avant le chargement est reconnue dès qu'il arrive.
+  for (const m of etat.saisiesMentions) m.rafraichir();
+  rendreHub();
+  if (etat.ecran === "conversations") rendreConversations();
+}
+
+/* ---------- Hub Lia & 12 univers (ADR 0050, lot G) ---------- */
+
+async function chargerSpheres() {
+  try {
+    const r = await fetch("spheres.json");
+    const d = r.ok ? await r.json() : null;
+    etat.spheres = Array.isArray(d?.spheres) ? d.spheres.filter((x) => /^[a-z-]+$/.test(x.id) && /^#[0-9a-f]{6}$/i.test(x.couleur)) : [];
+  } catch { etat.spheres = []; }
+  rendreUnivers();
+}
+
+/** Les 12 univers : chaque bouton mène à un écran réel (et à sa section, le cas échéant). */
+function rendreUnivers() {
+  const grille = $("#univers-grille");
+  if (!grille || !etat.spheres?.length) return;
+  const liste = univers.universPour({ parent: !!familleEtat.moi?.parent, professeur: profActif() }, etat.spheres);
+  grille.replaceChildren(...liste.map((u) => {
+    const b = element("button", { classe: "univers", attributs: { type: "button", "data-nav": u.nav, "data-univers": u.id } });
+    if (u.couleur) b.style.setProperty("--univers", u.couleur);
+    b.append(element("span", { classe: "univers-num", texte: String(u.num ?? ""), attributs: { "aria-hidden": "true" } }),
+      element("span", { classe: "univers-textes" }));
+    b.lastChild.append(element("strong", { texte: t(`univers_${u.id}`) }), element("span", { classe: "doux petit", texte: t(`universAide_${u.id}`) }));
+    if (u.ancre) b.addEventListener("click", () => requestAnimationFrame(() => document.getElementById(u.ancre)?.scrollIntoView({ block: "start" })));
+    return b;
+  }));
+  $("#univers-accueil").hidden = false;
+}
+
+/** Équipe disponible dans la liste des discussions (ADR 0050 §8). */
+function rendreHub() {
+  const zone = $("#hub-equipe");
+  if (!zone) return;
+  const agentsDispo = (etat.agents?.agents ?? []).filter((a) => a.type === "agent" && a.mentionnable && a.active !== false).slice(0, 6);
+  const groupeProfs = etat.agents?.groupes.find((g) => g.id === "professeurs");
+  zone.replaceChildren(...[...agentsDispo, ...(groupeProfs ? [{ ...groupeProfs, nom: t("hubProfesseurs") }] : [])].map((a) => {
+    const b = element("button", { classe: "puce hub-agent", attributs: { type: "button", "data-hub-mention": a.mention ?? a.id } });
+    if (a.type === "agent") b.append(avatarAuteur(a.id));
+    b.append(element("span", { texte: a.nom ?? a.id }));
+    b.addEventListener("click", () => {
+      $("#conversations").removeAttribute("data-liste-mobile");
+      selectionnerOngletDiscussions();
+      // Un agent s'ouvre en mode immersif (ADR 0050 §9) ; un groupe insère seulement sa mention.
+      if (a.type === "agent") { entrerImmersion(a.id); return; }
+      const champ = $("#question-accueil");
+      const mention = `@${a.mention ?? a.id} `;
+      if (!champ.value.includes(mention)) champ.value = `${mention}${champ.value}`.slice(0, Number(champ.maxLength) > 0 ? champ.maxLength : 500);
+      champ.dispatchEvent(new Event("input", { bubbles: true }));
+      champ.focus();
+    });
+    return b;
+  }));
+  $("#hub-lia").hidden = !zone.childElementCount;
+}
+
+/* ---------- Mode immersif et présentation des agents (ADR 0050 §9) ---------- */
+
+/** Destinataires envoyés, réduits aux agents et groupes connus du registre publié (sans consultation). */
+function mentionsEnvoyees(destinataires) {
+  if (!Array.isArray(destinataires) || !destinataires.length || !etat.agents) return null;
+  const agents = destinataires.filter((id) => etat.agents.agents.some((a) => a.id === id));
+  const groupes = destinataires.filter((id) => etat.agents.groupes.some((g) => g.id === id));
+  return agents.length || groupes.length ? { agents, groupes, consultes: [] } : null;
+}
+
+const ficheAgent = (id) => etat.agents?.agents.find((a) => a.id === id && a.type === "agent") ?? null;
+const PRESENTATION = /\b(pr[ée]sente[- ]?toi|d[ée]cri[st][- ]?toi|qui es[- ]?tu|que sais[- ]?tu faire|tu fais quoi|tu sers [àa] quoi|who are you|introduce yourself|describe yourself|what can you do)\b/i;
+
+/** Agent à présenter : une seule mention d'agent (ou l'agent de la vue immersive) et une demande de présentation. */
+function agentAPresenter(message, destinataires) {
+  if (!PRESENTATION.test(String(message ?? ""))) return null;
+  const agents = (Array.isArray(destinataires) ? destinataires : []).filter((id) => ficheAgent(id));
+  if (agents.length === 1) return agents[0];
+  return !agents.length && etat.agentImmersif ? etat.agentImmersif : null;
+}
+
+/** Ce que l'agent dit de lui : nom, rôle, accroche de sa fiche, ce qu'on peut lui demander, ses limites. */
+function textePresentation(id) {
+  const fiche = ficheAgent(id);
+  const { nom, detail } = libelleMention({ type: "agent", id });
+  return [t("presentationIntro", { nom, role: detail }), fiche?.accroche ? t(fiche.accroche) : "", t("presentationLimite")].filter(Boolean);
+}
+
+function afficherPresentation(id, question) {
+  const { li, bulle } = creerMessage({ agent: id });
+  const lignes = textePresentation(id);
+  for (const ligne of lignes) bulle.append(element("p", { classe: "texte", texte: ligne }));
+  const suggestions = suggestionsAgent(id);
+  if (suggestions.length) {
+    bulle.append(element("p", { classe: "doux petit", cle: "presentationDemande" }));
+    const zone = element("div", { classe: "puces" });
+    for (const s of suggestions) zone.append(puceAgent(id, s));
+    bulle.append(zone);
+  }
+  defiler(li);
+  enregistrerFil(id, [{ auteur: "moi", texte: question }, { auteur: id, texte: lignes.join(" ") }]);
+}
+
+/** Questions types d'un agent (textes i18n « a|b|c »). */
+const suggestionsAgent = (id) => (t(`immersionSuggestions_${id}`) || "").split("|").map((x) => x.trim()).filter((x) => x && !x.startsWith("immersionSuggestions_"));
+
+/** Puce qui pose la question à l'agent depuis la saisie de Discussions (mention comprise). */
+function puceAgent(id, texte) {
+  const b = element("button", { classe: "puce", texte, attributs: { type: "button", "data-question-agent": id } });
+  b.addEventListener("click", () => {
+    if (etat.envoiEnCours) return;
+    const fiche = ficheAgent(id);
+    if (etat.ecran !== "conversations") naviguer("conversations");
+    const champ = $("#question-accueil");
+    champ.value = `@${fiche?.mention ?? id} ${texte}`;
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+    $("#formulaire-accueil").requestSubmit();
+  });
+  return b;
+}
+
+/** Entrer dans l'échange avec un agent : vue à son image, saisie adressée à lui. */
+function entrerImmersion(id) {
+  const fiche = ficheAgent(id);
+  if (!fiche) return;
+  etat.agentImmersif = id;
+  if (etat.ecran !== "conversations") naviguer("conversations");
+  $("#conversations").removeAttribute("data-liste-mobile");
+  selectionnerOngletDiscussions();
+  rendreImmersion();
+  rendreTitreDiscussions();
+  const champ = $("#question-accueil");
+  if (!champ.value.startsWith(`@${fiche.mention} `)) champ.value = `@${fiche.mention} `;
+  champ.dispatchEvent(new Event("input", { bubbles: true }));
+  champ.focus({ preventScroll: true });
+}
+
+function quitterImmersion() {
+  const fiche = ficheAgent(etat.agentImmersif);
+  etat.agentImmersif = null;
+  const champ = $("#question-accueil");
+  if (fiche && champ.value.startsWith(`@${fiche.mention}`)) { champ.value = champ.value.slice(fiche.mention.length + 1).trimStart(); champ.dispatchEvent(new Event("input", { bubbles: true })); }
+  rendreImmersion();
+  rendreTitreDiscussions();
+  champ.focus({ preventScroll: true });
+}
+
+function rendreImmersion() {
+  const zone = $("#agent-immersif");
+  if (!zone) return;
+  const fiche = ficheAgent(etat.agentImmersif);
+  zone.hidden = !fiche;
+  $("#discussions-tete")?.classList.toggle("immersif", Boolean(fiche));
+  if (!fiche) { zone.replaceChildren(); $("#question-accueil")?.setAttribute("placeholder", t("placeholder")); return; }
+  const { nom, detail } = libelleMention({ type: "agent", id: fiche.id });
+  const couleur = etat.spheres?.find((x) => x.id === fiche.sphere)?.couleur;
+  if (couleur) $("#discussions-tete").style.setProperty("--agent-couleur", couleur);
+  const tete = element("div", { classe: "agent-immersif-tete" });
+  tete.append(element("img", { classe: "agent-immersif-portrait", attributs: { src: fiche.portrait, alt: "", width: "72", height: "72", decoding: "async" } }));
+  const textes = element("div", { classe: "agent-immersif-textes" });
+  textes.append(element("p", { classe: "sur-titre", texte: detail }), element("h3", { attributs: { id: "agent-immersif-nom" }, texte: nom }),
+    ...(fiche.accroche ? [element("p", { classe: "doux", texte: t(fiche.accroche) })] : []));
+  tete.append(textes);
+  const quitter = element("button", { classe: "secondaire petit-bouton", cle: "immersionQuitter", attributs: { type: "button", id: "quitter-immersion" } });
+  quitter.addEventListener("click", quitterImmersion);
+  tete.append(quitter);
+  const zonePuces = element("div", { classe: "puces" });
+  for (const s of [t("immersionQuiEsTu"), ...suggestionsAgent(fiche.id)]) zonePuces.append(puceAgent(fiche.id, s));
+  zone.replaceChildren(tete, zonePuces, element("p", { classe: "doux petit", cle: "presentationLimite" }));
+  $("#question-accueil").setAttribute("placeholder", t("immersionPlaceholder", { nom }));
+}
+
+/* ---------- Conversations avec les agents (sprint « Lia et l'équipe », lot 6, ADR 0049) ---------- */
+// Un journal sur l'appareil (web/conversations.js) : un fil par agent, chaque réponse avec sa trace d'audit. Il suit le
+// choix « Se souvenir de moi » (stockage de session sinon), part dans le fichier de progression et dans « Effacer mes
+// données », et ne rejoint la synchronisation chiffrée qu'après acceptation de cgu-donnees-v2.
+
+function chargerConversations() {
+  let c = conversations.charger(stockage());
+  const historiques = {};
+  for (const cle of clesEquipe(stockage())) {
+    try { historiques[cle.slice(CLE_EQUIPE.length)] = JSON.parse(lireCle(stockage(), cle) ?? "[]"); } catch { /* illisible : ignoré */ }
+  }
+  // Reprise des échanges avec l'équipe professorale tenus avant l'onglet Conversations (une seule fois par fil).
+  if (Object.keys(historiques).length) c = conversations.reprendreEquipe(c, historiques);
+  sauverConversations(c);
+}
+
+function sauverConversations(c) {
+  etat.conversations = conversations.normaliser(c);
+  conversations.sauver(stockage(), etat.conversations);
+  if (etat.ecran === "conversations") rendreConversations();
+  rendreHub();
+}
+
+/** Ajoute des messages datés à un fil. */
+function enregistrerFil(filId, messages) {
+  const date = new Date().toISOString();
+  // Discussions (ADR 0050 §8) : le fil qui vient d'avancer s'ouvre sous la question.
+  etat.filOuvert = filId;
+  $("#conversations").removeAttribute("data-nouveau");
+  sauverConversations(conversations.ajouter(etat.conversations, filId, messages.map((m) => ({ ...m, date }))));
+}
+
+/** Échange du chat avec Lia (ou intervention du Modérateur), noté dans le fil « lia » avec la trace d'audit. */
+function noterEchange(question, donnees) {
+  if (!donnees || typeof donnees.texte !== "string") return;
+  const agent = donnees.type === "moderation" ? "moderateur" : "lia";
+  const texte = donnees.maquette?.titre ? `${donnees.texte} — ${donnees.maquette.titre}` : donnees.texte;
+  enregistrerFil("lia", [{ auteur: "moi", texte: question }, { auteur: agent, texte, audit: conversations.auditDeReponse(donnees, { agent }) }]);
+}
+
+/** Nom affiché d'un auteur de message ou d'un fil. */
+function nomAgent(id) {
+  if (id === "moi") return t("vous");
+  if (id === "lia") return t("assistant");
+  return libelleMention({ type: "agent", id }).nom;
+}
+
+const horodatageMessage = (iso) => {
+  try { return new Intl.DateTimeFormat(etat.langue, { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return iso; }
+};
+
+/** Les sources de l'audit sont normalisées par conversations.js avant d'être affichées. */
+function listeSourcesConversations(sources) {
+  const liste = element("ul", { classe: "audit-sources" });
+  for (const src of sources) {
+    const item = element("li");
+    const notion = src.id ? etat.registre.trouver(src.id) : null;
+    if (notion) {
+      const b = element("button", { classe: "lien-fleche", texte: src.titre ?? notion.titre, attributs: { type: "button" } });
+      b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
+      item.append(b);
+    } else if (src.type === "metier" && src.id) {
+      const b = element("button", { classe: "lien-fleche", texte: src.titre ?? src.id, attributs: { type: "button" } });
+      b.addEventListener("click", () => void ouvrirMetierDepuisChat(src.id));
+      item.append(b);
+    } else if (src.url) item.append(element("a", { texte: src.titre ?? src.url, attributs: { href: src.url, rel: "noopener noreferrer", target: "_blank" } }));
+    else item.textContent = src.titre ?? src.id;
+    liste.append(item);
+  }
+  return liste;
+}
+
+function rendreRessourcesDiscussions(fil) {
+  const zone = $("#discussions-ressources-corps");
+  const sources = new Map();
+  for (const message of [...(fil?.messages ?? [])].reverse()) {
+    for (const source of message.audit?.sources ?? []) {
+      const cle = source.id ? `${source.type}:${source.id}` : source.url;
+      if (!sources.has(cle)) sources.set(cle, source);
+    }
+  }
+  if (!sources.size) {
+    zone.replaceChildren(element("p", { classe: "doux", cle: "discussionsRessourcesVides" }));
+    return;
+  }
+  const liste = listeSourcesConversations(sources.values());
+  liste.classList.add("discussions-sources");
+  zone.replaceChildren(liste);
+}
+
+function selectionnerOngletDiscussions(onglet = $("#discussions-onglet-echange"), { focus = false } = {}) {
+  for (const bouton of [$("#discussions-onglet-echange"), $("#discussions-onglet-ressources")]) {
+    const actif = bouton === onglet;
+    bouton.setAttribute("aria-selected", String(actif));
+    bouton.tabIndex = actif ? 0 : -1;
+    document.getElementById(bouton.getAttribute("aria-controls")).hidden = !actif;
+  }
+  if (focus) onglet.focus({ preventScroll: true });
+}
+
+function brancherOngletsDiscussions() {
+  const onglets = [$("#discussions-onglet-echange"), $("#discussions-onglet-ressources")];
+  for (const [index, onglet] of onglets.entries()) {
+    onglet.addEventListener("click", () => selectionnerOngletDiscussions(onglet));
+    onglet.addEventListener("keydown", (e) => {
+      const suivant = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[e.key];
+      if (!Number.isInteger(suivant)) return;
+      e.preventDefault();
+      selectionnerOngletDiscussions(onglets[suivant], { focus: true });
+    });
+  }
+}
+
+/** Détail d'audit d'une réponse, replié : agent, type, sources, modèle, consultations, modération, quota. */
+function detailAudit(audit, date) {
+  const details = element("details", { classe: "audit" });
+  details.append(element("summary", { cle: "conversationsAudit" }));
+  const dl = element("dl");
+  const ligne = (cle, valeur) => {
+    if (valeur === undefined || valeur === null || valeur === "" || (Array.isArray(valeur) && !valeur.length)) return;
+    dl.append(element("dt", { cle }));
+    const dd = element("dd");
+    if (valeur instanceof Node) dd.append(valeur); else dd.textContent = Array.isArray(valeur) ? valeur.join(", ") : String(valeur);
+    dl.append(dd);
+  };
+  ligne("conversationsAuditAgent", nomAgent(audit.agent));
+  ligne("conversationsAuditDate", horodatageMessage(date));
+  ligne("conversationsAuditType", t(`conversationsType_${audit.type}`));
+  if (audit.sources.length) ligne("conversationsAuditSources", listeSourcesConversations(audit.sources));
+  ligne("conversationsAuditDestinataires", audit.destinataires.map((id) => `@${id}`));
+  ligne("conversationsAuditConsultes", audit.consultes.map(nomAgent));
+  ligne("conversationsAuditModeration", audit.moderation ? t(`conversationsModeration_${audit.moderation}`) : null);
+  ligne("conversationsAuditModele", audit.llm ? [audit.llm.modele, audit.llm.fournisseur].filter(Boolean).join(" · ") : t("conversationsSansIa"));
+  ligne("conversationsAuditHarness", audit.llm?.harness);
+  ligne("conversationsAuditPseudonymisation", audit.llm && Number.isInteger(audit.llm.remplacements) ? t("conversationsRemplacements", { n: audit.llm.remplacements }) : null);
+  ligne("conversationsAuditQuota", audit.quotaRestant ?? null);
+  details.append(dl);
+  return details;
+}
+
+function avatarAuteur(id) {
+  if (id === "lia") return avatarLia();
+  const portrait = libelleMention({ type: "agent", id }).portrait;
+  return portrait ? element("img", { classe: "avatar avatar-agent", attributs: { src: portrait, alt: "", width: "32", height: "32", decoding: "async" } }) : element("span", { classe: "avatar" });
+}
+
+function rendreTitreDiscussions() {
+  const agent = etat.agentImmersif || etat.filOuvert || "lia";
+  $("#discussions-avatar").replaceChildren(avatarAuteur(agent));
+  $("#question-accueil-titre").textContent = agent !== "lia"
+    ? nomAgent(agent)
+    : etat.filOuvert ? t("discussionsLiaEquipe") : t("questionAccueilTitre");
+}
+
+/** Continuer un fil : Lia dans le chat ; un autre agent, dans le chat avec sa mention prête. */
+function continuerFil(id) {
+  // Dans Discussions (ADR 0050 §8), la saisie est au centre : on y reste au lieu d'ouvrir le chat flottant.
+  const ici = etat.ecran === "conversations";
+  // Un agent (pas Lia ni un professeur) : échange immersif dans Discussions (ADR 0050 §9).
+  if (ficheAgent(id) && id !== "lia") { entrerImmersion(id); return; }
+  if (!ici) ouvrirChat();
+  const champ = $(ici ? "#question-accueil" : "#question");
+  if (id === "lia") { if (ici) champ.focus(); return; }
+  const fiche = etat.agents?.agents.find((a) => a.id === id);
+  if (fiche?.mentionnable && champ) {
+    champ.value = `@${fiche.mention} `;
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+    champ.focus();
+  }
+}
+
+/** Messagerie : liste des fils, historique consultable et conversation active. */
+function rendreConversations() {
+  const corps = $("#conversations-corps");
+  if (!corps) return;
+  const fils = conversations.resume(etat.conversations);
+  if (!$("#conversations").hasAttribute("data-nouveau") && !fils.some((f) => f.id === etat.filOuvert)) {
+    etat.filOuvert = fils[0]?.id ?? null;
+  }
+  rendreTitreDiscussions();
+  const epingles = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("discussionsEpinglees") } });
+  const recents = element("ul", { classe: "fils-liste", attributs: { "aria-label": t("discussionsRecentes") } });
+  for (const f of fils) {
+    const item = element("li");
+    const b = element("button", { classe: "fil-entree", attributs: { type: "button", "aria-current": String(f.id === etat.filOuvert), "data-fil": f.id } });
+    const textes = element("span", { classe: "fil-textes" });
+    const date = new Date(f.date);
+    const optionsDate = progression.jourLocal(date) === progression.jourLocal() ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" };
+    textes.append(element("strong", { texte: nomAgent(f.id) }),
+      element("time", { classe: "doux", texte: date.toLocaleString(etat.langue, optionsDate), attributs: { datetime: f.date, title: horodatageMessage(f.date) } }),
+      element("span", { classe: "doux petit fil-dernier-message", texte: `${f.auteur === "moi" ? `${t("vous")} : ` : ""}${f.apercu}` }));
+    b.append(avatarAuteur(f.id), textes);
+    b.addEventListener("click", () => {
+      if (etat.agentImmersif) quitterImmersion();
+      etat.filOuvert = f.id;
+      $("#conversations").removeAttribute("data-nouveau");
+      $("#conversations").removeAttribute("data-liste-mobile");
+      $("#conversations").setAttribute("data-archive", "");
+      selectionnerOngletDiscussions();
+      rendreConversations();
+      $("#question-accueil-titre").focus({ preventScroll: true });
+    });
+    item.append(b);
+    (f.id === "lia" ? epingles : recents).append(item);
+  }
+  const detail = element("section", { classe: "fil-detail", attributs: { "aria-live": "polite" } });
+  const fil = etat.conversations.fils.find((f) => f.id === etat.filOuvert);
+  rendreRessourcesDiscussions(fil);
+  if (!fil) {
+    detail.append(element("p", { classe: "doux", cle: "discussionsNouvelleInvite" }));
+  } else {
+    const entete = element("div", { classe: "fil-entete" });
+    entete.append(avatarAuteur(fil.id), element("h3", { texte: nomAgent(fil.id) }));
+    const continuer = element("button", { classe: "bouton petit-bouton", cle: "conversationsContinuer", attributs: { type: "button" } });
+    continuer.addEventListener("click", () => continuerFil(fil.id));
+    const effacer = element("button", { classe: "secondaire petit-bouton", cle: "conversationsEffacerFil", attributs: { type: "button", id: "conversations-effacer-fil" } });
+    effacer.addEventListener("click", () => {
+      if (effacer.dataset.confirmer !== "1") { effacer.dataset.confirmer = "1"; effacer.textContent = t("conversationsConfirmer"); return; }
+      if (fil.id.startsWith("prof-")) effacerCle(stockage(), CLE_EQUIPE + fil.id);
+      sauverConversations(conversations.effacerFil(etat.conversations, fil.id));
+    });
+    entete.append(continuer, effacer);
+    const messages = element("ol", { classe: "fil-messages" });
+    for (const m of fil.messages) {
+      const li = element("li", { classe: `message ${m.auteur === "moi" ? "moi" : "assistant"} agent-${m.auteur}` });
+      if (m.auteur !== "moi") li.append(avatarAuteur(m.auteur));
+      const bulle = element("div", { classe: "bulle" });
+      bulle.append(element("span", { classe: "auteur", texte: nomAgent(m.auteur) }), paragrapheDiscussion(m.texte),
+        element("time", { classe: "doux petit", texte: horodatageMessage(m.date), attributs: { datetime: m.date } }));
+      if (m.audit) bulle.append(detailAudit(m.audit, m.date));
+      li.append(bulle);
+      messages.append(li);
+    }
+    detail.append(entete, messages);
+  }
+  const groupes = [[epingles, "discussionsEpinglees"], [recents, "discussionsRecentes"]]
+    .filter(([liste]) => liste.childElementCount)
+    .map(([liste, cle]) => {
+      const groupe = element("section", { classe: "fils-groupe" });
+      groupe.append(element("h3", { cle }), liste);
+      return groupe;
+    });
+  if (!groupes.length) groupes.push(element("p", { classe: "doux petit", cle: "discussionsFilsVides" }));
+  corps.replaceChildren(...groupes, blocDonneesConversations());
+  const historique = $("#messagerie-historique");
+  if (fil) {
+    const panneau = element("details", { classe: "messagerie-archive" });
+    if ($("#conversations").hasAttribute("data-archive") || $("#fil-accueil").hidden) panneau.open = true;
+    panneau.append(element("summary", { cle: "conversationsHistorique" }), detail);
+    historique.replaceChildren(panneau);
+  } else historique.replaceChildren(detail);
+}
+
+/** Export du journal, effacement complet et consentement à la synchronisation (cgu-donnees-v2). */
+function blocDonneesConversations() {
+  const bloc = element("details", { classe: "conversations-donnees" });
+  bloc.append(element("summary", { cle: "conversationsDonneesTitre" }), element("p", { cle: "conversationsDonneesLocal" }), element("p", { cle: "conversationsCgu" }),
+    element("p", { classe: "doux petit", cle: "positionnementMineurs" }));
+  const actions = element("div", { classe: "actions-ligne" });
+  const exporter = element("button", { classe: "secondaire", cle: "conversationsExporter", attributs: { type: "button", id: "conversations-exporter" } });
+  exporter.addEventListener("click", () => telechargerTexte(JSON.stringify(conversations.exporter(etat.conversations), null, 2), `kermiclab-conversations-${progression.jourLocal()}.json`, "application/json"));
+  const tout = element("button", { classe: "danger", cle: "conversationsEffacerTout", attributs: { type: "button", id: "conversations-effacer-tout" } });
+  tout.addEventListener("click", () => {
+    if (tout.dataset.confirmer !== "1") { tout.dataset.confirmer = "1"; tout.textContent = t("conversationsConfirmer"); return; }
+    for (const cle of clesEquipe(stockage())) effacerCle(stockage(), cle);
+    sauverConversations(conversations.effacerTout(etat.conversations));
+  });
+  actions.append(exporter, tout);
+  const c = etat.conversations.consentement;
+  const etiquette = element("label", { classe: "case-memoire" });
+  const caseSynchro = element("input", { attributs: { type: "checkbox", id: "conversations-synchro" } });
+  caseSynchro.checked = c.synchro;
+  const etatConsentement = element("p", { classe: "doux petit", texte: t(c.synchro ? "conversationsSynchroOui" : "conversationsSynchroNon"), attributs: { "aria-live": "polite" } });
+  caseSynchro.addEventListener("change", () => {
+    etat.conversations = caseSynchro.checked
+      ? conversations.consentir(etat.conversations, { synchro: true, jour: progression.jourLocal() })
+      : conversations.retirerSynchro(etat.conversations);
+    conversations.sauver(stockage(), etat.conversations);
+    etatConsentement.textContent = t(caseSynchro.checked ? "conversationsSynchroOui" : "conversationsSynchroNon");
+  });
+  etiquette.append(caseSynchro, element("span", { cle: "conversationsSynchroLabel" }));
+  // Lot 9 : partage de la progression avec les agents (identifiants publics, jamais conservés par le serveur).
+  const partage = element("label", { classe: "case-memoire" });
+  const casePartage = element("input", { attributs: { type: "checkbox", id: "conversations-partage-progression" } });
+  casePartage.checked = partageProgression();
+  casePartage.addEventListener("change", () => ecrireCle(preferences(), progressionAgents.CLE_PARTAGE, String(casePartage.checked)));
+  partage.append(casePartage, element("span", { cle: "conversationsPartageProgression" }));
+  bloc.append(actions, etiquette, etatConsentement, partage, element("p", { classe: "doux petit", cle: "conversationsPartageAide" }));
+  return bloc;
+}
+
+/* ---------- Lia orchestratrice (sprint « Lia et l'équipe », lot 3, ADR 0049) ---------- */
+
+/** Ne pas réutiliser le contexte entre deux sessions ou après avoir coupé l'IA. */
+function contexteLiaCourant() {
+  const jeton = jetonCompte();
+  if (!jeton || !etat.llmActif || etat.contexteLia?.jeton !== jeton) etat.contexteLia = null;
+  if (!jeton || !etat.llmActif || etat.filResumeLia?.jeton !== jeton) etat.filResumeLia = null;
+  return etat.contexteLia;
+}
+
+/** Lia peut-elle répondre avec l'IA pour ce visiteur : service ouvert, compte local connecté, « Utiliser l'IA » coché ? */
+const liaIaPossible = () => etat.liaIa?.ia === true && etat.llmActif === true && Boolean(jetonCompte());
+
+/** Historique éphémère, borné et séparé du journal de conversation. */
+function retenirTourResumeLia(jeton, question, { etatTour, reponse = "", notion = null }) {
+  if (!jeton || jeton !== jetonCompte() || !etat.llmActif || !question.trim() || actionDeFilLia(question)) return;
+  const tours = etat.filResumeLia?.jeton === jeton ? etat.filResumeLia.tours : [];
+  etat.filResumeLia = { jeton, tours: [...tours, {
+    etat: etatTour, notion, question: question.slice(0, MAX_CARACTERES_TOUR_LIA),
+    reponse: reponse.slice(0, MAX_CARACTERES_TOUR_LIA)
+  }].slice(-MAX_TOURS_RESUME_LIA) };
+}
+
+/**
+ * Question envoyée à Lia (POST /api/lia, jeton du compte local) : la réponse si elle est exploitable, sinon null et le
+ * chat garde sa réponse sans IA (abonnement requis, quota, service indisponible, aucune source).
+ */
+async function demanderLia(message, destinataires, mentionSeule = false) {
+  const jeton = jetonCompte();
+  const contexte = contexteLiaCourant();
+  const relance = Boolean(!mentionSeule && contexte?.tours.length && relanceLia(message));
+  const actionFil = !mentionSeule ? actionDeFilLia(message) : null;
+  const toursResume = etat.filResumeLia?.tours ?? [];
+  const notion = mentionSeule ? contexte?.notion : (relance || actionFil) && contexte?.notion ? contexte.notion : etat.notionCourante;
+  try {
+    const r = await fetch(urlApi("/api/lia"), {
+      // Recette sous Access : cookies même origine seulement ; aucun cookie vers l'API sur une autre origine.
+      method: "POST", credentials: "same-origin", cache: "no-store",
+      headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
+      body: JSON.stringify({ message, langue: etat.langue, rechercheWeb: actionFil === "web",
+        ...(actionFil === "resume" ? { historiqueResume: toursResume.map(({ question, reponse, etat }) => ({ question, reponse, etat })),
+          notionsResume: [...new Set(toursResume.filter((tour) => tour.etat !== "ouvert").map((tour) => tour.notion).filter(Boolean))] } : {}),
+        ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
+        ...(mentionSeule ? { mentionSeule: true } : {}),
+        ...progressionAPartager(),
+        ...(typeof notion === "string" && IDENTIFIANT_NOTION.test(notion) ? { notion } : {}),
+        ...(relance && contexte.tours.length ? { historique: contexte.tours } : {}),
+        ...(!mentionSeule && labRecent() ? { lab: labRecent() } : {}) })
+    });
+    const donnees = await r.json().catch(() => null);
+    // Raison d'un refus (abonnement requis, quota…), pour l'expliquer au lieu de répondre seule sans le dire.
+    etat.liaDerniereErreur = !r.ok || !donnees ? donnees?.erreur ?? "indisponible" : donnees.erreur ?? null;
+    if (!r.ok || !donnees || donnees.erreur) return null;
+    if (actionFil !== "resume" && donnees.type === "lia" && typeof donnees.texte === "string" && jeton && jeton === jetonCompte() && etat.llmActif) {
+      const notionRetournee = typeof donnees.notion === "string" && IDENTIFIANT_NOTION.test(donnees.notion) ? donnees.notion : null;
+      etat.contexteLia = {
+        jeton,
+        notion: notionRetournee,
+        tours: mentionSeule ? (notionRetournee === contexte?.notion ? contexte?.tours ?? [] : [])
+          : [...(relance && notionRetournee === contexte.notion ? contexte.tours : []), {
+          question: message.slice(0, MAX_CARACTERES_TOUR_LIA), reponse: donnees.texte.slice(0, MAX_CARACTERES_TOUR_LIA)
+        }].slice(-MAX_TOURS_LIA)
+      };
+      if (!mentionSeule && !actionFil) retenirTourResumeLia(jeton, message, {
+        etatTour: "traite", notion: notionRetournee, reponse: donnees.texte
+      });
+    } else if (donnees.type !== "recherche-web") {
+      if (jeton === jetonCompte() && (!actionFil || donnees.type === "moderation")) etat.contexteLia = null;
+      if (!mentionSeule && !actionFil && ["lia-repli", "lia-sans-source"].includes(donnees.code)) {
+        retenirTourResumeLia(jeton, message, { etatTour: "ouvert" });
+      }
+    }
+    if (mentionSeule || jeton !== jetonCompte() || (!etat.llmActif && donnees.type !== "recherche-web")) {
+      delete donnees.complementV2;
+      delete donnees.sourcesWeb;
+    } else if (actionFil === "web") donnees.rechercheWebDemandee = true;
+    return ["lia", "moderation", "recherche-web"].includes(donnees.type) || ["lia-repli", "lia-sans-source"].includes(donnees.code) ? donnees : null;
+  } catch {
+    etat.liaDerniereErreur = "reseau";
+    return null;
+  }
+}
+
+/**
+ * Pourquoi Lia n'a pas pu consulter l'agent mentionné (ADR 0050 §9) : la vraie raison et l'écran qui la règle,
+ * au lieu d'un « bientôt » trompeur depuis l'activation des agents.
+ */
+function raisonSansAgent() {
+  if (!etat.liaIa?.ia) return { cle: "mentionsRaison_indisponible" };
+  if (!etat.llmActif) return { cle: "mentionsRaison_ia", nav: "profil", bouton: "mentionsAction_ia" };
+  if (!jetonCompte()) return { cle: "mentionsRaison_connexion", nav: "compte", bouton: "mentionsAction_connexion" };
+  if (etat.liaDerniereErreur === "abonnement-requis") return { cle: "mentionsRaison_offre", nav: "compte", bouton: "mentionsAction_offre" };
+  if (etat.liaDerniereErreur === "quota") return { cle: "mentionsRaison_quota" };
+  if (etat.liaDerniereErreur === "echange-en-cours") return { cle: "mentionsRaison_echangeEnCours" };
+  return { cle: "mentionsRaison_indisponible" };
+}
+
+/* ---------- Progression partagée avec les agents et Mon suivi (lot 9) ---------- */
+
+/** Partage activé (par défaut) ? Réglage de l'appareil, dans « Mes conversations ». */
+const partageProgression = () => lireCle(preferences(), progressionAgents.CLE_PARTAGE) !== "false";
+
+/**
+ * Résumé de la progression joint à une question pour un agent : identifiants publics seulement (notions maîtrisées,
+ * en cours, à revoir, dernier test de positionnement, expéditions et métiers suivis). Rien si le partage est coupé.
+ */
+function progressionAPartager() {
+  if (!partageProgression()) return {};
+  const jour = progression.jourLocal();
+  const notionsSuivies = etat.evenements?.notions ?? {};
+  const dernier = [...(etat.positionnement?.tests ?? [])].filter((x) => x.termine).at(-1);
+  const resume = progressionAgents.resumeProgression({
+    notions: Object.keys(notionsSuivies), maitrise: (id) => evenements.maitriseNotion(notionsSuivies[id], jour).etat,
+    decouvertes: Object.keys(etat.progres?.decouvertes?.notion ?? {}).reverse(),
+    dernierTest: dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : null,
+    lia: etatLia(), serie: etat.progres ? progression.serieCourante(etat.progres) : 0, niveau: etat.progres ? progression.niveau(etat.progres).niveau : 1,
+    // Carnet d'orientation (ADR 0050 §9) : choix guidés et métiers suivis ; les notes restent sur l'appareil.
+    carnet: etat.carnet, metiersSuivis: metiersSuivis()
+  });
+  return progressionAgents.resumeVide(resume) ? {} : { progression: resume };
+}
+
+function sauverSuivi(e) {
+  etat.suivi = suivi.normaliser(e);
+  suivi.sauver(stockage(), etat.suivi);
+  rendreMonCap();
+}
+
+/** Libellé d'une action de suivi : « Revoir « Les fractions » », « Objectif : … », « Suivre le métier … ». */
+function libelleAction(a) {
+  if (a.type === "objectif") return t("suiviObjectif", { texte: a.texte });
+  if (a.type === "metier") return t("suiviMetier", { nom: a.texte || String(a.id).replace(/-/g, " ") });
+  return t(a.type === "plan" ? "suiviPlan" : "suiviRevoir", { titre: notionParId(a.id)?.titre ?? a.id });
+}
+
+/** Carte « Ajouter à mon suivi ? » : chaque action proposée s'ajoute (ou s'annule) d'un clic, notée au journal. */
+function carteActionsSuivi(actions, agent, sources = []) {
+  // Un métier proposé prend le nom de sa fiche citée.
+  const noms = new Map((Array.isArray(sources) ? sources : []).filter((x) => x?.type === "metier").map((x) => [x.id, x.titre]));
+  const valides = (Array.isArray(actions) ? actions : []).filter((a) => progressionAgents.TYPES_ACTION.includes(a?.type)).slice(0, progressionAgents.MAX_ACTIONS)
+    .map((a) => (a.type === "metier" && !a.texte && noms.has(a.id) ? { ...a, texte: noms.get(a.id) } : a));
+  if (!valides.length) return null;
+  const bloc = element("section", { classe: "actions-suivi", attributs: { "aria-label": t("suiviProposer") } });
+  bloc.append(element("h3", { classe: "avis-titre", cle: "suiviProposer" }));
+  const liste = element("ul");
+  for (const a of valides) {
+    const li = element("li");
+    const bouton = element("button", { classe: "secondaire petit-bouton", attributs: { type: "button", "data-action-suivi": `${a.type}:${a.id}` } });
+    const majBouton = () => {
+      const suivie = suivi.estSuivie(etat.suivi, a);
+      bouton.textContent = t(suivie ? "suiviAnnuler" : "suiviAjouter");
+      bouton.setAttribute("aria-pressed", String(suivie));
+    };
+    bouton.addEventListener("click", () => {
+      const ajout = !suivi.estSuivie(etat.suivi, a);
+      sauverSuivi(ajout ? suivi.accepter(etat.suivi, a, { agent, jour: progression.jourLocal() }) : suivi.retirer(etat.suivi, a));
+      enregistrerFil("lia", [{ auteur: "moi", texte: t(ajout ? "suiviJournalAjout" : "suiviJournalRetrait", { action: libelleAction(a) }) }]);
+      majBouton();
+    });
+    majBouton();
+    li.append(element("span", { texte: libelleAction(a) }), bouton);
+    liste.append(li);
+  }
+  bloc.append(liste, element("p", { classe: "doux petit", cle: "suiviJamaisValider" }));
+  return bloc;
+}
+
+const CLARIFICATIONS_LIA = new Map([
+  ["orientation", "liaClarifierAvenir"], ["metier", "liaClarifierMetier"], ["accessibilite", "liaClarifierAccessibilite"],
+  ["projet", "liaClarifierProjet"], ["lab", "liaClarifierLab"]
+]);
+
+function cleRepliLia(donnees) {
+  if (donnees.code === "lia-sans-source") {
+    if (donnees.questionsOuvertes?.length) return "liaResumeAucunSujetTraite";
+    return CLARIFICATIONS_LIA.get(donnees.clarification)
+      ?? (donnees.rappelOrientation ? "liaClarifierAvenir" : "liaClarifierSujet");
+  }
+  return donnees.code === "lia-hors-perimetre" ? "liaHorsPerimetre" : "liaRepli";
+}
+
+/** Réponse de Lia : journalisée dans le fil « lia », puis affichée (Modérateur dans sa bulle). */
+function afficherReponseLia(question, donnees) {
+  if (donnees.type === "recherche-web") {
+    const { li, bulle } = creerMessage();
+    li.classList.add("reponse-lia", "reponse-recherche-web");
+    const web = rendreSourcesWeb(donnees.sourcesWeb);
+    bulle.append(element("p", { classe: "texte", cle: web ? "rechercheWebLiensPourCeTour" : "rechercheWebAucunLienTour" }));
+    if (web) bulle.append(web);
+    const complement = rendreComplementWebV2(donnees.complementV2);
+    if (complement) bulle.append(complement);
+    defiler(li);
+    return;
+  }
+  if (donnees.quota) mettreAJourQuotaDiscussion({ lia: donnees.quota });
+  if (donnees.llm?.quota) mettreAJourQuotaDiscussion({ tuteur: donnees.llm.quota });
+  noterEchange(question, { ...donnees, texte: donnees.texte ?? t(cleRepliLia(donnees)) });
+  if (donnees.type === "moderation") { ajouterModeration(donnees); return; }
+  ajouterReponseLia(donnees);
+  appliquerResultat(progression.enregistrerQuestion(etat.progres));
+}
+
+/** Sources d'une réponse de Lia : pages (liens), fiches métiers (Espace Métiers), avis (nom de l'agent), données ouvertes. */
+function sourcesLia(sources) {
+  const liste = element("ul", { classe: "sources-lia" });
+  for (const s of Array.isArray(sources) ? sources : []) {
+    if (s?.type === "avis" || s?.type === "metier") {
+      const ligne = element("li");
+      if (Number.isSafeInteger(s.note)) ligne.append(element("span", { classe: "numero-source", texte: `[${s.note}] ` }));
+      if (s.type === "metier" && IDENTIFIANT_NOTION.test(String(s.id))) {
+        const b = element("button", { classe: "lien-fleche", texte: s.titre, attributs: { type: "button", "data-guide-metier": s.id } });
+        b.addEventListener("click", () => void ouvrirMetierDepuisChat(s.id));
+        ligne.append(b);
+      } else ligne.append(element("strong", { texte: t("liaAvisDe", { nom: s.titre }) }));
+      ligne.append(element("span", { classe: "source-description", texte: s.type === "metier" ? s.description : "" }));
+      liste.append(ligne);
+    } else if (urlSource(s)) {
+      liste.append(...listeSources([s]).children);
+    }
+  }
+  return liste;
+}
+
+/**
+ * Réponse de Lia après consultation (présentation immersive) : sa réponse annotée [1] [2], puis « Lia a consulté » avec
+ * l'avatar, le nom et l'avis cité de chaque agent, le rappel d'orientation, les sources et le détail technique replié.
+ */
+function ajouterReponseLia(donnees) {
+  const { li, bulle } = creerMessage();
+  li.classList.add("reponse-lia");
+  const repli = donnees.type !== "lia";
+  const ouvertes = (Array.isArray(donnees.questionsOuvertes) ? donnees.questionsOuvertes : [])
+    .filter((question) => typeof question === "string" && question.length <= MAX_CARACTERES_TOUR_LIA).slice(0, MAX_TOURS_RESUME_LIA);
+  bulle.append(repli ? element("p", { classe: "texte", cle: cleRepliLia(donnees) })
+    : texteAvecNotes(donnees.texte, donnees.segments, donnees.sources, true));
+  if (ouvertes.length) {
+    const bloc = element("section", { classe: "avis-equipe recap-questions-ouvertes", attributs: { "aria-label": t("liaResumeQuestionsOuvertes") } });
+    const liste = element("ul");
+    for (const question of ouvertes) liste.append(element("li", { texte: question }));
+    bloc.append(element("h3", { classe: "avis-titre", cle: "liaResumeQuestionsOuvertes" }), liste);
+    bulle.append(bloc);
+  }
+  const complement = repli ? null : rendreComplementWebV2(donnees.complementV2);
+  if (complement) bulle.append(complement);
+  const ecoute = repli ? null : boutonEcouter(donnees.texte);
+  if (ecoute) bulle.append(ecoute);
+  const consultes = new Set(Array.isArray(donnees.destinataires?.consultes) ? donnees.destinataires.consultes : []);
+  const vus = new Set();
+  const avis = (Array.isArray(donnees.avis) ? donnees.avis : []).filter((a) => {
+    if (!consultes.has(a?.agent) || vus.has(a.agent) || typeof a.texte !== "string") return false;
+    vus.add(a.agent);
+    return true;
+  });
+  if (avis.length) {
+    const bloc = element("section", { classe: "avis-equipe", attributs: { "aria-label": t("liaConsultations") } });
+    bloc.append(element("h3", { classe: "avis-titre", cle: "liaConsultations" }));
+    const notes = new Map((donnees.sources ?? []).filter((s) => s?.type === "avis").map((s) => [s.id, s.note]));
+    const grille = element("div", { classe: "avis-grille" });
+    for (const a of avis) {
+      const figure = element("figure", { classe: "avis-agent", attributs: { "data-agent": a.agent } });
+      figure.append(avatarAuteur(a.agent));
+      const corps = element("div");
+      const legende = element("figcaption");
+      legende.append(element("strong", { texte: libelleMention({ type: "agent", id: a.agent }).nom || a.nom }));
+      if (notes.has(a.id)) legende.append(element("span", { classe: "numero-source", texte: ` [${notes.get(a.id)}]` }));
+      corps.append(legende, element("blockquote", { texte: a.texte }));
+      figure.append(corps);
+      grille.append(figure);
+    }
+    bloc.append(grille);
+    bulle.append(bloc);
+  }
+  const horsPerimetre = donnees.destinataires?.horsPerimetre ?? [];
+  if (horsPerimetre.length) {
+    bulle.append(element("p", { classe: "doux petit", texte: t("liaAgentHorsPerimetre", {
+      noms: horsPerimetre.map((id) => libelleMention({ type: "agent", id }).nom).join(", ")
+    }) }));
+  }
+  if (donnees.code === "lia-sans-source" && !ouvertes.length) {
+    bulle.append(element("p", { classe: "doux petit", cle: "liaConsultationSansSource" }));
+  }
+  const redirections = (Array.isArray(donnees.redirections) ? donnees.redirections : []).filter((id) => ficheAgent(id)).slice(0, 2);
+  if (redirections.length) {
+    const bloc = element("div", { classe: "puces", attributs: { "aria-label": t("liaRedirectionTitre") } });
+    for (const id of redirections) bloc.append(element("button", {
+      classe: "puce", texte: t(`liaRedirection_${id}`), attributs: { type: "button", "data-redirection-agent": id }
+    }));
+    bloc.addEventListener("click", (e) => {
+      const id = e.target.closest("[data-redirection-agent]")?.dataset.redirectionAgent;
+      if (id) {
+        etat.agentImmersif = id;
+        rendreImmersion();
+        const fiche = ficheAgent(id);
+        const champ = $("#question-accueil").getClientRects().length > 0 ? $("#question-accueil") : $("#question");
+        champ.value = `@${fiche.mention} `;
+        champ.dispatchEvent(new Event("input", { bubbles: true }));
+        champ.focus();
+      }
+    });
+    bulle.append(element("p", { classe: "puces-titre", cle: "liaRedirectionTitre" }), bloc);
+  }
+  if (donnees.rappelOrientation) bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
+  const actionsSuivi = carteActionsSuivi(donnees.actions, "lia", donnees.sources);
+  if (actionsSuivi) bulle.append(actionsSuivi);
+  const indisponibles = (donnees.destinataires?.indisponibles ?? []).filter((id) => typeof id === "string");
+  if (indisponibles.length) bulle.append(element("p", { classe: "doux petit", texte: t("liaIndisponibles", { noms: indisponibles.map((id) => libelleMention({ type: "agent", id }).nom).join(", ") }) }));
+  const web = rendreSourcesWeb(donnees.sourcesWeb);
+  if (web) bulle.append(web);
+  else if (donnees.rechercheWebDemandee) bulle.append(element("p", { classe: "doux petit", cle: "rechercheWebAucunLienTour" }));
+  const liste = sourcesLia(donnees.sources);
+  if (liste.childElementCount) {
+    const pied = element("footer", { classe: "references-guide" });
+    const details = element("details", { classe: "details-sources" });
+    details.open = true;
+    const resume = element("summary");
+    resume.append(element("strong", { cle: "guideSources" }), element("span", { classe: "compte-sources", texte: ` (${liste.childElementCount})` }));
+    details.append(resume, liste);
+    pied.append(details);
+    bulle.append(pied);
+  }
+  if (donnees.llm?.modele) {
+    const d = element("details", { classe: "details-llm" });
+    d.append(element("summary", { cle: "llmDetails" }), element("p", { classe: "doux petit", texte: t("liaDetails", {
+      modele: String(donnees.llm.modele), appels: Number(donnees.llm.appels) || 0, restants: Number(donnees.quota?.restantes) || 0
+    }) }));
+    bulle.append(d);
+  }
+  defiler(li);
+  return li;
+}
+
+/** Libellé d'une suggestion de mention : nom, rôle ou effectif, avatar. */
+function libelleMention({ type, id }) {
+  if (type === "groupe") {
+    const groupe = etat.agents?.groupes.find((g) => g.id === id);
+    const matieres = agentsModule.MENTIONS_MATIERES[id];
+    const nom = matieres ? t("agentGroupe_matiere", { matiere: matieres.map((m) => t(`matiere_${m}`)).join(", ") }) : t(`agentGroupe_${id}`);
+    return { nom, detail: t("agentGroupeMembres", { n: groupe?.membres.length ?? 0 }), portrait: null };
+  }
+  const a = etat.agents?.agents.find((x) => x.id === id);
+  if (!a) return { nom: id, detail: "", portrait: null };
+  if (a.type === "professeur") {
+    const titre = equipe.intitule(a, etat.textes);
+    return { nom: a.nom && a.etape !== "primaire" ? `${a.nom}, ${titre}` : titre, detail: t("agentRole_professeur"), portrait: a.portrait };
+  }
+  return { nom: a.nom, detail: t(`agentRole_${a.role}`), portrait: a.portrait };
+}
+
+const optionsMentions = () => ({
+  registre: () => etat.agents,
+  libelle: libelleMention,
+  classe: () => etat.classe ?? null,
+  textes: { liste: t("mentionsListe"), destinataires: t("mentionsA") }
+});
+
+/**
+ * Question saisie avec d'éventuelles @mentions : le fil montre le texte tel quel ; le serveur reçoit le texte sans les
+ * mentions et les destinataires reconnus (validés de son côté). Une mention seule peut relayer le sujet du fil.
+ */
+function preparerEnvoi(saisie, mentions) {
+  const analyse = mentions?.analyser();
+  if (!analyse?.explicite) return { affiche: saisie, message: saisie };
+  return { affiche: saisie, message: analyse.texte || t("mentionsBonjour"), mentionSeule: !analyse.texte,
+    destinataires: [...analyse.agents, ...analyse.groupes] };
+}
+
+/**
+ * Équipe professorale (ADR 0047, phase 0) : données publiées par le build (fiches de referentiel/equipe-professorale/).
+ * Sans réponse, la section reste masquée ; rien n'est appelé d'autre (aucun modèle en phase 0).
+ */
+async function chargerEquipe() {
+  try {
+    const r = await fetch("equipe-professorale.json");
+    const donnees = r.ok ? await r.json() : null;
+    etat.equipe = Array.isArray(donnees?.professeurs) ? donnees : null;
+  } catch {
+    etat.equipe = null;
+  }
+  rendreEquipe();
+  // Lien profond (phase 3) : « ?professeur=<id> », donné par un enseignant à sa classe ; lu une seule fois.
+  const demande = etat.equipe ? equipe.professeurDeLAdresse(location.search, etat.equipe.professeurs) : null;
+  if (demande) {
+    history.replaceState(null, "", `${location.pathname}${location.hash || "#education"}`);
+    ouvrirProfesseur(demande);
+  }
+}
+
+/** Ouvre la fiche d'un professeur dans Éducation (lien profond, notion ouverte, passage entre collègues). */
+function ouvrirProfesseur(id, notionId = null) {
+  if (!etat.equipe?.professeurs.some((p) => p.id === id)) return;
+  if (notionId) etat.notionCourante = notionId;
+  etat.professeurOuvert = id;
+  naviguer("education");
+  rendreEquipe();
+  const fiche = $("#equipe-fiche");
+  fiche.scrollIntoView({ block: "start", behavior: mouvementReduit() ? "auto" : "smooth" });
+  fiche.focus({ preventScroll: true });
+}
+
+/** Espace Professeur (phase 3) : choisir un professeur numérique et copier le lien à donner à la classe. */
+function rendreRecommandationEquipe() {
+  const bloc = $("#classes-equipe");
+  if (!bloc) return;
+  const profs = etat.equipe?.professeurs ?? [];
+  bloc.hidden = !profs.length;
+  if (!profs.length) return;
+  const choix = $("#classes-equipe-choix");
+  const garde = choix.value;
+  choix.replaceChildren(...equipe.ETAPES.map((etape) => {
+    const groupe = element("optgroup", { attributs: { label: t(`equipeEtape_${etape}`) } });
+    groupe.append(...profs.filter((p) => p.etape === etape).map((p) => element("option", { texte: equipe.intitule(p, etat.textes), attributs: { value: p.id } })));
+    return groupe;
+  }));
+  if (profs.some((p) => p.id === garde)) choix.value = garde;
+  const base = `${location.origin}${location.pathname}`;
+  const majLien = () => { $("#classes-equipe-url").value = equipe.lienProfesseur(base, choix.value); $("#classes-equipe-etat").textContent = ""; };
+  choix.onchange = majLien;
+  majLien();
+  $("#classes-equipe-copier").onclick = async () => {
+    const champ = $("#classes-equipe-url");
+    try { await navigator.clipboard.writeText(champ.value); $("#classes-equipe-etat").textContent = t("equipeLienCopie"); }
+    catch { champ.select(); $("#classes-equipe-etat").textContent = t("equipeLienSelectionne"); }
+  };
 }
 
 /** Niveaux scolaires présents au catalogue, dans l'ordre d'affichage. */
@@ -5227,7 +7380,26 @@ function rendreCatalogue() {
   rendreMaClasse(arbre.map((n) => n.niveau));
   liste.replaceChildren();
   let affichees = 0;
-  for (const { niveau, matieres } of arbre) {
+  if (filtre) {
+    const resultats = new Map();
+    for (const { niveau, matieres } of arbre) {
+      for (const { notions } of matieres) {
+        for (const notion of notions) {
+          if (!sansAccents(notion.titre).includes(filtre)) continue;
+          if (!resultats.has(notion.id)) resultats.set(notion.id, { notion, classes: new Set() });
+          resultats.get(notion.id).classes.add(niveau);
+        }
+      }
+    }
+    const ul = element("ul", { classe: "liste-notions resultats-notions" });
+    for (const { notion, classes } of resultats.values()) {
+      const ligne = boutonNotion(notion, explorees);
+      ligne.append(element("p", { classe: "doux petit", texte: [...classes].map((niveau) => t(`niveau_${niveau}`)).join(" · ") }));
+      ul.append(ligne);
+    }
+    affichees = resultats.size;
+    if (affichees) liste.append(ul);
+  } else for (const { niveau, matieres } of arbre) {
     const retenues = matieres
       .map(({ matiere, notions }) => ({ matiere, notions: notions.filter((n) => !filtre || sansAccents(n.titre).includes(filtre)) }))
       .filter((m) => m.notions.length);
@@ -5253,6 +7425,286 @@ function rendreCatalogue() {
   const scolaires = etat.registre.deType("notion");
   $("#catalogue-compteur").textContent = scolaires.length
     ? t("notionsExplorees", { n: scolaires.filter((n) => explorees.has(n.id)).length, m: scolaires.length }) : "";
+  rendreEquipe();
+}
+
+/** Carte d'un professeur : un bouton qui ouvre sa fiche sous la grille. */
+function carteProfesseur(prof) {
+  const bouton = element("button", { classe: "equipe-carte", attributs: { type: "button", "data-professeur": prof.id, "aria-controls": "equipe-fiche", "aria-expanded": String(etat.professeurOuvert === prof.id) } });
+  bouton.append(
+    element("img", { attributs: { src: prof.portrait, alt: "", width: "72", height: "72", loading: "lazy", decoding: "async" } }),
+    element("span", { classe: "equipe-carte-nom", texte: equipe.intitule(prof, etat.textes) }),
+    element("span", { classe: "equipe-carte-accroche doux", cle: prof.accroche })
+  );
+  bouton.addEventListener("click", () => {
+    etat.professeurOuvert = etat.professeurOuvert === prof.id ? null : prof.id;
+    rendreEquipe();
+    if (etat.professeurOuvert) $("#equipe-fiche").focus({ preventScroll: false });
+  });
+  const li = element("li");
+  li.append(bouton);
+  return li;
+}
+
+const grilleProfesseurs = (profs) => { const ul = element("ul", { classe: "equipe-grille" }); ul.append(...profs.map(carteProfesseur)); return ul; };
+
+/**
+ * Éducation, « L'équipe professorale » : les professeurs de « Ma classe » d'abord, puis toute l'équipe par étape.
+ * La fiche d'un professeur liste ses notions du catalogue (mode déterministe, zéro token).
+ */
+function rendreEquipe() {
+  rendreRecommandationEquipe();
+  const section = $("#equipe-professorale");
+  if (!section) return;
+  const profs = etat.equipe?.professeurs ?? [];
+  // L'écran gère l'attribut hidden (data-ecrans) ; data-vide masque la section tant qu'il n'y a rien à montrer.
+  const vide = !profs.length || !etat.registre || !etat.textes.titre;
+  section.toggleAttribute("data-vide", vide);
+  if (vide) return;
+  $("#equipe-mention").textContent = t(equipe.mentionImage(etat.equipe));
+  const groupes = $("#equipe-groupes");
+  groupes.replaceChildren();
+  const pourMoi = equipe.professeursDeLaClasse(profs, etat.classe);
+  if (pourMoi.length) groupes.append(element("h3", { classe: "equipe-groupe-titre", cle: "equipePourTaClasse" }), grilleProfesseurs(pourMoi));
+  const parEtape = (panneau) => panneau.append(...equipe.ETAPES.flatMap((etape) => {
+    const liste = profs.filter((p) => p.etape === etape);
+    return liste.length ? [element("h4", { classe: "equipe-groupe-titre", cle: `equipeEtape_${etape}` }), grilleProfesseurs(liste)] : [];
+  }));
+  if (pourMoi.length) {
+    groupes.append(accordeon({ id: "equipe-toute", niveauTitre: 3, titre: t("equipeTouteLEquipe"), detail: String(profs.length), remplir: parEtape }));
+  } else {
+    // Sans classe choisie, une étape par accordéon fermé : la section reste courte et les notions restent visibles.
+    groupes.append(...equipe.ETAPES.map((etape) => {
+      const liste = profs.filter((p) => p.etape === etape);
+      return liste.length ? accordeon({ id: `equipe-${etape}`, niveauTitre: 3, titre: t(`equipeEtape_${etape}`), detail: String(liste.length), remplir: (panneau) => panneau.append(grilleProfesseurs(liste)) }) : null;
+    }).filter(Boolean));
+  }
+  rendreFicheProfesseur(profs.find((p) => p.id === etat.professeurOuvert));
+}
+
+function rendreFicheProfesseur(prof) {
+  const fiche = $("#equipe-fiche");
+  fiche.hidden = !prof;
+  if (!prof) { fiche.replaceChildren(); return; }
+  const explorees = new Set(etat.progres.notions);
+  const notions = equipe.notionsDuProfesseur(prof, etat.registre.entrees);
+  const tete = element("div", { classe: "equipe-fiche-tete" });
+  const textes = element("div");
+  textes.append(
+    element("p", { classe: "pastille equipe-badge", cle: "equipeBadge" }),
+    element("h3", { texte: equipe.intitule(prof, etat.textes), attributs: { id: "equipe-fiche-titre" } }),
+    element("p", { cle: prof.accroche })
+  );
+  const fermer = element("button", { classe: "bouton-icone equipe-fermer", texte: "×", attributs: { type: "button", "aria-label": t("equipeFermer") } });
+  fermer.addEventListener("click", () => {
+    const id = etat.professeurOuvert;
+    etat.professeurOuvert = null;
+    rendreEquipe();
+    document.querySelector(`[data-professeur="${CSS.escape(id)}"]`)?.focus();
+  });
+  tete.append(element("img", { attributs: { src: prof.portrait, alt: "", width: "112", height: "112" } }), textes, fermer);
+  fiche.replaceChildren(tete);
+  if (!notions.length) {
+    fiche.append(element("p", { classe: "doux", cle: "equipeAucuneNotion" }));
+  } else {
+    fiche.append(element("p", { classe: "doux", texte: t("equipeNotions", { n: notions.length, m: notions.filter((n) => explorees.has(n.id)).length }) }));
+    const suivante = notions.find((n) => !explorees.has(n.id));
+    if (suivante) {
+      const bloc = element("div", { classe: "equipe-suggestion" });
+      const ul = element("ul", { classe: "liste-notions" });
+      ul.append(boutonNotion(suivante, explorees));
+      bloc.append(element("h4", { cle: "equipeSuggestion" }), ul);
+      fiche.append(bloc);
+    }
+    const matieres = [...new Set(notions.map((n) => n.matiere))].sort(ordreMatiere);
+    fiche.append(...matieres.map((matiere) => {
+      const liste = notions.filter((n) => n.matiere === matiere);
+      return accordeon({
+        id: `equipe-${prof.id}-${matiere}`, niveauTitre: 4, titre: t(`matiere_${matiere}`), ouvert: matieres.length === 1,
+        detail: t("exploreesSur", { n: liste.filter((n) => explorees.has(n.id)).length, m: liste.length }),
+        remplir: (panneau) => { const ul = element("ul", { classe: "liste-notions" }); ul.append(...liste.map((n) => boutonNotion(n, explorees))); panneau.append(ul); }
+      });
+    }));
+  }
+  if (etat.equipeIa.ia && etat.equipeIa.agents.includes(prof.id)) fiche.append(conversationProfesseur(prof));
+  else fiche.append(element("p", { classe: "equipe-bientot", cle: "equipeBientot" }));
+  for (const cartes of document.querySelectorAll("[data-professeur]")) cartes.setAttribute("aria-expanded", String(cartes.dataset.professeur === prof.id));
+}
+
+/*
+ * Équipe professorale, phase 1 (ADR 0047) : conversation avec un professeur numérique. L'historique reste dans le
+ * navigateur (stockage de l'élève, effaçable) ; seuls les derniers échanges sont renvoyés au Worker, qui ne garde rien.
+ */
+const CLE_EQUIPE = "kermiclab:equipe:";
+/** Clés des historiques de l'équipe présents dans une zone de stockage. */
+function clesEquipe(zone) {
+  const cles = [];
+  try { for (let i = 0; i < (zone?.length ?? 0); i += 1) { const k = zone.key(i); if (k?.startsWith(CLE_EQUIPE)) cles.push(k); } } catch { /* stockage bloqué */ }
+  return cles;
+}
+const MAX_MESSAGES_EQUIPE = 30;
+const PETITES_CLASSES_EQUIPE = ["CP", "CE1"];
+
+function lireConversation(id) {
+  try {
+    const l = JSON.parse(lireCle(stockage(), CLE_EQUIPE + id) ?? "[]");
+    return Array.isArray(l) ? l.filter((m) => m && (m.de === "eleve" || m.de === "professeur") && typeof m.texte === "string").slice(-MAX_MESSAGES_EQUIPE) : [];
+  } catch { return []; }
+}
+const ecrireConversation = (id, messages) => ecrireCle(stockage(), CLE_EQUIPE + id, JSON.stringify(messages.slice(-MAX_MESSAGES_EQUIPE)));
+
+/** Lit un texte avec la synthèse vocale du navigateur (un second clic pendant la lecture l'arrête). */
+function lireAVoixHaute(texte, lent = false) {
+  const synthese = window.speechSynthesis;
+  if (synthese.speaking) { synthese.cancel(); return; }
+  const enonce = new SpeechSynthesisUtterance(texte);
+  enonce.lang = etat.langue === "en" ? "en-GB" : "fr-FR";
+  enonce.rate = lent ? 0.85 : 1;
+  synthese.speak(enonce);
+}
+
+function conversationProfesseur(prof) {
+  const petit = prof.classes.every((c) => PETITES_CLASSES_EQUIPE.includes(c));
+  const maxSaisie = petit ? etat.equipeIa.saisieMaxPetits : 500;
+  const bloc = element("section", { classe: "equipe-conversation", attributs: { "aria-labelledby": "equipe-conversation-titre" } });
+  const fil = element("ol", { classe: "equipe-fil", attributs: { "aria-live": "polite" } });
+  const etatTexte = element("p", { classe: "doux equipe-etat", attributs: { role: "status" } });
+  const formulaire = element("form", { classe: "equipe-formulaire" });
+  const champ = element("textarea", { attributs: { id: "equipe-saisie", rows: "2", maxlength: String(maxSaisie), autocomplete: "off" } });
+  const envoyer = element("button", { classe: "bouton", cle: "equipeEnvoyer", attributs: { type: "submit" } });
+  formulaire.append(element("label", { classe: "visuellement-cache", cle: "equipeSaisie", attributs: { for: "equipe-saisie" } }), champ, envoyer);
+  const rapides = element("div", { classe: "equipe-rapides" });
+  let messages = lireConversation(prof.id);
+  let complementCourant = null;
+  let enCours = false;
+
+  const afficher = () => {
+    fil.replaceChildren(...messages.map((m, i) => {
+      const li = element("li", { classe: `equipe-message ${m.de}` });
+      li.append(element("span", { classe: "equipe-auteur", texte: m.de === "eleve" ? t("equipeToi") : equipe.intitule(prof, etat.textes) }));
+      const paragraphes = m.de === "professeur" ? m.texte.split(/\r?\n[\t ]*\r?\n+/).map((partie) => partie.trim()).filter(Boolean) : [m.texte];
+      li.append(...paragraphes.map((texte) => element("p", { texte })));
+      // Lecture à voix haute (phase 3) : synthèse vocale du navigateur, aucun appel réseau.
+      if (m.de === "professeur" && "speechSynthesis" in window) {
+        const ecouter = element("button", { classe: "lien-fleche equipe-ecouter", cle: "equipeEcouter", attributs: { type: "button" } });
+        ecouter.addEventListener("click", () => lireAVoixHaute(m.texte, petit));
+        li.append(ecouter);
+      }
+      const dernier = i === messages.length - 1 && m.de === "professeur";
+      const complement = dernier ? rendreComplementWebV2(complementCourant) : null;
+      if (complement) li.append(complement);
+      const notion = m.action?.type === "notion" ? etat.registre.trouver(m.action.id) : null;
+      if (notion) {
+        const b = element("button", { classe: "lien-fleche", texte: t("equipeOuvrirNotion", { titre: notion.titre }), attributs: { type: "button" } });
+        b.addEventListener("click", () => ouvrirNotion(notionParId(notion.id) ?? notion));
+        li.append(b);
+      }
+      const collegue = m.passageA ? etat.equipe?.professeurs.find((p) => p.id === m.passageA) : null;
+      if (collegue && dernier) {
+        const nom = equipe.intitule(collegue, etat.textes);
+        const b = element("button", { classe: "secondaire", texte: t("equipePasserA", { nom }), attributs: { type: "button" } });
+        b.addEventListener("click", () => {
+          // Passage confirmé par l'élève : seule la dernière question suit, préremplie chez le collègue.
+          const question = [...messages].reverse().find((x) => x.de === "eleve")?.texte ?? "";
+          etat.professeurOuvert = collegue.id;
+          rendreEquipe();
+          const saisie = $("#equipe-saisie");
+          if (saisie) { saisie.value = question.slice(0, Number(saisie.maxLength) || 500); saisie.focus(); }
+        });
+        li.append(element("p", { classe: "doux", texte: t("equipePassage", { nom }) }), b);
+      }
+      const web = rendreSourcesWeb(m.sourcesWeb);
+      if (web) li.append(web);
+      if (dernier && Array.isArray(m.choix) && m.choix.length) {
+        const choix = element("div", { classe: "equipe-choix" });
+        choix.append(...m.choix.map((c) => {
+          const b = element("button", { classe: "puce", texte: c, attributs: { type: "button" } });
+          b.addEventListener("click", () => poser(c));
+          return b;
+        }));
+        li.append(choix);
+      }
+      return li;
+    }));
+    effacer.hidden = !messages.length;
+  };
+
+  const poser = async (texte) => {
+    const question = String(texte ?? "").trim().slice(0, maxSaisie);
+    if (!question || enCours) return;
+    const jeton = jetonCompte();
+    if (!jeton) { etatTexte.textContent = t("equipeErreur_non-connecte"); return; }
+    enCours = true;
+    envoyer.disabled = true;
+    etatTexte.textContent = t("equipeReflechit");
+    const historique = messages.slice(-etat.equipeIa.historiqueMax * 2).map((m) => ({ de: m.de, texte: m.texte }));
+    messages = [...messages, { de: "eleve", texte: question }];
+    complementCourant = null;
+    afficher();
+    champ.value = "";
+    let statut = 0, donnees = null;
+    try {
+      const r = await fetch(urlApi("/api/equipe-professorale"), {
+        // Accès de recette de même origine ; ne transmet aucun cookie à une API sur une autre origine.
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
+        body: JSON.stringify({ agent: prof.id, langue: etat.langue, message: question, historique, notion: etat.notionCourante ?? "", ...progressionAPartager() })
+      });
+      statut = r.status;
+      try { donnees = await r.json(); } catch { donnees = null; }
+    } catch { statut = 0; }
+    enCours = false;
+    envoyer.disabled = false;
+    if (statut === 200 && typeof donnees?.reponse === "string") {
+      complementCourant = jeton === jetonCompte() && ["explication", "question", "indice", "correction"].includes(donnees.type)
+        ? donnees.complementV2 : null;
+      messages = [...messages, {
+        de: "professeur", texte: donnees.reponse.slice(0, 2000),
+        ...(Array.isArray(donnees.sourcesWeb) ? { sourcesWeb: donnees.sourcesWeb.slice(0, 4) } : {}),
+        ...(donnees.action?.type === "notion" && typeof donnees.action.id === "string" ? { action: { type: "notion", id: donnees.action.id } } : {}),
+        ...(typeof donnees.passageA === "string" ? { passageA: donnees.passageA } : {}),
+        ...(Array.isArray(donnees.choix) ? { choix: donnees.choix.filter((c) => typeof c === "string").slice(0, 4).map((c) => c.slice(0, 60)) } : {})
+      }];
+      ecrireConversation(prof.id, messages.map(({ sourcesWeb, ...message }) => message));
+      enregistrerFil(prof.id, [{ auteur: "moi", texte: question }, { auteur: prof.id, texte: donnees.reponse, audit: conversations.auditDeReponse(donnees, { agent: prof.id }) }]);
+      afficher();
+      etatTexte.textContent = Number.isInteger(donnees.quota?.restantes) ? t("equipeRestants", { n: donnees.quota.restantes }) : "";
+      return;
+    }
+    // Pas de réponse du professeur : la question ne reste pas dans l'historique, elle revient dans le champ.
+    messages = messages.slice(0, -1);
+    afficher();
+    if (statut !== 200 || donnees?.type !== "ressources") champ.value = question;
+    const code = donnees?.type === "ressources" ? "detresse" : donnees?.type === "refus" ? "inapproprie" : donnees?.erreur;
+    etatTexte.textContent = code === "detresse" ? t("equipeDetresse")
+      : etat.textes[`equipeErreur_${code}`] ? t(`equipeErreur_${code}`) : t("equipeErreur_reseau");
+  };
+
+  const effacer = element("button", { classe: "lien-fleche equipe-effacer", cle: "equipeEffacer", attributs: { type: "button" } });
+  effacer.addEventListener("click", () => {
+    messages = [];
+    complementCourant = null;
+    effacerCle(stockage(), CLE_EQUIPE + prof.id);
+    sauverConversations(conversations.effacerFil(etat.conversations, prof.id));
+    afficher();
+    champ.focus();
+  });
+  for (const [cle, demande] of [["equipeIndice", "equipeDemandeIndice"], ["equipeExemple", "equipeDemandeExemple"], ["equipeCompris", "equipeDemandeCompris"]]) {
+    const b = element("button", { classe: "puce", cle, attributs: { type: "button" } });
+    b.addEventListener("click", () => poser(t(demande)));
+    rapides.append(b);
+  }
+  formulaire.addEventListener("submit", (e) => { e.preventDefault(); poser(champ.value); });
+  champ.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); poser(champ.value); }
+  });
+  bloc.append(
+    element("h4", { cle: "equipeConversationTitre", attributs: { id: "equipe-conversation-titre" } }),
+    element("p", { classe: "doux petit", cle: "equipeAvertissement" }),
+    fil, rapides, formulaire, etatTexte, effacer
+  );
+  afficher();
+  return bloc;
 }
 
 /** Découverte d'une section ou d'une matière : enregistrée sans XP ni notification (aucun accomplissement inventé). */
@@ -5266,10 +7718,16 @@ function decouvrirEnSilence(type, id) {
  * Ouvre une notion depuis le tableau de bord (catalogue, reprise, suggestion, mini-lab) dans une bulle par-dessus
  * la page, sans l'ajouter au fil du chat ni appeler le chat (zéro token, comme le routage par mots-clés).
  */
-function ouvrirNotion(n) {
+function ouvrirNotion(n, { ancre = "" } = {}) {
+  // Navigation dans la bulle : la notion affichée rejoint l'historique du bouton « Retour ».
+  const bulleOuverte = $("#bulle-lab").open ? $("#bulle-lab").dataset.notion : null;
+  if (bulleOuverte && bulleOuverte !== n.id && !etat.retourBulle) historiqueBulle.push(bulleOuverte);
+  etat.retourBulle = false;
   etat.notionCourante = n.id;
   const type = etat.registre.typeDe(n.id) ?? "notion";
-  const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}`;
+  // Lot 3 : une source citée ouvre l'onglet et le passage exacts (« #onglet=…&bloc=… », lus par le gabarit).
+  const fragment = /^#onglet=[a-z-]{1,30}(?:&bloc=\d{1,3})?$/.test(ancre) ? ancre : "";
+  const url = `${etat.config.apiUrl}/maquettes/${encodeURIComponent(n.id)}?lang=${encodeURIComponent(etat.langue)}${fragment}`;
   ouvrirBulle(n, url);
   // Le temps passé dans la bulle est attribué à cette expérience jusqu'à sa fermeture.
   etat.moteur?.contexte({ section: sectionDe(etat.ecran), experience: `${type}:${n.id}` });
@@ -5285,33 +7743,95 @@ function ouvrirBulle(n, url) {
     : t("reprendreTitre");
   $("#bulle-contexte").textContent = contexte;
   $("#bulle-titre").textContent = n.titre;
-  $("#bulle-plein-ecran").href = url;
+  const labsAssocies = $("#bulle-labs-associes");
+  const cartes = labsDeNotion(n.id);
+  labsAssocies.replaceChildren(...cartes.map((labo) => element("a", {
+    classe: "lien-bouton",
+    texte: titreLabo(labo),
+    attributs: { href: labos.adresseLabo(labo.id) },
+  })));
+  labsAssocies.hidden = !cartes.length;
+  $("#bulle-plein-ecran").dataset.url = url;
+  rendreNavigationBulle(n);
   const cadre = $("#bulle-cadre");
   // Même origine que le chat : pas d'allow-same-origin, pour que la page reste isolée (comme dans le fil).
   cadre.title = n.titre;
   cadre.dataset.module = n.id;
   cadre.src = url;
   bulle.dataset.notion = n.id;
+  // Équipe professorale, phase 2 : le professeur qui couvre la notion (celui de « Ma classe » d'abord).
+  const notionRegistre = etat.registre.trouver(n.id);
+  const prof = notionRegistre && etat.equipe ? equipe.professeurDeLaNotion(etat.equipe.professeurs, notionRegistre, etat.classe) : null;
+  const boutonProf = $("#bulle-professeur");
+  boutonProf.hidden = !prof;
+  if (prof) {
+    boutonProf.dataset.professeur = prof.id;
+    boutonProf.setAttribute("aria-label", t("equipeDemanderA", { nom: equipe.intitule(prof, etat.textes) }));
+  }
   if (!bulle.open) bulle.showModal();
   $("#fermer-bulle").focus();
   void preparerEdition(n.id);
   void preparerRelecture(n);
 }
 
+/** Historique des notions ouvertes dans la bulle (bouton « Retour »), vidé à la fermeture. */
+const historiqueBulle = [];
+
+/**
+ * Navigation dans la bulle (sans nouvel onglet) : retour à la notion précédente, puis prérequis (« Avant ») et notions
+ * qui en dépendent (« Après »), d'après le catalogue chargé.
+ */
+function rendreNavigationBulle(n) {
+  const nav = $("#bulle-navigation");
+  const courante = notionParId(n.id);
+  const lien = (cle, cible) => {
+    const b = element("button", { classe: "puce puce-guide", texte: `${t(cle)} ${cible.titre}`, attributs: { type: "button", "data-bulle-vers": cible.id } });
+    b.addEventListener("click", () => ouvrirNotion(cible));
+    return b;
+  };
+  const elements = [];
+  const precedente = notionParId(historiqueBulle.at(-1));
+  if (precedente) {
+    const retour = element("button", { classe: "secondaire petit-bouton", texte: `← ${precedente.titre}`, attributs: { type: "button", id: "bulle-retour", "aria-label": t("bulleRetour", { titre: precedente.titre }) } });
+    retour.addEventListener("click", () => { historiqueBulle.pop(); etat.retourBulle = true; ouvrirNotion(precedente); });
+    elements.push(retour);
+  }
+  // La notion précédente a déjà son bouton « Retour » : pas de doublon dans « Avant » ni « Après ».
+  for (const id of (courante?.prerequis ?? []).filter((x) => x !== precedente?.id).slice(0, 2)) { const p = notionParId(id); if (p) elements.push(lien("bulleAvant", p)); }
+  for (const suite of etat.notions.filter((x) => (x.prerequis ?? []).includes(n.id) && x.id !== precedente?.id).slice(0, 2)) elements.push(lien("bulleApres", suite));
+  nav.replaceChildren(...elements);
+  nav.hidden = !elements.length;
+}
+
 function brancherBulle() {
+  $("#bulle-plein-ecran").addEventListener("click", (e) => {
+    const agrandie = $("#bulle-lab").classList.toggle("agrandie");
+    e.currentTarget.setAttribute("aria-pressed", String(agrandie));
+  });
   const bulle = $("#bulle-lab");
   brancherDialogue(bulle, $("#fermer-bulle"));
   // Fermée : on décharge la page pour arrêter ses animations et libérer la mémoire.
   bulle.addEventListener("close", () => {
     const id = bulle.dataset.notion;
+    historiqueBulle.length = 0;
+    bulle.classList.remove("agrandie");
+    $("#bulle-plein-ecran").setAttribute("aria-pressed", "false");
     $("#bulle-cadre").removeAttribute("src");
     fermerEdition();
     fermerRelecture();
     delete $("#bulle-cadre").dataset.module;
     delete bulle.dataset.notion;
-    etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
+    const labo = etat.vueLabo?.labo;
+    etat.moteur?.contexte({ section: sectionDe(etat.ecran), ...(etat.ecran === "labs" && labo ? { experience: `lab:${labo.id}` } : {}) });
     if (etat.ecran === "jeux") document.querySelector(`[data-jeu="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     if (etat.ecran === "progression") document.querySelector(`[data-trophee-module="${CSS.escape(id)}"] button, [data-experience="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  });
+  $("#bulle-professeur").addEventListener("click", () => {
+    const id = $("#bulle-professeur").dataset.professeur;
+    const notion = bulle.dataset.notion;
+    // Après la fermeture : le dialogue rend d'abord le focus, puis la fiche du professeur le prend.
+    bulle.addEventListener("close", () => setTimeout(() => ouvrirProfesseur(id, notion)), { once: true });
+    bulle.close();
   });
   $("#bulle-question").addEventListener("click", () => {
     bulle.addEventListener("close", ouvrirChat, { once: true });
@@ -5323,30 +7843,71 @@ function ouvrirCatalogue() { naviguer("education"); }
 
 /* ---------- Échanges avec l'API ---------- */
 
-async function envoyer(question, { dejaAffichee = false } = {}) {
+async function envoyer(question, { dejaAffichee = false, message = question, destinataires = null, mentionSeule = false } = {}) {
   if (etat.envoiEnCours) return;
   etat.envoiEnCours = true;
+  etat.liaDerniereErreur = null;
   document.body.classList.add("occupe");
   if (!dejaAffichee) ajouterQuestion(question);
   const attente = ajouterAttente();
+  const jetonResume = jetonCompte();
   const bouton = $("#formulaire button");
   bouton.disabled = true;
   $("#nouvelle-conversation").disabled = true;
   $("#nouvelle-conversation-accueil").disabled = true;
   try {
+    // « Présente-toi » adressé à un agent (ADR 0050 §9) : sa fiche répond, sans modèle ni appel au Worker.
+    const presente = agentAPresenter(message, destinataires);
+    if (presente) { attente.remove(); afficherPresentation(presente, question); return; }
+    // Priorité au catalogue, sauf mention explicite ou reprise du dernier échange avec Lia.
+    const contexte = contexteLiaCourant();
+    const webDemande = !mentionSeule && actionDeFilLia(message) === "web" && Boolean(jetonCompte());
+    const dejaTentee = Boolean(webDemande || liaIaPossible() && ((Array.isArray(destinataires) && destinataires.length) || (contexte?.tours.length && relanceLia(message)) || (actionDeFilLia(message) && (contexte?.notion || etat.filResumeLia?.tours.length))));
+    if (dejaTentee) {
+      const lia = await demanderLia(message, destinataires, mentionSeule);
+      if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
+    }
     const r = await fetch(`${etat.config.apiUrl}/api/chat`, {
       method: "POST",
       credentials: "include",
       headers: { "content-type": "application/json", ...enteteFamille() },
-      body: JSON.stringify({ message: question, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif })
+      // La notion ouverte sert seulement au repérage de Lia (« Et après ? », expédition) : un identifiant public.
+      body: JSON.stringify({ message, langue: etat.langue, utiliserLlm: etat.llmDisponible && etat.llmActif,
+        // Sprint « Lia et l'équipe » : agents et groupes mentionnés (identifiants publics du registre).
+        ...(Array.isArray(destinataires) && destinataires.length ? { destinataires } : {}),
+        ...(!mentionSeule && typeof etat.notionCourante === "string" && IDENTIFIANT_NOTION.test(etat.notionCourante) ? { notion: etat.notionCourante } : {}),
+        // Lia V3 : un profil adulte reçoit aussi les repères nationaux (« Le savais-tu ? »).
+        ...(lireCle(preferences(), CLE_LIA_ADULTE) === "true" ? { profil: "adulte" } : {}) })
     });
     const donnees = await r.json();
+    if (!dejaTentee && donnees.type === "hors-catalogue" && liaIaPossible()) {
+      const lia = await demanderLia(message, destinataires, mentionSeule);
+      if (lia) { attente.remove(); afficherReponseLia(question, lia); return; }
+    }
+    const notionCatalogue = donnees.type === "maquette" ? donnees.maquette?.id : null;
+    // Le catalogue fournit un identifiant public, pas un aller-retour à redistribuer.
+    etat.contexteLia = liaIaPossible() && etat.registre.typeDe(notionCatalogue) === "notion" && IDENTIFIANT_NOTION.test(notionCatalogue)
+      ? { jeton: jetonCompte(), notion: notionCatalogue, tours: [] } : null;
     attente.remove();
+    noterEchange(question, donnees);
+    if (donnees.type === "moderation") {
+      ajouterModeration(donnees);
+      return;
+    }
     const reussie = donnees.type === "reponse" || donnees.type === "maquette";
     ajouterReponse({
-      ...donnees, texte: donnees.texte ?? t("erreurReseau"),
+      // Mentions renvoyées validées par le Worker ; à défaut (ancienne version du Worker), celles envoyées, connues du registre.
+      ...donnees, texte: donnees.texte ?? t("erreurReseau"), equipeMentionnee: donnees.destinataires ?? mentionsEnvoyees(destinataires),
       horsCatalogue: donnees.type === "hors-catalogue", conversation: donnees.type === "conversation"
     });
+    if (!mentionSeule && liaIaPossible()) {
+      if (reussie && typeof donnees.texte === "string" && donnees.texte.trim()) {
+        const source = notionCatalogue ?? (Array.isArray(donnees.sources)
+          ? donnees.sources.find((s) => s?.type === "maquette")?.id : null);
+        retenirTourResumeLia(jetonResume, message, { etatTour: donnees.type === "maquette" ? "catalogue" : "traite",
+          reponse: donnees.texte, notion: typeof source === "string" && etat.registre.typeDe(source) === "notion" ? source : null });
+      } else if (!reussie) retenirTourResumeLia(jetonResume, message, { etatTour: "ouvert" });
+    }
     if (reussie) {
       appliquerResultat(progression.enregistrerQuestion(etat.progres));
       // Une page proposée par le chat est enregistrée selon son type au catalogue (notion ou jeu).
@@ -5355,6 +7916,7 @@ async function envoyer(question, { dejaAffichee = false } = {}) {
   } catch {
     attente.remove();
     ajouterErreur(question);
+    if (!mentionSeule && liaIaPossible()) retenirTourResumeLia(jetonResume, message, { etatTour: "ouvert" });
   } finally {
     bouton.disabled = false;
     $("#nouvelle-conversation").disabled = false;
@@ -5456,6 +8018,17 @@ async function chargerStatutLlm() {
     etat.cahiersIa.modele = typeof modele === "string" ? modele : "";
     etat.skills = statut.skills && typeof statut.skills === "object" ? statut.skills : {};
     etat.configurationServeur = statut.configuration && Array.isArray(statut.configuration.modules) ? statut.configuration : false;
+    const e = statut.equipe;
+    const entier = (v, min, max, defaut) => (Number.isInteger(v) ? Math.max(min, Math.min(max, v)) : defaut);
+    etat.equipeIa = {
+      ia: e?.ia === true,
+      agents: Array.isArray(e?.agents) ? e.agents.filter((id) => typeof id === "string").slice(0, 30) : [],
+      historiqueMax: entier(e?.historiqueMax, 0, 12, 0),
+      saisieMaxPetits: entier(e?.saisieMaxPetits, 40, 300, 120)
+    };
+    // Lia orchestratrice (ADR 0049) : disponible pour les comptes abonnés, quand « Utiliser l'IA » est coché.
+    etat.liaIa = { ia: statut.lia?.ia === true, agents: Array.isArray(statut.lia?.agents) ? statut.lia.agents.filter((id) => typeof id === "string").slice(0, 40) : [] };
+    rendreEquipe();
   } catch {
     etat.llmDisponible = false;
     etat.defiIa.ia = false;
@@ -5476,14 +8049,20 @@ function brancherDialogue(dialogue, boutonFermer) {
 }
 
 async function demarrer() {
-  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#progres"));
+  $(".pied").before($("#profil"), $("#apropos"), $("#compte"), $("#connexion-en-cours"), $("#famille"), $("#espace-famille"), $("#contributions"), $("#suivi"), $("#classes"), $("#eleves"), $("#defi"), $("#positionnement"), $("#conversations"), $("#progres"));
   capturerInvitationProf();
   etat.config = await chargerJson("config.json");
   ordonnerNavigation();
   initialiserSession();
   etat.trophees = trophees.charger(stockage());
   etat.evenements = evenements.charger(stockage());
+  etat.positionnement = positionnement.charger(stockage());
+  chargerConversations();
+  etat.suivi = suivi.charger(stockage());
+  etat.carnet = carnetModule.charger(stockage());
+  brancherOngletsDiscussions();
   brancherTrophees();
+  brancherMessagesLabos();
   brancherFichierProgression();
   appliquerTheme(lireCle(preferences(), CLE_THEME));
   void chargerCharte();
@@ -5499,9 +8078,13 @@ async function demarrer() {
   void chargerStatutLlm();
   $("#llm-actif").addEventListener("change", (e) => {
     etat.llmActif = e.currentTarget.checked;
+    if (!etat.llmActif) { etat.contexteLia = null; etat.filResumeLia = null; }
     ecrireCle(sessionPreferences(), CLE_LLM, String(etat.llmActif));
     rafraichirControleLlm();
   });
+  brancherAccessibilite();
+  $("#lia-adulte").checked = lireCle(preferences(), CLE_LIA_ADULTE) === "true";
+  $("#lia-adulte").addEventListener("change", (e) => ecrireCle(preferences(), CLE_LIA_ADULTE, String(e.currentTarget.checked)));
   $("#defi-ia-par-jour").addEventListener("change", (e) => {
     ecrireCle(preferences(), CLE_DEFI_IA, e.currentTarget.value);
     rafraichirReglageDefi();
@@ -5521,7 +8104,17 @@ async function demarrer() {
   $("#fermer-chat").addEventListener("click", () => fermerChat({ rendreFocus: true }));
   $("#nouvelle-conversation").addEventListener("click", nouvelleConversation);
   $("#plein-ecran-chat").addEventListener("click", () => basculerPleinEcran());
-  if (!etat.pseudo) demanderPseudo();
+  $("#ouvrir-conversations").addEventListener("click", () => { fermerChat({ rendreFocus: false }); naviguer("conversations"); });
+  const seuilMobile = window.matchMedia("(max-width: 720px)");
+  const boutonChat = $("#ouvrir-chat");
+  const repereChat = document.createComment("Raccourci Lia sur ordinateur");
+  boutonChat.before(repereChat);
+  const placerAide = () => {
+    if (seuilMobile.matches) $("#aide-mobile").prepend(boutonChat);
+    else repereChat.after(boutonChat);
+  };
+  seuilMobile.addEventListener("change", placerAide);
+  placerAide();
 
   // Comptes famille : rien n'est appelé côté Worker si la connexion est désactivée.
   initialiserDemo();
@@ -5537,8 +8130,6 @@ async function demarrer() {
   brancherTemps();
   brancherMetiers();
   brancherNavigation();
-  await chargerCatalogue();
-  void chargerParcours();
   $("#recherche-notion").addEventListener("input", rendreCatalogue);
   $("#recherche-jeu").addEventListener("input", rendreJeux);
   document.addEventListener("keydown", (e) => {
@@ -5550,35 +8141,79 @@ async function demarrer() {
   });
 
   const champ = $("#question");
+  const mentionsChat = brancherMentions(champ, optionsMentions());
+  etat.saisiesMentions.push(mentionsChat);
   const ajusterHauteur = () => { champ.style.height = "auto"; champ.style.height = `${Math.min(champ.scrollHeight, 160)}px`; };
   champ.addEventListener("input", ajusterHauteur);
   $("#formulaire").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = champ.value.trim();
     if (!q || etat.envoiEnCours) return;
+    const envoi = preparerEnvoi(q, mentionsChat);
     champ.value = "";
+    mentionsChat.reinitialiser();
     ajusterHauteur();
-    envoyer(q);
+    envoyer(envoi.affiche, envoi);
   });
   champ.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#formulaire").requestSubmit(); }
   });
 
-  // Accueil : la question part dans le même fil que le chat, incrusté sous le champ (le panneau flottant reste fermé).
+  // Discussions reprend le même fil que le chat flottant et garde la saisie sous les messages.
+  const mentionsAccueil = brancherMentions($("#question-accueil"), { ...optionsMentions(), bouton: $("#discussions-mention") });
+  etat.saisiesMentions.push(mentionsAccueil);
   $("#formulaire-accueil").addEventListener("submit", (e) => {
     e.preventDefault();
     const saisie = $("#question-accueil");
     const q = saisie.value.trim();
     if (!q || etat.envoiEnCours) return;
+    const envoi = preparerEnvoi(q, mentionsAccueil);
     saisie.value = "";
+    mentionsAccueil.reinitialiser();
     incrusterFil();
-    envoyer(q);
+    envoyer(envoi.affiche, envoi);
   });
   // En capture : le fil est en place avant que la puce n'envoie sa question.
   $("#puces-accueil").addEventListener("click", (e) => { if (e.target.closest(".puce") && !etat.envoiEnCours) incrusterFil(); }, { capture: true });
-  $("#nouvelle-conversation-accueil").addEventListener("click", nouvelleConversation);
+  $("#nouvelle-conversation-accueil").addEventListener("click", () => {
+    if (etat.envoiEnCours) return;
+    if (etat.agentImmersif) quitterImmersion();
+    incrusterFil();
+    nouvelleConversation();
+    etat.filOuvert = null;
+    $("#conversations").setAttribute("data-nouveau", "");
+    $("#question-accueil").value = "";
+    mentionsAccueil.reinitialiser();
+    rendreConversations();
+    $("#question-accueil").focus({ preventScroll: true });
+  });
+  $("#messagerie-retour").addEventListener("click", () => {
+    $("#conversations").setAttribute("data-liste-mobile", "");
+    ($("#conversations-corps .fil-entree") ?? $("#messagerie-ouvrir")).focus();
+  });
+  $("#messagerie-ouvrir").addEventListener("click", () => {
+    $("#conversations").removeAttribute("data-liste-mobile");
+    selectionnerOngletDiscussions();
+    $("#question-accueil").focus();
+  });
+  // Accueil → Discussions : la saisie prend le focus une fois l'onglet affiché.
+  $("#ouvrir-discussions").addEventListener("click", () => {
+    $("#conversations").removeAttribute("data-liste-mobile");
+    selectionnerOngletDiscussions();
+    requestAnimationFrame(() => $("#question-accueil").focus({ preventScroll: true }));
+  });
 
   $("#ouvrir-progres").addEventListener("click", ouvrirProgres);
+  $("#ouvrir-passeport").addEventListener("click", ouvrirPasseport);
+  $("#ouvrir-carnet").addEventListener("click", () => void ouvrirCarnet());
+  $("#modifier-carnet").addEventListener("click", () => void ouvrirCarnet({ edition: true }));
+  $("#annuler-carnet").addEventListener("click", () => void ouvrirCarnet());
+  $("#enregistrer-carnet").addEventListener("click", enregistrerCarnet);
+  $("#entretien-clara").addEventListener("click", () => void lancerEntretien());
+  $("#fermer-carnet").addEventListener("click", () => $("#carnet-orientation").close());
+  $("#imprimer-carnet").addEventListener("click", () => window.print());
+  $("#fermer-passeport").addEventListener("click", () => $("#passeport").close());
+  $("#imprimer-passeport").addEventListener("click", () => window.print());
 
   brancherIdees();
   const ideeDemandee = lireIdeeDepuisAdresse();
@@ -5604,7 +8239,6 @@ async function demarrer() {
     }
   });
 
-  afficherEcran(location.hash.slice(1), { focus: false });
   brancherAccordeonsFixes();
   brancherCahiers();
   brancherBulle();
@@ -5622,9 +8256,16 @@ async function demarrer() {
   } });
   $("#minilab-page").addEventListener("click", () => {
     const n = notionParId("trigo-cercle");
-    if (n) ouvrirNotion(n); else location.href = "cercle/";
+    if (n) ouvrirNotion(n); else location.hash = labos.adresseLabo("cercle");
   });
+  afficherEcran(location.hash.slice(1), { focus: false });
   rafraichirTableau();
+  void chargerLabs();
+  void chargerAgents();
+  await chargerCatalogue();
+  if (etat.ecran === "defi") ouvrirDefi();
+  if (etat.ecran === "positionnement") void ouvrirPositionnement();
+  void chargerParcours();
 }
 
 function ouvrirProgres() { naviguer("progression"); }
@@ -5786,7 +8427,13 @@ function changerMemoire(active) {
   if (active) document.cookie = profil.cookieMemoire({ securise: cookieSecurise() });
   else document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
   etat.memoire = active;
-  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  const fils = lireCle(ancien, conversations.CLE_STOCKAGE);
+  const actionsSuivi = lireCle(ancien, suivi.CLE_STOCKAGE);
+  const carnetSauve = lireCle(ancien, carnetModule.CLE_STOCKAGE);
+  for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE]) effacerCle(ancien, cle);
+  if (fils) ecrireCle(stockage(), conversations.CLE_STOCKAGE, fils);
+  if (actionsSuivi) ecrireCle(stockage(), suivi.CLE_STOCKAGE, actionsSuivi);
+  if (carnetSauve) ecrireCle(stockage(), carnetModule.CLE_STOCKAGE, carnetSauve);
   if (!active) effacerCle(preferences(), progression.CLE_STOCKAGE);
   sauverSession();
   if (cahiers) ecrireCle(stockage(), CLE_CAHIERS, cahiers);
@@ -5798,6 +8445,7 @@ function sauverSession() {
   progression.sauver(stockage(), etat.progres);
   trophees.sauver(stockage(), etat.trophees);
   evenements.sauver(stockage(), etat.evenements);
+  positionnement.sauver(stockage(), etat.positionnement);
 }
 
 function messageErreurPseudo(erreur) {
@@ -5808,13 +8456,13 @@ function demanderPseudo() {
   const dialogue = $("#dialogue-pseudo");
   $("#pseudo-reprise").hidden = !etat.reprise;
   $("#pseudo-memoriser").checked = etat.memoire || etat.reprise;
-  // Fenêtre obligatoire au premier lancement : Échap ne la ferme pas.
-  dialogue.addEventListener("cancel", (e) => e.preventDefault());
+  $("#pseudo").value = etat.pseudo ?? "";
   dialogue.showModal();
   $("#pseudo").focus();
 }
 
 function brancherProfil() {
+  $("#choisir-pseudo").addEventListener("click", demanderPseudo);
   $("#formulaire-pseudo").addEventListener("submit", (e) => {
     e.preventDefault();
     const champ = $("#pseudo");
@@ -5861,7 +8509,9 @@ function brancherProfil() {
     }
     document.cookie = profil.cookieEffacement({ securise: cookieSecurise() });
     for (const zone of [preferences(), (() => { try { return window.sessionStorage; } catch { return null; } })()]) {
-      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      for (const cle of [profil.CLE_PSEUDO, progression.CLE_STOCKAGE, trophees.CLE_STOCKAGE, evenements.CLE_STOCKAGE, positionnement.CLE_STOCKAGE, conversations.CLE_STOCKAGE, suivi.CLE_STOCKAGE, carnetModule.CLE_STOCKAGE, CLE_CAHIERS, compteLocal.CLE_COMPTE, compteLocal.CLE_SESSION]) effacerCle(zone, cle);
+      // Historiques de l'équipe professorale (un par professeur).
+      for (const cle of clesEquipe(zone)) effacerCle(zone, cle);
     }
     location.reload();
   });
@@ -5936,9 +8586,9 @@ function rafraichirTheme() {
 /** Les destinations de la navigation, puis les sous-écrans (rattachés à une destination). */
 const DESTINATIONS = ["accueil", "education", "labs", "metiers", "jeux", "progression", "profil"];
 /** « tableau-de-bord » n'est pas un écran : il ouvre l'une de ses vues (web/navigation.js, vueTableauDeBord). */
-const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "compte", "apropos", "connexion-en-cours"];
+const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours"];
 const PARENTS = {
-  defi: "education", apropos: "profil",
+  defi: "education", positionnement: "education", apropos: "profil",
   // Vues de « Mon tableau de bord » : l'entrée de navigation est marquée page courante quand l'une d'elles est affichée.
   ...Object.fromEntries(navigation.VUES_TABLEAU_DE_BORD.map((vue) => [vue, "tableau-de-bord"])),
 };
@@ -5954,7 +8604,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "navDiscussions", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -5971,7 +8621,8 @@ function resoudreTableauDeBord(cle) {
 }
 
 function afficherEcran(cle, { focus = true } = {}) {
-  const demande = resoudreTableauDeBord(ALIAS_ECRANS[cle] ?? cle);
+  const adresseLabo = labos.lireAdresseLabo(`#${cle}`);
+  const demande = resoudreTableauDeBord(adresseLabo ? "labs" : ALIAS_ECRANS[cle] ?? cle);
   const ecran = ECRANS.includes(demande) && (demande !== "contributions" || contributionsActives()) ? demande : "accueil";
   const changement = ecran !== etat.ecran;
   etat.ecran = ecran;
@@ -5997,11 +8648,30 @@ function afficherEcran(cle, { focus = true } = {}) {
   if (!$("#menu-espaces").hidden) rendreMenuEspaces();
   rafraichirEntete();
   etat.moteur?.contexte({ section: sectionDe(etat.ecran) });
+  if (ecran === "labs") {
+    void chargerLabsImportes();
+    afficherLabo(adresseLabo, { focus });
+  } else quitterLabo();
   decouvrirEnSilence("section", sectionDe(etat.ecran));
-  if (etat.ecran === "defi" && changement) ouvrirDefi();
+  if (changement && (ecran === "defi" || ecran === "positionnement")) {
+    if (etat.catalogueEnCours) {
+      $(`#${ecran}-corps`).replaceChildren(element("p", {
+        classe: "doux", cle: "catalogueChargement", attributs: { role: "status" }
+      }));
+    } else if (ecran === "defi") ouvrirDefi();
+    else void ouvrirPositionnement();
+  }
+  if (etat.ecran === "conversations") rendreConversations();
+  // Discussions (ADR 0050 §8) : la question est au centre ; le chat flottant se replie et son bouton s'efface.
+  if (etat.ecran === "conversations" && !$("#panneau-chat").hidden) fermerChat({ rendreFocus: false });
+  $("#ouvrir-chat").hidden = etat.ecran === "conversations";
   if (etat.ecran === "metiers" && changement) void ouvrirMetiers();
   if (etat.ecran !== "metiers") fermerVueMetiers();
-  if (etat.ecran === "progression") { rendreProgression(); if (changement) void preparerComptesSuivis(); }
+  if (etat.ecran === "progression") {
+    if (Object.keys(etat.trophees).some((id) => id.startsWith("lab-"))) void chargerLabsImportes();
+    rendreProgression();
+    if (changement) void preparerComptesSuivis();
+  }
   if (etat.ecran === "contributions" && changement) void ouvrirContributions();
   if (etat.ecran === "compte") rafraichirCompte();
   if (etat.ecran === "espace-famille" && changement) void ouvrirEspaceFamille();
@@ -6012,9 +8682,9 @@ function afficherEcran(cle, { focus = true } = {}) {
   if (etat.ecran === "profil" && changement && profActif()) remplirProfilProf();
   const ancre = ANCRES_ALIAS[cle] ? $(ANCRES_ALIAS[cle]) : null;
   if (ancre?.hidden && ancre.id === "ecran-cahiers") basculerAccordeonFixe(document.querySelector('[aria-controls="ecran-cahiers"]'), true);
-  if (focus) {
+  if (focus && !etat.vueLabo) {
     window.scrollTo({ top: 0, behavior: "instant" });
-    $("#salut").focus({ preventScroll: true });
+    $(ecran === "labs" ? "#labs-titre" : "#salut").focus({ preventScroll: true });
     if (ancre && !ancre.hidden) ancre.scrollIntoView({ block: "start", behavior: "instant" });
   }
 }
@@ -6070,7 +8740,7 @@ function ordonnerNavigation() {
 // Six destinations fixes ; au-delà, les entrées « Ma famille », « Contributions » et « Suivi » (affichées selon le compte
 // et le rôle) iraient sous 44 px à 320 px de large. Une seule visible : elle reste dans la barre. Deux ou plus : elles
 // passent dans le panneau « Plus », ouvert au-dessus de la barre.
-const NAV_MOBILE_EXTRAS = ["#nav-mobile-famille", "#nav-mobile-contributions", "#nav-mobile-suivi"];
+const NAV_MOBILE_EXTRAS = ["#nav-mobile-discussions", "#nav-mobile-famille", "#nav-mobile-contributions", "#nav-mobile-suivi"];
 
 function agencerNavMobile() {
   const barre = $(".nav-mobile");
@@ -6457,13 +9127,12 @@ function formaterDuree(ms) {
 }
 
 /**
- * Écouteurs de la navigation, branchés avant le chargement du catalogue : sur une connexion lente, « Se connecter »
- * et les onglets répondent tout de suite. L'écran de l'adresse est (ré)affiché une fois le démarrage terminé.
+ * La navigation et l'affichage du lien direct sont indépendants du chargement du catalogue.
  */
 function brancherNavigation() {
   const suivreAdresse = () => {
     const cle = location.hash.slice(1);
-    if (!cle || ECRANS.includes(ALIAS_ECRANS[cle] ?? cle)) afficherEcran(cle);
+    if (!cle || ECRANS.includes(ALIAS_ECRANS[cle] ?? cle) || labos.lireAdresseLabo(location.hash)) afficherEcran(cle);
   };
   window.addEventListener("popstate", suivreAdresse);
   window.addEventListener("hashchange", suivreAdresse);
@@ -6714,10 +9383,11 @@ function rendreDetailMetiers(actifs) {
     enfants.push(element("a", {
       classe: "bouton lab",
       cle: "labBusinessPlanAction",
-      attributs: { href: `labs/business-plan/?activite=${encodeURIComponent(scenarioBusinessPlan)}` },
+      attributs: { href: labos.adresseLabo("business-plan", { activite: scenarioBusinessPlan }) },
     }));
   }
   if (metier?.niveauAcces) enfants.push(element("p", { classe: "petit metiers-niveau-acces", texte: t("metiersNiveauMetier", { niveau: t(`metiersNiveau_${metier.niveauAcces}`) }) }));
+  for (const transition of metier?.transitions ?? []) enfants.push(element("p", { classe: `petit metiers-transition ${transition}`, cle: `metiersTransition_${transition}` }));
   if (metier?.correspondance === "proposition") enfants.push(element("p", { classe: "doux petit metiers-proposition", cle: "metiersMetierProposition" }));
   const disciplines = [...actifs.disciplines];
   enfants.push(element("div", { classe: "metiers-blocs" }));
@@ -6725,6 +9395,32 @@ function rendreDetailMetiers(actifs) {
   if (selection.type !== "metier" && selection.type !== "geste") blocs.append(bloc("metiersBlocMetiers", pastilles([...actifs.metiers], "metier", (id) => carte.metiers.get(id).nom)));
   blocs.append(bloc("metiersBlocDisciplines", pastilles(disciplines, "discipline", (id) => carte.disciplines.get(id).nom)));
   if (metier) blocs.append(bloc("metiersBlocGestes", pastilles(metier.gestes.map((g) => `${metier.id}::${g}`), "geste", (id) => id.split("::")[1])));
+  // Enquête BMO de France Travail (ADR 0045, lot 9) : perspectives de recrutement du groupe de métiers, France entière.
+  const perspectives = metier?.perspectives;
+  // API Marché du travail (lot 8) : tension de recrutement du code ROME, de 1 (très faible) à 5 (très élevée).
+  const tension = metier?.marche ? element("p", { classe: "petit metiers-tension", texte: t("metiersTension", { niveau: t(`metiersTension_${metier.marche.tension}`), periode: metier.marche.periode }) }) : null;
+  if (tension && !perspectives) blocs.append(bloc("metiersBlocPerspectives", tension, element("p", { classe: "doux petit", cle: "metiersTensionSource" })));
+  if (perspectives) {
+    const nombre = new Intl.NumberFormat(document.documentElement.lang || "fr").format(perspectives.projets);
+    blocs.append(bloc("metiersBlocPerspectives",
+      element("p", { classe: `metiers-palier ${perspectives.palier}`, cle: `metiersPalier_${perspectives.palier}` }),
+      element("p", { classe: "petit", texte: t("metiersPerspectivesChiffres", { annee: perspectives.annee, projets: nombre, difficile: perspectives.partDifficile, groupe: perspectives.groupe }) }),
+      ...(tension ? [tension] : []),
+      element("p", { classe: "doux petit", cle: "metiersPerspectivesPrudence" })));
+  }
+  // ROME 4.0 de France Travail (ADR 0045) : conditions de travail et métiers proches (mobilités).
+  const conditions = metier ? metiers.contextesParType(carte, metier) : [];
+  if (conditions.length) {
+    const liste = element("ul", { classe: "metiers-conditions" });
+    for (const { type, libelles } of conditions) {
+      const li = element("li");
+      li.append(element("strong", { texte: `${type} : ` }), document.createTextNode(libelles.join(" · ")));
+      liste.append(li);
+    }
+    blocs.append(bloc("metiersBlocConditions", liste));
+  }
+  const proches = (metier?.proches ?? []).filter((id) => carte.metiers.has(id));
+  if (proches.length) blocs.append(bloc("metiersBlocProches", pastilles(proches, "metier", (id) => carte.metiers.get(id).nom)));
   const savoirFaire = disciplines.flatMap((d) => carte.disciplines.get(d).savoirFaire);
   if (savoirFaire.length) {
     const liste = element("ul", { classe: "metiers-savoir-faire" });
@@ -6748,6 +9444,31 @@ function rendreDetailMetiers(actifs) {
     }
     listeNotions.append(li);
   }
+  // Un jour dans ce métier (ADR 0050, branche D) : chaque geste, un moment de la journée et une notion à pratiquer.
+  if (selection.type === "metier") {
+    // Notions du métier : celles du catalogue s'ouvrent ; les autres sont nommées seulement.
+    const candidates = notions.map((id) => {
+      const n = carte.notions.get(id);
+      const entree = etat.registre?.trouver(n.slug);
+      return { id: n.slug, titre: entree?.titre ?? n.titre, entree };
+    });
+    const journee = metiers.journeeMetier(metier, candidates);
+    if (journee.length) {
+      const liste = element("ol", { classe: "journee-metier" });
+      for (const j of journee) {
+        const li = element("li");
+        li.append(element("strong", { texte: t(`metiersMoment_${j.moment}`) }), element("span", { texte: ` ${j.geste}. ` }),
+          element("span", { classe: "doux", texte: t("metiersJourneeNotion", { titre: j.notion.titre }) }));
+        if (j.notion.entree) {
+          const pratiquer = element("button", { classe: "lien-fleche", cle: "metiersJourneePratiquer", attributs: { type: "button", "data-journee-notion": j.notion.id } });
+          pratiquer.addEventListener("click", () => ouvrirNotion(j.notion.entree, { ancre: "#onglet=application" }));
+          li.append(pratiquer);
+        }
+        liste.append(li);
+      }
+      blocs.append(bloc("metiersBlocJournee", liste, element("p", { classe: "doux petit", cle: "metiersJourneeNote" })));
+    }
+  }
   const propositions = disciplines.filter((d) => carte.disciplines.get(d).correspondance === "proposition").map((d) => carte.disciplines.get(d).nom);
   const blocNotions = bloc("metiersBlocNotions", notions.length ? listeNotions : element("p", { classe: "doux", cle: "metiersSansNotion" }));
   if (propositions.length) blocNotions.append(element("p", { classe: "doux petit metiers-proposition", texte: t("metiersProposition", { disciplines: propositions.join(", ") }) }));
@@ -6767,8 +9488,12 @@ function rendreDetailMetiers(actifs) {
     const scene = element("div", { classe: "metiers-graphe" });
     scene.append(canvas);
     const legende = element("p", { classe: "doux petit", texte: t("metiersGrapheAide", { notions: ensemble.centres.size, noeuds: ensemble.noeuds.size }) });
-    enfants.push(bloc("metiersBlocGraphe", legende, scene));
+    const panneau = element("details", { classe: "metiers-options" });
+    panneau.append(element("summary", { cle: "metiersBlocGraphe" }), legende, scene);
+    enfants.push(panneau);
     let pointe = null;
+    panneau.addEventListener("toggle", () => {
+    if (!panneau.open || !panneau.isConnected || espaceMetiers.vue) return;
     const vue = creerVueGraphe(canvas, local, {
       etat: () => ({ visibles: ensemble.noeuds, liens: ensemble.liens, chemin: new Set(), selection: pointe, couleurs: espaceMetiers.couleurs3d, entoures: centres, nommerNotions: true, nommerMicroskills: true }),
       onSelection: (i) => {
@@ -6780,6 +9505,7 @@ function rendreDetailMetiers(actifs) {
     });
     espaceMetiers.vue = vue;
     requestAnimationFrame(() => { if (espaceMetiers.vue === vue) vue.centrer(); });
+    });
   }
   zone.replaceChildren(...enfants);
 }
@@ -6936,14 +9662,21 @@ function rafraichirIaCahier() {
   $("#cahier-ia-etat").textContent = t(cle, { n: cahierIaRestantes(), modele: etat.cahiersIa.modele });
 }
 
+function rafraichirPresentationConstructeur() {
+  const type = constructeur.type;
+  $("#constructeur-titre").textContent = t(constructeur.enfant ? "efConstructeurTitre" : "constructeurTitre", {
+    type: t(`cahier_${type}`), prenom: constructeur.enfant?.prenom ?? ""
+  });
+  $("#constructeur-aide").textContent = t(`cahierConstructeur_${type}`);
+  $("#cahier-notions-aide").textContent = t(type === "brouillon" ? "cahierNotionsAideBrouillon" : "cahierNotionsAide", { n: MAX_NOTIONS_CAHIER });
+}
+
 function ouvrirConstructeur(type) {
   constructeur.type = type;
   basculerModeFamilleConstructeur();
-  $("#constructeur-titre").textContent = t(constructeur.enfant ? "efConstructeurTitre" : "constructeurTitre", { type: t(`cahier_${type}`), prenom: constructeur.enfant?.prenom ?? "" });
-  $("#constructeur-aide").textContent = t(`cahierConstructeur_${type}`);
+  rafraichirPresentationConstructeur();
   $("#cahier-titre").value = "";
   $("#cahier-titre").placeholder = t(`cahier_${type}`);
-  $("#cahier-notions-aide").textContent = t(type === "brouillon" ? "cahierNotionsAideBrouillon" : "cahierNotionsAide", { n: MAX_NOTIONS_CAHIER });
   $("#cahier-longueur").replaceChildren(...LONGUEURS_CAHIER.map((l) => option(l, t(`cahierLongueur_${l}`))));
   $("#cahier-longueur").value = "standard";
   $("#cahier-univers").replaceChildren(...UNIVERS_CAHIER.map((u) => option(u, t(`cahierUnivers_${u}`))));
@@ -7302,6 +10035,36 @@ function remplirNiveauxVacances() {
   if (niveaux.includes(avant)) $("#vacances-niveau").value = avant;
 }
 
+/* Calendrier scolaire (ADR 0044) : fichier statique du build, chargé à la première ouverture. La zone choisie ne sert
+   qu'à préremplir les dates, dans le navigateur ; elle n'est ni conservée ni envoyée. */
+const calendrierScolaire = { promesse: null, periodes: [] };
+function chargerCalendrierScolaire() {
+  calendrierScolaire.promesse ??= fetch("calendrier-scolaire.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { calendrierScolaire.periodes = d?.periodes ?? []; })
+    .catch(() => {});
+  return calendrierScolaire.promesse;
+}
+
+function remplirZonesVacances() {
+  const zones = vacances.zonesCalendrier(calendrierScolaire.periodes);
+  $("#vacances-zone").replaceChildren(option("", t("vacancesZoneChoix")), ...zones.map((z) => option(z, z)));
+  $("#vacances-zone").disabled = !zones.length;
+  $("#vacances-zone-periode").textContent = "";
+}
+
+function appliquerZoneVacances() {
+  const zone = $("#vacances-zone").value;
+  const p = zone ? vacances.prochainesVacances(calendrierScolaire.periodes, zone, progression.jourLocal()) : null;
+  $("#vacances-zone-periode").textContent = !zone ? "" : p
+    ? t("vacancesZonePeriode", { nom: p.nom, debut: dateLisible(p.debut), fin: dateLisible(p.fin) })
+    : t("vacancesZoneAucune");
+  if (!p) return;
+  $("#vacances-debut").value = p.debut;
+  $("#vacances-fin").value = p.fin;
+  actualiserReglagesVacances();
+}
+
 function ouvrirConstructeurVacances() {
   constructeurVacances.etape = "reglages";
   const choix = vacances.choixPossibles(etat.notions);
@@ -7313,6 +10076,8 @@ function ouvrirConstructeurVacances() {
   $("#vacances-fin").value = vacances.ajouterJours(jour, 27);
   $("#vacances-rythme").replaceChildren(...[3, 5, 7].map((n) => option(String(n), t("vacancesRythmeChoix", { n }))));
   $("#vacances-rythme").value = "5";
+  remplirZonesVacances();
+  void chargerCalendrierScolaire().then(() => { if ($("#vacances-reglages").hidden === false) remplirZonesVacances(); });
   $("#vacances-nom").value = "";
   $("#vacances-nom").placeholder = t("cahier_vacances");
   $("#vacances-reglages").hidden = false;
@@ -7379,6 +10144,7 @@ function creerCahierVacances() {
 
 function brancherVacances() {
   $("#vacances-matiere").addEventListener("change", () => { remplirNiveauxVacances(); actualiserReglagesVacances(); });
+  $("#vacances-zone").addEventListener("change", appliquerZoneVacances);
   for (const id of ["#vacances-niveau", "#vacances-debut", "#vacances-fin", "#vacances-rythme"]) $(id).addEventListener("change", actualiserReglagesVacances);
   brancherDialogue($("#constructeur-vacances"), $("#fermer-vacances"));
   // Cahier libre, sans planning : l'ancien constructeur (sections par notion, enrichissement IA possible) reste disponible.
@@ -7503,12 +10269,14 @@ function bouton(cle, icone, classe = "bouton") {
 function rafraichirTableau() {
   if (!etat.progres || !etat.textes.titre) return;
   const pseudo = etat.pseudo ?? "";
+  $("#choisir-pseudo").hidden = Boolean(pseudo);
   rafraichirEntete();
   const { niveau } = progression.niveau(etat.progres);
   document.querySelectorAll("[data-profil=initiale]").forEach((n) => { n.textContent = profil.initiale(pseudo); });
   document.querySelectorAll("[data-profil=pseudo]").forEach((n) => { n.textContent = pseudo || t("anonyme"); });
   document.querySelectorAll("[data-profil=niveau]").forEach((n) => { n.textContent = t("niveauLong", { n: niveau }); });
   rendreReprendre();
+  rendreMonCap();
   rendreSuggestion();
   rendreEntrees();
   rendreApercu();
@@ -7541,7 +10309,8 @@ function rendreJeux() {
   grille.replaceChildren();
   $("#jeux-compteur").textContent = jeux.length ? t("jeuxCompteur", { n: selection.length, m: jeux.length }) : "";
   $("#jeux-vide").hidden = selection.length > 0;
-  $("#jeux-vide").textContent = t(!etat.notions.length ? "catalogueIndisponible" : jeux.length ? "aucunJeu" : "jeuxIndisponibles");
+  $("#jeux-vide").textContent = t(etat.catalogueEnCours ? "catalogueChargement"
+    : !etat.notions.length ? "catalogueIndisponible" : jeux.length ? "aucunJeu" : "jeuxIndisponibles");
   for (const jeu of selection) {
     const carte = element("article", { classe: "carte jeu-carte" });
     if (jeu.categorie) carte.append(element("span", { classe: "etiquette-categorie", cle: `categorieJeu_${jeu.categorie}` }));
@@ -7604,14 +10373,42 @@ function rendreReprendre() {
 function recommandationCourante() {
   const derniere = notionParId(etat.progres?.derniereNotion);
   const jour = progression.jourLocal();
+  // Lot E2 : notions à travailler d'après le dernier test de positionnement, et preuves de chaque notion.
+  const dernier = [...(etat.positionnement?.tests ?? [])].filter((x) => x.termine).at(-1);
+  const classement = dernier ? positionnement.classer(dernier, posi.banque ?? null).notions : {};
   return recommandation.recommander({
     notions: etat.notions, matiere: derniere ? matiereDe(derniere) : undefined,
-    maitrise: (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour)
+    maitrise: (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour),
+    aTravailler: Object.keys(classement).filter((id) => classement[id] !== "acquis"),
+    preuves: (id) => evenements.confianceMaitrise(etat.evenements?.notions?.[id])
   });
+}
+
+/**
+ * « Pourquoi cette suggestion ? » (ADR 0050, lot E2) : la règle appliquée, la notion visée, l'état du prérequis et les
+ * preuves (exercices réussis, validations, aides) avec la confiance qui en découle, et la version de l'algorithme.
+ */
+function explicationReco(x) {
+  if (!x?.algorithme) return null;
+  const details = element("details", { classe: "explication-reco" });
+  details.append(element("summary", { cle: "recoPourquoi" }));
+  const dl = element("dl");
+  const ligne = (cle, valeur) => { if (valeur !== undefined && valeur !== null && valeur !== "") dl.append(element("dt", { cle }), element("dd", { texte: String(valeur) })); };
+  ligne("recoRegle", t(`recoRegle_${x.regle}`));
+  if (x.cible) ligne("recoCible", notionParId(x.cible)?.titre ?? x.cible);
+  if (x.etatPrerequis) ligne("recoEtatPrerequis", t(`maitrise_${x.etatPrerequis}`));
+  if (x.preuves) {
+    ligne("recoPreuves", t("recoPreuvesDetail", { reussis: x.preuves.reussis, validations: x.preuves.validations, aides: x.preuves.apresIndice }));
+    ligne("recoConfiance", t(`recoConfiance_${x.preuves.niveau}`));
+  }
+  ligne("recoAlgorithme", x.algorithme);
+  details.append(dl);
+  return details;
 }
 
 /** Raison affichée d'une recommandation, traduite (titres en liste naturelle, date lisible). */
 function texteRaison({ cle, variables }) {
+  if (cle === "recoLacune") return t(cle, variables);
   if (cle === "recoPrerequis") {
     const liste = new Intl.ListFormat(etat.langue, { type: "conjunction" }).format(variables.prerequis.map((p) => `« ${p} »`));
     return t(cle, { prerequis: liste });
@@ -7637,6 +10434,10 @@ function rendreSuggestion() {
   // Une seule prochaine action : la suggestion s'efface quand « Reprendre » est proposé.
   $("#suggestion").hidden = !$("#reprendre").hidden;
   zone.replaceChildren();
+  if (etat.catalogueEnCours) {
+    zone.append(element("p", { cle: "catalogueChargement", attributs: { role: "status" } }));
+    return;
+  }
   const reco = recommandationCourante();
   if (reco) {
     const revision = reco.raison.cle === "recoRevision";
@@ -7650,6 +10451,8 @@ function rendreSuggestion() {
     b.addEventListener("click", () => ouvrirNotion(reco.notion));
     encart.append(b);
     zone.append(encart, element("p", { classe: "doux petit", cle: "recoNote" }));
+    const explication = explicationReco(reco.explication);
+    if (explication) zone.append(explication);
     return;
   }
   const n = prochaineNotion();
@@ -7663,7 +10466,7 @@ function rendreSuggestion() {
   }
   zone.append(element("p", { texte: derniere
     ? t("suggestionRaisonSuite", { matiere: t(`matiere_${matiereDe(derniere)}`), titre: derniere.titre })
-    : t("suggestionRaisonDebut") }));
+    : (etat.langue === "fr" && n.resume) || t("suggestionRaisonDebut") }));
   const encart = element("div", { classe: "encart" });
   encart.append(element("span", { classe: "sur-titre", cle: "suggestionActivite" }), element("h3", { texte: n.titre }));
   const meta = element("p", { classe: "meta" });
@@ -7785,8 +10588,7 @@ function rendreApercu() {
 }
 
 /**
- * Écran d'arrivée unifié (ADR 0039 § 3) : trois chiffres clés et le journal des découvertes récentes. Comme l'aperçu,
- * rien n'apparaît avant une activité réelle (aucun zéro affiché à la première visite).
+ * Écran d'arrivée unifié (ADR 0039 § 3) : chiffres clés, activité des 30 derniers jours et découvertes récentes.
  */
 function rendreSyntheseAccueil(c = experiences.compteurs(etat.progres, etat.registre)) {
   const p = etat.progres;
@@ -7800,6 +10602,14 @@ function rendreSyntheseAccueil(c = experiences.compteurs(etat.progres, etat.regi
     $("#accueil-notions-aide").textContent = t("accueilNotionsAide", { total: etat.registre.deType("notion").length });
     $("#accueil-serie").textContent = t("accueilSerieValeur", { n: progression.serieCourante(p) });
     $("#accueil-serie-aide").textContent = t("accueilSerieAide", { n: p.serieMax });
+  }
+  const { xp30Jours, joursActifs30Jours, meilleureJournee30Jours } = progression.indicateurs(p);
+  $("#accueil-indicateurs").hidden = !joursActifs30Jours;
+  if (joursActifs30Jours) {
+    const format = new Intl.NumberFormat(etat.langue);
+    $("#accueil-xp-30-jours").textContent = format.format(xp30Jours);
+    $("#accueil-jours-actifs-30-jours").textContent = format.format(joursActifs30Jours);
+    $("#accueil-meilleure-journee-30-jours").textContent = format.format(meilleureJournee30Jours);
   }
   const recents = experiences.journalRecent(p, etat.registre, { max: 5 });
   $("#journal-accueil").hidden = !recents.length;
@@ -7830,6 +10640,8 @@ function jourRelatif(jour) {
 /* ---------- Progression : tableau de bord personnel, qui grandit avec l'usage ---------- */
 
 function rendreProgression() {
+  rendreHistoriquePositionnement();
+  rendreRadar();
   const p = etat.progres;
   if (!p || !etat.textes.titre) return;
   rendreProgressionSuivie();
@@ -7844,6 +10656,15 @@ function rendreProgression() {
   const vide = !tuiles.length && !p.xp && !Object.keys(etat.trophees).length;
   $("#progression-vide").hidden = !vide;
   $("#vue-ensemble").hidden = vide;
+  const suivante = !vide && !etat.compteSuivi ? recommandationCourante()?.notion ?? prochaineNotion() : null;
+  $("#progression-prochaine").hidden = !suivante;
+  const action = $("#progression-prochaine-action");
+  action.replaceChildren();
+  if (suivante) {
+    const lien = bouton("commencer", "i-lecture");
+    lien.addEventListener("click", () => ouvrirNotion(suivante));
+    action.append(element("p", { texte: suivante.titre }), lien);
+  }
   $("#compteurs").replaceChildren(...tuiles.map(([cle, valeur]) => {
     const d = element("div", { classe: "compteur", attributs: { "data-compteur": cle } });
     d.append(element("dt", { cle }), element("dd", { texte: String(valeur) }));
@@ -8145,6 +10966,8 @@ function afficherConfigurateurDefi() {
 
 /** Ouverture du défi : configurateur si l'IA peut préparer des défis inédits, sinon questions fixes avec la raison. */
 function ouvrirDefi() {
+  // Micro-quiz demandé depuis Mon cap (lot E3) : même écran, autres questions.
+  if (defi.demandeMicroQuiz) { defi.demandeMicroQuiz = false; void lancerMicroQuiz(); return; }
   ++defi.jeton;
   defi.index = 0; defi.bonnes = 0; defi.resultats = [];
   defi.source = "banque";
@@ -8310,6 +11133,7 @@ function repondreDefi(choix) {
 }
 
 function terminerDefi() {
+  if (defi.source === "micro-quiz") { terminerMicroQuiz(); return; }
   const resultat = progression.enregistrerDefi(etat.progres, defi.bonnes);
   appliquerResultat(resultat);
   const bloc = element("div", { classe: "resultat-defi" });
@@ -8327,6 +11151,898 @@ function terminerDefi() {
   bloc.append(actions);
   $("#defi-corps").replaceChildren(bloc);
   terminer.focus();
+}
+
+/* ---------- Accessibilité et boussole (ADR 0050, branche A) ---------- */
+
+const lectureFacilitee = () => lireCle(preferences(), CLE_LECTURE) === "true";
+const lecteurVocalActif = () => lireCle(preferences(), CLE_VOCAL) === "true" && "speechSynthesis" in globalThis;
+
+/** Lecture facilitée : espacements, interligne, police sans italique (style piloté par un attribut de <html>). */
+function appliquerLecture() {
+  document.documentElement.toggleAttribute("data-lecture-facilitee", lectureFacilitee());
+}
+
+function regler(cle, valeur) {
+  ecrireCle(preferences(), cle, String(valeur));
+  for (const [id, c] of [["lecture-facilitee", CLE_LECTURE], ["lecteur-vocal", CLE_VOCAL], ["boussole-lecture", CLE_LECTURE], ["boussole-vocal", CLE_VOCAL]]) {
+    const caseACocher = $(`#${id}`);
+    if (caseACocher && c === cle) caseACocher.checked = valeur;
+  }
+  appliquerLecture();
+}
+
+/**
+ * Lecteur vocal : un bouton « Écouter » sur les messages de Lia et des agents, si le réglage est actif. La synthèse est
+ * celle du navigateur (Web Speech API) : le texte ne quitte pas l'appareil.
+ */
+function boutonEcouter(texte) {
+  if (!lecteurVocalActif() || !texte) return null;
+  const b = element("button", { classe: "lien-bouton ecouter", cle: "ecouter", attributs: { type: "button", "aria-pressed": "false" } });
+  b.addEventListener("click", () => {
+    const synthese = globalThis.speechSynthesis;
+    if (b.getAttribute("aria-pressed") === "true") { synthese.cancel(); b.setAttribute("aria-pressed", "false"); b.textContent = t("ecouter"); return; }
+    synthese.cancel();
+    const phrase = new SpeechSynthesisUtterance(texte);
+    phrase.lang = etat.langue === "en" ? "en-GB" : "fr-FR";
+    phrase.rate = 0.95;
+    phrase.addEventListener("end", () => { b.setAttribute("aria-pressed", "false"); b.textContent = t("ecouter"); });
+    b.setAttribute("aria-pressed", "true");
+    b.textContent = t("ecouterArreter");
+    synthese.speak(phrase);
+  });
+  return b;
+}
+
+/** Boussole d'accueil : proposée tant qu'elle n'a pas été remplie ou remise à plus tard. */
+function rendreBoussole() {
+  const carte = $("#boussole");
+  if (!carte) return;
+  const etatBoussole = lireCle(preferences(), CLE_BOUSSOLE);
+  carte.hidden = Boolean(etatBoussole);
+  if (carte.hidden) return;
+  const classes = niveauxDuCatalogue();
+  $("#boussole-classe").replaceChildren(element("option", { cle: "boussoleClasseAucune", attributs: { value: "" } }),
+    ...classes.map((c) => element("option", { texte: t(`niveau_${c}`), attributs: { value: c, ...(etat.classe === c ? { selected: "" } : {}) } })));
+  $("#boussole-objectif").replaceChildren(...OBJECTIFS_BOUSSOLE.map((o) => element("option", { cle: `boussoleObjectif_${o}`, attributs: { value: o } })));
+  $("#boussole-lecture").checked = lectureFacilitee();
+  $("#boussole-vocal").checked = lireCle(preferences(), CLE_VOCAL) === "true";
+}
+
+/** Objectif choisi dans la boussole (ou null). */
+function objectifBoussole() {
+  try { const b = JSON.parse(lireCle(preferences(), CLE_BOUSSOLE) ?? "null"); return OBJECTIFS_BOUSSOLE.includes(b?.objectif) ? b.objectif : null; } catch { return null; }
+}
+
+function brancherAccessibilite() {
+  appliquerLecture();
+  $("#lecture-facilitee").checked = lectureFacilitee();
+  $("#lecteur-vocal").checked = lireCle(preferences(), CLE_VOCAL) === "true";
+  $("#lecteur-vocal").disabled = !("speechSynthesis" in globalThis);
+  $("#lecture-facilitee").addEventListener("change", (e) => regler(CLE_LECTURE, e.currentTarget.checked));
+  $("#lecteur-vocal").addEventListener("change", (e) => regler(CLE_VOCAL, e.currentTarget.checked));
+  $("#formulaire-boussole").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const classe = $("#boussole-classe").value;
+    if (classe) { etat.classe = classe; ecrireCle(preferences(), CLE_CLASSE, classe); }
+    regler(CLE_LECTURE, $("#boussole-lecture").checked);
+    regler(CLE_VOCAL, $("#boussole-vocal").checked);
+    ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: $("#boussole-objectif").value, jour: progression.jourLocal() }));
+    rendreBoussole();
+    rendreMonCap();
+    annoncerBoussole();
+  });
+  $("#boussole-plus-tard").addEventListener("click", () => { ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: null, jour: progression.jourLocal() })); rendreBoussole(); });
+}
+
+function annoncerBoussole() {
+  const objectif = objectifBoussole();
+  if (objectif) notifier(t(`boussoleMerci_${objectif}`), "🧭");
+}
+
+/* ---------- Micro-quiz de rétention (ADR 0050, lot E3) ---------- */
+
+/** Jalons déjà faits (J+1, J+7, J+30 après une validation), gardés comme la progression. */
+const faitsMicroQuiz = () => { try { return retention.normaliserFaits(JSON.parse(lireCle(stockage(), retention.CLE_STOCKAGE) ?? "{}")); } catch { return {}; } };
+
+/** Sélection du jour : révisions dues, jalons non faits, prérequis à consolider (recommandation « lacune »). */
+function selectionMicroQuiz() {
+  const jour = progression.jourLocal();
+  const reco = recommandationCourante();
+  return retention.selectionMicroQuiz({
+    notions: etat.evenements?.notions ?? {}, jour, faits: faitsMicroQuiz(),
+    revisions: evenements.revisionsDues(etat.evenements, jour, ProgressionJeux.cartesDues),
+    lacunes: reco?.raison?.cle === "recoLacune" ? [reco.notion.id] : []
+  });
+}
+
+/** Premier QCM publié d'une notion (onglet S'entraîner puis Défi), ou l'exercice demandé. */
+async function qcmDeNotion(notion, exercice) {
+  if (!contenusDefi.has(notion)) {
+    try { contenusDefi.set(notion, await chargerJson(`contenus/${encodeURIComponent(notion)}.json`)); } catch { contenusDefi.set(notion, null); }
+  }
+  const contenu = contenusDefi.get(notion);
+  if (exercice) return exerciceDuContenu(contenu, exercice);
+  for (const ref of ["app-1", "app-2", "app-3", "defi-1", "defi-2"]) { const ex = exerciceDuContenu(contenu, ref); if (ex) return ex; }
+  return null;
+}
+
+async function lancerMicroQuiz() {
+  const jeton = ++defi.jeton;
+  defi.index = 0; defi.bonnes = 0; defi.resultats = []; defi.source = "micro-quiz"; defi.raison = null;
+  const selection = selectionMicroQuiz();
+  const questions = [];
+  for (const item of selection) {
+    const ex = await qcmDeNotion(item.notion, item.exercice);
+    if (!ex) continue;
+    questions.push({
+      format: "qcm", notion: item.notion, titre: notionParId(item.notion)?.titre ?? item.notion, raisonMicroQuiz: item.raison,
+      ...(item.raison === "revision" ? { revision: { notion: item.notion, exercice: item.exercice } } : {}),
+      enonce: { texte: ex.question }, explication: { texte: ex.explication ?? "" }, choix: ex.choix.map((c) => ({ texte: c })), bonne: ex.bonne
+    });
+  }
+  if (jeton !== defi.jeton) return;
+  defi.selectionMicroQuiz = selection;
+  if (!questions.length) {
+    $("#defi-corps").replaceChildren(element("p", { classe: "doux", cle: "microQuizVide" }));
+    return;
+  }
+  defi.questions = questions;
+  defi.etape = "questions";
+  rendreQuestionDefi();
+  rafraichirDefiTextes();
+}
+
+function terminerMicroQuiz() {
+  ecrireCle(stockage(), retention.CLE_STOCKAGE, JSON.stringify(retention.marquerFaits(faitsMicroQuiz(), defi.selectionMicroQuiz ?? [], etat.evenements?.notions ?? {})));
+  const bloc = element("div", { classe: "resultat-defi" });
+  bloc.append(pointsDefi(), element("div", { classe: "score", texte: `${defi.bonnes}/${defi.questions.length}` }), element("p", { cle: "microQuizFin" }));
+  const terminer = element("button", { classe: "bouton", cle: "defiTerminer", attributs: { type: "button" } });
+  terminer.addEventListener("click", () => naviguer("accueil"));
+  bloc.append(terminer);
+  $("#defi-corps").replaceChildren(bloc);
+  rendreMonCap();
+  terminer.focus();
+}
+
+/** Lance le micro-quiz depuis Mon cap (écran du défi, sans consommer le défi du jour). */
+function ouvrirMicroQuiz() {
+  defi.demandeMicroQuiz = true;
+  if (etat.ecran === "defi") ouvrirDefi(); else naviguer("defi");
+}
+
+/* ---------- Radar et passeport (lot E3) ---------- */
+
+function rendreRadar() {
+  const zone = $("#radar-matieres");
+  if (!zone) return;
+  const jour = progression.jourLocal();
+  const radar = retention.radarMatieres(etat.notions, (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour).etat);
+  $("#bloc-radar").hidden = !radar.length;
+  if (!radar.length) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const forme = (balise, attributs) => { const n = document.createElementNS(ns, balise); for (const [k, v] of Object.entries(attributs)) n.setAttribute(k, v); return n; };
+  const resume = radar.map((m) => t("radarLigne", { matiere: t(`matiere_${m.matiere}`), maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours })).join(" ; ");
+  const contenu = [];
+  if (radar.length >= 3) {
+    const pts = retention.pointsRadar(radar);
+    const svg = forme("svg", { viewBox: "0 0 240 240", width: "240", height: "240", role: "img", "aria-label": resume, class: "radar-svg" });
+    for (const f of [0.25, 0.5, 0.75, 1]) svg.append(forme("circle", { cx: "120", cy: "120", r: String(90 * f), class: "radar-grille" }));
+    for (const p of pts) svg.append(forme("line", { x1: "120", y1: "120", x2: p.xAxe, y2: p.yAxe, class: "radar-axe" }));
+    svg.append(forme("polygon", { points: pts.map((p) => `${p.x},${p.y}`).join(" "), class: "radar-zone" }));
+    contenu.push(svg);
+  }
+  const liste = element("ul", { classe: "radar-liste" });
+  for (const m of radar) {
+    const li = element("li");
+    const barre = element("span", { classe: "radar-barre", attributs: { "aria-hidden": "true" } });
+    barre.style.setProperty("--part", `${Math.round(m.part * 100)}%`);
+    li.append(element("span", { texte: t(`matiere_${m.matiere}`) }), barre,
+      element("span", { classe: "doux petit", texte: t("radarLigneCourte", { maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours }) }));
+    liste.append(li);
+  }
+  contenu.push(liste);
+  zone.replaceChildren(...contenu);
+}
+
+function ouvrirPasseport() {
+  const p = retention.passeport({
+    badges: progression.avancementBadges(etat.progres).map((b) => ({ id: b.id, nom: `${b.icone} ${t(`badge_${b.id}`)}`, obtenu: b.obtenu })),
+    notions: etat.evenements?.notions ?? {}, titre: (id) => notionParId(id)?.titre ?? id
+  });
+  const corps = $("#passeport-corps");
+  const pseudo = etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null;
+  const badges = element("ul", { classe: "passeport-badges" });
+  for (const b of p.badges) badges.append(element("li", { texte: b.nom }));
+  const notions = element("ul", { classe: "passeport-notions" });
+  for (const n of p.notions) notions.append(element("li", { texte: t("passeportNotion", { titre: n.titre, n: n.validations, date: dateCourte(n.date) }) }));
+  // Export bilan (ADR 0050, branche F) : niveau, série et maîtrise par matière, imprimés avec le passeport.
+  const jour = progression.jourLocal();
+  const radar = retention.radarMatieres(etat.notions, (id) => evenements.maitriseNotion(etat.evenements?.notions?.[id], jour).etat);
+  const bilan = element("ul", { classe: "passeport-bilan" });
+  bilan.append(element("li", { texte: t("bilanNiveau", { niveau: progression.niveau(etat.progres).niveau, xp: etat.progres.xp ?? 0, serie: progression.serieCourante(etat.progres, jour) }) }),
+    ...radar.map((m) => element("li", { texte: t("radarLigne", { matiere: t(`matiere_${m.matiere}`), maitrisees: m.maitrisees + m.aRevoir, total: m.total, enCours: m.enCours }) })));
+  corps.replaceChildren(...[pseudo,
+    element("h3", { cle: "bilanTitre" }), bilan,
+    element("h3", { cle: "passeportBadges" }), p.badges.length ? badges : element("p", { classe: "doux", cle: "passeportAucunBadge" }),
+    element("h3", { cle: "passeportNotions" }), p.notions.length ? notions : element("p", { classe: "doux", cle: "passeportAucuneNotion" }),
+    element("p", { classe: "doux petit", texte: t("passeportNote", { date: dateCourte(progression.jourLocal()) }) })].filter(Boolean));
+  $("#passeport").showModal();
+}
+
+/**
+ * Carnet d'orientation (ADR 0050, branche D, rendu modifiable au §9) : objectif, goûts, matières préférées, métiers
+ * suivis et découverts, notes personnelles. Tout reste sur l'appareil ; seuls les choix guidés (codes) peuvent être
+ * partagés avec les agents, jamais les notes. Imprimable ; jamais une décision ni un pronostic.
+ */
+const carnetUi = { edition: false, brouillon: null, metiersSuivis: null };
+
+const nomMetier = (id) => espaceMetiers.carte?.metiers.get(id)?.nom ?? String(id).replace(/-/g, " ");
+const metiersSuivis = () => suivi.actives(etat.suivi ?? suivi.etatInitial()).filter((a) => a.type === "metier").map((a) => a.id);
+
+/** Carte des métiers (fichier statique du build), chargée une fois, sans rendre l'Espace Métiers. */
+async function chargerCarteMetiers() {
+  if (espaceMetiers.carte) return espaceMetiers.carte;
+  espaceMetiers.chargement ??= (async () => {
+    const [donnees, graphe] = await Promise.all([fetch("metiers.json"), fetch("referentiel-graphe.json")].map(async (r) => {
+      const reponse = await r;
+      if (!reponse.ok) throw new Error(String(reponse.status));
+      return reponse.json();
+    }));
+    espaceMetiers.carte = metiers.preparerCarte(donnees);
+    espaceMetiers.graphe = grapheRef.decompacter(graphe);
+    espaceMetiers.couleurs3d = couleursGraphe(grapheRef.indicateurs(espaceMetiers.graphe).disciplines.map((d) => d.discipline));
+  })();
+  try { await espaceMetiers.chargement; } catch { espaceMetiers.chargement = null; }
+  return espaceMetiers.carte;
+}
+
+/** Enregistre le carnet (et l'objectif dans la boussole, une seule valeur pour les deux). */
+function sauverCarnet(c) {
+  etat.carnet = carnetModule.normaliser(c);
+  carnetModule.sauver(stockage(), etat.carnet);
+  if (etat.carnet.objectif) ecrireCle(preferences(), CLE_BOUSSOLE, JSON.stringify({ objectif: etat.carnet.objectif, jour: progression.jourLocal() }));
+  rendreMonCap();
+}
+
+/** Suivre ou ne plus suivre un métier (actions de web/suivi.js, source unique des métiers suivis). */
+function suivreMetier(id, suivre) {
+  const action = { type: "metier", id };
+  sauverSuivi(suivre ? suivi.accepter(etat.suivi, action, { agent: "orientation", jour: progression.jourLocal() }) : suivi.retirer(etat.suivi, action));
+}
+
+async function ouvrirCarnet({ edition = false } = {}) {
+  await chargerCarteMetiers();
+  etat.carnet ??= carnetModule.charger(stockage());
+  carnetUi.edition = edition;
+  carnetUi.brouillon = carnetModule.normaliser({ ...etat.carnet, objectif: etat.carnet.objectif ?? objectifBoussole() });
+  carnetUi.metiersSuivis = metiersSuivis();
+  rendreCarnet();
+  if (!$("#carnet-orientation").open) $("#carnet-orientation").showModal();
+}
+
+function rendreCarnet() {
+  const c = carnetUi.brouillon;
+  const decouverts = etatLia().metiers ?? [];
+  const suivis = carnetUi.metiersSuivis;
+  $("#carnet-actions-lecture").hidden = carnetUi.edition;
+  $("#carnet-actions-edition").hidden = !carnetUi.edition;
+  $("#carnet-orientation").classList.toggle("en-edition", carnetUi.edition);
+  const liste = (ids, action) => {
+    const ul = element("ul", { classe: "carnet-liste" });
+    for (const id of ids) {
+      const li = element("li", { attributs: { "data-carnet-metier": id } });
+      li.append(element("span", { texte: nomMetier(id) }));
+      if (action) li.append(action(id));
+      ul.append(li);
+    }
+    return ul;
+  };
+  const puces = (champ, codes, libelle) => {
+    const zone = element("div", { classe: "puces carnet-puces", attributs: { role: "group" } });
+    for (const code of codes) {
+      const choisi = c[champ].includes(code);
+      if (!carnetUi.edition && !choisi) continue;
+      const b = element(carnetUi.edition ? "button" : "span", { classe: `puce${choisi ? " choisie" : ""}`, texte: libelle(code),
+        attributs: carnetUi.edition ? { type: "button", "aria-pressed": String(choisi), [`data-carnet-${champ}`]: code } : {} });
+      if (carnetUi.edition) b.addEventListener("click", () => { carnetUi.brouillon = carnetModule.basculer(carnetUi.brouillon, champ, code); rendreCarnet(); });
+      zone.append(b);
+    }
+    return zone.childElementCount ? zone : element("p", { classe: "doux", cle: "carnetRienChoisi" });
+  };
+  const blocs = [etat.pseudo ? element("p", { classe: "passeport-nom", texte: etat.pseudo }) : null];
+  // Objectif
+  blocs.push(element("h3", { cle: "carnetObjectif" }));
+  if (carnetUi.edition) {
+    const choix = element("select", { attributs: { id: "carnet-objectif", "aria-label": t("carnetObjectif") } });
+    choix.append(option("", t("carnetObjectifAucun")), ...carnetModule.OBJECTIFS.map((o) => option(o, t(`boussoleObjectif_${o}`))));
+    choix.value = c.objectif ?? "";
+    choix.addEventListener("change", () => { carnetUi.brouillon = carnetModule.normaliser({ ...carnetUi.brouillon, objectif: choix.value || null }); });
+    blocs.push(choix);
+  } else blocs.push(c.objectif ? element("p", { texte: t(`monCapObjectif_${c.objectif}`) }) : element("p", { classe: "doux", cle: "carnetRienChoisi" }));
+  // Goûts et matières
+  blocs.push(element("h3", { cle: "carnetGouts" }), puces("gouts", Object.keys(carnetModule.GOUTS), (g) => t(`gout_${g}`)));
+  blocs.push(element("h3", { cle: "carnetMatieres" }), puces("matieres", carnetModule.MATIERES_CARNET, (m) => t(`matiere_${m}`)));
+  // Métiers suivis
+  blocs.push(element("h3", { cle: "carnetSuivis" }));
+  if (suivis.length) blocs.push(liste(suivis, carnetUi.edition ? (id) => {
+    const b = element("button", { classe: "secondaire petit-bouton", cle: "carnetRetirer", attributs: { type: "button", "data-carnet-retirer": id } });
+    b.addEventListener("click", () => { carnetUi.metiersSuivis = carnetUi.metiersSuivis.filter((x) => x !== id); rendreCarnet(); });
+    return b;
+  } : null));
+  else blocs.push(element("p", { classe: "doux", cle: "carnetAucunSuivi" }));
+  if (carnetUi.edition) {
+    const champ = element("input", { attributs: { type: "search", id: "carnet-recherche-metier", list: "carnet-metiers-liste", maxlength: "80", "aria-label": t("carnetAjouterMetier"), placeholder: t("carnetAjouterMetier") } });
+    const options = element("datalist", { attributs: { id: "carnet-metiers-liste" } });
+    for (const m of espaceMetiers.carte?.metiers.values() ?? []) options.append(element("option", { attributs: { value: m.nom } }));
+    const ajouter = element("button", { classe: "secondaire petit-bouton", cle: "carnetAjouter", attributs: { type: "button", id: "carnet-ajouter-metier" } });
+    ajouter.addEventListener("click", () => {
+      const cherche = champ.value.trim().toLowerCase();
+      const m = [...(espaceMetiers.carte?.metiers.values() ?? [])].find((x) => x.nom.toLowerCase() === cherche);
+      if (!m) { champ.setCustomValidity(t("carnetMetierInconnu")); champ.reportValidity(); return; }
+      champ.setCustomValidity("");
+      if (!carnetUi.metiersSuivis.includes(m.id)) carnetUi.metiersSuivis = [...carnetUi.metiersSuivis, m.id];
+      rendreCarnet();
+      $("#carnet-recherche-metier")?.focus();
+    });
+    const ligne = element("div", { classe: "actions-ligne carnet-ajout" });
+    ligne.append(champ, options, ajouter);
+    blocs.push(ligne);
+  }
+  // Métiers découverts
+  blocs.push(element("h3", { cle: "carnetDecouverts" }));
+  const aDecouvrir = decouverts.slice(-20).filter((id) => !suivis.includes(id));
+  if (aDecouvrir.length) blocs.push(liste(aDecouvrir, carnetUi.edition ? (id) => {
+    const b = element("button", { classe: "secondaire petit-bouton", cle: "carnetSuivre", attributs: { type: "button", "data-carnet-suivre": id } });
+    b.addEventListener("click", () => { carnetUi.metiersSuivis = [...carnetUi.metiersSuivis, id]; rendreCarnet(); });
+    return b;
+  } : null));
+  else blocs.push(element("p", { classe: "doux", cle: "carnetAucunDecouvert" }));
+  // Notes personnelles (sur l'appareil seulement)
+  blocs.push(element("h3", { cle: "carnetNotes" }));
+  if (carnetUi.edition) {
+    const zone = element("textarea", { attributs: { id: "carnet-notes", rows: "4", maxlength: String(carnetModule.MAX_NOTES), "aria-describedby": "carnet-notes-aide" } });
+    zone.value = c.notes;
+    const aide = element("p", { classe: "doux petit", attributs: { id: "carnet-notes-aide" } });
+    const majAide = () => { aide.textContent = t("carnetNotesAide", { n: zone.value.length, max: carnetModule.MAX_NOTES }); };
+    zone.addEventListener("input", () => { carnetUi.brouillon = carnetModule.normaliser({ ...carnetUi.brouillon, notes: zone.value }); majAide(); });
+    majAide();
+    blocs.push(zone, aide);
+  } else blocs.push(c.notes ? element("p", { classe: "carnet-notes", texte: c.notes }) : element("p", { classe: "doux", cle: "carnetAucuneNote" }));
+  blocs.push(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }),
+    element("p", { classe: "doux petit", texte: t("carnetNote", { date: dateCourte(progression.jourLocal()) }) }));
+  $("#carnet-corps").replaceChildren(...blocs.filter(Boolean));
+}
+
+/* ---------- Entretien guidé avec Clara (ADR 0050 §9) : sans modèle, il remplit le carnet ---------- */
+
+async function lancerEntretien() {
+  if ($("#carnet-orientation").open) $("#carnet-orientation").close();
+  await chargerCarteMetiers();
+  etat.carnet ??= carnetModule.charger(stockage());
+  etat.entretien = { carnet: carnetModule.normaliser(etat.carnet), etape: entretien.ETAPES[0].id };
+  entrerImmersion("orientation");
+  incrusterFil();
+  const { li, bulle } = creerMessage({ agent: "orientation" });
+  bulle.append(element("p", { classe: "texte", cle: "entretienAccueil" }));
+  defiler(li);
+  poserEtape(etat.entretien.etape);
+}
+
+/** Libellé d'un choix d'étape (goûts, matières, façons de travailler). */
+const libelleChoix = (etape, code) => (etape.champ === "matieres" ? t(`matiere_${code}`) : t(Object.hasOwn(carnetModule.GOUTS, code) ? `gout_${code}` : `entretienChoix_${code}`));
+
+function poserEtape(id) {
+  const etape = entretien.ETAPES.find((e) => e.id === id);
+  const { li, bulle } = creerMessage({ agent: "orientation" });
+  li.dataset.etapeEntretien = id;
+  bulle.append(element("p", { classe: "texte", cle: `entretienQ_${id}` }));
+  const choisis = new Set();
+  const zone = element("div", { classe: "puces entretien-choix", attributs: { role: "group", "aria-label": t(`entretienQ_${id}`) } });
+  const continuer = element("button", { classe: "bouton petit-bouton", cle: "entretienContinuer", attributs: { type: "button", "data-entretien-continuer": id } });
+  const passer = element("button", { classe: "secondaire petit-bouton", cle: "entretienPasser", attributs: { type: "button" } });
+  const repondre = () => {
+    for (const b of zone.querySelectorAll("button")) b.disabled = true;
+    continuer.remove(); passer.remove();
+    const reponses = [...choisis];
+    if (reponses.length) ajouterQuestion(reponses.map((c) => libelleChoix(etape, c)).join(", "));
+    etat.entretien.carnet = entretien.appliquer(etat.entretien.carnet, id, reponses);
+    const apres = entretien.suivante(id);
+    if (apres) { etat.entretien.etape = apres; poserEtape(apres); } else finirEntretien();
+  };
+  for (const code of etape.choix) {
+    const b = element("button", { classe: "puce", texte: libelleChoix(etape, code), attributs: { type: "button", "aria-pressed": "false", "data-entretien-choix": code } });
+    b.addEventListener("click", () => {
+      if (!etape.max) { choisis.clear(); choisis.add(code); repondre(); return; }
+      if (choisis.has(code)) choisis.delete(code); else if (choisis.size < etape.max) choisis.add(code);
+      for (const x of zone.querySelectorAll("button")) x.setAttribute("aria-pressed", String(choisis.has(x.dataset.entretienChoix)));
+    });
+    zone.append(b);
+  }
+  bulle.append(zone);
+  if (etape.max) bulle.append(element("p", { classe: "doux petit", texte: t("entretienMax", { n: etape.max }) }));
+  const actions = element("div", { classe: "actions-ligne" });
+  continuer.addEventListener("click", repondre);
+  passer.addEventListener("click", () => { choisis.clear(); repondre(); });
+  actions.append(...(etape.max ? [continuer] : []), passer);
+  bulle.append(actions);
+  defiler(li);
+}
+
+function finirEntretien() {
+  const c = etat.entretien.carnet;
+  sauverCarnet(c);
+  const pistes = carnetModule.pistesMetiers(espaceMetiers.carte, c, { exclure: metiersSuivis() });
+  const { li, bulle } = creerMessage({ agent: "orientation" });
+  li.dataset.entretienFin = "";
+  const resume = [
+    c.gouts.length ? t("entretienResumeGouts", { liste: c.gouts.map((g) => t(`gout_${g}`).toLowerCase()).join(", ") }) : "",
+    c.matieres.length ? t("entretienResumeMatieres", { liste: c.matieres.map((m) => t(`matiere_${m}`)).join(", ") }) : ""
+  ].filter(Boolean).join(" ");
+  bulle.append(element("p", { classe: "texte", texte: resume || t("entretienResumeVide") }));
+  if (pistes.length) {
+    bulle.append(element("p", { classe: "texte", cle: "entretienPistes" }));
+    const ul = element("ul", { classe: "carnet-liste entretien-pistes" });
+    for (const id of pistes) {
+      const ligne = element("li", { attributs: { "data-piste": id } });
+      const suivre = element("button", { classe: "secondaire petit-bouton", cle: "carnetSuivre", attributs: { type: "button" } });
+      suivre.addEventListener("click", () => { suivreMetier(id, true); suivre.disabled = true; suivre.textContent = t("entretienSuivi"); });
+      ligne.append(element("span", { texte: nomMetier(id) }), suivre);
+      ul.append(ligne);
+    }
+    bulle.append(ul);
+  }
+  bulle.append(element("p", { classe: "rappel-orientation", cle: "liaRappelOrientation" }));
+  const actions = element("div", { classe: "actions-ligne" });
+  const carnetBouton = element("button", { classe: "bouton petit-bouton", cle: "entretienOuvrirCarnet", attributs: { type: "button", id: "entretien-ouvrir-carnet" } });
+  carnetBouton.addEventListener("click", () => void ouvrirCarnet());
+  actions.append(carnetBouton);
+  // Avec l'IA de Lia : l'avis de Clara, à partir des choix du carnet (jamais des notes).
+  if (liaIaPossible()) actions.append(puceAgent("orientation", t("entretienAvis")));
+  bulle.append(actions);
+  defiler(li);
+  enregistrerFil("orientation", [{ auteur: "moi", texte: t("entretienJournal") }, { auteur: "orientation", texte: [resume, pistes.map(nomMetier).join(", ")].filter(Boolean).join(" ") }]);
+  etat.entretien = null;
+}
+
+/** Enregistre la modification : carnet, puis métiers suivis ajoutés ou retirés (actions de suivi). */
+function enregistrerCarnet() {
+  const avant = new Set(metiersSuivis());
+  const apres = new Set(carnetUi.metiersSuivis);
+  for (const id of apres) if (!avant.has(id)) suivreMetier(id, true);
+  for (const id of avant) if (!apres.has(id)) suivreMetier(id, false);
+  sauverCarnet(carnetUi.brouillon);
+  notifier(t("carnetEnregistre"), "📒");
+  void ouvrirCarnet();
+}
+
+/* ---------- Tests de positionnement (ADR 0048) ---------- */
+
+/** État de l'écran : banque chargée à la demande, cible en cours de réglage, test affiché, contenus et questions IA en cache. */
+const posi = { banque: null, chargement: null, cible: null, duree: "standard", test: null, contenus: new Map(), ia: new Map(), resultat: null };
+const CIBLE_VIDE = () => ({ matieres: [], classes: [], disciplines: [], metiers: [], notions: [] });
+const CLASSES_POSITIONNEMENT = ["CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e", "4e", "3e", "seconde", "premiere", "terminale"];
+const METHODE_QCM = Object.freeze({ id: "catalogue-qcm", version: 1, mode: "deterministic" });
+
+const libelleClasse = (c) => (["seconde", "premiere", "terminale"].includes(c) ? t(`niveau_${c}`) : c);
+
+/** Libellés lisibles d'une cible (matières, classes, disciplines, métiers, notions), pour les résumés et les cartes. */
+function libellesCible(cible, noms = {}) {
+  const b = posi.banque;
+  const nom = (type, id) => noms[type]?.find((x) => x.id === id)?.nom ?? b?.[type]?.[id]?.nom ?? b?.notions?.[id]?.titre ?? id;
+  return [
+    ...cible.matieres.map((m) => t(`matiere_${m}`)), ...cible.classes.map(libelleClasse),
+    ...cible.disciplines.map((d) => nom("disciplines", d)), ...cible.metiers.map((m) => nom("metiers", m)),
+    ...cible.notions.map((n) => noms.notions?.find((x) => x.id === n)?.nom ?? b?.notions?.[n]?.titre ?? n)
+  ];
+}
+
+async function chargerBanquePositionnement() {
+  if (posi.banque) return posi.banque;
+  posi.chargement ??= chargerJson("positionnement.json").then((b) => { posi.banque = b; return b; }).finally(() => { posi.chargement = null; });
+  return posi.chargement;
+}
+
+async function contenuPositionnement(id) {
+  if (!posi.contenus.has(id)) {
+    try { posi.contenus.set(id, await chargerJson(`contenus/${encodeURIComponent(id)}.json`)); } catch { posi.contenus.set(id, null); }
+  }
+  return posi.contenus.get(id);
+}
+
+function sauverPositionnement(etatSuivant) {
+  etat.positionnement = etatSuivant;
+  positionnement.sauver(stockage(), etat.positionnement);
+  rendreMonCap();
+}
+
+/** Ouvre l'écran (depuis la navigation, l'accueil ou une carte de Lia) ; `cible` préremplit le configurateur. */
+function ouvrirPositionnementAvec(cible) {
+  posi.cible = { ...CIBLE_VIDE(), ...(cible ?? {}) };
+  posi.test = null;
+  if (etat.ecran === "positionnement") void ouvrirPositionnement(); else naviguer("positionnement");
+}
+
+async function ouvrirPositionnement() {
+  const corps = $("#positionnement-corps");
+  corps.replaceChildren(element("p", { classe: "doux", cle: "chargement", attributs: { role: "status" } }));
+  try { await chargerBanquePositionnement(); } catch {
+    corps.replaceChildren(element("p", { classe: "doux", cle: "positionnementIndisponible" }));
+    return;
+  }
+  const enCours = positionnement.testEnCours(etat.positionnement);
+  if (posi.test && !posi.test.termine) { void questionPositionnement(); return; }
+  if (!posi.cible && enCours) { posi.test = enCours; void questionPositionnement(); return; }
+  posi.cible ??= CIBLE_VIDE();
+  configurateurPositionnement();
+}
+
+/** Bloc de consentement : stockage sur l'appareil par défaut, synchronisation chiffrée seulement si acceptée. */
+function blocConsentement() {
+  const bloc = element("details", { classe: "positionnement-donnees" });
+  bloc.append(element("summary", { cle: "positionnementDonneesTitre" }),
+    element("p", { cle: "positionnementDonneesLocal" }), element("p", { cle: "positionnementCgu" }), element("p", { classe: "doux petit", cle: "positionnementMineurs" }));
+  const c = etat.positionnement.consentement;
+  const etiquette = element("label", { classe: "case-memoire" });
+  const caseSynchro = element("input", { attributs: { type: "checkbox", id: "positionnement-synchro" } });
+  caseSynchro.checked = c.synchro;
+  etiquette.append(caseSynchro, element("span", { cle: "positionnementSynchroLabel" }));
+  caseSynchro.addEventListener("change", () => {
+    sauverPositionnement(caseSynchro.checked
+      ? positionnement.consentir(etat.positionnement, { synchro: true, jour: progression.jourLocal() })
+      : positionnement.retirerSynchro(etat.positionnement));
+    etatConsentement.textContent = t(caseSynchro.checked ? "positionnementSynchroOui" : "positionnementSynchroNon");
+  });
+  const etatConsentement = element("p", { classe: "doux petit", texte: t(c.synchro ? "positionnementSynchroOui" : "positionnementSynchroNon"), attributs: { "aria-live": "polite" } });
+  bloc.append(etiquette, etatConsentement);
+  return bloc;
+}
+
+function configurateurPositionnement() {
+  const b = posi.banque;
+  const corps = $("#positionnement-corps");
+  const cible = posi.cible;
+  const puceCible = (type, id, texte) => {
+    const actif = cible[type].includes(id);
+    const bouton = element("button", { classe: "puce-niveau", texte, attributs: { type: "button", "aria-pressed": String(actif), "data-cible": `${type}:${id}` } });
+    bouton.addEventListener("click", () => {
+      cible[type] = actif ? cible[type].filter((x) => x !== id) : [...cible[type], id].slice(0, positionnement.MAX_CIBLES);
+      configurateurPositionnement();
+    });
+    return bouton;
+  };
+  const groupe = (cle, puces) => {
+    const g = element("fieldset", { classe: "positionnement-groupe" });
+    g.append(element("legend", { cle }));
+    const zone = element("div", { classe: "puces-niveaux" });
+    zone.append(...puces);
+    g.append(zone);
+    return g;
+  };
+  const matieres = [...new Set(Object.values(b.notions).map((n) => n.matiere))].sort((x, y) => t(`matiere_${x}`).localeCompare(t(`matiere_${y}`)));
+  // Métiers et disciplines : recherche dans la liste du référentiel, puis ajout comme cible.
+  const recherche = element("div", { classe: "positionnement-recherche" });
+  const champ = element("input", { attributs: { type: "search", id: "positionnement-recherche", list: "positionnement-options", autocomplete: "off", "aria-label": t("positionnementRechercheAria") } });
+  champ.placeholder = t("positionnementRecherche");
+  const options = element("datalist", { attributs: { id: "positionnement-options" } });
+  const entrees = [
+    ...Object.entries(b.disciplines).map(([id, d]) => ["disciplines", id, d.nom]),
+    ...Object.entries(b.metiers).map(([id, m]) => ["metiers", id, m.nom])
+  ];
+  for (const [, , nom] of entrees) options.append(element("option", { attributs: { value: nom } }));
+  const ajouter = element("button", { classe: "secondaire petit-bouton", cle: "positionnementAjouter", attributs: { type: "button" } });
+  ajouter.addEventListener("click", () => {
+    const trouve = entrees.find(([, , nom]) => nom.toLowerCase() === champ.value.trim().toLowerCase());
+    if (!trouve) { champ.setCustomValidity(t("positionnementInconnu")); champ.reportValidity(); return; }
+    const [type, id] = trouve;
+    if (!cible[type].includes(id)) cible[type] = [...cible[type], id].slice(0, positionnement.MAX_CIBLES);
+    configurateurPositionnement();
+  });
+  champ.addEventListener("input", () => champ.setCustomValidity(""));
+  recherche.append(champ, options, ajouter);
+  const choisis = element("div", { classe: "puces-niveaux positionnement-choisis" });
+  for (const type of ["disciplines", "metiers", "notions"]) {
+    for (const id of cible[type]) choisis.append(puceCible(type, id, `${libellesCible({ ...CIBLE_VIDE(), [type]: [id] })[0]} ×`));
+  }
+  // Durée et résumé : nombre de notions ciblées, et plan en plusieurs sessions si nécessaire.
+  const durees = element("div", { classe: "puces-niveaux", attributs: { role: "radiogroup", "aria-label": t("positionnementDuree") } });
+  for (const d of Object.keys(positionnement.DUREES)) {
+    const bouton = element("button", { classe: "puce-niveau", texte: t(`positionnementDuree_${d}`, { n: positionnement.DUREES[d] }), attributs: { type: "button", role: "radio", "aria-checked": String(posi.duree === d), "data-duree": d } });
+    bouton.addEventListener("click", () => { posi.duree = d; configurateurPositionnement(); });
+    durees.append(bouton);
+  }
+  const notions = positionnement.notionsDeCible(b, cible);
+  const { plan, ecartees } = positionnement.planifier(b, cible, posi.duree, { id: "apercu", jour: progression.jourLocal() });
+  const resume = element("p", { classe: "positionnement-resume", attributs: { role: "status", "aria-live": "polite" } });
+  resume.textContent = !notions.length ? t("positionnementResumeVide")
+    : plan.sessions.length > 1 ? t("positionnementResumePlan", { n: notions.length, k: plan.sessions.length }) + (ecartees ? ` ${t("positionnementEcartees", { n: ecartees })}` : "")
+      : t("positionnementResumeSession", { n: notions.length });
+  const commencer = element("button", { classe: "bouton", cle: plan.sessions.length > 1 ? "positionnementCommencerPlan" : "positionnementCommencer", attributs: { type: "button", id: "positionnement-commencer" } });
+  commencer.disabled = !notions.length;
+  commencer.addEventListener("click", () => demarrerPositionnement());
+  const intro = element("p", { classe: "doux", cle: "positionnementConfigIntro" });
+  corps.replaceChildren(intro,
+    groupe("positionnementMatieres", matieres.map((m) => puceCible("matieres", m, t(`matiere_${m}`)))),
+    groupe("positionnementClasses", CLASSES_POSITIONNEMENT.map((c) => puceCible("classes", c, libelleClasse(c)))),
+    groupe("positionnementMetiers", [recherche, choisis]),
+    groupe("positionnementDuree", [durees]),
+    resume, commencer, blocConsentement());
+}
+
+function demarrerPositionnement() {
+  const jour = progression.jourLocal();
+  const id = `p${Date.now().toString(36)}`;
+  const { plan } = positionnement.planifier(posi.banque, posi.cible, posi.duree, { id, jour });
+  let etatSuivant = etat.positionnement;
+  if (plan.sessions.length > 1) etatSuivant = positionnement.enregistrerPlan(etatSuivant, plan);
+  const session = plan.sessions[0];
+  posi.test = positionnement.creerTest({ id: `${id}-1`, jour, cible: posi.cible, duree: posi.duree, notions: session.notions, plan: plan.sessions.length > 1 ? id : null });
+  sauverPositionnement(positionnement.enregistrerTest(etatSuivant, posi.test));
+  posi.cible = null;
+  void questionPositionnement();
+}
+
+/** Question IA (complément du catalogue) : un défi de la notion, demandé une fois puis gardé en mémoire ; null sinon. */
+async function questionIaPositionnement(notion) {
+  if (!etat.llmDisponible || !etat.llmActif) return null;
+  if (!posi.ia.has(notion)) {
+    posi.ia.set(notion, []);
+    try {
+      const r = await fetch(`${etat.config.apiUrl}/api/defi`, {
+        method: "POST", credentials: "include", headers: { "content-type": "application/json", ...enteteFamille() },
+        body: JSON.stringify({ langue: etat.langue, usage: "positionnement", notion, utiliserLlm: true })
+      });
+      const d = await r.json();
+      if (d.source === "ia" && Array.isArray(d.defis)) posi.ia.set(notion, d.defis.filter((x) => x.notion === notion && Array.isArray(x.choix) && Number.isInteger(x.bonne)));
+    } catch { console.error("positionnement : question IA indisponible"); }
+  }
+  return posi.ia.get(notion).shift() ?? null;
+}
+
+async function questionPositionnement() {
+  const test = posi.test;
+  const corps = $("#positionnement-corps");
+  const q = positionnement.prochaine(test, posi.banque);
+  if (!q) { terminerPositionnement(); return; }
+  let question = null, source = "catalogue", exercice = q.exercice;
+  if (q.exercice) {
+    const contenu = await contenuPositionnement(q.notion);
+    const ex = positionnement.exerciceParRef(contenu, q.exercice);
+    if (ex) question = ex;
+  } else {
+    const ia = await questionIaPositionnement(q.notion);
+    if (ia) {
+      question = { type: "qcm", question: ia.enonce, choix: ia.choix, bonne: ia.bonne, explication: ia.explication };
+      source = "ia";
+      exercice = `ia-${test.items.filter((i) => i.source === "ia").length + 1}`;
+    }
+  }
+  if (posi.test !== test) return;
+  if (!question) {
+    // Notion impossible à évaluer (ni exercice, ni IA) : notée « non évaluée », on passe à la suite.
+    posi.test = positionnement.repondre(test, { notion: q.notion, exercice: null, source: "aucune", juste: null });
+    sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+    void questionPositionnement();
+    return;
+  }
+  const notion = posi.banque.notions[q.notion];
+  const haut = element("div", { classe: "defi-haut" });
+  haut.append(element("span", { classe: "pastille", cle: `positionnementEtape_${q.etape}` }),
+    element("span", { classe: "doux petit math", texte: t("positionnementProgression", { n: test.items.length + 1, m: positionnement.DUREES[test.duree] }) }));
+  const etiquette = element("p", { classe: "defi-etiquette doux petit", texte: `${t(`matiere_${notion.matiere}`)} · ${notion.titre}` });
+  if (source === "ia") etiquette.append(element("span", { classe: "pastille pastille-proposition", cle: "positionnementIa" }));
+  const enonce = element("p", { classe: "defi-question", texte: String(question.question), attributs: { id: "positionnement-question" } });
+  const retour = element("div", { attributs: { id: "positionnement-retour", "aria-live": "assertive" } });
+  const noter = (juste, explication) => {
+    posi.test = positionnement.repondre(posi.test, { notion: q.notion, exercice, source, juste });
+    sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+    const bloc = element("div", { classe: `retour-defi ${juste ? "juste" : "faux"}` });
+    bloc.append(element("strong", { cle: juste ? "defiJuste" : "defiFaux" }), element("span", { texte: explication ?? "" }));
+    const suite = element("div", { classe: "defi-suite" });
+    const arreter = element("button", { classe: "bouton secondaire-bouton", cle: "positionnementArreter", attributs: { type: "button" } });
+    arreter.addEventListener("click", terminerPositionnement);
+    const suivant = element("button", { classe: "bouton", cle: "defiSuivante", attributs: { type: "button", id: "positionnement-suivant" } });
+    suivant.addEventListener("click", () => void questionPositionnement());
+    suite.append(arreter, suivant);
+    retour.replaceChildren(bloc, suite);
+    suivant.focus();
+  };
+  let saisie;
+  if (question.type === "qcm") {
+    saisie = element("div", { classe: "reponses", attributs: { role: "group", "aria-labelledby": "positionnement-question" } });
+    question.choix.forEach((c, i) => {
+      const bouton = element("button", { classe: "reponse", attributs: { type: "button", "data-choix": String(i) } });
+      bouton.append(element("span", { classe: "lettre", texte: "ABCDEF"[i], attributs: { "aria-hidden": "true" } }), element("span", { texte: String(c) }));
+      bouton.addEventListener("click", () => {
+        const r = corrigerCritere({ method: METHODE_QCM }, { type: "qcm", choix: question.choix, bonne: question.bonne }, { responseState: "provided", value: i });
+        const juste = r.outcome === "success";
+        saisie.querySelectorAll(".reponse").forEach((x, j) => { x.disabled = true; x.classList.add(j === question.bonne ? "juste" : j === i ? "faux" : "estompee"); });
+        noter(juste, question.explication);
+      });
+      saisie.append(bouton);
+    });
+  } else {
+    saisie = element("form", { classe: "jeu-lia-nombre" });
+    const champ = element("input", { attributs: { type: "text", inputmode: "decimal", autocomplete: "off", maxlength: "40", "aria-label": t("guideReponseNombre") } });
+    const valider = element("button", { classe: "bouton petit-bouton", cle: "guideValider", attributs: { type: "submit" } });
+    const aide = element("p", { classe: "doux petit", attributs: { "aria-live": "polite" } });
+    saisie.append(champ, ...(typeof question.unite === "string" ? [element("span", { classe: "doux", texte: question.unite })] : []), valider, aide);
+    saisie.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const valeur = champ.value.trim();
+      const r = corrigerCritere({ method: METHODE_NOMBRE }, { type: "nombre", reponse: question.reponse, tolerance: question.tolerance, fractionIrreductible: question.fractionIrreductible === true },
+        { responseState: valeur ? "provided" : "empty", value: valeur });
+      if (r.outcome !== "success" && r.outcome !== "failure") { aide.textContent = t("guideNombreIllisible"); return; }
+      champ.disabled = true; valider.disabled = true;
+      const juste = r.outcome === "success";
+      const attendu = `${String(question.reponse).replace(".", etat.langue === "fr" ? "," : ".")}${typeof question.unite === "string" ? ` ${question.unite}` : ""}`;
+      noter(juste, `${juste ? "" : `${t("positionnementReponseAttendue", { reponse: attendu })} `}${question.solution ?? ""}`.trim());
+    });
+  }
+  corps.replaceChildren(haut, etiquette, enonce, saisie, retour);
+  corps.querySelector(".reponse, .jeu-lia-nombre input")?.focus();
+}
+
+function terminerPositionnement() {
+  posi.test = positionnement.terminer(posi.test);
+  sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+  actualiserLia();
+  resultatsPositionnement(posi.test);
+}
+
+/** Carte de positionnement : synthèse par matière, notions par état, plan de travail, sources (pages des questions). */
+function resultatsPositionnement(test) {
+  const b = posi.banque;
+  const r = positionnement.classer(test, b);
+  const corps = $("#positionnement-corps");
+  const bloc = element("div", { classe: "positionnement-resultat" });
+  bloc.append(element("h3", { cle: "positionnementCarte" }), element("p", { classe: "score", texte: `${r.justes}/${r.total}` }));
+  const matieres = element("ul", { classe: "positionnement-matieres" });
+  for (const [m, n] of Object.entries(r.parMatiere)) {
+    const total = n.acquis + n.fragile + n["a-travailler"];
+    const li = element("li");
+    const barre = element("span", { classe: "positionnement-barre", attributs: { "aria-hidden": "true" } });
+    for (const e of positionnement.ETATS) if (n[e]) barre.append(element("span", { classe: `etat-${e}`, attributs: { style: `flex: ${n[e]}` } }));
+    li.append(element("strong", { texte: t(`matiere_${m}`) }), barre,
+      element("span", { classe: "doux petit", texte: t("positionnementCompte", { acquis: n.acquis, fragile: n.fragile, travailler: n["a-travailler"], total }) }));
+    matieres.append(li);
+  }
+  bloc.append(matieres);
+  const notion = (id) => {
+    const bouton = element("button", { classe: "puce puce-guide", texte: b.notions[id]?.titre ?? id, attributs: { type: "button", "data-guide-notion": id } });
+    bouton.addEventListener("click", () => ouvrirNotion(notionParId(id) ?? { id, titre: b.notions[id]?.titre ?? id }));
+    return bouton;
+  };
+  for (const e of positionnement.ETATS) {
+    const ids = Object.keys(r.notions).filter((id) => r.notions[id] === e);
+    if (!ids.length) continue;
+    const zone = element("div", { classe: "puces" });
+    zone.append(...ids.map(notion));
+    bloc.append(element("h4", { cle: `positionnementEtat_${e}` }), zone);
+  }
+  if (r.plan.length) {
+    bloc.append(element("h4", { cle: "positionnementPlanTravail" }));
+    const ol = element("ol", { classe: "positionnement-plan" });
+    for (const id of r.plan.slice(0, 8)) { const li = element("li"); li.append(notion(id)); ol.append(li); }
+    const suivre = element("button", { classe: "bouton secondaire-bouton", cle: "positionnementSuivrePlan", attributs: { type: "button", id: "positionnement-suivre" } });
+    suivre.addEventListener("click", () => {
+      const etapes = r.plan.slice(0, lia.MAX_ETAPES).map((id) => ({ id }));
+      modifierLia((x) => lia.suivre(x, { cible: etapes.at(-1), etapes }));
+      suivre.disabled = true;
+      notifier(t("positionnementPlanSuivi"), "🧭");
+    });
+    bloc.append(ol, suivre);
+  }
+  // Sources : les pages d'où viennent les questions ; les questions IA sont signalées comme telles.
+  const pages = [...new Set(test.items.filter((i) => i.source === "catalogue").map((i) => i.notion))];
+  const sources = element("footer", { classe: "references-guide" });
+  const details = element("details", { classe: "details-sources" });
+  details.append(element("summary", { texte: `${t("guideSources")} (${pages.length})` }));
+  const liste = element("ul");
+  for (const id of pages) {
+    const li = element("li");
+    const lien = element("a", { texte: b.notions[id]?.titre ?? id, attributs: { href: `${etat.config.apiUrl}/maquettes/${encodeURIComponent(id)}?lang=${encodeURIComponent(etat.langue)}`, target: "_blank", rel: "noopener noreferrer" } });
+    lien.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      ouvrirNotion(notionParId(id) ?? { id, titre: b.notions[id]?.titre ?? id });
+    });
+    li.append(lien);
+    liste.append(li);
+  }
+  details.append(liste);
+  if (test.items.some((i) => i.source === "ia")) details.append(element("p", { classe: "doux petit", cle: "positionnementSourcesIa" }));
+  sources.append(details);
+  bloc.append(sources);
+  const actions = element("div", { classe: "defi-suite" });
+  const plan = etat.positionnement.plans.find((p) => p.id === test.plan);
+  const prochaine = plan ? positionnement.prochaineSession(etat.positionnement, plan) : null;
+  if (prochaine) {
+    const suite = element("button", { classe: "bouton", texte: t("positionnementSessionSuivante", { n: plan.sessions.indexOf(prochaine) + 1, k: plan.sessions.length }), attributs: { type: "button", id: "positionnement-session-suivante" } });
+    suite.addEventListener("click", () => {
+      posi.test = positionnement.creerTest({ id: `${plan.id}-${plan.sessions.indexOf(prochaine) + 1}`, jour: progression.jourLocal(), cible: plan.cible, duree: plan.duree, notions: prochaine.notions, plan: plan.id });
+      sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+      void questionPositionnement();
+    });
+    actions.append(suite);
+  }
+  const nouveau = element("button", { classe: "bouton secondaire-bouton", cle: "positionnementNouveau", attributs: { type: "button" } });
+  nouveau.addEventListener("click", () => ouvrirPositionnementAvec(null));
+  actions.append(nouveau);
+  bloc.append(actions);
+  corps.replaceChildren(bloc, blocConsentement());
+}
+
+/* ---------- Mon cap : expéditions, positionnement, parcours et défis réunis à l'accueil ---------- */
+
+function rendreMonCap() {
+  const zone = $("#mon-cap-liste");
+  if (!zone || !etat.positionnement) return;
+  const lignes = [];
+  const ligne = (icone, texte, cle, action, attributs = {}) => {
+    const li = element("li", { classe: "mon-cap-ligne" });
+    const b = element("button", { classe: "secondaire petit-bouton", cle, attributs: { type: "button", ...attributs } });
+    b.addEventListener("click", action);
+    li.append(element("span", { classe: "mon-cap-icone", texte: icone, attributs: { "aria-hidden": "true" } }), element("span", { classe: "mon-cap-texte", texte }), b);
+    lignes.push(li);
+  };
+  const enCours = positionnement.testEnCours(etat.positionnement);
+  if (enCours) {
+    ligne("🎯", t("monCapTestEnCours", { n: enCours.items.length, m: positionnement.DUREES[enCours.duree] }), "monCapReprendre", () => { posi.cible = null; posi.test = enCours; naviguer("positionnement"); }, { "data-cap": "test" });
+  }
+  for (const plan of etat.positionnement.plans) {
+    const session = positionnement.prochaineSession(etat.positionnement, plan);
+    if (session && !enCours) {
+      ligne("🗺️", t("monCapPlan", { n: plan.sessions.indexOf(session) + 1, k: plan.sessions.length }), "monCapContinuer", () => {
+        posi.cible = null;
+        posi.test = positionnement.creerTest({ id: `${plan.id}-${plan.sessions.indexOf(session) + 1}`, jour: progression.jourLocal(), cible: plan.cible, duree: plan.duree, notions: session.notions, plan: plan.id });
+        sauverPositionnement(positionnement.enregistrerTest(etat.positionnement, posi.test));
+        naviguer("positionnement");
+      }, { "data-cap": "plan" });
+    }
+  }
+  for (const [cible, etapes] of Object.entries(etatLia().expeditions)) {
+    const { faites, total, prochaine } = lia.avancement(etapes, acquise);
+    const titre = notionParId(cible)?.titre ?? cible;
+    if (!prochaine) continue;
+    ligne("🧭", t("monCapExpedition", { titre, n: faites, m: total }), "monCapContinuer", () => ouvrirNotion(notionParId(prochaine) ?? { id: prochaine, titre: prochaine }), { "data-cap": "expedition" });
+  }
+  // Objectif choisi dans la boussole (branche A) : une entrée directe vers ce qui y répond.
+  const objectif = objectifBoussole();
+  const actionsObjectif = { comprendre: () => naviguer("education"), positionner: () => ouvrirPositionnementAvec(null), reviser: () => naviguer("defi"), metiers: () => naviguer("metiers") };
+  if (objectif) ligne("🧭", t(`monCapObjectif_${objectif}`), "monCapContinuer", actionsObjectif[objectif], { "data-cap": "objectif" });
+  // Micro-quiz (lot E3) : quelques questions au bon moment (révisions, jalons J+1 / J+7 / J+30, lacunes).
+  const micro = etat.evenements ? selectionMicroQuiz() : [];
+  if (micro.length) ligne("🧠", t("monCapMicroQuiz", { n: micro.length }), "monCapJouer", ouvrirMicroQuiz, { "data-cap": "micro-quiz" });
+  // Mon suivi (lot 9) : actions acceptées depuis une réponse d'agent ; « Fait » les retire de la liste.
+  for (const a of suivi.actives(etat.suivi ?? suivi.etatInitial()).slice(-3).reverse()) {
+    ligne("📌", libelleAction(a), "suiviFait", () => sauverSuivi(suivi.changerEtat(etat.suivi, a, "faite")), { "data-cap": "suivi" });
+  }
+  if (!enCours) ligne("🎯", t("monCapPositionner"), "monCapCommencer", () => ouvrirPositionnementAvec(null), { "data-cap": "positionner" });
+  if (etat.progres && etat.progres.defiJour !== progression.jourLocal()) ligne("⚡", t("monCapDefi"), "monCapJouer", () => naviguer("defi"), { "data-cap": "defi" });
+  zone.replaceChildren(...lignes.slice(0, 6));
+  $("#mon-cap").hidden = !lignes.length;
+}
+
+/** Progression : historique des tests de positionnement terminés, avec leur carte. */
+function rendreHistoriquePositionnement() {
+  const zone = $("#historique-positionnement");
+  if (!zone || !etat.positionnement) return;
+  const termines = [...etat.positionnement.tests].filter((x) => x.termine).reverse().slice(0, 6);
+  $("#bloc-positionnement").hidden = !termines.length;
+  zone.replaceChildren(...termines.map((x) => {
+    const justes = x.items.filter((i) => i.juste).length, total = x.items.filter((i) => i.juste !== null).length;
+    const li = element("li");
+    const voir = element("button", { classe: "lien-fleche", cle: "positionnementVoirCarte", attributs: { type: "button" } });
+    voir.addEventListener("click", async () => {
+      naviguer("positionnement");
+      try { await chargerBanquePositionnement(); } catch { return; }
+      posi.test = x;
+      resultatsPositionnement(x);
+    });
+    li.append(element("span", { texte: `${dateCourte(x.cree)} · ${libellesCible(x.cible).slice(0, 3).join(", ") || t("positionnementSansCible")} · ${justes}/${total}` }), voir);
+    return li;
+  }));
 }
 
 demarrer();

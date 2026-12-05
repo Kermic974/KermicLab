@@ -1,9 +1,10 @@
 # Chantier : Espace Métiers, compléter le référentiel et alimenter le graphe
 
-**Niveau actuel : 7 (lots 0 à 6 livrés, cible de couverture atteinte ; relectures humaines en cours)**
+**Niveau actuel : 8 (lots 0 à 7 et 9 livrés : vagues ONISEP, ROME 4.0, BMO ; lot 8 préparé ; relectures humaines en cours)**
 
-Décisions : [ADR 0041](../decisions/0041-espace-metiers.md) (Espace Métiers) et
-[ADR 0042](../decisions/0042-referentiel-metiers-onisep.md) (format v2, import ONISEP, proposé). Données :
+Décisions : [ADR 0041](../decisions/0041-espace-metiers.md) (Espace Métiers),
+[ADR 0042](../decisions/0042-referentiel-metiers-onisep.md) (format v2, import ONISEP, proposé) et
+[ADR 0045](../decisions/0045-donnees-france-travail-metiers.md) (données de France Travail, proposé). Données :
 `referentiel/metiers-v0.json`, forme décrite par `referentiel/metiers.schema.json`, cohérence vérifiée par
 `verifierMetiers` (`web/metiers.js`) au build.
 
@@ -17,6 +18,8 @@ Le build affiche la ligne « Couverture métiers » (`couvertureMetiers`, inform
 | Disciplines | 51 : 14 issues de la maquette V5, 37 « proposition » à relire |
 | Métiers rattachés à l'ONISEP / au ROME / avec niveau d'accès | 106 / 103 / 108 (sur 111) |
 | Notions du référentiel reliées à un métier | **370 sur 477** (78 % ; 60 au départ, cible 50 %) |
+| Métiers avec code ROME 4.0 / contextes de travail / transition / métiers proches (ROME 4.0, après fusion des vagues) | 935 / 935 / 402 / 920 (sur 1 131) |
+| Métiers avec perspectives de recrutement (BMO 2026) | 888 sur 1 131 (323 fort, 258 moyen, 307 faible) : 66 par leur code BMO, 822 par leur famille ROME ; 47 hors champ (concours publics), 196 sans code ROME |
 
 | Matière | Notions reliées / total | Métiers qui la mobilisent (cible : 5) |
 |---|---|---|
@@ -64,6 +67,20 @@ Règles :
 - Public mineur : seuls des contenus publics sur les métiers sont traités, aucune donnée personnelle ; l'onglet
   « Mon positionnement » reste exclu (ADR 0041 §6).
 
+## Source : France Travail (analyse du 2026-11-24, ADR 0045)
+
+Le catalogue `francetravail.io` est inaccessible depuis l'environnement cloud ; les fiches des API sont lues sur
+data.gouv.fr (organisation France Travail). Toutes les données utiles sont indexées par **code ROME**, déjà présent dans
+le référentiel.
+
+| Source | Apport | Accès | Lot |
+|---|---|---|---|
+| ROME 4.0, « Toutes les données du ROME » (JSON) | Contextes de travail (horaires, lieux, conditions, statuts), transitions écologique et numérique, mobilités, compétences, savoirs ; 1 923 fiches (version 62, 2026-10-19) | Libre, Licence Ouverte 2.0 (`api.francetravail.fr`) | 7, fait |
+| API Marché du travail | Tension de recrutement, offres, embauches, demandeurs d'emploi, salaire proposé, dynamique ; par ROME et territoire, trimestriel (France Travail, ACOSS, CCMSA, DARES) | Compte francetravail.io (OAuth2) | 8 |
+| Enquête BMO (2016 à 2026) | Projets de recrutement, part difficile, part saisonnière, par bassin d'emploi | Libre, Licence Ouverte (`www.francetravail.org`) ; codée en FAP 2021 | 9, fait |
+| Nomenclature FAP 2021 (DARES) | Libellés des 341 FAP ; **sans** passage vers le ROME (table de passage seulement sur le site de la DARES, qui bloque les téléchargements automatisés) | Libre (`data.dares.travail-emploi.gouv.fr`) | 9 |
+| Sortants de formation, La Bonne Boîte, Offres d'emploi | Hors périmètre élève (adultes, entreprises nommées, offres) | — | non retenues |
+
 ## Plan
 
 | Lot | Contenu | Statut |
@@ -74,7 +91,12 @@ Règles :
 | 3 | Rattachement métier → disciplines → notions : règles ROME → disciplines (`referentiel/regles-metiers.json`, préfixe le plus long, trois disciplines au plus), appliquées aux candidats de l'import (`disciplinesProposees`) ; 14 nouvelles disciplines (langues vivantes, sciences du sport, musique, mécanique, électricité, nutrition, expression écrite, calcul professionnel, droit, histoire de l'art, agronomie, physiologie, chimie analytique, géologie). Les propositions sont préparées par un agent dans la PR (aucun appel de modèle à l'exécution) et restent en `proposition` jusqu'à la relecture humaine | Fait (règles et disciplines à relire) |
 | 4 | Alimenter le graphe : couche « métiers » dans `dist/referentiel-graphe.json` (nœuds `metier.<id>`, reliés aux notions de leurs disciplines, libellés publiés), indicateurs (`metiers`, `notionsAvecMetier`, « notions sans métier » par discipline, `notionsDemandees`), plus court chemin notion ↔ métier ; back-office : case « Métiers » (masquée par défaut), légende, détails d'un métier, tuiles, classement des notions les plus demandées | Fait (`tests/unit/graphe-referentiel.test.mjs`, `tests/e2e/backoffice.test.mjs`) |
 | 5 | Passage à l'échelle de l'écran : filtre par niveau d'accès (niveaux présents seulement), recherche étendue aux synonymes, domaines et codes ROME (synonymes repris de l'ONISEP), anneaux limités aux métiers du filtre au-delà de 120 métiers (`metiersDesAnneaux`, disposition recalculée), liste par pages de 50 (« Afficher plus »), niveau d'accès et statut « Fiche proposée, en cours de relecture » dans le détail | Fait (`tests/unit/metiers.test.mjs`, `tests/e2e/metiers.test.mjs`) |
-| 6 | Montée en charge par vagues. **Pilote** : 41 métiers et 3 familles. **Vague 1** : 32 métiers issus des fiches ONISEP (sport, musique, langues, lettres, histoire, géographie, statistiques, droit, social, sciences), 11 nouvelles disciplines et notions ajoutées aux disciplines « proposition » (calcul professionnel, expression écrite, langues, droit, physiologie…). **Cible atteinte** : chaque matière mobilisée par au moins 7 métiers, 78 % des notions reliées. Les 1 032 autres fiches ONISEP restent des candidats pour enrichir l'offre de métiers, une PR par domaine | Fait (cible atteinte) ; vagues complémentaires facultatives |
+| 6 | Montée en charge par vagues. **Pilote** : 41 métiers et 3 familles. **Vague 1** : 32 métiers issus des fiches ONISEP (sport, musique, langues, lettres, histoire, géographie, statistiques, droit, social, sciences), 11 nouvelles disciplines et notions ajoutées aux disciplines « proposition » (calcul professionnel, expression écrite, langues, droit, physiologie…). **Cible atteinte** : chaque matière mobilisée par au moins 7 métiers, 78 % des notions reliées. Vagues complémentaires 2 à 11 : 1 020 fiches ONISEP de plus (voir « Vagues complémentaires ») | Fait ; 12 fiches écartées à arbitrer |
+
+| 7 | **ROME 4.0** : `npm run import:rome` (`scripts/importer-rome.mjs`, `scripts/lib/rome.mjs`), extrait `referentiel/sources/france-travail/rome-4.0-v62.json` ; champs dérivés `contextes` (dictionnaire `contextesTravail`), `transitions`, `proches` ; `--preciser` (codes v3 → fiche ROME 4.0 de même intitulé, 57 métiers après fusion des vagues) ; 7 codes ROME choisis par l'agent pour les métiers sans code (`designer-ux-ui` E1206, `charge-daffaires` D1407, `eco-concepteur` H1206, `journaliste-scientifique` E1106, `mediateur-scientifique` G1242, `technicien-reseaux` M1816, `conseiller-bancaire` C1206) ; détail d'un métier : transitions, conditions de travail, métiers proches ; `--candidats` complète les candidats des vagues par compétences et savoirs | Fait (`tests/unit/rome.test.mjs`) ; codes choisis par l'agent à relire |
+| 8 | **Marché du travail** : `npm run import:marche` (`scripts/importer-marche.mjs`, `scripts/lib/marche.mjs`) ; `--codes` liste les 81 codes ROME à interroger ; lecture de réponses JSON enregistrées depuis la console francetravail.io (forme supposée, refus explicite sinon) ; extrait `referentiel/sources/france-travail/marche-AAAA-TN.json` ; champ `marche` (tension 1 à 5, période) affiché dans « Perspectives de recrutement » | Préparé sans données (`tests/unit/marche.test.mjs`, réponses factices) ; import réel après les actions manuelles |
+| 9 | **BMO** : `npm run import:bmo` (`scripts/importer-bmo.mjs`, `scripts/lib/bmo.mjs`, lecture xlsx sans dépendance), extrait `referentiel/sources/france-travail/bmo-2026.json` (217 métiers BMO, totaux France minimaux, paliers par tiers) ; champ `fap` choisi par l'agent pour 66 métiers, table `referentiel/regles-bmo.json` (384 familles ROME → métier BMO, 21 hors champ) pour les autres, soit 888 métiers avec perspectives ; 13 sans code (concours publics : professeurs, gardien de la paix, greffier, bibliothécaire, météorologue, archéologue ; équivalent incertain : urbaniste, médiateur scientifique, fleuriste, restaurateur d'œuvres d'art, ambulancier) ; champ dérivé `perspectives` ; bloc « Perspectives de recrutement » (palier, chiffres du groupe BMO, portée, prudence). Contrôle croisé avec la table FAP ↔ ROME de la DARES quand elle sera fournie | Fait (`tests/unit/bmo.test.mjs`) ; 66 rattachements à relire |
+| 10 | Vagues du lot 6 outillées par le ROME : compétences et savoirs du ROME proposés pour formuler disciplines et gestes ; règles ROME → disciplines revues à partir des savoirs | À planifier avec les vagues |
 
 Chaque lot : `npm run ci` vert, cette fiche et `docs/actions-manuelles.md` à jour, validation du CODEOWNER.
 
@@ -114,15 +136,16 @@ pas atteint ; la mesure est refaite à chaque vague.
 | Vague | Domaines ONISEP | Candidats | Statut |
 |---|---|---|---|
 | 0 | Outillage (`vague:metiers`, repli par domaine, tests, essai à pleine échelle) | — | Fait |
-| 2 | santé, social, sport | 100 | À faire |
-| 3 | arts, culture, artisanat | 99 | À faire |
-| 4 | environnement, énergies ; agriculture, animaux | 123 | À faire |
-| 5 | matières premières, industries ; électricité, électronique | 112 | À faire |
-| 6 | mécanique ; construction, travaux publics | 102 | À faire |
-| 7 | armée, sécurité ; logistique, transport | 112 | À faire |
-| 8 | sciences ; informatique, Internet | 115 | À faire |
-| 9 | information-communication ; lettres, langues, enseignement ; histoire-géographie, psychologie | 95 | À faire |
-| 10 | économie, droit ; gestion ; banque, assurance ; commerce ; hôtellerie, tourisme | 174 | À faire (à scinder si besoin) |
+| 2 | santé, social, sport | 100 | Fait (100 retenus ; 211 métiers, graphe 308 Ko) |
+| 3 | arts, culture, artisanat | 99 | Fait (99 retenus ; 310 métiers, graphe 345 Ko) |
+| 4 | environnement, énergies ; agriculture, animaux | 123 | Fait (123 retenus ; 433 métiers, graphe 399 Ko) |
+| 5 | matières premières, industries ; électricité, électronique | 112 | Fait (112 retenus) |
+| 6 | mécanique ; construction, travaux publics | 102 | Fait (102 retenus) |
+| 7 | armée, sécurité ; logistique, transport | 112 | Fait (100 retenus ; 12 métiers de combat armé écartés, à arbitrer en relecture) |
+| 8 | sciences ; informatique, Internet | 115 | Fait (115 retenus) |
+| 9 | information-communication ; lettres, langues, enseignement ; histoire-géographie, psychologie | 95 | Fait (95 retenus) |
+| 10 | économie, droit ; gestion, comptabilité | 90 | Fait (90 retenus) |
+| 11 | commerce ; banque, assurance ; hôtellerie, tourisme | 84 | Fait (84 retenus ; 1 131 métiers, graphe 724 Ko, `dist/metiers.json` 1 Mo) |
 
 ## Format v2 en bref
 
@@ -142,7 +165,8 @@ pas atteint ; la mesure est refaite à chaque vague.
 }
 ```
 
-Les champs `onisep`, `rome`, `niveauAcces` (de `sans-diplome` à `bac+9`), `domaines`, `synonymes` et `relue` sont
+Les champs `onisep`, `rome`, `niveauAcces` (de `sans-diplome` à `bac+9`), `domaines`, `synonymes`, `relue` et les
+champs dérivés du ROME 4.0 (`contextes`, `transitions`, `proches`, recalculés par `npm run import:rome`) sont
 facultatifs ; `sources` (racine) porte l'attribution des bases dont dérivent ces champs. `relue` n'est renseigné que par
 un humain, comme dans les fiches du catalogue. L'exemple illustre la forme ; ses domaines sont indicatifs.
 

@@ -1,7 +1,7 @@
 {
   "id": "experience.mathematiques.pythagore-mission",
   "type": "mission",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "L'échelle des pompiers",
   "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
@@ -62,7 +62,7 @@
     },
     {
       "id": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
-      "version": 1
+      "version": 2
     }
   ],
   "successCriteria": [

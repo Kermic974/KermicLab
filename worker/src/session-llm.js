@@ -31,7 +31,7 @@ export async function lireSessionLlm(requete, env) {
     return null;
   }
   if (typeof payload.sub !== "string") return null;
-  return env.DB.prepare("SELECT * FROM sessions_llm WHERE id = ? AND expire_a > ?")
+  return env.DB.prepare("SELECT * FROM sessions_llm_v2 WHERE id = ? AND expire_a > ?")
     .bind(payload.sub, Math.floor(Date.now() / 1000)).first();
 }
 
@@ -40,7 +40,7 @@ async function creerSessionLlm(env, maquetteId) {
   const maintenant = Math.floor(Date.now() / 1000);
   const id = crypto.randomUUID();
   const expiration = maintenant + DUREE_SESSION;
-  await env.DB.prepare("INSERT INTO sessions_llm (id, expire_a, maquette_id) VALUES (?, ?, ?)")
+  await env.DB.prepare("INSERT INTO sessions_llm_v2 (id, expire_a, maquette_id) VALUES (?, ?, ?)")
     .bind(id, expiration, maquetteId).run();
   const jeton = await new SignJWT({}).setProtectedHeader({ alg: "HS256" })
     .setSubject(id).setIssuer(EMETTEUR).setAudience(EMETTEUR)
@@ -53,7 +53,7 @@ export async function definirContexteLlm(requete, env, maquetteId) {
   cleSession(env);
   const session = await lireSessionLlm(requete, env);
   if (!session) return (await creerSessionLlm(env, maquetteId)).cookie;
-  await env.DB.prepare("UPDATE sessions_llm SET maquette_id = ? WHERE id = ?")
+  await env.DB.prepare("UPDATE sessions_llm_v2 SET maquette_id = ? WHERE id = ?")
     .bind(maquetteId, session.id).run();
   return undefined;
 }
@@ -74,7 +74,7 @@ export const sessionPourIdee = (requete, env) => sessionSansPage(requete, env, S
 export async function reserverTokens(env, sessionId) {
   const { LIMITE_TOKENS_SESSION: limite, MAX_TOKENS_APPEL: parAppel } = lireConfiguration(env);
   return env.DB.prepare(`
-    UPDATE sessions_llm
+    UPDATE sessions_llm_v2
     SET en_cours = 1,
         reservation = min(?, ? - tokens_factures),
         tokens_factures = tokens_factures + min(?, ? - tokens_factures)
@@ -83,13 +83,23 @@ export async function reserverTokens(env, sessionId) {
   `).bind(parAppel, limite, parAppel, limite, sessionId, Math.floor(Date.now() / 1000), limite).first();
 }
 
+/** Lire le motif après un refus, sans réserver ni réessayer la génération. */
+export async function motifReservationRefusee(env, sessionId) {
+  const etat = await env.DB.prepare("SELECT en_cours, tokens_factures FROM sessions_llm_v2 WHERE id = ? AND expire_a > ?")
+    .bind(sessionId, Math.floor(Date.now() / 1000)).first();
+  if (etat?.en_cours === 1) return "generation-en-cours";
+  if (etat && etat.tokens_factures >= lireConfiguration(env).LIMITE_TOKENS_SESSION) return "quota-session";
+  // Réservation libérée entre les deux requêtes ou session expirée : ne rien affirmer de plus.
+  return "indisponible";
+}
+
 export async function solderTokens(env, sessionId, reservation, usage) {
   const limite = lireConfiguration(env).LIMITE_TOKENS_SESSION;
   const connu = Number.isSafeInteger(usage) && usage >= 0 && usage <= reservation;
   const depassement = Number.isSafeInteger(usage) && usage > reservation;
   const tokens = connu ? usage : reservation;
   const ligne = await env.DB.prepare(`
-    UPDATE sessions_llm
+    UPDATE sessions_llm_v2
     SET tokens_factures = CASE WHEN ? THEN ? ELSE tokens_factures - reservation + ? END,
         reservation = 0, en_cours = 0
     WHERE id = ? AND en_cours = 1 AND reservation = ?
@@ -106,6 +116,8 @@ export async function solderTokens(env, sessionId, reservation, usage) {
 
 export async function purgerSessionsLlm(env, maintenant = Date.now()) {
   if (!env.DB) return;
+  await env.DB.prepare("DELETE FROM sessions_llm_v2 WHERE expire_a <= ?")
+    .bind(Math.floor(maintenant / 1000)).run();
   await env.DB.prepare("DELETE FROM sessions_llm WHERE expire_a <= ?")
     .bind(Math.floor(maintenant / 1000)).run();
 }

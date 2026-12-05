@@ -41,12 +41,28 @@ test("migration S6 : ancrage initial archivé et raccordement des clés d'échec
   assert.equal(pageProgressionConservee(path, avant, apres, ancienModule, nouveauModule), true);
 });
 
-test("migration S6 : le lab solaire conserve textes, questions, règles et ordre historiques", async () => {
+test("migration S6 : le lab solaire conserve le code courant, y compris les jalons, et garde sa provenance historique", async () => {
   const cwd = fileURLToPath(new URL("../../", import.meta.url));
   const path = "Sample/lab/systeme-solaire.html";
   const avant = execFileSync("git", ["show", "6f121846a91f8629616a7e64f7860d19fcc7442a:" + path], { cwd, encoding: "utf8" });
+  const avecJalons = execFileSync("git", ["show", "18ec61930b881ca1e2084b6ddad74526c87ff26f:" + path], { cwd, encoding: "utf8" });
   const apres = await readFile(new URL("../../" + path, import.meta.url), "utf8");
-  assert.equal(sourceHistoriqueConservee(path, avant, apres), true);
+  assert.equal(sourceHistoriqueConservee(path, avecJalons, apres), true);
+  assert.equal(sourceHistoriqueConservee(path, avant, apres), false, "les jalons sont une évolution réelle de la source");
+  assert.equal(sourceHistoriqueConservee(path, avecJalons, appliquerCsp(apres.replace("    transmettreJalon(id);\n", ""))), false);
+});
+
+test("migration S6 : les textes révisés sur main et les ancres existantes sont conservés", async () => {
+  const cwd = fileURLToPath(new URL("../../", import.meta.url));
+  for (const id of ["pythagore", "adn-et-division-cellulaire"]) {
+    const path = `catalogue/${id}/contenu.json`;
+    const lireGit = ref => execFileSync("git", ["show", ref + ":" + path], { cwd, encoding: "utf8" });
+    const courant = await readFile(new URL("../../" + path, import.meta.url), "utf8");
+    assert.equal(sourceHistoriqueConservee(path, lireGit("fe32052bb5c3c8d8a164c3c4f42f71b377e93150"), courant), true, id);
+    assert.equal(sourceHistoriqueConservee(path, lireGit("6f121846a91f8629616a7e64f7860d19fcc7442a"), courant), false, id);
+    const avant = JSON.parse(lireGit("8e09e4cfa4da09b2c981369401e5ac088ea88f08")), apres = JSON.parse(courant);
+    assert.deepEqual(apres.situation.etapes.map(e => [e.experienceId, e.legacyEventId]), avant.situation.etapes.map(e => [e.experienceId, e.legacyEventId]), id);
+  }
 });
 
 test("migration S6 : les huit leçons du cercle gardent leurs textes, paramètres et prédicats", async () => {

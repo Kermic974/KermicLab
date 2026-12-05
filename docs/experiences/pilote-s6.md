@@ -108,6 +108,12 @@ La qualification distincte du moteur trouve un mat légal en un coup dans chacun
 
 Les 19 tests navigateur des fichiers `echecs.test.mjs` et `echecs-pilote-s6.test.mjs` passent localement : partie libre, clavier/toucher, promotion, quatre mats, leçons, réponses adverses différées, révisions et sauvegardes. Les deux nouveaux cas à 1 280 et 360 px inversent les exercices de la première leçon : la carte `valeurs/1` suit son exercice de coups, sa boîte évolue de 2 à 3, le QCM conserve `valeurs/0`, puis l'état V0 reste identique après rechargement. Aucun journal S7 n'est créé ni aucune requête externe émise. Cette preuve de compatibilité ne transforme pas les statistiques V0 en traces S7 et ne vaut pas déploiement public.
 
+## Sources actualisées sur main
+
+La synchronisation avec `fe32052b` reprend la révision du défi Pythagore, la correction grammaticale de la question sur la multiplication cellulaire et les jalons du lab solaire. Les ancres et les identités historiques restent stables. Douze définitions passent à la version 2 à la suite d'un changement de source ou de la révision d'un composant. Les inventaires pointent vers ces versions.
+
+Le contrôle de conservation compare les annotations aux sources actualisées de `main`. Les trois sources ont aussi évolué depuis l'annexe historique figée. L'export historique de leurs unités exige un rapprochement et une justification explicites qui restent à traiter dans la PR de livraison groupée.
+
 ## Reste avant livraison du pilote
 
 La qualification globale doit être complétée. Les cibles diagnostiques manquantes restent explicites pour les jeux, certaines questions JSON et le lab solaire. Les Notions sont des contextes, pas des preuves de maîtrise. Les anciennes sauvegardes restent V0 et les variantes éventuelles doivent être inventoriées sans fabriquer de contenu.

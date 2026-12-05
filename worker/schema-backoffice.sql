@@ -124,3 +124,33 @@ CREATE TABLE IF NOT EXISTS contenus_brouillons (
   maj_le        TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_contenus_brouillons_type ON contenus_brouillons (type, statut);
+
+-- Exécutions et passages des agents (ADR 0050) : compteurs par heure ou par jour, agent, version et modèle. Jamais de texte.
+CREATE TABLE IF NOT EXISTS executions_agents (
+  heure TEXT NOT NULL CHECK (length(heure) = 13),
+  agent TEXT NOT NULL,
+  version TEXT NOT NULL,
+  modele TEXT NOT NULL,
+  statut TEXT NOT NULL,
+  appels INTEGER NOT NULL DEFAULT 0,
+  tokens_sortie INTEGER NOT NULL DEFAULT 0,
+  duree_ms INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (heure, agent, version, modele, statut)
+);
+CREATE TABLE IF NOT EXISTS passages_agents (
+  jour TEXT NOT NULL CHECK (length(jour) = 10),
+  source TEXT NOT NULL,
+  cible TEXT NOT NULL,
+  type TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (jour, source, cible, type)
+);
+-- HTML éditorial, fiche et défi. La progression du profil ne transite pas par cette table.
+CREATE TABLE IF NOT EXISTS labos_importes (
+  id TEXT PRIMARY KEY NOT NULL,
+  fiche TEXT NOT NULL,
+  html TEXT NOT NULL,
+  csp TEXT NOT NULL,
+  revision TEXT NOT NULL UNIQUE,
+  publie INTEGER NOT NULL DEFAULT 0 CHECK (publie IN (0, 1))
+);

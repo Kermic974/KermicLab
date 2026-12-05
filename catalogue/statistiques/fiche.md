@@ -2,7 +2,7 @@
 id: statistiques
 titre: Les statistiques
 sujet: mathematiques/statistiques
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: college
 classes: 5e, 4e, 3e

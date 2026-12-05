@@ -15,10 +15,11 @@ const definitions = {
   "index.html": {
     sources: ["web", "catalogue", "gabarit/jeux/trophees.js", "scripts/lib/trophees.mjs", "scripts/roadmap.mjs"],
     vues: [
-      ["premiere-visite", "", "Première visite : nouveau navigateur, dialogue de pseudo"],
-      ["accueil", "#accueil", "Accueil : la question, une prochaine action, À la une et parcours, deux entrées, aperçu compact"],
-      ["catalogue", "#education", "Éducation : Ma classe, Niveau › Matière › Notions et outils (défi, renvoi vers les Labs, cahiers)"],
-      ["labs", "#labs", "Labs : Lab du cercle (trois modes, mini-lab) et Lab du système solaire (/labs/systeme-solaire/)"],
+      ["premiere-visite", "", "Première visite : commencer une activité sans pseudo, avec choix du pseudo à la demande"],
+      ["accueil", "#accueil", "Accueil : Reprendre ou commencer une activité, quatre accès rapides, aide et 12 univers repliés"],
+      ["catalogue", "#education", "Éducation : recherche, Ma classe, Niveau › Matière › Notions, outils puis équipe professorale"],
+      ["labs", "#labs", "Catalogue des labos par catégorie, avec liens vers les notions et étoiles acquises"],
+      ["labo-integre", "#labs/titrage", "Titrage V6 dans le cadre KermicLab, avec retour au catalogue et défis du profil"],
       ["metiers", "#metiers", "Métiers : notions KermicLab → disciplines → métiers → gestes, détail avec les notions et leur graphe 3D (ADR 0041)"],
       ["jeux", "#jeux", "Jeux : cartes, résumé et recherche"],
       ["progression", "#progression", "Progression : tableau de bord personnel et Mes badges"],
@@ -26,6 +27,8 @@ const definitions = {
       ["conversation", "", "Conversation : poser une question"],
       ["bulle", "", "Bulle Lab : ouvrir une notion ou un jeu"],
       ["defi", "#defi", "Défi express : sous-écran d'Éducation"],
+      ["positionnement", "#positionnement", "Test de positionnement : sous-écran d'Éducation (ADR 0048)"],
+      ["conversations", "#conversations", "Discussions : liste des fils, saisie sous les messages, historique et sources"],
       ["badges", "#badges", "Mes badges : section de Progression"],
       ["profil", "#profil", "Profil : pseudo, compte, réglages et données, sans fenêtre séparée"],
       ["apropos", "#apropos", "À propos : sous-écran de Profil (barre latérale, pied de page)"],
@@ -40,7 +43,8 @@ const definitions = {
       ["rejoindre", "", "Rejoindre un professeur : lien ou code d'invitation ouvert par un élève connecté"],
       ["contributions", "#contributions", "Contributions (prof, contributeur) : écran dédié, masqué tant que connexionActive vaut false ; démo ?demo=contributions"],
       ["comptes", null, "Type de profil : dialogue Profil, bloc masqué tant que connexionActive vaut false"],
-      ["backoffice", "admin/", "Back-office : page séparée /admin/, clé partagée, douze écrans dont le graphe du référentiel (ADR 0026, 0031, 0040)"]
+      ["backoffice", "admin/", "Back-office : accès par clé partagée (ADR 0026)"],
+      ["labo-admin", "admin/#labos", "Import HTML autonome, défi, aperçu et publication (ADR 0052)"]
     ]
   },
   "notion.html": {

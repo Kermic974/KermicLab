@@ -1,3 +1,4 @@
+import { purgerQuotasWeb } from "./web-research.js";
 import { CATALOGUE } from "./generated/catalogue.js";
 import { routerLocal } from "./router.js";
 import { analyser } from "./moderation.js";
@@ -13,20 +14,36 @@ import { estRouteRelecture, gererApiRelectures, reinitialiserRelectures } from "
 import { compteDeSession, estRouteCompteLocal, gererApiCompteLocal, purgerCompteLocal } from "./compte-local.js";
 import { estRouteFamille, gererApiFamille, noterConsommationDeRequete, purgerFamille } from "./famille.js";
 import { estRouteProfesseur, gererApiProfesseur, purgerProfesseur } from "./professeur.js";
-import { questionDeSuivi, relancesContexte, sourceContexte } from "./contexte-llm.js";
+import { ancrePassage, apercuDePage, documentsTuteur, questionDeSuivi, relancesContexte, sourcesCitees } from "./contexte-llm.js";
 import { SESSION_CAHIER, SESSION_DEFI, definirContexteLlm, lireSessionLlm, llmActive, purgerSessionsLlm, sessionPourIdee, sessionSansPage } from "./session-llm.js";
 import { interrogerFournisseurs, interrogerTuteur } from "./tuteur-llm.js";
 import { pseudonymiser } from "./pseudonymisation.js";
 import { HARNESS_CADRAGE, SCHEMA_CADRAGE, enveloppeIdee, normaliserCadrage, pistesFichiers, promptCadrage, validerCadrage } from "./cadrage-idee.js";
-import { intentionConversation } from "./conversation.js";
+import { MAX_CARACTERES_MESSAGE_CHAT, MAX_MOTS_MESSAGE_CHAT, intentionConversation, intentionGuide, nombreDeMots, suiviConversationnelAutorise } from "./conversation.js";
+import { carteChasseSources, carteDestination, carteEnigme, carteRepere, cartesMaquette, expedition, garantirSources, idsDesCartes, idsDesSuggestions, reperage, sourceDonnees, sourceKermiclab, sourcesDePages } from "./guide.js";
 import { appelerAliasGateway, appelerWorkersAI, claudeViaGatewayDisponible } from "./llm.js";
-import { configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
-import { injecterOriginesParent, originesParent } from "./origines-pages.js";
+import { CLE_TRANCHE, configurationPublique, lireConfiguration, skillActif } from "./configuration.js";
+import { domaineApercu, estOrigineApercu, injecterOriginesParent, originesParent } from "./origines-pages.js";
 import { analyserRequete } from "./analyse-requete.js";
-import { actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
+import { interventionEntree, reponseModerateur } from "./moderateur.js";
+import { noterQualite } from "./telemetrie.js";
+import { cibleDuMessage, intentionPositionnement } from "./positionnement-cible.js";
+import { GUIDE_DONNEES } from "./generated/guide-donnees.js";
+import { REGISTRE_AGENTS } from "./generated/agents.js";
+import { GROUPE_DEFAUT, validerDestinataires } from "../../web/agents.js";
+import { PROFIL_ANONYME, actualiserProfil, enregistrerActivite, etatProfil, profilDeLaRequete } from "./comportement.js";
 import { chargerReglages, envAvecReglages, indexVisible, invaliderReglages, reglagesDe } from "./reglages.js";
+import { depenseCampagne, etatCampagne, trancheDe } from "../../web/admin/charge.js";
 import { estRouteAdmin, gererApiAdmin, purgerBackoffice } from "./backoffice.js";
+import { estRouteLabos, servirLabo } from "./labos.js";
 import { parcoursPublies } from "./contenus.js";
+import { purgerEquipeLlm, statutEquipe, traiterEquipe } from "./equipe-llm.js";
+import { statutLia, traiterLia } from "./lia-llm.js";
+import { noterExecution, noterPassage } from "./agents-observes.js";
+import { attributionDuCompte } from "./attributions.js";
+import { accesAutorise, listerRoles, listerStrategies } from "./roles.js";
+import { envPourOffre, limitesEffectives } from "./souscriptions.js";
+import { creerRegistre } from "../../web/experiences.js";
 import {
   HARNESS_DEFI, SCHEMA_DEFI, codeErreurFournisseur, melangerChoix, perimetreDefi, generationsDefiParJour, generationsDefiUtilisees, libererGenerationDefi,
   messageDefi, normaliserDefis, promptDefi, purgerDefisLlm, reserverGenerationDefi, tirerDefis
@@ -54,6 +71,8 @@ const LIMITE_PROFESSEUR = 20;
 const LIMITE_ESSAIS_ADMIN = 10;
 /** Inscriptions et connexions au compte local par IP et par minute (anti force brute, en mémoire, sans IP stockée). */
 const LIMITE_CONNEXIONS_COMPTE_LOCAL = 10;
+// Campagne de charge (ADR 0049, lot 8) : dépense déjà mesurée, relue au plus une fois par minute et par isolat.
+let depenseCharge = { cle: null, valeur: 0, expire: 0 };
 let clientClaude = null; // injecté par les tests ; sinon créé par llm.js
 
 function json(donnees, statut, cors) {
@@ -66,7 +85,7 @@ function json(donnees, statut, cors) {
 function enTetesCors(requete, env) {
   const origine = requete.headers.get("origin");
   const autorisees = String(env.ORIGINES_AUTORISEES || "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (origine && (autorisees.includes(origine) || autorisees.includes("*"))) {
+  if (origine && (autorisees.includes(origine) || autorisees.includes("*") || estOrigineApercu(origine, env))) {
     return { "access-control-allow-origin": origine, "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS", "access-control-allow-headers": "content-type, authorization", "access-control-allow-credentials": "true", vary: "origin" };
   }
   return {};
@@ -155,13 +174,16 @@ export function listeCatalogue(index, enAvant = new Set()) {
 const jourCourant = () => Math.floor(Date.now() / 86400000);
 
 /** Réponse quand aucune page ne correspond et qu'aucun modèle ne peut répondre : on oriente vers ce qui existe. */
-function reponseHorsCatalogue(env, langue) {
+function reponseHorsCatalogue(env, langue, origine) {
   const index = catalogueDe(env).index;
   const maquettes = index.maquettes;
   const decalage = jourCourant();
   const exemples = [...maquettes].sort((a, b) => a.id.localeCompare(b.id));
-  const titres = Array.from({ length: Math.min(3, exemples.length) }, (_, i) => exemples[(decalage + i) % exemples.length].titre);
-  return { type: "hors-catalogue", texte: messages(langue).horsCatalogue(titres, maquettes.length), suggestions: suggestionsCatalogue(index, langue, { decalage }) };
+  const cites = Array.from({ length: Math.min(3, exemples.length) }, (_, i) => exemples[(decalage + i) % exemples.length]);
+  const suggestions = suggestionsCatalogue(index, langue, { decalage });
+  // Sources : les notions nommées dans le texte, puis les pages des questions proposées (contrat de citation).
+  const sources = sourcesDePages(index, [...cites.map((m) => m.id), ...idsDesSuggestions(index, suggestions)], langue, origine);
+  return { type: "hors-catalogue", texte: messages(langue).horsCatalogue(cites.map((m) => m.titre), maquettes.length), suggestions, sources };
 }
 
 /**
@@ -169,7 +191,7 @@ function reponseHorsCatalogue(env, langue) {
  * Les relances proposées sont des questions du catalogue (toujours routées vers une page) ; après un bonjour,
  * « Que sais-tu faire ? » oriente vers l'aide, elle-même reconnue sans modèle.
  */
-export function reponseConversation(intention, langue, { index = CATALOGUE.index, decalage = jourCourant() } = {}) {
+export function reponseConversation(intention, langue, { index = CATALOGUE.index, decalage = jourCourant(), agents = [] } = {}) {
   const t = messages(langue);
   const texte = t.conversation[intention];
   const jeux = [...index.maquettes].filter((m) => String(m.sujet ?? "").startsWith("jeux/")).sort((a, b) => a.id.localeCompare(b.id));
@@ -177,8 +199,9 @@ export function reponseConversation(intention, langue, { index = CATALOGUE.index
   const exemples = (max, source = index) => suggestionsCatalogue(source, langue, { decalage, max });
   const premiere = (m) => { const q = (m.questions ?? [])[0]; return q ? q.charAt(0).toUpperCase() + q.slice(1) : null; };
   const reponses = {
-    salutation: () => ({ suggestions: [t.suggestionAide, ...exemples(MAX_RELANCES)] }),
+    salutation: () => ({ suggestions: [t.suggestionAide, t.suggestionEnigme, ...exemples(MAX_RELANCES - 1)] }),
     aide: () => ({ suggestions: [t.suggestionJeux, t.suggestionProgression, ...exemples(2)], actions: ["jeux", "labs", "progression"] }),
+    agents: () => ({ texte: texte(agents), suggestions: [t.suggestionAgentOrientation, t.suggestionAgentAccessibilite, t.suggestionAgentMetiers, t.suggestionAgentLia] }),
     jeux: () => ({
       texte: texte(jeux.slice(0, 5).map((m) => m.titre), jeux.length),
       // Questions d'exemple des jeux : toujours routées vers la page du jeu.
@@ -204,8 +227,103 @@ function urlMaquette(requete, id, langue) {
   return `${new URL(requete.url).origin}/maquettes/${id}?lang=${langue}`;
 }
 
+/** Offre effective d'un compte connecté, sans imposer la connexion aux visiteurs du catalogue. */
+async function environnementIaDeLaRequete(requete, env) {
+  try {
+    const session = await compteDeSession(requete, env);
+    if (!session?.compteId) return { env, offre: null };
+    const reglages = reglagesDe(env);
+    const attribution = await attributionDuCompte(env, "compte-local", session.compteId, { reglages });
+    const offre = reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? null;
+    return { env: envPourOffre(env, offre), offre };
+  } catch {
+    return { env, offre: null };
+  }
+}
+
+/**
+ * Réponse à « Me positionner … » : carte qui préremplit le configurateur du test sur l'appareil avec les cibles
+ * repérées (identifiants publics). Rien du message n'est gardé ; la cible reste modifiable avant de commencer.
+ */
+function reponsePositionnement(env, langue, message, origine) {
+  const t = messages(langue);
+  const index = catalogueDe(env).index;
+  const cible = cibleDuMessage(message, GUIDE_DONNEES.ciblage);
+  const notion = routerLocal(message, index);
+  const notions = notion && !String(index.maquettes.find((m) => m.id === notion)?.sujet ?? "").startsWith("jeux/") ? [notion] : [];
+  const noms = {
+    metiers: cible.metiers.map((id) => ({ id, nom: GUIDE_DONNEES.ciblage?.metiers?.[id] ?? id })),
+    disciplines: cible.disciplines.map((id) => ({ id, nom: GUIDE_DONNEES.ciblage?.disciplines?.[id] ?? id })),
+    notions: notions.map((id) => ({ id, nom: index.maquettes.find((m) => m.id === id).titre }))
+  };
+  const vide = !cible.matieres.length && !cible.classes.length && !noms.metiers.length && !noms.disciplines.length && !notions.length;
+  return {
+    type: "conversation", intention: "positionnement", texte: vide ? t.positionnementChoisir : t.positionnementPret,
+    cartes: [{ type: "positionnement", cible: { ...cible, notions }, noms }],
+    suggestions: [t.suggestionPositionnementMetier, t.suggestionPositionnementMatiere],
+    // Sources : la page de la notion visée, et les règles d'usage des données (résultats gardés sur l'appareil).
+    sources: [...sourcesDePages(index, notions, langue, origine), sourceKermiclab("confidentialite", langue)]
+  };
+}
+
+/**
+ * « Le savais-tu ? » (Lia V3) : repère national réservé aux profils adultes. `profil` est une préférence d'affichage
+ * choisie sur l'appareil (pas une autorisation : la donnée est publique) ; un élève ne voit pas ces pourcentages.
+ */
+function avecRepereAdulte(donnees, id, profil, langue) {
+  if (profil !== "adulte") return donnees;
+  const r = carteRepere(id);
+  if (!r) return donnees;
+  return { ...donnees, cartes: [...(donnees.cartes ?? []), r.carte], sources: [...(donnees.sources ?? []), sourceDonnees(r.source, langue)] };
+}
+
+/**
+ * Repérage (Lia V2) sur la notion que le navigateur indique comme ouverte. Cet identifiant ne sert qu'à choisir des
+ * fiches publiques de l'index visible : il n'autorise rien (ni IA, ni donnée). Inconnu ou absent → invitation à ouvrir
+ * une notion, avec des questions du catalogue.
+ */
+function reponseGuide(env, langue, origine, intention, notion, profil) {
+  const t = messages(langue);
+  const index = catalogueDe(env).index;
+  const id = typeof notion === "string" && /^[a-z0-9-]{1,80}$/.test(notion) ? notion : null;
+  // V5 : énigme et chasse aux sources, sur la notion ouverte ou « du jour » ; elles citent la page dont elles viennent.
+  if (intention === "enigme" || intention === "chasse") {
+    const catalogue = catalogueDe(env);
+    const carte = intention === "enigme" ? carteEnigme(catalogue, id, jourCourant(), undefined, langue)
+      : carteChasseSources(catalogue, id, jourCourant(), t.guide.chasseNullePart, undefined, langue);
+    if (carte) {
+      const relancesJeu = [intention === "enigme" ? t.suggestionChasse : t.suggestionEnigme, t.suggestionExpedition];
+      // Lot 3 : la source mène à l'onglet de la question (et à l'exercice pour une énigme ; pas au niveau pour une chasse,
+      // ce serait donner la réponse).
+      const sourcesJeu = sourcesDePages(index, [carte.notion.id], langue, origine)
+        .map((s) => ({ ...s, url: `${s.url}${ancrePassage(carte.onglet, intention === "enigme" ? carte.bloc : null)}` }));
+      return {
+        type: "conversation", intention: `guide-${intention}`, cartes: [carte],
+        // Lot G : aucune notion dans la langue demandée → contenu français, signalé comme une traduction manquante.
+        texte: `${carte.traduite ? "" : `${t.traductionManquante} `}${t.guide[intention](carte.notion.titre, carte.duJour)}`,
+        suggestions: relancesJeu, sources: sourcesJeu
+      };
+    }
+  }
+  const r = id ? reperage(index, intention, id) : null;
+  if (!r) {
+    const suggestions = suggestionsCatalogue(index, langue, { decalage: jourCourant(), max: MAX_RELANCES });
+    return { type: "conversation", intention: `guide-${intention}`, texte: t.guide.sansNotion, suggestions, sources: sourcesDePages(index, idsDesSuggestions(index, suggestions), langue, origine) };
+  }
+  const carte = r.cartes[0];
+  const texte = !r.trouve ? t.guide.vide[intention](r.notion.titre)
+    : intention === "expedition" ? t.guide.expedition(r.notion.titre, carte.etapes.length) : t.guide[intention](r.notion.titre);
+  const relances = { "a-quoi-ca-sert": t.suggestionMetiers, apres: t.suggestionApres, expedition: t.suggestionExpedition, avant: t.suggestionAvant, "jeu-lie": t.suggestionJeuLie };
+  const donnees = {
+    type: "conversation", intention: `guide-${intention}`, texte, cartes: r.cartes,
+    suggestions: Object.entries(relances).filter(([cle]) => cle !== intention).map(([, q]) => q).slice(0, MAX_RELANCES),
+    sources: [...sourcesDePages(index, r.ids, langue, origine), ...r.donnees.map((s) => sourceDonnees(s, langue))]
+  };
+  return intention === "a-quoi-ca-sert" ? avecRepereAdulte(donnees, r.notion.id, profil, langue) : donnees;
+}
+
 /** Réponse "maquette servie" + signalement éventuel d'une traduction manquante. */
-async function servirMaquette(requete, env, ctx, { id, langue, question, routage }) {
+async function servirMaquette(requete, env, ctx, { id, langue, question, routage, profil }) {
   const m = maquetteParId(env, id);
   const traduite = m.langues.includes(langue);
   ctx.waitUntil(journaliser(env, { type: "maquette_servie", maquetteId: id, sujet: m.sujet, langue, routage }));
@@ -218,52 +336,94 @@ async function servirMaquette(requete, env, ctx, { id, langue, question, routage
     }).catch((e) => console.error("issue traduction", e.message)));
   }
   const t = messages(langue);
-  return {
+  const index = catalogueDe(env).index;
+  // Lia, guide d'expédition (V1) : cartes de repérage et sources, déterministes, tirées de l'index visible.
+  const cartes = cartesMaquette(index, id);
+  // V2 : une notion qui a un chemin propose d'abord de lancer une expédition vers elle (reconnue sans modèle).
+  const relanceGuide = [
+    ...(expedition(index, id)?.etapes.length > 1 ? [t.suggestionExpedition] : []),
+    ...(carteDestination(index, id) ? [t.suggestionMetiers] : [])
+  ].slice(0, MAX_RELANCES - 1);
+  // Première réponse (demande du propriétaire) : l'essentiel de la notion, à approfondir en ouvrant la page.
+  const langueSource = traduite ? langue : "fr";
+  const apercu = apercuDePage(catalogueDe(env).pages[id]?.[langueSource], m);
+  const ancre = apercu ? ancrePassage(apercu.onglet, apercu.bloc) : "";
+  return avecRepereAdulte({
     type: "maquette",
-    suggestions: suggestionsCatalogue(catalogueDe(env).index, langue, { exclure: id, max: MAX_RELANCES }),
-    texte: traduite ? t.maquette(m.titre) : `${t.traductionManquante} ${t.maquette(m.titre)}`,
+    ...(apercu ? { apercu } : {}),
+    cartes,
+    // La page servie est citée en premier, à l'endroit d'où vient l'aperçu (lot 3).
+    sources: sourcesDePages(index, idsDesCartes(cartes), langue, new URL(requete.url).origin).map((s, i) => (i === 0 && s.id === id ? { ...s, url: `${s.url}${ancre}` } : s)),
+    suggestions: [...relanceGuide, ...suggestionsCatalogue(index, langue, { exclure: id, max: MAX_RELANCES - relanceGuide.length })],
+    texte: `${traduite ? "" : `${t.traductionManquante} `}${apercu ? t.maquetteApercu(m.titre) : t.maquette(m.titre)}`,
     maquette: { id: m.id, titre: m.titre, version: m.version, langue: traduite ? langue : "fr", url: urlMaquette(requete, m.id, traduite ? langue : "fr") }
-  };
+  }, id, profil, langue);
 }
 
+/** Contrat de citation : toute réponse du chat porte au moins une source (hors erreur technique), voir guide.js. */
 async function traiterChat(requete, env, ctx) {
+  const contexte = { langue: "fr" };
+  const resultat = await traiterChatBrut(requete, env, ctx, contexte);
+  const donnees = garantirSources(resultat.statut, resultat.donnees, contexte.langue);
+  // Sprint « Lia et l'équipe » : destinataires mentionnés, validés contre le registre et renvoyés pour l'affichage.
+  // Tant que Lia ne consulte pas les agents (lot 3), `consultes` reste vide : elle répond seule et le dit.
+  const d = contexte.destinataires;
+  const explicite = d && (d.agents.length || d.groupes.some((g) => g !== GROUPE_DEFAUT));
+  return { ...resultat, donnees: explicite && donnees && typeof donnees === "object" ? { ...donnees, destinataires: { ...d, consultes: [] } } : donnees };
+}
+
+async function traiterChatBrut(requete, env, ctx, contexte) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { type: "erreur", texte: messages("fr").erreur } }; }
   let langue = langueValide(corps?.langue);
+  contexte.langue = langue;
+  contexte.destinataires = validerDestinataires(corps?.destinataires, REGISTRE_AGENTS);
+  const origine = new URL(requete.url).origin;
   const t = () => messages(langue);
   const message = String(corps?.message ?? "").trim();
   const utiliserLlm = corps?.utiliserLlm === true;
-  const tailleMax = lireConfiguration(env).TAILLE_MAX_MESSAGE;
   const tuteurActif = llmActive(env) && skillActif(env, "tuteur");
+  const contexteIa = utiliserLlm && tuteurActif ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
+  const envIa = contexteIa.env;
 
   if (!message) return { statut: 400, donnees: { type: "refus", texte: t().vide } };
-  if (message.length > tailleMax) {
+  if (message.length > MAX_CARACTERES_MESSAGE_CHAT || nombreDeMots(message) > MAX_MOTS_MESSAGE_CHAT) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "trop-long" }));
-    return { statut: 413, donnees: { type: "refus", texte: t().tropLong } };
+    return { statut: 413, donnees: { type: "refus", texte: t().tropLong, limite: { mots: MAX_MOTS_MESSAGE_CHAT } } };
   }
   ctx.waitUntil(journaliser(env, { type: "demande", langue }));
 
-  const moderation = analyser(message);
-  if (!moderation.ok) {
-    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: moderation.raison }));
-    const texte = moderation.raison.startsWith("donnees-personnelles") ? t().donneesPersonnelles : t().inapproprie;
-    return { statut: 200, donnees: { type: "refus", texte } };
+  // Modérateur en arrière-plan (lot 5) : il n'intervient que si nécessaire, dans sa propre bulle ; la détresse reçoit
+  // des ressources d'aide, jamais un refus. Seules les catégories sont journalisées.
+  const intervention = interventionEntree(message);
+  if (intervention) {
+    ctx.waitUntil(noterExecution(env, { agent: "moderateur", modele: "regles", statut: "intervention" }));
+    const moderation = analyser(message);
+    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: intervention === "donnees-personnelles" && !moderation.ok ? moderation.raison : `moderateur-${intervention}` }));
+    return { statut: 200, donnees: reponseModerateur(intervention, langue) };
+  }
+
+  // 0. Test de positionnement (ADR 0048) : demande reconnue et cible repérée sans modèle, avant le routage du catalogue
+  // (« me positionner sur les fractions » vise la notion, sans ouvrir sa page).
+  if (intentionPositionnement(message)) {
+    ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: "positionnement" }));
+    return { statut: 200, donnees: reponsePositionnement(env, langue, message, origine) };
   }
 
   // 1. Routage déterministe par mots-clés (zéro token).
   const idLocal = routerLocal(message, catalogueDe(env).index);
   if (idLocal) {
-    const donnees = await servirMaquette(requete, env, ctx, { id: idLocal, langue, question: message, routage: "mots-cles" });
+    const donnees = await servirMaquette(requete, env, ctx, { id: idLocal, langue, question: message, routage: "mots-cles", profil: corps?.profil });
     let cookie;
     if (tuteurActif) {
       try {
         if (utiliserLlm) {
-          cookie = await definirContexteLlm(requete, env, idLocal);
+          cookie = await definirContexteLlm(requete, envIa, idLocal);
           donnees.suggestions = relancesContexte(langue);
         } else {
-          const session = await lireSessionLlm(requete, env);
+          const session = await lireSessionLlm(requete, envIa);
           if (session) {
-            await env.DB.prepare("UPDATE sessions_llm SET maquette_id = ? WHERE id = ?")
+            await env.DB.prepare("UPDATE sessions_llm_v2 SET maquette_id = ? WHERE id = ?")
               .bind(idLocal, session.id).run();
           }
         }
@@ -274,47 +434,89 @@ async function traiterChat(requete, env, ctx) {
     return { statut: 200, donnees, entetes: cookie ? { "set-cookie": cookie } : {} };
   }
 
-  // 2. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.
+  // 2. Repérage sur la notion ouverte (Lia V2) : avant, après, jeu lié, expédition ; sans modèle.
+  const demandeGuide = intentionGuide(message);
+  if (demandeGuide) {
+    ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: `guide-${demandeGuide}` }));
+    return { statut: 200, donnees: reponseGuide(env, langue, origine, demandeGuide, corps?.notion, corps?.profil) };
+  }
+
+  // 3. Politesse (bonjour, aide, merci, au revoir) : réponse fixe qui oriente vers le catalogue, sans modèle.
   const intention = intentionConversation(message);
   if (intention) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "conversation", detail: intention }));
-    return { statut: 200, donnees: reponseConversation(intention, langue, { index: catalogueDe(env).index }) };
+    const index = catalogueDe(env).index;
+    const configAgents = lireConfiguration(env);
+    const agents = REGISTRE_AGENTS.agents
+      .filter((a) => a.type === "agent" && (a.id === "lia" || (a.consultable && a.active !== false
+        && configAgents.AGENTS_ACTIFS.includes(a.id))))
+      .map((a) => ({ nom: a.nom, role: a.role }));
+    const professeursActifs = configAgents.EQUIPE_AGENTS_ACTIFS.length;
+    if (professeursActifs) agents.push({ nom: langue === "en" ? `${professeursActifs} teachers` : `${professeursActifs} professeurs`, role: "professeur" });
+    const donnees = reponseConversation(intention, langue, { index, agents });
+    // Sources : les pages des questions proposées ; les labs citent le cercle trigonométrique qu'ils décrivent ;
+    // la progression, calculée sur l'appareil, cite aussi la page de confidentialité.
+    const ids = [...(intention === "labs" ? ["trigo-cercle"] : []), ...idsDesSuggestions(index, donnees.suggestions)];
+    donnees.sources = [
+      ...sourcesDePages(index, ids, langue, origine),
+      ...(intention === "progression" ? [sourceKermiclab("confidentialite", langue)] : [])
+    ];
+    return { statut: 200, donnees };
   }
 
   // Seules des relances fermées sur une page déjà servie sont admises : un ID ou
   // un historique fournis par le navigateur ne suffisent jamais à autoriser l'IA.
-  const suivi = questionDeSuivi(message);
+  let suivi = questionDeSuivi(message);
+  let sessionLlm = null;
+  if (!suivi && utiliserLlm && tuteurActif) {
+    try { sessionLlm = await lireSessionLlm(requete, envIa); } catch { sessionLlm = null; }
+    // IA activée + notion réellement ouverte : une relance pédagogique courte est admise, jamais une consigne méta.
+    if (sessionLlm && suiviConversationnelAutorise(message)) suivi = message;
+  }
   if (!suivi) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "hors-perimetre-llm" }));
-    return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue), texte: t().perimetreLlm } };
+    return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
   }
   if (!utiliserLlm || !tuteurActif || (!env.AI?.run && !claudeViaGatewayDisponible(env))) {
     ctx.waitUntil(journaliser(env, { type: "reponse", langue, routage: "sans-modele" }));
-    return { statut: 200, donnees: reponseHorsCatalogue(env, langue) };
+    return { statut: 200, donnees: reponseHorsCatalogue(env, langue, origine) };
   }
   let reponse;
-  let source;
+  let documents;
   try {
-    const session = await lireSessionLlm(requete, env);
+    const session = sessionLlm ?? await lireSessionLlm(requete, envIa);
     if (!session) {
       return { statut: 428, donnees: { type: "refus", texte: t().sessionLlmRequise } };
     }
-    source = sourceContexte(catalogueDe(env), session.maquette_id, langue, new URL(requete.url).origin);
-    if (!source) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue), texte: t().perimetreLlm } };
-    reponse = await interrogerTuteur(env, session, { message: `${suivi} (${langue})`, source }, clientClaude);
+    // Lia V4 : la page de la session et ses prérequis, en passages numérotés que le modèle doit citer.
+    documents = documentsTuteur(catalogueDe(env), session.maquette_id, langue, origine, lireConfiguration(envIa).DOCUMENTS_TUTEUR);
+    if (!documents) return { statut: 200, donnees: { ...reponseHorsCatalogue(env, langue, origine), texte: t().perimetreLlm } };
+    reponse = await interrogerTuteur(envIa, session, { message: `${suivi} (${langue})`, documents }, clientClaude);
   } catch {
     console.error("llm contrôle de quota ou fournisseur indisponible");
     ctx.waitUntil(journaliser(env, { type: "erreur", langue, detail: "llm" }));
     return { statut: 503, donnees: { type: "erreur", texte: t().indisponible } };
   }
+  const page = documents[0];
   if (reponse.erreur) {
-    const quota = reponse.erreur === "quota-ou-en-cours";
-    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : "llm-indisponible" }));
-    return { statut: quota ? 429 : 503, donnees: { type: "refus", texte: quota ? t().quotaLlm : t().indisponible } };
+    const quota = reponse.erreur === "quota-session";
+    const enCours = reponse.erreur === "generation-en-cours";
+    ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: quota ? "quota-llm" : enCours ? "generation-en-cours" : "llm-indisponible" }));
+    if (quota || enCours) return { statut: 429, donnees: { type: "refus", code: reponse.erreur, texte: quota ? t().quotaLlm : t().generationEnCours } };
+    // Lia V4 : sortie invalide ou fournisseurs indisponibles → repli déterministe sur la page et ses repères.
+    ctx.waitUntil(noterQualite(env, { module: "tuteur", statut: "repli" }));
+    const cartes = cartesMaquette(catalogueDe(env).index, page.id);
+    return {
+      statut: 200,
+      donnees: {
+        type: "conversation", intention: "tuteur-repli", texte: t().tuteurRepli(page.titre), cartes,
+        suggestions: relancesContexte(langue, suivi), sources: sourcesDePages(catalogueDe(env).index, idsDesCartes(cartes), langue, origine)
+      }
+    };
   }
   const { resultat: r, llm } = reponse;
-  const { contenu, ...reference } = source;
-  const finReponse = { sources: [reference], llm };
+  const { passages, ...reference } = page;
+  const finReponse = { sources: [{ type: "maquette", ...reference, description: `${page.titre} · v${page.version}` }], llm };
   if (r.refus || r.intention === "inapproprie") {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: r.refus ? "refus-modele" : "intention-inappropriee" }));
     return { statut: 200, donnees: { type: "refus", texte: t().inapproprie, ...finReponse } };
@@ -323,13 +525,15 @@ async function traiterChat(requete, env, ctx) {
     return { statut: 200, donnees: { type: "refus", texte: t().perimetreLlm, ...finReponse } };
   }
 
-  const texte = r.reponse.trim();
+  // Chaque segment porte ses notes ; les sources (une par passage cité) sont construites ici, jamais par le modèle.
+  const { segments, sources } = sourcesCitees(documents, r.segments, langue);
+  const texte = segments.map((s) => s.texte).join(" ");
   if (!texte || !analyser(texte).ok) {
     ctx.waitUntil(journaliser(env, { type: "refus", langue, detail: "sortie-filtree" }));
     return { statut: 200, donnees: { type: "refus", texte: t().inapproprie, ...finReponse } };
   }
-  ctx.waitUntil(journaliser(env, { type: "reponse", maquetteId: source.id, langue, routage: "modele" }));
-  return { statut: 200, donnees: { type: "reponse", texte, suggestions: relancesContexte(langue), ...finReponse } };
+  ctx.waitUntil(journaliser(env, { type: "reponse", maquetteId: page.id, langue, routage: "modele" }));
+  return { statut: 200, donnees: { type: "reponse", texte, segments, suggestions: relancesContexte(langue, suivi), ...finReponse, sources } };
 }
 
 async function traiterSupport(requete, env, ctx) {
@@ -484,8 +688,11 @@ async function traiterCadrageIdee(requete, env) {
   }
   const entetes = cookie ? { "set-cookie": cookie } : {};
   if (reponse.erreur) {
-    const quota = reponse.erreur === "quota-ou-en-cours";
-    return { statut: quota ? 429 : 503, donnees: { ok: false, texte: quota ? t.quotaLlm : t.indisponible }, entetes };
+    const quota = reponse.erreur === "quota-session";
+    const enCours = reponse.erreur === "generation-en-cours";
+    return { statut: quota || enCours ? 429 : 503, donnees: {
+      ok: false, code: reponse.erreur, texte: quota ? t.quotaLlm : enCours ? t.generationEnCours : t.indisponible
+    }, entetes };
   }
   const { resultat, llm } = reponse;
   if (resultat.refus || resultat.horsSujet) return { statut: 200, donnees: { ok: false, texte: t.ideeHorsSujet, llm }, entetes };
@@ -498,7 +705,9 @@ function servirPage(requete, env, id) {
   const demandee = langueValide(new URL(requete.url).searchParams.get("lang"));
   const langue = m.langues.includes(demandee) ? demandee : "fr";
   const html = injecterOriginesParent(CATALOGUE.pages[id][langue], originesParent(env));
-  const ancetres = ["'self'", ...String(env.ORIGINES_AUTORISEES || "").split(",").map((s) => s.trim()).filter((s) => s && s !== "*")].join(" ");
+  const apercu = domaineApercu(env);
+  const ancetres = ["'self'", ...String(env.ORIGINES_AUTORISEES || "").split(",").map((s) => s.trim()).filter((s) => s && s !== "*"),
+    ...(apercu ? [`https://*.${apercu}`] : [])].join(" ");
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -523,39 +732,48 @@ async function traiterDefi(requete, env, ctx) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { defis: [] } }; }
   const langue = langueValide(corps?.langue);
-  const perimetre = perimetreDefi(catalogueDe(env), corps ?? {});
-  const limite = generationsDefiParJour(env);
+  const contexteIa = corps?.utiliserLlm === true ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
+  const envIa = contexteIa.env;
+  // Tests de positionnement (ADR 0048) : mêmes défis IA sur une seule notion, QCM et vrai-faux, quota séparé.
+  const positionnement = corps?.usage === "positionnement";
+  const perimetre = perimetreDefi(catalogueDe(env), positionnement ? { notion: corps?.notion, formats: ["qcm", "vrai-faux"] } : corps ?? {});
+  const configBase = lireConfiguration(envIa);
+  const limitesOffre = contexteIa.offre ? limitesEffectives(contexteIa.offre, configBase) : null;
+  const limite = positionnement ? Math.min(configBase.POSITIONNEMENT_GENERATIONS_JOUR, limitesOffre?.defisJour ?? configBase.POSITIONNEMENT_GENERATIONS_JOUR)
+    : Math.min(generationsDefiParJour(envIa), limitesOffre?.defisJour ?? generationsDefiParJour(envIa));
   const banque = (raison, quota = { limite, utilisees: 0, restantes: limite }) => {
-    ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: "banque", detail: raison }));
+    ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: positionnement ? "positionnement-banque" : "banque", detail: raison }));
     return { statut: 200, donnees: { source: "banque", raison, defis: [], quota } };
   };
   if (corps?.utiliserLlm !== true) return banque("ia-inactive");
   if (!defiIaPossible(env)) return banque("ia-indisponible");
   // Tirage avant toute session ou réservation : un périmètre vide ne coûte ni génération ni cookie.
   const tirages = tirerDefis(catalogueDe(env), perimetre);
-  if (!tirages.length) return banque("perimetre-vide");
+  if (!tirages.length || (positionnement && !perimetre.notion)) return banque("perimetre-vide");
   let session, cookie;
   try {
-    ({ session, cookie } = await sessionSansPage(requete, env, SESSION_DEFI));
+    ({ session, cookie } = await sessionSansPage(requete, envIa, SESSION_DEFI));
   } catch {
     console.error("llm session défi indisponible");
     return banque("ia-indisponible");
   }
   const entetes = cookie ? { "set-cookie": cookie } : {};
   const avecCookie = (r) => ({ ...r, entetes });
+  // Quota du positionnement : même table, ligne distincte de celle du défi (aucune donnée de plus).
+  const cleQuota = positionnement ? `${session.id}:positionnement` : session.id;
   let utilisees;
   try {
-    utilisees = await reserverGenerationDefi(env, session.id, limite);
+    utilisees = await reserverGenerationDefi(env, cleQuota, limite);
   } catch {
     console.error("llm quota défi indisponible");
     return avecCookie(banque("ia-indisponible"));
   }
   if (utilisees === null) {
-    const deja = await generationsDefiUtilisees(env, session.id).catch(() => limite);
+    const deja = await generationsDefiUtilisees(env, cleQuota).catch(() => limite);
     return avecCookie(banque("quota", { limite, utilisees: deja, restantes: Math.max(0, limite - deja) }));
   }
   const quota = { limite, utilisees, restantes: Math.max(0, limite - utilisees) };
-  const config = lireConfiguration(env);
+  const config = lireConfiguration(envIa);
   const demande = {
     system: promptDefi(langue), message: messageDefi(catalogueDe(env), tirages, langue),
     schema: SCHEMA_DEFI, maxTokens: config.MAX_TOKENS_DEFI
@@ -563,8 +781,8 @@ async function traiterDefi(requete, env, ctx) {
   // L'alias (custom/haiku) d'abord, puis Workers AI (gratuit, sans clé) si l'alias échoue ou ne produit aucun défi
   // valide. Les deux essais comptent pour une seule génération du quota.
   const fournisseurs = [
-    { nom: "cloudflare-ai-gateway", modele: config.MODELE_DEFI, appeler: () => appelerAliasGateway(env, demande) },
-    { nom: "cloudflare-workers-ai", modele: config.MODELE_WORKERS_AI, appeler: () => appelerWorkersAI(env, { ...demande, skill: "defi-express" }) }
+    { nom: "cloudflare-ai-gateway", modele: config.MODELE_DEFI, appeler: () => appelerAliasGateway(envIa, demande) },
+    { nom: "cloudflare-workers-ai", modele: config.MODELE_WORKERS_AI, appeler: () => appelerWorkersAI(envIa, { ...demande, skill: "defi-express" }) }
   ];
   const echecs = [];
   let generation, fournisseur, defis = [];
@@ -590,14 +808,14 @@ async function traiterDefi(requete, env, ctx) {
       break;
     }
   } finally {
-    await libererGenerationDefi(env, session.id).catch(() => console.error("llm libération défi indisponible"));
+    await libererGenerationDefi(env, cleQuota).catch(() => console.error("llm libération défi indisponible"));
   }
   if (!defis.length) {
     const raison = echecs.every((e) => /:(?:http-\d{3}|erreur)$/.test(e)) ? "ia-indisponible" : "sortie-invalide";
     ctx.waitUntil(journaliser(env, { type: "erreur", langue, routage: "defi", detail: echecs.join(" ").slice(0, 200) }));
     return avecCookie(banque(raison, quota));
   }
-  ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: "ia", detail: `valides:${defis.length}` }));
+  ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: positionnement ? "positionnement-ia" : "ia", detail: `valides:${defis.length}` }));
   const origine = new URL(requete.url).origin;
   return avecCookie({
     statut: 200,
@@ -627,7 +845,11 @@ async function traiterCahier(requete, env, ctx) {
   let corps;
   try { corps = await requete.json(); } catch { return { statut: 400, donnees: { source: "aucune", raison: "demande-invalide", cahier: null } }; }
   const langue = langueValide(corps?.langue);
-  const limite = generationsCahierParJour(env);
+  const contexteIa = corps?.utiliserLlm === true ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
+  const envIa = contexteIa.env;
+  const configBase = lireConfiguration(envIa);
+  const limitesOffre = contexteIa.offre ? limitesEffectives(contexteIa.offre, configBase) : null;
+  const limite = Math.min(generationsCahierParJour(envIa), limitesOffre?.cahiersJour ?? generationsCahierParJour(envIa));
   const sansIa = (raison, quota = { limite, utilisees: 0, restantes: limite }, statut = 200) => {
     ctx.waitUntil(journaliser(env, { type: "cahier", langue, routage: "catalogue", detail: raison }));
     return { statut, donnees: { source: "aucune", raison, cahier: null, quota } };
@@ -635,10 +857,10 @@ async function traiterCahier(requete, env, ctx) {
   const demande = lireDemandeCahier(catalogueDe(env), corps);
   if (!demande) return sansIa("demande-invalide", undefined, 400);
   if (corps?.utiliserLlm !== true) return sansIa("ia-inactive");
-  if (!cahierIaPossible(env)) return sansIa("ia-indisponible");
+  if (!cahierIaPossible(envIa)) return sansIa("ia-indisponible");
   let session, cookie;
   try {
-    ({ session, cookie } = await sessionSansPage(requete, env, SESSION_CAHIER));
+    ({ session, cookie } = await sessionSansPage(requete, envIa, SESSION_CAHIER));
   } catch {
     console.error("llm session cahier indisponible");
     return sansIa("ia-indisponible");
@@ -656,10 +878,10 @@ async function traiterCahier(requete, env, ctx) {
     return avecCookie(sansIa("quota", { limite, utilisees: deja, restantes: Math.max(0, limite - deja) }));
   }
   const quota = { limite, utilisees, restantes: Math.max(0, limite - utilisees) };
-  const config = lireConfiguration(env);
+  const config = lireConfiguration(envIa);
   let generation, cahier = null, echec = null;
   try {
-    generation = await appelerAliasGateway(env, {
+    generation = await appelerAliasGateway(envIa, {
       system: promptCahier(langue), message: messageCahier(catalogueDe(env), demande, langue),
       schema: SCHEMA_CAHIER, maxTokens: config.MAX_TOKENS_CAHIERS, cleModele: "MODELE_CAHIERS", nomSchema: "cahier"
     });
@@ -705,7 +927,61 @@ async function lireCompteDepuisCookie(requete, env) {
 }
 
 /** Modules des routes POST, pour les compteurs de signaux. */
-const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier" };
+const MODULES_ROUTES = { "/api/chat": "chat", "/api/support": "support", "/api/idee": "idee", "/api/idee/cadrage": "cadrage-idee", "/api/defi": "defi", "/api/cahier": "cahier", "/api/equipe-professorale": "equipe", "/api/lia": "lia" };
+
+/**
+ * Équipe professorale (ADR 0047) : conversation avec un professeur numérique, réservée à une souscription. Les
+ * dépendances sont passées explicitement (testables) ; le catalogue est celui de l'`env` de la requête.
+ */
+function traiterEquipeProfessorale(requete, env, ctx) {
+  const index = catalogueDe(env).index;
+  return traiterEquipe(requete, env, {
+    compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies,
+    appeler: appelerAliasGateway,
+    catalogue: creerRegistre(listeCatalogue(index)).entrees,
+    routerLocal: (message) => routerLocal(message, index),
+    journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
+    observer: observateur(env, ctx)
+  });
+}
+
+/**
+ * Campagne de charge (lot 8) : état d'après la configuration et la dépense des appels étiquetés par une tranche depuis
+ * le début de la campagne (hypothèses de prix des finances). Une erreur de lecture coupe la campagne.
+ */
+async function campagneDeCharge(env, maintenant = Date.now()) {
+  const config = lireConfiguration(env);
+  const avant = etatCampagne(config, maintenant, 0);
+  if (!avant.active || !env.DB) return avant;
+  const cle = `${avant.debut}|${avant.fin}|${avant.budget}`;
+  if (depenseCharge.cle !== cle || depenseCharge.expire < maintenant) {
+    const lignes = (await env.DB.prepare(`SELECT module, sum(tokens_entree) AS tokensEntree, sum(tokens_sortie) AS tokensSortie FROM telemetrie_llm
+      WHERE heure >= ? AND module LIKE '%@x%' AND module NOT LIKE '%-qualite' GROUP BY module`).bind(`${avant.debut}T00`).all()).results ?? [];
+    depenseCharge = { cle, valeur: depenseCampagne(lignes, reglagesDe(env).finances), expire: maintenant + 60000 };
+  }
+  return etatCampagne(config, maintenant, depenseCharge.valeur);
+}
+
+/** Observation des agents (ADR 0050) : exécutions et passages, compteurs sans texte, écrits après la réponse. */
+const observateur = (env, ctx) => ({
+  execution: (q) => ctx.waitUntil(noterExecution(env, q)),
+  passage: (q) => ctx.waitUntil(noterPassage(env, q))
+});
+
+/** Lia orchestratrice (ADR 0049) : consultations des agents puis réponse citée ; mêmes outils que l'équipe. */
+function traiterLiaRoute(requete, env, ctx) {
+  const index = catalogueDe(env).index;
+  return traiterLia(requete, env, {
+    compteDeSession, attributionDuCompte, chargerReglages, accesAutorise, listerRoles, listerStrategies,
+    appeler: appelerAliasGateway, catalogue: catalogueDe(env),
+    entrees: creerRegistre(listeCatalogue(index)).entrees,
+    routerLocal: (message) => routerLocal(message, index),
+    origine: new URL(requete.url).origin,
+    journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
+    noterQualite: (q) => ctx.waitUntil(noterQualite(env, { fournisseur: "cloudflare-ai-gateway", ...q })),
+    observer: observateur(env, ctx)
+  });
+}
 
 /**
  * Catégories de signal d'une requête POST (ADR 0026). Le message est analysé comme une saisie d'utilisateur ; les
@@ -736,6 +1012,10 @@ export default {
     const url = new URL(requete.url);
     const cors = enTetesCors(requete, envDeploiement);
     if (requete.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (estRouteLabos(url.pathname)) {
+      try { return await servirLabo(requete, envDeploiement, cors); }
+      catch { return json({ erreur: "labos-indisponibles" }, 503, cors); }
+    }
     // Réglages du back-office (ADR 0026) : paramètres surchargés et contenus masqués, lus au plus toutes les 15 s.
     let env = envAvecReglages(envDeploiement, await chargerReglages(envDeploiement));
 
@@ -921,7 +1201,11 @@ export default {
         tuteur: actif && skillActif(env, "tuteur"), "cadrage-idee": actif && skillActif(env, "cadrage-idee"),
         "defi-express": defi.ia, "constructeur-cahier": cahiers.ia
       };
-      return json({ actif, defi, cahiers, skills, configuration: configurationPublique(env) }, 200, { ...cors, "cache-control": "no-store" });
+      const equipe = statutEquipe(env);
+      skills["equipe-professorale"] = equipe.ia;
+      const lia = statutLia(env);
+      skills["lia-orchestratrice"] = lia.ia;
+      return json({ actif, defi, cahiers, equipe, lia, skills, configuration: configurationPublique(env) }, 200, { ...cors, "cache-control": "no-store" });
     }
     if (requete.method === "GET" && url.pathname === "/api/catalogue") {
       return new Response(JSON.stringify({ notions: listeCatalogue(catalogueDe(env).index, reglagesDe(env).enAvant) }), {
@@ -951,7 +1235,7 @@ export default {
     const page = url.pathname.match(/^\/maquettes\/([a-z0-9-]+)$/);
     if ((requete.method === "GET" || requete.method === "HEAD") && page) return servirPage(requete, env, page[1]);
 
-    if (requete.method === "POST" && ["/api/chat", "/api/support", "/api/idee", "/api/idee/cadrage", "/api/defi", "/api/cahier"].includes(url.pathname)) {
+    if (requete.method === "POST" && Object.hasOwn(MODULES_ROUTES, url.pathname)) {
       if (requete.headers.has("origin") && !cors["access-control-allow-origin"]) {
         return json({ type: "refus", texte: messages("fr").inapproprie }, 403, {});
       }
@@ -959,9 +1243,11 @@ export default {
       const maxParMinute = lireConfiguration(env).LIMITE_PAR_MINUTE;
       if (!limiteur || limiteurMax !== maxParMinute) { limiteur = creerLimiteur({ maxParMinute }); limiteurMax = maxParMinute; }
       const ip = requete.headers.get("cf-connecting-ip") || "inconnue";
+      // Contrat de citation du chat (guide.js) : même les refus de protection citent les règles de l'assistant.
+      const citer = (statut, donnees) => (["/api/chat", "/api/lia"].includes(url.pathname) ? garantirSources(statut, donnees, "fr") : donnees);
       if (!limiteur(ip)) {
         ctx.waitUntil(journaliser(env, { type: "refus", detail: "limite-debit" }));
-        return json({ type: "refus", texte: messages("fr").tropDeDemandes }, 429, cors);
+        return json(citer(429, { type: "refus", texte: messages("fr").tropDeDemandes }), 429, cors);
       }
       // Signaux de sécurité et analyse comportementale (ADR 0026) : catégories et compteurs seulement, jamais de texte.
       const profil = await profilDeLaRequete(requete, env);
@@ -974,12 +1260,16 @@ export default {
         // Suspendu : plus de demande, sauf le signalement d'un problème. Restreint : le catalogue reste, l'IA est coupée.
         if (etat === "suspendu" && url.pathname !== "/api/support") {
           ctx.waitUntil(journaliser(env, { type: "refus", detail: "profil-suspendu" }));
-          return json({ type: "refus", ok: false, texte: messages("fr").profilSuspendu }, 403, cors);
+          return json(citer(403, { type: "refus", ok: false, texte: messages("fr").profilSuspendu }), 403, cors);
         }
         if (etat === "restreint") env = envAvecReglages(envDeploiement, reglagesDe(env), { LLM_ACTIF: "false" });
       }
+      // Campagne de charge (lot 8) : tranche stable par profil pseudonyme (ou session du compte local), jamais conservée.
+      const campagne = await campagneDeCharge(env).catch(() => ({ active: false }));
+      const tranche = trancheDe(profil && profil !== PROFIL_ANONYME ? profil : (requete.headers.get("authorization") ?? ip), campagne);
+      if (tranche) env = envAvecReglages(env, reglagesDe(env), { [CLE_TRANCHE]: tranche });
       try {
-        const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier }[url.pathname];
+        const traiter = { "/api/chat": traiterChat, "/api/support": traiterSupport, "/api/idee": traiterIdee, "/api/idee/cadrage": traiterCadrageIdee, "/api/defi": traiterDefi, "/api/cahier": traiterCahier, "/api/equipe-professorale": traiterEquipeProfessorale, "/api/lia": traiterLiaRoute }[url.pathname];
         const { statut, donnees, entetes = {} } = await traiter(requete, env, ctx);
         // Consommation d'IA d'un membre d'une famille (ADR 0029) : compteurs seulement, si la réponse vient d'un modèle.
         if (donnees?.llm && typeof donnees.llm === "object") {
@@ -988,7 +1278,7 @@ export default {
             || (Array.isArray(donnees.llm.appels) ? donnees.llm.appels.reduce((n, a) => n + entier(a?.tokensSortie), 0) : 0);
           ctx.waitUntil(noterConsommationDeRequete(requete, env, MODULES_ROUTES[url.pathname], { appels: 1, tokens }).catch(() => {}));
         }
-        return json(donnees, statut, { ...cors, ...entetes });
+        return json(url.pathname === "/api/lia" && !donnees?.erreur ? garantirSources(statut, donnees, "fr") : donnees, statut, { ...cors, ...entetes });
       } catch (e) {
         console.error("erreur", e?.message);
         ctx.waitUntil(journaliser(env, { type: "erreur", detail: "interne" }));
@@ -1008,6 +1298,11 @@ export default {
       .catch(() => console.error("purge défis llm indisponible")));
     ctx.waitUntil(purgerCahiersLlm(env, evenement.scheduledTime)
       .catch(() => console.error("purge cahiers llm indisponible")));
+    // Équipe professorale (ADR 0047) : compteurs d'échanges expirés (48 heures).
+    ctx.waitUntil(purgerEquipeLlm(env, evenement.scheduledTime)
+      .catch(() => console.error("purge équipe llm indisponible")));
+    ctx.waitUntil(purgerQuotasWeb(env, evenement.scheduledTime)
+      .catch(() => console.error("purge quotas recherche Web indisponible")));
     // Compte local (ADR 0024) : sessions expirées et données pseudonymisées inactives depuis 365 jours ; compteurs seuls.
     ctx.waitUntil(purgerCompteLocal(env, evenement.scheduledTime)
       .then((r) => r && console.log("purge compte local", JSON.stringify(r)))
@@ -1031,4 +1326,4 @@ export default {
 };
 
 /** Réinitialise l'état en mémoire (tests). */
-export function _reinitialiser({ client = null } = {}) { limiteur = null; limiteurMax = null; limiteurCompteLocal = null; limiteurAdmin = null; limiteurFamille = null; limiteurProfesseur = null; clientClaude = client; invaliderReglages(); reinitialiserRelectures(); }
+export function _reinitialiser({ client = null } = {}) { depenseCharge = { cle: null, valeur: 0, expire: 0 }; limiteur = null; limiteurMax = null; limiteurCompteLocal = null; limiteurAdmin = null; limiteurFamille = null; limiteurProfesseur = null; clientClaude = client; invaliderReglages(); reinitialiserRelectures(); }

@@ -43,6 +43,7 @@ async function appareil(pseudo, { viewport = { width: 1280, height: 900 }, racco
   });
   await page.goto(serveur.url);
   if (pseudo) {
+    await page.locator("#choisir-pseudo").click();
     await page.locator("#dialogue-pseudo[open]").waitFor();
     await page.fill("#pseudo", pseudo);
     await page.click("#formulaire-pseudo button[type=submit]");
@@ -153,10 +154,43 @@ test("professeur : profil, classe, lien d'invitation, adhésion de l'élève ave
   }
 });
 
+test("professeur (démo) : repères nationaux réels publiés par le build à côté des notions à revoir (ADR 0044)", async () => {
+  const session = await appareil(null);
+  const { page, erreurs } = session;
+  // Catalogue de notions du primaire visées par les évaluations nationales ; le fichier de repères n'est pas simulé.
+  const notions = ["calcul-mental-cm", "addition-c2", "problemes-c2", "accords-cm", "conjugaison-cm", "fractions-cm"]
+    .map((id) => ({ id, titre: id, version: "1.0.0", niveau: "primaire", matiere: "mathematiques" }));
+  await page.route(`${api}/api/catalogue`, (r) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ notions }) }));
+  const { reperes } = JSON.parse(await readFile(`${racine}dist/reperes-nationaux.json`, "utf8"));
+  await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
+  await page.locator("#dialogue-pseudo[open]").waitFor();
+  await page.fill("#pseudo", "Démo");
+  await page.click("#formulaire-pseudo button[type=submit]");
+  await page.click("#contrib-demo-prof");
+  await page.locator("#contrib-tableau").waitFor({ state: "visible" });
+  await page.evaluate(() => { location.hash = "#eleves"; });
+  await page.locator("#eleves-a-revoir", { hasText: "repère national" }).waitFor();
+  const texteARevoir = await page.locator("#eleves-a-revoir").textContent();
+  const vus = [...texteARevoir.matchAll(/([a-z0-9-]+) \(\d+\) — repère national (CP|CE1|CE2|CM1|CM2) : ([\d,]+) %/g)];
+  assert.ok(vus.length > 0, texteARevoir);
+  for (const [, id, niveau, taux] of vus) {
+    assert.equal(niveau, reperes[id].niveau, id);
+    assert.equal(Number(taux.replace(",", ".")), reperes[id].taux, id);
+  }
+  assert.deepEqual(erreurs, []);
+  await session.contexte.close();
+});
+
 test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et Mes élèves sans appel au Worker", async () => {
   const session = await appareil(null, { viewport: { width: 390, height: 844 } });
   const { page, erreurs, appelsProf } = session;
+  // Repère national (ADR 0044) : le catalogue simulé n'a que des notions de collège ; on fournit un repère pour « fractions ».
+  await page.route("**/reperes-nationaux.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({
+    reperes: { fractions: { taux: 58, niveau: "CM2", competence: "Placer un nombre sur une ligne graduée", annee: "2025" } }
+  }) }));
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -182,10 +216,27 @@ test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et
   assert.equal(await page.locator("#nav-mobile-autres").isHidden(), true, "un choix referme le panneau");
   assert.equal(await plus.getAttribute("aria-current"), "page", "Plus porte la page courante");
   await page.locator("#suivi-contenu").waitFor();
+  await page.click("#suivi-visuel");
+  await page.locator("#visuel-prof[open]").waitFor();
+  assert.equal(await page.locator("#visuel-prof-preview svg").count(), 1);
+  await page.fill("#visuel-prof-titre-champ", "Étapes d'une résolution");
+  await page.selectOption("#visuel-prof-type", "barres");
+  await page.fill("#visuel-prof-contenu", "Lire : 10\nTester : 15\nCorriger : 8");
+  assert.equal(await page.locator("#visuel-prof-preview svg[data-visuel=barres]").count(), 1);
+  const telechargement = page.waitForEvent("download");
+  await page.click("#visuel-prof-svg");
+  assert.match((await telechargement).suggestedFilename(), /etapes-d-une-resolution\.svg$/);
+  await page.locator("#visuel-prof [data-fermer-dialogue]").click();
   await page.click('#navigation-personnelle [data-nav="classes"]');
   const carte = page.locator(".prof-classe").first();
   await carte.waitFor();
   assert.match(await carte.textContent(), /4e B/);
+  // Équipe professorale, phase 3 (ADR 0047) : lien vers un professeur numérique, à donner à la classe.
+  const recommandation = page.locator("#classes-equipe");
+  await recommandation.waitFor();
+  assert.match(await page.locator("#classes-equipe-url").inputValue(), /\?professeur=prof-cp#education$/);
+  await page.selectOption("#classes-equipe-choix", "prof-college-maths");
+  assert.match(await page.locator("#classes-equipe-url").inputValue(), /\?professeur=prof-college-maths#education$/);
   await carte.locator("[data-classe-lien]").click();
   await page.locator("#classes-lien-simuler").waitFor();
   await page.click("#classes-lien-simuler");
@@ -194,6 +245,21 @@ test("professeur (démo) : « Tester les rôles → Prof » ouvre Mes classes et
   await page.locator("#eleves-contenu").waitFor();
   assert.equal(await page.locator("#eleves-filtre").inputValue(), "demo-classe-4b");
   assert.equal(await page.locator("[data-eleve]").count(), 4);
+  // Repère national (ADR 0044) : les notions à revoir visées par une évaluation nationale portent son taux.
+  await page.locator("#eleves-a-revoir", { hasText: "repère national" }).waitFor();
+  assert.match(await page.locator("#eleves-a-revoir").textContent(), /Les fractions \(\d+\) — repère national CM2 : 58 %/);
+  // Copilote de classe (ADR 0050, branche E) : constats et groupes de besoin sans IA ; points de liaison par élève.
+  assert.match(await page.locator("#copilote-constats").textContent(), /actif\(s\) cette semaine sur 4/);
+  assert.equal(await page.locator("[data-eleve] .points-liaison li").first().isVisible(), true);
+  const pseudos = await page.locator("[data-eleve] h4").allTextContents();
+  // Classement anonymisé : masqué par défaut, aucun pseudo quand il est activé.
+  assert.equal(await page.locator("#classement-liste").isHidden(), true);
+  await page.locator("#classement-bloc summary").click();
+  await page.check("#classement-actif");
+  await page.locator("#classement-liste li").first().waitFor();
+  const classement = await page.locator("#classement-liste").textContent();
+  assert.ok(pseudos.every((p) => !classement.includes(p)), "aucun pseudo dans le classement");
+  await capturer(page, "professeur-copilote");
   // Le profil professeur est dans l'écran Profil.
   await page.click('.nav-mobile [data-nav="profil"]');
   await page.locator("#profil-prof").waitFor();
@@ -209,6 +275,7 @@ test("Mon tableau de bord (ordre par défaut) : sous l'Accueil, vues du professe
   const session = await appareil(null, { raccourcis: false });
   const { page, erreurs, appelsProf } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -216,7 +283,7 @@ test("Mon tableau de bord (ordre par défaut) : sous l'Accueil, vues du professe
   await page.locator("#contrib-tableau").waitFor({ state: "visible" });
   // Barre latérale : six destinations (ADR 0039, 0041) ; les vues personnelles s'ouvrent par l'avatar « Mon espace ».
   const entrees = page.locator(".barre-laterale nav [data-nav]:not([hidden])");
-  assert.deepEqual(await entrees.evaluateAll((b) => b.map((n) => n.dataset.nav)), ["accueil", "education", "labs", "metiers", "jeux", "progression"]);
+  assert.deepEqual(await entrees.evaluateAll((b) => b.map((n) => n.dataset.nav)), ["accueil", "conversations", "education", "labs", "metiers", "jeux", "progression"]);
   const tdb = page.locator(".barre-pied .profil-carte");
   assert.equal(await tdb.getAttribute("aria-current"), "page", "Contributions est une vue du tableau de bord");
   // Lot 9 : les filtres ne gardent que les vues de l'espace affiché ; Contributions est seule dans le sien.
@@ -234,13 +301,13 @@ test("Mon tableau de bord (ordre par défaut) : sous l'Accueil, vues du professe
   assert.equal(await tdb.getAttribute("aria-current"), "page");
   assert.deepEqual(await filtres.allTextContents(), ["Suivi de classe", "Mes classes", "Mes élèves"]);
   assert.equal(await page.locator('#navigation-personnelle [data-nav="classes"]').getAttribute("aria-current"), "page");
-  // L'Accueil propose la carte « Tes classes », qui rouvre le suivi ; l'avatar mène au Profil et à ses filtres.
+  // La carte « Tes classes » de l'accueil mène directement à la liste.
   await page.click('.barre-laterale [data-nav="accueil"]');
   assert.equal(await page.locator("#accueil-prof").isVisible(), true, "carte de rôle du professeur sur l'Accueil");
   assert.equal(await tdb.getAttribute("aria-current"), null, "l'Accueil est la page courante");
-  await page.click("#accueil-prof [data-nav=suivi]");
-  await page.locator("#suivi").waitFor({ state: "visible" });
-  assert.equal(new URL(page.url()).hash, "#suivi");
+  await page.click("#accueil-prof [data-nav=classes]");
+  await page.locator("#classes").waitFor({ state: "visible" });
+  assert.equal(new URL(page.url()).hash, "#classes");
   assert.equal(await tdb.getAttribute("aria-current"), "page");
   await tdb.click();
   await page.locator("#profil").waitFor({ state: "visible" });
@@ -254,6 +321,7 @@ test("Progression : le professeur passe de sa progression à celle d'un élève,
   const session = await appareil(null, { raccourcis: false });
   const { page, erreurs, appelsProf } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -303,6 +371,8 @@ test("activités : le professeur donne une évaluation à la classe, l'élève l
   const profId = env.DB.sqlite.prepare("SELECT id FROM comptes_locaux ORDER BY rowid DESC").get().id;
   env.DB.sqlite.prepare("INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', ?, 'prof')").run(profId);
   await prof.page.reload();
+  // Attendre que le rôle professeur soit chargé avant d’ouvrir le profil.
+  await prof.page.locator("#nav-classes").waitFor();
   // Profil et classe, puis un lien.
   await prof.page.click(".barre-laterale .profil-carte[data-action=profil]");
   await prof.page.locator("#profil-prof").waitFor();
@@ -376,6 +446,7 @@ test("activités (démo) : tableau de bord rempli et défi donné à la classe, 
   const session = await appareil(null);
   const { page, erreurs, appelsProf } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");
@@ -400,6 +471,7 @@ test("barre du haut : six destinations et « Mes espaces » tiennent sur une lig
   const session = await appareil(null, { raccourcis: false });
   const { page, erreurs } = session;
   await page.goto(`${serveur.url}/?demo=contributions#contributions`);
+  await page.locator("#choisir-pseudo").click();
   await page.locator("#dialogue-pseudo[open]").waitFor();
   await page.fill("#pseudo", "Démo");
   await page.click("#formulaire-pseudo button[type=submit]");

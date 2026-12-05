@@ -401,7 +401,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-corps-earth",
-        "version": 1
+        "version": 2
       },
       "type": "explanation",
       "sources": [
@@ -474,7 +474,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-corps-saturn",
-        "version": 1
+        "version": 2
       },
       "type": "explanation",
       "sources": [
@@ -492,7 +492,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-corps-uranus",
-        "version": 1
+        "version": 2
       },
       "type": "explanation",
       "sources": [
@@ -722,7 +722,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-modele-visuel",
-        "version": 1
+        "version": 2
       },
       "type": "visualization",
       "sources": [
@@ -792,7 +792,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-exploration",
-        "version": 1
+        "version": 2
       },
       "type": "manipulation",
       "sources": [
@@ -812,7 +812,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-cours-guide",
-        "version": 1
+        "version": 2
       },
       "type": "guided-activity",
       "sources": [],
@@ -838,7 +838,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-mission-observatoire",
-        "version": 1
+        "version": 2
       },
       "type": "mission",
       "sources": [
@@ -898,7 +898,7 @@
     {
       "experience": {
         "id": "experience.svt.systeme-solaire-lab",
-        "version": 1
+        "version": 2
       },
       "type": "lab",
       "sources": [

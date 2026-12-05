@@ -1,9 +1,14 @@
 // Back-office KermicLab (ADR 0026). Interface en français seulement, comme le blog : outil interne de l'équipe.
 // Tout le contenu est construit par le DOM (jamais innerHTML) ; aucune donnée n'est gardée hors de l'onglet.
+import { bilanSobriete, HYPOTHESES } from "../sobriete.js";
 import { THEME_PERSONNALISE, deriverVariables } from "../theme.js";
 import { bilanPortefeuille, estimerSouscription, repartitionFixes } from "./financier.js";
+import { SEUIL_CONTEXTE_LONG, TARIFS_MODELES, tarifDe } from "./tarifs-modeles.js";
+import { csvCampagne } from "./charge.js";
+import { decompacterGrapheType, revueSpheres } from "../graphe-type.js";
 import { cheminLePlusCourt, decompacter, filtrer, indicateurs, notionsDemandees } from "../graphe-referentiel.js";
 import { COULEUR_METIER, COULEUR_TRANS, couleurs, creerVue } from "../graphe-vue.js";
+import { CATEGORIES_LABOS, TAILLE_MAX_HTML_LABO, cleCategorieLabo } from "../labos.js";
 
 const CLE_SESSION = "kermiclab:admin:cle";
 const $ = (s) => document.querySelector(s);
@@ -30,7 +35,7 @@ const LIBELLES = {
   categories: { requete: "Requêtes", "donnees-personnelles": "Données personnelles", sexuel: "Contenu sexuel", "contenu-dangereux": "Contenu dangereux", detresse: "Détresse", "injection-directe": "Injection directe", "injection-indirecte": "Injection indirecte" },
   comportements: { "messages-personnels": "Messages à caractère personnel", "contenu-sexuel": "Contenu sexuel", "contenu-dangereux": "Contenu dangereux", detresse: "Détresse", "injection-directe": "Tentative d'injection directe", "injection-indirecte": "Tentative d'injection indirecte", "consommation-elevee": "Consommation élevée", surconsommation: "Surconsommation" },
   etats: { normal: "Normal", surveille: "Surveillé", restreint: "Restreint (IA coupée)", suspendu: "Suspendu" },
-  fonctionnalites: { chat: "Poser une question", "ia.tuteur": "Tuteur IA", "ia.defi": "Défi express généré par l'IA", "ia.cahiers": "Cahiers enrichis par l'IA", "ia.idees": "Cadrage d'idée par l'IA", jeux: "Jeux", cahiers: "Mes cahiers", defi: "Défi express", "contributions.proposer": "Proposer une contribution", "contributions.relire": "Relire les contributions", "relecture.humaine": "Confirmer une relecture humaine", famille: "Espace famille", synchronisation: "Compte et synchronisation", professeur: "Expérience Professeur (classes et élèves)", "admin.utilisateurs": "Back-office : utilisateurs", "admin.roles": "Back-office : rôles et accès", "admin.securite": "Back-office : sécurité", "admin.donnees": "Back-office : données personnelles", "admin.telemetrie": "Back-office : télémétrie", "admin.theme": "Back-office : charte graphique", "admin.contenus": "Back-office : contenus", "admin.harness": "Back-office : harness" },
+  fonctionnalites: { chat: "Poser une question", "ia.tuteur": "Tuteur IA", "ia.defi": "Défi express généré par l'IA", "ia.cahiers": "Cahiers enrichis par l'IA", "ia.idees": "Cadrage d'idée par l'IA", "ia.equipe": "Équipe professorale (conversation avec un professeur numérique)", jeux: "Jeux", cahiers: "Mes cahiers", defi: "Défi express", "contributions.proposer": "Proposer une contribution", "contributions.relire": "Relire les contributions", "relecture.humaine": "Confirmer une relecture humaine", famille: "Espace famille", synchronisation: "Compte et synchronisation", professeur: "Expérience Professeur (classes et élèves)", "admin.utilisateurs": "Back-office : utilisateurs", "admin.roles": "Back-office : rôles et accès", "admin.securite": "Back-office : sécurité", "admin.donnees": "Back-office : données personnelles", "admin.telemetrie": "Back-office : télémétrie", "admin.theme": "Back-office : charte graphique", "admin.contenus": "Back-office : contenus", "admin.harness": "Back-office : harness" },
   modes: { tous: "Tous les utilisateurs", roles: "Rôles ou niveaux choisis", personne: "Fermée" },
   types: { cours: "Cours", jeu: "Jeu", blog: "Article de blog", parcours: "Parcours", lab: "Lab" },
   statuts: { brouillon: "Brouillon", propose: "Proposé en revue", publie: "Publié", archive: "Archivé" },
@@ -91,12 +96,24 @@ function annoncer(texte, { erreur = false } = {}) {
   zone.hidden = !texte;
 }
 const CHAMPS_BORNES = {
-  tokensSession: "tokens par session", tokensAppel: "tokens par réponse", defisJour: "défis IA par jour", cahiersJour: "cahiers IA par jour", cahiersMois: "cahiers IA par mois", enfantsMax: "enfants rattachés",
+  tokensSession: "tokens par session", tokensAppel: "tokens par réponse", defisJour: "défis IA par jour", cahiersJour: "cahiers IA par jour", cahiersMois: "cahiers IA par mois", equipeJour: "échanges avec l'équipe professorale par jour", enfantsMax: "enfants rattachés",
   classesMax: "classes", elevesMax: "élèves suivis", joursActifsMois: "jours d'usage par mois", tauxUtilisation: "part du quota consommée", prixMensuelHT: "prix mensuel HT",
   margeCible: "marge visée", remiseAnnuelle: "remise annuelle", tauxTva: "TVA", coutsFixesMensuels: "coûts fixes", utilisateursEstimes: "utilisateurs estimés",
   fraisPaiementPourcent: "frais de paiement (%)", fraisPaiementFixe: "frais de paiement fixes"
 };
 const messageErreur = (e) => {
+  const erreursLabos = {
+    "labo-identifiant": "Choisis un identifiant court en minuscules, avec des chiffres ou des tirets. Certains identifiants sont déjà réservés.",
+    "labo-fiche": "Renseigne tous les champs et trois réponses distinctes.",
+    "labo-taille": "Le fichier HTML dépasse 512 Kio.",
+    "labo-html-document": "Le fichier doit contenir un document HTML complet en UTF-8.",
+    "labo-html-ressource": "Intègre les ressources dans le fichier et utilise des ancres pour la navigation.",
+    "labo-html-balise": "Le fichier contient une balise ou un attribut incompatible avec le cadre du labo.",
+    "labo-html-script": "Utilise des scripts intégrés au document, sans appel réseau ni code évalué dynamiquement.",
+    "labo-publie": "Ce laboratoire est en ligne. Retire-le du catalogue avant d’importer son remplacement.",
+    "labo-revision": "Ce brouillon a été remplacé. Recharge l’écran pour relire la version actuelle."
+  };
+  if (Object.hasOwn(erreursLabos, e.code)) return erreursLabos[e.code];
   if (String(e.code).startsWith("hors-bornes:")) {
     const champ = e.code.slice(12);
     return `Valeur hors des bornes permises : ${CHAMPS_BORNES[champ] ?? champ.replace(/^(prix|ratio)-/, "$1 du module ")}.`;
@@ -529,8 +546,90 @@ async function ecranDonnees() {
 }
 
 let periodeTelemetrie = 7;
+/** Écran Agents (ADR 0050) : registre versionné et observation (compteurs sans texte). */
+async function ecranAgents() {
+  const d = await api("GET", "/agents?jours=7");
+  const parAgent = new Map();
+  for (const e of d.observation.executions) {
+    const x = parAgent.get(e.agent) ?? { appels: 0, valides: 0, dureeMs: 0 };
+    x.appels += e.appels; x.dureeMs += e.dureeMs; if (e.statut === "valide") x.valides += e.appels;
+    parAgent.set(e.agent, x);
+  }
+  const compte = (statut) => d.agents.filter((a) => a.statut === statut).length;
+  return [
+    h("p", { class: "admin-bandeau ok", text: "Compteurs par heure, agent, version et modèle : aucun identifiant, aucun texte. Une version = version de la fiche + empreinte de la fiche et du prompt." }),
+    h("div", { class: "admin-grille" },
+      tuile(nombre(d.agents.length), "agents (professeurs compris)"), tuile(nombre(compte("actif")), "actifs"),
+      tuile(nombre(compte("prepare")), "préparés (validation ou interrupteur)"), tuile(nombre(compte("suggere")), "suggérés (cartographie v4)")),
+    bloc("Registre", tableau("Agents par sphère", [
+      { titre: "Agent", cellule: (a) => a.nom }, { titre: "Sphère", cellule: (a) => a.sphere ?? "—" }, { titre: "Nature", cellule: (a) => a.nature },
+      { titre: "Statut", cellule: (a) => a.statut }, { titre: "Ouvert", cellule: (a) => (a.ouvert ? "oui" : "non") },
+      { titre: "Version", cellule: (a) => h("code", { text: a.version }) }, { titre: "Capacités", cellule: (a) => a.capacites.join(", ") || "—" },
+      { titre: "Appels (7 j)", nombre: true, cellule: (a) => nombre(parAgent.get(a.id)?.appels ?? 0) },
+      { titre: "Valides", nombre: true, cellule: (a) => { const x = parAgent.get(a.id); return x ? `${Math.round((100 * x.valides) / Math.max(1, x.appels))} %` : "—"; } }
+    ], [...d.agents].sort((a, b) => String(a.sphere).localeCompare(String(b.sphere)) || a.nom.localeCompare(b.nom)), "Aucun agent.")),
+    bloc("Exécutions", tableau("Par agent, version, modèle et statut (7 jours)", [
+      { titre: "Agent", cellule: (l) => l.agent }, { titre: "Version", cellule: (l) => h("code", { text: l.version }) }, { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) },
+      { titre: "Statut", cellule: (l) => l.statut }, { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
+      { titre: "Tokens sortants", nombre: true, cellule: (l) => nombre(l.tokensSortie) },
+      { titre: "Durée moyenne", nombre: true, cellule: (l) => `${nombre(Math.round(l.dureeMs / Math.max(1, l.appels)))} ms` }
+    ], d.observation.executions, "Aucune exécution sur la période.")),
+    bloc("Passages de relais", tableau("Consultations et passages entre agents (7 jours)", [
+      { titre: "De", cellule: (l) => l.source }, { titre: "Vers", cellule: (l) => l.cible }, { titre: "Type", cellule: (l) => l.type },
+      { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) }
+    ], d.observation.passages, "Aucun passage sur la période."))
+  ];
+}
+
+/** Libellés de l'état d'une campagne de charge (ADR 0049, lot 8). */
+const RAISONS_CHARGE = {
+  active: "Campagne en cours", "multiplicateur-1": "Aucune campagne (multiplicateur 1)", "dates-invalides": "Dates de début et de fin à renseigner",
+  "duree-depassee": "Durée supérieure à 30 jours : campagne refusée", "pas-commencee": "Campagne programmée, pas encore commencée",
+  terminee: "Campagne terminée", "budget-absent": "Budget à renseigner", "budget-atteint": "Budget atteint : retour automatique à × 1"
+};
+
+/** Campagne de charge : état, dépense, tableau par module et tranche, qualité, recommandation et export CSV. */
+function blocCharge(c) {
+  const { campagne, depense, rapport } = c;
+  const devise = rapport.devise;
+  const exporter = h("button", { type: "button", class: "secondaire", text: "Exporter le rapport (CSV)", onclick: () => {
+    const url = URL.createObjectURL(new Blob([csvCampagne(rapport)], { type: "text/csv;charset=utf-8" }));
+    const a = h("a", { href: url, download: `kermiclab-campagne-charge-${campagne.debut || "sans-date"}.csv` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } });
+  return bloc("Campagne de charge",
+    h("p", { class: `admin-bandeau${campagne.active ? "" : " ok"}`, text: `${RAISONS_CHARGE[campagne.raison] ?? campagne.raison}. Réglages dans Harness › Campagne de charge : multiplicateur (1 à 50), dates (30 jours au plus), budget, part du groupe témoin. Seuls les budgets de tokens sont multipliés, jamais les quotas d'échanges.` }),
+    h("div", { class: "admin-grille" },
+      tuile(`× ${campagne.multiplicateur}`, "multiplicateur"),
+      tuile(campagne.debut && campagne.fin ? `${campagne.debut} → ${campagne.fin}` : "—", "période"),
+      tuile(`${depense.toFixed(2)} / ${campagne.budget} ${devise}`, "dépense estimée / budget"),
+      tuile(`${campagne.partTemoin} %`, "groupe témoin (× 1)")),
+    tableau("Par module et tranche (appels étiquetés pendant la campagne)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
+      { titre: "Tokens sortants", nombre: true, cellule: (l) => nombre(l.tokensSortie) },
+      { titre: `Coût par appel (${devise})`, nombre: true, cellule: (l) => l.coutParAppel.toFixed(5) },
+      { titre: "Durée moyenne", nombre: true, cellule: (l) => `${nombre(l.dureeMoyenneMs)} ms` },
+      { titre: "Tronqués", nombre: true, cellule: (l) => `${Math.round(l.partTronques * 100)} %` }
+    ], rapport.lignes, "Aucun appel étiqueté par une tranche."),
+    tableau("Qualité par tranche (réponses validées par le serveur)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Réponses", nombre: true, cellule: (l) => nombre(l.total) },
+      { titre: "Valides", nombre: true, cellule: (l) => `${Math.round(l.partValides * 100)} %` }
+    ], rapport.qualites, "Aucune mesure de qualité pendant la campagne."),
+    tableau("Recommandation : la plus petite tranche dont la qualité égale la meilleure à 2 points près (20 réponses au moins)", [
+      { titre: "Module", cellule: (l) => l.module }, { titre: "Tranche recommandée", cellule: (l) => `× ${l.tranche}` },
+      { titre: "Valides", nombre: true, cellule: (l) => `${Math.round(l.partValides * 100)} %` },
+      { titre: "Meilleure", nombre: true, cellule: (l) => `${Math.round(l.meilleure * 100)} %` },
+      { titre: "Échantillon", nombre: true, cellule: (l) => nombre(l.echantillon) }
+    ], rapport.recommandations, "Pas encore assez de réponses pour recommander une tranche."),
+    h("p", { class: "doux", text: "Pour dimensionner les tarifs : reportez le coût par appel de la tranche recommandée dans les hypothèses de l'écran Souscriptions (tokens par appel), puis relevez les plafonds de tokens des offres en conséquence." }),
+    exporter);
+}
+
 async function ecranTelemetrie() {
   const t = await api("GET", `/telemetrie?jours=${periodeTelemetrie}`);
+  const charge = await api("GET", "/charge").catch(() => null);
   const total = t.llm.total;
   const maxTokens = Math.max(1, ...t.llm.parJour.map((j) => j.tokensEntree + j.tokensSortie));
   const types = new Map();
@@ -546,6 +645,7 @@ async function ecranTelemetrie() {
   return [
     h("p", { class: "admin-bandeau ok", text: "Télémétrie anonyme : compteurs agrégés à l'heure par module et par modèle. Aucun identifiant de session, de profil ou de requête, aucun texte." }),
     h("div", { class: "admin-ligne" }, h("label", { class: "admin-champ" }, h("span", { text: "Période" }), periode)),
+    ...(charge?.campagne ? [blocCharge(charge)] : []),
     h("div", { class: "admin-grille" },
       tuile(nombre(total.appels), "appels aux modèles"),
       tuile(nombre(total.tokensEntree), "tokens entrants"),
@@ -555,6 +655,37 @@ async function ecranTelemetrie() {
     bloc("Modèles", tableau("Par fournisseur et modèle", [{ titre: "Fournisseur", cellule: (l) => l.fournisseur }, { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) }, ...colonnesTokens], t.llm.parModele, "Aucun appel à un modèle sur la période.")),
     bloc("Harness", tableau("Par module", [{ titre: "Module", cellule: (l) => l.module }, ...colonnesTokens], t.llm.parModule, "Aucun appel à un modèle sur la période."),
       tableau("Par résultat", [{ titre: "Résultat", cellule: (l) => l.statut }, { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) }], t.llm.parStatut, "")),
+    // Lot E (sprint « Lia, cap et positionnement ») : qualité des réponses validées par le serveur, part par module et modèle.
+    bloc("Qualité des réponses", (() => {
+      const lignes = t.llm.qualite ?? [];
+      const totaux = new Map();
+      for (const l of lignes) totaux.set(`${l.module}|${l.modele}`, (totaux.get(`${l.module}|${l.modele}`) ?? 0) + l.n);
+      return tableau("Réponses valides, citations refusées, sorties invalides et replis sans IA", [
+        { titre: "Module", cellule: (l) => l.module },
+        { titre: "Modèle", cellule: (l) => h("code", { text: l.modele }) },
+        { titre: "Résultat", cellule: (l) => l.statut },
+        { titre: "Nombre", nombre: true, cellule: (l) => nombre(l.n) },
+        { titre: "Part", nombre: true, cellule: (l) => `${Math.round((100 * l.n) / Math.max(1, totaux.get(`${l.module}|${l.modele}`)))} %` }
+      ], lignes, "Aucune réponse de modèle sur la période.");
+    })()),
+    // Observatoire éco-sobriété (ADR 0050, branche F) : facteurs d'énergie affichés comme hypothèses.
+    bloc("Éco-sobriété", (() => {
+      const e = bilanSobriete(t);
+      const pct = (x) => `${Math.round(100 * x)} %`;
+      const wh = (x) => `${x.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Wh`;
+      return h("div", { id: "eco-sobriete" },
+        h("div", { class: "admin-grille" },
+          tuile(pct(e.partSansModele), "réponses servies sans modèle"),
+          tuile(wh(e.wh), "énergie estimée des appels"),
+          tuile(`${e.gCo2.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} g`, "CO₂e estimé")),
+        h("p", { class: "doux", text: `Estimation d'ordre de grandeur : ${HYPOTHESES.whPar1000Tokens} Wh pour 1 000 tokens et ${HYPOTHESES.gCo2ParKwh} g CO₂e par kWh (hypothèses à remplacer par des valeurs sourcées).` }),
+        tableau("Énergie estimée par module", [
+          { titre: "Module", cellule: (l) => l.module },
+          { titre: "Tokens", nombre: true, cellule: (l) => nombre(l.tokens) },
+          { titre: "Énergie", nombre: true, cellule: (l) => wh(l.wh) },
+          { titre: "Part", nombre: true, cellule: (l) => pct(l.part) }
+        ], e.parModule, "Aucun appel à un modèle sur la période."));
+    })()),
     bloc("Tokens par jour", tableau("Tokens entrants et sortants", [
       { titre: "Jour", cellule: (l) => l.jour },
       { titre: "Appels", nombre: true, cellule: (l) => nombre(l.appels) },
@@ -610,6 +741,75 @@ async function ecranTheme() {
       h("h3", { text: "Aperçu" }), apercus, contrastes,
       h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "bouton", onclick: () => agir(() => api("PUT", "/theme", choisi()), "Charte graphique enregistrée : le site l'applique dans la minute.") }, "Appliquer au site"))),
     h("p", { class: "doux", text: "Limite actuelle : les pages de notion, les jeux et le blog gardent leur propre habillage (pages autonomes, lisibles hors ligne)." })
+  ];
+}
+
+async function ecranLabos() {
+  const [{ labos }, textes] = await Promise.all([api("GET", "/labos"), fetch("../i18n/fr.json").then((r) => r.json())]);
+  const categories = CATEGORIES_LABOS.map((categorie) => [categorie, textes[cleCategorieLabo(categorie)]]);
+  const etiquettes = Object.fromEntries(categories);
+  const champ = (texte, controle) => h("label", { class: "admin-champ" }, h("span", { text: texte }), controle);
+  const saisie = (name, maxlength, props = {}) => h("input", { type: "text", name, maxlength, required: true, ...props });
+  const fichier = h("input", { type: "file", name: "html", accept: ".html,.htm,text/html", required: true, "aria-describedby": "labo-html-aide" });
+  const importer = h("button", { class: "bouton", type: "submit" }, "Importer en brouillon");
+  const formulaire = h("form", { class: "admin-bloc", onsubmit: async (e) => {
+    e.preventDefault();
+    const page = fichier.files?.[0];
+    if (!page || page.size > TAILLE_MAX_HTML_LABO) return annoncer("Choisis un fichier HTML de 512 Kio maximum.", { erreur: true });
+    const champs = new FormData(e.currentTarget);
+    importer.disabled = true;
+    try {
+      const html = new TextDecoder("utf-8", { fatal: true }).decode(await page.arrayBuffer());
+      await agir(() => api("POST", "/labos", {
+        id: champs.get("id"), nom: champs.get("nom"), description: champs.get("description"),
+        categorie: champs.get("categorie"), html,
+        quiz: { question: champs.get("question"), choix: [1, 2, 3].map((i) => champs.get(`choix${i}`)), reponse: Number(champs.get("reponse")) }
+      }), "Brouillon importé. Ouvre l’aperçu pour le vérifier avant publication.");
+    } catch { annoncer("Enregistre le fichier en UTF-8, puis réessaie.", { erreur: true }); }
+    finally { importer.disabled = false; }
+  } },
+  h("div", { class: "admin-grille" },
+    champ("Titre", saisie("nom", 120)),
+    champ("Identifiant dans l’adresse", saisie("id", 60, { placeholder: "ex. optique-geometrique" })),
+    champ("Catégorie", selecteur(categories, "sciences", { name: "categorie", required: true }))),
+  champ("Description du labo", h("textarea", { name: "description", maxlength: 300, rows: 2, required: true })),
+  champ("Fichier HTML autonome", fichier),
+  h("p", { id: "labo-html-aide", class: "petit doux", text: "Un seul fichier UTF-8, jusqu’à 512 Kio, avec ses scripts et ses ressources intégrés." }),
+  h("fieldset", { class: "admin-defi-labo" },
+    h("legend", { text: "Défi à la fin de la simulation" }),
+    champ("Question", saisie("question", 240)),
+    h("div", { class: "admin-grille" }, [1, 2, 3].map((i) => champ(`Réponse ${i}`, saisie(`choix${i}`, 160)))),
+    champ("Bonne réponse", selecteur([["0", "Réponse 1"], ["1", "Réponse 2"], ["2", "Réponse 3"]], "0", { name: "reponse" }))),
+  h("div", { class: "admin-ligne" }, importer));
+
+  const zoneApercu = h("section", { class: "carte admin-bloc", hidden: true });
+  const apercu = (labo) => {
+    const titre = h("h2", { text: `Aperçu de ${labo.nom}`, tabindex: -1 });
+    const fermer = h("button", { type: "button", class: "secondaire", onclick: () => { zoneApercu.hidden = true; zoneApercu.replaceChildren(); } }, "Fermer l’aperçu");
+    zoneApercu.replaceChildren(titre, h("div", { class: "admin-ligne" }, fermer),
+      h("iframe", { class: "admin-apercu-labo", src: `${apiUrl}/api/labos/apercu/${labo.revision}`, title: labo.nom,
+        sandbox: "allow-scripts allow-downloads", referrerpolicy: "no-referrer" }),
+      h("p", { text: labo.quiz.question }), h("ol", {}, labo.quiz.choix.map((option, i) =>
+        h("li", {}, i === labo.quiz.reponse ? h("strong", { text: option }) : option))));
+    zoneApercu.hidden = false;
+    titre.focus();
+  };
+  const actions = (labo) => h("div", { class: "admin-ligne" },
+    h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => apercu(labo) }, "Aperçu"),
+    h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => agir(
+      () => api("PUT", `/labos/${labo.id}`, { publie: !labo.publie, revision: labo.revision }),
+      labo.publie ? "Laboratoire retiré du catalogue." : "Laboratoire publié dans le catalogue."
+    ) }, labo.publie ? "Retirer" : "Publier"),
+    labo.publie ? h("a", { class: "lien-bouton", href: `../#labs/${labo.id}` }, "Voir dans Labs") : null);
+  return [
+    bloc("Importer un laboratoire", formulaire),
+    bloc("Laboratoires importés", tableau("Brouillons et publications", [
+      { titre: "Titre", cellule: (labo) => h("strong", { text: labo.nom }) },
+      { titre: "Catégorie", cellule: (labo) => etiquettes[labo.categorie] },
+      { titre: "Statut", cellule: (labo) => pastille(labo.publie ? "En ligne" : "Brouillon", labo.publie ? "ok" : "") },
+      { titre: "Actions", cellule: actions }
+    ], labos, "Aucun laboratoire importé.")),
+    zoneApercu
   ];
 }
 
@@ -704,6 +904,58 @@ async function ecranContenus() {
   ];
 }
 
+let pageSourcesWeb = 1;
+
+async function ecranRechercheWeb() {
+  const etat = await api("GET", `/web-research?page=${pageSourcesWeb}`);
+  const paginer = (delta) => {
+    pageSourcesWeb += delta;
+    return afficher("rechercheWeb");
+  };
+  const ecrire = (corps) => agir(() => api("PUT", "/web-research", corps), "Réglage enregistré.");
+  const actif = h("input", { type: "checkbox", checked: etat.actif });
+  const quota = h("input", { type: "number", min: 1, max: 30, value: etat.quota, required: true });
+  const general = h("form", { class: "admin-ligne", onsubmit: (ev) => {
+    ev.preventDefault();
+    void agir(() => api("PUT", "/harness/parametres", { valeurs: { WEB_RESEARCH_ACTIF: actif.checked, WEB_RESEARCH_APPELS_JOUR: Number(quota.value) } }), "Réglages enregistrés.");
+  } }, h("label", {}, actif, " Activer la recherche Web"),
+  h("label", {}, "Recherches par compte et par jour ", quota), h("button", { type: "submit" }, "Enregistrer"));
+
+  const agents = new Map(etat.agents.map((a) => [a.agent, a.internet === 1]));
+  const cases = etat.agentsDisponibles.map((agent) => h("label", {},
+    h("input", { type: "checkbox", checked: agents.get(agent), onchange: (ev) =>
+      ecrire({ action: "agent", agent, internet: ev.target.checked }) }), agent));
+
+  const portee = h("select", {}, ["global", ...etat.agentsDisponibles].map((id) => h("option", { value: id }, id)));
+  const domaine = h("input", { type: "text", required: true, maxlength: 253, spellcheck: "false" });
+  const interdiction = h("input", { type: "checkbox" });
+  portee.addEventListener("change", () => { interdiction.disabled = portee.value !== "global"; });
+  const liste = h("form", { class: "admin-ligne", onsubmit: (ev) => {
+    ev.preventDefault();
+    void ecrire({ action: "liste", agent: portee.value, domaine: domaine.value,
+      decision: !interdiction.disabled && interdiction.checked ? "interdite" : "validee" });
+  } }, h("label", {}, "Portée ", portee), h("label", {}, "Domaine ", domaine),
+  h("label", {}, interdiction, " Interdiction globale"), h("button", { type: "submit" }, "Enregistrer"));
+
+  const listeSources = h("ul", {}, etat.listes.map((l) => h("li", {},
+    `${l.portee} · ${l.domaine} · ${l.decision === "interdite" ? "Interdite" : "Validée"} `,
+    h("button", { type: "button", onclick: () => ecrire({ action: "liste", agent: l.portee, domaine: l.domaine, decision: "retiree" }) }, "Retirer"))));
+
+  const propositions = h("ul", {}, etat.propositions.map((p) => {
+    const decider = (decision) => ecrire({ action: "personnelle", compte: p.compte_id, domaine: p.domaine, decision });
+    return h("li", {}, `${p.domaine} · ${p.compte_id} `,
+      pastille(p.statut === "validee" ? "Validée" : "En attente", p.statut === "validee" ? "ok" : "attention"),
+      p.statut === "attente" ? h("button", { type: "button", onclick: () => decider("validee") }, "Valider") : null,
+      h("button", { type: "button", onclick: () => decider("refusee") }, "Refuser ou révoquer"));
+  }));
+  return [bloc("Activation et quota", general), bloc("Permissions des agents", h("div", { class: "admin-cases" }, cases)),
+    bloc("Listes de domaines", liste, listeSources), bloc("Sources personnelles", propositions,
+      h("div", { class: "admin-ligne" },
+        h("button", { type: "button", disabled: etat.page <= 1, onclick: () => paginer(-1) }, "Précédent"),
+        h("span", { text: `Page ${etat.page}` }),
+        h("button", { type: "button", disabled: !etat.suite, onclick: () => paginer(1) }, "Suivant")))];
+}
+
 async function ecranHarness() {
   const etat = await api("GET", "/harness");
   const modifies = new Map();
@@ -726,6 +978,7 @@ async function ecranHarness() {
   }, "Paramètres enregistrés : ils s'appliquent dans les 15 secondes.");
 
   const modules = etat.configuration.modules.map((m) => bloc(libellesParametres[`configModule_${m.id}`] ?? m.id,
+    m.id === "petits-pas" ? h("p", { class: "admin-bandeau", text: "Haiku : profil par défaut. Opus : choix explicite. Configuration préparatoire uniquement : aucun appel distant ni quota appliqué à ce stade. Vérifier l’alias Opus avant activation." }) : null,
     m.skills.length ? h("div", { class: "admin-pastilles" }, m.skills.map((s) => pastille(`${s.id} · ${s.prompt} · v${s.version}`, s.actif ? "ok" : ""))) : null,
     m.parametres.map((p) => h("div", { class: "admin-parametre" },
       h("div", {}, h("strong", { text: libellesParametres[`configParam_${p.cle}`] ?? p.cle }), h("p", { class: "doux" }, h("code", { text: p.cle })),
@@ -735,10 +988,10 @@ async function ecranHarness() {
     h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "bouton", onclick: () => enregistrer(m.parametres.map((p) => p.cle)) }, "Enregistrer ce module"))));
 
   return [
-    h("p", { class: "admin-bandeau", text: "Les valeurs réglées ici remplacent celles du déploiement, dans les bornes du registre. Le socle de sécurité de chaque harness reste dans le code : il ne se modifie pas ici." }),
+    h("p", { class: "admin-bandeau", text: "Les valeurs réglées ici remplacent celles du déploiement. Les plafonds de quantité et de rendu sont cinquante fois plus fins pour composer les offres ; les limites techniques des modèles restent bornées. Chaque harness possède des instructions conversationnelles par défaut, modifiables ici, tandis que son socle de sécurité reste dans le code." }),
     ...modules,
     bloc("Souscriptions",
-      h("p", { class: "doux", text: "Les paramètres ci-dessus sont les limites de la souscription « Gratuit ». Les autres offres (rôle, fonctionnalités, limites, coût et prix) se composent dans l'écran « Souscriptions »." }),
+      h("p", { class: "doux", text: "Les limites de consommation du tuteur, des défis et des cahiers ci-dessus concernent la souscription « Gratuit » ; les profils À petits pas sont préparatoires. Les autres offres (rôle, fonctionnalités, limites, coût et prix) se composent dans l'écran « Souscriptions »." }),
       h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "secondaire", onclick: () => afficher("souscriptions") }, "Ouvrir les souscriptions")))
   ];
 }
@@ -749,10 +1002,15 @@ const monnaie = (n, devise, decimales = 2) => (n === null || n === undefined ? "
   : new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise, minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n));
 const pourcentage = (n) => (n === null || n === undefined ? "—" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(n)} %`);
 const LIMITES_LIBELLES = {
-  tokensSession: "Tokens par session", tokensAppel: "Tokens par réponse", defisJour: "Défis IA par jour", cahiersJour: "Cahiers IA par jour", cahiersMois: "Cahiers IA par mois (0 = sans plafond)",
+  tokensSession: "Tokens par session", tokensAppel: "Tokens par réponse", defisJour: "Défis IA par jour", cahiersJour: "Cahiers IA par jour", cahiersMois: "Cahiers IA par mois (0 = sans plafond)", equipeJour: "Échanges avec l'équipe professorale par jour",
   enfantsMax: "Enfants rattachés", classesMax: "Classes", elevesMax: "Élèves suivis"
 };
 const STATUTS_SOUSCRIPTION = { projet: "En projet", active: "Active" };
+const EXPERIENCES_AGENTIQUES = {
+  essentiel: "Essentiel · réponse directe et relance courte",
+  accompagne: "Accompagné · contexte, exemple et choix",
+  premium: "Premium · guidance conversationnelle approfondie"
+};
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const tonMarge = (taux) => (taux === null ? "" : taux < 0 ? "danger" : taux < 30 ? "attention" : "ok");
 
@@ -931,7 +1189,7 @@ async function ecranSouscriptions() {
   const finances = copie(etat.finances);
   const bornes = etat.bornes;
   const consommation = ["tokensSession", "tokensAppel", "defisJour", "cahiersJour"];
-  const mensuel = ["cahiersMois"];
+  const mensuel = ["cahiersMois", "equipeJour"];
   const structure = ["enfantsMax", "classesMax", "elevesMax"];
   const nombreSaisi = (valeur) => (valeur === "" ? NaN : Number(valeur));
   // Abonnés visés par offre (ADR 0036) : ils pondèrent la répartition des coûts fixes et alimentent la finance
@@ -950,6 +1208,8 @@ async function ecranSouscriptions() {
     { titre: "Offre", cellule: (s) => h("div", { class: "admin-champ" }, h("div", { class: "admin-ligne" }, h("strong", { text: s.libelle }), pastille(STATUTS_SOUSCRIPTION[s.statut], s.statut === "active" ? "ok" : "")),
       h("span", { class: "doux petit", text: `Rôle ${etat.roles.find((r) => r.id === s.role)?.libelle ?? s.role} · ${s.fonctionnalites.length} fonctionnalité(s) sur ${etat.fonctionnalites.length}` })) },
     { titre: "Tokens · défis · cahiers / jour", nombre: true, cellule: (s) => `${nombre(s.limites.tokensSession)} · ${nombre(s.limites.defisJour)} · ${nombre(s.limites.cahiersJour)}${s.limites.cahiersMois > 0 ? ` (${nombre(s.limites.cahiersMois)} / mois)` : ""}` },
+    { titre: "Expérience IA", cellule: (s) => EXPERIENCES_AGENTIQUES[s.experience] ?? s.experience },
+    { titre: "Modèle Lia", cellule: (s) => h("code", { text: s.modeles?.MODELE_LIA ?? "Harness" }) },
     { titre: "Abonnés visés", nombre: true, cellule: (s) => nombre(s.usage.utilisateursCibles) },
     { titre: "Part des coûts fixes / abonné", nombre: true, cellule: (s) => monnaie(estimer(s).partFixe, finances.devise) },
     { titre: "Coût de revient", nombre: true, cellule: (s) => monnaie(estimer(s).coutRevient, finances.devise) },
@@ -967,10 +1227,12 @@ async function ecranSouscriptions() {
   const libelle = h("input", { type: "text", id: "souscription-libelle", maxlength: "40", autocomplete: "off" });
   const description = h("input", { type: "text", id: "souscription-description", maxlength: "200", autocomplete: "off", size: "60" });
   const statut = selecteur(Object.entries(STATUTS_SOUSCRIPTION), "projet", { id: "souscription-statut" });
+  const experience = selecteur(Object.entries(EXPERIENCES_AGENTIQUES), "essentiel", { id: "souscription-experience" });
   const role = selecteur(etat.roles.map((r) => [r.id, r.libelle]), "visiteur", { id: "souscription-role" });
   const cases = etat.fonctionnalites.map((f) => h("input", { type: "checkbox", value: f, "data-fonctionnalite": f }));
   const horsRole = h("p", { class: "doux petit", "aria-live": "polite" });
   const champsLimites = Object.fromEntries([...consommation, ...mensuel, ...structure].map((c) => [c, h("input", { type: "number", min: bornes.limites[c][0], max: bornes.limites[c][1], step: "1", "data-limite": c, "aria-label": LIMITES_LIBELLES[c] })]));
+  const champsModeles = Object.fromEntries(etat.modelesOffre.map((m) => [m.cle, h("input", { type: "text", maxlength: "100", "data-modele": m.cle, "aria-label": m.libelle, spellcheck: "false", autocomplete: "off" })]));
   const noteLimites = h("p", { class: "doux petit", "aria-live": "polite" });
   const joursActifs = h("input", { type: "number", id: "souscription-jours", min: bornes.finances.joursActifsMois[0], max: bornes.finances.joursActifsMois[1], step: "1" });
   const tauxUtilisation = h("input", { type: "number", id: "souscription-taux", min: 0, max: 100, step: "1" });
@@ -987,9 +1249,10 @@ async function ecranSouscriptions() {
   const editeur = bloc("Composer une souscription");
 
   const lire = () => ({
-    id: identifiant.value.trim(), libelle: libelle.value, description: description.value, statut: statut.value, role: role.value,
+    id: identifiant.value.trim(), libelle: libelle.value, description: description.value, statut: statut.value, role: role.value, experience: experience.value,
     fonctionnalites: cases.filter((c) => c.checked).map((c) => c.value),
     limites: Object.fromEntries(Object.entries(champsLimites).map(([c, champ]) => [c, nombreSaisi(champ.value)])),
+    modeles: Object.fromEntries(Object.entries(champsModeles).map(([c, champ]) => [c, champ.value.trim()]).filter(([c, valeur]) => valeur && valeur !== etat.modelesHarness?.[c])),
     usage: { joursActifsMois: nombreSaisi(joursActifs.value), tauxUtilisation: nombreSaisi(tauxUtilisation.value), utilisateursCibles: nombreSaisi(abonnesVises.value) },
     prix: { mode: modes.find((m) => m.checked)?.value ?? "prix", prixMensuelHT: nombreSaisi(prixHT.value), margeCible: nombreSaisi(margeCible.value), remiseAnnuelle: nombreSaisi(remise.value), prixAnnuelHT: nombreSaisi(prixAnnuel.value || "0") }
   });
@@ -1030,7 +1293,8 @@ async function ecranSouscriptions() {
       tableau("Coût variable par module (tokens d'entrée compris)", [
         { titre: "Module", cellule: (l) => l.libelle },
         { titre: "Tokens générés / mois au plafond", nombre: true, cellule: (l) => nombre(l.tokensMoisPlafond) },
-        { titre: "Coût / million générés (entrée, cache et frais compris)", nombre: true, cellule: (l) => monnaie(l.coutMillion, d, 4) },
+        { titre: "Coût / million générés (entrée, cache, frais et garde-fou compris)", nombre: true, cellule: (l) => monnaie(l.coutMillion, d, 4) },
+        { titre: "dont garde-fou", nombre: true, cellule: (l) => monnaie(l.garde ?? 0, d, 4) },
         { titre: "Au plafond", nombre: true, cellule: (l) => monnaie(l.plafond, d, 4) },
         { titre: `Estimé (${s.usage.tauxUtilisation} %)`, nombre: true, cellule: (l) => monnaie(l.estime, d, 4) }
       ], Object.entries(e.coutVariable.parModule).map(([m, l]) => ({ ...l, libelle: etat.modulesCout[m].libelle }))),
@@ -1062,11 +1326,13 @@ async function ecranSouscriptions() {
     libelle.value = s?.libelle ?? "";
     description.value = s?.description ?? "";
     statut.value = s?.statut ?? "projet";
+    experience.value = s?.experience ?? "essentiel";
     role.value = s?.role ?? "visiteur";
     const fonctionnalites = s?.fonctionnalites ?? etat.roles.find((r) => r.id === role.value)?.permissions ?? [];
     cases.forEach((c) => { c.checked = fonctionnalites.includes(c.value); });
     const modele = s ?? etat.souscriptions.find((x) => x.id === "gratuit");
     for (const [c, champ] of Object.entries(champsLimites)) champ.value = String(modele.limites[c] ?? 0);
+    for (const [c, champ] of Object.entries(champsModeles)) champ.value = s?.modeles?.[c] ?? etat.modelesHarness?.[c] ?? modele.modeles?.[c] ?? "";
     joursActifs.value = String(s?.usage.joursActifsMois ?? 12);
     tauxUtilisation.value = String(s?.usage.tauxUtilisation ?? 50);
     abonnesVises.value = String(s ? cibles.get(s.id) ?? 0 : 0);
@@ -1111,7 +1377,8 @@ async function ecranSouscriptions() {
       h("label", { class: "admin-champ" }, h("span", { text: "Souscription" }), choix),
       h("label", { class: "admin-champ" }, h("span", { text: "Identifiant" }), identifiant),
       h("label", { class: "admin-champ" }, h("span", { text: "Libellé" }), libelle),
-      h("label", { class: "admin-champ" }, h("span", { text: "Statut" }), statut)),
+      h("label", { class: "admin-champ" }, h("span", { text: "Statut" }), statut),
+      h("label", { class: "admin-champ" }, h("span", { text: "Expérience agentique" }), experience)),
     h("label", { class: "admin-champ" }, h("span", { text: "Description" }), description),
     h("h3", { text: "Rôle et fonctionnalités" }),
     h("div", { class: "admin-ligne" },
@@ -1120,6 +1387,10 @@ async function ecranSouscriptions() {
     h("fieldset", { class: "admin-cases" }, h("legend", { class: "visuellement-cache", text: "Fonctionnalités incluses" }),
       cases.map((c) => h("label", {}, c, lib("fonctionnalites", c.value)))),
     horsRole,
+    h("h3", { text: "Modèles IA par offre" }),
+    h("p", { class: "doux petit", text: "Une valeur remplit le modèle uniquement pour cette offre. Laisse la valeur du Harness inchangée pour conserver l'héritage global ; un identifiant personnalisé invalide est refusé. Les enseignants et chaque avis d'agent peuvent ainsi avoir un modèle différent selon l'offre." }),
+    h("div", { class: "admin-cases" }, etat.modelesOffre.map((m) => h("label", { class: "admin-champ" },
+      h("span", { text: m.libelle }), champsModeles[m.cle], h("span", { class: "doux petit", text: `${m.cle} · valeur du Harness : ${etat.modelesHarness?.[m.cle] ?? "à configurer"}` })))),
     h("h3", { text: "Limites de consommation et de structure" }),
     h("div", { class: "admin-cases" }, Object.entries(champsLimites).map(([c, champ]) => h("label", { class: "admin-champ" },
       h("span", { text: LIMITES_LIBELLES[c] }), champ, h("span", { class: "doux petit", text: `de ${nombre(bornes.limites[c][0])} à ${nombre(bornes.limites[c][1])}` })))),
@@ -1247,7 +1518,9 @@ async function ecranSouscriptions() {
   // Modèles : identifiant au catalogue Cloudflare, prix, cache, frais de plateforme, taille moyenne d'une génération.
   const CHAMPS_MODELE = [
     ["entree", "Entrée / M", "prixMillion"], ["sortie", "Sortie / M", "prixMillion"], ["cache", "Entrée en cache / M", "prixMillion"],
+    ["ecritureCache", "Écriture du cache / M", "prixMillion"],
     ["ratio", "Tokens d'entrée par token généré", "ratio"], ["partCache", "Part de l'entrée en cache (%)", "partCache"],
+    ["partEcritureCache", "Part de l'entrée écrite en cache (%)", "partEcritureCache"],
     ["fraisPlateforme", "Frais de plateforme (%)", "fraisPlateforme"], ["tokensParAppel", "Tokens par génération (0 = maximum du registre)", "tokensParAppel"]
   ];
   const mesures = etat.telemetrie?.mesures ?? {};
@@ -1259,8 +1532,17 @@ async function ecranSouscriptions() {
     if (module === "tuteur") champs.tokensParAppel.disabled = true;
     return { module, modele, champs, etat: h("span", { class: "doux petit", "aria-live": "polite" }) };
   });
+  // Garde-fou d'AI Gateway (Llama Guard) : interrupteur, prix et part servie par le cache de la passerelle.
+  finances.garde ??= { actif: true, modele: "@cf/meta/llama-guard-3-8b", entree: 0.484, sortie: 0.03, partCache: 28, tokensVerdict: 3 };
+  const champsGarde = {
+    actif: h("input", { type: "checkbox", id: "garde-actif", checked: finances.garde.actif !== false }),
+    entree: h("input", { type: "number", id: "garde-entree", value: finances.garde.entree, min: 0, max: bornes.finances.prixMillion[1], step: "any", "aria-label": "Garde-fou : entrée / M" }),
+    sortie: h("input", { type: "number", id: "garde-sortie", value: finances.garde.sortie, min: 0, max: bornes.finances.prixMillion[1], step: "any", "aria-label": "Garde-fou : sortie / M" }),
+    partCache: h("input", { type: "number", id: "garde-cache", value: finances.garde.partCache, min: 0, max: 100, step: "any", "aria-label": "Garde-fou : part servie par le cache (%)" })
+  };
   const lireFinances = () => {
     finances.devise = devise.value;
+    finances.garde = { ...finances.garde, actif: champsGarde.actif.checked, entree: nombreSaisi(champsGarde.entree.value), sortie: nombreSaisi(champsGarde.sortie.value), partCache: nombreSaisi(champsGarde.partCache.value) };
     for (const { cle, champ } of hypotheses) finances[cle] = nombreSaisi(champ.value);
     finances.coutsFixes = [...postes.querySelectorAll("[data-poste-fixe]")].map((l) => ({ libelle: l.querySelector("[data-poste=libelle]").value, montant: nombreSaisi(l.querySelector("[data-poste=montant]").value) }));
     finances.coutsFixesMensuels = finances.coutsFixes.reduce((t, p) => t + (Number.isFinite(p.montant) ? p.montant : 0), 0);
@@ -1269,7 +1551,7 @@ async function ecranSouscriptions() {
       finances.modeles[module].modele = modele.value.trim();
       for (const [cle] of CHAMPS_MODELE) finances.modeles[module][cle] = nombreSaisi(champs[cle].value);
     }
-    const valides = [...hypotheses.map((x) => finances[x.cle]), ...finances.coutsFixes.map((p) => p.montant), ...prixModeles.flatMap((m) => CHAMPS_MODELE.map(([c]) => finances.modeles[m.module][c]))].every(Number.isFinite);
+    const valides = [finances.garde.entree, finances.garde.sortie, finances.garde.partCache, ...hypotheses.map((x) => finances[x.cle]), ...finances.coutsFixes.map((p) => p.montant), ...prixModeles.flatMap((m) => CHAMPS_MODELE.map(([c]) => finances.modeles[m.module][c]))].every(Number.isFinite);
     if (valides) { dessinerComparaison(); recalculer(); dessinerFinance(); }
   };
 
@@ -1323,7 +1605,34 @@ async function ecranSouscriptions() {
           } }, "Reprendre la mesure"));
       } }
     ], prixModeles),
-    h("p", { class: "doux petit", text: `Taille maximale d'une génération (registre) : défi ${nombre(etat.tokensParGeneration.defi)} tokens, cahier ${nombre(etat.tokensParGeneration.cahiers)} tokens. Le tuteur consomme le budget de tokens de la session.` }),
+    h("div", { class: "admin-ligne" }, h("button", { type: "button", class: "secondaire", id: "retablir-grille", onclick: () => {
+      // Prix de la grille (web/admin/tarifs-modeles.js) ; ratios, parts de cache et tailles de génération inchangés.
+      for (const m of prixModeles) {
+        const t = tarifDe(m.modele.value.trim());
+        if (!t) { m.etat.textContent = "Modèle absent de la grille : prix inchangés."; continue; }
+        for (const cle of ["entree", "sortie", "cache", "ecritureCache"]) m.champs[cle].value = String(t[cle]);
+        m.etat.textContent = "Prix de la grille.";
+      }
+      lireFinances();
+    } }, "Rétablir les prix de la grille")),
+    tableau("Grille de prix des modèles (par million de tokens)", [
+      { titre: "Modèle", cellule: (l) => h("div", { class: "admin-champ" }, h("strong", { text: l.libelle }), h("code", { text: l.id })) },
+      { titre: "Palier", cellule: (l) => l.palier },
+      { titre: "Entrée", nombre: true, cellule: (l) => monnaie(l.entree, "USD", 3) },
+      { titre: "Lecture du cache", nombre: true, cellule: (l) => monnaie(l.cache, "USD", 3) },
+      { titre: "Écriture du cache", nombre: true, cellule: (l) => monnaie(l.ecritureCache, "USD", 3) },
+      { titre: "Sortie", nombre: true, cellule: (l) => monnaie(l.sortie, "USD", 3) },
+      { titre: "Source", cellule: (l) => `${l.source}, ${dateCourte(l.date)}` }
+    ], Object.entries(TARIFS_MODELES).flatMap(([id, t]) => [["court", t.long ? `≤ ${nombre(SEUIL_CONTEXTE_LONG)} tokens` : "unique"], ...(t.long ? [["long", `> ${nombre(SEUIL_CONTEXTE_LONG)} tokens`]] : [])]
+      .map(([palier, texte]) => ({ id, libelle: t.libelle, palier: texte, source: t.source, date: t.date, ...t[palier] })))),
+    h("h3", { text: "Garde-fou de la passerelle (Llama Guard)" }),
+    h("p", { class: "doux petit", text: "AI Gateway évalue chaque prompt avec Llama Guard 3 8B avant le modèle (les réponses ne le sont pas). Son coût s'ajoute à chaque module : tokens d'entrée par token généré × prix d'entrée, hors évaluations servies par le cache de la passerelle (gratuites). Mesuré sur l'export des journaux d'AI Gateway du 1er décembre 2026 : 0,484 $ / M en entrée, 28 % servis par le cache." }),
+    h("div", { class: "admin-cases" },
+      h("label", { class: "admin-ligne" }, champsGarde.actif, "Compter le garde-fou"),
+      h("label", { class: "admin-champ" }, h("span", { text: "Entrée / M" }), champsGarde.entree),
+      h("label", { class: "admin-champ" }, h("span", { text: "Sortie / M" }), champsGarde.sortie),
+      h("label", { class: "admin-champ" }, h("span", { text: "Part servie par le cache (%)" }), champsGarde.partCache)),
+    h("p", { class: "doux petit", text: `Taille maximale d'une génération (registre) : défi ${nombre(etat.tokensParGeneration.defi)} tokens, cahier ${nombre(etat.tokensParGeneration.cahiers)} tokens, réponse de l'équipe professorale ${nombre(etat.tokensParGeneration.equipe ?? 0)} tokens. Le tuteur consomme le budget de tokens de la session.` }),
     h("div", { class: "admin-ligne" },
       h("button", { type: "button", class: "bouton", onclick: () => { lireFinances(); agir(() => api("PUT", "/finances", { finances }), "Hypothèses financières enregistrées."); } }, "Enregistrer les hypothèses"),
       h("button", { type: "button", class: "secondaire", onclick: () => agir(() => api("PUT", "/finances", { reinitialiser: true }), "Hypothèses par défaut rétablies.") }, "Rétablir les valeurs par défaut")));
@@ -1533,6 +1842,157 @@ async function ecranGraphe() {
   ];
 }
 
+/* ---------- Cartographie des 12 sphères (ADR 0050, lot D4) ---------- */
+
+let carteChargee = null;
+let vueCarte = null;
+const filtreCarte = { categorie: "principal", implementation: "tous", masquees: new Set(), recherche: "", selection: null, rotation: false };
+/** Catégories affichées : « principal » = agents, notions, labs et jeux (les métiers et exercices se choisissent). */
+const CATEGORIES_CARTE = [["principal", "Agents, notions, labs et jeux"], ["agent", "Agents"], ["notion", "Notions"], ["lab", "Labs"], ["jeu", "Jeux"], ["metier", "Métiers et disciplines"], ["exercice", "Exercices"], ["tout", "Tout (lent)"]];
+const TYPES_PRINCIPAUX = new Set(["sphere", "agent", "notion", "lab", "jeu"]);
+const NOMS_TYPES = { sphere: "Sphère", agent: "Agent", notion: "Notion", page: "Page", exercice: "Exercice", lab: "Lab", jeu: "Jeu", metier: "Métier", discipline: "Discipline", microskill: "MicroSkill", matiere: "Matière", classe: "Classe", capacite: "Capacité", politique: "Politique" };
+
+async function ecranCartographie() {
+  const generation = affichage;
+  if (!carteChargee) {
+    let reponse;
+    try { reponse = await fetch("graphe-type.json"); } catch { throw Object.assign(new Error("reseau"), { code: "reseau" }); }
+    if (!reponse.ok) throw Object.assign(new Error("graphe-absent"), { code: "graphe-absent" });
+    const brut = await reponse.json();
+    carteChargee = { ...decompacterGrapheType(brut), branches: brut.branches ?? [] };
+  }
+  if (generation !== affichage) return [];
+  const g = carteChargee;
+  const f = filtreCarte;
+  const couleurSphere = new Map(g.spheres.map((x) => [x.id, x.couleur]));
+  const nomSphere = new Map(g.spheres.map((x) => [x.id, x.titre]));
+  // Vue adaptée au moteur 3D du graphe du référentiel (web/graphe-vue.js) : sphères et agents en grand, ressources en petit.
+  const vueG = {
+    noeuds: g.noeuds.map((n) => ({ ...n, type: ["sphere", "agent"].includes(n.type) ? "notion" : n.type === "metier" ? "metier" : "microskill", libelle: n.titre, disciplines: [n.sphere] })),
+    liens: g.aretes.map((l) => ({ a: l.a, b: l.b, type: l.relationType === "PREREQUISITE" ? "prerequis" : "microskill", transdisciplinaire: l.implementation === "suggere" }))
+  };
+  const garde = (n) => {
+    if (f.masquees.has(n.sphere)) return false;
+    if (f.categorie === "tout") return true;
+    if (f.categorie === "principal") return TYPES_PRINCIPAUX.has(n.type);
+    if (f.categorie === "metier") return ["sphere", "metier", "discipline"].includes(n.type);
+    return n.type === "sphere" || n.type === f.categorie;
+  };
+  let visibles = new Set();
+  let liens = [];
+  const etat = h("p", { class: "doux petit", id: "carte-etat", role: "status", "aria-live": "polite" });
+  const resultats = h("div", { class: "admin-pastilles", id: "carte-resultats" });
+  const details = h("aside", { class: "carte graphe-details", id: "carte-details", "aria-live": "polite", hidden: true });
+  function actualiser({ recadrer = false } = {}) {
+    visibles = new Set(g.noeuds.filter(garde).map((n) => n.i));
+    liens = [];
+    g.aretes.forEach((l, k) => {
+      if (!visibles.has(l.a) || !visibles.has(l.b)) return;
+      if (f.implementation !== "tous" && l.implementation !== f.implementation) return;
+      liens.push(k);
+    });
+    const suggerees = liens.filter((k) => g.aretes[k].implementation === "suggere").length;
+    etat.textContent = `Affichés : ${nombre(visibles.size)} nœud(s), ${nombre(liens.length)} relation(s) dont ${nombre(suggerees)} suggérée(s).`;
+    const q = f.recherche.trim().toLowerCase();
+    const trouves = q ? g.noeuds.filter((n) => visibles.has(n.i) && `${n.titre} ${n.id}`.toLowerCase().includes(q)) : [];
+    resultats.replaceChildren(...trouves.slice(0, 12).map((n) => h("button", { type: "button", class: "admin-pastille graphe-lien", onclick: () => choisir(n.i, { viser: true }) }, n.titre)),
+      ...(trouves.length > 12 ? [h("span", { class: "doux petit", text: `+ ${trouves.length - 12} autre(s)` })] : []));
+    if (recadrer) vueCarte?.centrer(); else vueCarte?.dessiner();
+  }
+  function choisir(i, { viser = false } = {}) {
+    f.selection = i;
+    renduDetails();
+    if (viser && i !== null) vueCarte?.viser(i); else vueCarte?.dessiner();
+  }
+  function renduDetails() {
+    const i = f.selection;
+    details.hidden = i === null;
+    if (i === null) { details.replaceChildren(); return; }
+    const n = g.noeuds[i];
+    const sortants = new Map();
+    const entrants = new Map();
+    for (const k of g.voisins[i]) {
+      const l = g.aretes[k];
+      const groupe = l.a === i ? sortants : entrants;
+      const cle = `${l.relationType}${l.implementation === "suggere" ? " (suggéré)" : ""}`;
+      if (!groupe.has(cle)) groupe.set(cle, []);
+      groupe.get(cle).push({ j: l.a === i ? l.b : l.a, l });
+    }
+    const listes = (titre, groupes) => [...groupes].map(([cle, liste]) => h("div", { class: "graphe-voisins" }, h("h4", { text: `${titre} ${cle} (${liste.length})` }),
+      h("div", { class: "admin-pastilles" }, liste.slice(0, 30).map(({ j, l }) => h("button", { type: "button", class: `admin-pastille graphe-lien${l.implementation === "suggere" ? " carte-suggere" : ""}`, title: `Provenance : ${l.provenance} · poids ${l.poids} · confiance ${l.confiance}`, onclick: () => choisir(j, { viser: true }) }, g.noeuds[j].titre)),
+        liste.length > 30 ? h("span", { class: "doux petit", text: `+ ${liste.length - 30}` }) : null)));
+    details.replaceChildren(
+      h("div", { class: "admin-ligne graphe-details-entete" }, h("h3", { text: n.titre }),
+        h("button", { type: "button", class: "secondaire petit-bouton", "aria-label": "Fermer les détails", onclick: () => choisir(null) }, "×")),
+      h("div", { class: "admin-pastilles" }, pastille(NOMS_TYPES[n.type] ?? n.type, "accent"), pastille(nomSphere.get(n.sphere) ?? n.sphere),
+        n.statut ? pastille(`statut : ${n.statut}`, n.statut === "suggere" ? "attention" : "") : null, n.nature ? pastille(n.nature) : null),
+      h("p", { class: "petit" }, h("code", { text: n.id })),
+      ...listes("→", sortants), ...listes("←", entrants));
+  }
+  const choixCategorie = selecteur(CATEGORIES_CARTE, f.categorie, { id: "carte-categorie" });
+  choixCategorie.addEventListener("change", () => { f.categorie = choixCategorie.value; actualiser({ recadrer: true }); });
+  const choixImpl = selecteur([["tous", "Liens actifs et suggérés"], ["existant", "Liens actifs"], ["suggere", "Ponts suggérés"]], f.implementation, { id: "carte-implementation" });
+  choixImpl.addEventListener("change", () => { f.implementation = choixImpl.value; actualiser(); });
+  const recherche = h("input", { type: "search", id: "carte-recherche", value: f.recherche, placeholder: "Agent, notion, lab…", autocomplete: "off" });
+  recherche.addEventListener("input", () => { f.recherche = recherche.value; actualiser(); });
+  const rotation = h("input", { type: "checkbox", id: "carte-rotation", checked: f.rotation });
+  rotation.addEventListener("change", () => { f.rotation = vueCarte?.rotationAuto(rotation.checked) ?? false; rotation.checked = f.rotation; });
+  const legende = h("div", { class: "admin-pastilles graphe-legende", role: "group", "aria-label": "Afficher ou masquer une sphère" },
+    g.spheres.map((x) => {
+      const b = h("button", { type: "button", class: "admin-pastille graphe-discipline", "aria-pressed": String(!f.masquees.has(x.id)), "data-sphere": x.id },
+        h("span", { class: "graphe-pastille", "aria-hidden": "true", style: { background: x.couleur } }), `${x.num}. ${x.titre}`);
+      b.addEventListener("click", () => {
+        if (f.masquees.has(x.id)) f.masquees.delete(x.id); else f.masquees.add(x.id);
+        b.setAttribute("aria-pressed", String(!f.masquees.has(x.id)));
+        actualiser({ recadrer: true });
+      });
+      return b;
+    }), h("span", { class: "admin-pastille" }, h("span", { class: "graphe-pastille", "aria-hidden": "true", style: { background: COULEUR_TRANS } }), "Pont suggéré"));
+  const canvas = h("canvas", { class: "graphe-canvas", id: "carte-canvas", tabindex: "0", role: "img",
+    "aria-label": "Cartographie 3D des 12 sphères. Flèches : tourner ; plus et moins : zoomer. Les détails d'un nœud s'ouvrent au clic ou depuis la recherche." });
+  vueCarte?.detruire();
+  vueCarte = creerVue(canvas, vueG, {
+    etat: () => ({ visibles, liens, chemin: new Set(), selection: f.selection, couleurs: couleurSphere, nommerNotions: visibles.size < 160 }),
+    onSelection: (i) => choisir(i)
+  });
+  actualiser();
+  renduDetails();
+  requestAnimationFrame(() => { vueCarte?.centrer(); if (f.rotation) vueCarte?.rotationAuto(true); });
+
+  const revue = revueSpheres(g);
+  const agents = g.noeuds.filter((n) => n.type === "agent");
+  const parStatut = (st) => agents.filter((a) => a.statut === st).length;
+  const idAgent = new Map(agents.map((a) => [a.id.slice("agent:".length), a]));
+  return [
+    h("div", { class: "admin-grille" },
+      tuile(nombre(g.noeuds.length), "nœuds"), tuile(nombre(g.aretes.length), "relations typées"),
+      tuile(nombre(g.aretes.filter((l) => l.implementation === "suggere").length), "ponts suggérés"),
+      tuile(`${revue.couvertes} / ${revue.total}`, "paires de sphères reliées"),
+      tuile(`${nombre(parStatut("actif"))} / ${nombre(agents.length)}`, "agents actifs")),
+    bloc("Explorer la cartographie",
+      h("p", { class: "doux", text: "Source : dist/admin/graphe-type.json, construit au build depuis le catalogue, le référentiel, les métiers, l'équipe et le registre des agents (ADR 0050). Clic sur un nœud : relations, sens, provenance, poids et confiance." }),
+      h("div", { class: "admin-ligne graphe-controles" },
+        h("label", { class: "admin-champ" }, h("span", { text: "Catégorie" }), choixCategorie),
+        h("label", { class: "admin-champ" }, h("span", { text: "Liens" }), choixImpl),
+        h("label", { class: "admin-champ graphe-recherche" }, h("span", { text: "Rechercher" }), recherche)),
+      h("div", { class: "admin-ligne graphe-options" }, h("label", {}, rotation, "Rotation"),
+        h("button", { type: "button", class: "secondaire petit-bouton", onclick: () => vueCarte?.centrer() }, "Centrer")),
+      resultats, legende, etat, h("div", { class: "graphe-scene" }, canvas, details)),
+    bloc("Plan des 6 branches", tableau("Agents de chaque branche et leur statut (fiches de referentiel/agents/)", [
+      { titre: "Branche", cellule: (b) => `${b.id} · ${b.titre}` },
+      { titre: "Agents", cellule: (b) => h("div", { class: "admin-pastilles" }, b.agents.map((id) => {
+        const a = idAgent.get(id);
+        return pastille(`${a?.titre ?? id} · ${a?.statut ?? "?"}`, a?.statut === "actif" ? "ok" : a?.statut === "suggere" ? "attention" : "");
+      })) },
+      { titre: "Actifs", nombre: true, cellule: (b) => `${b.agents.filter((id) => idAgent.get(id)?.statut === "actif").length} / ${b.agents.length}` }
+    ], g.branches, "Aucune branche.")),
+    bloc("Revue des 12 sphères", tableau("Relations entre sphères (actives et suggérées)", [
+      { titre: "Sphère", cellule: (x) => `${x.num}. ${x.titre}` },
+      ...g.spheres.map((y) => ({ titre: String(y.num), nombre: true, cellule: (x) => (x.id === y.id ? "—" : nombre(revue.matrice[x.id][y.id])) }))
+    ], g.spheres))
+  ];
+}
+
 const ECRANS = {
   apercu: { titre: "Vue d'ensemble", intro: "L'état du site, de la sécurité et des données, d'un coup d'œil.", rendre: ecranApercu },
   utilisateurs: { titre: "Utilisateurs", intro: "Les comptes, leur rôle, leur niveau, leurs données.", rendre: ecranUtilisateurs },
@@ -1542,8 +2002,12 @@ const ECRANS = {
   telemetrie: { titre: "Télémétrie", intro: "Tokens, modèles et requêtes, en compteurs anonymes.", rendre: ecranTelemetrie },
   theme: { titre: "Charte graphique", intro: "Les couleurs du site.", rendre: ecranTheme },
   contenus: { titre: "Contenus", intro: "Blog, cours, parcours, labs et jeux.", rendre: ecranContenus },
+  labos: { titre: "Laboratoires", intro: "Intégrer un HTML autonome dans le catalogue Labs et lui associer un défi.", rendre: ecranLabos },
   graphe: { titre: "Graphe du référentiel", intro: "Les notions, leurs MicroSkills et leurs prérequis, en 3D : filtrer, isoler un voisinage, tracer un chemin.", rendre: ecranGraphe },
   souscriptions: { titre: "Souscriptions", intro: "Composer les offres à partir des rôles, des fonctionnalités et des limites, et en estimer le coût et la marge.", rendre: ecranSouscriptions },
+  cartographie: { titre: "Cartographie", intro: "Les 12 sphères, les agents et les ressources reliés par des relations typées : tout vient du graphe construit au build depuis les données réelles.", rendre: ecranCartographie },
+  agents: { titre: "Agents", intro: "Le registre des agents par sphère : nature, statut, version, capacités, ouverture, exécutions et passages de relais.", rendre: ecranAgents },
+  rechercheWeb: { titre: "Recherche Web", intro: "Activation, quotas et validation des sources.", rendre: ecranRechercheWeb },
   harness: { titre: "Harness", intro: "Modèles, budgets de tokens, quotas et instructions.", rendre: ecranHarness },
   journal: { titre: "Journal", intro: "La trace des actions du back-office.", rendre: ecranJournal }
 };

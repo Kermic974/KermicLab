@@ -1,0 +1,39 @@
+{
+  "id": "coach-jalons",
+  "version": "1.1.0",
+  "nom": "Coach de suivi",
+  "role": "accompagnement",
+  "mention": "coach-jalons",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Mon suivi : objectifs et actions proposées par les agents, acceptées par l'élève sur l'appareil.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/coach-jalons.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_coach-jalons",
+  "active_par_defaut": false,
+  "sphere": "progression",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "plan-hebdomadaire",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "lia",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    }
+  ],
+  "correspondance_v4": [
+    "coach-jalons-route"
+  ]
+}

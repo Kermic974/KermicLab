@@ -8,7 +8,7 @@ import { configurationPublique } from "../../worker/src/configuration.js";
 // require() respecte NODE_PATH (Playwright préinstallé globalement) ; en CI il est installé par le workflow.
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp" };
 
 /** Petit serveur statique pour les tests de rendu. */
 export async function servir(dossier, { headers = {} } = {}) {
@@ -49,6 +49,9 @@ export async function ouvrir(nav, url, options = {}) {
   await page.route(/\/api\/parcours$/, (r) => r.fulfill({
     contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ parcours: [] })
   }));
+  await page.route(/\/api\/labos$/, (r) => r.fulfill({
+    contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ labs: [] })
+  }));
   const erreurs = [];
   page.on("console", (m) => { if (m.type() === "error") erreurs.push(m.text()); });
   page.on("pageerror", (e) => erreurs.push(e.message));
@@ -84,7 +87,7 @@ export function defisIa(api, n = 5) {
   }));
 }
 
-export async function simulerApiKermiclab(page, { origine, api, htmlMaquette, jeux = false, llmActif = true, defi = null, cahier = null }) {
+export async function simulerApiKermiclab(page, { origine, api, htmlMaquette, jeux = false, llmActif = true, defi = null, cahier = null, lia = false }) {
   const requetes = [];
   await page.route(`${api}/auth/me`, (route) => route.fulfill({
     contentType: "application/json",
@@ -100,6 +103,8 @@ export async function simulerApiKermiclab(page, { origine, api, htmlMaquette, je
     body: JSON.stringify({
       actif: llmActif, defi: { ia: llmActif, generationsParJour: 3 }, cahiers: { ia: llmActif, generationsParJour: 2 },
       skills: { tuteur: llmActif, "cadrage-idee": llmActif, "defi-express": llmActif, "constructeur-cahier": llmActif },
+      // Lia et les agents (ADR 0049/0050) : ouverts seulement si le test le demande.
+      ...(lia ? { lia: { ia: true, agents: ["metiers", "orientation", "conseiller-dys", "epi", "tuteur-labs"], consultations: 2 } } : {}),
       configuration: configurationPublique({ LLM_ACTIF: String(llmActif), DEFI_GENERATIONS_JOUR: "3" })
     })
   }));

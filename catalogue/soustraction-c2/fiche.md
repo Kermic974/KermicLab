@@ -2,7 +2,7 @@
 id: soustraction-c2
 titre: La soustraction
 sujet: mathematiques/soustraction-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CP, CE1, CE2

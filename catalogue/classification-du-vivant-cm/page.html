@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-ddWgiZeuHjUgMCsv7Mv693T2R2FNumFCtQZqY+qavUs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-wEExqnhBTWHHA3gdPKNLAPjIm1hp3RYZ5s0wa5JX8nk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Classer les êtres vivants – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "classification-du-vivant-cm",
   "titre": "Classer les êtres vivants",
   "sujet": "svt/classification-du-vivant-cm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "date": "2026-11-21",
   "langue": "fr",
   "onglets": [
@@ -37,34 +37,34 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "On reconnaît un être **vivant** parce qu'il naît, se nourrit, grandit, se reproduit et meurt. Pour s'y retrouver, on les classe : les animaux, les plantes, les champignons…",
-        "Chez les **animaux**, on distingue ceux qui ont un squelette interne avec une colonne vertébrale, les **vertébrés** (poissons, amphibiens, reptiles, oiseaux, mammifères), et ceux qui n'en ont pas, les **invertébrés** (insectes, escargots, araignées)."
+        "Pour classer, on regarde **ce que les êtres vivants ont** en commun (leurs **attributs**), jamais ce qu'ils n'ont pas. Les groupes s'**emboîtent** : les animaux qui ont une **colonne vertébrale** forment les **vertébrés** ; parmi eux, ceux qui ont des **poils** et des **mamelles** forment les **mammifères**, ceux qui ont des **plumes** forment les **oiseaux**. D'autres groupes se définissent aussi par ce qu'ils ont : six pattes et des antennes (les **insectes**), huit pattes (les araignées et les scorpions), une coquille (l'escargot et la moule, des **mollusques**)."
       ],
       "exemple": {
         "titre": "Exemple",
         "etapes": [
           "Le chat a des poils et allaite ses petits : mammifère.",
           "Le moineau a des plumes et pond des œufs : oiseau.",
-          "La fourmi a six pattes : insecte."
+          "La fourmi a six pattes et des antennes : insecte."
         ]
       },
-      "aRetenir": "Vertébrés : colonne vertébrale. Invertébrés : pas de colonne."
+      "aRetenir": "On classe selon ce que les êtres vivants ont en commun : les groupes s'emboîtent."
     },
     {
-      "titre": "Critères et clés de détermination",
+      "titre": "Groupes emboîtés et clés de détermination",
       "niveau": "CM1 / CM2",
       "paragraphes": [
-        "Une **espèce** regroupe des individus qui se ressemblent et peuvent avoir des petits qui se reproduisent. On classe selon des **caractères communs** : peau (poils, plumes, écailles), mode de reproduction (œufs ou petits vivants), respiration (poumons, branchies).",
-        "Une **clé de détermination** est une suite de questions oui/non qui permet d'identifier un être vivant : « A-t-il des plumes ? — oui → oiseau ; non → question suivante »."
+        "Une **espèce** regroupe des individus qui se ressemblent et peuvent avoir des petits qui se reproduisent. Pour classer, on liste les **attributs** observables que des espèces partagent (poils, plumes, mamelles, nombre de pattes, antennes, coquille, colonne vertébrale…) et on forme des **groupes emboîtés** : le groupe « poils et mamelles » est rangé dans le groupe plus grand « colonne vertébrale ».",
+        "Une **clé de détermination** sert à trouver le **nom** d'un être vivant, pas à le classer : c'est une suite de questions oui/non. « A-t-il des plumes ? — oui → oiseau ; non → question suivante »."
       ],
       "exemple": {
         "titre": "Exemple : une clé simple",
         "etapes": [
           "A-t-il des poils ? Oui : mammifère.",
           "A-t-il des plumes ? Oui : oiseau.",
-          "A-t-il des écailles et vit dans l'eau ? Oui : poisson."
+          "A-t-il six pattes et des antennes ? Oui : insecte."
         ]
       },
-      "aRetenir": "On classe par caractères communs observables."
+      "aRetenir": "Classer : des groupes emboîtés, selon ce qu'ils ont. Déterminer : trouver le nom avec une clé."
     }
   ],
   "application": {
@@ -99,15 +99,15 @@
       {
         "type": "qcm",
         "titre": "Exercice 3",
-        "question": "Un escargot est un…",
+        "question": "Quel attribut l'escargot et la moule ont-ils en commun ?",
         "choix": [
-          "oiseau",
-          "invertébré",
-          "vertébré",
-          "mammifère"
+          "des plumes",
+          "une coquille",
+          "des poils",
+          "une colonne vertébrale"
         ],
         "bonne": 1,
-        "explication": "Il n'a pas de colonne vertébrale."
+        "explication": "Ils ont tous les deux une coquille : on les range ensemble (les mollusques)."
       }
     ]
   },
@@ -120,28 +120,28 @@
       {
         "type": "qcm",
         "titre": "Exercice 1",
-        "question": "Le serpent a des écailles et pond des œufs. C'est un…",
+        "question": "Le serpent a des écailles et une colonne vertébrale. Dans quel groupe le ranges-tu ?",
         "choix": [
-          "reptile",
-          "mammifère",
-          "oiseau",
-          "poisson"
+          "les vertébrés",
+          "les mammifères",
+          "les oiseaux",
+          "les insectes"
         ],
         "bonne": 0,
-        "explication": "Écailles et œufs : reptile."
+        "explication": "Il a une colonne vertébrale : vertébrés. Il n'a ni poils ni plumes."
       },
       {
         "type": "qcm",
         "titre": "Exercice 2",
-        "question": "Une araignée a 8 pattes. C'est un…",
+        "question": "L'araignée a huit pattes. Avec quel animal la ranges-tu ?",
         "choix": [
-          "mammifère à huit pattes",
-          "reptile à huit pattes",
-          "invertébré (arachnide)",
-          "insecte à huit pattes"
+          "la fourmi",
+          "le scorpion",
+          "le moineau",
+          "le chat"
         ],
-        "bonne": 2,
-        "explication": "Les araignées ne sont pas des insectes."
+        "bonne": 1,
+        "explication": "L'araignée et le scorpion ont huit pattes ; la fourmi en a six : les araignées ne sont pas des insectes."
       }
     ],
     "conclusion": "Animaux classés !"
@@ -258,6 +258,8 @@ footer { max-width: 760px; margin: 0 auto; padding: 16px; color: var(--doux); fo
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 .exercice .indice-bouton:not([hidden]) { display: block; }
+/* Passage cité par une source de Lia (ancre #onglet=…&bloc=…). */
+.bloc-cite { outline: 3px solid var(--accent, #3d4fd6); outline-offset: 3px; border-radius: 10px; }
 </style>
 <script id="trophees" data-inclure="gabarit/jeux/trophees.js">
 // Pont local des pages autonomes : aucun réseau, et aucun accès au stockage du parent.
@@ -401,7 +403,7 @@ const Evenements = (() => {
 <header>
   <div>
     <h1>Classer les êtres vivants</h1>
-    <div class="meta">classification-du-vivant-cm · v1.0.1</div>
+    <div class="meta">classification-du-vivant-cm · v1.0.2</div>
   </div>
   <div class="entete-actions">
     <span id="etoiles" class="etoiles" role="status"></span>
@@ -749,6 +751,29 @@ const Evenements = (() => {
   const memo = actifs.findIndex((o) => o.id === stockage.lire("onglet"));
   choisir(memo >= 0 ? memo : 0);
   majEtoiles();
+
+  /* ---------- Ancre « #onglet=<id>&bloc=<n> » : une source citée ouvre le passage exact (ADR 0046) ---------- */
+  function suivreAncre() {
+    const ancre = new URLSearchParams(location.hash.slice(1));
+    const i = actifs.findIndex((o) => o.id === ancre.get("onglet"));
+    if (i < 0) return;
+    choisir(i);
+    const panneau = document.getElementById(`panneau-${actifs[i].id}`);
+    const n = Number(ancre.get("bloc"));
+    if (!Number.isInteger(n) || n < 1) return;
+    const blocs = actifs[i].id === "explication" ? panneau.querySelectorAll(":scope > details")
+      : actifs[i].id === "memo" ? panneau.querySelectorAll(":scope > .exemple")
+        : panneau.querySelectorAll(":scope > .exercice");
+    const bloc = blocs[n - 1];
+    // Une étape du défi encore verrouillée n'est pas dévoilée : l'onglet suffit.
+    if (!bloc || bloc.hidden) return;
+    if (bloc.tagName === "DETAILS") bloc.open = true;
+    document.querySelectorAll(".bloc-cite").forEach((x) => x.classList.remove("bloc-cite"));
+    bloc.classList.add("bloc-cite");
+    bloc.scrollIntoView({ block: "start" });
+  }
+  suivreAncre();
+  window.addEventListener("hashchange", suivreAncre);
 
   document.getElementById("connexion").hidden = !CONFIG.connexionActive;
   window.kermiclab = { META, registre, CONFIG, lireNombre };

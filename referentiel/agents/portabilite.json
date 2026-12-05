@@ -1,0 +1,51 @@
+{
+  "id": "portabilite",
+  "version": "1.0.0",
+  "nom": "Portabilité des données",
+  "role": "service",
+  "mention": "portabilite",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Export et import du fichier de progression, export du journal des conversations, effacement des données.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/portabilite.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_portabilite",
+  "active_par_defaut": false,
+  "sphere": "gouvernance",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "export-donnees",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "export-bilan",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    },
+    {
+      "cible": "jeux",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "La progression des jeux suit l'export et l'effacement"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "actif",
+      "libelle": "Export et effacement des données de la famille"
+    }
+  ],
+  "correspondance_v4": [
+    "api-portabilite"
+  ]
+}

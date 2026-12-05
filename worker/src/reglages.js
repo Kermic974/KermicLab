@@ -5,7 +5,7 @@
 import { PARAMETRES, parametreDuRegistre } from "./configuration.js";
 import { THEME_PAR_DEFAUT, validerTheme } from "../../web/theme.js";
 import {
-  FINANCES_PAR_DEFAUT, SOUSCRIPTIONS_PAR_DEFAUT, depuisNiveaux, niveauxDe, validerFinances, validerListe
+  FINANCES_PAR_DEFAUT, SOUSCRIPTIONS_PAR_DEFAUT, avecOffreTest, depuisNiveaux, niveauxDe, validerFinances, validerListe
 } from "./souscriptions.js";
 
 const DUREE_CACHE = 15000;
@@ -15,10 +15,10 @@ export const MAX_NIVEAUX = 6;
 export const NIVEAU_PAR_DEFAUT = "gratuit";
 
 /**
- * Plafonds imposés par les contraintes CHECK de la table `sessions_llm` (migration 0001, non modifiable) :
- * au-delà, la réservation de tokens échouerait. À lever avec une nouvelle table quand les niveaux seront appliqués.
+ * Plafonds imposés par les tables de quota v2 (migration 0013) : au-delà, la réservation de tokens échouerait.
+ * Les plages du Harness peuvent être cinquante fois plus fines tandis que ce plafond physique reste borné.
  */
-export const PLAFONDS_SCHEMA = Object.freeze({ LIMITE_TOKENS_SESSION: 1000, MAX_TOKENS_APPEL: 500 });
+export const PLAFONDS_SCHEMA = Object.freeze({ LIMITE_TOKENS_SESSION: 200000, MAX_TOKENS_APPEL: 50000 });
 
 /** Limites des anciens niveaux de souscription (clé `niveaux`, ADR 0026), repris en souscriptions (ADR 0031). */
 export const LIMITES_NIVEAU = Object.freeze({
@@ -117,7 +117,7 @@ function interpreterLignes(lignes, etats) {
   }
   // Les souscriptions enregistrées priment ; à défaut, reprise des anciens niveaux, puis offres pressenties.
   const parDefaut = !souscriptions && !anciensNiveaux;
-  souscriptions ??= anciensNiveaux ? depuisNiveaux(anciensNiveaux) : SOUSCRIPTIONS_PAR_DEFAUT;
+  souscriptions = avecOffreTest(souscriptions ?? (anciensNiveaux ? depuisNiveaux(anciensNiveaux) : SOUSCRIPTIONS_PAR_DEFAUT));
   return {
     parametres, theme, souscriptions, souscriptionsParDefaut: parDefaut, niveaux: niveauxDe(souscriptions), finances,
     masques: new Set(etats.filter((e) => !e.en_ligne).map((e) => e.id)),
@@ -137,6 +137,13 @@ export async function chargerReglages(env, maintenant = Date.now()) {
   } catch { /* migration 0002 non appliquée ou D1 indisponible : configuration du déploiement */ }
   cache = { db: env.DB, expire: maintenant + DUREE_CACHE, reglages };
   return reglages;
+}
+
+// Le contrat de recherche exige une lecture fraîche et fermée par défaut, sans le cache du harness.
+export async function lireReglagesWeb(db) {
+  const { results } = await db.prepare(`SELECT cle, valeur FROM reglages
+    WHERE cle IN ('param:WEB_RESEARCH_ACTIF', 'param:WEB_RESEARCH_APPELS_JOUR')`).bind().all();
+  return Object.fromEntries(results.map(({ cle, valeur }) => [cle.slice(6), valeur]));
 }
 
 const REGLAGES_DE = new WeakMap();

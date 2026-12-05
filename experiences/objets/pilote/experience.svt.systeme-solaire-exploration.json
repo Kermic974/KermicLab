@@ -1,7 +1,7 @@
 {
   "id": "experience.svt.systeme-solaire-exploration",
   "type": "manipulation",
-  "version": 1,
+  "version": 2,
   "status": "review",
   "label": "Explorer le modèle solaire",
   "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
@@ -50,7 +50,7 @@
   "components": [
     {
       "id": "experience.svt.systeme-solaire-modele-visuel",
-      "version": 1
+      "version": 2
     }
   ],
   "actions": {

@@ -1,0 +1,45 @@
+{
+  "id": "defi-express",
+  "version": "1.0.0",
+  "nom": "Défi express",
+  "role": "service",
+  "mention": "defi-express",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Cinq questions par jour sur une matière, tirées des exercices publiés ou générées dans un quota.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/defi-express.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_defi-express",
+  "active_par_defaut": false,
+  "sphere": "defis",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "defi-quotidien",
+      "niveau_risque": "faible"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "xp-series",
+      "type": "RELATED_TO",
+      "statut": "actif"
+    },
+    {
+      "cible": "copilote-famille",
+      "type": "RELATED_TO",
+      "statut": "suggere",
+      "libelle": "La famille voit la régularité, pas les réponses"
+    }
+  ],
+  "correspondance_v4": [
+    "animateur-defi-express"
+  ]
+}

@@ -2,7 +2,7 @@
 id: expression-genetique
 titre: L'expression des gènes
 sujet: svt/expression-genetique
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-01
 niveau: premiere
 langues: fr

@@ -135,7 +135,7 @@
       {
         "type": "nombre",
         "titre": "Au bout de 3 jours",
-        "question": "Combien de cellules provient d'une seule cellule au bout de 3 jours ?",
+        "question": "Combien de cellules proviennent d'une seule cellule au bout de 3 jours ?",
         "reponse": 8,
         "unite": "cellules",
         "indices": [

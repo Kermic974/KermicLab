@@ -2,7 +2,7 @@
 id: noms-et-determinants-c2
 titre: Le nom et le déterminant
 sujet: francais/noms-et-determinants-c2
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-21
 niveau: primaire
 classes: CE1

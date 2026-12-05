@@ -4,7 +4,8 @@ import {
   SCHEMA_ROUTAGE,
   appelerClaude, appelerWorkersAI, claudeViaGatewayDisponible, normaliserResultat, promptSysteme
 } from "./llm.js";
-import { reserverTokens, solderTokens } from "./session-llm.js";
+import { motifReservationRefusee, reserverTokens, solderTokens } from "./session-llm.js";
+import { noterQualite } from "./telemetrie.js";
 
 /**
  * Workers AI puis repli Claude. Tous les essais, y compris les échecs et le repli, passent par le même
@@ -28,7 +29,7 @@ export async function interrogerFournisseurs(env, session, demande, clientClaude
   const appels = [];
   for (const fournisseur of fournisseurs) {
     const reservation = await reserverTokens(env, session.id);
-    if (!reservation) return { erreur: "quota-ou-en-cours" };
+    if (!reservation) return { erreur: await motifReservationRefusee(env, session.id) };
     let generation;
     try {
       generation = await fournisseur.appeler({
@@ -46,13 +47,17 @@ export async function interrogerFournisseurs(env, session, demande, clientClaude
       tokensSortie: quota.tokens, comptage: quota.comptage
     });
     if (!generation) continue;
+    const qualite = { module: demande.skill ?? "tuteur", fournisseur: fournisseur.nom, modele: fournisseur.modele };
     let resultat;
     try {
       resultat = generation.refus ? { refus: true } : demande.normaliser(generation.contenu);
-    } catch {
+    } catch (e) {
       console.error("llm sortie ou sources invalides", fournisseur.nom);
+      // Lot E : une citation inventée ou absente se distingue d'une sortie illisible (compteurs seulement).
+      await noterQualite(env, { ...qualite, statut: /citation/.test(String(e?.message)) ? "citation-refusee" : "sortie-invalide" });
       continue;
     }
+    await noterQualite(env, { ...qualite, statut: generation.refus ? "refus-modele" : "valide" });
     return {
       resultat,
       llm: {
@@ -67,10 +72,10 @@ export async function interrogerFournisseurs(env, session, demande, clientClaude
   return { erreur: "indisponible" };
 }
 
-/** Relance pédagogique sur une page du catalogue. */
+/** Relance pédagogique sur une page du catalogue et ses prérequis, découpés en passages numérotés (V4). */
 export function interrogerTuteur(env, session, contexte, clientClaude) {
   return interrogerFournisseurs(env, session, {
-    system: promptSysteme(contexte.source), message: contexte.message, schema: SCHEMA_ROUTAGE,
-    normaliser: (contenu) => normaliserResultat(contenu, contexte.source)
+    system: promptSysteme(contexte.documents), message: contexte.message, schema: SCHEMA_ROUTAGE,
+    normaliser: (contenu) => normaliserResultat(contenu, contexte.documents)
   }, clientClaude);
 }

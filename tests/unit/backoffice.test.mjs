@@ -27,7 +27,7 @@ beforeEach(() => {
     AI: {
       run: async (modele, parametres) => {
         appelsIa.push({ modele, parametres });
-        return { response: JSON.stringify({ langue: "fr", intention: "apprendre", reponse: "Le sinus est la hauteur du point sur le cercle.", source_ids: ["trigo-cercle"] }), usage: { prompt_tokens: 900, completion_tokens: 40 } };
+        return { response: JSON.stringify({ langue: "fr", intention: "apprendre", segments: [{ texte: "Le sinus est la hauteur du point sur le cercle.", citations: ["P1"] }] }), usage: { prompt_tokens: 900, completion_tokens: 40 } };
       }
     }
   };
@@ -335,6 +335,13 @@ test("non-conservation : aucun fragment d'une requête n'est stocké, quelle que
       await poster("/api/support", { message, langue: "fr" }, { cookie });
       await poster("/api/defi", { langue: "fr", matiere: message, niveau: message }, { cookie });
       await poster("/api/cahier", { langue: "fr", titre: message, notions: [message] }, { cookie });
+      await poster("/api/equipe-professorale", { agent: "prof-cm2", langue: "fr", message, historique: [{ de: "eleve", texte: message }], notion: message }, { cookie });
+      await worker.fetch(new Request("https://api.kermiclab.test/api/compte-local/web-research/sources", {
+        method: "PUT", headers: { "content-type": "application/json", origin: ORIGINE },
+        body: JSON.stringify({ action: "proposer", domaine: message })
+      }), env, ctx);
+      await admin("PUT", "/web-research", { action: "liste", agent: "global", domaine: message, decision: "validee" });
+      await admin("POST", "/labos", { id: "labo-essai", nom: message, html: message });
       await poster("/api/relectures", { notion_id: "pythagore", decision: "conforme", commentaire: message, criteres: { exactitude: message }, empreinte: message, version: message });
       await worker.fetch(new Request("https://api.kermiclab.test/api/relectures", {
         method: "POST",
@@ -378,7 +385,8 @@ test("registre des traitements et purge de conservation", async () => {
   assert.equal(donnees.registre.find((t) => t.table === "signaux_securite").conservation, "30 jours");
   env.DB.sqlite.exec(`INSERT INTO signaux_securite (profil, jour, categorie, module, n) VALUES ('p', '2020-01-01', 'requete', 'chat', 1), ('p', date('now'), 'requete', 'chat', 1);
     INSERT INTO telemetrie_llm (heure, module, fournisseur, modele, statut, appels) VALUES ('2020-01-01T00', 'tuteur', 'f', 'm', 'ok', 1)`);
-  assert.deepEqual((await admin("POST", "/donnees/purger")).donnees.efface, { signaux: 1, profils: 0, telemetrie: 1 });
+  env.DB.sqlite.exec("INSERT INTO executions_agents (heure, agent, version, modele, statut, appels) VALUES ('2020-01-01T00', 'lia', '1.0.0+x', 'm', 'valide', 1)");
+  assert.deepEqual((await admin("POST", "/donnees/purger")).donnees.efface, { signaux: 1, profils: 0, telemetrie: 1, executions: 1 });
 });
 
 // ---------- Télémétrie ----------
@@ -394,7 +402,21 @@ test("télémétrie : tokens entrants et sortants, modèle, durée, agrégés sa
   assert.ok(t.requetes.parJour.some((l) => l.type === "maquette_servie"));
   const colonnes = env.DB.sqlite.prepare("PRAGMA table_info(telemetrie_llm)").all().map((c) => c.name);
   assert.ok(!colonnes.some((c) => /session|profil|compte|ip|message|texte/.test(c)), "aucune colonne d'identité ni de contenu");
-  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM telemetrie_llm").get().n, 1, "une ligne par heure, module, modèle et statut");
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM telemetrie_llm WHERE module NOT LIKE '%-qualite'").get().n, 1, "une ligne par heure, module, modèle et statut");
+  // Lot E : qualité des réponses en compteurs séparés, exclus des totaux d'appels.
+  assert.deepEqual(t.llm.qualite.map((l) => [l.module, l.modele, l.statut, l.n]), [["tuteur", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "valide", 2]]);
+});
+
+test("télémétrie (lot E) : citation inventée et repli sans IA comptés, sans texte, hors totaux d'appels", async () => {
+  env.AI.run = async () => ({ response: JSON.stringify({ langue: "fr", intention: "apprendre", segments: [{ texte: "Phrase inventée.", citations: ["P99"] }] }), usage: { completion_tokens: 30 } });
+  const ouverture = await poster("/api/chat", { message: "c'est quoi le sinus ?", langue: "fr", utiliserLlm: true });
+  const r = await poster("/api/chat", { message: "Explique plus simplement", langue: "fr", utiliserLlm: true }, { cookie: ouverture.cookie });
+  assert.equal(r.donnees.intention, "tuteur-repli");
+  await ctx.attendre();
+  const t = (await admin("GET", "/telemetrie?jours=7")).donnees;
+  assert.deepEqual(t.llm.qualite.map((l) => [l.module, l.statut, l.n]).sort(), [["tuteur", "citation-refusee", 1], ["tuteur", "repli", 1]]);
+  assert.equal(t.llm.total.appels, 1, "les compteurs de qualité ne sont pas des appels");
+  assert.ok(!JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM telemetrie_llm").all()).includes("Phrase inventée"));
 });
 
 // ---------- Charte graphique ----------
@@ -484,11 +506,11 @@ test("parcours : listes ordonnées de contenus publiés, publiées à chaud et s
 
 test("harness : modèles, budgets et quotas modifiés à chaud, dans les bornes, tout ou rien", async () => {
   const harness = (await admin("GET", "/harness")).donnees;
-  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "acces", "securite", "assistant"]);
+  assert.deepEqual(harness.configuration.modules.map((m) => m.id), ["general", "tuteur", "defi", "cahiers", "equipe", "lia", "agents", "acces", "securite", "assistant", "petits-pas", "charge"]);
   assert.deepEqual(harness.surcharges, []);
-  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier"]);
+  assert.deepEqual(harness.skills.map((s) => s.id), ["tuteur", "cadrage-idee", "defi-express", "constructeur-cahier", "equipe-professorale", "lia-orchestratrice", "recherche-web", "avis-metiers", "avis-orientation", "avis-conseiller-dys", "avis-epi", "avis-tuteur-labs"]);
 
-  const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 5000, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
+  const refus = await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_APPEL: 300, LIMITE_TOKENS_SESSION: 200001, MODELE_CHAT: "pas un alias", SECRET_INCONNU: "x" } });
   assert.equal(refus.statut, 400);
   assert.deepEqual(refus.donnees.details, { LIMITE_TOKENS_SESSION: "hors-bornes", MODELE_CHAT: "alias-invalide", SECRET_INCONNU: "parametre-inconnu" });
   assert.deepEqual((await admin("GET", "/harness")).donnees.surcharges, [], "une saisie refusée n'enregistre rien");
@@ -535,19 +557,19 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
   const etat = (await admin("GET", "/souscriptions")).donnees;
   assert.equal(etat.parDefaut, true);
   assert.equal(etat.controleActif, false);
-  assert.deepEqual(etat.souscriptions.map((s) => [s.id, s.role, s.statut]), [["gratuit", "visiteur", "projet"], ["solo", "visiteur", "projet"], ["parent", "parent", "projet"], ["professeur", "prof", "projet"]]);
-  assert.deepEqual(etat.souscriptions[0].limites, { tokensSession: 1000, tokensAppel: 500, defisJour: 3, cahiersJour: 2, cahiersMois: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
+  assert.deepEqual(etat.souscriptions.map((s) => [s.id, s.role, s.statut]), [["gratuit", "visiteur", "projet"], ["solo", "visiteur", "projet"], ["parent", "parent", "projet"], ["professeur", "prof", "projet"], ["test", "prof", "projet"]]);
+  assert.deepEqual(etat.souscriptions[0].limites, { tokensSession: 1000, tokensAppel: 500, defisJour: 3, cahiersJour: 2, cahiersMois: 0, equipeJour: 0, enfantsMax: 0, classesMax: 0, elevesMax: 0 });
   assert.equal(etat.souscriptions[0].estimation.prixMensuelHT, 0);
   assert.ok(etat.souscriptions[0].estimation.marge < 0, "le gratuit coûte : marge négative");
   const prof = etat.souscriptions[3];
   assert.equal(prof.prix.mode, "marge");
   assert.ok(Math.abs(prof.estimation.tauxMarge - 60) < 0.5, "prix calculé pour la marge visée");
-  assert.deepEqual(etat.tokensParGeneration, { defi: 1500, cahiers: 100000 });
+  assert.deepEqual(etat.tokensParGeneration, { defi: 1500, cahiers: 100000, equipe: 5000 });
 
   const premium = { libelle: "Premium", statut: "projet", role: "parent", fonctionnalites: ["chat", "famille", "inconnue"],
     limites: { tokensSession: 4000, tokensAppel: 1000, defisJour: 10, cahiersJour: 5, enfantsMax: 6 }, usage: { joursActifsMois: 20, tauxUtilisation: 50 },
     prix: { mode: "prix", prixMensuelHT: 9.99, margeCible: 0, remiseAnnuelle: 20 } };
-  assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, limites: { ...premium.limites, tokensSession: 9000 } })).donnees.erreur, "hors-bornes:tokensSession");
+  assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, limites: { ...premium.limites, tokensSession: 200001 } })).donnees.erreur, "hors-bornes:tokensSession");
   assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, role: "fantome" })).donnees.erreur, "role-inconnu");
   assert.equal((await admin("PUT", "/souscriptions/premium", { ...premium, usage: { joursActifsMois: 40, tauxUtilisation: 50 } })).donnees.erreur, "hors-bornes:joursActifsMois");
   assert.equal((await admin("PUT", "/souscriptions/premium", premium)).statut, 201);
@@ -560,7 +582,7 @@ test("souscriptions : offres pressenties, composition, bornes, attribution et su
 
   // « Gratuit » (ADR 0034) : tous les champs modifiables ; ses limites de consommation sont écrites dans le registre
   // (Harness), avec ses bornes (plafond de la table de quota compris). Jamais supprimé.
-  const gratuitBrut = { ...etat.souscriptions[0], limites: { ...etat.souscriptions[0].limites, tokensSession: 4000 }, prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0, prixAnnuelHT: 0 } };
+  const gratuitBrut = { ...etat.souscriptions[0], limites: { ...etat.souscriptions[0].limites, tokensSession: 200001 }, prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0, prixAnnuelHT: 0 } };
   assert.deepEqual((await admin("PUT", "/souscriptions/gratuit", gratuitBrut)).donnees, { erreur: "hors-bornes:tokensSession" }, "au-delà du plafond de la table de quota");
   assert.equal((await admin("PUT", "/souscriptions/gratuit", { ...gratuitBrut, limites: { ...gratuitBrut.limites, tokensSession: 800 }, prix: { ...gratuitBrut.prix, prixMensuelHT: 1.5 } })).statut, 200);
   const gratuite = (await admin("GET", "/souscriptions")).donnees.souscriptions[0];
@@ -611,7 +633,7 @@ test("coûts fixes répartis entre les offres au prorata des abonnés visés ; m
   let offres = parId(etat.souscriptions);
   // 30 de coûts fixes pour 150 + 25 + 20 + 5 = 200 abonnés visés : 0,15 par abonné, 22,50 portés par « Gratuit ».
   assert.deepEqual(etat.souscriptions.map((x) => [x.id, x.usage.utilisateursCibles, x.estimation.partFixe, x.estimation.fixesAlloues]),
-    [["gratuit", 150, 0.15, 22.5], ["solo", 25, 0.15, 3.75], ["parent", 20, 0.15, 3], ["professeur", 5, 0.15, 0.75]]);
+    [["gratuit", 150, 0.15, 22.5], ["solo", 25, 0.15, 3.75], ["parent", 20, 0.15, 3], ["professeur", 5, 0.15, 0.75], ["test", 0, 0.15, 0]]);
   const { estimation, comptes, ...solo } = offres.solo;
   assert.equal((await admin("PUT", "/souscriptions/solo", { ...solo, usage: { ...solo.usage, utilisateursCibles: 225 } })).statut, 200);
   assert.equal((await admin("PUT", "/souscriptions/solo", { ...solo, usage: { ...solo.usage, utilisateursCibles: 2e7 } })).donnees.erreur, "hors-bornes:utilisateursCibles");
@@ -626,7 +648,7 @@ test("coûts fixes répartis entre les offres au prorata des abonnés visés ; m
 test("tarifs Cloudflare : fermé sans configuration, aperçu sans enregistrement ; télémétrie mesurée exposée", async () => {
   const etat = (await admin("GET", "/souscriptions")).donnees;
   assert.equal(etat.tarifsCloudflare, false);
-  assert.deepEqual(Object.keys(etat.telemetrie.mesures), ["tuteur", "defi", "cahiers"]);
+  assert.deepEqual(Object.keys(etat.telemetrie.mesures), ["tuteur", "defi", "cahiers", "equipe"]);
   const modeles = { tuteur: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", defi: "anthropic/claude-haiku-5.5", cahiers: "anthropic/claude-sonnet-5.5" };
   assert.deepEqual((await admin("POST", "/finances/tarifs-cloudflare", { modeles })).donnees, { erreur: "tarifs-cloudflare-non-configures" });
   Object.assign(env, { CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef", CLOUDFLARE_TARIFS_TOKEN: "jeton-de-lecture-workers-ai" });
@@ -652,4 +674,23 @@ test("sans migration 0002 : le site fonctionne comme avant, le back-office répo
   assert.deepEqual(await publique("/api/parcours"), { parcours: [] });
   assert.deepEqual((await admin("GET", "/etat")).donnees.migration, false);
   assert.equal((await admin("GET", "/roles")).statut, 503);
+});
+
+test("À petits pas : réglages privés modifiables à chaud et refus hors bornes", async () => {
+  const valeurs = { MAX_TOKENS_PETITS_PAS_HAIKU: 2000, MAX_TOKENS_PETITS_PAS_OPUS: 9000 };
+  assert.equal((await admin("PUT", "/harness/parametres", { valeurs })).statut, 200);
+  const module = (await admin("GET", "/harness")).donnees.configuration.modules.find(m => m.id === "petits-pas");
+  for (const [cle, valeur] of Object.entries(valeurs)) assert.equal(module.parametres.find(p => p.cle === cle).valeur, valeur);
+  assert.equal((await admin("PUT", "/harness/parametres", { valeurs: { MAX_TOKENS_PETITS_PAS_OPUS: 128001 } })).statut, 400);
+  assert.doesNotMatch(JSON.stringify(await publique("/api/llm/status")), /PETITS_PAS/);
+});
+
+test("agents (ADR 0050) : registre versionné, ouverture et observation sans texte", async () => {
+  const d = (await admin("GET", "/agents?jours=7")).donnees;
+  assert.equal(d.agents.length, 62);
+  const lia = d.agents.find((a) => a.id === "lia");
+  assert.match(lia.version, /^1\.1\.0\+[0-9a-f]{12}$/);
+  assert.equal(lia.ouvert, false, "LIA_IA_ACTIVE désactivée par défaut");
+  assert.equal(d.agents.find((a) => a.id === "quotas").nature, "service");
+  assert.deepEqual(d.observation, { jours: 7, executions: [], passages: [] });
 });

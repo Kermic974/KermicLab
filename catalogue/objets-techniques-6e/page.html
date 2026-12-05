@@ -4,15 +4,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-ddWgiZeuHjUgMCsv7Mv693T2R2FNumFCtQZqY+qavUs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-wEExqnhBTWHHA3gdPKNLAPjIm1hp3RYZ5s0wa5JX8nk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Objets techniques, matériaux et programmation en 6e – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "objets-techniques-6e",
   "titre": "Objets techniques, matériaux et programmation en 6e",
   "sujet": "technologie/objets-techniques-6e",
-  "version": "1.0.2",
-  "date": "2026-11-21",
+  "version": "1.0.4",
+  "date": "2026-12-04",
   "langue": "fr",
   "onglets": [
     "explication",
@@ -37,7 +37,9 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "Tout objet technique répond à un **besoin** : se déplacer, éclairer, communiquer. On écrit un **cahier des charges** : ce que l'objet doit faire, avec quelles contraintes (coût, taille, matériaux, sécurité).",
-        "Plusieurs solutions sont possibles : on les compare avant de choisir."
+        "Plusieurs solutions sont possibles : on les compare avant de choisir.",
+        "La **fonction d'usage** est le service rendu par l'objet : elle répond à « À quoi sert-il ? » La **solution technique** répond à « Comment le réalise-t-il ? »",
+        "Un **robinet** sert à laisser couler, régler ou arrêter l'eau selon le besoin : c'est sa **fonction d'usage**. Sur un robinet à poignée, la poignée commande un mécanisme qui ouvre ou ferme le passage de l'eau : c'est une **solution technique**."
       ],
       "exemple": {
         "titre": "Exemple : un porte-clés",
@@ -47,24 +49,24 @@
           "Solution : bois ou plastique recyclé."
         ]
       },
-      "aRetenir": "Besoin → cahier des charges → solution."
+      "aRetenir": "Le besoin explique pourquoi on veut l'objet ; la fonction d'usage décrit son service ; la solution technique explique comment il le rend."
     },
     {
       "titre": "Matériaux, énergie et programmation",
       "niveau": "6e",
       "paragraphes": [
         "Les **matériaux** (métaux, plastiques, bois, verre, céramique, composites) ont des propriétés différentes (dureté, masse, conduction). On choisit selon l'usage et l'impact sur l'environnement (recyclable, durable).",
-        "Un objet technique peut être **programmé** : un robot, une barrière automatique. Une **chaîne d'information** (capteur → programme → actionneur) décide de l'action : si un obstacle est détecté, le robot s'arrête."
+        "Un objet technique peut être **programmé** : un robot, une barrière automatique. Dans la **chaîne d'information**, un **capteur** détecte un obstacle et le programme traite cette information : il donne l'ordre d'arrêter le robot. Le **moteur**, qui agit sur le mouvement du robot, est un **actionneur** de la **chaîne d'énergie**."
       ],
       "exemple": {
         "titre": "Exemple : une barrière",
         "etapes": [
           "Capteur : détecte la voiture.",
-          "Programme : si voiture alors lever la barrière.",
-          "Actionneur : moteur qui lève."
+          "Programme : si une voiture est détectée, donner l'ordre de lever la barrière.",
+          "Actionneur : le moteur lève la barrière."
         ]
       },
-      "aRetenir": "Capteur → traitement → action."
+      "aRetenir": "La chaîne d'information détecte et donne un ordre ; l'actionneur réalise l'action dans la chaîne d'énergie."
     }
   ],
   "application": {
@@ -258,6 +260,8 @@ footer { max-width: 760px; margin: 0 auto; padding: 16px; color: var(--doux); fo
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 .exercice .indice-bouton:not([hidden]) { display: block; }
+/* Passage cité par une source de Lia (ancre #onglet=…&bloc=…). */
+.bloc-cite { outline: 3px solid var(--accent, #3d4fd6); outline-offset: 3px; border-radius: 10px; }
 </style>
 <script id="trophees" data-inclure="gabarit/jeux/trophees.js">
 // Pont local des pages autonomes : aucun réseau, et aucun accès au stockage du parent.
@@ -401,7 +405,7 @@ const Evenements = (() => {
 <header>
   <div>
     <h1>Objets techniques, matériaux et programmation en 6e</h1>
-    <div class="meta">objets-techniques-6e · v1.0.2</div>
+    <div class="meta">objets-techniques-6e · v1.0.4</div>
   </div>
   <div class="entete-actions">
     <span id="etoiles" class="etoiles" role="status"></span>
@@ -749,6 +753,29 @@ const Evenements = (() => {
   const memo = actifs.findIndex((o) => o.id === stockage.lire("onglet"));
   choisir(memo >= 0 ? memo : 0);
   majEtoiles();
+
+  /* ---------- Ancre « #onglet=<id>&bloc=<n> » : une source citée ouvre le passage exact (ADR 0046) ---------- */
+  function suivreAncre() {
+    const ancre = new URLSearchParams(location.hash.slice(1));
+    const i = actifs.findIndex((o) => o.id === ancre.get("onglet"));
+    if (i < 0) return;
+    choisir(i);
+    const panneau = document.getElementById(`panneau-${actifs[i].id}`);
+    const n = Number(ancre.get("bloc"));
+    if (!Number.isInteger(n) || n < 1) return;
+    const blocs = actifs[i].id === "explication" ? panneau.querySelectorAll(":scope > details")
+      : actifs[i].id === "memo" ? panneau.querySelectorAll(":scope > .exemple")
+        : panneau.querySelectorAll(":scope > .exercice");
+    const bloc = blocs[n - 1];
+    // Une étape du défi encore verrouillée n'est pas dévoilée : l'onglet suffit.
+    if (!bloc || bloc.hidden) return;
+    if (bloc.tagName === "DETAILS") bloc.open = true;
+    document.querySelectorAll(".bloc-cite").forEach((x) => x.classList.remove("bloc-cite"));
+    bloc.classList.add("bloc-cite");
+    bloc.scrollIntoView({ block: "start" });
+  }
+  suivreAncre();
+  window.addEventListener("hashchange", suivreAncre);
 
   document.getElementById("connexion").hidden = !CONFIG.connexionActive;
   window.kermiclab = { META, registre, CONFIG, lireNombre };

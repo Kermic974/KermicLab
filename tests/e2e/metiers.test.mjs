@@ -23,17 +23,11 @@ async function preparer(page) {
   await page.addInitScript(() => { try { sessionStorage.setItem("kermiclab:pseudo", "Testeur"); } catch { /* iframe sandboxée */ } });
   await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette });
 }
-const pixelsDessines = (page, selecteur) => page.locator(selecteur).evaluate((c) => {
-  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-  let n = 0;
-  for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
-  return n;
-});
-
 test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et graphe 3D dans le détail", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
   await preparer(page);
   await page.goto(serveur.url);
+  await page.locator("#suggestion .encart button").waitFor();
   await page.locator(".barre-laterale [data-nav=metiers]").click();
   await page.locator("#ecran-metiers").waitFor({ state: "visible" });
   assert.equal(new URL(page.url()).hash, "#metiers");
@@ -50,6 +44,7 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   assert.equal(await page.locator("#metiers-anneaux .metiers-noeud.notion").count(), nbNotions);
 
   // Filtres : famille de métiers puis recherche sans accents.
+  await page.locator("details").filter({ has: page.locator("#metiers-niveau") }).locator("summary").click();
   await page.locator("#metiers-categories [data-categorie=health]").click();
   // La liste est paginée par 50 (lot 5).
   assert.equal(await page.locator("#metiers-liste .metiers-item").count(), Math.min(50, donnees.metiers.filter((m) => m.categorie === "health").length));
@@ -66,8 +61,22 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   const texte = await detail.textContent();
   for (const attendu of ["Statistiques", "Informatique", "Requêtage SQL", "Tests d’hypothèses", "Notions KermicLab à travailler", "Correspondance proposée"]) assert.ok(texte.includes(attendu), attendu);
   assert.ok(await detail.locator(".metiers-notion").count() >= 4, "notions des statistiques et de l'informatique");
+  // ROME 4.0 de France Travail (ADR 0045) : transitions et conditions de travail du métier.
+  const dataAnalyst = donnees.metiers.find((m) => m.id === "data-analyst");
+  if (dataAnalyst.transitions?.includes("numerique")) assert.ok(texte.includes("Métier transformé par le numérique"));
+  if (dataAnalyst.contextes?.length) assert.equal(await detail.locator(".metiers-conditions li").count() > 0, true, "conditions de travail");
   assert.equal(await page.locator("#metiers-anneaux .metiers-noeud.metier:not(.estompe)").count(), 1, "seul ce métier reste allumé");
-  assert.equal(await pixelsDessines(page, "#metiers-detail .metiers-canvas") > 500, true, "le graphe 3D des notions est dessiné");
+  await page.locator("#metiers-detail .metiers-options > summary").click();
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#metiers-detail .metiers-canvas");
+    if (!canvas || canvas.width <= 300) return false;
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let dessines = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 0 && ++dessines > 500) return true;
+    }
+    return false;
+  });
   await capturer(page, "metiers-data-analyst", { pleinePage: true });
 
   // Sens inverse : une notion mène à tous les métiers de ses disciplines.
@@ -81,7 +90,21 @@ test("métiers : anneaux, filtres, chaîne d'un métier, notions KermicLab et gr
   await page.locator("#metiers-liste [data-metier=boulanger]").click();
   const texteBoulanger = await detail.textContent();
   for (const attendu of ["Niveau d'accès minimum : CAP", "Fiche proposée, en cours de relecture."]) assert.ok(texteBoulanger.includes(attendu), attendu);
+  // Enquête BMO (ADR 0045, lot 9) : perspectives de recrutement du groupe de métiers et source.
+  const perspectivesBoulanger = donnees.metiers.find((m) => m.id === "boulanger").perspectives;
+  if (perspectivesBoulanger) {
+    assert.ok(texteBoulanger.includes("Perspectives de recrutement"));
+    assert.equal(await detail.locator(`.metiers-palier.${perspectivesBoulanger.palier}`).count(), 1);
+    assert.ok(texteBoulanger.includes(`«\u00a0${perspectivesBoulanger.groupe}\u00a0»`), "groupe de métiers BMO cité, espaces insécables");
+  }
   assert.match(await page.locator("#metiers-sources").textContent(), /Onisep, « Idéo-Fiches métiers » .*licence ODbL/, "attribution exigée par la licence");
+  assert.match(await page.locator("#metiers-sources").textContent(), /France Travail, « ROME 4\.0 \(version \d+\) » .*Licence Ouverte/, "attribution du ROME");
+  assert.match(await page.locator("#metiers-sources").textContent(), /France Travail, « Enquête Besoins en main-d'œuvre \d{4} »/, "attribution de la BMO");
+  const boulanger = donnees.metiers.find((m) => m.id === "boulanger");
+  if (boulanger.proches?.length) {
+    await detail.locator(".metiers-bloc", { hasText: "Métiers proches" }).locator(".metiers-pastille.metier").first().click();
+    assert.equal(await detail.locator("h3").textContent(), donnees.metiers.find((m) => m.id === boulanger.proches[0]).nom, "un métier proche s'ouvre");
+  }
   await page.selectOption("#metiers-niveau", "");
   assert.equal(await detail.isHidden(), true, "changer de filtre referme le détail");
   if (nbMetiers > 50) {
@@ -108,6 +131,7 @@ test("métiers : mobile (390 px), sans débordement horizontal, détail lisible"
   await page.goto(`${serveur.url}/#metiers`);
   await page.locator("#metiers-liste .metiers-item").first().waitFor();
   await page.locator("#metiers-liste [data-metier=infirmier]").click();
+  await page.locator("#metiers-detail .metiers-options > summary").click();
   await page.locator("#metiers-detail .metiers-canvas").waitFor();
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(debord <= 0, `déborde de ${debord}px`);
@@ -127,6 +151,108 @@ test("métiers : mobile (390 px), sans débordement horizontal, détail lisible"
   const e = await emprise();
   assert.ok(e.y0 > 2 && e.y1 < e.h - 3, `le graphe tient en hauteur après rotation (${e.y0}–${e.y1} sur ${e.h})`);
   assert.ok(e.y1 - e.y0 > e.h * 0.5, "le graphe occupe le cadre après rotation");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("métiers (lot 8, données factices) : tension de recrutement de l'API Marché du travail dans les perspectives", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await preparer(page);
+  // Aucune donnée réelle n'est encore importée (compte francetravail.io requis) : la tension est injectée dans la réponse.
+  await page.route(/\/metiers(\.[0-9a-f]+)?\.json(\?.*)?$/, async (route) => {
+    const reponse = await route.fetch();
+    const d = await reponse.json();
+    for (const m of d.metiers) if (m.id === "boulanger") m.marche = { tension: 5, periode: "2026-T3" };
+    await route.fulfill({ response: reponse, json: d });
+  });
+  await page.goto(`${serveur.url}#metiers`);
+  await page.locator("#metiers-liste .metiers-item").first().waitFor();
+  await page.fill("#metiers-recherche", "boulanger");
+  await page.locator("#metiers-liste [data-metier=boulanger]").click();
+  const detail = page.locator("#metiers-detail");
+  await detail.waitFor({ state: "visible" });
+  assert.equal(await detail.locator(".metiers-tension").textContent(), "Difficulté à recruter (2026-T3) : très élevée.");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("métiers (ADR 0050, branche D) : un jour dans ce métier relié aux notions, carnet d'orientation imprimable", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await preparer(page);
+  await page.goto(serveur.url);
+  await page.locator(".barre-laterale [data-nav=metiers]").click();
+  await page.locator("#metiers-liste .metiers-item").first().waitFor();
+  await page.fill("#metiers-recherche", "data analyst");
+  await page.locator("#metiers-liste [data-metier=data-analyst]").click();
+  const journee = page.locator("#metiers-detail .journee-metier li");
+  await journee.first().waitFor();
+  assert.equal(await journee.count(), 3, "un moment par geste de la fiche");
+  assert.match(await journee.first().textContent(), /Le matin : Requêtage SQL\. Notion utile : « .+ »\./);
+  await page.click("#ouvrir-carnet");
+  const carnet = page.locator("#carnet-orientation[open]");
+  await carnet.waitFor();
+  assert.match(await carnet.textContent(), /il ne décide rien à ta place/);
+  assert.match(await carnet.textContent(), /professeur principal/);
+  await capturer(page, "metiers-journee-carnet");
+  await page.click("#fermer-carnet");
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
+
+test("carnet modifiable et entretien guidé avec Clara (ADR 0050 §9) : choix guidés, notes sur l'appareil, pistes réelles", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
+  await preparer(page);
+  await page.goto(serveur.url);
+  await page.locator(".barre-laterale [data-nav=metiers]").click();
+  await page.locator("#metiers-liste .metiers-item").first().waitFor();
+  await page.click("#ouvrir-carnet");
+  const carnet = page.locator("#carnet-orientation[open]");
+  await carnet.waitFor();
+  // Modifier : objectif, goûts, matière, métier ajouté par recherche, notes.
+  await page.click("#modifier-carnet");
+  await page.selectOption("#carnet-objectif", "metiers");
+  await page.click("[data-carnet-gouts=aider]");
+  await page.click("[data-carnet-gouts=nature]");
+  await page.click("[data-carnet-matieres=svt]");
+  assert.equal(await page.getAttribute("[data-carnet-gouts=aider]", "aria-pressed"), "true");
+  await page.fill("#carnet-recherche-metier", "Data Analyst");
+  await page.click("#carnet-ajouter-metier");
+  await page.locator('[data-carnet-metier="data-analyst"]').waitFor();
+  await page.fill("#carnet-notes", "Demander au CDI des fiches sur les métiers de la nature.");
+  assert.match(await page.locator("#carnet-notes-aide").textContent(), /n'est envoyé|ne sont envoyées à personne/);
+  await capturer(page, "carnet-edition");
+  await page.click("#enregistrer-carnet");
+  await page.locator("#carnet-actions-lecture:not([hidden])").waitFor();
+  const lecture = await carnet.textContent();
+  assert.match(lecture, /Aider les autres[^]*La nature, les animaux[^]*SVT|Aider les autres[^]*La nature/);
+  assert.match(lecture, /Data Analyst/);
+  assert.match(lecture, /Demander au CDI/);
+  // Gardé sur l'appareil : relu après rechargement ; les notes ne partent pas dans le résumé partagé.
+  await page.reload();
+  await page.locator(".barre-laterale [data-nav=metiers]").click();
+  await page.click("#ouvrir-carnet");
+  await page.locator("#carnet-orientation[open]").waitFor();
+  assert.match(await page.locator("#carnet-orientation").textContent(), /Demander au CDI/);
+  // Entretien guidé avec Clara, sans IA : il remplit le carnet et propose des métiers réels.
+  await page.click("#entretien-clara");
+  await page.locator("#agent-immersif:not([hidden])").waitFor();
+  assert.match(await page.locator("#agent-immersif").textContent(), /Clara/);
+  await page.locator('[data-etape-entretien="gouts"] [data-entretien-choix="soigner"]').click();
+  await page.locator('[data-entretien-continuer="gouts"]').click();
+  await page.locator('[data-etape-entretien="matieres"] [data-entretien-choix="svt"]').click();
+  await page.locator('[data-entretien-continuer="matieres"]').click();
+  await page.locator('[data-etape-entretien="equipe"] [data-entretien-choix="equipe"]').click();
+  await page.locator('[data-etape-entretien="lieu"] [data-entretien-choix="dedans"]').click();
+  const fin = page.locator("[data-entretien-fin]");
+  await fin.waitFor();
+  assert.match(await fin.textContent(), /Tu aimes : [^]*soigner/i);
+  assert.equal(await fin.locator("[data-piste]").count(), 3, "trois métiers à explorer");
+  assert.match(await fin.textContent(), /professeur principal/);
+  await capturer(page, "entretien-clara-1280", { pleinePage: true });
+  await fin.locator("[data-piste] button").first().click();
+  await page.click("#entretien-ouvrir-carnet");
+  await page.locator("#carnet-orientation[open]").waitFor();
+  assert.match(await page.locator("#carnet-orientation").textContent(), /Soigner/);
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });

@@ -1,4 +1,6 @@
-import { LABS_EXPERIENCES } from "./lib/labs-experiences.mjs";
+import { lireLabosPublies, publierHtmlLabo, verifierTextesLabos } from "./lib/labs-publication.mjs";
+import { LABOS_RETIRES } from "../web/labos.js";
+import { lierReferencesRemediation } from "./lib/remediation-tdah.mjs";
 import { fileURLToPath } from "node:url";
 // Construit : 1) l'index du catalogue + pages pour le Worker, 2) le site statique dist/ publié sur Cloudflare Pages :
 //    le tableau de bord élève (avec le chat) à la racine et l'application autonome du cercle trigonométrique sous /cercle/.
@@ -8,15 +10,27 @@ import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelect
 import { collectionTrophees } from "./lib/trophees.mjs";
 import { ajouterBoiteIdees } from "./lib/idees.mjs";
 import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
-import { genererSeoStatique } from "./lib/seo.mjs";
+import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
 import { couvertureMetiers, enrichirMetiers, verifierMetiers } from "../web/metiers.js";
+import { intitule as intituleEquipe, publier as publierEquipe, sectionEquipeHtml, verifierFiches as verifierEquipe } from "../web/equipe-professorale.js";
+import { lireFiches as lireFichesEquipe, lireFichesAgents } from "./check-equipe.mjs";
+import { construireRegistre, verifierAgents } from "../web/agents.js";
+import { compacterGrapheType, statistiques, verifierGraphe } from "../web/graphe-type.js";
+import { grapheDuDepot } from "./lib/graphe-type.mjs";
+import { destinationsParNotion, reperesAvecSources, sourcesMetiers } from "./lib/guide-donnees.mjs";
+import { banquePositionnement } from "./lib/positionnement-banque.mjs";
+import { exercicesEnigme, phrasesChasse } from "../worker/src/enigmes.js";
+import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
+import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
+import { versionnerModules } from "./lib/versions-modules.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
+const labos = await lireLabosPublies(racine);
 for (const fiche of await synchroniserProjectionV0(racine, { ecrire: true })) console.log("Projection S4 mise à jour : " + fiche);
 const { sources, ...catalogue } = await chargerCatalogue([`${racine}catalogue`, `${racine}catalogue-prive`]);
 
@@ -42,10 +56,25 @@ await writeFile(`${racine}dist/progression-jeux.js`,
   `${await readFile(`${racine}gabarit/jeux/progression.js`, "utf8")}\nexport { ProgressionJeux };\n`);
 for (const fichier of (await readdir(`${racine}dist`)).filter((f) => f.endsWith(".html"))) {
   const chemin = `${racine}dist/${fichier}`;
-  await writeFile(chemin, ajouterBoiteIdees(await readFile(chemin, "utf8"), { page: fichier, version, externe: true }));
+  const html = (await readFile(chemin, "utf8")).replace(
+    '<span class="pied-version" id="version-site"></span>',
+    `<span class="pied-version" id="version-site">v${version}</span>`
+  );
+  await writeFile(chemin, ajouterBoiteIdees(html, { page: fichier, version, externe: true }));
 }
 await ecrireContenus(`${racine}dist/contenus`, [`${racine}catalogue`, `${racine}catalogue-prive`], catalogue.index);
 await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTrophees(catalogue))}\n`);
+// Données de Lia (V3, ADR 0046) : destinations métiers et repères nationaux par notion, embarqués dans le Worker.
+const guideDonnees = { destinations: {}, sourcesMetiers: [], reperes: {}, enigmes: {}, chasses: {} };
+// V5 : nombre d'énigmes (QCM publiés) et de phrases de chasse aux sources par notion (page française).
+for (const m of catalogue.index.maquettes) {
+  const contenu = contenuDePage(catalogue.pages[m.id]?.fr);
+  if (!contenu) continue;
+  const enigmes = exercicesEnigme(contenu).length;
+  const chasses = phrasesChasse(contenu).phrases.length;
+  if (enigmes) guideDonnees.enigmes[m.id] = enigmes;
+  if (chasses) guideDonnees.chasses[m.id] = chasses;
+}
 // Graphe du référentiel (ADR 0040), disposition 3D calculée ici une fois pour toutes (déterministe) : lu par le
 // back-office et par l'Espace Métiers. Données de l'Espace Métiers (ADR 0041) : validées contre le référentiel.
 {
@@ -60,11 +89,118 @@ await writeFile(`${racine}dist/trophees.json`, `${JSON.stringify(collectionTroph
   const titres = new Map(catalogue.index.maquettes.map((m) => [m.id, m.titre]));
   const publie = enrichirMetiers(metiers, projection, titres, await libellesMicroskills(`${racine}referentiel/objets`));
   await writeFile(`${racine}dist/metiers.json`, `${JSON.stringify(publie)}\n`);
+  guideDonnees.destinations = destinationsParNotion(metiers, projection);
+  // Tests de positionnement (ADR 0048) : banque publiée, lue à la demande par le site.
+  const contenus = new Map(catalogue.index.maquettes.map((m) => [m.id, contenuDePage(catalogue.pages[m.id]?.fr)]));
+  const banque = banquePositionnement({ maquettes: catalogue.index.maquettes, contenus, metiers, projection });
+  await writeFile(`${racine}dist/positionnement.json`, `${JSON.stringify(banque)}\n`);
+  const nbExercices = Object.values(banque.notions).reduce((s, n) => s + n.exercices.length, 0);
+  // Noms des métiers et disciplines ciblables : le Worker les repère dans « Me positionner pour devenir … ».
+  guideDonnees.ciblage = {
+    metiers: Object.fromEntries(Object.entries(banque.metiers).map(([id, m]) => [id, m.nom])),
+    disciplines: Object.fromEntries(Object.entries(banque.disciplines).map(([id, d]) => [id, d.nom]))
+  };
+  console.log(`Positionnement : ${Object.keys(banque.notions).length} notions, ${nbExercices} exercices corrigés, ${Object.keys(banque.disciplines).length} disciplines, ${Object.keys(banque.metiers).length} métiers ciblables.`);
+  guideDonnees.sourcesMetiers = sourcesMetiers(metiers);
+  // Agent Métiers (sprint « Lia et l'équipe », lot 4) : fiche compacte de chaque métier, texte du serveur cité ONISEP /
+  // France Travail ; ses notions du catalogue viennent de ses disciplines (mêmes liens que le positionnement).
+  const fichesMetiers = Object.fromEntries(publie.metiers.map((m) => {
+    const disciplines = (banque.metiers[m.id]?.disciplines ?? []).filter((d) => banque.disciplines[d]);
+    const p = m.perspectives;
+    return [m.id, {
+      nom: m.nom, contexte: m.contexte ?? "", gestes: (m.gestes ?? []).slice(0, 4),
+      disciplines: disciplines.map((d) => banque.disciplines[d].nom),
+      notions: [...new Set(disciplines.flatMap((d) => banque.disciplines[d].notions))].filter((id) => titres.has(id)).slice(0, 8),
+      ...(m.niveauAcces ? { niveauAcces: m.niveauAcces } : {}),
+      ...(m.transitions?.length ? { transitions: m.transitions } : {}),
+      ...(p ? { perspectives: { annee: p.annee, palier: p.palier, projets: p.projets, partDifficile: p.partDifficile } } : {})
+    }];
+  }));
+  await writeFile(`${racine}worker/src/generated/metiers-agents.js`,
+    `// Généré par npm run build depuis referentiel/metiers-v0.json : ne pas modifier.\nexport const METIERS_AGENTS = ${JSON.stringify(fichesMetiers)};\n`);
   console.log(`Espace Métiers : ${metiers.metiers.length} métiers, ${metiers.disciplines.length} disciplines, ${Object.keys(publie.notions).length} notions reliées.`);
   // Couverture (chantier Métiers, docs/chantiers/metiers.md) : information, jamais bloquante.
   const c = couvertureMetiers(metiers, Object.values(projection.notions));
   const statuts = (s) => Object.entries(s).map(([k, n]) => `${k} ${n}`).join(", ");
-  console.log(`Couverture métiers : ${c.notions.reliees}/${c.notions.total} notions reliées ; ONISEP ${c.avecOnisep}/${c.metiers}, ROME ${c.avecRome}/${c.metiers}, niveau d'accès ${c.avecNiveau}/${c.metiers} ; correspondances métiers (${statuts(c.correspondances.metiers)}), disciplines (${statuts(c.correspondances.disciplines)}).`);
+  console.log(`Couverture métiers : ${c.notions.reliees}/${c.notions.total} notions reliées ; ONISEP ${c.avecOnisep}/${c.metiers}, ROME ${c.avecRome}/${c.metiers}, niveau d'accès ${c.avecNiveau}/${c.metiers}, contextes de travail ROME 4.0 ${c.avecContextes}/${c.metiers}, métiers proches ${c.avecProches}/${c.metiers}, perspectives BMO ${c.avecPerspectives}/${c.metiers}, tension (API Marché du travail) ${c.avecTension}/${c.metiers} ; correspondances métiers (${statuts(c.correspondances.metiers)}), disciplines (${statuts(c.correspondances.disciplines)}).`);
+}
+// Équipe professorale (ADR 0047) : données de l'écran Éducation et section statique de la page /equipe, en français et
+// en anglais, générées depuis les fiches (referentiel/equipe-professorale/). Le schéma est contrôlé par check:equipe.
+{
+  const fiches = (await lireFichesEquipe()).map((l) => l.fiche);
+  const erreurs = verifierEquipe(fiches);
+  if (erreurs.length) throw new Error(`referentiel/equipe-professorale :\n- ${erreurs.join("\n- ")}`);
+  const equipe = publierEquipe(fiches);
+  await writeFile(`${racine}dist/equipe-professorale.json`, `${JSON.stringify(equipe)}\n`);
+  // Worker (phase 1) : fiches complètes (consignes du modèle comprises) et intitulés dans chaque langue.
+  const textesParLangue = Object.fromEntries(await Promise.all(["fr", "en"].map(async (l) => [l, JSON.parse(await readFile(`${racine}web/i18n/${l}.json`, "utf8"))])));
+  const pourWorker = fiches.map((f) => ({ ...f, intitules: Object.fromEntries(Object.entries(textesParLangue).map(([l, tx]) => [l, intituleEquipe(f, tx)])) }));
+  await writeFile(`${racine}worker/src/generated/equipe-professorale.js`,
+    `// Généré par npm run build depuis referentiel/equipe-professorale/ : ne pas modifier.\nexport const EQUIPE = ${JSON.stringify(pourWorker, null, 2)};\n`);
+  const chemin = `${racine}dist/equipe.html`;
+  let html = await readFile(chemin, "utf8");
+  for (const [langue, niveauTitre] of [["fr", 2], ["en", 3]]) {
+    const marque = `<!-- equipe-professorale:${langue} -->`;
+    if (!html.includes(marque)) throw new Error(`web/equipe.html : marque ${marque} introuvable`);
+    const textes = JSON.parse(await readFile(`${racine}web/i18n/${langue}.json`, "utf8"));
+    html = html.replace(marque, sectionEquipeHtml(equipe, textes, { niveauTitre, langue, id: `equipe-professorale${langue === "fr" ? "" : `-${langue}`}` }));
+  }
+  await writeFile(chemin, html);
+  console.log(`Équipe professorale : ${equipe.professeurs.length} professeurs numériques.`);
+  // Agents et groupes (sprint « Lia et l'équipe », ADR 0049) : registre unifié des @mentions, publié pour le site et
+  // embarqué dans le Worker (validation des destinataires, consultations de Lia). Les missions restent côté serveur.
+  const fichesAgents = (await lireFichesAgents()).map((l) => l.fiche);
+  const erreursAgents = verifierAgents(fichesAgents);
+  if (erreursAgents.length) throw new Error(`referentiel/agents :\n- ${erreursAgents.join("\n- ")}`);
+  const registre = construireRegistre(fichesAgents, equipe.professeurs);
+  await writeFile(`${racine}dist/agents.json`, `${JSON.stringify(registre)}\n`);
+  // Versions d'agents (ADR 0050) : version de la fiche + empreinte de la fiche et du module qui porte son prompt.
+  const sourcePrompt = async (chemin) => readFile(`${racine}${chemin}`, "utf8");
+  const [srcLia, srcEquipe, srcModerateur] = await Promise.all(["worker/src/lia-llm.js", "worker/src/equipe-llm.js", "worker/src/moderateur.js"].map(sourcePrompt));
+  const empreinteDe = (...parties) => createHash("sha256").update(parties.join("\n")).digest("hex").slice(0, 12);
+  const versions = Object.fromEntries([
+    ...fichesAgents.map((f) => [f.id, { version: f.version, empreinte: empreinteDe(JSON.stringify(f), f.id === "moderateur" ? srcModerateur : f.nature === "conversationnel" ? srcLia : "") }]),
+    ...fiches.map((f) => [f.id, { version: f.version, empreinte: empreinteDe(JSON.stringify(f), srcEquipe) }])
+  ]);
+  await writeFile(`${racine}worker/src/generated/agents.js`,
+    `// Généré par npm run build depuis referentiel/agents/ et referentiel/equipe-professorale/ : ne pas modifier.\nexport const VERSIONS_AGENTS = ${JSON.stringify(versions)};\nexport const REGISTRE_AGENTS = ${JSON.stringify(registre)};\nexport const MISSIONS_AGENTS = ${JSON.stringify(Object.fromEntries(fichesAgents.map((f) => [f.id, { nom: f.nom, role: f.role, mission: f.mission, donnees: f.donnees, version: f.version, nature: f.nature, statut: f.statut, capacites: f.capacites.map((c) => c.code) }])), null, 2)};\n`);
+  console.log(`Agents : ${registre.agents.length} (dont ${fichesAgents.length} hors équipe), ${registre.groupes.length} groupes.`);
+}
+// Graphe typé (ADR 0050) : projection explicable des données réelles, lue par la Cartographie du back-office.
+{
+  const { graphe, ontologie, spheres } = await grapheDuDepot(new URL(`file://${racine}`));
+  const erreurs = verifierGraphe(graphe, ontologie);
+  if (erreurs.length) throw new Error(`graphe typé :\n- ${erreurs.slice(0, 20).join("\n- ")}`);
+  await mkdir(`${racine}dist/admin`, { recursive: true });
+  const branches = JSON.parse(await readFile(`${racine}referentiel/ontologie/branches-v4.json`, "utf8")).branches;
+  // Labs (branche B) : publiés pour le site (« Tester dans le lab », missions guidées).
+  const labsPublies = labos.map(({ source, chemin, ...labo }) => labo);
+  await writeFile(`${racine}dist/labs.json`, `${JSON.stringify({ labs: labsPublies })}\n`);
+  // Tuteur Labs (ADR 0050 §8) : le Worker reçoit l'identifiant du lab ouvert ; titre (français et anglais) et notions.
+  const textesLabs = Object.fromEntries(await Promise.all(["fr", "en"].map(async (l) => [l, JSON.parse(await readFile(`${racine}web/i18n/${l}.json`, "utf8"))])));
+  verifierTextesLabos(labos, textesLabs);
+  await writeFile(`${racine}worker/src/generated/labs.js`, `// Généré par npm run build depuis referentiel/ressources/labs.json : ne pas modifier.\nexport const LABS = ${JSON.stringify(Object.fromEntries(labsPublies.map((l) => [l.id, { titre: { fr: textesLabs.fr[l.titre] ?? l.id, en: textesLabs.en[l.titre] ?? l.id }, notions: l.notions }])))};\n`);
+  // Hub Lia & 12 univers (ADR 0050, lot G) : sphères publiées pour l'accueil (numéro, titre, couleur).
+  const spheresPubliees = JSON.parse(await readFile(`${racine}referentiel/ontologie/spheres.json`, "utf8")).spheres.map(({ id, num, titre, couleur }) => ({ id, num, titre, couleur }));
+  await writeFile(`${racine}dist/spheres.json`, `${JSON.stringify({ spheres: spheresPubliees })}\n`);
+  await writeFile(`${racine}dist/admin/graphe-type.json`, `${JSON.stringify({ ...compacterGrapheType(graphe, { ontologie, spheres }), branches })}\n`);
+  const s = statistiques(graphe);
+  console.log(`Graphe typé : ${s.noeuds} nœuds, ${s.aretes} arêtes, ${Object.keys(s.parRelation).length} types de relation.`);
+}
+// Sources ouvertes (ADR 0044) : repères nationaux (tableau de bord Professeur) et calendrier scolaire.
+{
+  const lire = async (nom) => JSON.parse(await readFile(`${racine}referentiel/sources-ouvertes/${nom}`, "utf8"));
+  const publie = reperesNationaux(await lire("correspondances-evaluations.json"), (await lire("evaluations-nationales.json")).evaluations);
+  await writeFile(`${racine}dist/reperes-nationaux.json`, `${JSON.stringify(publie)}\n`);
+  guideDonnees.reperes = reperesAvecSources(publie, (await lire("evaluations-nationales.json")).source);
+  await writeFile(`${racine}worker/src/generated/guide-donnees.js`,
+    `// Fichier généré par scripts/build.mjs — ne pas modifier.\nexport const GUIDE_DONNEES = ${JSON.stringify(guideDonnees)};\n`);
+  console.log(`Lia : destinations métiers pour ${Object.keys(guideDonnees.destinations).length} notions, repères nationaux pour ${Object.keys(guideDonnees.reperes).length}, énigmes pour ${Object.keys(guideDonnees.enigmes).length}, chasses aux sources pour ${Object.keys(guideDonnees.chasses).length}.`);
+  console.log(`Repères nationaux : ${Object.keys(publie.reperes).length} notions (statut ${publie.statut}).`);
+  // Calendrier scolaire (ADR 0044) : préremplit les dates du cahier de vacances selon la zone choisie (jamais envoyée).
+  const calendrier = await lire("calendrier-scolaire.json");
+  await writeFile(`${racine}dist/calendrier-scolaire.json`, `${JSON.stringify({ licence: calendrier.source.licence, periodes: calendrier.periodes })}\n`);
+  console.log(`Calendrier scolaire : ${calendrier.periodes.length} périodes de vacances.`);
 }
 await versionnerRessources(`${racine}dist`);
 // Blog (issue #277) : écrit après la boîte à idées et le versionnement, qui ne parcourent que les pages de la racine
@@ -81,7 +217,7 @@ await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
 {
   const empreinte = async (fichier) => createHash("sha256").update(await readFile(`${racine}dist/${fichier}`)).digest("hex").slice(0, 10);
   let adminJs = await readFile(`${racine}dist/admin/admin.js`, "utf8");
-  for (const module of ["./financier.js", "../graphe-referentiel.js", "../graphe-vue.js"]) {
+  for (const module of ["./financier.js", "../graphe-referentiel.js", "../graphe-vue.js", "../labos.js"]) {
     const avant = adminJs;
     adminJs = adminJs.replaceAll(`from "${module}"`, `from "${module}?v=${await empreinte(`admin/${module}`)}"`);
     if (adminJs === avant) throw new Error(`Back-office : import de ${module} introuvable dans admin.js`);
@@ -98,9 +234,6 @@ await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
 // Le chat (Pages) appelle l'API du Worker kermiclab-api ; KERMICLAB_API_URL permet de pointer ailleurs (CI, local).
 const API_PAR_DEFAUT = "https://kermiclab-api.kermic.workers.dev";
 const apiUrl = (process.env.KERMICLAB_API_URL ?? API_PAR_DEFAUT).replace(/\/$/, "");
-// Application autonome (index.html racine, générée depuis src/) servie sous /cercle/.
-await mkdir(`${racine}dist/cercle`, { recursive: true });
-await writeFile(`${racine}dist/cercle/index.html`, index);
 const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", "")).sort();
 // Google Analytics 4, soumis au consentement (ADR 0027, web/audience.js). L'identifiant de mesure est public.
 // KERMICLAB_GA_ID permet d'en changer ; vide, la mesure est désactivée (ni bandeau, ni origine Google dans la CSP).
@@ -127,16 +260,40 @@ await writeFile(`${racine}dist/_headers`, `/*
 // L'ancienne maquette /dashboard/ est devenue l'accueil : les liens existants y mènent.
 // Ne pas réécrire /equipe vers equipe.html : Pages sert déjà chaque page.html à l'adresse sans
 // extension et renvoie l'adresse avec extension vers elle. Une réécriture 200 boucle (308).
-await writeFile(`${racine}dist/_redirects`, "/dashboard/* / 301\n/dashboard / 301\n");
+const redirectionsLabos = [
+  "/labs/experiences /#labs 301",
+  ...LABOS_RETIRES.map((id) => `/labs/experiences/${id} /#labs/titrage 301`)
+];
+await writeFile(`${racine}dist/_redirects`, ["/dashboard/* / 301", "/dashboard / 301",
+  ...redirectionsLabos.flatMap((regle) => [regle, regle.replace(" ", "/ ")]), ""].join("\n"));
 // L'application autonome porte sa propre CSP (meta, hashes des scripts et styles en ligne) : celle du chat,
 // sans 'unsafe-inline', la bloquerait ; on la retire donc pour /cercle/*.
 
 // Labs publiés hors catalogue (page autonome, CSP propre en meta, contrôlée par check:pages) : /labs/<id>/.
 // Écrits avant la génération SEO pour recevoir l'adresse canonique et figurer dans le sitemap.
-const LABS_PUBLIES = [{ id: "systeme-solaire", source: "Sample/lab/systeme-solaire.html" }, { id: "business-plan", source: "Sample/lab/business-plan.html" }];
-for (const lab of [...LABS_PUBLIES, ...LABS_EXPERIENCES]) {
-  await mkdir(`${racine}dist/labs/${lab.id}`, { recursive: true });
-  await writeFile(`${racine}dist/labs/${lab.id}/index.html`, appliquerCsp(await readFile(`${racine}${lab.source}`, "utf8")));
+const sourceRemediation = `${racine}Sample/lab/remediation-tdah.html`;
+const avantRemediation = await readFile(sourceRemediation, "utf8");
+const apresRemediation = await lierReferencesRemediation(avantRemediation, racine, apiUrl);
+if (avantRemediation !== apresRemediation) await writeFile(sourceRemediation, apresRemediation);
+// Repères éditoriaux publics, embarqués au build pour rester lisibles hors ligne.
+const reperesPetitsPas = await Promise.all(["problemes-a-etapes-cm", "algorithmes-programmation-cm"].map(async id => {
+  const notion = catalogue.index.maquettes.find(notion => notion.id === id);
+  const contenu = JSON.parse(await readFile(`${racine}catalogue/${id}/contenu.json`, "utf8"));
+  const repere = contenu.niveaux[0]?.aRetenir;
+  if (!notion || typeof repere !== "string" || !repere.trim()) throw new Error(`Repère À petits pas absent : ${id}`);
+  return `<li data-notion="${id}"><strong>${echapperXml(notion.titre)}</strong> — ${echapperXml(repere)}</li>`;
+}));
+for (const lab of labos) {
+  const dossier = `${racine}dist/${lab.chemin}`;
+  await mkdir(dossier, { recursive: true });
+  const fichier = `${racine}${lab.source}`;
+  const source = lab.id === "cercle" ? index : await readFile(fichier, "utf8");
+  const autonome = appliquerCsp(source, { styles: lab.id === "cercle" });
+  if (source !== autonome) await writeFile(fichier, autonome);
+  const page = lab.id === "remediation-tdah"
+    ? autonome.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
+    : autonome;
+  await writeFile(`${dossier}index.html`, publierHtmlLabo(page, { cercle: lab.id === "cercle" }));
 }
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
@@ -153,31 +310,21 @@ console.log(`Blog : ${blog.publies.length} article(s) publié(s) sous /blog/ au 
 console.log(`Site statique : dist/ (chat à la racine, application sous /cercle/, labs sous /labs/ ; API ${apiUrl || "même origine"})`);
 
 /**
- * Ajoute l'empreinte du contenu aux URL des CSS et JS du chat (`style.css?v=…`). Cloudflare Pages les met en cache
- * 4 h dans le navigateur alors que le HTML est revalidé à chaque visite : sans empreinte, une nouvelle page HTML
- * pouvait s'afficher avec l'ancien CSS ou l'ancien JS. Les modules importés passent d'abord, pour que l'empreinte
- * d'app.js change aussi quand seul un module change.
+ * Empreinte du CSS et du graphe JavaScript complet. Versionner seulement certains imports directs permettait
+ * à un module périmé gardé en cache de bloquer tout le démarrage (export manquant).
  */
 async function versionnerRessources(dossier) {
   const empreinte = (texte) => createHash("sha256").update(texte).digest("hex").slice(0, 10);
-  const versions = {};
-  const modules = ["metiers.js", "graphe-referentiel.js", "graphe-vue.js", "navigation.js", "progression.js", "profil.js", "comptes.js", "compte-local.js", "demo-famille.js", "contributions.js", "demo-contributions.js", "cercle.js", "trophees.js", "evenements.js", "recommandation.js", "fichier-progression.js", "cahier-vacances.js", "progression-jeux.js", "experiences.js", "temps-actif.js", "theme.js", "parcours.js"];
-  for (const fichier of [...modules, "style.css", "audience.js"]) versions[fichier] = empreinte(await readFile(`${dossier}/${fichier}`));
-  const appSource = await readFile(`${dossier}/app.js`, "utf8");
-  let app = appSource;
-  for (const module of modules) {
-    const avant = app;
-    app = app.replaceAll(`from "./${module}"`, `from "./${module}?v=${versions[module]}"`);
-    if (app === avant) throw new Error(`versionnerRessources : import de ${module} introuvable dans app.js`);
-  }
-  // Données chargées par app.js (Espace Métiers, ADR 0041) : leur URL porte aussi l'empreinte de leur contenu.
-  for (const donnees of ["metiers.json", "referentiel-graphe.json"]) {
+  const versions = { "style.css": empreinte(await readFile(`${dossier}/style.css`)) };
+  let app = await readFile(`${dossier}/app.js`, "utf8");
+  // Données chargées par app.js (Espace Métiers, ADR 0041 ; repères nationaux, ADR 0044) : leur URL porte aussi l'empreinte de leur contenu.
+  for (const donnees of ["metiers.json", "referentiel-graphe.json", "reperes-nationaux.json", "calendrier-scolaire.json", "equipe-professorale.json", "agents.json", "labs.json", "spheres.json"]) {
     const avant = app;
     app = app.replaceAll(`fetch("${donnees}")`, `fetch("${donnees}?v=${empreinte(await readFile(`${dossier}/${donnees}`))}")`);
     if (app === avant) throw new Error(`versionnerRessources : chargement de ${donnees} introuvable dans app.js`);
   }
   await writeFile(`${dossier}/app.js`, app);
-  versions["app.js"] = empreinte(app);
+  versions["app.js"] = versions["audience.js"] = await versionnerModules(dossier, ["app.js", "audience.js"]);
   for (const page of (await readdir(dossier)).filter((f) => f.endsWith(".html"))) {
     const source = await readFile(`${dossier}/${page}`, "utf8");
     const html = source.replace(/(href|src)="(style\.css|app\.js|audience\.js)"/g, (tout, attribut, fichier) => `${attribut}="${fichier}?v=${versions[fichier]}"`);

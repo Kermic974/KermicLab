@@ -69,7 +69,7 @@
         "question": "52 − 27 = ?",
         "reponse": 25,
         "indices": [
-          "Vérifie : 25 + 27."
+          "Pose l'opération et commence par les unités."
         ],
         "solution": "12 − 7 = 5 ; 5 − 1 − 2 = 2 : 25.",
         "titre": "Exercice 3"
@@ -87,7 +87,7 @@
         "question": "Combien de biscuits te reste-t-il ?",
         "reponse": 15,
         "indices": [
-          "24 − 4 = 20, puis 20 − 5 = 15."
+          "Enlève d'abord 4 pour arriver à 20, puis enlève le reste."
         ],
         "solution": "24 − 9 = 15.",
         "titre": "Exercice 1"

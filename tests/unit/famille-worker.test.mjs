@@ -198,13 +198,19 @@ test("cahiers : génération par le parent (IA ou catalogue), calibrage puis ava
   const sansIa = await famille("cahiers", { jeton: parent, corps: demande });
   assert.equal(sansIa.statut, 201);
   assert.equal(sansIa.donnees.source, "catalogue");
+  const requeteId = "7a533dc0-ff1c-403e-abff-c8a53c595712";
+  const idem = { ...demande, requeteId };
+  const premier = await famille("cahiers", { jeton: parent, corps: idem });
+  const second = await famille("cahiers", { jeton: parent, corps: { ...idem, utiliserLlm: false } });
+  assert.equal(premier.donnees.id, requeteId);
+  assert.equal(second.donnees.id, requeteId, "une reprise après interruption ne crée pas de doublon");
   const avecIa = await famille("cahiers", { jeton: parent, corps: { ...demande, utiliserLlm: true } });
   assert.equal(avecIa.donnees.source, "ia", JSON.stringify(avecIa.donnees));
   assert.equal(avecIa.donnees.quota.utilisees, 1);
   assert.equal((await famille("cahiers", { jeton: parent, corps: { ...demande, notions: ["inconnue"] } })).statut, 400);
 
   const { donnees: { cahiers } } = await famille("mes-cahiers", { methode: "GET", jeton: enfant });
-  assert.equal(cahiers.length, 2);
+  assert.equal(cahiers.length, 3);
   const ia = cahiers.find((c) => c.id === avecIa.donnees.id);
   assert.equal(ia.statut, "assigne");
   assert.equal(ia.cahier.sections.length, 2);
@@ -225,7 +231,7 @@ test("cahiers : génération par le parent (IA ou catalogue), calibrage puis ava
   assert.deepEqual([conso.appels, conso.tokens], [1, 1500]);
   // Archiver : le cahier disparaît chez l'enfant.
   assert.equal((await famille(`cahiers/${ia.id}/archiver`, { jeton: parent })).statut, 204);
-  assert.equal((await famille("mes-cahiers", { methode: "GET", jeton: enfant })).donnees.cahiers.length, 1);
+  assert.equal((await famille("mes-cahiers", { methode: "GET", jeton: enfant })).donnees.cahiers.length, 2);
 });
 
 test("consommations : comptées pour les membres d'une famille seulement, purgées après 90 jours", async () => {
@@ -343,4 +349,45 @@ test("tableau parent : travaux du professeur limités aux enfants liés et à le
   assert.ok(travaux.every((a) => a.professeur === 'Prof Test' && !('contenu' in a)));
   assert.equal(travaux.find((a) => a.id === 'collectif').resultat.reussis, 3);
   assert.equal(JSON.stringify(travaux).includes('autre-eleve'), false);
+});
+
+test("recherche Web : seul le parent lié peut consentir, et la révocation retire l’activation", async () => {
+  const { parent, enfant, enfantId } = await parentEtEnfant();
+  const tiers = await inscrire("tiers.kermic");
+  donnerRole(await compteIdDeJeton(tiers));
+  const route = `enfants/${enfantId}/web-research`;
+  const consentir = (jeton, autorise, motDePasseParent) => famille(route, {
+    methode: "PUT", jeton, corps: { autorise, motDePasseParent }
+  });
+  const configurer = (jeton, internet) => appeler("/api/compte-local/web-research", {
+    methode: "PUT", jeton, corps: { internet, agents: { lia: true } }
+  });
+  assert.equal((await configurer(null, true)).statut, 401);
+  assert.equal((await configurer(enfant, true)).statut, 403);
+  assert.equal((await configurer(tiers, true)).statut, 403);
+  assert.equal((await consentir(enfant, true, MDP_ENFANT)).statut, 403);
+  assert.equal((await consentir(tiers, true, MDP)).statut, 404);
+  const parentId = await compteIdDeJeton(parent);
+  const etatParent = async () => {
+    const bilan = await famille("tableau", { methode: "GET", jeton: parent });
+    assert.equal(bilan.statut, 200);
+    assert.ok(bilan.donnees.enfants.some((e) => e.id === enfantId));
+    return bilan.donnees.peutAutoriserRechercheWeb;
+  };
+  assert.equal(await etatParent(), true);
+  sql().prepare("UPDATE attributions_roles SET role_id = 'visiteur', niveau = 'parent' WHERE compte_id = ?").run(parentId);
+  assert.equal(await etatParent(), false, "le lien familial n’est pas une attribution manuelle");
+  assert.equal((await consentir(parent, true, MDP)).donnees.erreur, "parent-non-verifie");
+  sql().prepare("UPDATE attributions_roles SET role_id = 'parent' WHERE compte_id = ?").run(parentId);
+  assert.equal(await etatParent(), true);
+  assert.equal((await consentir(parent, true, "mauvais")).statut, 403);
+  assert.equal((await consentir(parent, true, MDP)).statut, 200);
+  assert.equal((await configurer(enfant, true)).statut, 204);
+  sql().prepare("UPDATE attributions_roles SET role_id = 'visiteur' WHERE compte_id = ?").run(parentId);
+  assert.equal(await etatParent(), false);
+  assert.equal((await consentir(parent, false)).statut, 200, "le parent lié peut encore retirer un accord");
+  const { donnees } = await appeler("/api/compte-local/web-research", { methode: "GET", jeton: enfant });
+  assert.equal(donnees.internet, false);
+  assert.equal(donnees.activationAutorisee, false);
+  assert.equal((await configurer(enfant, true)).statut, 403);
 });

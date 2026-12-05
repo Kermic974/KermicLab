@@ -333,8 +333,8 @@
       },
       {
         "type": "nombre",
-        "titre": "Par sécurité",
-        "question": "Par sécurité, le chef demande d'écarter le pied de l'échelle à 3 m du mur. À quelle hauteur arrive-t-elle maintenant ?",
+        "titre": "Un sol encombré",
+        "question": "Le sol étant encombré près du mur, le chef doit placer le pied de l'échelle à 3 m du mur. À quelle hauteur arrive-t-elle maintenant ?",
         "indices": [
           "L'échelle mesure toujours 5 m ; seul l'écart au mur change.",
           "Hauteur² = 5² − 3².",
@@ -347,7 +347,7 @@
         "legacyEventId": "defi-4"
       }
     ],
-    "conclusion": "Tu as utilisé le théorème de Pythagore comme les vrais pompiers : plus on écarte le pied de l'échelle, plus elle est stable, mais moins elle monte haut.",
+    "conclusion": "Tu as utilisé le théorème de Pythagore comme les vrais pompiers : plus on écarte le pied de l'échelle, moins elle monte haut. Et une échelle trop inclinée risque de glisser : on recommande un angle d'environ 75° avec le sol (pied à environ un quart de la hauteur).",
     "experienceId": "experience.mathematiques.pythagore-mission"
   }
 }

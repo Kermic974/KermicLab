@@ -2,7 +2,7 @@
 id: anglais-lieux-et-pays-cm
 titre: Anglais : lieux, pays et directions
 sujet: anglais/anglais-lieux-et-pays-cm
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-21
 niveau: primaire
 classes: CM2

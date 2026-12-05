@@ -1,13 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FINANCES_PAR_DEFAUT, bilanPortefeuille, estimerSouscription, repartitionFixes, validerFinances } from "../../web/admin/financier.js";
-import { SOUSCRIPTIONS_PAR_DEFAUT, validerListe, validerSouscription } from "../../worker/src/souscriptions.js";
+import { FINANCES_PAR_DEFAUT, bilanPortefeuille, coutVariable, estimerSouscription, repartitionFixes, validerFinances } from "../../web/admin/financier.js";
+import { CLE_EXPERIENCE_AGENTIQUE, SOUSCRIPTIONS_PAR_DEFAUT, envPourOffre, validerListe, validerSouscription } from "../../worker/src/souscriptions.js";
 import { ROLES_SYSTEME } from "../../worker/src/roles.js";
+import { lireConfiguration } from "../../worker/src/configuration.js";
 
 // Sous-module financier des souscriptions (ADR 0031) : calculs vérifiés à la main sur des hypothèses rondes.
 const finances = {
   devise: "EUR", tauxTva: 20, coutsFixesMensuels: 100, utilisateursEstimes: 100, fraisPaiementPourcent: 0, fraisPaiementFixe: 0,
-  modeles: { tuteur: { entree: 1, sortie: 2, ratio: 1 }, defi: { entree: 0, sortie: 0, ratio: 0 }, cahiers: { entree: 0, sortie: 0, ratio: 0 } }
+  modeles: { tuteur: { entree: 1, sortie: 2, ratio: 1 }, defi: { entree: 0, sortie: 0, ratio: 0 }, cahiers: { entree: 0, sortie: 0, ratio: 0 } },
+  // Calculs ronds vérifiés à la main : sans le garde-fou d'AI Gateway (testé à part).
+  garde: { actif: false }
 };
 const generation = { defi: 1500, cahiers: 100000 };
 const offre = (prix) => ({
@@ -66,7 +69,7 @@ test("hypothèses : défauts valides, bornes refusées", () => {
 
 test("offres pressenties : Gratuit, Solo, Parent, Professeur, toutes valides et rôles existants", () => {
   const roles = Object.keys(ROLES_SYSTEME);
-  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((s) => s.id), ["gratuit", "solo", "parent", "professeur"]);
+  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((s) => s.id), ["gratuit", "solo", "parent", "professeur", "test"]);
   assert.equal(validerListe(SOUSCRIPTIONS_PAR_DEFAUT, { roles }).ok, true);
   for (const s of SOUSCRIPTIONS_PAR_DEFAUT) {
     // Une offre n'inclut que des fonctionnalités que son rôle permet (sinon elles seraient refusées, contrôle activé).
@@ -76,21 +79,39 @@ test("offres pressenties : Gratuit, Solo, Parent, Professeur, toutes valides et 
   assert.equal(validerSouscription("Solo", SOUSCRIPTIONS_PAR_DEFAUT[1], { roles }).code, "identifiant-invalide");
   assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], statut: "vendue" }, { roles }).code, "statut-invalide");
   assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], prix: { mode: "gratuit" } }, { roles }).code, "mode-prix-invalide");
-  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, elevesMax: 5000 } }, { roles }).code, "hors-bornes:elevesMax");
-  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, cahiersMois: 200 } }, { roles }).code, "hors-bornes:cahiersMois");
+  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, elevesMax: 50001 } }, { roles }).code, "hors-bornes:elevesMax");
+  assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], limites: { ...SOUSCRIPTIONS_PAR_DEFAUT[1].limites, cahiersMois: 7751 } }, { roles }).code, "hors-bornes:cahiersMois");
   const parent = SOUSCRIPTIONS_PAR_DEFAUT.find((x) => x.id === "parent");
-  assert.deepEqual([parent.limites.cahiersJour, parent.limites.cahiersMois], [1, 5], "Parent : 1 cahier IA par jour, 5 par mois");
+  assert.deepEqual([parent.limites.cahiersJour, parent.limites.cahiersMois], [2, 10], "Parent : 2 cahiers IA par jour, 10 par mois");
 });
 
 test("offres pressenties payantes : rentables avec les hypothèses par défaut, au mois comme à l'année", () => {
   const generation = { defi: 1500, cahiers: 100000 };
   // Coûts fixes répartis sur tout le portefeuille, au prorata des abonnés visés (ADR 0036).
   const repartition = repartitionFixes(SOUSCRIPTIONS_PAR_DEFAUT, FINANCES_PAR_DEFAUT);
-  for (const s of SOUSCRIPTIONS_PAR_DEFAUT.filter((x) => x.id !== "gratuit")) {
+  // L'offre « test » (ADR 0050 §8) est interne et gratuite : hors du contrôle de rentabilité.
+  for (const s of SOUSCRIPTIONS_PAR_DEFAUT.filter((x) => !["gratuit", "test"].includes(x.id))) {
     const e = estimerSouscription(s, FINANCES_PAR_DEFAUT, generation, repartition);
     assert.ok(e.marge > 0, `${s.id} : marge mensuelle ${e.marge}`);
     assert.ok(e.margeAnnuelle > 0, `${s.id} : marge annuelle ${e.margeAnnuelle}`);
   }
+});
+
+test("offres : expérience conversationnelle et modèles distincts, validés et appliqués sans muter l'environnement", () => {
+  const roles = Object.keys(ROLES_SYSTEME);
+  const professeur = SOUSCRIPTIONS_PAR_DEFAUT.find((s) => s.id === "professeur");
+  assert.equal(professeur.experience, "premium");
+  assert.equal(professeur.modeles.MODELE_LIA, "custom/sonnet-5-5");
+  const source = { MODELE_LIA: "custom/haiku", secret: "secret" };
+  const derive = envPourOffre(source, professeur);
+  assert.equal(derive.MODELE_LIA, "custom/sonnet-5-5");
+  assert.equal(derive[CLE_EXPERIENCE_AGENTIQUE], "premium");
+  assert.equal(source.MODELE_LIA, "custom/haiku");
+  assert.equal(derive.secret, "secret");
+  assert.equal(lireConfiguration(derive).LIMITE_TOKENS_SESSION, professeur.limites.tokensSession);
+  assert.equal(lireConfiguration(derive).MAX_TOKENS_APPEL, professeur.limites.tokensAppel);
+  const invalide = validerSouscription("professeur", { ...professeur, modeles: { ...professeur.modeles, MODELE_LIA: "pas un alias" } }, { roles });
+  assert.match(invalide.code, /^modele-invalide:/);
 });
 
 // ---------- Coûts affinés (ADR 0034) ----------
@@ -106,9 +127,9 @@ test("coût par token : entrée lue en cache au prix du cache, puis frais de pla
 
 test("taille d'une génération : moyenne saisie, sinon le maximum du registre", () => {
   const f = JSON.parse(JSON.stringify(FINANCES_PAR_DEFAUT));
-  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000 }), { defi: 1500, cahiers: 100000 });
+  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000 }), { defi: 1500, cahiers: 100000, equipe: 0 });
   f.modeles.cahiers.tokensParAppel = 12000;
-  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000 }), { defi: 1500, cahiers: 12000 });
+  assert.deepEqual(taillesGeneration(f, { defi: 1500, cahiers: 100000, equipe: 400 }), { defi: 1500, cahiers: 12000, equipe: 400 });
   const offre = { limites: { tokensSession: 0, tokensAppel: 0, defisJour: 0, cahiersJour: 1, cahiersMois: 0 }, usage: { joursActifsMois: 10, tauxUtilisation: 100 }, prix: { mode: "prix", prixMensuelHT: 0, margeCible: 0, remiseAnnuelle: 0 } };
   assert.equal(estimerSouscription(offre, f, { defi: 1500, cahiers: 100000 }).coutVariable.parModule.cahiers.tokensMoisPlafond, 120000);
 });
@@ -175,7 +196,7 @@ test("finance simplifiée : compte de résultat par offre, totaux, point mort et
 });
 
 test("offres pressenties : abonnés visés par défaut, et 0 si une offre enregistrée n'en a pas", () => {
-  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((x) => x.usage.utilisateursCibles), [150, 25, 20, 5]);
+  assert.deepEqual(SOUSCRIPTIONS_PAR_DEFAUT.map((x) => x.usage.utilisateursCibles), [150, 25, 20, 5, 0]);
   const roles = Object.keys(ROLES_SYSTEME);
   const { utilisateursCibles, ...ancienUsage } = SOUSCRIPTIONS_PAR_DEFAUT[1].usage;
   assert.equal(validerSouscription("solo", { ...SOUSCRIPTIONS_PAR_DEFAUT[1], usage: ancienUsage }, { roles }).souscription.usage.utilisateursCibles, 25, "repris de l'offre pressentie");
@@ -191,4 +212,72 @@ test("un module IA n'est compté que si l'offre inclut sa fonctionnalité", () =
   const sansIa = estimerSouscription({ ...base, fonctionnalites: ["chat", "ia.tuteur", "jeux"] }, prix, generation).coutVariable.parModule;
   assert.deepEqual([sansIa.tuteur.tokensMoisPlafond, sansIa.defi.tokensMoisPlafond, sansIa.cahiers.tokensMoisPlafond], [10000, 0, 0]);
   assert.deepEqual([sansIa.defi.inclus, sansIa.cahiers.inclus], [false, false]);
+});
+
+test("équipe professorale (ADR 0047) : échanges par jour × taille d'une réponse, seulement si l'offre inclut « ia.equipe »", () => {
+  const offre = (fonctionnalites) => ({
+    fonctionnalites, limites: { tokensSession: 0, tokensAppel: 0, defisJour: 0, cahiersJour: 0, cahiersMois: 0, equipeJour: 20 },
+    usage: { joursActifsMois: 10, tauxUtilisation: 100 }
+  });
+  const avec = coutVariable(offre(["ia.equipe"]), FINANCES_PAR_DEFAUT, { defi: 1500, cahiers: 100000, equipe: 400 });
+  assert.equal(avec.parModule.equipe.tokensMoisPlafond, 10 * 20 * 400);
+  assert.ok(avec.parModule.equipe.plafond > 0);
+  assert.equal(coutVariable(offre(["chat"]), FINANCES_PAR_DEFAUT, { equipe: 400 }).parModule.equipe.plafond, 0);
+  // Hypothèses enregistrées avant l'équipe : validées avec ses prix par défaut.
+  const anciennes = JSON.parse(JSON.stringify(FINANCES_PAR_DEFAUT));
+  delete anciennes.modeles.equipe;
+  const v = validerFinances(anciennes);
+  assert.equal(v.ok, true);
+  assert.equal(v.finances.modeles.equipe.modele, "anthropic/claude-haiku-5.5");
+});
+
+// ---------- Grille des prix et garde-fou d'AI Gateway (addendum ADR 0034, 2026-12-01) ----------
+import { SEUIL_CONTEXTE_LONG, TARIFS_MODELES, tarifDe } from "../../web/admin/tarifs-modeles.js";
+import { coutGardeParToken } from "../../web/admin/financier.js";
+
+test("grille des prix : Claude Haiku 5.5 (deux paliers), Sonnet 5.5, Llama Guard ; défauts dérivés de la grille", () => {
+  assert.deepEqual(tarifDe("anthropic/claude-haiku-5.5"), { entree: 0.1, cache: 0.01, ecritureCache: 0.125, sortie: 0.5 });
+  assert.deepEqual(tarifDe("anthropic/claude-haiku-5.5", 150_000), { entree: 0.5, cache: 0.05, ecritureCache: 0.625, sortie: 2.5 });
+  assert.deepEqual(tarifDe("anthropic/claude-sonnet-5.5"), { entree: 2, cache: 0.1, ecritureCache: 2.5, sortie: 10 });
+  assert.deepEqual(tarifDe("anthropic/claude-sonnet-5.5", 150_000), tarifDe("anthropic/claude-sonnet-5.5"), "sans palier long : même prix");
+  assert.equal(tarifDe("inconnu"), null);
+  for (const module of ["defi", "cahiers", "equipe"]) {
+    const m = FINANCES_PAR_DEFAUT.modeles[module];
+    const t = tarifDe(m.modele);
+    assert.ok(TARIFS_MODELES[m.modele], `${module} : modèle présent dans la grille`);
+    assert.deepEqual([m.entree, m.sortie, m.cache, m.ecritureCache], [t.entree, t.sortie, t.cache, t.ecritureCache], module);
+  }
+  assert.equal(FINANCES_PAR_DEFAUT.modeles.cahiers.cache, 0.1, "lecture du cache de Sonnet 5.5 à 0,10 $");
+  assert.deepEqual([FINANCES_PAR_DEFAUT.garde.entree, FINANCES_PAR_DEFAUT.garde.sortie, FINANCES_PAR_DEFAUT.garde.partCache], [0.484, 0.03, 28]);
+  // Palier long de Haiku : aucune génération de module Haiku n'approche le seuil (prompts du garde-fou ≤ 3 700 tokens).
+  const c = lireConfiguration({});
+  for (const max of [c.MAX_TOKENS_DEFI, c.MAX_TOKENS_EQUIPE, c.MAX_TOKENS_LIA]) assert.ok(max * 6 + 3_700 < SEUIL_CONTEXTE_LONG);
+});
+
+test("garde-fou d'AI Gateway : prompt évalué au prix de Llama Guard, hors cache de la passerelle, sans frais de plateforme", () => {
+  const coutMillion = (p, g) => Math.round(coutParToken(p, g) * 1e9) / 1e3;
+  const d = FINANCES_PAR_DEFAUT;
+  // Coûts mesurés par million de tokens générés, avant → après le garde-fou.
+  assert.deepEqual(Object.values(d.modeles).map((p) => [coutMillion(p, null), coutMillion(p, d.garde)]),
+    [[3.41, 4.804], [0.6, 0.948], [10.4, 10.47], [1.1, 3.191]]);
+  assert.equal(coutGardeParToken(4, { actif: false, entree: 0.484, partCache: 28 }), 0);
+  assert.equal(Math.round(coutGardeParToken(1, { actif: true, entree: 1, partCache: 0 }) * 1e6 * 1000) / 1000, 1);
+  assert.equal(coutMillion({ entree: 0, sortie: 0, ratio: 1, fraisPlateforme: 50 }, { actif: true, entree: 1, partCache: 0 }), 1, "frais de plateforme non appliqués au garde-fou");
+  // Écriture du cache : comptée au prix d'écriture pour sa part, la lecture au prix du cache.
+  assert.equal(coutMillion({ entree: 1, sortie: 0, ratio: 1, cache: 0.1, ecritureCache: 1.25, partCache: 50, partEcritureCache: 20 }, null), 0.6,
+    "0,3 × 1 + 0,5 × 0,1 + 0,2 × 1,25 = 0,6");
+  // Hypothèses enregistrées avant : garde-fou et écriture du cache repris des défauts, sans erreur.
+  const { garde, ...anciennes } = JSON.parse(JSON.stringify(FINANCES_PAR_DEFAUT));
+  for (const m of Object.values(anciennes.modeles)) { delete m.ecritureCache; delete m.partEcritureCache; }
+  const relues = validerFinances(anciennes);
+  assert.equal(relues.ok, true);
+  assert.deepEqual(relues.finances.garde, FINANCES_PAR_DEFAUT.garde);
+  assert.equal(relues.finances.modeles.defi.ecritureCache, relues.finances.modeles.defi.entree);
+  assert.equal(validerFinances({ ...FINANCES_PAR_DEFAUT, garde: { ...garde, entree: 500 } }).code, "hors-bornes:prix-garde");
+  assert.equal(validerFinances({ ...FINANCES_PAR_DEFAUT, garde: { ...garde, partCache: 120 } }).code, "hors-bornes:partCache-garde");
+  assert.equal(validerFinances({ ...FINANCES_PAR_DEFAUT, garde: { ...garde, actif: false } }).finances.garde.actif, false);
+  // Le coût variable expose la part du garde-fou par module.
+  const cv = coutVariable({ limites: { tokensSession: 1000, defisJour: 1, cahiersJour: 0, equipeJour: 0 }, usage: { joursActifsMois: 10, tauxUtilisation: 100 } }, d, { defi: 1500, cahiers: 0, equipe: 0 });
+  assert.equal(cv.parModule.tuteur.garde, 1.3939);
+  assert.equal(cv.parModule.tuteur.coutMillion, 4.8039);
 });

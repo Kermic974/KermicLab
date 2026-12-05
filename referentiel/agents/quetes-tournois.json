@@ -1,0 +1,40 @@
+{
+  "id": "quetes-tournois",
+  "version": "1.2.0",
+  "nom": "Quêtes et défis de classe",
+  "role": "service",
+  "mention": "quetes-tournois",
+  "mentionnable": false,
+  "consultable": false,
+  "mission": "Défis de classe proposés par le professeur, classement anonymisé à partir des bilans déjà partagés.",
+  "donnees": [
+    "catalogue",
+    "referentiel"
+  ],
+  "portrait": {
+    "fichier": "agents/quetes-tournois.svg",
+    "origine": "dessin-vectoriel"
+  },
+  "accroche_cle_i18n": "agentAccroche_quetes-tournois",
+  "active_par_defaut": false,
+  "sphere": "jeux",
+  "nature": "service",
+  "statut": "actif",
+  "capacites": [
+    {
+      "code": "defi-classe",
+      "niveau_risque": "moyen"
+    }
+  ],
+  "liaisons": [
+    {
+      "cible": "copilote-enseignant",
+      "type": "RELATED_TO",
+      "statut": "suggere"
+    }
+  ],
+  "correspondance_v4": [
+    "maitre-quetes-tournois"
+  ],
+  "validation_requise": true
+}
