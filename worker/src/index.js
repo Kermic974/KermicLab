@@ -978,7 +978,7 @@ function traiterLiaRoute(requete, env, ctx) {
     routerLocal: (message) => routerLocal(message, index),
     origine: new URL(requete.url).origin,
     journaliser: (evenement) => ctx.waitUntil(journaliser(env, evenement)),
-    noterQualite: (q) => ctx.waitUntil(noterQualite(env, { fournisseur: "cloudflare-ai-gateway", modele: lireConfiguration(env).MODELE_LIA, ...q })),
+    noterQualite: (q) => ctx.waitUntil(noterQualite(env, { fournisseur: "cloudflare-ai-gateway", ...q })),
     observer: observateur(env, ctx)
   });
 }

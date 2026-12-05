@@ -563,9 +563,32 @@ test("demande de résumé : plusieurs notions de l'historique, un modèle, aucun
     destinataires: ["maths"], historiqueResume, notionsResume: ["fractions", "pythagore"], rechercheWeb: true });
   assert.equal(r.donnees.type, "lia");
   assert.equal(r.donnees.sourcesWeb, undefined);
-  assert.deepEqual(ai.appels.map((a) => a.nom), ["reponse_lia"]);
+  assert.deepEqual(ai.appels.map(({ nom, modele, maxTokens }) => [nom, modele, maxTokens]),
+    [["reponse_lia", "custom/sonnet-5-5", 2500]]);
+  assert.equal(r.donnees.llm.modele, "custom/sonnet-5-5");
   assert.deepEqual(JSON.parse(ai.appels[0].user).historique, historiqueResume);
   assert.deepEqual(r.donnees.sources.map((s) => s.id), ["fractions", "pythagore"]);
+});
+
+test("questions, avis et relances restent sur Haiku par défaut ; un autre modèle reste réservé au résumé du fil", async () => {
+  const ai = creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "On obtient une unité en réunissant les quatre quarts.", citations: ["P1"] },
+  ] } });
+  await preparer({ ai, extra: { MODELE_LIA_RESUME: "custom/sonnet-resume-test" } });
+  const histoire = [{ question: "Comment représenter 3/4 ?", reponse: "Colorie trois parts sur quatre." }];
+  const q = await demander({ message: "Fais-moi un résumé de la leçon sur les fractions.",
+    notion: "fractions", destinataires: ["prof-college-maths"], historiqueResume: histoire });
+  assert.equal(q.donnees.type, "lia");
+  assert.equal(q.donnees.llm.modele, "custom/haiku");
+  const relance = await demander({ message: "Et pourquoi ?", notion: "fractions", historique: histoire });
+  assert.equal(relance.donnees.llm.modele, "custom/haiku");
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.",
+    notion: "fractions", historiqueResume: histoire, notionsResume: ["fractions"] });
+  assert.equal(r.donnees.llm.modele, "custom/sonnet-resume-test");
+  const appels = ai.appels.map(({ nom, modele, maxTokens }) => [nom, modele, maxTokens]);
+  assert.ok(appels.some(([nom]) => nom === "avis_agent"), "un professeur doit être réellement consulté dans le test");
+  assert.ok(appels.slice(0, -1).every(([, modele, maxTokens]) => modele === "custom/haiku" && maxTokens === 2500));
+  assert.deepEqual(appels.at(-1), ["reponse_lia", "custom/sonnet-resume-test", 2500]);
 });
 
 test("conversation ordinaire : même avec Web autorisé, pas d'appel sans demande explicite", async () => {

@@ -239,6 +239,7 @@ export async function appelerClaude(env, { system, message: brut, schema, maxTok
 /** Module de télémétrie (et d'instructions complémentaires) de chaque alias AI Gateway. */
 const SKILL_DU_MODELE = Object.freeze({
   MODELE_DEFI: "defi-express", MODELE_CAHIERS: "constructeur-cahier", MODELE_ASSISTANT: "assistant-utilisateurs", MODELE_EQUIPE: "equipe-professorale", MODELE_LIA: "lia-orchestratrice",
+  MODELE_LIA_RESUME: "lia-orchestratrice",
   ...Object.fromEntries(AGENTS_CONSULTABLES.map((id) => [clesAgent(id).modele, skillAgent(id)]))
 });
 
