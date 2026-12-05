@@ -140,7 +140,7 @@ export function creerLecteurFermetures({ lireRegistre, lireCourant, lireRevision
           throw new Error("Page courante différente de la fermeture figée.");
       }
       const signature = empreinte(JSON.stringify({ id: c.id, version: c.version, sourceRevision: c.sourceRevision, kind: c.kind, roots: [...c.roots].sort(), structure }));
-      return { reference: { id: c.id, version: c.version }, sourceRevision: c.sourceRevision,
+      return { reference: { id: c.id, version: c.version }, sourceRevision: c.sourceRevision, kind: c.kind,
         signature, lifecycle: c.lifecycle, adoption: structuredClone(c.adoption), paths: c.sources.map(s => s.path),
         lire(path) { if (!archives.has(path)) throw new Error("Source hors de la fermeture."); return archives.get(path); } };
     })());

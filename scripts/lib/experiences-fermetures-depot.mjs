@@ -92,7 +92,8 @@ export function creerFermeturesDepot(cwd, revision = null) {
           await verifierDocument(c.adoption.source, c.adoption.revision);
         } else await verifierDocument(c.adoption.source, null);
         const f = await lecteur.resoudre({ id: c.id, version: c.version }, { archiveOnly: c.lifecycle === "archived" });
-        resultats.push({ reference: f.reference, sourceRevision: f.sourceRevision, signature: f.signature, lifecycle: f.lifecycle, adoption: f.adoption });
+        const { reference, sourceRevision, kind, paths, signature, lifecycle, adoption } = f;
+        resultats.push({ reference, sourceRevision, kind, paths, signature, lifecycle, adoption });
       }
       return resultats;
     }

@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { sourceHistoriqueConservee } from "./experiences-conservation.mjs";
 import { sourceCercleCatalogueConservee } from "./experiences-conservation-cercle-catalogue.mjs";
 import { pageProgressionConservee } from "./experiences-conservation-progression.mjs";
+import { creerVerificateurAssemblageCercle } from "./experiences-assemblage-cercle.mjs";
 
 const sha = s => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex");
 const progression = "gabarit/jeux/progression.js";
@@ -36,7 +37,8 @@ export async function conserverSourcePublication(path, ancien, courant, lireProg
  * réguliers, ascendance Git et limites de chemins. Les fermetures doivent avoir
  * été vérifiées par leur contrôleur ; leur adoption ne remplace pas l'assemblage.
  */
-export function creerVerificateurConservationPublication({ revisionHistorique, lecteur, verifierAssemblage }) {
+export function creerVerificateurConservationPublication({ revisionHistorique, lecteur,
+  verifierAssemblage = creerVerificateurAssemblageCercle({ revisionHistorique, lecteur }) }) {
   exiger(typeof revisionHistorique === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(revisionHistorique), "révision historique exacte requise.");
   exiger(lecteur && [lecteur.lireSourceArchive, lecteur.lireSourceCourante].every(f => typeof f === "function"), "lecteur de dépôt requis.");
   const archivesEntrees = new Map(), conservations = new Map();

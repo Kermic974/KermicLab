@@ -41,7 +41,7 @@ test("conservation publication : adoption de fermeture et assemblage sont deux c
   const f = { reference: { ...x.objet.sourceClosure }, kind: "es-modules", lifecycle: "current", paths: [path], adoption: { status: "adopted" } };
   const appel = { objet: x.objet, entreeHistorique: x.entree, fermeture: f };
   for (const verifierAssemblage of [undefined, async () => false])
-    await assert.rejects(creerVerificateurConservationPublication({ revisionHistorique: revision, lecteur: x.lecteur, verifierAssemblage })(appel), /assemblage/);
+    await assert.rejects(creerVerificateurConservationPublication({ revisionHistorique: revision, lecteur: x.lecteur, verifierAssemblage })(appel), /assemblage/i);
   assert.equal(await creerVerificateurConservationPublication({ revisionHistorique: revision, lecteur: x.lecteur, verifierAssemblage: async () => true })(appel), true);
   f.adoption.status = "proposed";
   await assert.rejects(creerVerificateurConservationPublication({ revisionHistorique: revision, lecteur: x.lecteur, verifierAssemblage: async () => true })(appel), /adoptée/);

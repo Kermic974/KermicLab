@@ -43,6 +43,8 @@ test("dépôt S6 : fermeture contrôlée même sans expérience, proposition dis
   const l = creerFermeturesDepot(f.cwd);
   const donnees = await l.verifierToutes(ref => creerLecteurSources(f.cwd).document(ref));
   assert.equal(donnees[0].adoption.status, "proposed");
+  assert.equal(donnees[0].kind, "es-modules");
+  assert.deepEqual(donnees[0].paths, [source]);
   assert.equal((await l.resoudre(f.reference)).lire(source), code);
 });
 

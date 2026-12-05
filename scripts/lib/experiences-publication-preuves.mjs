@@ -1,10 +1,11 @@
-import { realpath, lstat, readFile } from "node:fs/promises";
+import { realpath, lstat, readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { extraireSectionDocumentaire } from "./experiences-sources.mjs";
+import { estFichierAssemblageCercle } from "./experiences-assemblage-cercle.mjs";
 
-const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true });
+const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const revisionExacte = r => typeof r === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(r);
 const cheminDocument = p => typeof p === "string" && /^(?:docs|catalogue|Sample\/lab)\/[A-Za-z0-9._/-]+\.md(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
 const cheminSource = p => typeof p === "string" && /^(?:catalogue|Sample\/lab|src|gabarit)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
@@ -49,23 +50,47 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
     })());
     return documents.get(cle);
   }
+  async function lireCourant(path) {
+    await instantane();
+    const cle = "courant:" + path;
+    if (!documents.has(cle)) documents.set(cle, (async () => {
+      const absolu = resolve(await realpath(root), path), fichier = await lstat(absolu);
+      if (!fichier.isFile() || fichier.isSymbolicLink() || fichier.size > 16 * 1024 * 1024 || await realpath(absolu) !== absolu)
+        throw new Error("Source locale régulière sans alias requise.");
+      return decoder.decode(await readFile(absolu));
+    })());
+    return documents.get(cle);
+  }
+  async function listerTraductionsCercle(r = null) {
+    const dossier = "web/i18n";
+    let noms;
+    if (r !== null) {
+      await verifierCommit(r);
+      const lignes = decoder.decode(await git(["ls-tree", "-z", r + ":" + dossier])).split("\0").filter(Boolean);
+      noms = lignes.map(ligne => ligne.slice(ligne.indexOf("\t") + 1));
+    } else {
+      await instantane();
+      const absolu = resolve(await realpath(root), dossier);
+      if (!(await lstat(absolu)).isDirectory() || await realpath(absolu) !== absolu)
+        throw new Error("Répertoire de traductions régulier sans alias requis.");
+      noms = await readdir(absolu);
+    }
+    return noms.filter(nom => nom.endsWith(".json")).map(nom => dossier + "/" + nom).sort();
+  }
   return {
     instantane,
+    listerTraductionsCercle,
+    async lireFichierAssemblageCercle(path, r = null) {
+      if (!estFichierAssemblageCercle(path)) throw new Error("Fichier hors de l'assemblage du cercle.");
+      return r === null ? lireCourant(path) : lireArchive(path, r);
+    },
     async lireSourceArchive(path, r) {
       if (!cheminSource(path)) throw new Error("Chemin de source publique interdit.");
       return lireArchive(path, r);
     },
     async lireSourceCourante(path) {
       if (!cheminSource(path)) throw new Error("Chemin de source publique interdit.");
-      await instantane();
-      const cle = "courant:" + path;
-      if (!documents.has(cle)) documents.set(cle, (async () => {
-        const absolu = resolve(await realpath(root), path), fichier = await lstat(absolu);
-        if (!fichier.isFile() || fichier.isSymbolicLink() || fichier.size > 16 * 1024 * 1024 || await realpath(absolu) !== absolu)
-          throw new Error("Source locale régulière sans alias requise.");
-        return decoder.decode(await readFile(absolu));
-      })());
-      return documents.get(cle);
+      return lireCourant(path);
     },
     async verifierDocument(ref, r) {
       if (!ref || typeof ref.anchor !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(ref.anchor)) throw new Error("Ancre documentaire requise.");
