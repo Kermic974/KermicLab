@@ -1672,6 +1672,12 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
         { url: "https://www.lumni.fr/ressource-test", domaine: "www.lumni.fr", consulteLe: "2026-12-04" }
       ] })
     });
+    if (appels.at(-1).corps.historiqueResume) return route.fulfill({
+      contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
+      body: JSON.stringify({ type: "lia", agent: "lia", texte: "On a abordé le métier de data analyst.",
+        questionsOuvertes: appels.at(-1).corps.historiqueResume.filter((tour) => tour.etat === "ouvert").map((tour) => tour.question),
+        destinataires: { consultes: [] } })
+    });
     if (sansSource) return route.fulfill({
       contentType: "application/json", headers: { "access-control-allow-origin": serveur.url },
       body: JSON.stringify({
@@ -1792,6 +1798,10 @@ test("Lia orchestratrice : réponse citée, avis des agents consultés avec avat
   assert.equal(appels[6].corps.rechercheWeb, false);
   assert.ok(appels[6].corps.historiqueResume.some((tour) => tour.question === "Un autre exemple ?"));
   assert.ok(appels[6].corps.historiqueResume.every((tour) => !tour.question.includes("Brave")));
+  assert.ok(appels[6].corps.historiqueResume.some((tour) => tour.etat === "ouvert" && tour.question === "Pourquoi tu as choisi cet exemple ?" && tour.reponse === ""));
+  const recap = page.locator("#fil li.reponse-lia").last();
+  assert.match(await recap.locator(".recap-questions-ouvertes").textContent(), /Pourquoi tu as choisi cet exemple/);
+  assert.equal(await recap.locator(".avis-agent, .reponse-recherche-web").count(), 0);
 
   assert.deepEqual(erreurs.filter((e) => !/status of (404|503)/.test(e)), []);
   await contexte.close();

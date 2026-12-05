@@ -1,3 +1,4 @@
+import { sansDureesDiagnosticLia } from "./diagnostic-lia.mjs";
 import assert from "node:assert/strict";
 import worker from "../../worker/src/index.js";
 import index from "../../worker/src/web-research-index.js";
@@ -92,7 +93,7 @@ export async function jouerRecetteCinqBrave() {
         assert.equal(reste.notion, cas.notion);
         assert.deepEqual(reste.destinataires?.consultes, cas.id && cas.mode !== "web" ? [cas.id] : []);
         if (cas.mode === "web") assert.equal(reste.type, "recherche-web");
-        return reste;
+        return sansDureesDiagnosticLia(reste);
       });
       if (!origine) origine = base;
       assert.deepEqual(base, origine, `réponse et avis inchangés : ${casWeb.id}`);

@@ -1,4 +1,19 @@
 // Politique pure : aucune requête réseau. Les configurations doivent provenir du serveur.
+
+export const MODE_PILOTE_WEB = "pilote-lumni";
+export const HOTE_PILOTE_WEB = "www.lumni.fr";
+
+const ID_COMPTE = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+
+/** Paramètres privés de liaison : pas de réglage utilisateur, ni de valeur par défaut pour le compte. */
+export function accesPiloteWeb(env, compteId, agentId) {
+  if (env.WEB_RESEARCH_MODE === undefined) return { autorise: true, pilote: false };
+  const pilote = env.WEB_RESEARCH_MODE === MODE_PILOTE_WEB;
+  const compte = env.WEB_RESEARCH_PILOTE_COMPTE;
+  return { pilote, autorise: pilote && agentId === "lia" && typeof compte === "string" &&
+    ID_COMPTE.test(compte) && compteId === compte };
+}
+
 export function domaineValide(value) {
   if (typeof value !== "string") return null;
   const host = value.trim().toLowerCase();

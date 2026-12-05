@@ -1,3 +1,4 @@
+import { sansDureesDiagnosticLia } from "../helpers/diagnostic-lia.mjs";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -31,7 +32,7 @@ for (const lia of [true, false]) {
       const base = await jouerEditorial({ notion, lia, cas: "hors-sujet" });
       assert.deepEqual(r.modeles, base.modeles, "aucun prompt ni appel supplémentaire pour le corpus V2");
       const { complementV2: _complement, ...baseAvecV2 } = r.donnees;
-      assert.deepEqual(baseAvecV2, base.donnees);
+      assert.deepEqual(sansDureesDiagnosticLia(baseAvecV2), sansDureesDiagnosticLia(base.donnees));
       assert.ok(!JSON.stringify(r.stockage).includes(texte));
       assert.ok(!JSON.stringify(r.stockage).includes(titre));
       assert.equal(r.quotaV1, 0);
@@ -49,7 +50,7 @@ for (const lia of [true, false]) {
       "retire", "retrait-en-cours", "revocation", "fausse-citation"]) {
       const r = await jouerEditorial({ lia, cas });
       assert.equal(r.statut, 200, cas);
-      assert.deepEqual(r.donnees, base, cas);
+      assert.deepEqual(sansDureesDiagnosticLia(r.donnees), sansDureesDiagnosticLia(base), cas);
       assert.equal(r.donnees.complementV2, undefined, cas);
       assert.equal(r.appelsV2.length, ["retrait-en-cours", "revocation", "fausse-citation"].includes(cas) ? 1 : 0, cas);
     }

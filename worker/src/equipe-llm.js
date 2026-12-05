@@ -171,25 +171,38 @@ export function limiteEquipe(offre, config) {
 
 const jourDe = (maintenant) => new Date(maintenant).toISOString().slice(0, 10);
 const DUREE_QUOTA = 2 * 86400;
+// Plus long que le traitement d'un tour ; indépendant de la conservation du compteur.
+export const DUREE_BAIL_EQUIPE_S = 180;
 
-/**
- * Réserve atomiquement un échange pour le compte et le jour (un seul appel en vol, plafond `limite`).
- * Renvoie le nombre d'échanges utilisés, ou null si le quota est atteint ou un échange déjà en cours.
- */
+/** Réserve atomiquement un échange et son bail ; null si le quota est atteint ou le compte occupé. */
 export async function reserverEchangeEquipe(env, compteId, limite, maintenant = Date.now()) {
   if (limite <= 0) return null;
-  const ligneQuota = await env.DB.prepare(`
-    INSERT INTO equipe_llm_v2 (compte_id, jour, echanges, en_cours, expire_a) VALUES (?, ?, 1, 1, ?)
-    ON CONFLICT (compte_id, jour) DO UPDATE SET echanges = echanges + 1, en_cours = 1
-    WHERE en_cours = 0 AND echanges < ?
+  const jour = jourDe(maintenant);
+  const seconde = Math.floor(maintenant / 1000);
+  const bail = crypto.randomUUID();
+  const ligne = await env.DB.prepare(`
+    INSERT INTO equipe_llm_v2 (compte_id, jour, echanges, en_cours, expire_a, bail_id, bail_expire_a)
+    VALUES (?, ?, 1, 1, ?, ?, ?)
+    ON CONFLICT (compte_id, jour) DO UPDATE SET echanges = echanges + 1, en_cours = 1,
+      bail_id = excluded.bail_id, bail_expire_a = excluded.bail_expire_a
+    WHERE echanges < ? AND (en_cours = 0 OR (bail_id IS NOT NULL AND bail_expire_a <= ?))
     RETURNING echanges
-  `).bind(compteId, jourDe(maintenant), Math.floor(maintenant / 1000) + DUREE_QUOTA, limite).first();
-  return ligneQuota ? ligneQuota.echanges : null;
+  `).bind(compteId, jour, seconde + DUREE_QUOTA, bail, seconde + DUREE_BAIL_EQUIPE_S, limite, seconde).first();
+  return ligne ? { echanges: ligne.echanges, jour, bail } : null;
 }
 
-/** Libère la réservation ; l'échange reste compté même si l'appel a échoué (prudence, comme le défi express). */
-export async function libererEchangeEquipe(env, compteId, maintenant = Date.now()) {
-  await env.DB.prepare("UPDATE equipe_llm_v2 SET en_cours = 0 WHERE compte_id = ? AND jour = ?").bind(compteId, jourDe(maintenant)).run();
+/** Libère uniquement le bail possédé, y compris si l'appel s'est achevé après minuit UTC. */
+export async function libererEchangeEquipe(env, compteId, reservation) {
+  await env.DB.prepare(`
+    UPDATE equipe_llm_v2 SET en_cours = 0, bail_id = NULL, bail_expire_a = NULL
+    WHERE compte_id = ? AND jour = ? AND bail_id = ?
+  `).bind(compteId, reservation.jour, reservation.bail).run();
+}
+
+export async function motifRefusEchangeEquipe(env, compteId, limite, maintenant = Date.now()) {
+  const utilisees = await echangesEquipeUtilises(env, compteId, maintenant);
+  const restantes = Math.max(0, limite - utilisees);
+  return { code: restantes ? "echange-en-cours" : "quota", quota: { limite, utilisees, restantes } };
 }
 
 export async function echangesEquipeUtilises(env, compteId, maintenant = Date.now()) {
@@ -265,12 +278,15 @@ export async function traiterEquipe(requete, env, outils) {
     return refus(200, moderation.raison.startsWith("donnees-personnelles") ? "donnees-personnelles" : "inapproprie");
   }
 
-  const utilises = await reserverEchangeEquipe(env, session.compteId, limite).catch(() => undefined);
-  if (utilises === undefined) return refus(503, "equipe-indisponible");
-  if (utilises === null) {
-    const deja = await echangesEquipeUtilises(env, session.compteId).catch(() => limite);
-    return refus(429, "quota", { quota: { limite, utilisees: deja, restantes: Math.max(0, limite - deja) } });
+  const debutReservation = Date.now();
+  const reservation = await reserverEchangeEquipe(env, session.compteId, limite, debutReservation).catch(() => undefined);
+  if (reservation === undefined) return refus(503, "equipe-indisponible");
+  if (reservation === null) {
+    const motif = await motifRefusEchangeEquipe(env, session.compteId, limite, debutReservation).catch(() => null);
+    if (!motif) return refus(503, "equipe-indisponible");
+    return refus(motif.code === "quota" ? 429 : 409, motif.code, { quota: motif.quota });
   }
+  const utilises = reservation.echanges;
   const quota = { limite, utilisees: utilises, restantes: Math.max(0, limite - utilises) };
   const notions = catalogue.filter((n) => couvre(fiche, n));
   const perimetre = new Set(notions.map((n) => n.id));
@@ -292,7 +308,7 @@ export async function traiterEquipe(requete, env, outils) {
   } catch {
     console.error("llm équipe appel ou sortie invalide");
   } finally {
-    await libererEchangeEquipe(env, session.compteId).catch(() => console.error("llm libération équipe indisponible"));
+    await libererEchangeEquipe(env, session.compteId, reservation).catch(() => console.error("llm libération équipe indisponible"));
   }
   // Observation (ADR 0050) : exécution du professeur et passage proposé vers un collègue ; compteurs sans texte.
   observer.execution({ agent: fiche.id, modele: config.MODELE_EQUIPE, statut: generation?.refus ? "refus" : resultat ? "valide" : "invalide", tokensSortie: generation?.tokensSortie, dureeMs: Date.now() - debut });

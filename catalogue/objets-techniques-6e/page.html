@@ -11,8 +11,8 @@
   "id": "objets-techniques-6e",
   "titre": "Objets techniques, matériaux et programmation en 6e",
   "sujet": "technologie/objets-techniques-6e",
-  "version": "1.0.2",
-  "date": "2026-11-21",
+  "version": "1.0.4",
+  "date": "2026-12-04",
   "langue": "fr",
   "onglets": [
     "explication",
@@ -37,7 +37,9 @@
       "niveau": "pour démarrer",
       "paragraphes": [
         "Tout objet technique répond à un **besoin** : se déplacer, éclairer, communiquer. On écrit un **cahier des charges** : ce que l'objet doit faire, avec quelles contraintes (coût, taille, matériaux, sécurité).",
-        "Plusieurs solutions sont possibles : on les compare avant de choisir."
+        "Plusieurs solutions sont possibles : on les compare avant de choisir.",
+        "La **fonction d'usage** est le service rendu par l'objet : elle répond à « À quoi sert-il ? » La **solution technique** répond à « Comment le réalise-t-il ? »",
+        "Un **robinet** sert à laisser couler, régler ou arrêter l'eau selon le besoin : c'est sa **fonction d'usage**. Sur un robinet à poignée, la poignée commande un mécanisme qui ouvre ou ferme le passage de l'eau : c'est une **solution technique**."
       ],
       "exemple": {
         "titre": "Exemple : un porte-clés",
@@ -47,24 +49,24 @@
           "Solution : bois ou plastique recyclé."
         ]
       },
-      "aRetenir": "Besoin → cahier des charges → solution."
+      "aRetenir": "Le besoin explique pourquoi on veut l'objet ; la fonction d'usage décrit son service ; la solution technique explique comment il le rend."
     },
     {
       "titre": "Matériaux, énergie et programmation",
       "niveau": "6e",
       "paragraphes": [
         "Les **matériaux** (métaux, plastiques, bois, verre, céramique, composites) ont des propriétés différentes (dureté, masse, conduction). On choisit selon l'usage et l'impact sur l'environnement (recyclable, durable).",
-        "Un objet technique peut être **programmé** : un robot, une barrière automatique. Une **chaîne d'information** (capteur → programme → actionneur) décide de l'action : si un obstacle est détecté, le robot s'arrête."
+        "Un objet technique peut être **programmé** : un robot, une barrière automatique. Dans la **chaîne d'information**, un **capteur** détecte un obstacle et le programme traite cette information : il donne l'ordre d'arrêter le robot. Le **moteur**, qui agit sur le mouvement du robot, est un **actionneur** de la **chaîne d'énergie**."
       ],
       "exemple": {
         "titre": "Exemple : une barrière",
         "etapes": [
           "Capteur : détecte la voiture.",
-          "Programme : si voiture alors lever la barrière.",
-          "Actionneur : moteur qui lève."
+          "Programme : si une voiture est détectée, donner l'ordre de lever la barrière.",
+          "Actionneur : le moteur lève la barrière."
         ]
       },
-      "aRetenir": "Capteur → traitement → action."
+      "aRetenir": "La chaîne d'information détecte et donne un ordre ; l'actionneur réalise l'action dans la chaîne d'énergie."
     }
   ],
   "application": {
@@ -403,7 +405,7 @@ const Evenements = (() => {
 <header>
   <div>
     <h1>Objets techniques, matériaux et programmation en 6e</h1>
-    <div class="meta">objets-techniques-6e · v1.0.2</div>
+    <div class="meta">objets-techniques-6e · v1.0.4</div>
   </div>
   <div class="entete-actions">
     <span id="etoiles" class="etoiles" role="status"></span>

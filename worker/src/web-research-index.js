@@ -1,5 +1,5 @@
 // Worker privé appelé par liaison de service. Il interroge un index et renvoie seulement des URL.
-import { domaineValide, urlWebAutorisee } from "./web-research-policy.js";
+import { domaineValide, HOTE_PILOTE_WEB, MODE_PILOTE_WEB, urlWebAutorisee } from "./web-research-policy.js";
 import { lireJsonWeb } from "./web-research-transport.js";
 
 const BRAVE = "https://api.search.brave.com/res/v1/web/search";
@@ -40,6 +40,10 @@ export default {
       if (typeof corps?.sujet !== "string" || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(corps.sujet) ||
           !["fr", "en"].includes(corps.langue) || !Array.isArray(corps.domaines) ||
           !Number.isInteger(corps.limite) || corps.limite < 1 || corps.limite > MAX_RESULTATS) {
+        return new Response(null, { status: 400 });
+      }
+      if (env.WEB_RESEARCH_MODE !== undefined && (env.WEB_RESEARCH_MODE !== MODE_PILOTE_WEB ||
+        corps.domaines.length !== 1 || corps.domaines[0] !== HOTE_PILOTE_WEB)) {
         return new Response(null, { status: 400 });
       }
       const domaines = [...new Set(corps.domaines.map(domaineValide).filter(Boolean))].slice(0, MAX_DOMAINES);

@@ -139,6 +139,17 @@ test("modération : données personnelles et sujet inapproprié refusés, détre
   assert.deepEqual(r, { statut: 413, donnees: { erreur: "trop-long", max: 120, unite: "caracteres" } });
 });
 
+test("professeur direct : une réservation active n'est pas un quota épuisé", async () => {
+  await preparer();
+  const r = await poser(question("Comment lire cette fraction ?"));
+  assert.equal(r.statut, 200);
+  env.DB.sqlite.exec("UPDATE equipe_llm_v2 SET en_cours=1, bail_id='interrompu', bail_expire_a=unixepoch('now')+180");
+  const occupe = await poser(question("Comment lire cette fraction ?"));
+  assert.equal(occupe.statut, 409);
+  assert.equal(occupe.donnees.erreur, "echange-en-cours");
+  assert.equal(env.AI.appels.length, 1);
+});
+
 test("sortie invalide (notion inventée) : 502, quota compté, rien affiché ; refus du modèle transmis comme refus", async () => {
   await preparer({ sortie: { ...REPONSE_VALIDE, notions: ["notion-inventee"] } });
   const r = await poser(question("Aide-moi"));
