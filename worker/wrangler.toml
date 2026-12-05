@@ -65,8 +65,9 @@ EQUIPE_SAISIE_MAX_CP_CE1 = "120"      # 40 à 300 caractères au CP et au CE1
 # Lia et les agents (ADR 0049, activés ADR 0050 §8) : Claude Haiku via l'alias AI Gateway, souscription « ia.equipe ».
 LIA_IA_ACTIVE = "true"
 AGENTS_ACTIFS = "metiers,orientation,conseiller-dys,epi,tuteur-labs"  # agents à valider réservés aux offres « projet » (AGENTS_VALIDES)
-MODELE_LIA = "custom/haiku"           # alias de modèle AI Gateway
-MAX_TOKENS_LIA = "3000"               # 200 à 75000 tokens par réponse de Lia
+MODELE_LIA = "custom/haiku"           # alias pour le dialogue ordinaire
+MODELE_LIA_RESUME = "custom/sonnet-5-5" # alias réservé au résumé complet du fil
+MAX_TOKENS_LIA = "2500"               # 200 à 75000 tokens par réponse de Lia
 MAX_CONSULTATIONS = "2"               # 0 à 10 agents consultés par message
 LIA_ECHANGES_JOUR = "30"              # 0 à 5000 échanges par compte et par jour
 MAX_TOKENS_AGENT_METIERS = "2500"      # 150 à 2500 tokens par avis

@@ -563,9 +563,32 @@ test("demande de résumé : plusieurs notions de l'historique, un modèle, aucun
     destinataires: ["maths"], historiqueResume, notionsResume: ["fractions", "pythagore"], rechercheWeb: true });
   assert.equal(r.donnees.type, "lia");
   assert.equal(r.donnees.sourcesWeb, undefined);
-  assert.deepEqual(ai.appels.map((a) => a.nom), ["reponse_lia"]);
+  assert.deepEqual(ai.appels.map(({ nom, modele, maxTokens }) => [nom, modele, maxTokens]),
+    [["reponse_lia", "custom/sonnet-5-5", 2500]]);
+  assert.equal(r.donnees.llm.modele, "custom/sonnet-5-5");
   assert.deepEqual(JSON.parse(ai.appels[0].user).historique, historiqueResume);
   assert.deepEqual(r.donnees.sources.map((s) => s.id), ["fractions", "pythagore"]);
+});
+
+test("questions, avis et relances restent sur Haiku par défaut ; un autre modèle reste réservé au résumé du fil", async () => {
+  const ai = creerAI({ lia: { intention: "apprendre", segments: [
+    { texte: "On obtient une unité en réunissant les quatre quarts.", citations: ["P1"] },
+  ] } });
+  await preparer({ ai, extra: { MODELE_LIA_RESUME: "custom/sonnet-resume-test" } });
+  const histoire = [{ question: "Comment représenter 3/4 ?", reponse: "Colorie trois parts sur quatre." }];
+  const q = await demander({ message: "Fais-moi un résumé de la leçon sur les fractions.",
+    notion: "fractions", destinataires: ["prof-college-maths"], historiqueResume: histoire });
+  assert.equal(q.donnees.type, "lia");
+  assert.equal(q.donnees.llm.modele, "custom/haiku");
+  const relance = await demander({ message: "Et pourquoi ?", notion: "fractions", historique: histoire });
+  assert.equal(relance.donnees.llm.modele, "custom/haiku");
+  const r = await demander({ message: "Fais-moi un résumé complet de notre discussion.",
+    notion: "fractions", historiqueResume: histoire, notionsResume: ["fractions"] });
+  assert.equal(r.donnees.llm.modele, "custom/sonnet-resume-test");
+  const appels = ai.appels.map(({ nom, modele, maxTokens }) => [nom, modele, maxTokens]);
+  assert.ok(appels.some(([nom]) => nom === "avis_agent"), "un professeur doit être réellement consulté dans le test");
+  assert.ok(appels.slice(0, -1).every(([, modele, maxTokens]) => modele === "custom/haiku" && maxTokens === 2500));
+  assert.deepEqual(appels.at(-1), ["reponse_lia", "custom/sonnet-resume-test", 2500]);
 });
 
 test("conversation ordinaire : même avec Web autorisé, pas d'appel sans demande explicite", async () => {
@@ -725,4 +748,47 @@ test("résumé : une réponse ultérieure ferme la même question", async () => 
     historiqueResume: [{ etat: "ouvert", question }, { etat: "traite", question, reponse: "Colorie trois parts égales sur quatre." }] });
   assert.equal(r.donnees.type, "lia");
   assert.equal(r.donnees.questionsOuvertes, undefined);
+});
+
+test("un avis interne de professeur reste à 2 500 jetons sans changer la synthèse", async () => {
+  const ai = creerAI();
+  await preparer({ ai, extra: { MAX_TOKENS_EQUIPE: "50000", MAX_TOKENS_LIA: "3200" } });
+  const r = await demander({ message: "Explique les fractions", destinataires: ["prof-college-maths"], langue: "fr" });
+  assert.equal(r.donnees.type, "lia");
+  assert.deepEqual(ai.appels.map(({ nom, maxTokens }) => [nom, maxTokens]), [["avis_agent", 2500], ["reponse_lia", 3200]]);
+});
+
+test("une synthèse bloquée ne masque plus l'avis valide et rend le bail sans relance", async (t) => {
+  let signalerSynthese;
+  const syntheseLancee = new Promise((resoudre) => { signalerSynthese = resoudre; });
+  const ai = creerAI();
+  const simuler = ai.run;
+  const demandes = [];
+  let bloquer = true;
+  ai.run = async (modele, p) => {
+    const nom = p.response_format.json_schema.name;
+    demandes.push(nom);
+    if (nom === "reponse_lia" && bloquer) {
+      signalerSynthese();
+      return new Promise(() => {});
+    }
+    return simuler(modele, p);
+  };
+  await preparer({ ai });
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const question = { message: "Explique les fractions", destinataires: ["prof-college-maths"], langue: "fr" };
+  const enCours = demander(question);
+  await syntheseLancee;
+  t.mock.timers.tick(34_000);
+  const r = await enCours;
+  assert.equal(r.statut, 200);
+  assert.equal(r.donnees.code, "lia-repli");
+  assert.deepEqual(r.donnees.destinataires.consultes, ["prof-college-maths"]);
+  assert.equal(r.donnees.avis[0].agent, "prof-college-maths");
+  assert.equal(r.donnees.texte, undefined);
+  assert.deepEqual(r.donnees.llm.diagnostic.etapes.map(({ etape, statut }) => [etape, statut]), [["avis", "valide"], ["synthese", "delai"]]);
+  assert.deepEqual(demandes, ["avis_agent", "reponse_lia"]);
+  bloquer = false;
+  const suivant = await demander(question);
+  assert.equal(suivant.donnees.type, "lia", "la demande suivante est autorisée sans attendre l’expiration du bail");
 });
