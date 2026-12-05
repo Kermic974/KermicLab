@@ -195,6 +195,14 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
     grid-area: 1 / 3; align-content: start; padding: 18px;
     background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon-moyen);
   }
+  /* Quand « Reprendre » remplace la suggestion, ne pas garder sa colonne vide. */
+  .accueil-activites:has(> .suggestion[hidden]) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .accueil-activites:has(> .suggestion[hidden]) > .entrees-accueil {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .accueil-activites:has(> .suggestion[hidden]) > .entree-discussions { grid-column: 2; }
 }
 .a-la-une, .parcours { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 .a-la-une h3, .parcours > h3 { font-size: 16px; font-weight: 720; }

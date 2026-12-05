@@ -4,8 +4,9 @@
 
 À partir de 1 440 px, les cartes Famille et Classes occupent le haut de l’accueil avec les blocs de reprise,
 d’activités assignées et de progression disponibles. Les quatre raccourcis sont empilés à gauche de l’activité
-suggérée, et l’accès aux discussions occupe la colonne de droite. Sur les écrans plus étroits, les sections
-s’empilent.
+suggérée, et l’accès aux discussions occupe la colonne de droite. Quand « Reprendre » est affiché et masque
+la suggestion, les raccourcis et les discussions se partagent la rangée sans colonne vide. Sur les écrans
+plus étroits, les sections s’empilent.
 
 « Tes 30 derniers jours » se place sous les cartes XP, Notions explorées et Série. Elle affiche les XP gagnés,
 les jours actifs et la meilleure journée de la période. À partir de 1 024 px, « Ce que tu as découvert » est

@@ -266,6 +266,40 @@ test("écran d'arrivée unifié : rien avant la première activité, puis chiffr
   await contexte.close();
 });
 
+test("accueil adaptatif : la reprise ne laisse pas de colonne vide sur grand écran", async () => {
+  const vierge = await demarrer({ viewport: { width: 1440, height: 900 } });
+  try {
+    assert.equal(await vierge.page.locator("#suggestion").isVisible(), true);
+    assert.equal(await vierge.page.locator(".accueil-activites").evaluate((g) =>
+      getComputedStyle(g).gridTemplateColumns.split(" ").length), 3);
+  } finally {
+    await vierge.contexte.close();
+  }
+
+  const { page, contexte, erreurs } = await demarrer({
+    viewport: { width: 1440, height: 900 },
+    progression: { version: 1, notions: ["pythagore"], derniere: { type: "notion", id: "pythagore" } },
+  });
+  try {
+    await page.locator("#reprendre").waitFor();
+    assert.equal(await page.locator("#suggestion").isHidden(), true);
+    const grille = page.locator(".accueil-activites");
+    assert.equal(await grille.evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length), 2);
+    const raccourcis = await page.locator(".entrees-accueil").boundingBox();
+    const discussions = await page.locator("#entree-discussions").boundingBox();
+    const espace = await grille.boundingBox();
+    assert.ok(raccourcis.width > espace.width / 2);
+    assert.ok(discussions.x - (raccourcis.x + raccourcis.width) < 30, "pas de colonne vide entre les deux blocs");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const raccourcisMobile = await page.locator(".entrees-accueil").boundingBox();
+    const discussionsMobile = await page.locator("#entree-discussions").boundingBox();
+    assert.ok(discussionsMobile.y >= raccourcisMobile.y + raccourcisMobile.height, "blocs empilés sur mobile");
+    assert.deepEqual(erreurs, []);
+  } finally {
+    await contexte.close();
+  }
+});
+
 test("progression par matière : affichée aussi pour des notions hors primaire, collège et lycée (niveau « autres »)", async () => {
   const { page, contexte, erreurs } = await demarrer({ progression: {
     version: 1, questions: 1, xp: 30, notions: ["culture-g"], serie: 1, serieMax: 1, dernierJour: "2026-11-06",
