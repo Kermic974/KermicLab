@@ -209,13 +209,18 @@ test("accessibilité : navigation au clavier, une seule page courante, accordéo
 test("écran d'arrivée unifié : rien avant la première activité, puis chiffres clés et journal des découvertes (ADR 0039)", async () => {
   const vierge = await demarrer({ horloge: true });
   assert.equal(await vierge.page.locator("#chiffres-accueil").isHidden(), true, "aucun zéro affiché à la première visite");
+  assert.equal(await vierge.page.locator("#accueil-indicateurs").isHidden(), true);
   assert.equal(await vierge.page.locator("#journal-accueil").isHidden(), true);
   assert.deepEqual(vierge.erreurs, []);
   await vierge.contexte.close();
 
   const { page, contexte, erreurs } = await demarrer({ horloge: true, progression: {
     version: 1, questions: 3, xp: 140, notions: ["pythagore", "la-cellule"], serie: 2, serieMax: 4, dernierJour: "2026-11-06",
-    badges: [], jours: { "2026-11-06": { q: 1, n: 0, xp: 40 } }, derniereNotion: "pythagore", defiJour: null,
+    badges: [], jours: {
+      "2026-10-07": { q: 1, n: 1, xp: 80 },
+      "2026-10-08": { q: 1, n: 1, xp: 20 },
+      "2026-11-06": { q: 1, n: 0, xp: 40 },
+    }, derniereNotion: "pythagore", defiJour: null,
     decouvertes: {
       notion: { pythagore: { premiere: "2026-11-05", ouvertures: 2 }, "la-cellule": { premiere: "2026-11-02", ouvertures: 1 } },
       jeu: { demineur: { premiere: "2026-11-06", ouvertures: 1 } },
@@ -227,6 +232,8 @@ test("écran d'arrivée unifié : rien avant la première activité, puis chiffr
   assert.equal(await page.locator("#accueil-notions-aide").textContent(), "sur 3 au catalogue");
   assert.equal(await page.locator("#accueil-serie").textContent(), "2 j");
   assert.equal(await page.locator("#accueil-serie-aide").textContent(), "record : 4 j");
+  await page.locator("#accueil-indicateurs").waitFor();
+  assert.deepEqual(await page.locator("#accueil-indicateurs dd").allTextContents(), ["60", "2", "40"]);
   const lignes = page.locator("#journal-liste .journal-entree");
   assert.equal(await lignes.count(), 3);
   assert.deepEqual(await page.locator("#journal-liste strong").allTextContents(), ["Démineur", "Le théorème de Pythagore", "La cellule"], "du plus récent au plus ancien");
@@ -257,6 +264,40 @@ test("écran d'arrivée unifié : rien avant la première activité, puis chiffr
   await page.locator("#bulle-lab[open]").waitFor();
   assert.deepEqual(erreurs, []);
   await contexte.close();
+});
+
+test("accueil adaptatif : la reprise ne laisse pas de colonne vide sur grand écran", async () => {
+  const vierge = await demarrer({ viewport: { width: 1440, height: 900 } });
+  try {
+    assert.equal(await vierge.page.locator("#suggestion").isVisible(), true);
+    assert.equal(await vierge.page.locator(".accueil-activites").evaluate((g) =>
+      getComputedStyle(g).gridTemplateColumns.split(" ").length), 3);
+  } finally {
+    await vierge.contexte.close();
+  }
+
+  const { page, contexte, erreurs } = await demarrer({
+    viewport: { width: 1440, height: 900 },
+    progression: { version: 1, notions: ["pythagore"], derniere: { type: "notion", id: "pythagore" } },
+  });
+  try {
+    await page.locator("#reprendre").waitFor();
+    assert.equal(await page.locator("#suggestion").isHidden(), true);
+    const grille = page.locator(".accueil-activites");
+    assert.equal(await grille.evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length), 2);
+    const raccourcis = await page.locator(".entrees-accueil").boundingBox();
+    const discussions = await page.locator("#entree-discussions").boundingBox();
+    const espace = await grille.boundingBox();
+    assert.ok(raccourcis.width > espace.width / 2);
+    assert.ok(discussions.x - (raccourcis.x + raccourcis.width) < 30, "pas de colonne vide entre les deux blocs");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const raccourcisMobile = await page.locator(".entrees-accueil").boundingBox();
+    const discussionsMobile = await page.locator("#entree-discussions").boundingBox();
+    assert.ok(discussionsMobile.y >= raccourcisMobile.y + raccourcisMobile.height, "blocs empilés sur mobile");
+    assert.deepEqual(erreurs, []);
+  } finally {
+    await contexte.close();
+  }
 });
 
 test("progression par matière : affichée aussi pour des notions hors primaire, collège et lycée (niveau « autres »)", async () => {

@@ -143,76 +143,96 @@
 
       <section class="accueil-depart" id="accueil" data-ecrans="accueil" aria-labelledby="depart-titre">
         <h2 id="depart-titre" class="visuellement-cache" data-i18n="departTitre"></h2>
-        <!-- Actions de reprise et d'exploration, puis accès thématiques et synthèse d'activité. -->
-        <!-- Cartes de rôle : l'Espace famille pour un parent, le suivi de classe pour un professeur. -->
-        <section class="carte carte-role" id="accueil-famille" data-espace-carte="famille" aria-labelledby="accueil-famille-titre" hidden>
-          <h3 id="accueil-famille-titre" data-i18n="accueilFamilleTitre"></h3>
-          <p class="doux" data-i18n="accueilFamilleTexte"></p>
-          <button type="button" class="bouton" data-nav="espace-famille" data-i18n="accueilFamilleBouton"></button>
-        </section>
-        <section class="carte carte-role" id="accueil-prof" data-espace-carte="professeur" aria-labelledby="accueil-prof-titre" hidden>
-          <h3 id="accueil-prof-titre" data-i18n="accueilProfTitre"></h3>
-          <p class="doux" data-i18n="accueilProfTexte"></p>
-          <button type="button" class="bouton" data-nav="classes" data-i18n="navClasses"></button>
-        </section>
-        <section class="carte reprendre" id="reprendre" aria-labelledby="reprendre-titre" hidden>
-          <span class="pastille lab"><svg class="ico petit-ico" aria-hidden="true"><use href="#i-lecture"/></svg><span id="reprendre-titre" data-i18n="reprendreTitre"></span></span>
-          <div id="reprendre-contenu" class="reprendre-contenu"></div>
-        </section>
-        <!-- Travail donné par les professeurs (ADR 0030 §9) : visible seulement pour un élève qui a des activités. -->
-        <section class="carte activites-eleve" id="activites-eleve" aria-labelledby="activites-eleve-titre" hidden>
-          <h3 id="activites-eleve-titre" data-i18n="actEleveTitre"></h3>
-          <ul id="activites-eleve-liste" class="prof-invitations"></ul>
-        </section>
-        <section class="carte suggestion" id="suggestion" aria-labelledby="suggestion-titre">
-          <div class="suggestion-entete">
-            <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-boussole"/></svg></span>
-            <h3 id="suggestion-titre" data-i18n="suggestionTitre"></h3>
+        <div class="accueil-espaces">
+          <!-- Cartes de rôle : l'Espace famille pour un parent, le suivi de classe pour un professeur. -->
+          <section class="carte carte-role" id="accueil-famille" data-espace-carte="famille" aria-labelledby="accueil-famille-titre" hidden>
+            <h3 id="accueil-famille-titre" data-i18n="accueilFamilleTitre"></h3>
+            <p class="doux" data-i18n="accueilFamilleTexte"></p>
+            <button type="button" class="bouton" data-nav="espace-famille" data-i18n="accueilFamilleBouton"></button>
+          </section>
+          <section class="carte carte-role" id="accueil-prof" data-espace-carte="professeur" aria-labelledby="accueil-prof-titre" hidden>
+            <h3 id="accueil-prof-titre" data-i18n="accueilProfTitre"></h3>
+            <p class="doux" data-i18n="accueilProfTexte"></p>
+            <button type="button" class="bouton" data-nav="classes" data-i18n="navClasses"></button>
+          </section>
+          <div class="accueil-suivi">
+            <section class="carte reprendre" id="reprendre" aria-labelledby="reprendre-titre" hidden>
+              <span class="pastille lab"><svg class="ico petit-ico" aria-hidden="true"><use href="#i-lecture"/></svg><span id="reprendre-titre" data-i18n="reprendreTitre"></span></span>
+              <div id="reprendre-contenu" class="reprendre-contenu"></div>
+            </section>
+            <!-- Travail donné par les professeurs (ADR 0030 §9) : visible seulement pour un élève qui a des activités. -->
+            <section class="carte activites-eleve" id="activites-eleve" aria-labelledby="activites-eleve-titre" hidden>
+              <h3 id="activites-eleve-titre" data-i18n="actEleveTitre"></h3>
+              <ul id="activites-eleve-liste" class="prof-invitations"></ul>
+            </section>
+            <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
+              <h3 id="chiffres-accueil-titre" class="visuellement-cache" data-i18n="accueilChiffresTitre"></h3>
+              <dl class="compteurs">
+                <div class="compteur"><dt data-i18n="accueilXp"></dt><dd id="accueil-xp"></dd><span class="doux petit" id="accueil-xp-aide"></span></div>
+                <div class="compteur"><dt data-i18n="accueilNotions"></dt><dd id="accueil-notions"></dd><span class="doux petit" id="accueil-notions-aide"></span></div>
+                <div class="compteur"><dt data-i18n="accueilSerie"></dt><dd id="accueil-serie"></dd><span class="doux petit" id="accueil-serie-aide"></span></div>
+              </dl>
+            </section>
+            <section class="carte accueil-indicateurs" id="accueil-indicateurs" aria-labelledby="accueil-indicateurs-titre" hidden>
+              <h3 id="accueil-indicateurs-titre" data-i18n="accueilIndicateursTitre"></h3>
+              <dl class="stats stats-accueil">
+                <div><dt data-i18n="kpiXp30Jours"></dt><dd id="accueil-xp-30-jours"></dd></div>
+                <div><dt data-i18n="kpiJoursActifs30Jours"></dt><dd id="accueil-jours-actifs-30-jours"></dd></div>
+                <div><dt data-i18n="kpiMeilleureJournee30Jours"></dt><dd id="accueil-meilleure-journee-30-jours"></dd></div>
+              </dl>
+            </section>
           </div>
-          <div id="suggestion-contenu" class="suggestion-contenu"></div>
-        </section>
-        <div class="entrees-accueil">
-          <button type="button" class="carte entree" data-nav="education">
-            <span class="entree-ico" aria-hidden="true"><svg class="ico"><use href="#i-livre"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="accueilExplorerNotions"></strong><span class="doux" id="entree-education"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-          <button type="button" class="carte entree" data-nav="jeux">
-            <span class="entree-ico jeux" aria-hidden="true"><svg class="ico"><use href="#i-jeu"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="accueilJouer"></strong><span class="doux" id="entree-jeux"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-          <button type="button" class="carte entree" data-nav="labs">
-            <span class="entree-ico labs" aria-hidden="true"><svg class="ico"><use href="#i-fiole"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="accueilEssayerLab"></strong><span class="doux" data-i18n="entreeLabsAide"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
-          <button type="button" class="carte entree" data-nav="defi">
-            <span class="entree-ico defi" aria-hidden="true"><svg class="ico"><use href="#i-eclair"/></svg></span>
-            <span class="entree-textes"><strong data-i18n="accueilFaireDefi"></strong><span class="doux" data-i18n="entreeDefiAide"></span></span>
-            <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
-          </button>
         </div>
-        <section class="entree-discussions" id="entree-discussions" aria-labelledby="entree-discussions-titre">
-          <div class="entree-discussions-textes">
-            <h3 id="entree-discussions-titre" data-i18n="accueilBesoinAide"></h3>
-            <p class="doux" data-i18n="discussionsAccroche"></p>
+        <div class="accueil-activites">
+          <section class="carte suggestion" id="suggestion" aria-labelledby="suggestion-titre">
+            <div class="suggestion-entete">
+              <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-boussole"/></svg></span>
+              <h3 id="suggestion-titre" data-i18n="suggestionTitre"></h3>
+            </div>
+            <div id="suggestion-contenu" class="suggestion-contenu"></div>
+          </section>
+          <div class="entrees-accueil">
+            <button type="button" class="carte entree" data-nav="education">
+              <span class="entree-ico" aria-hidden="true"><svg class="ico"><use href="#i-livre"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilExplorerNotions"></strong><span class="doux" id="entree-education"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+            <button type="button" class="carte entree" data-nav="jeux">
+              <span class="entree-ico jeux" aria-hidden="true"><svg class="ico"><use href="#i-jeu"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilJouer"></strong><span class="doux" id="entree-jeux"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+            <button type="button" class="carte entree" data-nav="labs">
+              <span class="entree-ico labs" aria-hidden="true"><svg class="ico"><use href="#i-fiole"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilEssayerLab"></strong><span class="doux" data-i18n="entreeLabsAide"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+            <button type="button" class="carte entree" data-nav="defi">
+              <span class="entree-ico defi" aria-hidden="true"><svg class="ico"><use href="#i-eclair"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilFaireDefi"></strong><span class="doux" data-i18n="entreeDefiAide"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
           </div>
-          <button type="button" class="secondaire" data-nav="conversations" id="ouvrir-discussions" data-i18n="discussionsOuvrir"></button>
-        </section>
-        <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
-          <h3 id="chiffres-accueil-titre" class="visuellement-cache" data-i18n="accueilChiffresTitre"></h3>
-          <dl class="compteurs">
-            <div class="compteur"><dt data-i18n="accueilXp"></dt><dd id="accueil-xp"></dd><span class="doux petit" id="accueil-xp-aide"></span></div>
-            <div class="compteur"><dt data-i18n="accueilNotions"></dt><dd id="accueil-notions"></dd><span class="doux petit" id="accueil-notions-aide"></span></div>
-            <div class="compteur"><dt data-i18n="accueilSerie"></dt><dd id="accueil-serie"></dd><span class="doux petit" id="accueil-serie-aide"></span></div>
-          </dl>
-        </section>
-        <section class="carte journal-accueil" id="journal-accueil" aria-labelledby="journal-titre" hidden>
-          <h3 id="journal-titre" data-i18n="journalTitre"></h3>
-          <ul id="journal-liste" class="journal-liste"></ul>
-          <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="journalVoirTout"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
-        </section>
+          <section class="entree-discussions" id="entree-discussions" aria-labelledby="entree-discussions-titre">
+            <div class="entree-discussions-textes">
+              <h3 id="entree-discussions-titre" data-i18n="accueilBesoinAide"></h3>
+              <p class="doux" data-i18n="discussionsAccroche"></p>
+            </div>
+            <button type="button" class="secondaire" data-nav="conversations" id="ouvrir-discussions" data-i18n="discussionsOuvrir"></button>
+          </section>
+        </div>
+        <div class="accueil-progression">
+          <section class="carte journal-accueil" id="journal-accueil" aria-labelledby="journal-titre" hidden>
+            <h3 id="journal-titre" data-i18n="journalTitre"></h3>
+            <ul id="journal-liste" class="journal-liste"></ul>
+            <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="journalVoirTout"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+          </section>
+          <!-- Mon cap (ADR 0048) : expéditions, test ou plan de positionnement en cours, défi du jour. -->
+          <section class="carte mon-cap" id="mon-cap" aria-labelledby="mon-cap-titre" hidden>
+            <h3 id="mon-cap-titre" data-i18n="monCapTitre"></h3>
+            <ul id="mon-cap-liste" class="mon-cap-liste"></ul>
+          </section>
+        </div>
         <!-- Pilotés depuis le back-office (ADR 0026) : contenus mis en avant et parcours publiés. Masqués s'il n'y en a pas. -->
         <section class="carte a-la-une" id="a-la-une" aria-labelledby="une-titre" hidden>
           <h3 id="une-titre" data-i18n="uneTitre"></h3>
@@ -234,11 +254,6 @@
               <button type="button" class="secondaire" id="boussole-plus-tard" data-i18n="boussolePlusTard"></button>
             </div>
           </form>
-        </section>
-        <!-- Mon cap (ADR 0048) : expéditions, test ou plan de positionnement en cours, défi du jour, réunis en un endroit. -->
-        <section class="carte mon-cap" id="mon-cap" aria-labelledby="mon-cap-titre" hidden>
-          <h3 id="mon-cap-titre" data-i18n="monCapTitre"></h3>
-          <ul id="mon-cap-liste" class="mon-cap-liste"></ul>
         </section>
         <section class="carte parcours" id="parcours" aria-labelledby="parcours-titre" hidden>
           <h3 id="parcours-titre" data-i18n="parcoursTitre"></h3>
@@ -588,6 +603,7 @@
         <button type="button" class="lien" data-nav="apropos" data-i18n="navAPropos"></button>
         <button type="button" id="ouvrir-signalement" class="lien" data-i18n="signaler"></button>
         <button type="button" class="lien" data-audience-gerer data-i18n="audienceGerer" hidden></button>
+        <span class="pied-version" id="version-site"></span>
       </footer>
     </div>
   </main>

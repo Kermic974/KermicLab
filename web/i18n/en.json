@@ -1730,6 +1730,7 @@
   "abonnementIndisponible": "This plan is no longer offered. Reload the page.",
   "monEspace": "My space",
   "accueilChiffresTitre": "Your progress at a glance",
+  "accueilIndicateursTitre": "Your last 30 days",
   "accueilXp": "XP",
   "accueilXpAide": "Level {n} · {reste} XP to go",
   "accueilNotions": "Topics explored",
