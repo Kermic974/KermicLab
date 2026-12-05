@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
-    "jose": "6.2.18",
+    "jose": "6.2.19",
     "parse5": "8.1.1"
   },
   "devDependencies": {
