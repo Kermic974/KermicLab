@@ -27,6 +27,7 @@ import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 import { versionnerModules } from "./lib/versions-modules.mjs";
+import { FICHIER_RELEVE_PUBLIC, releverPerimetrePublic } from "./lib/releve-perimetre-public.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const optionRecette = process.argv.slice(2).find(arg => arg === "--recette-s7-s10" || arg.startsWith("--recette-s7-s10="));
@@ -311,6 +312,9 @@ for (const lab of labos) {
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
+
+const relevePerimetre = await releverPerimetrePublic({ racine, catalogue, sources, labos });
+await writeFile(`${racine}${FICHIER_RELEVE_PUBLIC}`, `${JSON.stringify(relevePerimetre, null, 2)}\n`);
 
 console.log(`Catalogue : ${catalogue.index.maquettes.map((m) => `${m.id}@${m.version}`).join(", ")}`);
 const referentiel = indicateurReferentiel(catalogue.index.maquettes);
