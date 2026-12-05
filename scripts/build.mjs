@@ -29,6 +29,13 @@ import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 import { versionnerModules } from "./lib/versions-modules.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
+const optionRecette = process.argv.slice(2).find(arg => arg === "--recette-s7-s10" || arg.startsWith("--recette-s7-s10="));
+const origineRecette = optionRecette ? URL.parse(optionRecette.slice("--recette-s7-s10=".length)) : null;
+if (optionRecette && (!origineRecette || origineRecette.protocol !== "https:" || origineRecette.href !== `${origineRecette.origin}/` ||
+    ["kermiclab.online", "www.kermiclab.online", "kermiclab.pages.dev", "kermiclab-api.kermic.workers.dev"].includes(origineRecette.hostname))) {
+  throw new Error("Une origine HTTPS de recette distincte est requise pour --recette-s7-s10.");
+}
+const recetteS7S10 = origineRecette !== null;
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
 const labos = await lireLabosPublies(racine);
 for (const fiche of await synchroniserProjectionV0(racine, { ecrire: true })) console.log("Projection S4 mise à jour : " + fiche);
@@ -56,10 +63,13 @@ await writeFile(`${racine}dist/progression-jeux.js`,
   `${await readFile(`${racine}gabarit/jeux/progression.js`, "utf8")}\nexport { ProgressionJeux };\n`);
 for (const fichier of (await readdir(`${racine}dist`)).filter((f) => f.endsWith(".html"))) {
   const chemin = `${racine}dist/${fichier}`;
-  const html = (await readFile(chemin, "utf8")).replace(
+  let html = (await readFile(chemin, "utf8")).replace(
     '<span class="pied-version" id="version-site"></span>',
     `<span class="pied-version" id="version-site">v${version}</span>`
   );
+  if (recetteS7S10) {
+    html = html.replace(/<script\b[^>]*\bsrc="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"[^>]*>\s*<\/script>/g, "");
+  }
   await writeFile(chemin, ajouterBoiteIdees(html, { page: fichier, version, externe: true }));
 }
 await ecrireContenus(`${racine}dist/contenus`, [`${racine}catalogue`, `${racine}catalogue-prive`], catalogue.index);
@@ -233,20 +243,23 @@ await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
 }
 // Le chat (Pages) appelle l'API du Worker kermiclab-api ; KERMICLAB_API_URL permet de pointer ailleurs (CI, local).
 const API_PAR_DEFAUT = "https://kermiclab-api.kermic.workers.dev";
-const apiUrl = (process.env.KERMICLAB_API_URL ?? API_PAR_DEFAUT).replace(/\/$/, "");
+const apiUrl = recetteS7S10 ? "" : (process.env.KERMICLAB_API_URL ?? API_PAR_DEFAUT).replace(/\/$/, "");
 const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", "")).sort();
 // Google Analytics 4, soumis au consentement (ADR 0027, web/audience.js). L'identifiant de mesure est public.
 // KERMICLAB_GA_ID permet d'en changer ; vide, la mesure est désactivée (ni bandeau, ni origine Google dans la CSP).
 const GA_PAR_DEFAUT = "G-7ZGW294NN8";
-const mesureGoogle = (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
+const mesureGoogle = recetteS7S10 ? "" : (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
 if (mesureGoogle && !/^G-[A-Z0-9]{6,12}$/.test(mesureGoogle)) throw new Error(`KERMICLAB_GA_ID invalide : « ${mesureGoogle} » (attendu : G-XXXXXXXXXX)`);
-await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: true, mesureGoogle }, null, 2)}\n`);
+await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: !recetteS7S10, mesureGoogle }, null, 2)}\n`);
 const apiOrigine = apiUrl ? ` ${new URL(apiUrl).origin}` : "";
+const insights = recetteS7S10 ? { script: "", connect: "" } : {
+  script: " https://static.cloudflareinsights.com", connect: " https://cloudflareinsights.com"
+};
 const ga = mesureGoogle
   ? { script: " https://*.googletagmanager.com", img: " https://*.google-analytics.com https://*.googletagmanager.com", connect: " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" }
   : { script: "", img: "", connect: "" };
 await writeFile(`${racine}dist/_headers`, `/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com${ga.script}; style-src 'self'; img-src 'self' data:${ga.img}; connect-src 'self'${apiOrigine} https://cloudflareinsights.com${ga.connect}; frame-src 'self'${apiOrigine}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'${insights.script}${ga.script}; style-src 'self'; img-src 'self' data:${ga.img}; connect-src 'self'${apiOrigine}${insights.connect}${ga.connect}; frame-src 'self'${apiOrigine}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -273,8 +286,8 @@ await writeFile(`${racine}dist/_redirects`, ["/dashboard/* / 301", "/dashboard /
 // Écrits avant la génération SEO pour recevoir l'adresse canonique et figurer dans le sitemap.
 const sourceRemediation = `${racine}Sample/lab/remediation-tdah.html`;
 const avantRemediation = await readFile(sourceRemediation, "utf8");
-const apresRemediation = await lierReferencesRemediation(avantRemediation, racine, apiUrl);
-if (avantRemediation !== apresRemediation) await writeFile(sourceRemediation, apresRemediation);
+const apresRemediation = await lierReferencesRemediation(avantRemediation, racine, origineRecette?.origin ?? apiUrl);
+if (!recetteS7S10 && avantRemediation !== apresRemediation) await writeFile(sourceRemediation, apresRemediation);
 // Repères éditoriaux publics, embarqués au build pour rester lisibles hors ligne.
 const reperesPetitsPas = await Promise.all(["problemes-a-etapes-cm", "algorithmes-programmation-cm"].map(async id => {
   const notion = catalogue.index.maquettes.find(notion => notion.id === id);
@@ -287,9 +300,9 @@ for (const lab of labos) {
   const dossier = `${racine}dist/${lab.chemin}`;
   await mkdir(dossier, { recursive: true });
   const fichier = `${racine}${lab.source}`;
-  const source = lab.id === "cercle" ? index : await readFile(fichier, "utf8");
+  const source = lab.id === "cercle" ? index : lab.id === "remediation-tdah" ? apresRemediation : await readFile(fichier, "utf8");
   const autonome = appliquerCsp(source, { styles: lab.id === "cercle" });
-  if (source !== autonome) await writeFile(fichier, autonome);
+  if (source !== autonome && !(recetteS7S10 && lab.id === "remediation-tdah")) await writeFile(fichier, autonome);
   const page = lab.id === "remediation-tdah"
     ? autonome.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
     : autonome;

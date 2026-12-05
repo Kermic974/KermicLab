@@ -24,6 +24,8 @@ Les liaisons D1 du Worker de production et des deux Workers de recette sont dist
 
 ## Scénarios de recette
 
+Le build local `npm run build -- --recette-s7-s10=https://recette.example.invalid` prépare le site pour appeler son API à la même origine. Fournir l'origine HTTPS exacte de recette pour les liens absolus des maquettes. Le build retire le script de mesure Cloudflare du HTML construit, désactive Google Analytics et masque le sélecteur temporaire de rôles. Utiliser un checkout dédié pour séparer son `dist/` de celui du déploiement ordinaire. Le Worker, les bindings et la protection Access font partie de la qualification distante.
+
 | Palier | Cas minimaux sur la cible privée | Preuve attendue avant le palier suivant |
 | --- | --- | --- |
 | S7 | Réponses correctes, erronées, absentes et indéterminées, feedback issu de la source, aide, tâche paramétrique, revue humaine, identités V0, clavier et mobile. | Couverture du corpus public, références et versions exactes, parité avec les pages, journal sans réponse brute. |

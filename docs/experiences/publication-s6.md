@@ -52,6 +52,8 @@ Ce relevé n'atteste aucune exclusion unitaire. Les inventaires signalent les ag
 
 ## Raccordement restant à livrer
 
+Après synchronisation avec `fe32052b`, le rapprochement avec l'annexe historique accepte 78 candidats JSON sans fermeture et refuse les 84 rattachés aux trois sources révisées (Pythagore, ADN et lab solaire). Ce refus protège la preuve figée. L'évolution approuvée des sources sur `main` doit faire l'objet d'un nouveau rapprochement documenté avant leur export.
+
 Les correspondances historiques, les diagnostics S5, le manifeste de publication et le branchement au build restent requis. Le rapport et les Map doivent provenir du même snapshot contrôlé du dépôt. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles et invariants de composition ou de variante.
 
 L'export public reste soumis aux adoptions et justifications applicables. La portée du contrôle de couverture s'arrête aux six inventaires du pilote sur cette révision. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.

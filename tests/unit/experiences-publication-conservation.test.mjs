@@ -47,19 +47,34 @@ test("conservation publication : adoption de fermeture et assemblage sont deux c
   await assert.rejects(creerVerificateurConservationPublication({ revisionHistorique: revision, lecteur: x.lecteur, verifierAssemblage: async () => true })(appel), /adoptée/);
 });
 
-test("conservation publication : 162 candidats JSON et solaires rapprochés des vraies archives", async () => {
+test("conservation publication : l'annexe historique refuse les trois sources révisées sur main", async () => {
   const root = new URL("../../", import.meta.url), cwd = fileURLToPath(root);
   const perimetre = JSON.parse(await readFile(new URL("experiences/perimetre-migration-v1.json", root), "utf8"));
   const lecteur = creerLecteurPreuvesPublication(cwd), verifier = creerVerificateurConservationPublication({ revisionHistorique: perimetre.sourceRevision, lecteur });
-  const noms = await readdir(new URL("experiences/objets/pilote/", root)); let nombre = 0;
+  const noms = await readdir(new URL("experiences/objets/pilote/", root));
+  const sourcesRevisees = new Map([
+    ["pythagore", "catalogue/pythagore/fiche.md"],
+    ["adn-et-division-cellulaire", "catalogue/adn-et-division-cellulaire/fiche.md"],
+    ["systeme-solaire", "Sample/lab/systeme-solaire.html"]
+  ]);
+  const refus = new Map();
+  let compatibles = 0;
   for (const nom of noms.filter(n => n.endsWith(".json"))) {
     const objet = JSON.parse(await readFile(new URL("experiences/objets/pilote/" + nom, root), "utf8"));
     if (objet.sourceClosure) continue;
     const entree = perimetre.entries.find(e => e.id === objet.provenance.migration.slug);
-    assert.equal(await verifier({ objet, entreeHistorique: entree, fermeture: null }), true, objet.id);
-    nombre++;
+    const resultat = verifier({ objet, entreeHistorique: entree, fermeture: null });
+    const revue = sourcesRevisees.get(entree.id);
+    if (revue) {
+      await assert.rejects(resultat, { message: "Compatibilité S6 : contenu ou règle modifiés : " + revue }, objet.id);
+      refus.set(entree.id, (refus.get(entree.id) ?? 0) + 1);
+    } else {
+      assert.equal(await resultat, true, objet.id);
+      compatibles++;
+    }
   }
-  assert.equal(nombre, 162);
+  assert.equal(compatibles, 78);
+  assert.deepEqual(Object.fromEntries(refus), { pythagore: 23, "adn-et-division-cellulaire": 15, "systeme-solaire": 46 });
 });
 
 test("conservation publication : raccordements bornés des pages réelles, aucune règle modifiée masquée", async () => {
