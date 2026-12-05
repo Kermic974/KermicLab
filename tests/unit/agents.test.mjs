@@ -124,5 +124,6 @@ test("suggestions, mention en cours et insertion", () => {
   assert.equal(mentionEnCours("jean@ex", 7), null);
   assert.equal(mentionEnCours("Bonjour", 7), null);
   assert.deepEqual(insererMention("Bonjour @ma suite", 11, "maths"), { texte: "Bonjour @maths suite", curseur: 15 });
+  assert.deepEqual(insererMention("@ma, une question", 3, "maths"), { texte: "@maths, une question", curseur: 6 });
   assert.deepEqual(insererMention("", 0, "lia"), { texte: "@lia ", curseur: 5 });
 });
