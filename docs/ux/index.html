@@ -49,8 +49,8 @@
     <nav aria-label="Fichiers de l'atelier"><a href="index.html">Site et parcours principal</a><a href="notion.html">Page de notion</a><a href="cercle.html">Application cercle</a><a href="jeux.html">Les neuf jeux</a><a href="editorial.html">Pages annexes</a><a href="inventaire.html">Inventaire des écrans</a></nav>
 <!-- ux:suivi:debut -->
 <aside data-suivi-ux style="border:1px dashed #777;padding:1rem;margin:1rem 0;background:#eee;overflow-wrap:anywhere">
-  <strong>Squelette v1.149.6 · 2026-12-05</strong>
-  <p>Référence source : <a href="https://github.com/Kermic974/KermicLab/tree/ade27b692e7a2033b3617f51f21ec49e2547fa9c" target="_blank" rel="noopener noreferrer" data-lien-actif>ade27b6</a>.
+  <strong>Squelette v1.149.7 · 2026-12-05</strong>
+  <p>Référence source : <a href="https://github.com/Kermic974/KermicLab/tree/2c61044dcb0f839f60091eb7176d04290aa2046d" target="_blank" rel="noopener noreferrer" data-lien-actif>2c61044</a>.
   <a href="https://github.com/Kermic974/KermicLab/commits/main/web" target="_blank" rel="noopener noreferrer" data-lien-actif>Historique des sources</a> · <a href="https://github.com/Kermic974/KermicLab/blob/main/docs/ux/index.html" target="_blank" rel="noopener noreferrer" data-lien-actif>Dernier squelette sur main</a></p>
   <details><summary>Comparer avec les vues actives et les sources</summary>
     <p>Les liens ouvrent le site dans un nouvel onglet, uniquement sur clic. Ils suivent les vues actives, pas une version déployée certifiée. Un dialogue sans URL directe nécessite l'action indiquée. Aucun compte masqué n'est ouvert artificiellement.</p>
@@ -85,7 +85,7 @@
 <li><a href="#backoffice">Squelette</a> ↔ <a href="https://kermiclab.online/admin/" target="_blank" rel="noopener noreferrer" data-lien-actif>Back-office : accès par clé partagée (ADR 0026)</a></li>
 <li><a href="#labo-admin">Squelette</a> ↔ <a href="https://kermiclab.online/admin/#labos" target="_blank" rel="noopener noreferrer" data-lien-actif>Import HTML autonome, défi, aperçu et publication (ADR 0052)</a></li></ul>
     <p>Sources liées : <a href="https://github.com/Kermic974/KermicLab/tree/main/web" target="_blank" rel="noopener noreferrer" data-lien-actif>web</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/catalogue" target="_blank" rel="noopener noreferrer" data-lien-actif>catalogue</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/gabarit/jeux/trophees.js" target="_blank" rel="noopener noreferrer" data-lien-actif>gabarit/jeux/trophees.js</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/scripts/lib/trophees.mjs" target="_blank" rel="noopener noreferrer" data-lien-actif>scripts/lib/trophees.mjs</a> · <a href="https://github.com/Kermic974/KermicLab/tree/main/scripts/roadmap.mjs" target="_blank" rel="noopener noreferrer" data-lien-actif>scripts/roadmap.mjs</a></p>
-    <p>Empreinte des sources : <code>e7da173d370f9ea9f29a64949eb242e4a28845d0b08c5a90bde1656afe05bab8</code><br>Empreinte du squelette hors cartouche : <code>7762052ee063e562877f9f0f85ddc7c3115034cc0404b92bf90f617fe1bef330</code></p>
+    <p>Empreinte des sources : <code>e35dff7c914561909b1b8046918a117ece0e8d666ffcd35f3d12720923a2a470</code><br>Empreinte du squelette hors cartouche : <code>204af22b70b8068f72a7814d14452bf19d3dee7391bec8f4537f2b6d6f2de904</code></p>
     <p>Registre et journal : docs/ux/suivi.json. Mise à jour : <code>node scripts/ux-suivi.mjs --version=X.Y.Z</code>. Contrôle sans modification : <code>node scripts/ux-suivi.mjs --check</code>.</p>
   </details>
 </aside>
@@ -242,14 +242,21 @@
       </section>
       <section class="ecran" id="conversations" data-ecran="conversations" data-vue-active="conversations" data-source="web/index.html:conversations">
         <span class="repere">S07c · Discussions (#conversations, entrée « Discussions » de la navigation)</span><p>Lia et l'équipe</p><h2>Discussions</h2><a href="#accueil">Accueil</a>
-        <article class="carte" data-source="web/index.html:hub-lia"><h3>Ton équipe disponible</h3><p>Lia · Mehdi · Clara · Conseiller accessibilité · Projets interdisciplinaires · Tuteur des labs · Les professeurs</p><p class="note">Une puce insère la mention (@metiers…) en tête de la question. Seuls les agents conversationnels actifs apparaissent (ADR 0050 §8).</p></article>
         <div class="grille">
           <article class="carte" data-source="web/index.html:messagerie-fils">
-            <h3>Mes conversations</h3>
-            <p class="note">Sur ordinateur, la carte est à gauche du chat, sous l'équipe disponible. Sur mobile, la liste s'ouvre dans une vue dédiée. Fils (avatar, nom de l'agent, dernier message, « n messages · date »), fil choisi à droite (avatar et nom par message, « Continuer », « Effacer ce fil » avec confirmation), sous chaque réponse « D'où vient cette réponse ? » (agent, date, type, sources citées, mentions, agents consultés, Modérateur, modèle d'IA ou « Aucun : réponse tirée des pages », consignes, données masquées, échanges restants). Bloc « Mes données de conversation » : stockage sur l'appareil, conditions v2, « Exporter le journal », « Effacer toutes mes conversations », case de synchronisation. Vide : « Aucune conversation pour l'instant » et « Parler à Lia ».</p>
+            <h3>Discussions</h3>
+            <p>+ Nouvelle conversation · Épinglées · Récentes</p>
+            <p class="note">La liste de gauche montre Lia sous « Épinglées » et les autres fils sous « Récentes ». Chaque fil affiche l’avatar, le nom de l’agent, l’aperçu du dernier message et sa date. Sur mobile, « Mes conversations » ramène à cette liste. « Mes données de conversation » regroupe l’export, l’effacement et la synchronisation consentie. Sans historique, la liste affiche « Aucun fil pour l’instant ».</p>
+            <details data-source="web/index.html:hub-lia"><summary>Ton équipe disponible</summary><p>Lia · Mehdi · Clara · Conseiller accessibilité · Projets interdisciplinaires · Tuteur des labs · Les professeurs. Choisir un agent ouvre son échange immersif. Choisir le groupe des professeurs insère sa mention dans la saisie.</p></details>
           </article>
           <div>
-            <article class="carte" data-source="web/index.html:question-accueil"><h3>Qu'est-ce que tu veux comprendre aujourd'hui ?</h3><p>Messages du fil · Historique et sources</p><p>C'est quoi le sinus ? · autres questions d'exemple du catalogue</p><label>Ex. : c'est quoi le sinus ?<input disabled></label><a class="bouton" href="#conversation">Envoyer</a><p class="note">La saisie reste sous les messages. Sur mobile, « Mes conversations » ramène à la liste des fils. Le panneau flottant est réservé aux autres écrans.</p></article>
+            <article class="carte" data-source="web/index.html:question-accueil">
+              <h3>Lia et les agents</h3>
+              <p>Échange · Ressources</p>
+              <p>L’onglet Échange présente les messages, l’historique, les suggestions et la saisie. « D’où vient cette réponse ? » garde les détails sous chaque réponse. L’onglet Ressources regroupe les sources citées dans le fil.</p>
+              <label>Ex. : c'est quoi le sinus ?<input disabled></label><span aria-label="Mentionner un agent">@</span> <a class="bouton" href="#conversation">Envoyer</a>
+              <p class="note">Le bouton @ ou la saisie de @ ouvre la liste des agents et groupes au curseur. Les mentions reconnues ressortent dans les messages.</p>
+            </article>
             <article class="carte" data-source="web/index.html:agent-immersif"><h3>Clara — conseillère d'orientation</h3><p>Portrait, rôle, accroche ; suggestions « Qui es-tu ? », « Je ne sais pas quoi faire plus tard »… ; « Quitter l'échange ».</p><p class="note">Mode immersif (ADR 0050 §9) : ouvert depuis l'équipe disponible ou « Continuer » d'un fil ; saisie « Écris à Clara… » préfixée de sa mention ; « Clara écrit… » pendant l'attente. « Qui es-tu ? » reçoit la fiche de l'agent sans modèle. Sans IA possible, la note dit pourquoi (IA désactivée, connexion, offre, quota) avec un bouton vers l'écran qui règle.</p></article>
           </div>
         </div>
