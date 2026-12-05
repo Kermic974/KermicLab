@@ -26,6 +26,8 @@ Les lots restent vérifiables par des commits et des preuves distincts dans la m
 
 La PR doit fournir un moyen de déclencher et vérifier les quatre mises en service sur le même SHA fusionné, dans l'ordre S7 → S8 → S9 → S10. Au déploiement, chaque série attend son activation. Le passage au palier suivant exige la preuve de production du précédent et la revue applicable. Le retour à un palier antérieur doit être vérifié avec les données et formats déjà servis. Le workflow actuel doit être adapté et testé pour ce déroulement.
 
+Le [relevé de préproduction](preproduction-s7-s10.md) établit l'état de Pages, du Worker et des recettes privées existantes. Il détaille les liaisons à isoler, les preuves à associer aux artefacts, les migrations et les vérifications par série.
+
 ## Dépendance S6
 
 Le suivi [#384](https://github.com/Kermic974/KermicLab/issues/384) reste ouvert. #426 adopte les cibles et l'annexe de migration ; elle n'exporte pas les expériences. S7-A et les fixtures synthétiques S7-B peuvent avancer sur les contrats S6 adoptés. Le pilote, les ancres et mappings S6 sont requis avant S7-C ; l'ensemble du périmètre S6 doit être qualifié pour clôturer S7. Une dépendance manquante est traitée explicitement dans son chantier, sans prétendre que le nouveau moteur suffit à livrer le corpus.
