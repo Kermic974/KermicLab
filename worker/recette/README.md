@@ -16,7 +16,7 @@ La recette lit les versions de la préproduction en lecture seule. Elle n'écrit
 |---|---|
 | `manifeste.json` | Version importée, empreinte du module d'origine, commit de base, empreinte de chaque partie et de chaque ressource. |
 | `recette.js` | Code de recette lisible : comptes fictifs, API de recette (agenda, relectures, programme, vue scolaire, offres), raccordement de Lia. |
-| `ressources/` | Ressources propres à la recette : maquette `/maquette-parcours`, pages des comptes fictifs, `config.json`. Un chemin servi sans extension est rangé sous `<chemin>/index.html`. |
+| `ressources/` | Ressources propres à la recette : maquette `/maquette-parcours`, pages des comptes fictifs, `config.json`. Un chemin servi sans extension est rangé sous `<chemin>/index.html`. Les images et polices (captures du guide de parcours) sont versionnées telles quelles, sans marqueurs : le manifeste les note `binaire: true`. |
 | `generated/application.js.fragment` | Application groupée et minifiée, construite depuis le dépôt (commit de base du manifeste). Fichier généré, à ne pas modifier. |
 | `generated/colle.js.fragment` | Colle minifiée : métadonnées, hôte attendu, IA simulée, point d'entrée et contrôle de l'identité Access. Fichier généré. |
 | `importer.mjs`, `construire.mjs` | Import d'une version de la préproduction et construction du module déployable. |
@@ -64,7 +64,7 @@ Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab
 
 ## Versions importées
 
-Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les 264 ressources décompressées.
+Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les ressources décompressées (279 au lot 13).
 
 | Version de préproduction | Empreinte | Contenu | Commit d'import |
 |---|---|---|---|
@@ -81,6 +81,7 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `31513fbc` | `986f0387…` | Lot 10 : suivi parental en semaines et vacances, suivi du temps dans Famille et Bureau | `0d63f4b3` |
 | `3939994c` | `2ffc60f3…` | Lot 11 : notions évaluables fournies par le serveur, validation de l'intitulé, accès direct au travail depuis le planning | `0bb1e8b0` |
 | `37dde3c5` | `1a6f495f…` | Lot 12 : affichage mobile et texte à 200 % de l'agenda | `32658685` |
+| `7773d4cf` | `c73be2ca…` | Lot 13 : Ma progression, Défi express du jour, guide de parcours illustré (dix captures), table additive `maquette_recette_progression_defis` | `35f516bf` |
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
