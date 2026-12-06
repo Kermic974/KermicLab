@@ -873,7 +873,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/programme-parent","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/programme-parent","GET /maquette/agenda-temps-metier-demo","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","GET /maquette/positionnement-metier-demo","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -1168,8 +1168,8 @@ const recetteConnexion=(()=>{
    else if(view==="agenda"){
     const [model,agendaDoc,programmeData]=await Promise.all([portfolio(),request("/maquette/agenda"),
      hasProgramme?request("/maquette/programme-3e").catch(()=>null):Promise.resolve(null)]);
-    const [planning,journalLayer,progressLayer,parentSchedule]=await Promise.all([globalThis.planningCommun.lire(request,id),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null),model?.role==="parent"?request("/maquette/programme-parent").catch(()=>null):null]);
-    const applyProgramme=agenda(model,agendaDoc,programmeData,{...planning,journalLayer,progressLayer,parentSchedule,
+    const [planning,journalLayer,progressLayer,parentSchedule,tempsMetier]=await Promise.all([globalThis.planningCommun.lire(request,id),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null),model?.role==="parent"?request("/maquette/programme-parent").catch(()=>null):null,["parent-foyer-a","parent-foyer-b"].includes(id)?request("/maquette/agenda-temps-metier-demo").catch(()=>null):null]);
+    const applyProgramme=agenda(model,agendaDoc,programmeData,{...planning,journalLayer,progressLayer,parentSchedule,tempsMetier,
      changeJournal:async action=>{
       const s=await request("/maquette/journal-agenda","POST",action);
       agendaTracker?.update(s);

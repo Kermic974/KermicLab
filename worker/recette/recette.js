@@ -2216,6 +2216,37 @@ async function positionnementMetierDemo(env,key){
  if(x.source!=="simulation"||x.reference!==100||x.axes?.length!==6||!x.axes.every(a=>typeof a.label==="string"&&typeof a.scenario==="string"&&typeof a.retour==="string"&&Number.isInteger(a.indice)&&a.indice>=0&&a.indice<=125))return personaJson({positionnement:null});
  return personaJson({positionnement:{...x,metier:job}});
 }
+function projeterTempsMetier(rows,catalogue,now=Date.now()){
+ const jour=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"});
+ const heure=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Reunion",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ const events=[];
+ for(const row of rows){
+  const notion=row.notion_id;
+  if(!Object.hasOwn(catalogue.title,notion)||!Object.hasOwn(catalogue.jobs,row.metier_id))continue;
+  const title=catalogue.title[notion]?.[0],job=catalogue.jobs[row.metier_id]?.[0];
+  if(typeof title!=="string"||typeof job!=="string")continue;
+  const consult=Date.parse(row.consulte_le), train=Date.parse(row.entraine_le||"");
+  if(!Number.isFinite(consult)||consult+10*60000>now)continue;
+  const add=(code,label,at,duration)=>{
+   events.push({id:"carriere-demo-"+row.metier_id+"-"+notion+"-"+code,kind:"trace",calque:"personnel",
+    title:label+" · "+title,detail:"Parcours métier · "+job+" · "+duration+" min simulées · Démo",
+    day:jour.format(at),hour:heure.format(at),duration,done:true,notion,metier:row.metier_id,
+    tempsMetierDemo:code});
+  };
+  add("lecture","Consultation",consult,10);
+  if(Number.isFinite(train)&&train>=consult+10*60000&&train+15*60000<=now)add("entrainement","Entraînement",train,15);
+ }
+ return events;
+}
+async function agendaTempsMetierDemo(env,key){
+ const profil=personas[key], jobs={"parent-foyer-a":"infirmier","parent-foyer-b":"ingenieur-logiciel"};
+ if(!profil?.id||!Object.hasOwn(jobs,key)||!mixParentRole(key))return personaJson({evenements:[]});
+ const [res,c]=await Promise.all([
+  env.DB.prepare("SELECT metier_id,notion_id,consulte_le,entraine_le FROM maquette_recette_carnet_traces WHERE compte_id=? AND metier_id=? AND origine='demo-amorcage' ORDER BY consulte_le,notion_id LIMIT 300").bind(profil.id,jobs[key]).all(),
+  carnetReferences()
+ ]);
+ return personaJson({simulation:true,metier:jobs[key],evenements:projeterTempsMetier(res.results||[],c)});
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -2224,6 +2255,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const parentProgramme=["GET /maquette/programme-parent","PUT /maquette/programme-parent"].includes(pair);
   const carnet=["GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers"].includes(pair);
   const posDemo=pair==="GET /maquette/positionnement-metier-demo";
+  const tempsMetier=pair==="GET /maquette/agenda-temps-metier-demo";
   const gestionFamille=["GET /maquette/famille-gestion","PUT /maquette/famille-gestion"].includes(pair);
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
@@ -2242,7 +2274,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -2289,6 +2321,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(parentProgramme)return programmeParentApi(request,env.DB,key).catch(()=>personaJson({erreur:"programme-parent-indisponible"},503));
   if(carnet)return carnetRecette(request,env.DB,personas[key].id);
   if(posDemo)return positionnementMetierDemo(env,key).catch(()=>personaJson({erreur:"positionnement-indisponible"},503));
+  if(tempsMetier)return agendaTempsMetierDemo(env,key).catch(()=>personaJson({erreur:"temps-metier-indisponible"},503));
   if(gestionFamille)return mixParentRole(key)?gestionFamilleRecette(request,env.DB,personas[key].id):personaJson({erreur:"famille-hors-perimetre"},403);
   if(programme)return programmeHandle(request,env,key);
   if(review)return relecturesMaquette(request,env.DB,key);

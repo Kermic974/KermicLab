@@ -618,6 +618,24 @@ function sessionsEffortParent(base,overlays,aujourdhui,sourceDemo,maintenant="23
  }
  return native;
 }
+function syntheseTempsMetier(rows,start,end){
+ const valid=e=>e?.kind==="trace"&&e?.calque==="personnel"&&e.done===true&&typeof e.id==="string"&&typeof e.day==="string"&&
+  (e.tempsMetierDemo==="lecture"&&e.duration===10||e.tempsMetierDemo==="entrainement"&&e.duration===15);
+ const ids=new Set(),stats={minutes:0,lectures:0,exercices:0,jourRecent:null};
+ for(const e of Array.isArray(rows)?rows:[]){
+  if(!valid(e)||ids.has(e.id)||start&&e.day<start||end&&e.day>end)continue;
+  ids.add(e.id);stats.minutes+=e.duration;
+  if(e.tempsMetierDemo==="lecture")stats.lectures++;else stats.exercices++;
+  if(!stats.jourRecent||e.day>stats.jourRecent)stats.jourRecent=e.day;
+ }
+ return stats;
+}
+ function tempsMetierMarkup(a,b){
+  const layer=model().layers, known=layer?.tempsMetier;
+  if(!known?.simulation)return known===null&&["parent-foyer-a","parent-foyer-b"].includes(connected&&recetteConnexion.account)?'<p class="ag-temps-metier" role="status">Le temps du parcours métier n’a pas pu être lu.</p>':"";
+  const x=syntheseTempsMetier(known.evenements,a,b), all=syntheseTempsMetier(known.evenements);
+  return '<aside class="ag-temps-metier" aria-labelledby="titre-ag-temps-metier"><p class="ag-overline">PERSONNEL · HISTORIQUE DÉMO</p><h3 id="titre-ag-temps-metier">Mon temps de parcours métier</h3><p><strong class="ag-temps-valeur">'+enMinutes(x.minutes)+'</strong> sur la période affichée</p><p>'+esc(numLabel(x.lectures,"consultation","consultations")+" · "+numLabel(x.exercices,"entraînement","entraînements"))+'</p><p class="mini">Temps simulé : 10 min par consultation et 15 min par entraînement. Il n’entre pas dans ton objectif de suivi parental.</p><p>Depuis le début du parcours : <b>'+enMinutes(all.minutes)+'</b></p>'+(all.jourRecent?action("ag-open-day","Voir la dernière séance métier",all.jourRecent):"")+'</aside>';
+ }
  function effort(items,sourceDemo=false,sourceParent=false){
   const [a,b]=range(), sessions=items.filter(e=>e.kind==="seance"&&e.day&&e.day>=a&&e.day<=b);
   const completed=sessions.filter(e=>e.done), estimates=sessions.filter(e=>e.duration);
@@ -638,7 +656,7 @@ function sessionsEffortParent(base,overlays,aujourdhui,sourceDemo,maintenant="23
   const goal=model().agendaGoal;
   const goalCopy=goal?'<label for="ag-progress">'+enMinutes(weekActual)+' réalisées sur '+enMinutes(goal)+'</label><progress id="ag-progress" value="'+Math.min(goal,weekActual)+'" max="'+goal+'"></progress>':'<p class="mini">Aucun objectif défini.</p>';
   const tracking='<div class="ag-stats"><div><strong>'+enMinutes(planned)+'</strong><span>Prévues</span></div><div><strong>'+enMinutes(actual)+'</strong><span>Réalisées</span></div><div><strong>'+completed.length+'/'+sessions.length+'</strong><span>Séances faites</span></div></div>'+(estimates.length<sessions.length?'<p class="mini">Les séances sans durée prévue ne comptent pas dans ce total.</p>':'')+summaries+'<hr><h3>Objectif de la semaine</h3><p class="mini">Du '+esc(dateLong(weekStart))+' au '+esc(dateLong(weekEnd))+'.</p>'+(sourceParent&&goal&&model().agendaGoalLabel?'<p class="ag-parent-goal"><strong>Mon objectif :</strong> '+esc(model().agendaGoalLabel)+'</p>':'')+goalCopy+coachCard("Ton rythme cette semaine",weekAdvice,'<a class="secondary" href="#ag-form">Préparer mon prochain petit pas</a>')+'<form class="module-form ag-goal" data-form="schedule-goal"><label class="module-control">Objectif en minutes <input id="ag-goal" type="number" min="0" max="2400" value="'+esc(goal??0)+'" required></label><button class="secondary">Enregistrer</button><p class="mini">0 désactive l’objectif. Le réalisé est saisi quand tu termines une séance.</p></form>';
-  return '<section class="card ag-tools-card" id="ag-effort" aria-labelledby="ag-effort-title"><p class="ag-overline">TEMPS DE TRAVAIL</p><h2 id="ag-effort-title">Suivi de l’effort</h2><p class="mini">Les chiffres couvrent la période de la vue, indépendamment des filtres. '+(sourceParent?'Les créneaux de suivi parental comptent dans le prévu. Le réalisé inclut seulement le temps saisi et les points de suivi du compte Démo déjà enregistrés. Ni les devoirs de l’enfant ni le journal privé ne sont comptés.':sourceDemo?'Les séances de travail à la maison enregistrées dans la Démo sont incluses. Les cours, échéances et temps du journal privé sont comptés à part.':'Les échéances ne sont pas comptées comme des séances.')+'</p>'+tracking+'</section>';
+  return '<section class="card ag-tools-card" id="ag-effort" aria-labelledby="ag-effort-title"><p class="ag-overline">TEMPS DE TRAVAIL</p><h2 id="ag-effort-title">Suivi de l’effort</h2><p class="mini">Les chiffres couvrent la période de la vue, indépendamment des filtres. '+(sourceParent?'Les créneaux de suivi parental comptent dans le prévu. Le réalisé inclut seulement le temps saisi et les points de suivi du compte Démo déjà enregistrés. Ni les devoirs de l’enfant ni le journal privé ne sont comptés.':sourceDemo?'Les séances de travail à la maison enregistrées dans la Démo sont incluses. Les cours, échéances et temps du journal privé sont comptés à part.':'Les échéances ne sont pas comptées comme des séances.')+ '</p>'+tracking+(sourceParent?tempsMetierMarkup(a,b):'')+'</section>';
  }
  function suggestedGuide(kind,notionId){
   if(kind==="atelier")return "tuteur-labs";
@@ -1665,7 +1683,7 @@ const agendaItems=(withDone=false)=>{
  }));
  const extra=state.layers||{};
  const shared=globalThis.planningCommun.construire(extra);
- const overlays=withDone?[...shared,...(Array.isArray(extra.parentSchedule?.evenements)?extra.parentSchedule.evenements:[]),...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
+ const overlays=withDone?[...shared,...(Array.isArray(extra.tempsMetier?.evenements)?extra.tempsMetier.evenements:[]),...(Array.isArray(extra.parentSchedule?.evenements)?extra.parentSchedule.evenements:[]),...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
  return [...personal,...homework,...communes,...overlays].sort((a,b)=>(a.day||"9999").localeCompare(b.day||"9999")||a.hour.localeCompare(b.hour)||a.title.localeCompare(b.title));
 };
 function renderSharedStory(){
