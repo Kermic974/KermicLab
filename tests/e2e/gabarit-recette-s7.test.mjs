@@ -1,7 +1,8 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { navigateur, ouvrir, racine, servir } from "./outils.mjs";
-import { preparerRecetteFicheS7 } from "../../scripts/lib/gabarit-recette-s7.mjs";
+import { construirePagesRecetteGabaritS7, preparerRecetteFicheS7 } from "../../scripts/lib/gabarit-recette-s7.mjs";
 import { preparerRecetteGabaritS7 } from "../s7-recette.mjs";
 import { schemasEvaluation } from "../evaluation-fixtures.mjs";
 
@@ -196,4 +197,60 @@ test("recette S7 : les dix exercices de Fractions dans l’iframe isolée sans a
     assert.deepEqual(requetes, [["GET", `${serveur.url}/__s7-parent`], ["GET", `${serveur.url}/__s7-exercices`]]);
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); }
+});
+
+test("recette S7 : les autres fiches du build privé conservent leurs activités et leurs cibles ouvertes", async () => {
+  const pages = await construirePagesRecetteGabaritS7(serveur.url, "2026-12-06");
+  assert.deepEqual([...pages.keys()], [
+    "acides-et-bases", "adn-et-division-cellulaire", "analyse-texte", "antiquite", "fractions", "liberte-philosophie", "pythagore"
+  ]);
+  pages.delete("fractions"); // Les réponses, réessais et aides sont vérifiés dans le parcours Fractions.
+  let totalActivites = 0, totalJournaux = 0;
+  for (const [slug, html] of pages) {
+    const contenu = JSON.parse(await readFile(`${racine}catalogue/${slug}/contenu.json`, "utf8"));
+    const parametres = JSON.parse(html.match(/id="kermiclab-recette-s7">([\s\S]*?)<\/script>/)[1]);
+    const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null });
+    try {
+      const requetes = [];
+      page.on("request", r => requetes.push([r.method(), r.url()]));
+      await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent(slug, { isole: true }) }));
+      await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: html }));
+      await page.goto(`${serveur.url}/__s7-parent`);
+      await page.waitForFunction(() => window.messages.some(m => m.evenement === "demarre"));
+      const cadre = page.frameLocator("iframe");
+      const pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
+      await pageExercice.waitForFunction(() => Boolean(window.recetteS7));
+      const parcours = [["application", contenu.application.exercices], ["mise-en-situation", contenu.situation.etapes]];
+      for (const [onglet, exercices] of parcours) {
+        await cadre.locator(`#onglet-${onglet}`).click();
+        for (const ex of exercices) {
+          const carte = cadre.locator(`[data-exercice="${ex.legacyEventId}"]`);
+          if (ex.type === "qcm") {
+            await carte.getByRole("group", { name: "Réponses possibles" }).getByRole("button").nth(ex.bonne).click();
+          } else {
+            assert.ok(!ex.fractionIrreductible, "rejouer une fraction canonique explicite");
+            const champ = carte.getByRole("textbox");
+            await champ.fill(String(ex.reponse));
+            await champ.press("Enter");
+          }
+          assert.match(await carte.locator(".retour").getAttribute("class"), /\bok\b/, `${slug} : ${ex.legacyEventId}`);
+          totalActivites++;
+        }
+      }
+      const journaux = await pageExercice.evaluate(() => window.recetteS7.relever());
+      const liaisons = parametres.liaisons;
+      assert.deepEqual(journaux.map(j => j.attempt.definition), liaisons.map(({ definition: { id, version } }) => ({ id, version })), slug);
+      assert.deepEqual(journaux.map(j => j.attempt.experience), liaisons.map(({ definition }) => definition.experience), slug);
+      for (const journal of journaux) {
+        assert.equal(schemasEvaluation.get("journal")(journal), true, slug);
+        assert.deepEqual(journal.events.filter(e => e.recordType === "decision").map(e => e.outcome), ["success"], slug);
+        assert.equal(journal.events.at(-1).reason, "completed", slug);
+      }
+      assert.deepEqual(requetes, [["GET", `${serveur.url}/__s7-parent`], ["GET", `${serveur.url}/__s7-exercices`]], slug);
+      assert.deepEqual(erreurs, [], slug);
+      totalJournaux += journaux.length;
+    } finally { await contexte.close(); }
+  }
+  assert.equal(totalActivites, 46);
+  assert.equal(totalJournaux, 41);
 });

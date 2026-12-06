@@ -29,6 +29,8 @@ La recette locale charge les dix exercices de Fractions depuis leur contenu et l
 
 Le build explicite de recette produit les sept fiches sous `dist/recette-s7/`. Le build public conserve ses pages habituelles. Le déploiement de ces pages de recette exige la cible privée du [plan de préproduction](preproduction-s7-s10.md). La qualification du corpus, ce déploiement et la revue humaine restent à faire. Les cas du cercle, des jeux et des labs suivent leurs propres parcours de recette.
 
+La suite navigateur rejoue également les 46 activités des six autres fiches dans leurs iframes à origine opaque. Les 41 activités liées produisent des journaux avec leurs révisions exactes et les cinq cibles ouvertes restent sans journal. Le scénario utilise les réponses préparées et contrôle la réussite du parcours V0 sur les 46 activités.
+
 ## Vérification
 
 ```sh
