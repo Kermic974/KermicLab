@@ -2247,6 +2247,55 @@ async function agendaTempsMetierDemo(env,key){
  ]);
  return personaJson({simulation:true,metier:jobs[key],evenements:projeterTempsMetier(res.results||[],c)});
 }
+function catalogueTuteursRecette(grade){
+ const college=[["maths","Mathématiques","arithmetique"],["francais","Français","ecrire-et-reecrire-c4"],["technologie","Technologie","conception-et-prototypage-c4"],["svt","SVT",""],["physique-chimie","Physique-chimie",""],["anglais","Anglais",""],["histoire-geographie","Histoire-géographie",""],["arts-plastiques","Arts plastiques",""]];
+ const lycee=[["maths","Mathématiques",""],["francais","Français",""],["svt","SVT",""],["physique-chimie","Physique-chimie",""],["anglais","Anglais",""],["histoire-geographie","Histoire-géographie",""],["philosophie","Philosophie",""],["ses","SES",""]];
+ if(["6e","5e","4e","3e"].includes(grade))return college.map(([k,label,notion])=>({id:"prof-college-"+k,label,notion:grade==="5e"?notion:""}));
+ if(["seconde","premiere","terminale"].includes(grade))return lycee.map(([k,label])=>({id:"prof-lycee-"+k,label,notion:""}));
+ if(["CP","CE1","CE2","CM1","CM2"].includes(grade))return [{id:"prof-primaire-"+grade.toLowerCase(),label:"Enseignement "+grade,notion:""}];
+ return [];
+}
+async function professeursIARecette(request,env,key){
+ const d=env.DB, actor=personas[key]?.id, enfant=familleKid(key), parent=!enfant&&mixParentRole(key);
+ if(!actor||(!enfant&&!parent))return personaJson({erreur:"tuteurs-hors-perimetre"},403);
+ const liens=await d.prepare("SELECT enfant_id,MAX(prenom) prenom FROM maquette_foyers_liens WHERE "+(enfant?"enfant_id=?":"parent_id=?")+" AND length(consentement_version)>0 GROUP BY enfant_id ORDER BY prenom LIMIT 15").bind(actor).all();
+ const scoped=(liens.results||[]);
+ const subjects=new Map(Object.keys(schoolScenarios.students).filter(a=>personas[a]?.id).map(a=>[personas[a].id,a]));
+ const model=async l=>{
+  const alias=subjects.get(l.enfant_id);
+  if(!alias)return null;
+  const catalogue=catalogueTuteursRecette(schoolScenarios.students[alias].grade);
+  const mix=await mixOffresResolve(env,alias), offre=!!mix?.meters?.length, accord=mix?.accord===true;
+  return {l,alias,catalogue,offre,accord,actif:offre&&accord};
+ };
+ if(request.method==="PUT"){
+  const p=await lirePetitJson(request,1200).catch(()=>null);
+  if(!p||Object.keys(p).length!==3||!["ajouter","retirer"].includes(p.action)||typeof p.enfant!=="string"||typeof p.agent!=="string")return personaJson({erreur:"tuteurs-valeurs-invalides"},400);
+  const l=scoped.find(x=>x.enfant_id===p.enfant), m=l?await model(l):null;
+  if(!m||!m.catalogue.some(x=>x.id===p.agent))return personaJson({erreur:"tuteurs-hors-perimetre"},404);
+  if(p.action==="ajouter"){
+   if(!m.actif)return personaJson({erreur:"tuteurs-accord-et-offre-requis"},403);
+   await d.prepare("INSERT INTO maquette_recette_professeurs_ia(enfant_id,agent,ajoute_par,origine,motif) SELECT ?,?,?,?,'choix' WHERE (SELECT COUNT(*) FROM maquette_recette_professeurs_ia WHERE enfant_id=?)<8 AND EXISTS(SELECT 1 FROM maquette_foyers_liens WHERE "+(enfant?"enfant_id=?":"enfant_id=? AND parent_id=?")+" AND length(consentement_version)>0) ON CONFLICT(enfant_id,agent) DO NOTHING")
+    .bind(p.enfant,p.agent,actor,enfant?"enfant":"parent",p.enfant,p.enfant,...(enfant?[]:[actor])).run();
+   if(!await d.prepare("SELECT 1 AS ok FROM maquette_recette_professeurs_ia WHERE enfant_id=? AND agent=?").bind(p.enfant,p.agent).first())return personaJson({erreur:"tuteurs-limite"},409);
+  }else{
+   await d.prepare("DELETE FROM maquette_recette_professeurs_ia WHERE enfant_id=? AND agent=? AND EXISTS(SELECT 1 FROM maquette_foyers_liens WHERE "+(enfant?"enfant_id=?":"enfant_id=? AND parent_id=?")+" AND length(consentement_version)>0)"+(enfant?" AND origine='enfant'":""))
+    .bind(p.enfant,p.agent,p.enfant,...(enfant?[]:[actor])).run();
+  }
+ }
+ const enfants=(await Promise.all(scoped.map(async l=>{
+  const m=await model(l);if(!m)return null;
+  const [roster,dec]=await Promise.all([
+   d.prepare("SELECT agent,origine,motif,date_ajout,simulation FROM maquette_recette_professeurs_ia WHERE enfant_id=? ORDER BY CASE motif WHEN 'soutien' THEN 0 WHEN 'interet' THEN 1 ELSE 2 END,date_ajout,agent").bind(l.enfant_id).all(),
+   d.prepare("SELECT jour_decision,formule FROM maquette_recette_decisions_ia_demo WHERE enfant_id=?").bind(l.enfant_id).first()
+  ]);
+  const tuteurs=(roster.results||[]).flatMap(x=>{
+   const cat=m.catalogue.find(y=>y.id===x.agent);return cat?[{...cat,origine:x.origine,motif:x.motif,simulation:x.simulation===1}]:[];
+  });
+  return {id:l.enfant_id,prenom:l.prenom,offre:m.offre,accord:m.accord,actif:m.actif,tuteurs,catalogue:m.catalogue,decision:dec||null};
+ }))).filter(Boolean);
+ return personaJson({enfants,mode:enfant?"enfant":"parent"});
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -2259,6 +2308,8 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const gestionFamille=["GET /maquette/famille-gestion","PUT /maquette/famille-gestion"].includes(pair);
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
+  const tuteursIA=["GET /maquette/professeurs-ia-enfant","PUT /maquette/professeurs-ia-enfant"].includes(pair);
+  const familleHistorique=pair==="GET /maquette/famille-historique";
   const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
   const classPlanningRead=pair==="GET /maquette/planning-classes";
   const overlay=["GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
@@ -2274,7 +2325,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -2288,6 +2339,11 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(mixOffer)return mixOffresRead(env,key);
   if(offreRecette)return offresRecette(request,env,key);
   if(familleChat)return familleEchanges(request,env.DB,key);
+  if(tuteursIA)return professeursIARecette(request,env,key).catch(()=>personaJson({erreur:"tuteurs-indisponibles"},503));
+  if(familleHistorique){
+   if(!mixParentRole(key))return personaJson({erreur:"famille-hors-perimetre"},403);
+   try{const h=await env.DB.prepare("WITH scope AS (\n SELECT DISTINCT l.enfant_id,l.parent_id,l.prenom FROM maquette_foyers_liens v\n JOIN familles_liens l ON l.enfant_id=v.enfant_id\n WHERE v.parent_id=?1 AND length(v.consentement_version)>0 AND length(l.consentement_version)>0\n AND (l.parent_id=?1 OR EXISTS(SELECT 1 FROM maquette_foyers_coparents c\n WHERE c.enfant_id=l.enfant_id AND c.parent_id=?1 AND c.parent_reference=l.parent_id AND length(c.consentement_version)>0))\n), travaux AS (\n SELECT s.enfant_id,s.prenom,a.id,a.parent_id,a.type,a.cree_le,\n CASE WHEN json_valid(a.parametres) THEN substr(json_extract(a.parametres,'$.libelle'),1,120) END AS titre\n FROM scope s JOIN familles_activites a ON a.parent_id=s.parent_id AND (a.enfant_id=s.enfant_id OR a.enfant_id IS NULL)\n), events AS (\n SELECT 'travaux' groupe,k.value AS kind,\n CASE k.value WHEN 'attribue' THEN t.cree_le WHEN 'remis' THEN r.maj_le ELSE v.revu_le END AS at,\n t.prenom,t.titre,t.type,NULL AS duree\n FROM travaux t CROSS JOIN json_each('[\"attribue\",\"remis\",\"relu\"]') k\n LEFT JOIN familles_resultats r ON r.activite_id=t.id AND r.enfant_id=t.enfant_id AND r.termine=1\n LEFT JOIN maquette_relectures v ON v.activite_id=t.id AND v.eleve_id=t.enfant_id AND v.auteur_id=t.parent_id AND v.origine='famille'\n UNION ALL SELECT 'suivi','bilan',datetime(j.debut_ms/1000,'unixepoch'),NULL,substr(json_extract(j.document,'$.title'),1,120),NULL,CAST((j.fin_ms-j.debut_ms)/60000 AS INTEGER)\n FROM maquette_recette_progression_evenements j WHERE j.compte_id=?1 AND j.origine='demo-amorcage' AND j.categorie='famille'\n AND EXISTS(SELECT 1 FROM scope)\n UNION ALL SELECT 'acces','accord',d.jour_decision||'T12:00:00+04:00',s.prenom,'Accès IA accepté dans le scénario de démo',NULL,NULL\n FROM (SELECT DISTINCT enfant_id,prenom FROM scope) s JOIN maquette_recette_decisions_ia_demo d ON d.enfant_id=s.enfant_id\n WHERE ?1 IN(d.auteur_parent_a,d.auteur_parent_b)\n), rank AS (\n SELECT *,row_number() OVER(PARTITION BY groupe ORDER BY unixepoch(at) DESC,kind,titre) AS rang FROM events WHERE unixepoch(at)<=unixepoch('now')\n)\nSELECT groupe,kind,strftime('%Y-%m-%dT%H:%M:%SZ',at) AS date,substr(prenom,1,55) AS enfant,titre,type,duree\nFROM rank WHERE rang<=12 ORDER BY unixepoch(at) DESC,kind,enfant,titre\n").bind(personas[key].id).all();return personaJson({entrees:h.results||[]});}catch{return personaJson({erreur:"historique-indisponible"},503);}
+  }
   if(feSharedThread)return feThreadsHandle(request,env.DB,key);
   if(familleCtrl)return familleControls(request,env.DB,key);
   if(ia){

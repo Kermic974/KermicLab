@@ -1,3 +1,46 @@
+async function mountTuteursRecette(out,request,{role,beside=false}={}){
+ if(!out||!["parent","eleve"].includes(role))return;
+ const root=document.createElement("section");root.className="card ft-ia";root.id="famille-professeurs-ia";root.setAttribute("aria-labelledby","ft-ia-title");
+ document.getElementById(root.id)?.remove();if(beside)out.before(root);else out.append(root);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const title=role==="parent"?"Professeurs IA de mes enfants":"Mes professeurs IA";
+ const head='<header><p class="eyebrow">APPUI PERSONNALISÉ</p><h2 id="ft-ia-title">'+title+'</h2><p>'+(role==="parent"?"Choisis les professeurs IA à rattacher à chaque enfant. Les conversations de l’enfant restent privées.":"Retrouve les professeurs choisis pour toi et ceux que tu as ajoutés.")+' Ils sont distincts des professeurs humains. Ajouter un professeur IA n’envoie aucun message.</p></header>';
+ const endpoint="/maquette/professeurs-ia-enfant";
+ const sc={
+  "prof-college-maths":[["Éloi","Quand je vois 24 et 36, je ne sais pas par où commencer."],["Guide Maths","Écris quelques diviseurs de 24 et de 36. Lesquels apparaissent des deux côtés ?"],["Éloi","Je vais garder deux colonnes et entourer les diviseurs communs."]],
+  "prof-college-francais":[["Éloi","J’ai mon avis sur le texte, mais mon argument reste vague."],["Guide Français","Choisis un détail du texte, puis explique le lien avec ton avis en une phrase."],["Éloi","Je vais écrire « parce que… » et ajouter un exemple précis."]],
+  "prof-college-technologie":[["Éloi","C’est moi qui ai ajouté Technologie. J’aimerais construire un prototype."],["Guide Technologie","Fixe une fonction simple, dessine deux idées, puis décide comment tester la première."],["Éloi","Je vais comparer les deux dessins avec le même test."]]
+ };
+ const historyDecision='<details class="ft-story"><summary>Scène fictive du 1er décembre · la décision des parents</summary><p><b>Nadia :</b> « L’abonnement Parent est actif. On autorise l’aide IA pour qu’Éloi trouve des pistes, pas des réponses toutes faites. »</p><p><b>Thomas :</b> « D’accord. Gardons un point le dimanche pour voir ce qui l’aide. Laissons-le aussi choisir une matière par envie. »</p><p class="mini">Exemple scénarisé, aucun message envoyé.</p></details>';
+ let data=null,busy=false;
+ const launch=t=>typeof t.notion==="string"&&/^[a-z0-9-]+$/.test(t.notion)?"/maquette-parcours/parcours?"+new URLSearchParams({notion:t.notion})+"#discussion-notion":"/maquette-parcours/parcours#notions";
+ function render(message=""){
+  const list=Array.isArray(data?.enfants)?data.enfants:[];
+  root.innerHTML=head+(list.length?list.map((x,i)=>{
+   const date=x.decision?.jour_decision==="2026-12-01"?'<p class="ft-decision"><b>Décision de démo · 1er décembre 2026.</b> Nadia et Thomas ont accepté l’accès IA d’Éloi après l’activation de l’offre Parent dans le foyer.</p>'+historyDecision:"";
+   const status=x.actif?"Autorisation parentale et offre vérifiées · IA simulée en préprod.":!x.offre?"Aucune offre avec accès IA liée à ce compte.":"Accord parental incomplet ou retiré.";
+   const rows=x.tuteurs.map(t=>'<li class="ft-tuteur"><span class="ft-initial" aria-hidden="true">'+esc(t.label.charAt(0))+'</span><div><h4>'+esc(t.label)+'</h4><p>'+esc((t.motif==="soutien"?"Renfort pédagogique":t.motif==="interet"?"Matière préférée · Démo":"Choix libre")+" · "+(t.origine==="enfant"?(role==="parent"?"Ajouté par l’enfant":"Ajouté par moi"):"Ajouté par un parent"))+'</p>'+(role==="eleve"&&x.actif?'<a class="secondary" href="'+esc(launch(t))+'">Ouvrir le guide · '+esc(t.label)+'</a>':'')+
+    (role==="eleve"&&x.actif&&t.simulation&&sc[t.id]?'<details class="ft-story"><summary>Exemple de discussion simulée</summary>'+sc[t.id].map(([q,a])=>'<p><b>'+esc(q)+' :</b> '+esc(a)+'</p>').join("")+'</details>':'')+'</div>'+
+    (role==="parent"||t.origine==="enfant"?'<button class="secondary" type="button" data-ft-remove="'+esc(t.id)+'" data-ft-i="'+i+'" aria-label="Retirer '+esc(t.label)+'">Retirer</button>':'')+'</li>').join("");
+   const rest=x.catalogue.filter(t=>!x.tuteurs.some(v=>v.id===t.id));
+   return '<section class="ft-child"><h3>'+esc(x.prenom)+'</h3><p class="ft-status">'+esc(status)+'</p>'+date+'<ul class="ft-grid">'+rows+'</ul>'+
+    (x.actif&&rest.length?'<form data-ft-i="'+i+'"><label>Professeur IA à ajouter <select required name="agent"><option value="">Choisir une matière</option>'+rest.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.label)+'</option>').join("")+'</select></label><button class="primary" type="submit">Rattacher le professeur IA</button></form>':'')+'</section>';
+  }).join(""):'<p>Aucun enfant rattaché pour cette vue.</p>')+'<p data-ft-message role="status" tabindex="-1">'+esc(message)+'</p>';
+ }
+ async function mutate(i,action,agent){
+  if(busy||!data?.enfants?.[i]||!agent)return;
+  busy=true;const input=root.querySelector("[data-ft-message]");if(input)input.textContent="Enregistrement…";
+  try{const x=await request(endpoint,"PUT",{enfant:data.enfants[i].id,action,agent});if(!Array.isArray(x?.enfants))throw Error();data=x;render(action==="ajouter"?"Professeur IA rattaché.":"Professeur IA retiré.");root.querySelector("[data-ft-message]")?.focus();}
+  catch{render("Le changement n’a pas été confirmé. Vérifie le rattachement, l’offre et les autorisations.");}
+  finally{busy=false;}
+ }
+ root.innerHTML=head+'<p role="status">Chargement des professeurs IA…</p>';
+ root.addEventListener("submit",e=>{if(!e.target.matches("[data-ft-i]"))return;e.preventDefault();void mutate(Number(e.target.dataset.ftI),"ajouter",new FormData(e.target).get("agent"));});
+ root.addEventListener("click",e=>{const b=e.target.closest("[data-ft-remove]");if(!b)return; if(b.dataset.ftConfirm==="oui")void mutate(Number(b.dataset.ftI),"retirer",b.dataset.ftRemove);else{b.dataset.ftConfirm="oui";b.textContent="Confirmer le retrait";b.setAttribute("aria-label","Confirmer le retrait");}});
+ try{data=await request(endpoint);render();}
+ catch{root.innerHTML=head+'<p role="status">La liste de professeurs IA n’a pas pu être lue.</p>';}
+}
+
 const programmeParentModele=(function creerModeleProgrammeParent(){
  const types={point:'Point de suivi',sollicitation:'Prise de nouvelles',ensemble:'Travail ensemble'};
  const civil=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
@@ -875,7 +918,7 @@ const recetteConnexion=(()=>{
 
  const allow=new Set(["GET /maquette/programme-parent","GET /maquette/agenda-temps-metier-demo","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
-  "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","GET /maquette/positionnement-metier-demo","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
+  "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","GET /maquette/positionnement-metier-demo","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","GET /maquette/professeurs-ia-enfant","PUT /maquette/professeurs-ia-enfant","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
  const err=(status,code)=>Object.assign(new Error(code||"worker-indisponible"),{status,code:code||"worker-indisponible"});
  async function request(endpoint,method="GET",body){
@@ -997,7 +1040,15 @@ const recetteConnexion=(()=>{
   if(isError)el.setAttribute("data-error","true");else el.removeAttribute("data-error");
  }
  async function showChat(out){
+  if(new URLSearchParams(location.search).get("conversation")==="professeurs"){
+   if(current.role!=="parent"){out.textContent="Cette vue est réservée au profil Parent.";return;}
+   if(!globalThis.familyTeacherChat){out.textContent="La messagerie n’est pas disponible.";return;}
+   out.innerHTML='<header class="card fs-board"><p class="eyebrow">DISCUSSIONS · FAMILLE</p><h2>Professeurs rattachés</h2><p>Seuls les contacts autorisés pour tes enfants sont affichés. Aucun fil Lia ou journal privé de l’enfant n’est inclus.</p><div class="actions"><a class="secondary" href="/maquette-parcours/famille">Retour à Famille</a><a class="secondary" href="/maquette-parcours/discuter">Toutes mes discussions</a></div></header>';
+   globalThis.familyTeacherChat.mount(out,request,{simulation:id==="parent-foyer-a"});
+   return;
+  }
   void mountFEThreads(out,{id,request});
+  if(current.role==="eleve")void mountTuteursRecette(out,request,{role:"eleve",beside:true});
   const cap=await request("/maquette/lia-mode").catch(()=>null);
   mountRecipeDiscussion(out,{id,role:current.role,schoolOnly:current.classOnly,request,explain,real:cap?.reel===true,authorized:cap?.autorise===true,sonnet:cap?.sonnet===true,blockedIA:cap?.accessible===false||current.role==="eleve"&&cap?.parental!==true});
  }

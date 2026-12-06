@@ -1,7 +1,7 @@
 globalThis.familyTeacherChat=(()=>{
  "use strict";
  const api="/maquette/famille-echanges";
- function mount(host,request){
+ function mount(host,request,{simulation=false}={}){
   if(!host||host.querySelector("#famille-professeurs"))return;
   const node=document.createElement("section");node.id="famille-professeurs";node.className="card fs-board fs-chat";node.tabIndex=-1;
   node.innerHTML='<h2>Échanger avec un professeur rattaché</h2><p>Messagerie de recette entre comptes Parent et Professeur. Ce fil n’est pas lu par Lia et ne déclenche aucun appel IA. N’y saisis que des informations fictives.</p><div data-chat-content><p role="status">Chargement des interlocuteurs…</p></div>';
@@ -27,6 +27,7 @@ globalThis.familyTeacherChat=(()=>{
    }catch{main.replaceChildren(make("p","La messagerie n’est pas disponible pour ce compte."));}
   };
   async function load(message=null){
+   main.querySelector('[data-fd-simulation]')?.remove();
    const c=selection(), n=++epoch;if(!c)return;
    const status=main.querySelector("[data-chat-status]"), form=main.querySelector("form"), send=form.querySelector("button");
    status.textContent=message!==null?"Envoi…":"Lecture du fil…";
@@ -37,6 +38,12 @@ globalThis.familyTeacherChat=(()=>{
     const out=await request(api,"POST",{enfant:c.enfant,prof:c.prof,...(message!==null?{message,requete:pending.requete}:{})});
     if(n!==epoch)return;
     if(!Array.isArray(out?.messages))throw Error();
+    if(simulation&&role==='parent'&&c.prenom==='Éloi'&&c.nomProf==='Julien Virelande'){
+     const scene=make('details','');scene.dataset.fdSimulation='';scene.className='ft-story';scene.open=out.messages.length===0;
+     const summary=make('summary','Conversation simulée · Nadia et Julien'),info=make('p','Scène fictive, distincte du fil enregistré ci-dessous. Aucun message envoyé.'),list=make('ol','');
+     for(const [qui,texte] of [["Nadia · 6 décembre","Bonjour Julien. Éloi a terminé ses deux exercices sur les fractions et je les ai relus. Il trouve le bon résultat, mais il récite surtout les étapes. Que puis-je lui demander pour vérifier qu’il a compris ?"],["Julien · 6 décembre","Demandez-lui de représenter trois quarts, puis de montrer pourquoi c’est aussi six huitièmes. Le dessin compte plus que la rapidité."],["Nadia · 6 décembre","On essaiera avec des bandes de papier pour le travail du 15. Pour le défi de cuisine du 29, on gardera le même dessin si ça l’aide."],["Julien · 6 décembre","Bonne idée. Avant le défi, demandez-lui de comparer des parts de même taille. S’il bloque, laissez-lui un temps de recherche. Pour le 16, on fera la même chose avec les diviseurs : expliquer un exemple plutôt que réciter une règle."]]){const li=make('li','');li.append(make('strong',qui),make('p',texte));list.append(li);}
+     scene.append(summary,info,list);old.before(scene);
+    }
     old.replaceChildren(...out.messages.map(row=>{
      const li=document.createElement("li"), item=document.createElement("div");
      item.append(make("strong",row.auteur===role?"Moi":row.auteur==="parent"?"Parent":"Professeur"),make("p",row.contenu));
