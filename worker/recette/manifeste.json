@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "202a51ad-99ca-4a57-90da-c3447bd30fb4",
-  "empreinte": "3bea8fb8946a8cb9518d6e1d01f71bbad0cc16f24156684b4f4e21318ef76700",
+  "version": "d175a2ac-e1c4-4a01-aa1b-10291cee1e07",
+  "empreinte": "69bbd3ade94505e54e6ef1ed7ff7884c08bdc5e1cda850587fcdb7cbc719290f",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -12,7 +12,7 @@
  "parties": {
   "application": {
    "fichier": "generated/application.js.fragment",
-   "sha256": "74fd2700a7b57a93128237efa4f0bd0764452238ea0af907dbbe87ef5b84a248"
+   "sha256": "f0d0edf4e8c067fa5824db7e59d52cc2f471aec24a6ca661fb035c277e256f04"
   },
   "colle": {
    "fichier": "generated/colle.js.fragment",
