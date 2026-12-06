@@ -35,4 +35,24 @@ Sur les 2 896 exercices et étapes, 2 840 restent à rapprocher en S6. Dans le p
 
 Les ressources d'explication, exemples et mémos restent des contenus pédagogiques. Le relevé ne les convertit pas en évaluations. La qualification des critères, des méthodes et des producteurs est suivie dans [S7-C](../evaluation/gabarit-pilote-s7.md).
 
+## Proposition pour trois fiches de mathématiques
+
+La [proposition de rapprochement](rapprochement-lot-mathematiques.proposition.json) documente les 20 exercices et étapes d'Équations, Périmètre et aire CM, et Pourcentages et évolutions C4. Pour chaque exercice, elle conserve le pointeur JSON, la clé V0 calculée par le gabarit, la consigne et la correction, puis la cible S4 exacte si le rapprochement est défendable. L'annexe S6 autorise les cibles au niveau de la fiche. Leur affectation par exercice reste proposée.
+
+| Fiche | Directs proposés | À arbitrer | Sans cible |
+| --- | ---: | ---: | ---: |
+| Équations | 6 | 2 | 2 |
+| Périmètre et aire CM | 4 | 1 | 0 |
+| Pourcentages et évolutions C4 | 4 | 0 | 1 |
+| Total | 14 | 3 | 3 |
+
+Les arbitrages portent sur la formulation du triangle rectangle et sur le niveau de preuve exigé pour les deux réponses numériques contextualisées du défi Équations. Les exercices sans cible évaluent le choix d'une expression affine, la comparaison de prix en un point et la soustraction d'une remise fixe. Les QCM donnent un indice de reconnaissance, et les exercices numériques indiquent la justesse du résultat demandé.
+
+```bash
+npm run build
+node scripts/verifier-rapprochement-lot-mathematiques.mjs
+```
+
+Le contrôle confronte les trois fiches au build, à l'annexe et à l'archive Git. Il vérifie la couverture de chaque exercice, les preuves reproduites et la version des MicroSkills. La proposition conserve le statut `proposed` et les cibles sont en `review`. La revue humaine du lot précède l'ajout d'identités S6 et la préparation de définitions S7.
+
 English summary: reproduce the unit-level survey of 476 built template pages and trace exact pilot candidates and draft S7 criteria. Source positions remain distinct from stable experience identities.
