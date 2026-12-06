@@ -55,7 +55,7 @@ const agendaAccompagnement=(()=>{
   if(e.kind!=="travail")return book("jour",e.day,"");
   if(role==="prof")return root+"/enseigner";
   if(role==="parent"||!connected&&e.origin==="famille")return root+"/famille";
-  if(role==="eleve"&&connected&&e.id)return root+"/bureau?"+new URLSearchParams({travail:e.id,origine:e.origin})+"#bureau-travaux";
+  if(role==="eleve"&&connected&&e.id)return root+"/bureau?"+new URLSearchParams({travail:e.id,origine:e.origin,bureauJour:e.day})+"#bureau-travaux";
   return root+"/bureau"+(connected?"#bureau-travaux":"#fil-camille");
  }
  const book=(v,day,id,form=false)=>root+"/agenda?"+new URLSearchParams({vue:v,date:day,...(known(id)&&form?{accompagnement:id}:{})})+(form?"#ag-form":"#ag-calendar");
@@ -80,6 +80,8 @@ const agendaAccompagnement=(()=>{
   for(const x of shown){if(!byDay.has(x.day))byDay.set(x.day,[]);byDay.get(x.day).push(x);}
   const rank=list=>cue?[...list].sort((a,b)=>Number(linkedCue(b,cue))-Number(linkedCue(a,cue))):list;
   const details=rank(byDay.get(d)||[]);
+  const hiddenWork=all.filter(x=>x.day===d&&x.kind==="travail"&&!details.some(e=>e.id===x.id&&e.origin===x.origin));
+  const hiddenHelp=!hiddenWork.length?"":'<div class="desk-month-hidden" role="group" aria-label="Travaux masqués par les filtres"><p>'+hiddenWork.length+' '+(hiddenWork.length===1?"travail masqué par les filtres":"travaux masqués par les filtres")+'</p>'+hiddenWork.map(x=>'<a class="secondary" href="'+esc(itemHref(x,role,connected))+'">'+esc("Ouvrir "+x.title)+'</a>').join(" ")+'</div>';
   const count=agendaCalendar.day(last).getUTCDate()+(valid(m).getUTCDay()+6)%7, cells=Math.ceil(count/7)*7;
   const buttons=Array.from({length:cells},(_,i)=>{
    const k=agendaCalendar.move(firstDay,i),num=valid(k).getUTCDate();
@@ -90,7 +92,7 @@ const agendaAccompagnement=(()=>{
    const titles=events.slice(0,3).map(e=>e.title).join(", ");
    return '<button type="button" class="desk-month-day'+(n?" has-event":"")+(hit?" has-cue-match":cue&&n?" has-cue-muted":"")+'" data-month-day="'+k+'" '+(fresh?'aria-current="date" ':'')+'aria-pressed="'+(k===d)+'" aria-label="'+esc(dateLong(k)+(n?", "+n+" élément"+(n===1?"":"s")+", "+titles:", aucun élément")+(hit?", lié à la carte sélectionnée":""))+'"><span class="desk-month-dayhead"><strong>'+num+'</strong>'+(n?'<small aria-hidden="true">'+n+'</small>':"")+'</span>'+tiles+more+'</button>';
   }).join("");
-  const list=details.length?'<ul class="desk-month-list">'+details.map(x=>{const c=classify(x);return '<li class="desk-event--'+eventType(x)+mark(x,cue)+'"><div><span class="desk-detail-marker">'+esc(x.hour||eventLabel(x))+'</span><strong>'+esc(x.title)+'</strong><span>'+esc(c.tag+(c.suggested?" · suggéré par la notion":"")+(x.duration?" · "+x.duration+" min":"")+(x.done?" · terminé":""))+'</span></div><a class="secondary" href="'+esc(itemHref(x,role,connected))+'"'+(x.kind==="travail"&&role==="eleve"&&connected&&x.id?' data-month-open="'+esc(x.id)+'" data-month-origin="'+esc(x.origin)+'"':"")+'>'+(x.kind==="travail"?(role==="eleve"&&connected&&x.id?"Ouvrir ce travail":"Voir le travail"):"Voir dans Mon Agenda")+'</a></li>';}).join("")+'</ul>':
+  const list=details.length?'<ul class="desk-month-list">'+details.map(x=>{const c=classify(x);return '<li class="desk-event--'+eventType(x)+mark(x,cue)+'"><div><span class="desk-detail-marker">'+esc(x.hour||eventLabel(x))+'</span><strong>'+esc(x.title)+'</strong><span>'+esc(c.tag+(c.suggested?" · suggéré par la notion":"")+(x.duration?" · "+x.duration+" min":"")+(x.done?" · terminé":""))+'</span></div><a class="secondary" href="'+esc(itemHref(x,role,connected))+'">'+(x.kind==="travail"?esc("Ouvrir "+x.title):"Voir dans Mon Agenda")+'</a></li>';}).join("")+'</ul>':
    '<p class="desk-month-empty">'+(shown.length?"Aucun élément ce jour pour ces filtres.":"Aucun élément dans ce mois pour ces filtres.")+'</p>';
   const nav='<div class="desk-month-toolbar"><button type="button" class="secondary" data-month-shift="-1" aria-label="Mois précédent">‹</button><strong id="desk-month-label">'+esc(monthLong(m))+'</strong><button type="button" class="secondary" data-month-shift="1" aria-label="Mois suivant">›</button></div>';
   const filters='<div class="desk-month-types" role="group" aria-label="Afficher dans le calendrier">'+Object.entries(kinds).map(([v,n])=>'<button type="button" class="secondary" data-month-kind="'+v+'" aria-pressed="'+(v===kind)+'">'+n+'</button>').join("")+'</div>';
@@ -99,12 +101,12 @@ const agendaAccompagnement=(()=>{
   const emphasis=cue?'<div class="desk-month-emphasis"><span role="status"><strong>'+esc(cues[cue])+'</strong> · '+(relevant?relevant+' élément'+(relevant===1?' associé':'s associés'):'aucun élément associé dans cette vue')+'</span><button type="button" class="secondary" data-month-clear-cue>Retirer la surbrillance</button></div>':"";
   return nav+'<div class="desk-month-controls">'+filters+'<label class="desk-month-filter">Accompagnant <select data-month-filter aria-label="Accompagnant">'+choice("all","Tous les accompagnants",filter)+select(filter,true)+'</select></label></div>'+emphasis+legend+
    (unavailable?'<p class="desk-month-empty" role="status">Les séances n’ont pas pu être lues. Les travaux connus restent visibles.</p>':"")+
-   (kind==="termines"?'<p class="desk-month-scope">Terminés : travaux remis et séances faites. Un brouillon non remis reste dans « Faire mes travaux », avec son échéance.</p>':kind==="travaux"?'<p class="desk-month-scope">Travaux : échéances des travaux, remis ou non. Un brouillon se reprend depuis « Faire mes travaux ».</p>':"")+'<p class="desk-month-summary" role="status">'+nSeances+' séance'+(nSeances===1?"":"s")+' · '+mins+' min planifiées (durées renseignées) · '+nTravaux+' travail'+(nTravaux===1?"":"aux")+'</p><div class="desk-month-grid" aria-label="'+esc(monthLong(m))+'">'+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>'<span class="desk-month-week" aria-hidden="true">'+x+'</span>').join("")+buttons+'</div>'+
-   '<div class="desk-month-detail" id="bureau-planning-jour"><h4>'+esc(dateLong(d))+'</h4>'+list+'</div><div class="desk-month-actions"><a class="primary" href="'+esc(book("jour",d,filter,true))+'">'+esc(known(filter)?"Planifier avec "+labels[filter]:"Planifier ce jour")+'</a><a class="secondary" href="'+esc(book("mois",d,filter))+'">Ouvrir Mon Agenda</a></div>';
+   '<p class="desk-month-summary" role="status">'+nSeances+' séance'+(nSeances===1?"":"s")+' · '+mins+' min planifiées (durées renseignées) · '+nTravaux+' '+(nTravaux===1?"travail":"travaux")+'</p><div class="desk-month-grid" aria-label="'+esc(monthLong(m))+'">'+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>'<span class="desk-month-week" aria-hidden="true">'+x+'</span>').join("")+buttons+'</div>'+
+   '<div class="desk-month-detail" id="bureau-planning-jour"><h4>'+esc(dateLong(d))+'</h4>'+list+hiddenHelp+'</div><div class="desk-month-actions"><a class="primary" href="'+esc(book("jour",d,filter,true))+'">'+esc(known(filter)?"Planifier avec "+labels[filter]:"Planifier ce jour")+'</a><a class="secondary" href="'+esc(book("mois",d,filter))+'">Ouvrir Mon Agenda</a></div>';
  }
  function html(xs,unavailable=false,{missions=[],role="",connected=false}={}){
-  const a=data(xs,missions,!unavailable), d=now(), m=agendaCalendar.month(d);
-  return '<section class="desk-month" id="bureau-planning" aria-labelledby="desk-month-title" data-month-sessions="'+esc(JSON.stringify(a))+'" data-month-start="'+m+'" data-month-selected="'+d+'" data-month-role="'+esc(role)+'" data-month-connected="'+connected+'" data-month-unavailable="'+unavailable+'"><p class="desk-month-kicker">MON TEMPS D’APPRENTISSAGE</p><h3 id="desk-month-title">Planning mensuel</h3><p class="desk-month-sub">Séances et échéances du compte. Sélectionne une date pour voir les titres et les horaires.</p><div data-month-content>'+monthBody({m,filter:"all",d,all:a,role,connected,unavailable})+'</div></section>';
+  const a=data(xs,missions,!unavailable), requested=new URLSearchParams(location.search).get("bureauJour"), d=valid(requested)?requested:now(), m=agendaCalendar.month(d);
+  return '<section class="desk-month" id="bureau-planning" aria-labelledby="desk-month-title" data-month-sessions="'+esc(JSON.stringify(a))+'" data-month-start="'+m+'" data-month-selected="'+d+'" data-month-role="'+esc(role)+'" data-month-connected="'+connected+'" data-month-unavailable="'+unavailable+'"><p class="desk-month-kicker">MON TEMPS D’APPRENTISSAGE</p><h3 id="desk-month-title">Planning mensuel</h3><p class="desk-month-sub">Séances et échéances du compte. Sélectionne une date puis ouvre le travail par son titre. Les liens directs restent disponibles si un filtre masque la date.</p><div data-month-content>'+monthBody({m,filter:"all",d,all:a,role,connected,unavailable})+'</div></section>';
  }
  function get(node){
   if(current.has(node))return current.get(node);
@@ -137,8 +139,6 @@ const agendaAccompagnement=(()=>{
    const node=area.querySelector("#bureau-planning"), previous=area.querySelector(".desk-agent-is-targeted .desk-agent-target");
    if(node){setCue(area,node,"");previous?.focus({preventScroll:true});}return;
   }
-  const ouvrir=ev.target.closest("a[data-month-open]");
-  if(ouvrir?.closest("#bureau-planning")&&!(ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey)&&globalThis.bureauTravaux?.ouvrir(ouvrir.dataset.monthOpen,ouvrir.dataset.monthOrigin)){ev.preventDefault();return;}
   const b=ev.target.closest("[data-month-shift],[data-month-day],[data-month-kind]"), node=b?.closest("#bureau-planning");if(!node)return;
   const a=get(node);
   if(b.dataset.monthKind&&Object.hasOwn(kinds,b.dataset.monthKind)){

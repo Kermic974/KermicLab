@@ -292,3 +292,5 @@ body[data-module=bureau] .breadcrumbs a{color:#2352a7;text-decoration:underline;
 @media(forced-colors:active){.desk-month-event.is-muted,.desk-month-list li.is-muted{filter:none;opacity:1}.desk-month-day.has-cue-match{outline-color:Highlight}}
 
 @media(min-width:851px){.desk-team-and-month>.desk-agent-grid{align-self:center}}
+
+.desk-month-hidden{padding:.5rem .7rem;border:1px dashed #7b8ba6;border-radius:.7rem;margin-top:.5rem}.desk-month-hidden p{margin:0 0 .45rem}.desk-month-hidden a{white-space:normal;overflow-wrap:anywhere}

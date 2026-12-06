@@ -82,7 +82,7 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
-- `correctifs/interface-formulaire-bureau.mjs` : le formulaire familial ne propose que les notions acceptées par la route familiale et annonce la règle de l'intitulé pendant la saisie ; dans le planning de Mon Bureau, « Ouvrir ce travail » ouvre le travail sans recharger la page, et les filtres « Travaux » et « Terminés » disent ce qu'ils couvrent.
+- le correctif d'interface du formulaire familial et du planning de Mon Bureau (commit `c593670f`) est retiré : la préproduction l'a intégré à sa façon au lot 11 (`3939994c`), avec des notions évaluables fournies par le serveur.
 
 ## Limites
 
