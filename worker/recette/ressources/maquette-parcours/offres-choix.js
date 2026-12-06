@@ -27,7 +27,8 @@ function financeQuote(id,cycle,count){
  }
  function init(){
  const el=document.querySelector("#offres-cible");
- if(!el)return;
+ if(!el||el.dataset.workflowInit)return;
+ el.dataset.workflowInit='oui';
  const q=s=>el.querySelector(s), form=q("[data-finance-builder]"), roster=q("[data-finance-offers]"), kids=q("[data-finance-family]"), total=q("[data-finance-total]"), gate=q("[data-finance-gate]"), gateTotal=q("[data-finance-gate-total]");
  const child=form.elements.enfants,next=q("[data-finance-next]"),confirm=q("[data-finance-confirm]"),back=q("[data-finance-back]"),apply=q("[data-finance-apply]"),phase=q("[data-finance-change]"),outcome=q("[data-finance-outcome]"),note=q("[data-finance-note]"),current=q("[data-finance-current]");
  const names={solo:"Solo IA",parent:"Foyer Parent",enseignant:"Enseignant"};
@@ -37,7 +38,7 @@ function financeQuote(id,cycle,count){
  let snapshot={revision:0,forfait:null},pending=null,chosen=null,working=false;
  const same=(a,b)=>a&&b&&a.id===b.id&&a.cycle===b.cycle&&a.count===b.count;
  function normalized(data){
-  if(!Number.isSafeInteger(data?.revision)||data.revision<0||(data.revision>0&&!data.forfait))throw Error("forfait-non-confirme");
+  if(!Number.isSafeInteger(data?.revision)||data.revision<0)throw Error("forfait-non-confirme");
   const x=data.forfait,f=x&&quote(x.id,x.cycle,x.count);
   if(x&&(!f||f.total!==x.total))throw Error("forfait-non-confirme");
   return {revision:data.revision,forfait:f||null};
@@ -155,14 +156,55 @@ function financeQuote(id,cycle,count){
   catch{text.select();status.textContent="Brouillon sélectionné. Copie-le avec ton clavier.";}
  });
  }
- globalThis.offresCompte=Object.freeze({mount(profile){
-   if(profile?.adulteGestion!==true||!Array.isArray(profile.roles)||!profile.roles.some(r=>r==="parent"||r==="professeur")||profile.roles.some(r=>r==="enfant"||r==="eleve"))return false;
+ globalThis.klOffresInit=init;
+ globalThis.offresCompte=Object.freeze({mount(profile,solo){
+   if((profile?.adulteGestion!==true&&solo!==true)||profile?.roles?.some(r=>r==="enfant"||r==="eleve"))return false;
    const source=document.getElementById("offres-parent-prof");
    if(!source||document.getElementById("offres-cible"))return false;
    source.after(source.content.cloneNode(true));
-   init();
+   globalThis.klBillingMount?.();
    if(location.hash==="#offres-cible")document.getElementById("offres-cible")?.scrollIntoView();
    return true;
  }});
  if(!document.getElementById("offres-parent-prof")){if(document.readyState==="complete")init();else document.addEventListener("DOMContentLoaded",init,{once:true});}
+})();
+
+(()=>{
+ function init(){
+ const root=document.querySelector("#offres-cible"),conn=typeof recetteConnexion==="undefined"?null:recetteConnexion;
+ if(!root||!conn?.active||document.getElementById("coupon-demo"))return;
+ const box=document.createElement("section");box.className="card finance-coupon";box.id="coupon-demo";
+ const make=(tag,text)=>{const a=document.createElement(tag);if(text)a.textContent=text;return a;};
+ box.append(make("h3","Mon coupon de démo"), make("p","30 jours sans débit ni renouvellement. Ce coupon de recette ne donne pas de nouveaux droits sur le dossier d’un enfant."));
+ const list=make("ul"), form=make("form"), label=make("label","Code reçu "), input=make("input"), submit=make("button","Activer mon coupon de démo"), status=make("p");
+ input.required=true;input.maxLength=40;input.autocomplete="off";input.spellcheck=false;input.name="coupon";status.setAttribute("role","status");
+ label.append(input);form.append(label,submit);box.append(list,form,status);root.append(box);
+ const date=x=>new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeZone:"Indian/Reunion"}).format(new Date(x));
+ let lastRows=[];
+ function show(rows){
+  lastRows=Array.isArray(rows)?rows:[];
+  list.replaceChildren();
+  for(const x of Array.isArray(rows)?rows:[]){
+    if(x.mode!=="demo"||!["active","attribue","expire"].includes(x.etat)||!Number.isFinite(Date.parse(x.fin)))continue;
+    list.append(make("li",x.nom+" · "+({active:"activé jusqu’au ",attribue:"attribué, à activer avant le ",expire:"expiré le "}[x.etat])+date(x.fin)));
+  }
+ }
+ async function refresh(){let d=await conn.request("/maquette/forfait-recette");show(d.coupons);}
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();submit.disabled=true;
+  try{
+   const code=input.value.trim().toUpperCase();
+   if(!/^KL-DEMO-[A-F0-9]{32}$/.test(code)){status.textContent="Le format du code de démo est invalide.";return;}
+   const d=await conn.request("/maquette/forfait-recette","POST",{action:"activer-coupon",code});
+   if(d?.coupon?.etat!=="active")throw Error();
+   show([d.coupon,...lastRows.filter(x=>x.offre!==d.coupon.offre)]);
+   input.value="";status.textContent=d.coupon.nom+" activé en démo jusqu’au "+date(d.coupon.fin)+". Aucun paiement ni changement de droits.";
+   await refresh().catch(()=>{});
+  }catch{status.textContent="Ce code est indisponible : vérifie le compte, le code et son échéance.";}
+  finally{submit.disabled=false;}
+ });
+ refresh().catch(()=>{});
+ }
+ globalThis.kermicCouponMount=init;
+ if(document.readyState==="complete")init();else document.addEventListener("DOMContentLoaded",init,{once:true});
 })();

@@ -14,18 +14,21 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, lireModule, sha256 } from "./importer.mjs";
 import { MARQUEUR_EQUIPE, MARQUEUR_JETON } from "./correctifs/acces-jeton-service.mjs";
+import { MARQUEUR_ABONNEMENT } from "./correctifs/identifiants-stripe.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, "../..");
 
-export function construire({ hote, proprietaire, jetonService = "", equipeAccess = "", accepterDepot = false, lire = (chemin) => readFileSync(chemin) } = {}) {
+export function construire({ hote, proprietaire, jetonService = "", equipeAccess = "", abonnementStripe = "", accepterDepot = false, lire = (chemin) => readFileSync(chemin) } = {}) {
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(hote || "")) throw new Error("Hôte invalide (attendu : nom.compte.workers.dev).");
   if (!/^[^@\s"]+@[^@\s"]+\.[a-z]{2,}$/i.test(proprietaire || "")) throw new Error("PROPRIETAIRE_RECETTE manquant ou invalide.");
   const manifeste = JSON.parse(lire(join(ICI, "manifeste.json")).toString("utf8"));
   // Jeton de service des contrôles automatiques (correctif acces-jeton-service.mjs) : facultatif ; absent, sa voie reste fermée.
   if (jetonService && !/^[a-f0-9]{32}\.access$/.test(jetonService)) throw new Error("JETON_SERVICE_RECETTE invalide (attendu : identifiant client d'un jeton de service Access).");
   if (equipeAccess && !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(equipeAccess)) throw new Error("EQUIPE_ACCESS invalide (attendu : le domaine de l'équipe Access).");
-  const rendre = (t) => t.split(MARQUEUR_HOTE).join(hote).split(MARQUEUR_PROPRIETAIRE).join(proprietaire)
+  // Abonnement familial de la sandbox Stripe de la recette (correctif identifiants-stripe.mjs) : facultatif.
+  if (abonnementStripe && !/^sub_[A-Za-z0-9]+$/.test(abonnementStripe)) throw new Error("STRIPE_ABONNEMENT_FAMILLE invalide (attendu : sub_…).");
+  const rendre = (t) => t.split(MARQUEUR_HOTE).join(hote).split(MARQUEUR_PROPRIETAIRE).join(proprietaire).split(MARQUEUR_ABONNEMENT).join(abonnementStripe)
     .split(MARQUEUR_JETON).join(jetonService && equipeAccess ? jetonService : "").split(MARQUEUR_EQUIPE).join(jetonService && equipeAccess ? equipeAccess : "");
   const modifies = [], derives = [];
   const partie = (nom) => {
@@ -70,7 +73,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const option = (nom) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : undefined; };
   const sortie = option("--sortie");
   if (!sortie) throw new Error("Usage : PROPRIETAIRE_RECETTE=… node worker/recette/construire.mjs --hote <hôte> --sortie <fichier> [--accepter-depot] [--verifier <module>]");
-  const r = construire({ hote: option("--hote"), proprietaire: process.env.PROPRIETAIRE_RECETTE, jetonService: process.env.JETON_SERVICE_RECETTE || "", equipeAccess: process.env.EQUIPE_ACCESS || "", accepterDepot: args.includes("--accepter-depot") });
+  const r = construire({ hote: option("--hote"), proprietaire: process.env.PROPRIETAIRE_RECETTE, jetonService: process.env.JETON_SERVICE_RECETTE || "", equipeAccess: process.env.EQUIPE_ACCESS || "", abonnementStripe: process.env.STRIPE_ABONNEMENT_FAMILLE || "", accepterDepot: args.includes("--accepter-depot") });
   writeFileSync(sortie, r.module);
   const bilan = { sortie, empreinte: r.empreinte, versionImportee: r.source.version, modifiesDepuisImport: r.modifies, ressourcesDuDepotModifiees: r.derives.length };
   const reference = option("--verifier");

@@ -33,6 +33,7 @@ test("ni l'adresse du propriétaire ni l'hôte de la préproduction ne sont vers
     const t = readFileSync(f, "utf8");
     assert.doesNotMatch(t, /kermiclab-lia-recette(-claude)?\.kermic\.workers\.dev/, relative(racine, f));
     assert.doesNotMatch(t, /kermic974@|@gmail\.com|cloudflareaccess\.com/, relative(racine, f));
+    assert.doesNotMatch(t, /\b(sub|acct|cus)_[A-Za-z0-9]{14,}\b|\b(sk|rk)_(test|live)_[A-Za-z0-9]+/, relative(racine, f) + " : identifiant ou clé Stripe");
   }
   const colle = readFileSync(join(dossier, manifeste.parties.colle.fichier), "utf8");
   assert.ok(colle.includes(`var V8="${MARQUEUR_HOTE}"`));

@@ -53,3 +53,5 @@ body[data-module=compte] .personal-next{display:block}
 .finance-quotas{margin:.45rem 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.32rem}
 .finance-quotas li,.finance-no-ia{margin:0;border:1px solid #afc8dd;border-radius:.5rem;padding:.28rem .48rem;color:#153a58;background:#f4f9fe}
 .finance-gate [data-finance-change]{margin-top:.7rem;border-top:1px solid #97c5ad;padding-top:.45rem}
+
+#compte-commandes{margin-top:1rem}#compte-commandes-cta{cursor:pointer}#compte-commandes-panneau:not([hidden]){display:grid;gap:1rem;margin-top:1rem}#compte-commandes-essais:empty{display:none}#compte-commandes [hidden]{display:none!important}

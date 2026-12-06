@@ -94,6 +94,7 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 | `maquette_recette_prospects` | Choix d'un prospect sans compte (`9dc9516f`) | **À arbitrer** : conserver ou non des choix sans compte, et combien de temps |
 | `maquette_recette_carnet_traces`, `maquette_recette_positionnements_metiers`, `maquette_recette_orientation_personnelle`, `maquette_recette_decisions_ia_demo` | Données d'orientation et de décision amorcées pour la démonstration (`ffc043b1`, `9b8e793d`, `1280e468`, `635dc770`) | **Ne pas migrer** : données de démonstration. Le parcours réel définira son propre stockage |
 | Tables des versions suivantes, non encore annoncées : `coupons`, `essais_enseignants`, `souscriptions_foyer`, `foyer_parent_*`, `identites_familles`, `foyers_demographiques`, `enfants_hors_plateforme`, `claire_*`, `privacy_*` (préfixe `maquette_recette_`) | Essais et coupons Stripe en sandbox, identité et composition des foyers, âge d'enfants hors plateforme, demandes de confidentialité | **À classer à leur import**. L'identité et la composition des foyers relèvent des mêmes règles que les données des mineurs |
+| Tables apparues dans la nuit du 6 au 7 décembre, versions non annoncées (`70b8d902`) : `video_benchmark`, `video_runs`, `video_temoins`, `ai_bench`, `lia_voix`, `finance_*`, `transitions_stripe`, `abonnements_cartes`, `coupon_commandes`, `histoires_foyers`, `histoires_membres`, `cisse_carnet`, `solo_etablissements`, `admin_agent_revision` (préfixe `maquette_` ou `maquette_recette_`) | Bancs d'essai de génération vidéo et vocale par plusieurs fournisseurs d'IA, finances et transitions Stripe en sandbox, histoires de foyers de démonstration | **À classer avec Dot**. Les bancs d'essai IA relèvent de l'outillage, **ne pas migrer**, et leurs fournisseurs demandent une ADR |
 
 ## 4. Plan des migrations de production
 
@@ -137,3 +138,4 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 - [ ] Paiement : Stripe comme fournisseur, avec des sandbox distinctes pour la préproduction et la recette (consigne du propriétaire du 6 décembre). Une ADR avant toute utilisation en production.
 - [ ] Établissements : modèle et source des données (référentiel officiel, agrément) avant toute migration du lot F.
 - [ ] Prospects sans compte : conserver ou non leurs choix, et pendant combien de temps.
+- [ ] Fournisseurs d'IA de génération vidéo et vocale (xAI, Runway, Lightricks, Google Vertex AI, Kling) essayés en préproduction : ADR avant tout usage, hors de la liste des modèles d'AGENTS.md.

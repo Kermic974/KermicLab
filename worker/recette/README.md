@@ -110,11 +110,13 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `dee5d7dd` | `d8977417…` (calculée, non annoncée) | Validation parentale avant l'activation d'un rattachement professeur | `1126b950` |
 | `1280e468` | `7582f6e8…` (calculée, non annoncée) | Orientation : reconversion et exploration par persona | `d104fa77` |
 | `9dc9516f` | `8f389db0…` (calculée, non annoncée) | Parcours prospect sans compte, sans paiement | `5d83da43` |
+| `70b8d902` | `c7787096…` (calculée, non annoncée) | Version active au point de contrôle du 6 décembre à 23 h 50 UTC, importée pour que le code concorde avec les données de la préproduction (une quarantaine de versions intermédiaires non annoncées) : essais Stripe en sandbox, foyers et établissements, finances, bancs d'essai vidéo et voix | à venir |
 
 Les tables ajoutées par `b67a3bf3` et `502f9ea8` n'apparaissent dans `d1-structure.sql` qu'au relevé suivant l'import de `2c095c99` : la structure de la D1 n'est relevée qu'au présent.
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
 - `correctifs/acces-jeton-service.mjs` : accès des contrôles automatiques par un jeton de service Cloudflare Access. Le point d'entrée de la préproduction n'accepte que l'adresse du propriétaire. Le correctif accepte en plus le seul jeton de service dont l'identifiant est donné à la construction. Il vérifie le jeton Access signé : signature RS256 avec les clés publiques de l'équipe, émetteur, audience de l'application, expiration. Tout autre appel est refusé. Ce correctif est propre à la recette et n'a pas vocation à être reporté en préproduction ;
+- `correctifs/identifiants-stripe.mjs` : la préproduction et la recette ont des sandbox Stripe distinctes. Le correctif remplace l'abonnement de la sandbox de la préproduction par le marqueur `__STRIPE_ABONNEMENT_FAMILLE__`, rendu depuis `STRIPE_ABONNEMENT_FAMILLE` (vide par défaut). Sans liaison `STRIPE_RECETTE`, les écrans Stripe de la recette indiquent que la liaison est indisponible ;
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
 - le correctif d'interface du formulaire familial et du planning de Mon Bureau (commit `c593670f`) est retiré : la préproduction l'a intégré à sa façon au lot 11 (`3939994c`), avec des notions évaluables fournies par le serveur.
 

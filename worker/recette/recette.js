@@ -4,8 +4,8 @@
 const personasDirectory = "/recette/personas";
 const personasPrefix = "/recette/personas/";
 const personasApi = "/recette/personas-api/";
-const personas = {"enfant":{"id":"448e726d-4c48-450e-ba67-86d5422472a1","name":"Élève recette","role":"visiteur","page":"accueil"},"parent":{"id":"bca2cb70-c7b2-4c05-baf3-e2b39e562a0e","name":"Parent recette","role":"parent","page":"accueil"},"professeur":{"id":"f36a20c0-1cd6-4656-8913-2b5b60449af4","name":"Julien Virelande","role":"prof","page":"accueil"},"solo":{"id":"92b21ab0-7862-4b27-bc28-9a94c1eb5f4b","name":"Solo recette","role":"visiteur","page":"accueil"},"enfant-lina":{"id":"186167bc-db9b-4c3c-946e-6f7b9f272b2c","name":"Lina","role":"visiteur","page":"accueil","niveau":"5e"},"enfant-noe":{"id":"78781334-4646-4494-9948-890dbff4505a","name":"Noé","role":"visiteur","page":"accueil","niveau":"4e"},"prof-soutien":{"id":"c633c59c-943c-4cb0-be7f-d59410a9524f","name":"Lila Rivelune","role":"prof","page":"suivi"},"eleve-cp-1":{"id":"35371b9d-38f6-48ee-a418-865e98f04a27","name":"Anouk","role":"visiteur","page":"accueil","niveau":"CP","classOnly":true,"cohort":"primaire"},"eleve-cp-2":{"id":"c569d648-2e69-4554-ae86-c1e05695a761","name":"Samy","role":"visiteur","page":"accueil","niveau":"CP","classOnly":true,"cohort":"primaire"},"eleve-ce1-1":{"id":"5d063f87-510b-4e0e-a978-819366ec18b4","name":"Iris","role":"visiteur","page":"accueil","niveau":"CE1","classOnly":true,"cohort":"primaire"},"eleve-ce1-2":{"id":"1fd3e5f5-480d-4966-ac60-9552ae5b3489","name":"Nino","role":"visiteur","page":"accueil","niveau":"CE1","classOnly":true,"cohort":"primaire"},"eleve-ce2-1":{"id":"e53b25f2-d9b9-4bd6-a432-76a83ef48c0b","name":"Maya","role":"visiteur","page":"accueil","niveau":"CE2","classOnly":true,"cohort":"primaire"},"eleve-ce2-2":{"id":"661c5d59-5dd8-4962-a278-e75446780961","name":"Elio","role":"visiteur","page":"accueil","niveau":"CE2","classOnly":true,"cohort":"primaire"},"eleve-cm1-1":{"id":"fef32779-179f-4da2-ac27-918f4e3ee0df","name":"Nina","role":"visiteur","page":"accueil","niveau":"CM1","classOnly":true,"cohort":"primaire"},"eleve-cm1-2":{"id":"6084bcbf-df79-4d3b-a096-0c09ed4c956c","name":"Téo","role":"visiteur","page":"accueil","niveau":"CM1","classOnly":true,"cohort":"primaire"},"eleve-cm2-1":{"id":"b9216715-e3aa-4985-a637-c18460cbd4e0","name":"Lola","role":"visiteur","page":"accueil","niveau":"CM2","classOnly":true,"cohort":"primaire"},"eleve-cm2-2":{"id":"81d09c04-4e19-4fc5-a7ae-f987f0b6ecbf","name":"Yanis","role":"visiteur","page":"accueil","niveau":"CM2","classOnly":true,"cohort":"primaire"},"prof-cp":{"id":"37f3a946-0d6b-4470-a4ce-2e9059ddd99b","name":"Ariane Briselac","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-cp","sujets":["mathematiques","francais"],"niveaux":["CP"]},"prof-ce1":{"id":"a5e68350-79ce-418f-a43b-50a4db7e1d79","name":"Hugo Montbrume","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-ce1","sujets":["mathematiques","francais"],"niveaux":["CE1"]},"prof-ce2":{"id":"5288a719-d7a3-49f3-a070-2b3e96d9b1de","name":"Clémence Roselière","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-ce2","sujets":["mathematiques","francais"],"niveaux":["CE2"]},"prof-cm1":{"id":"8c925095-feb6-46db-a10f-e42eb435dfd2","name":"Idriss Ormeval","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-cm1","sujets":["mathematiques","francais"],"niveaux":["CM1"]},"prof-cm2":{"id":"9f82b517-0bdf-4d28-aed6-3fe22e7abcc4","name":"Anaïs Prismont","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-cm2","sujets":["mathematiques","francais"],"niveaux":["CM2"]},"prof-college-francais":{"id":"ac8f59f0-7c20-4082-a5cd-e91cefadb20c","name":"Maud Sylverive","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-francais","sujets":["francais"],"niveaux":["5e","4e","3e"]},"prof-college-histoire-geo":{"id":"ce3df472-cfbc-4716-ac1b-991a364dab21","name":"Yan Brumepont","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-histoire-geo","sujets":["histoire","geographie","emc"],"niveaux":["5e","4e","3e"]},"prof-college-anglais":{"id":"03bec928-061c-4a42-aa4f-bbe495e96a1f","name":"Sonia Mervalac","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-anglais","sujets":["anglais"],"niveaux":["5e","4e","3e"]},"prof-college-svt":{"id":"3b54821a-25de-49f2-ae2a-d37d62574a47","name":"Nassim Valétoile","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-svt","sujets":["svt"],"niveaux":["5e","4e","3e"]},"prof-college-physique-chimie":{"id":"005d7d8d-8793-478a-a473-9cf1c52588db","name":"Élise Borélande","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-physique-chimie","sujets":["physique-chimie"],"niveaux":["5e","4e","3e"]},"prof-college-technologie":{"id":"62a38316-6ca9-49d3-a58a-8e125a778902","name":"Éric Cendrelac","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-technologie","sujets":["technologie"],"niveaux":["5e","4e","3e"]},"prof-college-arts":{"id":"b5908499-0a95-4514-aa7b-bae193f8738b","name":"Amina Azurive","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-arts","sujets":["arts-plastiques"],"niveaux":["5e","4e","3e"]},"prof-college-eps":{"id":"a43f1e43-9937-43da-ac77-5f2aa406b6f3","name":"David Orivert","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-eps","sujets":["eps"],"niveaux":["5e","4e","3e"]},"eleve-seconde-1":{"id":"1013ee01-a3cc-457d-ac9d-e846811ddcb8","name":"Aïna","role":"visiteur","page":"accueil","niveau":"Seconde","classOnly":true,"cohort":"lycee"},"eleve-seconde-2":{"id":"c6705bbc-8d1b-42e7-a622-91d04b58cc7c","name":"Malik","role":"visiteur","page":"accueil","niveau":"Seconde","classOnly":true,"cohort":"lycee"},"eleve-premiere-1":{"id":"6d3ec102-bf4e-4bde-a60e-a609673481e0","name":"Sofia","role":"visiteur","page":"accueil","niveau":"Première","classOnly":true,"cohort":"lycee"},"eleve-premiere-2":{"id":"530f1c20-7d1f-4146-a3c9-71885c69f3a9","name":"Noam","role":"visiteur","page":"accueil","niveau":"Première","classOnly":true,"cohort":"lycee"},"eleve-terminale-1":{"id":"10b16324-cb52-45b2-a30f-f6d0efbc1bed","name":"Léa","role":"visiteur","page":"accueil","niveau":"Terminale","classOnly":true,"cohort":"lycee"},"eleve-terminale-2":{"id":"2a424891-eedb-4c76-ad84-d55ea8446d21","name":"Ismaël","role":"visiteur","page":"accueil","niveau":"Terminale","classOnly":true,"cohort":"lycee"},"prof-lycee-maths":{"id":"e161241f-363f-4860-a486-bf9b220e50dd","name":"Amel Sereinval","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-maths","sujets":["mathematiques"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-francais":{"id":"f8e327b1-9ad8-4c36-a4d8-0dba949548a0","name":"Lucien Astrerive","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-francais","sujets":["francais"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-histoire-geo":{"id":"65e0cf16-29f1-4c90-af6e-f0d4d8b76788","name":"Diane Sablemont","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-histoire-geo","sujets":["histoire","geographie","emc"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-anglais":{"id":"b2877bd7-71ec-44de-aece-74e9b931cd36","name":"Paul Aubéryl","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-anglais","sujets":["anglais"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-svt":{"id":"9b8c69a9-b856-4138-a3e6-c351a6dc6d19","name":"Naïma Rivétoile","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-svt","sujets":["svt"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-physique-chimie":{"id":"67a5750d-1603-4aa1-aee8-76394610f8a3","name":"Édouard Verdelac","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-physique-chimie","sujets":["physique-chimie"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-ses":{"id":"490a6ce8-1d9a-4561-a52b-6b965c30260f","name":"Sarah Célérive","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-ses","sujets":["ses"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-philosophie":{"id":"a389f335-ff5b-40e5-a5b9-7208843cbe79","name":"Milan Clairlande","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-philosophie","sujets":["philosophie"],"niveaux":["terminale"]},"parent-prof-p":{"id":"e8b4eaf8-c1af-4fe0-ada4-94f4ac09e7ee","role":"parent","roles":["parent","prof"],"name":"Sam Clairvallon","page":"accueil","mix":true},"parent-prof-t":{"id":"e8b4eaf8-c1af-4fe0-ada4-94f4ac09e7ee","role":"prof","roles":["parent","prof"],"name":"Sam Clairvallon","page":"accueil","mix":true},"solo-base":{"id":"6bd72969-06ac-46ea-a77f-fc1c6b74657f","role":"visiteur","name":"Robin · Solo sans IA","page":"accueil","mix":true},"solo-ia":{"id":"cf74d910-85ab-435f-a824-fbc9bc6b52f5","role":"visiteur","name":"Alex · Solo avec IA","page":"accueil","mix":true},"enfant-mix-famille":{"id":"776f122f-0e2e-4b08-acf0-63a6dfb7b758","role":"visiteur","name":"Maë","niveau":"5e","page":"accueil","mix":true},"eleve-mix-classe":{"id":"0e2abbc4-d50f-49df-ae4b-bf216bcfe837","role":"visiteur","name":"Lou","niveau":"4e","page":"accueil","mix":true,"classOnly":true},"eleve-extension-6e-a-1":{"id":"d38f606c-5796-47b4-a088-9649f6114b44","name":"Mina","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-extension-6e-a-2":{"id":"5263ef8e-3b00-46b8-a3bc-bc81ed276776","name":"Jules","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-extension-5e-a-1":{"id":"d987e14a-cc7f-4917-a912-c1e2e9ca8bf7","name":"Inès","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-extension-5e-b-1":{"id":"fe9959fb-4ac2-4f82-ae5e-0355ed292355","name":"Sacha","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-extension-4e-b-1":{"id":"a0655f76-4ef5-4314-a1e7-7d45bf0d9f11","name":"Yasmine","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-extension-4e-b-2":{"id":"36598891-a7f6-4020-a442-f971ce8361e2","name":"Eden","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-extension-3e-a-1":{"id":"f7e831cf-86b1-4682-a5fa-c32b0f01b1f2","name":"Milo","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-extension-seconde-a-1":{"id":"5c85c7d0-c60e-4262-a702-2a45dc5a823c","name":"Nora","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-extension-seconde-a-2":{"id":"ec2ee706-4811-465f-ac3d-af51b31a4c48","name":"Ilyan","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-extension-seconde-a-3":{"id":"e7638665-2d64-4c6f-ab21-e8d2ffe99db4","name":"Salomé","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-extension-seconde-b-1":{"id":"d8468d1b-0c50-4dd9-a5dd-6956897b19cd","name":"Isaac","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-extension-seconde-b-2":{"id":"0504d0e7-5bbd-4209-aed5-4af965f1d2e2","name":"Zoé","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-extension-premiere-a-1":{"id":"aadf8ddb-7953-40a2-a4e6-e6dd473b1804","name":"Livia","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-extension-premiere-a-2":{"id":"8041fa9a-9cbf-4b33-ad50-83cfd1ab2c29","name":"Adem","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-extension-premiere-a-3":{"id":"0bde1111-096c-4624-ae4c-1cabad3c4ae5","name":"Axelle","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-extension-premiere-b-1":{"id":"b2c78bbe-6ef8-4463-a01a-b7a48fd3f886","name":"Elias","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-extension-premiere-b-2":{"id":"ad499e9e-7cad-47de-a495-46f53d61a622","name":"Tess","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-extension-terminale-a-1":{"id":"e3bf38d2-e923-48cd-a6af-38edae8cd2be","name":"Maëlle","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-extension-terminale-a-2":{"id":"cea581e3-f428-4f80-afc1-43a729333848","name":"Gabriel","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-extension-terminale-b-1":{"id":"4a1c074b-ab0f-4e22-a869-83218420bed0","name":"Sara","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-extension-terminale-b-2":{"id":"6730545e-8453-4a76-afbc-3a712c55a4eb","name":"Nils","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"parent-foyer-a":{"id":"c9dd8ea3-909d-44ea-ae43-cc69b42a17b9","name":"Nadia Pollenrive","role":"parent","page":"accueil"},"parent-foyer-b":{"id":"19071998-b5aa-4719-a276-e451732fc487","name":"Thomas Pollenrive","role":"parent","page":"accueil"},"enfant-foyer-elo":{"id":"e378f0b4-9681-4808-aabf-bd0e9d7b73ce","name":"Éloi Pollenrive","role":"visiteur","niveau":"5e","page":"accueil"},"eleve-effectif-2c9060d2-3":{"id":"c8c84136-a012-4334-a5d8-9f73a8e9d15d","name":"Aliya","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-effectif-2c9060d2-4":{"id":"68ab91ec-08b6-4f55-a8fd-dea5155177e8","name":"Roxane","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-effectif-2c9060d2-5":{"id":"149b3666-60cf-4264-a179-201614cae23f","name":"Victor","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-effectif-2c9060d2-6":{"id":"8d0986f7-f8b9-4550-a2fa-89dacc752484","name":"Énora","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-effectif-2c9060d2-7":{"id":"58b9b475-b9e8-4a89-a333-48f84b81e047","name":"Kayden","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-effectif-2c9060d2-8":{"id":"06596bf0-2334-4201-a018-569424a2e649","name":"Amandine","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-2":{"id":"01adbf79-ca26-4659-a5cb-dfda4716f407","name":"Marius","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-3":{"id":"e9570a68-1bfb-4878-aa8e-1c081e10b181","name":"Liyana","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-4":{"id":"c033105f-3ebb-4905-a894-25ca64f9e5e5","name":"Tiago","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-5":{"id":"0549fa55-a40e-4d6d-a51e-a0ffe2798edf","name":"Océane","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-6":{"id":"92c89592-6cd1-49d4-a502-6fe6a7cd330a","name":"Rayan","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-7":{"id":"2014afbe-2ca1-46d8-aac2-81d9cc069484","name":"Zélie","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-16b8127c-8":{"id":"30c2747b-9252-4225-a60d-aeb5fa3a098f","name":"Bastien","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-f749a283-4":{"id":"489fbdfa-cb97-4fd6-adb3-f2ff1e824f0c","name":"Ilona","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-f749a283-5":{"id":"e3807d00-148f-46d6-a972-88e0028deb78","name":"Yara","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-f749a283-6":{"id":"8c626ad7-a2e4-482c-a2d9-92623a6fbfea","name":"Liam","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-f749a283-7":{"id":"c7729328-b9be-49e6-aacf-f10959bb787b","name":"Dahlia","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-f749a283-8":{"id":"bec9840a-a8da-44d7-ac32-ecb9ddca374c","name":"Antonin","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-2":{"id":"74117dd9-8a63-473a-aa89-63f7000356f6","name":"Sélène","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-3":{"id":"3e5f38f6-5f7a-4417-aed8-4c8092231179","name":"Aurore","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-4":{"id":"98ce6e24-f4c7-404f-a618-0f734fcbc439","name":"Dorian","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-5":{"id":"a5affded-05c9-47ac-a4fe-df30ff2ce39d","name":"Léonie","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-6":{"id":"9180413d-11d5-4f0e-a297-dcba9eb29b3f","name":"Milan","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-7":{"id":"79bcf7f9-8d4a-4458-a157-d5e28118fc84","name":"Éva","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-5544553d-8":{"id":"f5b8d87a-8fcc-48d0-a0fb-736e0e6f0c71","name":"Sami","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-a250653e-3":{"id":"963fc66a-2fe6-4843-ad66-dc696f87262e","name":"Manel","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-a250653e-4":{"id":"27b3f5ea-6545-4d63-a6c6-78eabe1e1ec0","name":"Ayden","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-a250653e-5":{"id":"1cdaacbc-a5d5-4807-a5d3-8ecf0b328a8c","name":"Alix","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-a250653e-6":{"id":"ee3d6fdf-745f-495f-ac97-4c355e21cc4d","name":"Saël","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-a250653e-7":{"id":"a8969167-6fca-4cda-a0c1-f7c566c5a7f8","name":"Élina","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-a250653e-8":{"id":"24b073de-47bd-4cab-a2de-0a8bd17cf944","name":"Lyana","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true},"eleve-effectif-d4bf2f33-3":{"id":"bbb74d93-9154-4e42-a786-4c10bcd3d175","name":"Corentin","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-effectif-d4bf2f33-4":{"id":"a5d54e20-5665-45bc-a022-0cefa6ae4c64","name":"Elsa","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-effectif-d4bf2f33-5":{"id":"7776b121-1758-4b45-a3b3-321d572161d9","name":"Anis","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-effectif-d4bf2f33-6":{"id":"6c1740df-b334-4c8c-a5a7-732c34f92098","name":"Iris","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-effectif-d4bf2f33-7":{"id":"a016f2de-986e-445d-afbb-305d4059f88b","name":"Léo","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-effectif-d4bf2f33-8":{"id":"d60ecf67-3fdb-433c-a783-206b022ee735","name":"Jeanne","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true},"eleve-effectif-12c91f4c-3":{"id":"8f1bfd8b-3108-4e8d-abe0-4cf845287e15","name":"Alana","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-12c91f4c-4":{"id":"8f831e0e-9148-4526-afb0-4e9db6607f33","name":"Younes","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-12c91f4c-5":{"id":"ff541c1d-4858-4a13-ab76-9b7c19f98bda","name":"Aya","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-12c91f4c-6":{"id":"10977b8d-37da-4572-a8f6-a17e432601e1","name":"Clara","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-12c91f4c-7":{"id":"511143e8-acc1-4f6e-a636-ab67921edc61","name":"Liv","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-12c91f4c-8":{"id":"a90ab78c-6a1a-4b96-a1a5-979a2acd103d","name":"Naël","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-5af11f7a-6":{"id":"f1e53394-a59a-459b-a2ba-1cdb33aeeb10","name":"Élise","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-5af11f7a-7":{"id":"41d06f51-c694-40fc-a4b9-6a5a8bf6068d","name":"Noémie","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-5af11f7a-8":{"id":"3a956659-09b7-42af-a7a8-f9ea6a0a0fe4","name":"Paco","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true},"eleve-effectif-606045e5-3":{"id":"b88f8876-ad02-4e4b-a293-8efdfb56fbb6","name":"Elisa","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-606045e5-4":{"id":"56b681fd-0f96-42c9-a2be-ccbfe447b4af","name":"Zayn","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-606045e5-5":{"id":"18beb045-1d8f-4d2e-a125-8d7101d4f3ec","name":"Maya","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-606045e5-6":{"id":"8625c03a-55f8-41cc-a150-0f8439a08fa7","name":"Charlie","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-606045e5-7":{"id":"b3df66bc-8095-498b-ab7e-651b53d7977b","name":"Elsaïm","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-606045e5-8":{"id":"d468dc55-2b87-4942-a706-48d4bc2b5448","name":"Cassandre","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-0f59b9dd-6":{"id":"903bacb7-1ad5-400c-a397-672a37e78b62","name":"Maélys","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-0f59b9dd-7":{"id":"97a2ab8a-2bc9-45db-ac7c-bf91433be1d9","name":"Chloé","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-0f59b9dd-8":{"id":"a17225f5-88bb-4685-a25a-e3635b017ed5","name":"Lino","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true},"eleve-effectif-ba67845c-3":{"id":"06b2e451-7696-4905-a7be-0f6ef6a2f65e","name":"Flora","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-ba67845c-4":{"id":"823cb6b2-ac3c-4e9a-a5a6-e496b4a34328","name":"Anaya","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-ba67845c-5":{"id":"fdad5441-1f46-4906-afaa-d61752143805","name":"Séraphin","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-ba67845c-6":{"id":"6781937d-b1fd-403d-a18b-4eb678428604","name":"Iona","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-ba67845c-7":{"id":"33340c98-0ba7-4eb3-ab57-b845ae0089ef","name":"Sevan","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-ba67845c-8":{"id":"abed3889-2e94-4dc0-a86f-86442648eaea","name":"Elya","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-bbf5c178-5":{"id":"54440b16-28f0-4d31-aba2-1633b8b3f398","name":"Lison","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-bbf5c178-6":{"id":"458d2235-9231-428b-a4a2-6851acb5d545","name":"Maé","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-bbf5c178-7":{"id":"7a4454b6-c3b6-48b6-ac56-3e4054093f8b","name":"Malo","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"eleve-effectif-bbf5c178-8":{"id":"35600aba-514c-4522-ac5c-627a5c73dc90","name":"Lena","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true},"solo-gratuit":{"id":"b98798bf-4111-430c-a2cb-2217fb9be8ba","name":"Solo témoin Gratuit","role":"visiteur","page":"accueil","mix":true},"mix-camille-p":{"id":"2a2157e8-8fe0-4be4-a72d-ceedc0de0bc6","name":"Camille Rochesaule","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-camille-t":{"id":"2a2157e8-8fe0-4be4-a72d-ceedc0de0bc6","name":"Camille Rochesaule","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-morgan-p":{"id":"b1aeacee-9d32-4b7f-a2d0-e02e18af7d80","name":"Morgan Auberive","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-morgan-t":{"id":"b1aeacee-9d32-4b7f-a2d0-e02e18af7d80","name":"Morgan Auberive","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-sacha":{"id":"6b35c3b5-05bc-45e6-a47a-54b2ce0c4eeb","name":"Sacha Boisambre","role":"parent","roles":["parent"],"mix":true,"page":"accueil"},"mix-dorian":{"id":"29a4e97f-4390-4bc4-a378-5eb100105218","name":"Dorian Nacreval","role":"prof","roles":["prof"],"mix":true,"page":"accueil"},"mix-ana":{"id":"c2888cdf-b359-483d-ac19-8c6a1aacf3f2","name":"Ana Rochesaule","role":"visiteur","niveau":"5e","page":"accueil","mix":true},"mix-noa":{"id":"6e3233ab-8026-4b0d-a1f5-b298cfea9acc","name":"Noa Auberive","role":"visiteur","niveau":"5e","page":"accueil","mix":true},"mix-eden":{"id":"4a84dca9-a6a9-4173-a032-d65802582114","name":"Éden Boisambre","role":"visiteur","niveau":"5e","page":"accueil","mix":true},"mix-milo":{"id":"675528ea-329a-4b38-a3bb-ee2bdd60666f","name":"Milo Rochesaule","role":"visiteur","niveau":"5e","page":"accueil","mix":true},"fe-maya-p":{"id":"8561bf85-7dc9-42f1-aa7f-45c836ad8b9b","name":"Maya Rivemer","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-maya-t":{"id":"8561bf85-7dc9-42f1-aa7f-45c836ad8b9b","name":"Maya Rivemer","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-salome-p":{"id":"f1a44e88-d8a8-4c07-aa3f-f86771dc29f6","name":"Salomé Passebois","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-salome-t":{"id":"f1a44e88-d8a8-4c07-aa3f-f86771dc29f6","name":"Salomé Passebois","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-yanis-p":{"id":"677c59ef-2365-498c-af46-b65bb822c392","name":"Yanis Passebois","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-yanis-t":{"id":"677c59ef-2365-498c-af46-b65bb822c392","name":"Yanis Passebois","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-zoe-p":{"id":"e5c4eeed-31ea-4b48-aabf-c51bdf7907de","name":"Zoé Clairorme","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-zoe-t":{"id":"e5c4eeed-31ea-4b48-aabf-c51bdf7907de","name":"Zoé Clairorme","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-amir":{"id":"6e6e960b-4c1f-4807-af02-f56bb0c58d25","name":"Amir Clairorme","role":"parent","roles":["parent"],"mix":true,"page":"accueil"},"fe-ilona":{"id":"a0e652dd-8886-4756-a218-8d6ee0a28845","name":"Ilona Ormebrume","role":"prof","roles":["prof"],"mix":true,"page":"accueil"},"fe-nino":{"id":"8c981cbf-6468-4098-a9ae-344640b32718","name":"Nino Rivemer","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"5e"},"fe-celia":{"id":"9b0ab0b5-1e85-4b94-a0bd-89ce71ed2133","name":"Célia Vanelune","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"5e","classOnly":true},"fe-ilan":{"id":"289e4cd9-e986-44a6-a196-6e5ea03bef6a","name":"Ilan Passebois","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"5e"},"fe-eliott":{"id":"00a14865-f9f1-4b2f-a6ee-c8b7645e01b9","name":"Eliott Sablive","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"4e","classOnly":true},"fe-lina":{"id":"c8b505c4-5965-41a9-acc0-50444ac0e835","name":"Lina Clairorme","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"4e"},"fe-ambre":{"id":"918f8d22-25a6-45e9-a019-fd373aeecb91","name":"Ambre Nérivage","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"4e","classOnly":true}};
-const cohortMembership={"eleve-cp-1":{"cycle":"primaire","grade":"CP","age":"6–10 ans","kind":"eleve","label":"Anouk"},"eleve-cp-2":{"cycle":"primaire","grade":"CP","age":"6–10 ans","kind":"eleve","label":"Samy"},"eleve-ce1-1":{"cycle":"primaire","grade":"CE1","age":"6–10 ans","kind":"eleve","label":"Iris"},"eleve-ce1-2":{"cycle":"primaire","grade":"CE1","age":"6–10 ans","kind":"eleve","label":"Nino"},"eleve-ce2-1":{"cycle":"primaire","grade":"CE2","age":"6–10 ans","kind":"eleve","label":"Maya"},"eleve-ce2-2":{"cycle":"primaire","grade":"CE2","age":"6–10 ans","kind":"eleve","label":"Elio"},"eleve-cm1-1":{"cycle":"primaire","grade":"CM1","age":"6–10 ans","kind":"eleve","label":"Nina"},"eleve-cm1-2":{"cycle":"primaire","grade":"CM1","age":"6–10 ans","kind":"eleve","label":"Téo"},"eleve-cm2-1":{"cycle":"primaire","grade":"CM2","age":"6–10 ans","kind":"eleve","label":"Lola"},"eleve-cm2-2":{"cycle":"primaire","grade":"CM2","age":"6–10 ans","kind":"eleve","label":"Yanis"},"prof-cp":{"cycle":"primaire","grade":"CP","age":"6–10 ans","kind":"prof","label":"Professeur de CP","agent":"prof-cp"},"prof-ce1":{"cycle":"primaire","grade":"CE1","age":"6–10 ans","kind":"prof","label":"Professeur de CE1","agent":"prof-ce1"},"prof-ce2":{"cycle":"primaire","grade":"CE2","age":"6–10 ans","kind":"prof","label":"Professeur de CE2","agent":"prof-ce2"},"prof-cm1":{"cycle":"primaire","grade":"CM1","age":"6–10 ans","kind":"prof","label":"Professeur de CM1","agent":"prof-cm1"},"prof-cm2":{"cycle":"primaire","grade":"CM2","age":"6–10 ans","kind":"prof","label":"Professeur de CM2","agent":"prof-cm2"},"enfant-lina":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Lina","section":"5e A"},"enfant-noe":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Noé","section":"4e A"},"enfant":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Élève recette","section":"3e A"},"professeur":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Maths · professeur existant","agent":"prof-college-maths"},"prof-college-francais":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Français","agent":"prof-college-francais"},"prof-college-histoire-geo":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Histoire-géo","agent":"prof-college-histoire-geo"},"prof-college-anglais":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Anglais","agent":"prof-college-anglais"},"prof-college-svt":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"SVT","agent":"prof-college-svt"},"prof-college-physique-chimie":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Physique-chimie","agent":"prof-college-physique-chimie"},"prof-college-technologie":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Technologie","agent":"prof-college-technologie"},"prof-college-arts":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Arts plastiques","agent":"prof-college-arts"},"prof-college-eps":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"EPS","agent":"prof-college-eps"},"eleve-seconde-1":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Aïna","section":"Seconde A"},"eleve-seconde-2":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Malik","section":"Seconde A"},"eleve-premiere-1":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Sofia","section":"Première A"},"eleve-premiere-2":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Noam","section":"Première A"},"eleve-terminale-1":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Léa","section":"Terminale A"},"eleve-terminale-2":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Ismaël","section":"Terminale A"},"prof-lycee-maths":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Maths","agent":"prof-lycee-maths"},"prof-lycee-francais":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Français","agent":"prof-lycee-francais"},"prof-lycee-histoire-geo":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Histoire-géo","agent":"prof-lycee-histoire-geo"},"prof-lycee-anglais":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Anglais","agent":"prof-lycee-anglais"},"prof-lycee-svt":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"SVT","agent":"prof-lycee-svt"},"prof-lycee-physique-chimie":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Physique-chimie","agent":"prof-lycee-physique-chimie"},"prof-lycee-ses":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"SES","agent":"prof-lycee-ses"},"prof-lycee-philosophie":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Philosophie","agent":"prof-lycee-philosophie"},"prof-soutien":{"cycle":"outils","grade":"","age":"","kind":"prof","label":"Professeur de soutien"},"eleve-extension-6e-a-1":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Mina","section":"6e A"},"eleve-extension-6e-a-2":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Jules","section":"6e A"},"eleve-extension-5e-a-1":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Inès","section":"5e A"},"eleve-extension-5e-b-1":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Sacha","section":"5e B"},"eleve-extension-4e-b-1":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Yasmine","section":"4e B"},"eleve-extension-4e-b-2":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Eden","section":"4e B"},"eleve-extension-3e-a-1":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Milo","section":"3e A"},"eleve-extension-seconde-a-1":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Nora","section":"Seconde A"},"eleve-extension-seconde-a-2":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Ilyan","section":"Seconde A"},"eleve-extension-seconde-a-3":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Salomé","section":"Seconde A"},"eleve-extension-seconde-b-1":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Isaac","section":"Seconde B"},"eleve-extension-seconde-b-2":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Zoé","section":"Seconde B"},"eleve-extension-premiere-a-1":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Livia","section":"Première A"},"eleve-extension-premiere-a-2":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Adem","section":"Première A"},"eleve-extension-premiere-a-3":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Axelle","section":"Première A"},"eleve-extension-premiere-b-1":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Elias","section":"Première B"},"eleve-extension-premiere-b-2":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Tess","section":"Première B"},"eleve-extension-terminale-a-1":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Maëlle","section":"Terminale A"},"eleve-extension-terminale-a-2":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Gabriel","section":"Terminale A"},"eleve-extension-terminale-b-1":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Sara","section":"Terminale B"},"eleve-extension-terminale-b-2":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Nils","section":"Terminale B"},"eleve-mix-classe":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Lou","section":"4e B"},"eleve-effectif-2c9060d2-3":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Aliya","section":"3e A"},"eleve-effectif-2c9060d2-4":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Roxane","section":"3e A"},"eleve-effectif-2c9060d2-5":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Victor","section":"3e A"},"eleve-effectif-2c9060d2-6":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Énora","section":"3e A"},"eleve-effectif-2c9060d2-7":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Kayden","section":"3e A"},"eleve-effectif-2c9060d2-8":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Amandine","section":"3e A"},"eleve-effectif-16b8127c-2":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Marius","section":"4e A"},"eleve-effectif-16b8127c-3":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Liyana","section":"4e A"},"eleve-effectif-16b8127c-4":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Tiago","section":"4e A"},"eleve-effectif-16b8127c-5":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Océane","section":"4e A"},"eleve-effectif-16b8127c-6":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Rayan","section":"4e A"},"eleve-effectif-16b8127c-7":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Zélie","section":"4e A"},"eleve-effectif-16b8127c-8":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Bastien","section":"4e A"},"eleve-effectif-f749a283-4":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Ilona","section":"4e B"},"eleve-effectif-f749a283-5":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Yara","section":"4e B"},"eleve-effectif-f749a283-6":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Liam","section":"4e B"},"eleve-effectif-f749a283-7":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Dahlia","section":"4e B"},"eleve-effectif-f749a283-8":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Antonin","section":"4e B"},"eleve-effectif-5544553d-2":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Sélène","section":"5e B"},"eleve-effectif-5544553d-3":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Aurore","section":"5e B"},"eleve-effectif-5544553d-4":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Dorian","section":"5e B"},"eleve-effectif-5544553d-5":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Léonie","section":"5e B"},"eleve-effectif-5544553d-6":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Milan","section":"5e B"},"eleve-effectif-5544553d-7":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Éva","section":"5e B"},"eleve-effectif-5544553d-8":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Sami","section":"5e B"},"eleve-effectif-a250653e-3":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Manel","section":"5e A"},"eleve-effectif-a250653e-4":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Ayden","section":"5e A"},"eleve-effectif-a250653e-5":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Alix","section":"5e A"},"eleve-effectif-a250653e-6":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Saël","section":"5e A"},"eleve-effectif-a250653e-7":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Élina","section":"5e A"},"eleve-effectif-a250653e-8":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Lyana","section":"5e A"},"eleve-effectif-d4bf2f33-3":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Corentin","section":"6e A"},"eleve-effectif-d4bf2f33-4":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Elsa","section":"6e A"},"eleve-effectif-d4bf2f33-5":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Anis","section":"6e A"},"eleve-effectif-d4bf2f33-6":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Iris","section":"6e A"},"eleve-effectif-d4bf2f33-7":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Léo","section":"6e A"},"eleve-effectif-d4bf2f33-8":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Jeanne","section":"6e A"},"eleve-effectif-12c91f4c-3":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Alana","section":"Première B"},"eleve-effectif-12c91f4c-4":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Younes","section":"Première B"},"eleve-effectif-12c91f4c-5":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Aya","section":"Première B"},"eleve-effectif-12c91f4c-6":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Clara","section":"Première B"},"eleve-effectif-12c91f4c-7":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Liv","section":"Première B"},"eleve-effectif-12c91f4c-8":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Naël","section":"Première B"},"eleve-effectif-5af11f7a-6":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Élise","section":"Première A"},"eleve-effectif-5af11f7a-7":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Noémie","section":"Première A"},"eleve-effectif-5af11f7a-8":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Paco","section":"Première A"},"eleve-effectif-606045e5-3":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Elisa","section":"Seconde B"},"eleve-effectif-606045e5-4":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Zayn","section":"Seconde B"},"eleve-effectif-606045e5-5":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Maya","section":"Seconde B"},"eleve-effectif-606045e5-6":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Charlie","section":"Seconde B"},"eleve-effectif-606045e5-7":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Elsaïm","section":"Seconde B"},"eleve-effectif-606045e5-8":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Cassandre","section":"Seconde B"},"eleve-effectif-0f59b9dd-6":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Maélys","section":"Seconde A"},"eleve-effectif-0f59b9dd-7":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Chloé","section":"Seconde A"},"eleve-effectif-0f59b9dd-8":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Lino","section":"Seconde A"},"eleve-effectif-ba67845c-3":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Flora","section":"Terminale B"},"eleve-effectif-ba67845c-4":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Anaya","section":"Terminale B"},"eleve-effectif-ba67845c-5":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Séraphin","section":"Terminale B"},"eleve-effectif-ba67845c-6":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Iona","section":"Terminale B"},"eleve-effectif-ba67845c-7":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Sevan","section":"Terminale B"},"eleve-effectif-ba67845c-8":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Elya","section":"Terminale B"},"eleve-effectif-bbf5c178-5":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Lison","section":"Terminale A"},"eleve-effectif-bbf5c178-6":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Maé","section":"Terminale A"},"eleve-effectif-bbf5c178-7":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Malo","section":"Terminale A"},"eleve-effectif-bbf5c178-8":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Lena","section":"Terminale A"}};
+const personas = {"enfant-foyer-claire":{"id":"d18d8ccd-e720-47b1-a500-ddf7f240f86d","name":"Claire Pollenrive","role":"visiteur","niveau":"3e","page":"agenda","familyName":"Pollenrive"},"enfant":{"id":"448e726d-4c48-450e-ba67-86d5422472a1","name":"Enfant 1","role":"visiteur","page":"accueil","niveau":"3e","classOnly":false,"familyName":"Parent"},"parent":{"id":"bca2cb70-c7b2-4c05-baf3-e2b39e562a0e","name":"Parent 1","role":"parent","page":"famille"},"professeur":{"id":"f36a20c0-1cd6-4656-8913-2b5b60449af4","name":"Julien Virelande","role":"prof","page":"accueil"},"solo":{"id":"92b21ab0-7862-4b27-bc28-9a94c1eb5f4b","name":"Maël · Solo avec IA","role":"visiteur","page":"accueil","soloJeuneActif":true},"enfant-lina":{"id":"186167bc-db9b-4c3c-946e-6f7b9f272b2c","name":"Enfant 3","role":"visiteur","page":"accueil","niveau":"5e","classOnly":false,"familyName":"Parent"},"enfant-noe":{"id":"78781334-4646-4494-9948-890dbff4505a","name":"Enfant 2","role":"visiteur","page":"accueil","niveau":"4e","classOnly":false,"familyName":"Parent"},"prof-soutien":{"id":"c633c59c-943c-4cb0-be7f-d59410a9524f","name":"Lila Rivelune","role":"prof","page":"suivi"},"eleve-cp-1":{"id":"35371b9d-38f6-48ee-a418-865e98f04a27","name":"Anouk Cissé","role":"visiteur","page":"accueil","niveau":"CP","classOnly":true,"cohort":"primaire","familyName":"Cissé"},"eleve-cp-2":{"id":"c569d648-2e69-4554-ae86-c1e05695a761","name":"Samy Tung","role":"visiteur","page":"accueil","niveau":"CP","classOnly":true,"cohort":"primaire","familyName":"Tung"},"eleve-ce1-1":{"id":"5d063f87-510b-4e0e-a978-819366ec18b4","name":"Iris Rivière","role":"visiteur","page":"accueil","niveau":"CE1","classOnly":true,"cohort":"primaire","familyName":"Rivière"},"eleve-ce1-2":{"id":"1fd3e5f5-480d-4966-ac60-9552ae5b3489","name":"Nino Haddad","role":"visiteur","page":"accueil","niveau":"CE1","classOnly":true,"cohort":"primaire","familyName":"Haddad"},"eleve-ce2-1":{"id":"e53b25f2-d9b9-4bd6-a432-76a83ef48c0b","name":"Maya Hoarau","role":"visiteur","page":"accueil","niveau":"CE2","classOnly":true,"cohort":"primaire","familyName":"Hoarau"},"eleve-ce2-2":{"id":"661c5d59-5dd8-4962-a278-e75446780961","name":"Elio Patel","role":"visiteur","page":"accueil","niveau":"CE2","classOnly":true,"cohort":"primaire","familyName":"Patel"},"eleve-cm1-1":{"id":"fef32779-179f-4da2-ac27-918f4e3ee0df","name":"Nina Aden","role":"visiteur","page":"accueil","niveau":"CM1","classOnly":true,"cohort":"primaire","familyName":"Aden"},"eleve-cm1-2":{"id":"6084bcbf-df79-4d3b-a096-0c09ed4c956c","name":"Téo Liang","role":"visiteur","page":"accueil","niveau":"CM1","classOnly":true,"cohort":"primaire","familyName":"Liang"},"eleve-cm2-1":{"id":"b9216715-e3aa-4985-a637-c18460cbd4e0","name":"Lola Lebreton","role":"visiteur","page":"accueil","niveau":"CM2","classOnly":true,"cohort":"primaire","familyName":"Lebreton"},"eleve-cm2-2":{"id":"81d09c04-4e19-4fc5-a7ae-f987f0b6ecbf","name":"Yanis Nkomo","role":"visiteur","page":"accueil","niveau":"CM2","classOnly":true,"cohort":"primaire","familyName":"Nkomo"},"prof-cp":{"id":"37f3a946-0d6b-4470-a4ce-2e9059ddd99b","name":"Ariane Briselac","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-cp","sujets":["mathematiques","francais"],"niveaux":["CP"]},"prof-ce1":{"id":"a5e68350-79ce-418f-a43b-50a4db7e1d79","name":"Hugo Montbrume","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-ce1","sujets":["mathematiques","francais"],"niveaux":["CE1"]},"prof-ce2":{"id":"5288a719-d7a3-49f3-a070-2b3e96d9b1de","name":"Clémence Roselière","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-ce2","sujets":["mathematiques","francais"],"niveaux":["CE2"]},"prof-cm1":{"id":"8c925095-feb6-46db-a10f-e42eb435dfd2","name":"Idriss Ormeval","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-cm1","sujets":["mathematiques","francais"],"niveaux":["CM1"]},"prof-cm2":{"id":"9f82b517-0bdf-4d28-aed6-3fe22e7abcc4","name":"Anaïs Prismont","role":"prof","page":"suivi","niveau":"Primaire","cohort":"primaire","agent":"prof-cm2","sujets":["mathematiques","francais"],"niveaux":["CM2"]},"prof-college-francais":{"id":"ac8f59f0-7c20-4082-a5cd-e91cefadb20c","name":"Maud Sylverive","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-francais","sujets":["francais"],"niveaux":["5e","4e","3e"]},"prof-college-histoire-geo":{"id":"ce3df472-cfbc-4716-ac1b-991a364dab21","name":"Yan Brumepont","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-histoire-geo","sujets":["histoire","geographie","emc"],"niveaux":["5e","4e","3e"]},"prof-college-anglais":{"id":"03bec928-061c-4a42-aa4f-bbe495e96a1f","name":"Sonia Mervalac","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-anglais","sujets":["anglais"],"niveaux":["5e","4e","3e"]},"prof-college-svt":{"id":"3b54821a-25de-49f2-ae2a-d37d62574a47","name":"Nassim Valétoile","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-svt","sujets":["svt"],"niveaux":["5e","4e","3e"]},"prof-college-physique-chimie":{"id":"005d7d8d-8793-478a-a473-9cf1c52588db","name":"Élise Borélande","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-physique-chimie","sujets":["physique-chimie"],"niveaux":["5e","4e","3e"]},"prof-college-technologie":{"id":"62a38316-6ca9-49d3-a58a-8e125a778902","name":"Éric Cendrelac","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-technologie","sujets":["technologie"],"niveaux":["5e","4e","3e"]},"prof-college-arts":{"id":"b5908499-0a95-4514-aa7b-bae193f8738b","name":"Amina Azurive","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-arts","sujets":["arts-plastiques"],"niveaux":["5e","4e","3e"]},"prof-college-eps":{"id":"a43f1e43-9937-43da-ac77-5f2aa406b6f3","name":"David Orivert","role":"prof","page":"suivi","niveau":"Collège","cohort":"college","agent":"prof-college-eps","sujets":["eps"],"niveaux":["5e","4e","3e"]},"eleve-seconde-1":{"id":"1013ee01-a3cc-457d-ac9d-e846811ddcb8","name":"Aïna Boyer","role":"visiteur","page":"accueil","niveau":"Seconde","classOnly":true,"cohort":"lycee","familyName":"Boyer"},"eleve-seconde-2":{"id":"c6705bbc-8d1b-42e7-a622-91d04b58cc7c","name":"Malik Chow","role":"visiteur","page":"accueil","niveau":"Seconde","classOnly":true,"cohort":"lycee","familyName":"Chow"},"eleve-premiere-1":{"id":"6d3ec102-bf4e-4bde-a60e-a609673481e0","name":"Sofia Mendez","role":"visiteur","page":"accueil","niveau":"Première","classOnly":true,"cohort":"lycee","familyName":"Mendez"},"eleve-premiere-2":{"id":"530f1c20-7d1f-4146-a3c9-71885c69f3a9","name":"Noam Kouadio","role":"visiteur","page":"accueil","niveau":"Première","classOnly":true,"cohort":"lycee","familyName":"Kouadio"},"eleve-terminale-1":{"id":"10b16324-cb52-45b2-a30f-f6d0efbc1bed","name":"Léa Mariani","role":"visiteur","page":"accueil","niveau":"Terminale","classOnly":true,"cohort":"lycee","familyName":"Mariani"},"eleve-terminale-2":{"id":"2a424891-eedb-4c76-ad84-d55ea8446d21","name":"Ismaël Ferreira","role":"visiteur","page":"accueil","niveau":"Terminale","classOnly":true,"cohort":"lycee","familyName":"Ferreira"},"prof-lycee-maths":{"id":"e161241f-363f-4860-a486-bf9b220e50dd","name":"Amel Sereinval","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-maths","sujets":["mathematiques"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-francais":{"id":"f8e327b1-9ad8-4c36-a4d8-0dba949548a0","name":"Lucien Astrerive","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-francais","sujets":["francais"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-histoire-geo":{"id":"65e0cf16-29f1-4c90-af6e-f0d4d8b76788","name":"Diane Sablemont","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-histoire-geo","sujets":["histoire","geographie","emc"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-anglais":{"id":"b2877bd7-71ec-44de-aece-74e9b931cd36","name":"Paul Aubéryl","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-anglais","sujets":["anglais"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-svt":{"id":"9b8c69a9-b856-4138-a3e6-c351a6dc6d19","name":"Naïma Rivétoile","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-svt","sujets":["svt"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-physique-chimie":{"id":"67a5750d-1603-4aa1-aee8-76394610f8a3","name":"Édouard Verdelac","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-physique-chimie","sujets":["physique-chimie"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-ses":{"id":"490a6ce8-1d9a-4561-a52b-6b965c30260f","name":"Sarah Célérive","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-ses","sujets":["ses"],"niveaux":["seconde","premiere","terminale"]},"prof-lycee-philosophie":{"id":"a389f335-ff5b-40e5-a5b9-7208843cbe79","name":"Milan Clairlande","role":"prof","page":"suivi","niveau":"Lycée","cohort":"lycee","agent":"prof-lycee-philosophie","sujets":["philosophie"],"niveaux":["terminale"]},"parent-prof-p":{"id":"e8b4eaf8-c1af-4fe0-ada4-94f4ac09e7ee","role":"parent","roles":["parent","prof"],"name":"Sam Clairvallon","page":"accueil","mix":true},"parent-prof-t":{"id":"e8b4eaf8-c1af-4fe0-ada4-94f4ac09e7ee","role":"prof","roles":["parent","prof"],"name":"Sam Clairvallon","page":"accueil","mix":true},"solo-base":{"id":"6bd72969-06ac-46ea-a77f-fc1c6b74657f","role":"visiteur","name":"Robin · Solo sans IA","page":"accueil","mix":true,"soloJeuneActif":true},"solo-ia":{"id":"cf74d910-85ab-435f-a824-fbc9bc6b52f5","role":"visiteur","name":"Alex · Solo avec IA","page":"accueil","mix":true,"soloJeuneActif":true},"enfant-mix-famille":{"id":"776f122f-0e2e-4b08-acf0-63a6dfb7b758","role":"visiteur","name":"Maë Srinivasan","niveau":"5e","page":"accueil","mix":true,"familyName":"Srinivasan"},"eleve-mix-classe":{"id":"0e2abbc4-d50f-49df-ae4b-bf216bcfe837","role":"visiteur","name":"Lou Dorval","niveau":"4e","page":"accueil","mix":true,"classOnly":true,"familyName":"Dorval"},"eleve-extension-6e-a-1":{"id":"d38f606c-5796-47b4-a088-9649f6114b44","name":"Enfant 4","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":false,"familyName":"Parent"},"eleve-extension-6e-a-2":{"id":"5263ef8e-3b00-46b8-a3bc-bc81ed276776","name":"Jules Suzuki","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Suzuki"},"eleve-extension-5e-a-1":{"id":"d987e14a-cc7f-4917-a912-c1e2e9ca8bf7","name":"Inès Perera","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Perera"},"eleve-extension-5e-b-1":{"id":"fe9959fb-4ac2-4f82-ae5e-0355ed292355","name":"Sacha Haïk","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Haïk"},"eleve-extension-4e-b-1":{"id":"a0655f76-4ef5-4314-a1e7-7d45bf0d9f11","name":"Yasmine Chan","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Chan"},"eleve-extension-4e-b-2":{"id":"36598891-a7f6-4020-a442-f971ce8361e2","name":"Eden Robert","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Robert"},"eleve-extension-3e-a-1":{"id":"f7e831cf-86b1-4682-a5fa-c32b0f01b1f2","name":"Milo Marin","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Marin"},"eleve-extension-seconde-a-1":{"id":"5c85c7d0-c60e-4262-a702-2a45dc5a823c","name":"Nora Velayoudom","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Velayoudom"},"eleve-extension-seconde-a-2":{"id":"ec2ee706-4811-465f-ac3d-af51b31a4c48","name":"Ilyan Bello","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Bello"},"eleve-extension-seconde-a-3":{"id":"e7638665-2d64-4c6f-ab21-e8d2ffe99db4","name":"Salomé Boukari","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Boukari"},"eleve-extension-seconde-b-1":{"id":"d8468d1b-0c50-4dd9-a5dd-6956897b19cd","name":"Isaac Cabral","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Cabral"},"eleve-extension-seconde-b-2":{"id":"0504d0e7-5bbd-4209-aed5-4af965f1d2e2","name":"Zoé Haddad","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Haddad"},"eleve-extension-premiere-a-1":{"id":"aadf8ddb-7953-40a2-a4e6-e6dd473b1804","name":"Livia Ramassamy","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Ramassamy"},"eleve-extension-premiere-a-2":{"id":"8041fa9a-9cbf-4b33-ad50-83cfd1ab2c29","name":"Adem Leong","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Leong"},"eleve-extension-premiere-a-3":{"id":"0bde1111-096c-4624-ae4c-1cabad3c4ae5","name":"Axelle Payet","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Payet"},"eleve-extension-premiere-b-1":{"id":"b2c78bbe-6ef8-4463-a01a-b7a48fd3f886","name":"Elias George","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"George"},"eleve-extension-premiere-b-2":{"id":"ad499e9e-7cad-47de-a495-46f53d61a622","name":"Tess Ferreira","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Ferreira"},"eleve-extension-terminale-a-1":{"id":"e3bf38d2-e923-48cd-a6af-38edae8cd2be","name":"Maëlle Kaya","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Kaya"},"eleve-extension-terminale-a-2":{"id":"cea581e3-f428-4f80-afc1-43a729333848","name":"Gabriel Picard","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Picard"},"eleve-extension-terminale-b-1":{"id":"4a1c074b-ab0f-4e22-a869-83218420bed0","name":"Sara Diallo","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Diallo"},"eleve-extension-terminale-b-2":{"id":"6730545e-8453-4a76-afbc-3a712c55a4eb","name":"Nils Hafiz","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Hafiz"},"parent-foyer-a":{"id":"c9dd8ea3-909d-44ea-ae43-cc69b42a17b9","name":"Nadia Pollenrive","role":"parent","page":"accueil"},"parent-foyer-b":{"id":"19071998-b5aa-4719-a276-e451732fc487","name":"Thomas Pollenrive","role":"parent","page":"accueil"},"enfant-foyer-elo":{"id":"e378f0b4-9681-4808-aabf-bd0e9d7b73ce","name":"Éloi Pollenrive","role":"visiteur","niveau":"5e","page":"accueil","familyName":"Pollenrive"},"eleve-effectif-2c9060d2-3":{"id":"c8c84136-a012-4334-a5d8-9f73a8e9d15d","name":"Aliya Mahé","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Mahé"},"eleve-effectif-2c9060d2-4":{"id":"68ab91ec-08b6-4f55-a8fd-dea5155177e8","name":"Roxane Salim","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Salim"},"eleve-effectif-2c9060d2-5":{"id":"149b3666-60cf-4264-a179-201614cae23f","name":"Victor Nair","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Nair"},"eleve-effectif-2c9060d2-6":{"id":"8d0986f7-f8b9-4550-a2fa-89dacc752484","name":"Énora Sow","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Sow"},"eleve-effectif-2c9060d2-7":{"id":"58b9b475-b9e8-4a89-a333-48f84b81e047","name":"Kayden Nadar","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Nadar"},"eleve-effectif-2c9060d2-8":{"id":"06596bf0-2334-4201-a018-569424a2e649","name":"Amandine Moussajee","role":"visiteur","page":"accueil","niveau":"3e","cohort":"college","classOnly":true,"familyName":"Moussajee"},"eleve-effectif-16b8127c-2":{"id":"01adbf79-ca26-4659-a5cb-dfda4716f407","name":"Marius N'Goma","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"N'Goma"},"eleve-effectif-16b8127c-3":{"id":"e9570a68-1bfb-4878-aa8e-1c081e10b181","name":"Liyana Liang","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Liang"},"eleve-effectif-16b8127c-4":{"id":"c033105f-3ebb-4905-a894-25ca64f9e5e5","name":"Tiago Jaffar","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Jaffar"},"eleve-effectif-16b8127c-5":{"id":"0549fa55-a40e-4d6d-a51e-a0ffe2798edf","name":"Océane Anselme","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Anselme"},"eleve-effectif-16b8127c-6":{"id":"92c89592-6cd1-49d4-a502-6fe6a7cd330a","name":"Rayan Boukari-Boukari","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Boukari-Boukari"},"eleve-effectif-16b8127c-7":{"id":"2014afbe-2ca1-46d8-aac2-81d9cc069484","name":"Zélie Marin","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Marin"},"eleve-effectif-16b8127c-8":{"id":"30c2747b-9252-4225-a60d-aeb5fa3a098f","name":"Bastien Barrett-Leong","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Barrett-Leong"},"eleve-effectif-f749a283-4":{"id":"489fbdfa-cb97-4fd6-adb3-f2ff1e824f0c","name":"Ilona Morel","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Morel"},"eleve-effectif-f749a283-5":{"id":"e3807d00-148f-46d6-a972-88e0028deb78","name":"Yara Cissé","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Cissé"},"eleve-effectif-f749a283-6":{"id":"8c626ad7-a2e4-482c-a2d9-92623a6fbfea","name":"Liam Lavergne","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Lavergne"},"eleve-effectif-f749a283-7":{"id":"c7729328-b9be-49e6-aacf-f10959bb787b","name":"Dahlia Benali","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Benali"},"eleve-effectif-f749a283-8":{"id":"bec9840a-a8da-44d7-ac32-ecb9ddca374c","name":"Antonin Devi","role":"visiteur","page":"accueil","niveau":"4e","cohort":"college","classOnly":true,"familyName":"Devi"},"eleve-effectif-5544553d-2":{"id":"74117dd9-8a63-473a-aa89-63f7000356f6","name":"Sélène Anselme","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Anselme"},"eleve-effectif-5544553d-3":{"id":"3e5f38f6-5f7a-4417-aed8-4c8092231179","name":"Aurore Ferreira","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Ferreira"},"eleve-effectif-5544553d-4":{"id":"98ce6e24-f4c7-404f-a618-0f734fcbc439","name":"Dorian Konaté","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Konaté"},"eleve-effectif-5544553d-5":{"id":"a5affded-05c9-47ac-a4fe-df30ff2ce39d","name":"Léonie Ramos","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Ramos"},"eleve-effectif-5544553d-6":{"id":"9180413d-11d5-4f0e-a297-dcba9eb29b3f","name":"Milan Ibrahim","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Ibrahim"},"eleve-effectif-5544553d-7":{"id":"79bcf7f9-8d4a-4458-a157-d5e28118fc84","name":"Éva Daoud","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Daoud"},"eleve-effectif-5544553d-8":{"id":"f5b8d87a-8fcc-48d0-a0fb-736e0e6f0c71","name":"Sami González","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"González"},"eleve-effectif-a250653e-3":{"id":"963fc66a-2fe6-4843-ad66-dc696f87262e","name":"Manel Teixeira","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Teixeira"},"eleve-effectif-a250653e-4":{"id":"27b3f5ea-6545-4d63-a6c6-78eabe1e1ec0","name":"Ayden Meriç","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Meriç"},"eleve-effectif-a250653e-5":{"id":"1cdaacbc-a5d5-4807-a5d3-8ecf0b328a8c","name":"Alix Barrett-Barrett","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Barrett-Barrett"},"eleve-effectif-a250653e-6":{"id":"ee3d6fdf-745f-495f-ac97-4c355e21cc4d","name":"Saël Bandara","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Bandara"},"eleve-effectif-a250653e-7":{"id":"a8969167-6fca-4cda-a0c1-f7c566c5a7f8","name":"Élina Samson","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Samson"},"eleve-effectif-a250653e-8":{"id":"24b073de-47bd-4cab-a2de-0a8bd17cf944","name":"Lyana Moussa","role":"visiteur","page":"accueil","niveau":"5e","cohort":"college","classOnly":true,"familyName":"Moussa"},"eleve-effectif-d4bf2f33-3":{"id":"bbb74d93-9154-4e42-a786-4c10bcd3d175","name":"Corentin Robert","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Robert"},"eleve-effectif-d4bf2f33-4":{"id":"a5d54e20-5665-45bc-a022-0cefa6ae4c64","name":"Elsa Payet","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Payet"},"eleve-effectif-d4bf2f33-5":{"id":"7776b121-1758-4b45-a3b3-321d572161d9","name":"Anis Barrett","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Barrett"},"eleve-effectif-d4bf2f33-6":{"id":"6c1740df-b334-4c8c-a5a7-732c34f92098","name":"Iris Bachelier","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Bachelier"},"eleve-effectif-d4bf2f33-7":{"id":"a016f2de-986e-445d-afbb-305d4059f88b","name":"Léo Nguyen","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Nguyen"},"eleve-effectif-d4bf2f33-8":{"id":"d60ecf67-3fdb-433c-a783-206b022ee735","name":"Jeanne Mariani","role":"visiteur","page":"accueil","niveau":"6e","cohort":"college","classOnly":true,"familyName":"Mariani"},"eleve-effectif-12c91f4c-3":{"id":"8f1bfd8b-3108-4e8d-abe0-4cf845287e15","name":"Alana Chan","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Chan"},"eleve-effectif-12c91f4c-4":{"id":"8f831e0e-9148-4526-afb0-4e9db6607f33","name":"Younes Cherif","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Cherif"},"eleve-effectif-12c91f4c-5":{"id":"ff541c1d-4858-4a13-ab76-9b7c19f98bda","name":"Aya Rivière","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Rivière"},"eleve-effectif-12c91f4c-6":{"id":"10977b8d-37da-4572-a8f6-a17e432601e1","name":"Clara Martins","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Martins"},"eleve-effectif-12c91f4c-7":{"id":"511143e8-acc1-4f6e-a636-ab67921edc61","name":"Liv Rahmani","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Rahmani"},"eleve-effectif-12c91f4c-8":{"id":"a90ab78c-6a1a-4b96-a1a5-979a2acd103d","name":"Naël M'Baye","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"M'Baye"},"eleve-effectif-5af11f7a-6":{"id":"f1e53394-a59a-459b-a2ba-1cdb33aeeb10","name":"Élise Santos-Santos","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Santos-Santos"},"eleve-effectif-5af11f7a-7":{"id":"41d06f51-c694-40fc-a4b9-6a5a8bf6068d","name":"Noémie Okafor","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Okafor"},"eleve-effectif-5af11f7a-8":{"id":"3a956659-09b7-42af-a7a8-f9ea6a0a0fe4","name":"Paco Patel","role":"visiteur","page":"accueil","niveau":"Première","cohort":"lycee","classOnly":true,"familyName":"Patel"},"eleve-effectif-606045e5-3":{"id":"b88f8876-ad02-4e4b-a293-8efdfb56fbb6","name":"Elisa Delaunay","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Delaunay"},"eleve-effectif-606045e5-4":{"id":"56b681fd-0f96-42c9-a2be-ccbfe447b4af","name":"Zayn Andriamanga","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Andriamanga"},"eleve-effectif-606045e5-5":{"id":"18beb045-1d8f-4d2e-a125-8d7101d4f3ec","name":"Maya Valmont","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Valmont"},"eleve-effectif-606045e5-6":{"id":"8625c03a-55f8-41cc-a150-0f8439a08fa7","name":"Charlie El Mansouri","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"El Mansouri"},"eleve-effectif-606045e5-7":{"id":"b3df66bc-8095-498b-ab7e-651b53d7977b","name":"Elsaïm Santos","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Santos"},"eleve-effectif-606045e5-8":{"id":"d468dc55-2b87-4942-a706-48d4bc2b5448","name":"Cassandre Yi","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Yi"},"eleve-effectif-0f59b9dd-6":{"id":"903bacb7-1ad5-400c-a397-672a37e78b62","name":"Maélys Laurent","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Laurent"},"eleve-effectif-0f59b9dd-7":{"id":"97a2ab8a-2bc9-45db-ac7c-bf91433be1d9","name":"Chloé Bensaïd","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"Bensaïd"},"eleve-effectif-0f59b9dd-8":{"id":"a17225f5-88bb-4685-a25a-e3635b017ed5","name":"Lino González","role":"visiteur","page":"accueil","niveau":"Seconde","cohort":"lycee","classOnly":true,"familyName":"González"},"eleve-effectif-ba67845c-3":{"id":"06b2e451-7696-4905-a7be-0f6ef6a2f65e","name":"Flora Ah-Kiem","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Ah-Kiem"},"eleve-effectif-ba67845c-4":{"id":"823cb6b2-ac3c-4e9a-a5a6-e496b4a34328","name":"Anaya Vo","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Vo"},"eleve-effectif-ba67845c-5":{"id":"fdad5441-1f46-4906-afaa-d61752143805","name":"Séraphin Andriamanga","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Andriamanga"},"eleve-effectif-ba67845c-6":{"id":"6781937d-b1fd-403d-a18b-4eb678428604","name":"Iona Cissé","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Cissé"},"eleve-effectif-ba67845c-7":{"id":"33340c98-0ba7-4eb3-ab57-b845ae0089ef","name":"Sevan Robert","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Robert"},"eleve-effectif-ba67845c-8":{"id":"abed3889-2e94-4dc0-a86f-86442648eaea","name":"Elya Anselme","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Anselme"},"eleve-effectif-bbf5c178-5":{"id":"54440b16-28f0-4d31-aba2-1633b8b3f398","name":"Lison Leong","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Leong"},"eleve-effectif-bbf5c178-6":{"id":"458d2235-9231-428b-a4a2-6851acb5d545","name":"Maé Roy","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Roy"},"eleve-effectif-bbf5c178-7":{"id":"7a4454b6-c3b6-48b6-ac56-3e4054093f8b","name":"Malo Tung","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Tung"},"eleve-effectif-bbf5c178-8":{"id":"35600aba-514c-4522-ac5c-627a5c73dc90","name":"Lena Chan","role":"visiteur","page":"accueil","niveau":"Terminale","cohort":"lycee","classOnly":true,"familyName":"Chan"},"solo-gratuit":{"id":"b98798bf-4111-430c-a2cb-2217fb9be8ba","name":"Jo · Solo gratuit","role":"visiteur","page":"accueil","mix":true,"soloJeuneActif":true},"mix-camille-p":{"id":"2a2157e8-8fe0-4be4-a72d-ceedc0de0bc6","name":"Camille Rochesaule","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-camille-t":{"id":"2a2157e8-8fe0-4be4-a72d-ceedc0de0bc6","name":"Camille Rochesaule","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-morgan-p":{"id":"b1aeacee-9d32-4b7f-a2d0-e02e18af7d80","name":"Morgan Auberive","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-morgan-t":{"id":"b1aeacee-9d32-4b7f-a2d0-e02e18af7d80","name":"Morgan Auberive","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"mix-sacha":{"id":"6b35c3b5-05bc-45e6-a47a-54b2ce0c4eeb","name":"Sacha Boisambre","role":"parent","roles":["parent"],"mix":true,"page":"accueil"},"mix-dorian":{"id":"29a4e97f-4390-4bc4-a378-5eb100105218","name":"Dorian Nacreval","role":"prof","roles":["prof"],"mix":true,"page":"accueil"},"mix-ana":{"id":"c2888cdf-b359-483d-ac19-8c6a1aacf3f2","name":"Ana Rochesaule","role":"visiteur","niveau":"5e","page":"accueil","mix":true,"familyName":"Rochesaule"},"mix-noa":{"id":"6e3233ab-8026-4b0d-a1f5-b298cfea9acc","name":"Noa Auberive","role":"visiteur","niveau":"5e","page":"accueil","mix":true,"familyName":"Auberive"},"mix-eden":{"id":"4a84dca9-a6a9-4173-a032-d65802582114","name":"Éden Boisambre","role":"visiteur","niveau":"5e","page":"accueil","mix":true,"familyName":"Boisambre"},"mix-milo":{"id":"675528ea-329a-4b38-a3bb-ee2bdd60666f","name":"Milo Rochesaule","role":"visiteur","niveau":"5e","page":"accueil","mix":true,"familyName":"Rochesaule"},"fe-maya-p":{"id":"8561bf85-7dc9-42f1-aa7f-45c836ad8b9b","name":"Maya Rivemer","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-maya-t":{"id":"8561bf85-7dc9-42f1-aa7f-45c836ad8b9b","name":"Maya Rivemer","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-salome-p":{"id":"f1a44e88-d8a8-4c07-aa3f-f86771dc29f6","name":"Salomé Passebois","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-salome-t":{"id":"f1a44e88-d8a8-4c07-aa3f-f86771dc29f6","name":"Salomé Passebois","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-yanis-p":{"id":"677c59ef-2365-498c-af46-b65bb822c392","name":"Yanis Passebois","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-yanis-t":{"id":"677c59ef-2365-498c-af46-b65bb822c392","name":"Yanis Passebois","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-zoe-p":{"id":"e5c4eeed-31ea-4b48-aabf-c51bdf7907de","name":"Zoé Clairorme","role":"parent","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-zoe-t":{"id":"e5c4eeed-31ea-4b48-aabf-c51bdf7907de","name":"Zoé Clairorme","role":"prof","roles":["parent","prof"],"mix":true,"page":"accueil"},"fe-amir":{"id":"6e6e960b-4c1f-4807-af02-f56bb0c58d25","name":"Amir Clairorme","role":"parent","roles":["parent"],"mix":true,"page":"accueil"},"fe-ilona":{"id":"a0e652dd-8886-4756-a218-8d6ee0a28845","name":"Ilona Ormebrume","role":"prof","roles":["prof"],"mix":true,"page":"accueil"},"fe-nino":{"id":"8c981cbf-6468-4098-a9ae-344640b32718","name":"Nino Rivemer","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"5e","familyName":"Rivemer"},"fe-celia":{"id":"9b0ab0b5-1e85-4b94-a0bd-89ce71ed2133","name":"Célia Vanelune Tung","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"5e","classOnly":true,"familyName":"Tung"},"fe-ilan":{"id":"289e4cd9-e986-44a6-a196-6e5ea03bef6a","name":"Ilan Passebois","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"5e","familyName":"Passebois"},"fe-eliott":{"id":"00a14865-f9f1-4b2f-a6ee-c8b7645e01b9","name":"Eliott Sablive M'Baye","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"4e","classOnly":true,"familyName":"M'Baye"},"fe-lina":{"id":"c8b505c4-5965-41a9-acc0-50444ac0e835","name":"Lina Clairorme","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"4e","familyName":"Clairorme"},"fe-ambre":{"id":"918f8d22-25a6-45e9-a019-fd373aeecb91","name":"Ambre Nérivage Bachelier","role":"visiteur","roles":["visiteur"],"mix":true,"page":"accueil","niveau":"4e","classOnly":true,"familyName":"Bachelier"},"prof-6e-a-francais":{"id":"a9585e19-5506-449f-a6e1-59cee0a18ad9","name":"Mila Sablefeuille","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"Français","sujets":["francais"],"niveaux":["6e"]},"prof-6e-a-histoire":{"id":"343a6c03-de83-457c-a8f6-6505f1d77664","name":"Rami Ventecime","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"Histoire-géographie / EMC","sujets":["histoire","geographie","emc"],"niveaux":["6e"]},"prof-6e-a-anglais":{"id":"57af8625-d944-4cc8-ac7a-5ca8b6fd03c0","name":"Léna Brumeverte","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"Anglais","sujets":["anglais"],"niveaux":["6e"]},"prof-6e-a-arts-plastiques":{"id":"b79faae0-a6b9-428d-a605-754dbaa86e20","name":"Nora Corailune","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"Arts plastiques","sujets":["arts-plastiques"],"niveaux":["6e"]},"prof-6e-a-musique":{"id":"61f3bb0e-5823-4ebd-a4dc-537b6885c6cc","name":"Idriss Melodune","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"Éducation musicale","sujets":["musique"],"niveaux":["6e"]},"prof-6e-a-eps":{"id":"1ab1df03-8787-404b-a835-c62e0e0cc388","name":"Jade Rivegrès","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"EPS","sujets":["eps"],"niveaux":["6e"]},"prof-6e-a-svt":{"id":"a37bd374-578a-4f0d-a6d7-0c4649dfdc4b","name":"Sami Boisroche","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"SVT · Sciences en 6e","sujets":["svt"],"niveaux":["6e"]},"prof-6e-a-physique-chimie":{"id":"bdbe8b17-0263-404e-a495-c9ded40678f1","name":"Éva Claircendre","role":"prof","page":"enseigner","niveau":"6e","cohort":"college","subjectsLabel":"Physique-chimie · Sciences en 6e","sujets":["physique-chimie"],"niveaux":["6e"]},"parent-foyer-generique-2":{"id":"f070a2cd-4a14-423c-ab20-b867861fe164","name":"Parent 2","role":"parent","page":"famille"},"parent-demo-8a1ca40e-1":{"id":"36c1f7f7-044f-43e1-a375-184e86a4e66c","name":"Sana Tung","familyName":"Tung","role":"parent","page":"famille"},"parent-demo-8a1ca40e-2":{"id":"e5f4d480-5381-4f6a-a917-c1c02d1e7e2a","name":"Shana Tung","familyName":"Tung","role":"parent","page":"famille"},"parent-demo-f8a21163-1":{"id":"abbf62f2-f03f-49f5-a4a1-28fe259d5ba5","name":"Camille Ferreira","familyName":"Ferreira","role":"parent","page":"famille"},"parent-demo-f8a21163-2":{"id":"6eb580a9-6372-458b-a08f-f085a309dff4","name":"Shana Gomes","familyName":"Gomes","role":"parent","page":"famille"},"parent-demo-b11261c9-1":{"id":"5f232c52-7d2f-46d1-afae-6052b4833170","name":"Sana Anselme","familyName":"Anselme","role":"parent","page":"famille"},"parent-demo-b11261c9-2":{"id":"c7d3c1f3-7cdf-411c-ad1f-63b37a5c4b0d","name":"Sacha Alves","familyName":"Alves","role":"parent","page":"famille"},"parent-demo-a047eb55-1":{"id":"c7a2b939-4ac1-428d-a6dc-8d609f01af37","name":"Louise Chan","familyName":"Chan","role":"parent","page":"famille"},"parent-demo-a047eb55-2":{"id":"38a72955-5335-4268-aa4c-067caa88c85b","name":"Inès Chan","familyName":"Chan","role":"parent","page":"famille"},"parent-demo-f6a9f3fd-1":{"id":"6a48a490-77ce-49f9-af5b-c31c40c7eca5","name":"Éva Robert","familyName":"Robert","role":"parent","page":"famille"},"parent-demo-f6a9f3fd-2":{"id":"304236c6-5eb3-4503-a14f-d332b81431ee","name":"Kévin Singh","familyName":"Singh","role":"parent","page":"famille"},"parent-demo-a43ba1a4-1":{"id":"ad48629a-a50b-4fd5-a2cf-cd129f415afe","name":"Adèle Cissé","familyName":"Cissé","role":"parent","page":"famille"},"parent-demo-a43ba1a4-2":{"id":"b70e301c-f383-4972-a6ca-e06238c55a67","name":"Aya Ramananjato","familyName":"Ramananjato","role":"parent","page":"famille"},"parent-demo-90d9e2d2-1":{"id":"de991c02-415c-4e25-a367-449ebc70aa2f","name":"Aya Andriamanga","familyName":"Andriamanga","role":"parent","page":"famille"},"parent-demo-90d9e2d2-2":{"id":"4c449431-61fd-4dcb-a476-19abe01cf4aa","name":"Monia Andriamanga","familyName":"Andriamanga","role":"parent","page":"famille"},"parent-demo-136434a8-1":{"id":"82a88b73-274d-4b52-ad2a-cf4c487ab5ab","name":"Sonia Mariani","familyName":"Mariani","role":"parent","page":"famille"},"parent-demo-136434a8-2":{"id":"c4d29a3a-a7b2-421d-ad8c-1f1d2e10553c","name":"Yuna Chane-Teng","familyName":"Chane-Teng","role":"parent","page":"famille"},"parent-demo-4c4f8cbd-1":{"id":"e3fc3dd5-3f4d-447d-a6e5-697a20e78ac7","name":"Maya González","familyName":"González","role":"parent","page":"famille"},"parent-demo-4c4f8cbd-2":{"id":"9810c29e-0eed-435f-ad04-dec78b816aa5","name":"Camille Durand","familyName":"Durand","role":"parent","page":"famille"},"parent-demo-16ea1364-1":{"id":"b701686b-9c2f-4fd1-a023-d05b62d1e138","name":"Kévin Rivière","familyName":"Rivière","role":"parent","page":"famille"},"parent-demo-16ea1364-2":{"id":"50aa680d-b601-4483-a54d-d5bc264c0bbb","name":"Adèle Rivière","familyName":"Rivière","role":"parent","page":"famille"},"parent-demo-e10eade4-1":{"id":"38f957df-e11e-43c4-a69a-2c5243943983","name":"Camille Liang","familyName":"Liang","role":"parent","page":"famille"},"parent-demo-e10eade4-2":{"id":"7f35d9bf-0997-4576-ab03-bff5cabfbccb","name":"Céleste Aït-Mansour","familyName":"Aït-Mansour","role":"parent","page":"famille"},"parent-demo-7af2597c-1":{"id":"0a0482f2-75a9-496a-a8b2-9a8294634d0b","name":"Inès Marin","familyName":"Marin","role":"parent","page":"famille"},"parent-demo-7af2597c-2":{"id":"7cefab65-bf6d-46ab-aae1-5dd39251b8ef","name":"Louise Fernandes","familyName":"Fernandes","role":"parent","page":"famille"},"parent-demo-7c771778-1":{"id":"bb7603f1-f456-4178-a532-39b545beb2e7","name":"Sana Haddad","familyName":"Haddad","role":"parent","page":"famille"},"parent-demo-7c771778-2":{"id":"5b961e7d-2b38-4449-a0aa-4ce28352f876","name":"Monia Haddad","familyName":"Haddad","role":"parent","page":"famille"},"parent-demo-b9a13292-1":{"id":"f5dd979d-684a-4b58-ae30-7d050608f673","name":"Naël Patel","familyName":"Patel","role":"parent","page":"famille"},"parent-demo-b9a13292-2":{"id":"0ba606bf-5cc8-43ac-a314-fd1ae22665c5","name":"Louise Nour","familyName":"Nour","role":"parent","page":"famille"},"parent-demo-ad8ff607-1":{"id":"a9ba7f6d-b001-4aa3-ad82-505f3c700d5b","name":"Milan M'Baye","familyName":"M'Baye","role":"parent","page":"famille"},"parent-demo-ad8ff607-2":{"id":"4bf60ffd-2547-429b-a5f6-ba6949030936","name":"Adèle Zhou","familyName":"Zhou","role":"parent","page":"famille"},"parent-demo-32dfa386-1":{"id":"20a62f94-9b35-452f-abe5-914adb7a89e4","name":"Aya Bachelier","familyName":"Bachelier","role":"parent","page":"famille"},"parent-demo-32dfa386-2":{"id":"0f9d4da7-7d4e-40aa-a146-1f6dddfcaaf5","name":"Monia Bachelier","familyName":"Bachelier","role":"parent","page":"famille"},"parent-demo-be5fe626-1":{"id":"08ca7499-2fc6-4813-a686-9c3d528ff227","name":"Rayane Payet","familyName":"Payet","role":"parent","page":"famille"},"parent-demo-be5fe626-2":{"id":"20feb20c-049f-419d-a1e8-0748b10480ed","name":"Inès Louis","familyName":"Louis","role":"parent","page":"famille"},"parent-demo-9012f49f-1":{"id":"f9bf695b-9bc5-4e5e-aa33-8f15c303127d","name":"Yanis Leong","familyName":"Leong","role":"parent","page":"famille"},"parent-demo-9012f49f-2":{"id":"08eeb8b2-8f90-42ec-a0dc-eb24f950aaeb","name":"Éva Suleiman","familyName":"Suleiman","role":"parent","page":"famille"},"parent-demo-fbb6b8c2-1":{"id":"3ffd941c-64bb-4ab5-aa02-fff1b7ee5828","name":"Monia Moussa","familyName":"Moussa","role":"parent","page":"famille"},"parent-demo-fbb6b8c2-2":{"id":"790db48c-de55-446e-af93-e6893c5a7c15","name":"Adèle Moussa","familyName":"Moussa","role":"parent","page":"famille"},"parent-demo-8e573da9-1":{"id":"8f74cd20-2d13-4f19-a378-951bb3a31068","name":"Naël Ramos","familyName":"Ramos","role":"parent","page":"famille"},"parent-demo-ad658f32-1":{"id":"07479140-da47-46da-a642-ea51389ca083","name":"Céleste Delaunay","familyName":"Delaunay","role":"parent","page":"famille"},"parent-demo-6184ace7-1":{"id":"0d4e77fc-7e72-437a-ad48-8f471fc3c36f","name":"Robin Nadar","familyName":"Nadar","role":"parent","page":"famille"},"parent-demo-3b05e3d0-1":{"id":"6bb490a5-6ffb-4460-af79-1e0572af8ad1","name":"Sonia Rahmani","familyName":"Rahmani","role":"parent","page":"famille"},"parent-demo-350408a7-1":{"id":"b79f6f3a-a217-49af-a7be-378d13b41b1f","name":"Yanis Vo","familyName":"Vo","role":"parent","page":"famille"},"parent-demo-b09f59a4-1":{"id":"1b368dc3-66fc-452e-aebf-3f5085b1377e","name":"Camille Ah-Kiem","familyName":"Ah-Kiem","role":"parent","page":"famille"},"parent-demo-69be374e-1":{"id":"9c2931ca-308b-46e2-a9cb-ce493b2046e9","name":"Sacha Velayoudom","familyName":"Velayoudom","role":"parent","page":"famille"},"parent-demo-95241c3c-1":{"id":"1126652f-41e9-4889-aa8a-a8e6094346ab","name":"Naël Valmont","familyName":"Valmont","role":"parent","page":"famille"},"parent-demo-f9717ec6-1":{"id":"4d9a67d2-f0ac-44f5-a842-5c50f184f985","name":"Yuna Boukari","familyName":"Boukari","role":"parent","page":"famille"},"parent-demo-132729e5-1":{"id":"97979cc9-6e9a-4a98-a02c-2a7afa1c07c0","name":"Esteban Dorval","familyName":"Dorval","role":"parent","page":"famille"},"parent-demo-17825b98-1":{"id":"2a378d17-620d-49c7-a72f-4c2bfe6d23bf","name":"Téo Chow","familyName":"Chow","role":"parent","page":"famille"},"parent-demo-7e46e947-1":{"id":"ca1b8eb7-947a-4583-a431-d52e057fa4cb","name":"Yuna Ibrahim","familyName":"Ibrahim","role":"parent","page":"famille"},"parent-demo-e894f3ad-1":{"id":"6a8e9b0b-3ff4-49fd-ad2f-dcfd6759827e","name":"Louise Laurent","familyName":"Laurent","role":"parent","page":"famille"},"parent-demo-ea211c91-1":{"id":"0c30dea3-1748-47be-a615-cfcfe1e63182","name":"Rayane Samson","familyName":"Samson","role":"parent","page":"famille"},"parent-demo-b625ec8b-1":{"id":"5a05fb7c-c674-499d-ae07-778ee769ebef","name":"Naël Daoud","familyName":"Daoud","role":"parent","page":"famille"},"parent-demo-d5d17b77-1":{"id":"66bccaaf-5a5f-46ad-a22f-2356c0b9df31","name":"Léonie Picard","familyName":"Picard","role":"parent","page":"famille"},"parent-demo-3b647cc2-1":{"id":"bfb07806-34de-4d8f-aba0-5d86cda0bb6c","name":"Éva Suzuki","familyName":"Suzuki","role":"parent","page":"famille"},"parent-demo-c5f08b27-1":{"id":"d58174cb-4244-4852-a314-b6b38cf0163e","name":"Naël Ramassamy","familyName":"Ramassamy","role":"parent","page":"famille"},"parent-demo-1d7aa776-1":{"id":"857c89d3-3d09-4307-a5c0-4d9dc144068a","name":"Maya Lavergne","familyName":"Lavergne","role":"parent","page":"famille"},"parent-demo-de8cce0f-1":{"id":"7868d981-dbc5-4cec-aab1-9b520d566c7b","name":"Noan Kouadio","familyName":"Kouadio","role":"parent","page":"famille"},"parent-demo-ba436e31-1":{"id":"026881e5-d56e-48db-acd8-c28477505ba8","name":"Anaïs Lebreton","familyName":"Lebreton","role":"parent","page":"famille"},"parent-demo-e03587fc-1":{"id":"912a1674-49ba-414c-a554-19c886d63ebf","name":"Léonie Perera","familyName":"Perera","role":"parent","page":"famille"},"parent-demo-b0d4ee57-1":{"id":"69eff9b4-aa00-43e3-add2-feb2fe18b73f","name":"Ibrahim Devi","familyName":"Devi","role":"parent","page":"famille"},"parent-demo-c289e307-1":{"id":"5ad92698-6922-4928-a0a6-c1183ddf8ccc","name":"Camille Diallo","familyName":"Diallo","role":"parent","page":"famille"},"parent-demo-32e9991a-1":{"id":"b87f85e9-49bd-4f89-ac44-e7d3c87eb0a0","name":"Léonie Bello","familyName":"Bello","role":"parent","page":"famille"},"parent-demo-abde87f5-1":{"id":"576a2009-a80a-4b98-a232-bec6a4cec1dc","name":"Camille Cabral","familyName":"Cabral","role":"parent","page":"famille"},"parent-demo-e82337d0-1":{"id":"59a82ecc-d441-4a98-acee-4e7a7f28b858","name":"Léonie Hafiz","familyName":"Hafiz","role":"parent","page":"famille"},"parent-demo-aa98ca23-1":{"id":"53f17670-c872-45d0-af65-f3133ee669b1","name":"Sana N'Goma","familyName":"N'Goma","role":"parent","page":"famille"},"parent-demo-cd974cc4-1":{"id":"1532f1e3-0bb1-446b-a12e-8915b1e94817","name":"Céleste Barrett","familyName":"Barrett","role":"parent","page":"famille"},"parent-demo-f2dc8d91-1":{"id":"6f1dacde-567b-4fa4-ab92-dfc74fbc6b93","name":"Malik Aden","familyName":"Aden","role":"parent","page":"famille"},"parent-demo-9546218c-1":{"id":"057da5f8-a983-402d-aae1-3b9725794588","name":"Naël Nair","familyName":"Nair","role":"parent","page":"famille"},"parent-demo-97e1f4ad-1":{"id":"d8ff39cd-542b-4a99-ac0c-a079e8252ad1","name":"Sacha Haïk","familyName":"Haïk","role":"parent","page":"famille"},"parent-demo-0c908e8d-1":{"id":"034fc80d-f8c9-4607-a861-1eb76ea3e19a","name":"Kévin Salim","familyName":"Salim","role":"parent","page":"famille"},"parent-demo-234c71f1-1":{"id":"cdc12e51-694b-4117-a90a-63e6881438df","name":"Inès El Mansouri","familyName":"El Mansouri","role":"parent","page":"famille"},"parent-demo-63c5cfa7-1":{"id":"a5e51b4e-fa96-493f-a3a0-0ef46ccc4094","name":"Anaïs Meriç","familyName":"Meriç","role":"parent","page":"famille"},"parent-demo-951aa7b3-1":{"id":"606472cc-6808-49ec-a1fd-b231ea49e35b","name":"Maya Mendez","familyName":"Mendez","role":"parent","page":"famille"},"parent-demo-c1c02e89-1":{"id":"4e9e7191-0ba5-4152-afbd-2c321ad10d06","name":"Éva Boyer","familyName":"Boyer","role":"parent","page":"famille"},"parent-demo-485d115f-1":{"id":"cc1e8224-a2cc-49fc-abb0-3172655b0f1b","name":"Téo Yi","familyName":"Yi","role":"parent","page":"famille"},"parent-demo-20ae2d18-1":{"id":"5f720802-6595-435e-a279-f744df998c9e","name":"Shana Cherif","familyName":"Cherif","role":"parent","page":"famille"},"parent-demo-64d82d9e-1":{"id":"fc5fec35-15dd-4547-a033-410df29b8e7a","name":"Monia Jaffar","familyName":"Jaffar","role":"parent","page":"famille"},"parent-demo-b9cfa7ca-1":{"id":"0c1b088c-815b-46d8-a607-a70b727ebb66","name":"Diego Bensaïd","familyName":"Bensaïd","role":"parent","page":"famille"},"parent-demo-f1f0124d-1":{"id":"49747153-a80f-4cea-ac70-aba3fc77c044","name":"Céleste George","familyName":"George","role":"parent","page":"famille"},"parent-demo-72ae75cf-1":{"id":"bc5aa023-36ea-439c-aa3f-f5241b3cd361","name":"Shana Teixeira","familyName":"Teixeira","role":"parent","page":"famille"},"parent-demo-b99b197c-1":{"id":"ad7e0c6d-39aa-43dd-a0ee-926078302b86","name":"Rayane Hoarau","familyName":"Hoarau","role":"parent","page":"famille"},"parent-demo-2a255030-1":{"id":"8c43dd58-cb05-4d0f-acb9-aa2215b021b5","name":"Iris Kaya","familyName":"Kaya","role":"parent","page":"famille"},"parent-demo-a09c29e9-1":{"id":"e85b78f2-fc4f-4498-a494-3050a0cc6a06","name":"Camille Mahé","familyName":"Mahé","role":"parent","page":"famille"},"parent-demo-739a0c1f-1":{"id":"abd407f6-6e3d-486c-a5a6-ba828387009e","name":"Camille Benali","familyName":"Benali","role":"parent","page":"famille"},"parent-demo-55b60e8b-1":{"id":"4266f4e5-3e25-408b-aed2-988c8849c84c","name":"Inès Nkomo","familyName":"Nkomo","role":"parent","page":"famille"},"parent-demo-1e2999c0-1":{"id":"3bc24b27-5831-42b0-a8dd-89692c7bb120","name":"Naël Santos","familyName":"Santos","role":"parent","page":"famille"},"parent-demo-9f2aa226-1":{"id":"0a568aad-4d5d-4bd8-ae9b-1d6eb6f8c978","name":"Sacha Martins","familyName":"Martins","role":"parent","page":"famille"},"parent-demo-fba25b11-1":{"id":"52551993-cbef-492d-a3cc-931c6a7430b5","name":"Anaïs Konaté","familyName":"Konaté","role":"parent","page":"famille"},"parent-demo-6121ae9b-1":{"id":"d2d61f60-10bc-4a6f-af20-b54bed4300cc","name":"Iris Nguyen","familyName":"Nguyen","role":"parent","page":"famille"},"parent-demo-bbb9ac3c-1":{"id":"acccfc04-2f8d-4cf8-abc4-4d58cb8e9805","name":"Kévin Morel","familyName":"Morel","role":"parent","page":"famille"},"parent-demo-db69929d-1":{"id":"de241ec1-6bc7-4a0e-aae4-90282631541e","name":"Esteban Okafor","familyName":"Okafor","role":"parent","page":"famille"},"parent-demo-597891b7-1":{"id":"621dfecf-ce4d-4aee-ad39-bcb40fe3907e","name":"Aya Bandara","familyName":"Bandara","role":"parent","page":"famille"},"parent-demo-f6ced516-1":{"id":"fc687231-3b66-4947-a984-c837690552c5","name":"Ibrahim Moussajee","familyName":"Moussajee","role":"parent","page":"famille"},"parent-demo-3e0b48b7-1":{"id":"82972dc4-a391-4480-a36a-cfa4ec3ab6f7","name":"Kévin Roy","familyName":"Roy","role":"parent","page":"famille"},"parent-demo-3f8d0fca-1":{"id":"860b00bc-fa8e-4130-a45e-58d29f2713a8","name":"Kévin Sow","familyName":"Sow","role":"parent","page":"famille"},"parent-demo-03125b91-1":{"id":"42173317-44c4-43fd-aea5-2d9f4ada6024","name":"Yanis Barrett-Barrett","familyName":"Barrett-Barrett","role":"parent","page":"famille"},"parent-demo-15c4e81c-1":{"id":"0a98ee95-d0bf-4160-a88d-4ec2148a6a27","name":"Téo Barrett-Leong","familyName":"Barrett-Leong","role":"parent","page":"famille"},"parent-demo-18e2769c-1":{"id":"17ab0ff3-1303-4e16-a821-8474c2e1e159","name":"Céleste Santos-Santos","familyName":"Santos-Santos","role":"parent","page":"famille"},"parent-demo-f2ed5a7a-1":{"id":"e198bf7b-e427-46e2-a9b6-c433e85cb763","name":"Riwan Boukari-Boukari","familyName":"Boukari-Boukari","role":"parent","page":"famille"},"solo-grand-parent-jeanne":{"id":"49918867-a121-45df-a870-2d09393eb0df","name":"Jeanne Pollenrive","role":"visiteur","page":"parcours","soloJeuneActif":true},"solo-grand-parent-rene":{"id":"936bb495-afbe-482b-a0e4-ab39ecd8ae77","name":"René Ferreira","role":"visiteur","page":"parcours","soloJeuneActif":true},"solo-grand-parent-aminata":{"id":"ee6e5e65-61b6-4a30-af8d-cd9dbdc4044d","name":"Aminata Cissé","role":"visiteur","page":"parcours","soloJeuneActif":true},"solo-grand-parent-lucien":{"id":"7d1fc89d-e676-4923-ab17-09ee3a2b4f63","name":"Lucien Rivemer","role":"visiteur","page":"parcours","soloJeuneActif":true}};
+const cohortMembership={"enfant-foyer-claire":{"cycle":"college","grade":"3e","section":"3e B","age":"11–14 ans","kind":"eleve","label":"Claire Pollenrive"},"eleve-cp-1":{"cycle":"primaire","grade":"CP","age":"6–10 ans","kind":"eleve","label":"Anouk"},"eleve-cp-2":{"cycle":"primaire","grade":"CP","age":"6–10 ans","kind":"eleve","label":"Samy"},"eleve-ce1-1":{"cycle":"primaire","grade":"CE1","age":"6–10 ans","kind":"eleve","label":"Iris"},"eleve-ce1-2":{"cycle":"primaire","grade":"CE1","age":"6–10 ans","kind":"eleve","label":"Nino"},"eleve-ce2-1":{"cycle":"primaire","grade":"CE2","age":"6–10 ans","kind":"eleve","label":"Maya"},"eleve-ce2-2":{"cycle":"primaire","grade":"CE2","age":"6–10 ans","kind":"eleve","label":"Elio"},"eleve-cm1-1":{"cycle":"primaire","grade":"CM1","age":"6–10 ans","kind":"eleve","label":"Nina"},"eleve-cm1-2":{"cycle":"primaire","grade":"CM1","age":"6–10 ans","kind":"eleve","label":"Téo"},"eleve-cm2-1":{"cycle":"primaire","grade":"CM2","age":"6–10 ans","kind":"eleve","label":"Lola"},"eleve-cm2-2":{"cycle":"primaire","grade":"CM2","age":"6–10 ans","kind":"eleve","label":"Yanis"},"prof-cp":{"cycle":"primaire","grade":"CP","age":"6–10 ans","kind":"prof","label":"Professeur de CP","agent":"prof-cp"},"prof-ce1":{"cycle":"primaire","grade":"CE1","age":"6–10 ans","kind":"prof","label":"Professeur de CE1","agent":"prof-ce1"},"prof-ce2":{"cycle":"primaire","grade":"CE2","age":"6–10 ans","kind":"prof","label":"Professeur de CE2","agent":"prof-ce2"},"prof-cm1":{"cycle":"primaire","grade":"CM1","age":"6–10 ans","kind":"prof","label":"Professeur de CM1","agent":"prof-cm1"},"prof-cm2":{"cycle":"primaire","grade":"CM2","age":"6–10 ans","kind":"prof","label":"Professeur de CM2","agent":"prof-cm2"},"enfant-lina":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Lina","section":"5e A"},"enfant-noe":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Noé","section":"4e A"},"enfant":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Élève recette","section":"3e A"},"professeur":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Maths · professeur existant","agent":"prof-college-maths"},"prof-college-francais":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Français","agent":"prof-college-francais"},"prof-college-histoire-geo":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Histoire-géo","agent":"prof-college-histoire-geo"},"prof-college-anglais":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Anglais","agent":"prof-college-anglais"},"prof-college-svt":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"SVT","agent":"prof-college-svt"},"prof-college-physique-chimie":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Physique-chimie","agent":"prof-college-physique-chimie"},"prof-college-technologie":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Technologie","agent":"prof-college-technologie"},"prof-college-arts":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"Arts plastiques","agent":"prof-college-arts"},"prof-college-eps":{"cycle":"college","grade":"","age":"11–14 ans","kind":"prof","label":"EPS","agent":"prof-college-eps"},"eleve-seconde-1":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Aïna","section":"Seconde A"},"eleve-seconde-2":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Malik","section":"Seconde A"},"eleve-premiere-1":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Sofia","section":"Première A"},"eleve-premiere-2":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Noam","section":"Première A"},"eleve-terminale-1":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Léa","section":"Terminale A"},"eleve-terminale-2":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Ismaël","section":"Terminale A"},"prof-lycee-maths":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Maths","agent":"prof-lycee-maths"},"prof-lycee-francais":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Français","agent":"prof-lycee-francais"},"prof-lycee-histoire-geo":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Histoire-géo","agent":"prof-lycee-histoire-geo"},"prof-lycee-anglais":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Anglais","agent":"prof-lycee-anglais"},"prof-lycee-svt":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"SVT","agent":"prof-lycee-svt"},"prof-lycee-physique-chimie":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Physique-chimie","agent":"prof-lycee-physique-chimie"},"prof-lycee-ses":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"SES","agent":"prof-lycee-ses"},"prof-lycee-philosophie":{"cycle":"lycee","grade":"","age":"15–17 ans","kind":"prof","label":"Philosophie","agent":"prof-lycee-philosophie"},"prof-soutien":{"cycle":"outils","grade":"","age":"","kind":"prof","label":"Professeur de soutien"},"eleve-extension-6e-a-1":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Mina","section":"6e A"},"eleve-extension-6e-a-2":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Jules","section":"6e A"},"eleve-extension-5e-a-1":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Inès","section":"5e A"},"eleve-extension-5e-b-1":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Sacha","section":"5e B"},"eleve-extension-4e-b-1":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Yasmine","section":"4e B"},"eleve-extension-4e-b-2":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Eden","section":"4e B"},"eleve-extension-3e-a-1":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Milo","section":"3e A"},"eleve-extension-seconde-a-1":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Nora","section":"Seconde A"},"eleve-extension-seconde-a-2":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Ilyan","section":"Seconde A"},"eleve-extension-seconde-a-3":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Salomé","section":"Seconde A"},"eleve-extension-seconde-b-1":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Isaac","section":"Seconde B"},"eleve-extension-seconde-b-2":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Zoé","section":"Seconde B"},"eleve-extension-premiere-a-1":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Livia","section":"Première A"},"eleve-extension-premiere-a-2":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Adem","section":"Première A"},"eleve-extension-premiere-a-3":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Axelle","section":"Première A"},"eleve-extension-premiere-b-1":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Elias","section":"Première B"},"eleve-extension-premiere-b-2":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Tess","section":"Première B"},"eleve-extension-terminale-a-1":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Maëlle","section":"Terminale A"},"eleve-extension-terminale-a-2":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Gabriel","section":"Terminale A"},"eleve-extension-terminale-b-1":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Sara","section":"Terminale B"},"eleve-extension-terminale-b-2":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Nils","section":"Terminale B"},"eleve-mix-classe":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Lou","section":"4e B"},"eleve-effectif-2c9060d2-3":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Aliya","section":"3e A"},"eleve-effectif-2c9060d2-4":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Roxane","section":"3e A"},"eleve-effectif-2c9060d2-5":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Victor","section":"3e A"},"eleve-effectif-2c9060d2-6":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Énora","section":"3e A"},"eleve-effectif-2c9060d2-7":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Kayden","section":"3e A"},"eleve-effectif-2c9060d2-8":{"cycle":"college","grade":"3e","age":"11–14 ans","kind":"eleve","label":"Amandine","section":"3e A"},"eleve-effectif-16b8127c-2":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Marius","section":"4e A"},"eleve-effectif-16b8127c-3":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Liyana","section":"4e A"},"eleve-effectif-16b8127c-4":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Tiago","section":"4e A"},"eleve-effectif-16b8127c-5":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Océane","section":"4e A"},"eleve-effectif-16b8127c-6":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Rayan","section":"4e A"},"eleve-effectif-16b8127c-7":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Zélie","section":"4e A"},"eleve-effectif-16b8127c-8":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Bastien","section":"4e A"},"eleve-effectif-f749a283-4":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Ilona","section":"4e B"},"eleve-effectif-f749a283-5":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Yara","section":"4e B"},"eleve-effectif-f749a283-6":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Liam","section":"4e B"},"eleve-effectif-f749a283-7":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Dahlia","section":"4e B"},"eleve-effectif-f749a283-8":{"cycle":"college","grade":"4e","age":"11–14 ans","kind":"eleve","label":"Antonin","section":"4e B"},"eleve-effectif-5544553d-2":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Sélène","section":"5e B"},"eleve-effectif-5544553d-3":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Aurore","section":"5e B"},"eleve-effectif-5544553d-4":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Dorian","section":"5e B"},"eleve-effectif-5544553d-5":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Léonie","section":"5e B"},"eleve-effectif-5544553d-6":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Milan","section":"5e B"},"eleve-effectif-5544553d-7":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Éva","section":"5e B"},"eleve-effectif-5544553d-8":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Sami","section":"5e B"},"eleve-effectif-a250653e-3":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Manel","section":"5e A"},"eleve-effectif-a250653e-4":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Ayden","section":"5e A"},"eleve-effectif-a250653e-5":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Alix","section":"5e A"},"eleve-effectif-a250653e-6":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Saël","section":"5e A"},"eleve-effectif-a250653e-7":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Élina","section":"5e A"},"eleve-effectif-a250653e-8":{"cycle":"college","grade":"5e","age":"11–14 ans","kind":"eleve","label":"Lyana","section":"5e A"},"eleve-effectif-d4bf2f33-3":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Corentin","section":"6e A"},"eleve-effectif-d4bf2f33-4":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Elsa","section":"6e A"},"eleve-effectif-d4bf2f33-5":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Anis","section":"6e A"},"eleve-effectif-d4bf2f33-6":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Iris","section":"6e A"},"eleve-effectif-d4bf2f33-7":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Léo","section":"6e A"},"eleve-effectif-d4bf2f33-8":{"cycle":"college","grade":"6e","age":"11–14 ans","kind":"eleve","label":"Jeanne","section":"6e A"},"eleve-effectif-12c91f4c-3":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Alana","section":"Première B"},"eleve-effectif-12c91f4c-4":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Younes","section":"Première B"},"eleve-effectif-12c91f4c-5":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Aya","section":"Première B"},"eleve-effectif-12c91f4c-6":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Clara","section":"Première B"},"eleve-effectif-12c91f4c-7":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Liv","section":"Première B"},"eleve-effectif-12c91f4c-8":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Naël","section":"Première B"},"eleve-effectif-5af11f7a-6":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Élise","section":"Première A"},"eleve-effectif-5af11f7a-7":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Noémie","section":"Première A"},"eleve-effectif-5af11f7a-8":{"cycle":"lycee","grade":"premiere","age":"15–17 ans","kind":"eleve","label":"Paco","section":"Première A"},"eleve-effectif-606045e5-3":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Elisa","section":"Seconde B"},"eleve-effectif-606045e5-4":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Zayn","section":"Seconde B"},"eleve-effectif-606045e5-5":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Maya","section":"Seconde B"},"eleve-effectif-606045e5-6":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Charlie","section":"Seconde B"},"eleve-effectif-606045e5-7":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Elsaïm","section":"Seconde B"},"eleve-effectif-606045e5-8":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Cassandre","section":"Seconde B"},"eleve-effectif-0f59b9dd-6":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Maélys","section":"Seconde A"},"eleve-effectif-0f59b9dd-7":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Chloé","section":"Seconde A"},"eleve-effectif-0f59b9dd-8":{"cycle":"lycee","grade":"seconde","age":"15–17 ans","kind":"eleve","label":"Lino","section":"Seconde A"},"eleve-effectif-ba67845c-3":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Flora","section":"Terminale B"},"eleve-effectif-ba67845c-4":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Anaya","section":"Terminale B"},"eleve-effectif-ba67845c-5":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Séraphin","section":"Terminale B"},"eleve-effectif-ba67845c-6":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Iona","section":"Terminale B"},"eleve-effectif-ba67845c-7":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Sevan","section":"Terminale B"},"eleve-effectif-ba67845c-8":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Elya","section":"Terminale B"},"eleve-effectif-bbf5c178-5":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Lison","section":"Terminale A"},"eleve-effectif-bbf5c178-6":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Maé","section":"Terminale A"},"eleve-effectif-bbf5c178-7":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Malo","section":"Terminale A"},"eleve-effectif-bbf5c178-8":{"cycle":"lycee","grade":"terminale","age":"15–17 ans","kind":"eleve","label":"Lena","section":"Terminale A"}};
 const cohortProfScopes={"37f3a946-0d6b-4470-a4ce-2e9059ddd99b":[["mathematiques","francais"],2,["CP"]],"a5e68350-79ce-418f-a43b-50a4db7e1d79":[["mathematiques","francais"],2,["CE1"]],"5288a719-d7a3-49f3-a070-2b3e96d9b1de":[["mathematiques","francais"],2,["CE2"]],"8c925095-feb6-46db-a10f-e42eb435dfd2":[["mathematiques","francais"],2,["CM1"]],"9f82b517-0bdf-4d28-aed6-3fe22e7abcc4":[["mathematiques","francais"],2,["CM2"]],"ac8f59f0-7c20-4082-a5cd-e91cefadb20c":[["francais"],1,["5e","4e","3e"]],"ce3df472-cfbc-4716-ac1b-991a364dab21":[["histoire","geographie","emc"],3,["5e","4e","3e"]],"03bec928-061c-4a42-aa4f-bbe495e96a1f":[["anglais"],1,["5e","4e","3e"]],"3b54821a-25de-49f2-ae2a-d37d62574a47":[["svt"],1,["5e","4e","3e"]],"005d7d8d-8793-478a-a473-9cf1c52588db":[["physique-chimie"],1,["5e","4e","3e"]],"62a38316-6ca9-49d3-a58a-8e125a778902":[["technologie"],1,["5e","4e","3e"]],"b5908499-0a95-4514-aa7b-bae193f8738b":[["arts-plastiques"],1,["5e","4e","3e"]],"a43f1e43-9937-43da-ac77-5f2aa406b6f3":[["eps"],1,["5e","4e","3e"]],"e161241f-363f-4860-a486-bf9b220e50dd":[["mathematiques"],1,["seconde","premiere","terminale"]],"f8e327b1-9ad8-4c36-a4d8-0dba949548a0":[["francais"],1,["seconde","premiere","terminale"]],"65e0cf16-29f1-4c90-af6e-f0d4d8b76788":[["histoire","geographie","emc"],3,["seconde","premiere","terminale"]],"b2877bd7-71ec-44de-aece-74e9b931cd36":[["anglais"],1,["seconde","premiere","terminale"]],"9b8c69a9-b856-4138-a3e6-c351a6dc6d19":[["svt"],1,["seconde","premiere","terminale"]],"67a5750d-1603-4aa1-aee8-76394610f8a3":[["physique-chimie"],1,["seconde","premiere","terminale"]],"490a6ce8-1d9a-4561-a52b-6b965c30260f":[["ses"],1,["seconde","premiere","terminale"]],"a389f335-ff5b-40e5-a5b9-7208843cbe79":[["philosophie"],1,["terminale"]],"e8b4eaf8-c1af-4fe0-ada4-94f4ac09e7ee":[["mathematiques"],1,["4e"]]};
 const personaTitles = {enfant:"Enfant-élève", parent:"Parent", professeur:"Professeur", solo:"Solo", "enfant-lina":"Lina · 5e", "enfant-noe":"Noé · 4e", "prof-soutien":"Professeur de soutien"};
 const personaDescriptions = {
@@ -73,8 +73,8 @@ async function chooserFacts(env){
  const buckets=async(sql)=>{const a=[];for(let i=0;i<ids.length;i+=75){const batch=ids.slice(i,i+75);a.push(...await q(sql(batch.map(()=>"?").join(",")),...batch));}return a;};
  const [plans,classes,studies,links,grants,haiku,parentReal]=await Promise.all([
   buckets(p=>`SELECT compte_id,forfait FROM maquette_offres_recette WHERE compte_id IN (${p})`),
-  buckets(p=>`SELECT prof_id,nom,niveau FROM professeurs_classes WHERE prof_id IN (${p}) ORDER BY niveau,nom`),
-  buckets(p=>`SELECT e.eleve_id,c.nom,c.niveau FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id IN (${p}) AND length(e.accord_version)>0 ORDER BY c.nom`),
+  buckets(p=>`SELECT id,prof_id,nom,niveau FROM professeurs_classes WHERE prof_id IN (${p}) ORDER BY niveau,nom`),
+  buckets(p=>`SELECT e.eleve_id,c.id AS classe_id,c.nom,c.niveau FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id IN (${p}) AND length(e.accord_version)>0 ORDER BY c.nom`),
   buckets(p=>`SELECT l.enfant_id,l.parent_id,COALESCE(c.ia,0) AS ia FROM maquette_foyers_liens l LEFT JOIN maquette_famille_controles c ON c.parent_id=l.parent_id AND c.enfant_id=l.enfant_id WHERE l.enfant_id IN (${p}) AND length(l.consentement_version)>0`),
   buckets(p=>`SELECT r.enfant_id,r.compte_id,r.perimetre,r.quota FROM maquette_offres_relais r WHERE r.enfant_id IN (${p}) AND ((r.perimetre='parent' AND EXISTS(${mixLinks.parent})) OR (r.perimetre='enseignant' AND EXISTS(${mixLinks.enseignant})))`),
   realLiaReady(env),realLiaPermission(env,"parent")
@@ -98,7 +98,7 @@ async function personaHome(destination=null,env){
  const htag=(text,tone="")=>'<span class="badge '+tone+'">'+escape(text)+'</span>';
  function option(key){
   const m=cohortMembership[key],who=personas[key],student=familleKid(key),dual=mixDual(key);
-  const named=chooserNames[key],label=named?.[0]||m?.label||who.name||personaTitles[key],actor=who.id;
+  const named=chooserNames[key],label=(who.familyName||who.soloJeuneActif?who.name:null)||named?.[0]||m?.label||who.name||personaTitles[key],actor=who.id;
   const role=dual?"Parent + Enseignant":student?"Élève":mixParentRole(key)?"Parent":mixProfRole(key)?"Enseignant":"Solo";
   const suggested=mixDual(key)?(mixCompartment(key)==="parent"?"famille":"enseigner"):key==="parent"?"agenda":foyerLead(key)||foyerSecond(key)?"famille":who.role==="prof"?"enseigner":student?"bureau":"espaces";
   const forced=dual&&["famille","enseigner"].includes(destination)&&destination!==suggested;
@@ -133,9 +133,11 @@ async function personaHome(destination=null,env){
   return '<details id="'+cycle+'"'+(cycle==="college"?" open":"")+'><summary><strong>'+label+'</strong> <span>'+age+' · '+students.length+' élèves · '+professors.length+' professeurs</span></summary>'+years+
     (professors.length?'<h3>Professeurs</h3><ul class="accounts">'+professors.map(([key])=>option(key)).join("")+'</ul>':'')+'</details>';
  };
- return personaHtml('<style>'+chooserStyles+'</style><main><header class="intro"><p>RECETTE PRIVÉE · PERSONAS FICTIFS</p><h1>Choisir un profil de recette</h1><p>Ouvre un compte pour tester son parcours. Sam a deux entrées pour un seul compte, avec une vue Famille et une vue Enseigner.</p><nav aria-label="Aller à un groupe"><a href="#double-profil">Famille et Solo</a><a href="#primaire">Primaire</a><a href="#college">Collège</a><a href="#lycee">Lycée</a></nav></header>'+
+ const klGrouped=klRecetteGroupedHtml(facts,option,escape);
+ if(klGrouped){const nonce=personaRandom(24);return personaHtml('<style>'+chooserStyles+klSelectorCss+'</style><main><header class="intro"><p>RECETTE PRIVÉE · PERSONAS FICTIFS</p><h1>Choisir un profil de recette</h1><p>Retrouve une personne par son nom, son foyer ou sa classe. Pour les parents-enseignants, chaque espace reste accessible séparément.</p></header>'+klGrouped+'<footer><p>Portraits illustrés ; aucun compte de production ou droit supplémentaire. <a href="/maquette-parcours/guide-parcours">Guide des parcours</a> · <a href="/maquette-parcours">Retour à l’accueil</a></p></footer></main><script nonce="'+nonce+'">'+klSelectorScript+'</script>',nonce);}
+  return personaHtml('<style>'+chooserStyles+'</style><main><header class="intro"><p>RECETTE PRIVÉE · PERSONAS FICTIFS</p><h1>Choisir un profil de recette</h1><p>Ouvre un compte pour tester son parcours. Sam a deux entrées pour un seul compte, avec une vue Famille et une vue Enseigner.</p><nav aria-label="Aller à un groupe"><a href="#double-profil">Famille et Solo</a><a href="#primaire">Primaire</a><a href="#college">Collège</a><a href="#lycee">Lycée</a></nav></header>'+
    (facts?'':'<p role="status">Les offres et rattachements n’ont pas pu être vérifiés. Les comptes restent accessibles.</p>')+
-   '<section id="double-profil"><h2>Famille, enseignement et offres individuelles</h2><ul class="accounts">'+["parent","parent-prof-p","parent-prof-t","parent-foyer-a","parent-foyer-b","enfant-foyer-elo","prof-soutien","solo-gratuit","solo-base","solo-ia","solo","enfant-mix-famille"].map(option).join("")+'</ul></section>'+
+   '<section id="double-profil"><h2>Famille, enseignement et offres individuelles</h2><ul class="accounts">'+["parent","parent-prof-p","parent-prof-t","parent-foyer-a","parent-foyer-b","enfant-foyer-elo","enfant-foyer-claire","prof-soutien","solo-gratuit","solo-base","solo-ia","solo","enfant-mix-famille"].map(option).join("")+'</ul></section>'+
    '<section id="mix-affectations"><h2>Rôles, offres et rattachements croisés</h2><p>Comptes dédiés aux droits hérités et aux offres partielles. Les autres comptes de recette sont inchangés.</p><ul class="accounts">'+["mix-camille-p","mix-camille-t","mix-morgan-p","mix-morgan-t","mix-sacha","mix-dorian","mix-ana","mix-noa","mix-eden","mix-milo"].map(option).join("")+'</ul></section>'+ '<section id="recette-fe"><h2>Recette Famille et Enseignement · FE01 à FE03</h2><p>Comptes et classes fictifs dédiés aux tests de cloisonnement. Aucun fournisseur réel.</p><ul class="accounts">'+ ["fe-maya-p","fe-maya-t","fe-salome-p","fe-salome-t","fe-yanis-p","fe-yanis-t","fe-zoe-p","fe-zoe-t","fe-amir","fe-ilona","fe-nino","fe-celia","fe-ilan","fe-eliott","fe-lina","fe-ambre"].map(option).join("")+'</ul></section>'+ '<h2>Classes et professeurs</h2>'+groups.map(group).join("")+'<footer><p>Portraits illustrés. Aucun compte de production n’est utilisé. Les quotas affichés sont des plafonds de recette, pas des soldes.</p><a href="/maquette-parcours">Retour à l’accueil de la maquette</a></footer></main>');
 }
 async function personaStart(request,env,url,key){
@@ -549,8 +551,8 @@ async function schoolView(env,key){
 }
 
 /* Preproduction only. No provider credentials are exposed or inherited from production. */
-const REAL_LIA_GATEWAY="kermiclab-dialogue-final-20261204";
-const REAL_LIA_TEST="lia-preprod-20261206-v1";
+const REAL_LIA_GATEWAY="kermiclab-preprod";
+const REAL_LIA_TEST="lia-preprod-gateway-benchmark-v1";
 const REAL_LIA_HAIKU="anthropic/claude-haiku-5.5";
 const REAL_LIA_SONNET="anthropic/claude-sonnet-5.5";
 const REAL_SCHEMA_NAMES=new Set(["reponse_lia","avis_agent"]);
@@ -593,12 +595,12 @@ function liaisonLia(env,summary=false){
   const system=source.filter(x=>x.role==="system"&&typeof x.content==="string").map(x=>x.content).join("\n\n");
   const messages=source.filter(x=>["user","assistant"].includes(x.role)&&typeof x.content==="string").map(x=>({role:x.role,content:x.content}));
   if(!messages.length||messages.at(-1).role!=="user"||system.length+messages.reduce((n,x)=>n+x.content.length,0)>65000)throw new Error("Entree Lia invalide");
-  const maxTokens=Math.max(1,Math.min(Number.isSafeInteger(input.max_tokens)?input.max_tokens:400,2500));
+  const maxTokens=await klAoTokenCap(env,summary,format.name,input.max_tokens);
   const model=summary&&format.name==="reponse_lia"?REAL_LIA_SONNET:REAL_LIA_HAIKU;
   const raw=await env.LIA_REAL_AI.run(model,{
    system,messages,max_tokens:maxTokens,thinking:{type:"disabled"},
    output_config:{format:{type:"json_schema",schema:format.schema}}
-  },{gateway:{id:REAL_LIA_GATEWAY,skipCache:true,collectLog:false},extraHeaders:{"cf-aig-skip-cache":"true","cf-aig-collect-log":"false","cf-aig-max-attempts":"1"}});
+  },{gateway:{id:REAL_LIA_GATEWAY,skipCache:true,collectLog:false},extraHeaders:{"cf-aig-skip-cache":"true","cf-aig-collect-log":"false","cf-aig-collect-log-payload":"false","cf-aig-max-attempts":"1"}});
   const result=raw?.result?.content?raw.result:raw;
   const native=realNativeId(model);
   if(!Array.isArray(result?.content)||!(result.model===native||result.model===model||result.model?.startsWith(native+"-")))throw new Error("Modele Lia non confirme");
@@ -927,10 +929,11 @@ async function offresRecette(request,env,key){
  if(!mixAdult(key))return offreRecetteErreur("offre-recette-reservee",403);
  if(request.method==="GET"){
   const row=await db.prepare(`SELECT revision,forfait FROM ${offreRecetteTable} WHERE compte_id=?`).bind(account).first();
-  return offreRecetteEtat(row);
+  return personaJson({revision:row?.revision??0,forfait:row?.forfait?JSON.parse(row.forfait):null,coupons:await klCpnRead(db,account)});
  }
  if(request.method!=="POST")return offreRecetteErreur("offre-methode-invalide",405);
  const p=await programmePayload(request);
+ if(p?.action==="activer-coupon"){const coupon=await klCpnRedeem(db,account,p);return coupon?personaJson({coupon}):offreRecetteErreur("coupon-indisponible",409);}
  if(p?.action==="valider-simulation"){
   if(!offreRecetteShape(p,["action","id","cycle","count","revision"])||
     typeof p.id!=="string"||typeof p.cycle!=="string"||!Number.isSafeInteger(p.count)||p.count<0||p.count>50||
@@ -972,10 +975,10 @@ async function offresRecette(request,env,key){
 
 const mixNewPairs={...{"fe-maya-p":["fe-maya-p","fe-maya-t"],"fe-maya-t":["fe-maya-p","fe-maya-t"],"fe-salome-p":["fe-salome-p","fe-salome-t"],"fe-salome-t":["fe-salome-p","fe-salome-t"],"fe-yanis-p":["fe-yanis-p","fe-yanis-t"],"fe-yanis-t":["fe-yanis-p","fe-yanis-t"],"fe-zoe-p":["fe-zoe-p","fe-zoe-t"],"fe-zoe-t":["fe-zoe-p","fe-zoe-t"]},"mix-camille-p":["mix-camille-p","mix-camille-t"],"mix-camille-t":["mix-camille-p","mix-camille-t"],"mix-morgan-p":["mix-morgan-p","mix-morgan-t"],"mix-morgan-t":["mix-morgan-p","mix-morgan-t"]};
 const mixNewPair=key=>Object.hasOwn(mixNewPairs,key)?mixNewPairs[key]:null;
-const mixParentRole=key=>key==="parent"||key==="parent-prof-p"||key==="parent-foyer-a"||key==="parent-foyer-b"||key==="mix-sacha"||key==="fe-amir"||(typeof key==="string"&&mixNewPair(key)?.[0]===key);
+const mixParentRole=key=>/^parent-demo-[a-f0-9]{8}-[12]$/.test(key)||key==="parent-foyer-generique-2"||key==="parent"||key==="parent-prof-p"||key==="parent-foyer-a"||key==="parent-foyer-b"||key==="mix-sacha"||key==="fe-amir"||(typeof key==="string"&&mixNewPair(key)?.[0]===key);
 const mixProfRole=key=>personas[key]?.role==="prof";
 const mixDual=key=>key==="parent-prof-p"||key==="parent-prof-t"||!!mixNewPair(key);
-const mixAdult=key=>mixParentRole(key)||mixProfRole(key)||["solo","solo-base","solo-ia","solo-gratuit"].includes(key);
+const mixAdult=key=>mixParentRole(key)||mixProfRole(key)||["solo","solo-base","solo-ia","solo-gratuit"].includes(key)||["solo-grand-parent-jeanne","solo-grand-parent-rene","solo-grand-parent-aminata","solo-grand-parent-lucien"].includes(key);
 const mixCompartment=key=>key==="parent-prof-p"||(typeof key==="string"&&mixNewPair(key)?.[0]===key)?"parent":key==="parent-prof-t"||(typeof key==="string"&&mixNewPair(key)?.[1]===key)?"enseignant":undefined;
 const mixScenarioTitles={"parent-prof-p":"Parent et Professeur · Famille","parent-prof-t":"Parent et Professeur · Enseigner","solo":"Solo de recette historique","solo-gratuit":"Solo témoin Gratuit","solo-base":"Solo sans IA · Robin","solo-ia":"Solo avec IA · Alex","enfant-mix-famille":"Maë · élève rattachée au foyer","eleve-mix-classe":"Lou · élève rattaché à la classe"};
 
@@ -1511,7 +1514,8 @@ async function classPlanningStage(env,key){
    return cat;
   })().catch(e=>{classPlanningCatalogue=undefined;throw e;});
   const data=await classPlanningCatalogue;
-  return reply(buildPlanningClasses({rows,catalogue:data,calendar,schoolDays:classPlanningSchoolDays,support:curriculumSupport,programmeSources:classPlanningProgrammeSources}));
+  const output=buildPlanningClasses({rows,catalogue:data,calendar,schoolDays:classPlanningSchoolDays,support:curriculumSupport,programmeSources:classPlanningProgrammeSources});
+  return reply({...output,classes:await agendaClaireExamens(env,output.classes,true)});
  }catch{return reply({erreur:"planning-classes-indisponible"},503);}
 }
 async function overlayJournal(request,db,account,settingsOnly=false){
@@ -1595,7 +1599,7 @@ async function overlaySchool(env,key){
     if(events.length)selected.events=events;
    }
   }
-  return reply({classes:plans});
+  return reply({classes:await agendaClaireExamens(env,plans,teacher)});
  }catch{return reply({erreur:"planning-classes-indisponible"},503);}
 }
 async function overlayCatalogue(){
@@ -2304,14 +2308,15 @@ async function professeursIARecette(request,env,key){
  }
  const enfants=(await Promise.all(scoped.map(async l=>{
   const m=await model(l);if(!m)return null;
-  const [roster,dec]=await Promise.all([
+  const [roster,dec,sub]=await Promise.all([
    d.prepare("SELECT agent,origine,motif,date_ajout,simulation FROM maquette_recette_professeurs_ia WHERE enfant_id=? ORDER BY CASE motif WHEN 'soutien' THEN 0 WHEN 'interet' THEN 1 ELSE 2 END,date_ajout,agent").bind(l.enfant_id).all(),
-   d.prepare("SELECT jour_decision,formule FROM maquette_recette_decisions_ia_demo WHERE enfant_id=?").bind(l.enfant_id).first()
+   d.prepare("SELECT jour_decision,formule FROM maquette_recette_decisions_ia_demo WHERE enfant_id=?").bind(l.enfant_id).first(),
+   parent?d.prepare("SELECT jour_souscription,jour_fin_essai,source FROM maquette_recette_souscriptions_foyer WHERE enfant_id=? AND ? IN(parent_a,parent_b)").bind(l.enfant_id,actor).first():null
   ]);
   const tuteurs=(roster.results||[]).flatMap(x=>{
    const cat=m.catalogue.find(y=>y.id===x.agent);return cat?[{...cat,origine:x.origine,motif:x.motif,simulation:x.simulation===1}]:[];
   });
-  return {id:l.enfant_id,prenom:l.prenom,offre:m.offre,accord:m.accord,actif:m.actif,tuteurs,catalogue:m.catalogue,decision:dec||null};
+  return {id:l.enfant_id,prenom:l.prenom,offre:m.offre,accord:m.accord,actif:m.actif,tuteurs,catalogue:m.catalogue,decision:dec||null,souscription:sub||null};
  }))).filter(Boolean);
  return personaJson({enfants,mode:enfant?"enfant":"parent"});
 }
@@ -2334,6 +2339,16 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const overlay=["GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
   const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
+  const privacyRecette=["GET /maquette/confidentialite","POST /maquette/confidentialite"].includes(pair);
+  const claireRecetteRead=pair==="GET /maquette/claire-parcours";
+  const klFoyerParentRoute=pair==="GET /maquette/foyer-de-parent";
+ const klTeacherTrialRoute=["GET /maquette/essai-enseignant","POST /maquette/essai-enseignant"].includes(pair);
+ const klLiaVoiceRoute=pair==="POST /maquette/lia-voix";
+ const klChangeTrialRoute=["GET /maquette/changement-essai","POST /maquette/changement-essai"].includes(pair);
+ const klAccountBillingRoute=pair==="GET /maquette/abonnement-sandbox";
+ const klDemoDemography=pair==="GET /maquette/demographie-recette";
+ const klCisseRoute=pair==="GET /maquette/carnet-pluie";
+ const klHistoireFoyerRoute=pair==="GET /maquette/histoire-foyer";
   const mixOffer=pair==="GET /maquette/offres-mix";
   const rolesCompte=pair==="GET /maquette/roles-compte";
   const school=pair==="GET /maquette/scolarite";
@@ -2344,7 +2359,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!privacyRecette&&!claireRecetteRead&&!klFoyerParentRoute&&!klTeacherTrialRoute&&!klLiaVoiceRoute&&!klChangeTrialRoute&&!klAccountBillingRoute&&!klDemoDemography&&!klCisseRoute&&!klHistoireFoyerRoute&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -2357,11 +2372,21 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(rolesCompte)return profilCompteRoles(env,key);
   if(mixOffer)return mixOffresRead(env,key);
   if(offreRecette)return offresRecette(request,env,key);
+  if(privacyRecette)return klPrivacyPersonal(request,env,key);
+  if(claireRecetteRead)return claireParcours(env,key);
+  if(klFoyerParentRoute)return klFoyerParentRead(env,key);
+ if(klTeacherTrialRoute)return klTeacherTrialHandle(request,env,key);
+ if(klLiaVoiceRoute)return klLiaVoiceHandle(request,env,key);
+ if(klChangeTrialRoute)return klChangeTrialHandle(request,env,key);
+ if(klAccountBillingRoute)return klBillingAccountRoute(request,env,key);
+ if(klDemoDemography)return klDemoCohortRead(env,key);
+ if(klCisseRoute)return klCisseRead(env,key);
+ if(klHistoireFoyerRoute)return klHistoireFoyerRead(env,key);
   if(familleChat)return familleEchanges(request,env.DB,key);
   if(tuteursIA)return professeursIARecette(request,env,key).catch(()=>personaJson({erreur:"tuteurs-indisponibles"},503));
   if(familleHistorique){
    if(!mixParentRole(key))return personaJson({erreur:"famille-hors-perimetre"},403);
-   try{const h=await env.DB.prepare("WITH scope AS (\n SELECT DISTINCT l.enfant_id,l.parent_id,l.prenom FROM maquette_foyers_liens v\n JOIN familles_liens l ON l.enfant_id=v.enfant_id\n WHERE v.parent_id=?1 AND length(v.consentement_version)>0 AND length(l.consentement_version)>0\n AND (l.parent_id=?1 OR EXISTS(SELECT 1 FROM maquette_foyers_coparents c\n WHERE c.enfant_id=l.enfant_id AND c.parent_id=?1 AND c.parent_reference=l.parent_id AND length(c.consentement_version)>0))\n), travaux AS (\n SELECT s.enfant_id,s.prenom,a.id,a.parent_id,a.type,a.cree_le,\n CASE WHEN json_valid(a.parametres) THEN substr(json_extract(a.parametres,'$.libelle'),1,120) END AS titre\n FROM scope s JOIN familles_activites a ON a.parent_id=s.parent_id AND (a.enfant_id=s.enfant_id OR a.enfant_id IS NULL)\n), events AS (\n SELECT 'travaux' groupe,k.value AS kind,\n CASE k.value WHEN 'attribue' THEN t.cree_le WHEN 'remis' THEN r.maj_le ELSE v.revu_le END AS at,\n t.prenom,t.titre,t.type,NULL AS duree\n FROM travaux t CROSS JOIN json_each('[\"attribue\",\"remis\",\"relu\"]') k\n LEFT JOIN familles_resultats r ON r.activite_id=t.id AND r.enfant_id=t.enfant_id AND r.termine=1\n LEFT JOIN maquette_relectures v ON v.activite_id=t.id AND v.eleve_id=t.enfant_id AND v.auteur_id=t.parent_id AND v.origine='famille'\n UNION ALL SELECT 'suivi','bilan',datetime(j.debut_ms/1000,'unixepoch'),NULL,substr(json_extract(j.document,'$.title'),1,120),NULL,CAST((j.fin_ms-j.debut_ms)/60000 AS INTEGER)\n FROM maquette_recette_progression_evenements j WHERE j.compte_id=?1 AND j.origine='demo-amorcage' AND j.categorie='famille'\n AND EXISTS(SELECT 1 FROM scope)\n UNION ALL SELECT 'acces','accord',d.jour_decision||'T12:00:00+04:00',s.prenom,'Accès IA accepté dans le scénario de démo',NULL,NULL\n FROM (SELECT DISTINCT enfant_id,prenom FROM scope) s JOIN maquette_recette_decisions_ia_demo d ON d.enfant_id=s.enfant_id\n WHERE ?1 IN(d.auteur_parent_a,d.auteur_parent_b)\n), rank AS (\n SELECT *,row_number() OVER(PARTITION BY groupe ORDER BY unixepoch(at) DESC,kind,titre) AS rang FROM events WHERE unixepoch(at)<=unixepoch('now')\n)\nSELECT groupe,kind,strftime('%Y-%m-%dT%H:%M:%SZ',at) AS date,substr(prenom,1,55) AS enfant,titre,type,duree\nFROM rank WHERE rang<=12 ORDER BY unixepoch(at) DESC,kind,enfant,titre\n").bind(personas[key].id).all();return personaJson({entrees:h.results||[]});}catch{return personaJson({erreur:"historique-indisponible"},503);}
+   try{const h=await env.DB.prepare("WITH scope AS (\n SELECT DISTINCT l.enfant_id,l.parent_id,l.prenom FROM maquette_foyers_liens v\n JOIN familles_liens l ON l.enfant_id=v.enfant_id\n WHERE v.parent_id=?1 AND length(v.consentement_version)>0 AND length(l.consentement_version)>0\n AND (l.parent_id=?1 OR EXISTS(SELECT 1 FROM maquette_foyers_coparents c\n WHERE c.enfant_id=l.enfant_id AND c.parent_id=?1 AND c.parent_reference=l.parent_id AND length(c.consentement_version)>0))\n), travaux AS (\n SELECT s.enfant_id,s.prenom,a.id,a.parent_id,a.type,a.cree_le,\n CASE WHEN json_valid(a.parametres) THEN substr(json_extract(a.parametres,'$.libelle'),1,120) END AS titre\n FROM scope s JOIN familles_activites a ON a.parent_id=s.parent_id AND (a.enfant_id=s.enfant_id OR a.enfant_id IS NULL)\n), events AS (\n SELECT 'travaux' groupe,k.value AS kind,\n CASE k.value WHEN 'attribue' THEN t.cree_le WHEN 'remis' THEN r.maj_le ELSE v.revu_le END AS at,\n t.prenom,t.titre,t.type,NULL AS duree\n FROM travaux t CROSS JOIN json_each('[\"attribue\",\"remis\",\"relu\"]') k\n LEFT JOIN familles_resultats r ON r.activite_id=t.id AND r.enfant_id=t.enfant_id AND r.termine=1\n LEFT JOIN maquette_relectures v ON v.activite_id=t.id AND v.eleve_id=t.enfant_id AND v.auteur_id=t.parent_id AND v.origine='famille'\n UNION ALL SELECT 'suivi','bilan',datetime(j.debut_ms/1000,'unixepoch'),NULL,substr(json_extract(j.document,'$.title'),1,120),NULL,CAST((j.fin_ms-j.debut_ms)/60000 AS INTEGER)\n FROM maquette_recette_progression_evenements j WHERE j.compte_id=?1 AND j.origine='demo-amorcage' AND j.categorie='famille'\n AND EXISTS(SELECT 1 FROM scope)\n UNION ALL SELECT 'acces','accord',d.jour_decision||'T12:00:00+04:00',s.prenom,'Accès IA accepté dans le scénario de démo',NULL,NULL\n FROM (SELECT DISTINCT enfant_id,prenom FROM scope) s JOIN maquette_recette_decisions_ia_demo d ON d.enfant_id=s.enfant_id\n WHERE ?1 IN(d.auteur_parent_a,d.auteur_parent_b)\n UNION ALL SELECT 'acces','accord',w.jour_souscription||'T12:00:00+04:00',s.prenom,'Souscription Parent · essai de 7 jours confirmé par Stripe Sandbox',NULL,NULL\n FROM (SELECT DISTINCT enfant_id,prenom FROM scope) s JOIN maquette_recette_souscriptions_foyer w ON w.enfant_id=s.enfant_id\n WHERE ?1 IN(w.parent_a,w.parent_b)\n), rank AS (\n SELECT *,row_number() OVER(PARTITION BY groupe ORDER BY unixepoch(at) DESC,kind,titre) AS rang FROM events WHERE unixepoch(at)<=unixepoch('now')\n)\nSELECT groupe,kind,strftime('%Y-%m-%dT%H:%M:%SZ',at) AS date,substr(prenom,1,55) AS enfant,titre,type,duree\nFROM rank WHERE rang<=12 ORDER BY unixepoch(at) DESC,kind,enfant,titre\n").bind(personas[key].id).all();return personaJson({entrees:h.results||[]});}catch{return personaJson({erreur:"historique-indisponible"},503);}
   }
   if(feSharedThread)return feThreadsHandle(request,env.DB,key);
   if(familleCtrl)return familleControls(request,env.DB,key);
@@ -2428,13 +2453,13 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
    const data=await r.clone().json().catch(()=>null);
    if(data&&typeof data==="object"&&!Array.isArray(data)){
     const receipts=adapter?.receipts||[];
-    return personaJson({...data,recetteLia:{mode:real?(receipts.length?"reel":"fallback"):"simule",modeles:[...new Set(receipts.map(x=>x.modele))],appels:receipts.length}},r.status);
+    return personaJson({...data,...await klLiaVoiceResponseProof(request,env,key,data,real,receipts),recetteLia:{mode:real?(receipts.length?"reel":"fallback"):"simule",modeles:[...new Set(receipts.map(x=>x.modele))],appels:receipts.length}},r.status);
    }
   }
   return new Response(r.body,{status:r.status,headers:h});
 }
 async function servePersonas(request,env,ctx,url){
-  if(url.pathname==="/maquette-parcours/comptes-recette")return request.method==="GET"?personaHome(maquetteReturn(url)||"accueil",env):vE(405);
+  if(url.pathname==="/maquette-parcours/comptes-recette")return request.method==="GET"?personaHome(maquetteReturn(url),env):vE(405);
   if(url.pathname===personasDirectory)return request.method==="GET"?personaHome(maquetteReturn(url),env):vE(405);
   if(url.pathname.startsWith(personasApi)){
     const parts=url.pathname.slice(personasApi.length).split("/");
@@ -2463,7 +2488,7 @@ async function servePersonas(request,env,ctx,url){
 const adminRecetteCss=":root{color-scheme:light}*{box-sizing:border-box}body{margin:0;color:#142f48;background:#f0f5fa;font:16px/1.53 system-ui,sans-serif}main{max-width:66rem;margin:auto;padding:clamp(.65rem,3vw,2rem)}header{background:#183c61;color:#fff;border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem}header p{margin:.25rem 0}h1{font-size:clamp(1.7rem,5vw,3rem);margin:.12rem 0}.eyebrow,.rubrique{font-weight:750;letter-spacing:.065em;text-transform:uppercase;font-size:.81rem}nav{display:flex;flex-wrap:wrap;gap:.45rem}nav a{background:#fff;border:1px solid #b9cee1;border-radius:.65rem;min-height:44px;padding:.55rem .85rem;color:#194775;font-weight:700}nav a[aria-current=page]{background:#194775;color:#fff}a:focus-visible{outline:3px solid #19766b;outline-offset:3px}.card{background:white;border:1px solid #c7d9e8;border-radius:.95rem;padding:clamp(.7rem,2.4vw,1.3rem)}h2{font-size:clamp(1.15rem,3vw,1.55rem);margin:.15rem 0 .7rem}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:28rem}th,td{text-align:left;padding:.65rem;border-bottom:1px solid #d5e0eb;vertical-align:top}thead{background:#e8f1fb}.note{border-left:4px solid #19766b;background:#eef8f6;padding:.65rem .75rem}.palette{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}.palette span{color:white;border-radius:.46rem;padding:.32rem .62rem;font-weight:700}.indigo{background:#3d4fd6}.lagon{background:#0b6872}.bougainvillier{background:#b0256f}footer{margin-top:1rem;color:#405b73;font-size:.9em}footer a{color:#194775}\nnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}nav section{min-width:0;background:#e8f0f8;border-radius:.72rem;padding:.5rem}nav section h2{margin:.05rem .1rem .35rem;font-size:.81rem;letter-spacing:.045em;text-transform:uppercase}nav section div{display:flex;flex-wrap:wrap;gap:.32rem}nav a{font-size:.87rem;overflow-wrap:anywhere;line-height:1.28;padding:.48rem .6rem;display:inline-flex;align-items:center}nav a[aria-current=page]{box-shadow:inset 0 0 0 1px #fff}.card+.card{margin-top:.7rem}@media(max-width:850px){nav{grid-template-columns:1fr}}\n.section-intro{margin:1rem 0}.section-intro p{margin:.22rem 0}.section-intro>p+ p{color:#35536b}.detail-links{display:flex;flex-wrap:wrap;gap:.36rem;margin:.5rem 0 .76rem}.detail-button{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .68rem;border:1px solid #b8d0e2;border-radius:.54rem;background:#edf5fc;color:#163d67;font-weight:650;line-height:1.25;overflow-wrap:anywhere}.detail-button:hover{background:#dcecff}.swatch{display:inline-block;color:white;border-radius:.38rem;padding:.18rem .48rem;margin-right:.42rem}.graph-detail,.subject-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.graph-detail>div,.subject-grid>article{background:#f2f7fb;padding:.65rem;border:1px solid #bed3e4;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.graph-detail h3,.subject-grid h3{margin:.12rem 0 .4rem;font-size:1rem}.graph-center{border-color:#27736e!important;background:#ebf8f6!important}.card .mini{font-size:.875rem;color:#35546a}@media(max-width:700px){.graph-detail,.subject-grid{grid-template-columns:1fr}}\n\n.mix-explorer{--mu-ink:#13324d;--mu-blue:#194775;--mu-soft:#edf4fc;--mu-border:#c8d9e8;scroll-margin-top:1rem}\n.mix-explorer h2{font-size:clamp(1.48rem,3vw,2.1rem);letter-spacing:-.03em}\n.mix-explorer h2+p{margin:.35rem 0 1rem;max-width:65ch;color:#37546c}\n.mix-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.05rem 0}\n.mix-kpis a{display:grid;grid-template-columns:auto 1fr;gap:.12rem .45rem;align-items:center;text-decoration:none;background:#eef5fc;border:1px solid var(--mu-border);border-radius:.85rem;padding:.65rem .75rem;color:var(--mu-ink)}\n.mix-kpis a:hover{background:#e2eefb;border-color:#789fca}\n.mix-kpis a>span{display:grid;place-items:center;background:#d9eafb;color:#174b81;border-radius:.5rem;font:800 .7rem system-ui;min-width:1.75rem;height:1.75rem}\n.mix-kpis strong{font-size:1.63rem;line-height:1.12;letter-spacing:-.03em}\n.mix-kpis small{grid-column:1/-1;font-weight:650;margin-top:.18rem}\n.mix-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:.6rem;background:#f6f9fd;border:1px solid var(--mu-border);border-radius:.85rem;padding:.72rem}\n.mix-filters>label{display:grid;gap:.25rem;font-size:.81rem;font-weight:700;min-width:0}\n.mix-filters>label:first-of-type{grid-column:1/3}\n.mix-filters input:not([type=hidden]),.mix-filters select,.mix-filters button,.mix-reset{min-height:44px;border:1px solid #8ba9c3;border-radius:.5rem;padding:.4rem .55rem;font:inherit;width:100%;color:var(--mu-ink);background:#fff;min-width:0}\n.mix-filters button{background:var(--mu-blue);color:#fff;font-weight:750;cursor:pointer}\n.mix-reset{display:grid;place-items:center;font-size:.88rem;text-align:center}\n.mix-toolbar{margin-top:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem;color:var(--mu-ink)}\n.mix-toolbar>div{display:flex;flex-wrap:wrap;gap:.3rem}\n.mix-toolbar a{display:grid;place-items:center;min-height:44px;padding:.35rem .68rem;border-radius:.5rem;border:1px solid #8ba9c3;color:var(--mu-blue);font-weight:680;font-size:.85rem}\n.mix-toolbar a[aria-current]{background:var(--mu-blue);color:#fff;text-decoration:none}\n.mix-caption{font-size:.84rem;color:#425d76;margin:.62rem 0 1rem}\n.mix-group+.mix-group{margin-top:1.25rem}\n.mix-group h3{margin:.2rem 0 .58rem;font-size:1.06rem}\n.mix-group h3 span{font-size:.78rem;background:#e6eff9;border-radius:20px;padding:.16rem .47rem;vertical-align:middle}\n.mix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.6rem}\n.mix-profile{overflow:hidden;border:1px solid var(--mu-border);border-radius:.85rem;box-shadow:0 2px 6px #153c630c;background:#fff;min-width:0}\n.mix-id{display:flex;gap:.6rem;align-items:flex-start;padding:.67rem .69rem}\n.mix-id h4{margin:.02rem 0 .28rem;font-size:.94rem;line-height:1.27;overflow-wrap:anywhere}\n.mix-avatar{flex:none;display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:.65rem;background:#e1e9ff;color:#263e92;font-size:.73rem;font-weight:850}\n.mix-avatar[data-kind=eleve]{background:#e3f5ef;color:#075b50}.mix-avatar[data-kind=parent]{background:#fcebf7;color:#7a2463}.mix-avatar[data-kind=prof]{background:#e8eaff;color:#343575}\n.mix-pills{display:flex;flex-wrap:wrap;gap:.24rem}.mix-chip{font-size:.72rem;border-radius:99px;background:#eaf1f8;padding:.16rem .43rem;font-weight:700;color:#254965}\n.mix-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;background:#f3f7fb;padding:.48rem .68rem;border-block:1px solid #e1eaf2}\n.mix-strip p{margin:0}.mix-strip small,.mix-strip strong{display:block;overflow-wrap:anywhere}\n.mix-strip small{color:#425d76;font-size:.71rem}.mix-strip strong{font-size:.79rem}\n.mix-state[data-state=simule],.mix-state[data-state=reel]{color:#056052}.mix-state[data-state=accord],.mix-state[data-state=epuise],.mix-warning{color:#824719}\n.mix-warning,.mix-empty{background:#f6f9fd;padding:.48rem .64rem;margin:.5rem .68rem;border-radius:.5rem;font-size:.79rem}\n.mix-warning{background:#ffefd6}\n.mix-quota{padding:0 .68rem;margin:.57rem 0;list-style:none}\n.mix-quota li+li{margin-top:.31rem}.mix-quota li>div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:.38rem;font-size:.75rem}\n.mix-quota strong{white-space:nowrap;font-variant-numeric:tabular-nums}\n.mix-quota meter{display:block;width:100%;height:.65rem;accent-color:#14766c}.mix-quota meter::-webkit-meter-optimum-value{background:#14766c}.mix-quota meter::-moz-meter-bar{background:#14766c}\n.mix-profile details{border-top:1px solid #dfe9f3}.mix-profile details[open]{background:#f5f9fd}\n.mix-profile summary,.mix-overview>summary{cursor:pointer;min-height:44px;padding:.56rem .68rem;font-weight:700;font-size:.78rem;color:#194775}\n.mix-profile summary:hover,.mix-overview>summary:hover{background:#e9f2fb}\n.mix-summary-label{font-weight:500;color:#425d76}.mix-profile dl{font-size:.75rem;margin:.15rem .68rem .55rem}\n.mix-profile dl div{display:flex;justify-content:space-between;gap:.4rem;border-top:1px solid #dce8f1;padding:.28rem 0}.mix-profile dd{margin:0;text-align:right;font-weight:700}\n.mix-explorer .table-wrap table{font-size:.83rem;min-width:48rem}.mix-explorer .table-wrap tbody tr:nth-child(even){background:#f7fafd}\n.mix-overview{margin-top:.8rem;background:#fff;border:1px solid #c8d9e8;border-radius:.85rem}.mix-overview>summary{padding:.62rem .85rem;font-size:.9rem}.mix-overview .card{border:none}\n.mix-explorer :is(a,button,summary,input,select):focus-visible,.mix-overview>summary:focus-visible{outline:3px solid #19766b;outline-offset:2px}.mix-profile summary:focus-visible{outline-offset:-3px}\n@media(max-width:850px){.mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:590px){.mix-kpis,.mix-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.mix-grid{grid-template-columns:1fr}}\n";
 /* Operator-only, read-only S00 back-office. Mount only after the stage host AND
    existing owner identity check. Never expose a role, grant, secret or write route. */
-const adminRecetteLabels={apercu:"Vue d’ensemble",utilisateurs:"Utilisateurs",roles:"Rôles et accès",securite:"Sécurité",donnees:"Données personnelles",telemetrie:"Télémétrie",theme:"Charte graphique",contenus:"Contenus",labos:"Laboratoires",graphe:"Graphe du référentiel",souscriptions:"Souscriptions",cartographie:"Cartographie",agents:"Agents",rechercheWeb:"Recherche Web",harness:"Harness",journal:"Journal"};
+const adminRecetteLabels={finance:"Finance",documentation:"Documentation",apercu:"Vue d’ensemble",utilisateurs:"Utilisateurs",roles:"Rôles et accès",securite:"Sécurité",donnees:"Données personnelles",telemetrie:"Télémétrie",theme:"Charte graphique",contenus:"Contenus",labos:"Laboratoires",graphe:"Graphe du référentiel",souscriptions:"Souscriptions",cartographie:"Cartographie",agents:"Agents",rechercheWeb:"Recherche Web",harness:"Harness",journal:"Journal"};
 const adminRecetteTheme={indigo:"Indigo",lagon:"Lagon",bougainvillier:"Bougainvillier",personnalise:"Personnalisé"};
 const adminRecetteOffer={gratuit:"Gratuit","solo-base":"Solo sans IA","solo-ia":"Solo IA",parent:"Parent",enseignant:"Enseignant","parent-prof":"Parent + Enseignant"};
 const adminRecetteRole={visiteur:"Visiteur",parent:"Parent",prof:"Professeur",administrateur:"Administrateur",admin:"Administrateur"};
@@ -2475,6 +2500,7 @@ function adminRecetteTable(columns,rows){
 const adminRecetteCount=n=>Number.isSafeInteger(n)&&n>=0?n.toLocaleString("fr-FR"):"Non mesuré";
 const adminRecetteCard=(title,body)=>'<section class="card"><h2>'+adminRecetteEsc(title)+'</h2>'+body+'</section>';
 async function adminRecetteContent(view,env){
+ if(view==="documentation")return klAdminDocumentation();
  const db=env.DB;
  if(view==="theme"){
   const row=await db.prepare("SELECT valeur FROM reglages WHERE cle='theme'").first();let id="indigo",origin="Charte par défaut de l’application";
@@ -2523,30 +2549,34 @@ async function adminRecetteContent(view,env){
  ])+'<p class="note">Cette page lit la configuration et le dernier reçu. Elle ne lance aucun appel à un modèle ni à Brave.</p>');
 }
 async function serveAdminRecette(req,env,url){
- const formPolicy=url.searchParams.get("vue")==="utilisateurs"?"'self'":"'none'";
- const headers={...EE,"cache-control":"private, no-store","x-robots-tag":"noindex, nofollow","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action "+formPolicy};
+ if(url.pathname==="/admin/audit.json")return klPrivacyAuditExport(req,env,url);
+ if(url.pathname==="/admin/coupons")return klCpnAdminWrite(req,env,url);
+ const formPolicy=["utilisateurs","souscriptions","harness"].includes(url.searchParams.get("vue"))?"'self'":"'none'";
+ const headers={...EE,"cache-control":"private, no-store","x-robots-tag":"noindex, nofollow","referrer-policy":["souscriptions","harness"].includes(url.searchParams.get("vue"))?"same-origin":"no-referrer","content-security-policy":"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action "+formPolicy};
  if(!["GET","HEAD"].includes(req.method))return new Response(null,{status:405,headers:{...headers,allow:"GET, HEAD"}});
  if(url.pathname==="/admin/recette.css")return new Response(req.method==="HEAD"?null:adminRecetteCss,{headers:{...headers,"content-type":"text/css; charset=utf-8"}});
  if(!["/admin","/admin/"].includes(url.pathname))return new Response(null,{status:404,headers});
  const requested=url.searchParams.get("vue")||"apercu";
+ if(requested==="harness"&&url.searchParams.has("echantillon"))return klBenchReadExport(req,env,url);
  const p=requested==="apparence"?"theme":requested;
  if(!Object.hasOwn(adminRecetteLabels,p))return new Response(null,{status:404,headers});
  let body,status=200;
- try{body=await adminRecetteContent(p,env);}catch{status=503;body=adminRecetteCard("Lecture indisponible","<p>Le Worker n’a pas pu lire cette rubrique. Aucun résultat n’est estimé.</p>");}
- if(status===200){try{const detail=await adminDetailContent(p,env,url);body=p==="utilisateurs"?detail+'<details class="mix-overview"><summary>Voir les chiffres globaux des comptes</summary>'+body+'</details>':body+detail;}catch{body+=adminRecetteCard("Détail momentanément indisponible","<p>Le résumé reste disponible ; aucune valeur n’est estimée.</p>");}}
+ try{body=p==="telemetrie"?await klOpsTelemetryPage(env,url):p==="finance"?await klAdminFinance(env,url):await adminRecetteContent(p,env);if(p==='harness')body+=await klAoAdminHarness(env);if(p==='agents')body+=klAoAdminAgentMap()+klBenchPrepCard();if(p==='harness')body+=await klBenchAdminCard(env);if(p==='harness')body+=await klVideoRunCard(env);if(p==='harness')body+=renderVoiceVideoPrep();if(p==='harness')body+=await klVoiceClipStatus(env);if(p==='souscriptions'){for(const [title,fn] of [["Lecture Stripe",adminStripeRecette],["Coupons",klCpnAdminCard],["Essais enseignants",klTrialCampaignCard],["Abonnements avec carte de test",klCardAdmin]]){try{body+=await fn(env);}catch(e){const x=String(e?.message||"");const cls=x.includes("Too many subrequests")?"Limite de sous-requêtes":x.includes("D1_")?"Lecture de la base":e?.name==="TypeError"?"Données non valides":"Appel Worker en échec";body+=adminRecetteCard(title,"<p>"+cls+". Aucun résultat estimé.</p>");}}};if(p==='donnees')body+=await klPrivacyAuditHtml(env,url)+await klPrivacyGuardCard(env);}catch{status=503;body=adminRecetteCard("Lecture indisponible","<p>Le Worker n’a pas pu lire cette rubrique. Aucun résultat n’est estimé.</p>");}
+ if(status===200&&p!=="telemetrie"){try{const detail=await adminDetailContent(p,env,url);body=p==="utilisateurs"?detail+'<details class="mix-overview"><summary>Voir les chiffres globaux des comptes</summary>'+body+'</details>':body+detail;}catch{body+=adminRecetteCard("Détail momentanément indisponible","<p>Le résumé reste disponible ; aucune valeur n’est estimée.</p>");}}
+ if(status===200&&klBOUView.has(p)){try{body=(await klBOUAdminCard(p,env,url,req.method))+body;}catch{body=adminRecetteCard("Diagnostic momentanément indisponible","<p>Aucun droit ni quota n’est estimé.</p>")+body;}}
  const nav=adminScope.map(([group,items])=>'<section aria-label="'+group+'"><h2>'+group+'</h2><div>'+items.map(k=>'<a href="/admin/?vue='+k+'"'+(k===p?' aria-current="page"':'')+'>'+adminRecetteLabels[k]+'</a>').join("")+'</div></section>').join("");
  const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+adminRecetteLabels[p]+' · Back-office de recette KermicLab</title><link rel="stylesheet" href="/admin/recette.css?v=4"></head>'+
- '<body><main><header><p class="eyebrow">KermicLab · Préproduction privée</p><h1>Back-office de recette</h1><p>Lecture seule · 16 rubriques · Opérateur autorisé par Cloudflare Access</p></header>'+
+ '<body><main><header><p class="eyebrow">KermicLab · Préproduction privée</p><h1>Back-office de recette</h1><p>16 rubriques · Opérateur autorisé par Cloudflare Access</p></header>'+
  '<nav aria-label="Rubriques du back-office">'+nav+'</nav><section class="section-intro" aria-label="Présentation de la rubrique"><p class="rubrique">Rubrique · '+adminRecetteLabels[p]+'</p><p><strong>'+adminRecetteEsc(adminDetailMap[p][0])+'</strong> · '+adminRecetteEsc(adminDetailMap[p][1])+'</p></section>'+body+
- '<footer>Les valeurs portent sur la préproduction. Aucun compte, réglage ou droit n’est modifié ici. <a href="/maquette-parcours/comptes-recette">Retour aux personas de recette</a>.</footer></main></body></html>';
+ '<footer>Préproduction privée. Les actions de recette ne modifient aucun compte ni droit de production. <a href="/maquette-parcours/comptes-recette">Retour aux personas de recette</a>.</footer></main></body></html>';
  return new Response(req.method==="HEAD"?null:html,{status,headers:{...headers,"content-type":"text/html; charset=utf-8"}});
 }
 
 /* S00 administration read model, mapped to the sixteen screens in main. */
-const adminScope=[
+const adminScope=[["Aide",["documentation"]],
  ["Pilotage",["apercu","utilisateurs","roles","securite","donnees","telemetrie","journal"]],
  ["Édition",["theme","contenus","labos","graphe","cartographie"]],
- ["Configuration",["souscriptions","agents","rechercheWeb","harness"]]
+ ["Configuration",["souscriptions","agents","rechercheWeb","harness","finance"]]
 ];
 async function adminStageCatalogue(){
  const v=K2["/maquette-parcours/catalogue-recette.json"];
@@ -2584,10 +2614,10 @@ async function adminScopeContent(view,env){
  }
  if(view==="securite"){
   const r=await adminStageCountTable(db,`SELECT
-   (SELECT coalesce(sum(n),0) FROM signaux_securite WHERE jour>=date('now','-6 day')) AS signaux,
+   
    (SELECT count(*) FROM profils_securite WHERE etat IN ('restreint','suspendu')) AS restreints,
    (SELECT count(*) FROM strategies_acces WHERE mode<>'tous') AS strategies`);
-  return adminStageTab("Garde-fous et signaux agrégés",[["Protection du back-office","Hôte et opérateur Cloudflare Access vérifiés","Worker"],["Écriture","Désactivée","Routes de recette"],["Signaux des 7 derniers jours",cnt(r.signaux),"Compteurs anonymes"],["Profils restreints ou suspendus",cnt(r.restreints),"États enregistrés"],["Stratégies d’accès non ouvertes",cnt(r.strategies),"Règles enregistrées ; pas la décision effective d’un compte"]],"Aucun détail de profil, motif ou trace de requête n’est affiché.");
+  return adminStageTab("Garde-fous et signaux agrégés",[["Protection du back-office","Hôte et opérateur Cloudflare Access vérifiés","Worker"],["Écriture","Désactivée","Routes de recette"],["Signaux de sécurité","Voir la télémétrie agrégée","Semaines closes et seuils de publication"],["Profils restreints ou suspendus",cnt(r.restreints),"États enregistrés"],["Stratégies d’accès non ouvertes",cnt(r.strategies),"Règles enregistrées ; pas la décision effective d’un compte"]],"Aucun détail de profil, motif ou trace de requête n’est affiché.");
  }
  if(view==="donnees"){
   const r=await adminStageCountTable(db,`SELECT (SELECT count(*) FROM maquette_agendas) AS agendas,
@@ -2640,7 +2670,7 @@ async function adminScopeContent(view,env){
 }
 
 /* Operator-facing diagnostics: static queries and strictly bounded, escaped views. */
-const adminDetailMap={
+const adminDetailMap={finance:["Évaluer la performance économique","Comparer les hypothèses, les confirmations Stripe Sandbox et les coûts observés."],documentation:["Consulter le guide opérateur","API de préproduction, tâches courantes et dépannage."],
  apercu:["Versionner les preuves","Retrouver rapidement les écarts de préprod qui bloquent la revue."],
  utilisateurs:["Identifier les profils de recette","Distinguer compte local, rôle principal, rattachements et sessions."],
  roles:["Expliquer une décision d’accès","Distinguer un rôle, un forfait, un rattachement et la règle effective."],
@@ -2696,12 +2726,7 @@ async function adminDetailContent(view,env,url){
     ["Administration","Identité opérateur Cloudflare Access","Lecture de ce back-office, sans attribution de rôle local"]
    ]);
  }
- if(view==="securite"){
-  const days=params.get("jours")==="30"?30:7;
-  const r=await adminDetailRead(db,"SELECT jour,coalesce(sum(n),0) n FROM signaux_securite WHERE jour>=date('now',?) GROUP BY jour ORDER BY jour DESC LIMIT 30","-"+(days-1)+" day");
-  return adminRecetteCard("Fenêtre des signaux",adminDetailLinks(view,[["7 derniers jours",{jours:"7"}],["30 derniers jours",{jours:"30"}]]))+
-   adminDetailTable("Signaux par jour · "+days+" j",["Jour UTC","Signaux agrégés"],r.map(x=>[adminDetailText(x.jour,10),n(x.n)]),"Aucun signal dans la fenêtre ; les requêtes individuelles ne sont pas lues.");
- }
+ if(view==="securite")return adminRecetteCard("Signaux de sécurité",'<p>La vue quotidienne exacte a été retirée. Les signaux sont consultables par semaine close avec seuils de confidentialité.</p><p><a href="/admin/?vue=telemetrie&amp;detail=securite">Voir les signaux agrégés</a></p>');
  if(view==="donnees")return adminDetailTable("Registre des types de données",["Type","Périmètre","Visible ici"],[
   ["Sessions et identifiants","Authentification du compte de recette","Nombre de sessions seulement ; secrets et identifiants exclus"],
   ["Agenda et travaux","Compte ou rattachement autorisé","Nombre d’objets ; titres et réponses non lus"],
@@ -2934,7 +2959,8 @@ const ProspectKermic=(()=>{
   if(!Object.hasOwn(roles,role)||!roles[role].offres.includes(offre)||!Object.hasOwn(cycles,cycle))return null;
   const p=plans[offre];if(p.famille&&(!Number.isInteger(enfants)||enfants<1||enfants>50))return null;
   const extra=p.famille?Math.max(0,enfants-3):0;
-  const mois=p.mois+extra*99, cents=cycle==="annuel"?10*mois:cycle==="hebdomadaire"?Math.round(mois/3):mois;
+  const mois=p.mois+extra*99, semaine=p.mois>0?Math.max(50,Math.round(p.mois/3))+extra*33:0;
+  const cents=cycle==="annuel"?10*mois:cycle==="hebdomadaire"?semaine:mois;
   return {cents,mois,extra,essai:p.mois>0?7:0,arrondi:cycle==="hebdomadaire"&&mois%3!==0};
  }
  return Object.freeze({roles,plans,cycles,tarif});
@@ -2948,11 +2974,1932 @@ async function prospectCreateRecette(request,env,url){
  const prix=ProspectKermic.tarif(x.profil,x.offre,x.cycle,x.enfants);
  if(!prix||!Number.isInteger(x.enfants)||x.enfants!==(ProspectKermic.plans[x.offre].famille?x.enfants:0))return personaJson({erreur:"scenario-invalide"},400);
  const key=JSON.stringify([x.profil,x.offre,x.cycle,x.enfants]), uuid=crypto.randomUUID();
- const row=await env.DB.prepare("INSERT INTO maquette_recette_prospects(requete,reference,choix,cree_le) VALUES(?,?,?,datetime('now')) ON CONFLICT(requete) DO NOTHING RETURNING reference,choix").bind(x.requete,uuid,key).first()
-  ||await env.DB.prepare("SELECT reference,choix FROM maquette_recette_prospects WHERE requete=?").bind(x.requete).first();
+ const row=await env.DB.prepare("INSERT INTO maquette_recette_prospects(requete,reference,choix,cree_le) VALUES(?,?,?,datetime('now')) ON CONFLICT(requete) DO NOTHING RETURNING reference,choix,unixepoch(cree_le) AS cree_epoch").bind(x.requete,uuid,key).first()
+  ||await env.DB.prepare("SELECT reference,choix,unixepoch(cree_le) AS cree_epoch FROM maquette_recette_prospects WHERE requete=?").bind(x.requete).first();
  if(!row||row.choix!==key)return personaJson({erreur:"scenario-deja-utilise"},409);
- return personaJson({reference:row.reference,prix,simulation:true});
+ const start=Number(row.cree_epoch);
+ if(prix.essai && (!Number.isSafeInteger(start)||start<1))return personaJson({erreur:"date-essai-invalide"},500);
+ const end=start+prix.essai*86400;
+ const essai=prix.essai?{jours:prix.essai,etat:Date.now()<end*1000?"en-cours":"expire",debut:new Date(start*1000).toISOString(),fin:new Date(end*1000).toISOString(),prelevement:false}:null;
+ return personaJson({reference:row.reference,prix,simulation:true,essai});
 }
+
+async function adminStripeRecette(env){
+ const labels={"cle-absente":"Clé sandbox à configurer dans Cloudflare","cle-non-conforme":"Il faut une clé Stripe restreinte de test","cle-rejetee":"Clé de test refusée par Stripe","droits-insuffisants":"Permissions de lecture insuffisantes","mauvais-compte":"Cette clé n’appartient pas à la sandbox KermicLab","catalogue-invalide":"Le catalogue Stripe n’a pas pu être vérifié","stripe-indisponible":"Stripe ne répond pas","connecte":"Connecté à la sandbox Stripe"};
+ const familyLabels={trialing:"Essai en cours",active:"Actif",canceled:"Annulé",past_due:"Paiement en retard",unpaid:"Impayé",incomplete:"Incomplet",incomplete_expired:"Expiré",paused:"En pause"};
+ let x=null;
+ try{const r=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/status");if(r.ok)x=await r.json();}catch{}
+ const ok=x?.etat==="connecte";
+ const fin=ok&&Number.isSafeInteger(x?.famille?.fin)&&x.famille.fin>0&&x.famille.fin<4102444800
+   ?new Intl.DateTimeFormat("fr-FR",{dateStyle:"long",timeZone:"Indian/Reunion"}).format(new Date(x.famille.fin*1000)):"Non vérifiée";
+ const price=ok&&Number.isSafeInteger(x.prixConformes)&&x.prixConformes>=0&&x.prixConformes<=18?x.prixConformes+" / 18":"Non vérifiés";
+ return adminRecetteCard("Stripe Sandbox · Lecture seule",adminRecetteTable(["Contrôle","Résultat"],[
+  ["Connexion",Object.hasOwn(labels,x?.etat)?labels[x.etat]:"Service de recette indisponible"],
+  ["Diagnostic API",x?.etat==="connecte"?"Lecture réussie":(["compte","catalogue"].includes(x?.phase)?(x.phase==="compte"?"Lecture du compte":"Lecture du catalogue"):"Liaison Worker")+(Number.isInteger(x?.httpCode)&&x.httpCode>=400&&x.httpCode<=599?" · HTTP "+x.httpCode:x?.technique==="delai-stripe"?" · délai dépassé":x?.technique==="appel-non-lie"?" · appel non lié":x?.technique==="erreur-reseau"?" · échec réseau":"")],
+  ["Tarifs conformes",price],
+  ["Foyer Thomas et Nadia (données de démo)",ok&&Object.hasOwn(familyLabels,x?.famille?.statut)?familyLabels[x.famille.statut]:"Statut Stripe non vérifié"],
+  ["Fin de l’essai familial",fin],
+  ["Sans carte à la fin de l’essai",ok&&x?.famille?.annulationSansCarte===true?"Annulation automatique":"Règle non vérifiée"],
+  ["Stripe Tax",ok&&x.tax==="active"?"Actif sur la sandbox":ok&&x.tax==="pending"?"Configuration à compléter":"Non vérifié par l’API"],
+ ])+'<p class="note">Aucun montant n’est débité depuis cet écran. Les autorisations et quotas des enfants restent gérés par KermicLab.</p>');
+}
+
+const klCpnPlans=Object.freeze({
+ "solo-base":"Solo sans IA","solo-ia":"Solo avec IA",parent:"Parent",enseignant:"Enseignant","parent-prof":"Parent + Enseignant"
+});
+const klCpnFixtures=Object.freeze({
+ parent:{alias:"parent-foyer-a",nom:"Foyer Pollenrive",cas:"Deux parents · un abonnement familial",autres:["parent-foyer-b"]},
+ enseignant:{alias:"fe-maya-t",nom:"Foyer Rivemer",cas:"Scénario veuvage · parent survivant et professeur",autres:[]},
+ "parent-prof":{alias:"fe-salome-p",nom:"Foyer Passebois",cas:"Scénario divorce · deux parents professeurs, espaces cloisonnés",autres:["fe-yanis-p"]},
+ "solo-base":{alias:"mix-sacha",nom:"Foyer Boisambre",cas:"Monoparental · formule réservée à l’adulte",autres:[]},
+ "solo-ia":{alias:"fe-zoe-p",nom:"Foyer Clairorme",cas:"Deux parents · un parent professeur, abonnement individuel",autres:["fe-amir"]}
+});
+const klCpnDays=30;
+const klCpnSchema="CREATE TABLE IF NOT EXISTS maquette_recette_coupons (ref TEXT PRIMARY KEY, code_hash TEXT NOT NULL UNIQUE, plan TEXT NOT NULL CHECK(plan IN ('solo-base','solo-ia','parent','enseignant','parent-prof')), compte TEXT NOT NULL, cree INTEGER NOT NULL, expire INTEGER NOT NULL CHECK(expire>cree), utilise INTEGER CHECK(utilise IS NULL OR (utilise>=cree AND utilise<expire)), stripe_etat TEXT NOT NULL DEFAULT 'a-connecter', stripe_id TEXT, UNIQUE(compte,plan))";
+function klCpnRoles(key,plan){
+ if(!Object.hasOwn(personas,key)||!mixAdult(key))return false;
+ const aliases=Object.keys(personas).filter(x=>personas[x].id===personas[key].id);
+ const parent=aliases.some(mixParentRole), prof=aliases.some(mixProfRole);
+ if(plan==="parent-prof")return parent&&prof;
+ if(plan==="parent")return parent;
+ if(plan==="enseignant")return prof;
+ return plan==="solo-base"||plan==="solo-ia";
+}
+function klCpnEligible(actor,plan){
+ return Object.keys(personas).some(key=>personas[key].id===actor&&klCpnRoles(key,plan));
+}
+const klCpnToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+async function klCpnHash(raw){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,"0")).join("");}
+const klCpnTime=()=>Math.floor(Date.now()/1000);
+async function klCpnIssue(db,plan,key,now=klCpnTime()){
+ if(!Object.hasOwn(klCpnPlans,plan)||!klCpnRoles(key,plan))return null;
+ const actor=personas[key].id, code="KL-DEMO-"+klCpnToken(),ref=crypto.randomUUID();
+ const row=await db.prepare("INSERT INTO maquette_recette_coupons(ref,code_hash,plan,compte,cree,expire) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM comptes_locaux WHERE id=?) ON CONFLICT(compte,plan) DO NOTHING RETURNING ref,plan,compte,expire")
+   .bind(ref,await klCpnHash(code),plan,actor,now,now+klCpnDays*86400,actor).first();
+ return row?{...row,code}:null;
+}
+async function klCpnStripe(env,row){
+ try{
+   const r=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/coupon",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref:row.ref,plan:row.plan})});
+   const x=r.ok?await r.json():null;
+   const safe=new Set(["a-connecter","mauvais-compte","indisponible","confirme"]);
+   const etat=safe.has(x?.etat)?x.etat:"indisponible";
+   const id=etat==="confirme"&&typeof x.id==="string"&&/^klr_[a-f0-9]{32}$/.test(x.id)?x.id:null;
+   await env.DB.prepare("UPDATE maquette_recette_coupons SET stripe_etat=?,stripe_id=? WHERE ref=? AND stripe_id IS NULL")
+   .bind(id?"confirme":etat==="confirme"?"indisponible":etat,id,row.ref).run();
+   return id?"confirmé dans Stripe sandbox":etat==="a-connecter"?"clé d’écriture Stripe absente":"Stripe non confirmé";
+ }catch{return "Stripe non confirmé";}
+}
+function klCpnPublic(row){
+ if(!row)return null;
+ const now=klCpnTime();
+ const used=row.utilise!==null;
+ const date=used?row.utilise+klCpnDays*86400:row.expire;
+ return {offre:row.plan,nom:klCpnPlans[row.plan],etat:date<=now?"expire":used?"active":"attribue",fin:new Date(date*1000).toISOString(),
+         mode:"demo",stripe:row.stripe_etat==="confirme"};
+}
+async function klCpnRead(db,who){
+ const rs=await db.prepare("SELECT plan,expire,utilise,stripe_etat FROM maquette_recette_coupons WHERE compte=? ORDER BY cree DESC LIMIT 10").bind(who).all();
+ return (rs.results||[]).map(klCpnPublic);
+}
+async function klCpnRedeem(db,actor,p,now=klCpnTime()){
+ if(!p||Object.keys(p).sort().join()!=="action,code"||typeof p.code!=="string")return null;
+ const code=p.code.trim().toUpperCase();
+ if(!/^KL-DEMO-[A-F0-9]{32}$/.test(code))return null;
+ const hash=await klCpnHash(code);
+ const r=await db.prepare("SELECT plan FROM maquette_recette_coupons WHERE compte=? AND code_hash=? AND expire>? AND utilise IS NULL").bind(actor,hash,now).first();
+ if(!r||!klCpnEligible(actor,r.plan))return null;
+ const row=await db.prepare("UPDATE maquette_recette_coupons SET utilise=? WHERE compte=? AND code_hash=? AND expire>? AND utilise IS NULL AND NOT EXISTS(SELECT 1 FROM maquette_recette_coupon_commandes o WHERE o.ref=maquette_recette_coupons.ref) RETURNING plan,expire,utilise,stripe_etat").bind(now,actor,hash,now).first();
+ return klCpnPublic(row);
+}
+const klCpnHeaders={"cache-control":"private,no-store","x-robots-tag":"noindex, nofollow","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'","x-content-type-options":"nosniff"};
+const klCpnAdminUrl="/admin/?vue=souscriptions";
+function klCpnReceipt(title,body,status=200){
+ return new Response('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+adminRecetteEsc(title)+'</title><link rel="stylesheet" href="/admin/recette.css"></head><body><main><h1>'+adminRecetteEsc(title)+'</h1>'+body+'<p><a href="'+klCpnAdminUrl+'">Retour aux souscriptions</a></p></main></body></html>',{status,headers:{...klCpnHeaders,"content-type":"text/html; charset=utf-8"}});
+}
+async function klCpnAdminWrite(req,env,url){
+ if(url.hostname!=="__HOTE_RECETTE__"||req.method!=="POST"||url.pathname!=="/admin/coupons"||url.search||req.headers.get("origin")!==url.origin||
+    !req.headers.get("content-type")?.toLowerCase().startsWith("application/x-www-form-urlencoded"))
+   return klCpnReceipt('Formulaire non autorisé','<p>Ouvre Souscriptions dans cet onglet et relance la génération depuis le back-office.</p>',403);
+ const reader=req.body?.getReader();
+ if(!reader)return new Response(null,{status:400,headers:klCpnHeaders});
+ let buf="",bytes=0;const dt=new TextDecoder();
+ for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>512){await reader.cancel();return new Response(null,{status:413,headers:klCpnHeaders});}buf+=dt.decode(value,{stream:true});}buf+=dt.decode();
+ const f=new URLSearchParams(buf),fields=[...f.keys()].sort().join(",");
+ const action=f.get("action"),plan=f.get("plan"),key=f.get("profil");
+ if(fields==="action"&&["controle-essais","traiter-essais"].includes(action))return klTrialCampaignRun(env,action);
+ if(fields==="action"&&["carte-controle","carte-lot"].includes(action))return klCardRun(env,action);
+ if(action===klAoConfigAction)return klAoAdminWrite(req,env,url,f);
+ if(fields==="action"&&Object.hasOwn(klBenchGroups,action))return klBenchAdminRun(env,action);
+ if(fields==="action"&&action==="bench-video-5s-once")return klVideoRun(env);
+ if(fields==="action"&&action==="bench-video-grok-retry-once")return klVideoRun(env,true);
+ if(fields==="action"&&["bench-voice-native-once","bench-voice-audio-only-once","bench-voice-ltx-once","bench-voice-grok-probe-once"].includes(action))return klVoiceClipAction(env,action);
+ if(action==="reclamer-stripe" && fields==="action,ref" && /^[a-f0-9-]{36}$/.test(f.get("ref"))){const status=await klCpnCommande(env,f.get("ref"));return klCpnReceipt("Commande de test",'<p>'+adminRecetteEsc(status)+'</p>');}
+ if(action==="resync" && fields==="action,ref" && /^[a-f0-9-]{36}$/.test(f.get("ref"))){
+   const row=await env.DB.prepare("SELECT ref,plan,stripe_id FROM maquette_recette_coupons WHERE ref=?").bind(f.get("ref")).first();
+   if(!row)return klCpnReceipt("Coupon introuvable","",404);
+   const etat=row.stripe_id?"Déjà confirmé dans Stripe sandbox":await klCpnStripe(env,row);
+   return klCpnReceipt("Synchronisation du coupon",'<p>'+adminRecetteEsc(etat)+'</p>');
+ }
+ const fixtures=action==="generer-lot"&&fields==="action"?Object.entries(klCpnFixtures).map(([p,c])=>[p,c.alias]):action==="generer"&&fields==="action,plan,profil"?[[plan,key]]:[];
+ if(!fixtures.length)return new Response(null,{status:400,headers:klCpnHeaders});
+ const lines=[];
+ for(const [p,k] of fixtures){
+   const row=await klCpnIssue(env.DB,p,k);
+   if(!row){lines.push([klCpnPlans[p]||"Formule inconnue",Object.hasOwn(personas,k)?personas[k].name:"Profil inconnu","Non émis : déjà attribué ou profil incompatible","—"]);continue;}
+   const stripe=await klCpnStripe(env,row);
+   lines.push([klCpnPlans[p],personas[k].name, row.code,stripe]);
+ }
+ return klCpnReceipt("Coupons de démo · remise des codes",'<p>Copie les codes maintenant pour les transmettre aux adultes indiqués. Le code n’est pas récupérable ensuite. Un seul usage par destinataire, rien n’est facturé.</p>'+adminRecetteTable(["Formule","Destinataire","Code","Stripe sandbox"],lines));
+}
+async function klCpnAdminCard(env){
+ const fixed=Object.entries(klCpnFixtures);
+ const accounts=new Map;
+ for(const [k,p] of Object.entries(personas))if(mixAdult(k)&&!accounts.has(p.id))accounts.set(p.id,[k,p.name]);
+ for(const [,d] of fixed)if(Object.hasOwn(personas,d.alias))accounts.set(personas[d.alias].id,[d.alias,personas[d.alias].name]);
+ const rs=await env.DB.prepare("SELECT ref,plan,compte,expire,utilise,stripe_etat FROM maquette_recette_coupons ORDER BY cree DESC LIMIT 30").all();
+ const rows=(rs.results||[]);
+ const examples=adminRecetteTable(["Foyer d’exemple","Cas de recette","Formule","État de l’exemple"],fixed.map(([plan,x])=>[x.nom,x.cas,klCpnPlans[plan],!klCpnRoles(x.alias,plan)?"Profil à vérifier":rows.some(r=>r.plan===plan&&r.compte===personas[x.alias].id)?"Attribué":"À générer"]));
+ const esc=adminRecetteEsc;
+ const ledger=adminRecetteTable(["Formule","Compte adulte","État","Stripe"],rows.map(r=>[klCpnPlans[r.plan],accounts.get(r.compte)?.[1]||"Compte de recette",klCpnPublic(r).etat==="active"?"Remis et utilisé":klCpnPublic(r).etat==="expire"?"Expiré":"Réservé au compte",r.stripe_etat==="confirme"?"Confirmé":"Non confirmé"]));
+ const retries=rows.filter(r=>r.stripe_etat!=="confirme").map(r=>'<option value="'+esc(r.ref)+'">'+esc(klCpnPlans[r.plan])+' · '+esc(accounts.get(r.compte)?.[1]||"Compte de recette")+'</option>').join("");
+ const choices=[...accounts.values()].sort((a,b)=>a[1].localeCompare(b[1],"fr")).map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join("");
+ const plans=Object.entries(klCpnPlans).map(([id,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join("");
+ const available=rows.filter(r=>r.utilise===null&&r.expire>klCpnTime()); const commands=available.length?'<h3>Commandes Stripe Sandbox à 0 €</h3><form method="post" action="/admin/coupons"><input type="hidden" name="action" value="reclamer-stripe"><label>Bon attribué <select name="ref">'+available.map(r=>'<option value="'+esc(r.ref)+'">'+esc(klCpnPlans[r.plan])+' · '+esc(accounts.get(r.compte)?.[1]||"Compte de recette")+'</option>').join("")+'</select></label> <button>Réclamer ce bon via Stripe Sandbox</button></form>':"";
+ return adminRecetteCard("Coupons · Démo uniquement",commands+'<p>Un coupon vaut 30 jours de formule de démo, à activer dans les 30 jours. Ni renouvellement ni modification de rôle. Les situations familiales ci-dessous sont des scénarios fictifs : le lien et le consentement, pas le statut marital, déterminent les droits. Les exemples ci-dessous n’indiquent pas les destinataires actuels.</p>'+examples+
+   '<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="generer-lot"><button>Générer le lot de cinq coupons</button></form><hr>'+
+   '<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="generer"><label>Formule <select name="plan">'+plans+'</select></label> <label>Compte adulte <select name="profil">'+choices+'</select></label> <button>Générer le coupon</button></form>'+
+   (rows.length?ledger:'<p>Aucun coupon généré.</p>')+
+   (retries?'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="resync"><label>Coupon à synchroniser <select name="ref">'+retries+'</select></label> <button>Synchroniser avec Stripe Sandbox</button></form>':""));
+}
+
+const klPrivacyConfig=Object.freeze({fixture:"00000000-0000-4000-a000-00000000d017",payload:'{"scenario":"suppression-isolee-v1"}',days:7,window:600,attempts:20,requests:6});
+const klPrivacyNow=()=>Math.floor(Date.now()/1000);
+const klPrivacySelect="SELECT state,mode,created_at,due_at,reason FROM maquette_recette_privacy_requests WHERE actor=?";
+const klPrivacyState=async(db,actor)=>await db.prepare(klPrivacySelect).bind(actor).first()||null;
+const klPrivacyEvent=(db,id,kind,ts)=>db.prepare("INSERT INTO maquette_recette_privacy_events(id,kind,created_at) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING").bind(id,kind,ts);
+const klPrivacyAllowed=Object.freeze({request:"DEMANDER",priority:"ACCELERER",cancel:"RETIRER"});
+async function klPrivacyRequest(db,actor,action,body,now=klPrivacyNow()){
+ if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(actor)||actor===klPrivacyConfig.fixture||
+   !Object.hasOwn(klPrivacyAllowed,action)||body?.confirmation!==klPrivacyAllowed[action]||Object.keys(body).sort().join()!=="action,confirmation"||body.action!==action)
+   return {ok:false,error:"privacy_confirmation_required"};
+ const id=crypto.randomUUID();
+ const statements=[klPrivacyEvent(db,id,"attempt",now)];
+ const cols="actor,state,mode,created_at,due_at,changed_at,reason,run_id";
+ const pending=(await klPrivacyState(db,actor));
+ if(action==="cancel"){
+   statements.push(db.prepare("UPDATE maquette_recette_privacy_requests SET state='cancelled',changed_at=?,reason=NULL,run_id=? WHERE actor=? AND state IN('pending','priority','blocked')").bind(now,id,actor));
+ }else if(action==="priority"){
+   statements.push(db.prepare("INSERT INTO maquette_recette_privacy_requests("+cols+") VALUES(?,'priority','priority',?,?,?,NULL,?) ON CONFLICT(actor) DO UPDATE SET state='priority',mode='priority',created_at=CASE WHEN state='cancelled' THEN excluded.created_at ELSE created_at END,due_at=excluded.due_at,changed_at=excluded.changed_at,reason=NULL,run_id=excluded.run_id WHERE state IN('pending','cancelled') OR (state='blocked' AND mode='standard')").bind(actor,now,now,now,id));
+ }else{
+   statements.push(db.prepare("INSERT INTO maquette_recette_privacy_requests("+cols+") VALUES(?,'pending','standard',?,?,?,NULL,?) ON CONFLICT(actor) DO UPDATE SET state='pending',mode='standard',created_at=excluded.created_at,due_at=excluded.due_at,changed_at=excluded.changed_at,reason=NULL,run_id=excluded.run_id WHERE state='cancelled'").bind(actor,now,now+klPrivacyConfig.days*86400,now,id));
+ }
+ const kind=action==="cancel"?"cancelled":action==="priority"?"prioritized":"requested";
+ statements.push(db.prepare("INSERT INTO maquette_recette_privacy_events(id,kind,created_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM maquette_recette_privacy_requests WHERE actor=? AND run_id=?) ON CONFLICT(id) DO NOTHING").bind(id+":"+kind,kind,now,actor,id));
+ const out=await db.batch(statements);
+ if(!out.every(x=>x.success))throw Error("privacy_request_unconfirmed");
+ const demande=await klPrivacyState(db,actor);
+ if(action==="cancel"&&demande?.state!=="cancelled"||!demande)return {ok:false,error:"privacy_no_cancellable_request"};
+ if(action==="priority"&&demande.mode!=="priority"&&pending?.state!=="completed")return {ok:false,error:"privacy_state_changed"};
+ return {ok:true,demande};
+}
+
+/* Always mount behind the Worker persona-route token and origin checks. */
+const klPrivacyPersonalConfirm=Object.freeze({request:"DEMANDER",priority:"ACCELERER",cancel:"RETIRER"});
+const klPrivacyPersonalRoles=new Set(["parent","prof","professeur","solo","eleve","enfant","visiteur"]);
+const klPrivacyPersonalStates=new Set(["pending","priority","cancelled","prechecked","completed","blocked"]);
+const klPrivacyPersonalPlans=new Set(["gratuit","solo-base","solo-ia","parent","enseignant","parent-prof"]);
+function klPrivacyPersonalJson(data,status=200){
+ return Response.json(data,{status,headers:{"cache-control":"private, no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-robots-tag":"noindex, nofollow"}});
+}
+function klPrivacyPersonalDate(v){
+ if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})?)?$/.test(v))return null;
+ return Number.isFinite(Date.parse(v))?v:null;
+}
+function klPrivacyPersonalSafeState(r){
+ if(!r||!klPrivacyPersonalStates.has(r.state))return null;
+ const n=v=>Number.isSafeInteger(v)&&v>0&&v<4102444800?v:null;
+ return {state:r.state,mode:r.mode==="priority"?"priority":"standard",created_at:n(r.created_at),due_at:n(r.due_at)};
+}
+async function klPrivacyPersonalAdult(db,key,actor){
+ if(!mixAdult(key))return false;
+ // An adult alias may not override a youth linkage. Fail closed if unable to verify.
+ const q=await db.prepare("SELECT (EXISTS(SELECT 1 FROM familles_liens WHERE enfant_id=? AND length(consentement_version)>0) OR EXISTS(SELECT 1 FROM professeurs_eleves WHERE eleve_id=? AND length(accord_version)>0)) AS jeune").bind(actor,actor).first();
+ return q?.jeune===0;
+}
+async function klPrivacyPersonalReport(db,actor,persona){
+ const catalog=(s)=>typeof s==="string"&&/^[a-z0-9][a-z0-9-]{0,80}$/.test(s)?s:null;
+ const ts=n=>Number.isSafeInteger(n)&&n>=0&&n<=4102444800000?n:null;
+ const max=500;
+ const known={
+  roles:{
+   sql:"SELECT role_id AS role,roles FROM attributions_roles WHERE type_compte='compte-local' AND compte_id=? LIMIT 1",
+   map:r=>{let roleList=[];try{const x=JSON.parse(r.roles);if(Array.isArray(x))roleList=x;}catch{}return [...new Set([r.role,...roleList].filter(x=>klPrivacyPersonalRoles.has(x)))];}
+  },
+  offre:{
+   sql:"SELECT CASE WHEN json_valid(forfait) THEN json_extract(forfait,'$.id') END AS offre, CASE WHEN json_valid(forfait) THEN json_extract(forfait,'$.cycle') END AS cycle FROM maquette_offres_recette WHERE compte_id=? LIMIT 1",
+   map:r=>klPrivacyPersonalPlans.has(r.offre)?{offre:r.offre,cycle:["hebdomadaire","mensuel","annuel"].includes(r.cycle)?r.cycle:null}:null
+  },
+  progression_demo:{
+   sql:"SELECT jour,debut_ms,fin_ms,categorie FROM maquette_recette_progression_evenements WHERE compte_id=? ORDER BY jour DESC,debut_ms DESC LIMIT 501",
+   map:r=>({jour:klPrivacyPersonalDate(r.jour),debut_ms:ts(r.debut_ms),fin_ms:ts(r.fin_ms),categorie:["ecole","personnel","famille"].includes(r.categorie)?r.categorie:null})
+  },
+  journal_agenda_personnel:{
+   sql:"SELECT debut,fin,evenement,duree_s FROM maquette_recette_agenda_journal WHERE compte_id=? ORDER BY fin DESC LIMIT 501",
+   map:r=>({debut:ts(r.debut),fin:ts(r.fin),evenement:["temps","seance-faite"].includes(r.evenement)?r.evenement:null,duree_s:Number.isSafeInteger(r.duree_s)&&r.duree_s>0?r.duree_s:null})
+  },
+  traces_carnet_metiers:{
+   sql:"SELECT metier_id,notion_id,scene,consulte_le,entraine_le FROM maquette_recette_carnet_traces WHERE compte_id=? ORDER BY consulte_le DESC LIMIT 501",
+   map:r=>({metier:catalog(r.metier_id),notion:catalog(r.notion_id),scene:["metier","prerequis"].includes(r.scene)?r.scene:null,consulte_le:klPrivacyPersonalDate(r.consulte_le),entraine_le:klPrivacyPersonalDate(r.entraine_le)})
+  }
+ };
+ const sections=await Promise.all(Object.entries(known).map(async([name,q])=>{
+  try{
+   const r=await db.prepare(q.sql).bind(actor).all();
+   if(r.success===false||!Array.isArray(r.results))throw Error();
+   return [name,{etat:r.results.length>max?"partiel_limite":"lu",donnees:r.results.slice(0,max).map(q.map).filter(x=>x!==null)}];
+  }catch{return [name,{etat:"indisponible"}];}
+ }));
+ const out=Object.fromEntries(sections);
+ const knownStates=["roles","offre","progression_demo","journal_agenda_personnel","traces_carnet_metiers"];
+ return {version:1,mode:"preproduction",genere_le:new Date().toISOString(),perimetre:"Copie partielle des champs du compte de recette authentifié. Données de démo incluses.",profil:{vue:klPrivacyPersonalRoles.has(persona?.role)?persona.role:null},sections:out,
+  limites:{max_par_section:max,sections_non_lues:knownStates.filter(x=>out[x].etat==="indisponible"),exclusions:["Mots de passe, empreintes et sessions","Données ou identifiants des autres comptes, des enfants et des classes","Texte libre susceptible de contenir des données de tiers","Discussions, fournisseurs, factures et sauvegardes non couverts par cet export de recette"]}};
+}
+async function klPrivacyPersonal(req,env,key){
+ const profile=Object.hasOwn(personas,key)?personas[key]:null,actor=profile?.id,db=env?.DB;
+ if(!actor||!db)return klPrivacyPersonalJson({erreur:"non-connecte"},401);
+ if(!["GET","POST"].includes(req.method))return klPrivacyPersonalJson({erreur:"methode-invalide"},405);
+ if(req.method==="POST"){
+  const origin=new URL(req.url).origin;
+  if(req.headers.get("origin")!==origin)return klPrivacyPersonalJson({erreur:"origine-invalide"},403);
+ }
+ try{
+  if(req.method==="GET"){
+   const [demande,gestion]=await Promise.all([klPrivacyState(db,actor),klPrivacyPersonalAdult(db,key,actor)]);
+   return klPrivacyPersonalJson({demande:klPrivacyPersonalSafeState(demande),gestion});
+  }
+  const p=await lirePetitJson(req,512).catch(()=>null);
+  if(!p||Array.isArray(p)||typeof p!=="object")return klPrivacyPersonalJson({erreur:"demande-invalide"},400);
+  const fields=Object.keys(p).sort().join(",");
+  if(p.action==="exporter"&&fields==="action"){
+   const [rapport,demande]=await Promise.all([klPrivacyPersonalReport(db,actor,profile),klPrivacyState(db,actor)]);
+   rapport.demande_effacement=klPrivacyPersonalSafeState(demande);
+   return klPrivacyPersonalJson({rapport});
+  }
+  if(fields!=="action,confirmation"||typeof p.action!=="string"||!Object.hasOwn(klPrivacyPersonalConfirm,p.action)||p.confirmation!==klPrivacyPersonalConfirm[p.action])
+   return klPrivacyPersonalJson({erreur:"confirmation-requise"},400);
+  if(!await klPrivacyPersonalAdult(db,key,actor))return klPrivacyPersonalJson({erreur:"action-indisponible-pour-ce-profil"},403);
+  const r=await klPrivacyRequest(db,actor,p.action,p);
+  if(!r?.ok)return klPrivacyPersonalJson({erreur:"demande-non-confirmee"},409);
+  return klPrivacyPersonalJson({demande:klPrivacyPersonalSafeState(r.demande),gestion:true});
+ }catch{return klPrivacyPersonalJson({erreur:"service-indisponible"},503);}
+}
+
+/* Operator audit output is aggregate only. Call solely after the preprod operator guard. */
+const klPrivacyAuditLevels=Object.freeze({
+ synthese:"Synthèse",detail:"Par domaine et étape",controles:"Contrôles de suppression"
+});
+const klPrivacyAuditTables=Object.freeze([
+ ["Comptes locaux","comptes_locaux"],
+ ["Rattachements familiaux","familles_liens"],
+ ["Rattachements scolaires","professeurs_eleves"],
+ ["Travaux familiaux","familles_activites"],
+ ["Forfaits de préproduction","maquette_offres_recette"],
+ ["Activité pédagogique de recette","maquette_recette_progression_evenements"]
+]);
+const klPrivacyAuditStates=Object.freeze([
+ ["pending","En attente"],["priority","À traiter en priorité"],["cancelled","Retirée"],
+ ["prechecked","Précontrôle passé"],["completed","Clôturée"],["blocked","Bloquée"]
+]);
+const klPrivacyAuditKinds=Object.freeze([
+ ["requested","Demandes enregistrées"],["prioritized","Demandes accélérées"],
+ ["cancelled","Retraits de demande"],["prechecked","Précontrôles passés"],
+ ["completed","Suppressions signalées par le moteur"],["blocked","Blocages du moteur"],
+ ["integrity","Alertes d’intégrité"],["bulk","Alertes de volume"]
+]);
+const klPrivacyAuditHeaders=Object.freeze({
+ "cache-control":"private, no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer",
+ "x-robots-tag":"noindex, nofollow","content-security-policy":"default-src 'none'; frame-ancestors 'none'"
+});
+function klPrivacyAuditLevel(url,allowed){
+ const entries=[...url.searchParams.entries()];
+ if(entries.some(([key,val])=>!allowed.includes(key)||(key==="vue"&&val!=="donnees")))return null;
+ const x=url.searchParams.getAll("granularite");
+ if(x.length>1||x[0]&&!Object.hasOwn(klPrivacyAuditLevels,x[0]))return null;
+ return x[0]||"synthese";
+}
+// No request can get an individual result even by requesting additional parameters.
+function klPrivacyAuditBand(n){
+ if(!Number.isSafeInteger(n)||n<0)return {etat:"non-verifie",valeur:"Non vérifié"};
+ if(n<5)return {etat:"masque",valeur:"0 à 4 · masqué"};
+ const min=Math.floor(n/5)*5;
+ return {etat:"intervalle",valeur:min+" à "+(min+4)};
+}
+async function klPrivacyAuditCount(db,source){
+ try{return klPrivacyAuditBand((await db.prepare("SELECT COUNT(*) AS n FROM "+source).first())?.n);}
+ catch{return klPrivacyAuditBand(null);}
+}
+async function klPrivacyAuditDistribution(db,table,column,allowed,category){
+ const xs=allowed.map(([key,label])=>({key,label}));
+ try{
+  // Group values in a closed domain. No rows, timestamps or arbitrary database strings leave this function.
+  const rows=(await db.prepare("SELECT "+column+" AS cle,COUNT(*) AS n FROM "+table+
+   " WHERE "+column+" IN ("+xs.map(()=>"?").join(",")+") GROUP BY "+column)
+   .bind(...xs.map(x=>x.key)).all()).results;
+  if(!Array.isArray(rows))throw Error("Non vérifié");
+  const m=new Map(rows.map(x=>[x.cle,x.n]));
+  return xs.map(({key,label})=>({categorie:category,indicateur:label,...klPrivacyAuditBand(m.get(key)??0)}));
+ }catch{return xs.map(({label})=>({categorie:category,indicateur:label,...klPrivacyAuditBand(null)}));}
+}
+async function klPrivacyAuditBuild(env,granularite){
+ if(!Object.hasOwn(klPrivacyAuditLevels,granularite))throw Error("Granularité non autorisée");
+ let lignes;
+ if(granularite==="synthese"){
+  const indicateurs=[
+   ["Inventaire","Comptes locaux","comptes_locaux"],
+   ["Effacement","Demandes enregistrées (tous états)","maquette_recette_privacy_requests"],
+   ["Surveillance","Événements de contrôle (tous types)","maquette_recette_privacy_events"]
+  ];
+  lignes=await Promise.all(indicateurs.map(async ([categorie,indicateur,t])=>({categorie,indicateur,...await klPrivacyAuditCount(env.DB,t)})));
+ }else if(granularite==="detail"){
+  const [inventory,requests]=await Promise.all([
+   Promise.all(klPrivacyAuditTables.map(async ([indicateur,t])=>({categorie:"Inventaire",indicateur,...await klPrivacyAuditCount(env.DB,t)}))),
+   klPrivacyAuditDistribution(env.DB,"maquette_recette_privacy_requests","state",klPrivacyAuditStates,"États des demandes")
+  ]);
+  lignes=[...inventory,...requests];
+ }else{
+  lignes=await klPrivacyAuditDistribution(env.DB,"maquette_recette_privacy_events","kind",klPrivacyAuditKinds,"Événements de contrôle");
+ }
+ return {environnement:"preproduction",granularite,mode:"agregats-par-intervalles",seuil:5,tailleIntervalle:5,
+  couverture:"Inventaire limité aux sources préprod explicitement prévues. Aucun contenu, identifiant ni donnée d’un prestataire externe.",
+  limites:"Une valeur masquée ne signifie pas zéro. Un indicateur d’activité ne prouve ni l’absence d’incident ni l’effacement complet d’un compte.",lignes};
+}
+const klPrivacyAuditEsc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function klPrivacyAuditHtml(env,url){
+ const gran=klPrivacyAuditLevel(url,["vue","granularite"]);
+ const nav=Object.entries(klPrivacyAuditLevels).map(([id,label])=>'<a href="/admin/?vue=donnees&amp;granularite='+id+'"'+(id===gran?' aria-current="page"':'')+'>'+klPrivacyAuditEsc(label)+'</a>').join(" · ");
+ const head='<section class="card" id="audit-confidentialite"><h2>Rapport d’audit · Données agrégées</h2><p aria-label="Granularité du rapport">'+nav+'</p>';
+ if(!gran)return head+'<p role="status">Granularité non reconnue. Choisir un niveau prédéfini.</p></section>';
+ const b=await klPrivacyAuditBuild(env,gran);
+ return head+'<h3>'+klPrivacyAuditEsc(klPrivacyAuditLevels[gran])+'</h3><p>'+klPrivacyAuditEsc(b.couverture)+'</p>'+
+ '<div class="table-wrap"><table><thead><tr><th scope="col">Domaine</th><th scope="col">Indicateur</th><th scope="col">Mesure</th></tr></thead><tbody>'+
+ b.lignes.map(x=>'<tr><td>'+klPrivacyAuditEsc(x.categorie)+'</td><th scope="row">'+klPrivacyAuditEsc(x.indicateur)+'</th><td>'+klPrivacyAuditEsc(x.valeur)+'</td></tr>').join("")+
+ '</tbody></table></div><p class="note">'+klPrivacyAuditEsc(b.limites)+'</p><p><a href="/admin/audit.json?granularite='+gran+'">Télécharger le rapport JSON</a></p></section>';
+}
+async function klPrivacyAuditExport(req,env,url){
+ const headers={...klPrivacyAuditHeaders,"content-type":"application/json; charset=utf-8"};
+ if(!["GET","HEAD"].includes(req.method))return new Response(null,{status:405,headers:{...headers,allow:"GET, HEAD"}});
+ const gran=klPrivacyAuditLevel(url,["granularite"]);
+ if(!gran)return new Response(req.method==="HEAD"?null:JSON.stringify({erreur:"granularite-invalide"}),{status:400,headers});
+ return new Response(req.method==="HEAD"?null:JSON.stringify(await klPrivacyAuditBuild(env,gran),null,2),{
+  headers:{...headers,"content-disposition":'attachment; filename="kermiclab-audit-'+gran+'.json"'}
+ });
+}
+
+async function klPrivacyGuardCard(env){
+ let s=null;try{s=await env.DB.prepare("SELECT locked,checked_at FROM maquette_recette_privacy_guard WHERE id=1").first();}catch{}
+ const current=Number.isSafeInteger(s?.checked_at)&&s.checked_at<=klPrivacyNow()+30&&klPrivacyNow()-s.checked_at<=900;
+ const label=s?.locked===1?"Verrou de sécurité actif : aucune purge automatique":current?"Veille active · purge limitée au jeu isolé":"Veille non confirmée récemment";
+ return adminRecetteCard("Surveillance des demandes d’effacement","<p><strong>"+adminRecetteEsc(label)+"</strong></p><p>Le contrôle détecte les rafales de demandes, les baisses anormales sur les stocks suivis et les incohérences du jeu de recette. Il ne couvre pas toutes les écritures hors application. Un compte courant n’est jamais purgé automatiquement dans cette préprod.</p>");
+}
+
+const claireRecette={"id":"d18d8ccd-e720-47b1-a500-ddf7f240f86d","parents":["c9dd8ea3-909d-44ea-ae43-cc69b42a17b9","19071998-b5aa-4719-a276-e451732fc487"],"classes":[{"subject":"mathematiques","label":"Mathématiques","source":"2c9060d2-8b10-42e5-bb8f-eae92cb72d6d","prof":"f36a20c0-1cd6-4656-8913-2b5b60449af4","id":"467c3063-7ec0-4567-aa13-533915061bd1"},{"subject":"francais","label":"Français","source":"bb4a6577-f81f-4815-a281-4319a5bfa0f9","prof":"ac8f59f0-7c20-4082-a5cd-e91cefadb20c","id":"9459dea5-4d60-476f-ad93-01c2160042d3"},{"subject":"histoire","label":"Histoire-géographie / EMC","source":"89aa5195-7d77-40b9-ad73-b490831cde2d","prof":"ce3df472-cfbc-4716-ac1b-991a364dab21","id":"ecb8e148-c901-4a0c-aba6-d4e7c672fb46"},{"subject":"svt","label":"SVT","source":"68cb13ce-5f3e-4366-af02-b38a5689022a","prof":"3b54821a-25de-49f2-ae2a-d37d62574a47","id":"fb5ab356-aec1-4186-a7ae-f09693849af8"},{"subject":"physique-chimie","label":"Physique-chimie","source":"77cb542d-a3fa-4ab8-aa0c-8f891bb1a533","prof":"005d7d8d-8793-478a-a473-9cf1c52588db","id":"25489132-2b1f-4356-a5d1-ccfc09ce966e"},{"subject":"technologie","label":"Technologie","source":"31bb713e-ef39-44a9-a93d-7614ff30494b","prof":"62a38316-6ca9-49d3-a58a-8e125a778902","id":"ba700eb5-d0e4-4029-a0f3-cf7d24463acd"},{"subject":"anglais","label":"Anglais","source":"bbc06036-5a16-4ed1-a8ac-ab4ca0966803","prof":"03bec928-061c-4a42-aa4f-bbe495e96a1f","id":"71b06a4b-2f47-47c6-afa3-584bfe197efc"},{"subject":"arts-plastiques","label":"Arts plastiques","source":"4764c688-ceca-468a-a332-fcf65cb4ebfa","prof":"b5908499-0a95-4514-aa7b-bae193f8738b","id":"1c7f39d8-8017-4cad-a59e-23e008401863"},{"subject":"eps","label":"EPS","source":"be235520-f73e-4da5-a42e-3c976e04f3f6","prof":"a43f1e43-9937-43da-ac77-5f2aa406b6f3","id":"fbfbcded-9bb9-48bc-a059-02ae0b7d3dc9"}]};
+const claireTuteursMatieres={"oral":"francais","histoire-geographie-emc":"histoire"};
+const claireMatiereLabel=s=>String(s||"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function clairePlanningIsClass(x){return claireRecette.classes.some(c=>c.id===x);}
+async function agendaClaireExamens(env,plans,staff=false){
+ const relevant=plans.filter(p=>clairePlanningIsClass(p.id));if(!relevant.length)return plans;
+ const q=await env.DB.prepare("SELECT classe_id,document FROM maquette_recette_agenda_previsions WHERE compte_id=? AND origine='demo-amorcage' AND categorie='ecole' ORDER BY jour,heure,id LIMIT 80").bind(claireRecette.id).all();
+ const docs=(q.results||[]).map(r=>[r.classe_id,JSON.parse(r.document)]);
+ const days=new Set(docs.filter(([,e])=>e.session&&!e.preparation&&e.type==="evaluation").map(([,e])=>e.date));
+ for(const p of relevant){
+  const found=docs.filter(([id,e])=>id===p.id&&(staff||!e.preparation)).map(([,e])=>e);
+  // Les épreuves remplacent les cours ordinaires ce jour-là ; les ateliers de préparation ne sont visibles que des professeurs.
+  p.events=[...(p.events||[]).filter(e=>!days.has(e.date)),...found].sort((a,b)=>(a.date+" "+a.heure).localeCompare(b.date+" "+b.heure));
+ }
+ return plans;
+}
+async function claireParcours(env,key){
+ const actor=personas[key]?.id;
+ if(!actor)return personaJson({erreur:"non-connecte"},401);
+ const db=env.DB;
+ const own=actor===claireRecette.id;
+ const parent=claireRecette.parents.includes(actor)&&await db.prepare("SELECT 1 AS ok FROM maquette_foyers_liens WHERE enfant_id=? AND parent_id=? AND length(consentement_version)>0 LIMIT 1").bind(claireRecette.id,actor).first();
+ const teacherClass=claireRecette.classes.find(c=>c.prof===actor);
+ const staff=!own&&!parent&&teacherClass&&mixProfRole(key)&&await db.prepare("SELECT 1 AS ok FROM professeurs_classes WHERE id=? AND prof_id=? AND niveau='3e'").bind(teacherClass.id,actor).first();
+ if(!own&&!parent&&!staff)return personaJson({erreur:"claire-hors-perimetre"},403);
+ const exams=(await db.prepare("SELECT document FROM maquette_recette_claire_examens ORDER BY jour LIMIT 2").all()).results.map(r=>JSON.parse(r.document));
+ const examView=e=>({id:e.id,title:e.title,startDate:e.startDate,endDate:e.endDate,cutoff:e.cutoff,approach:e.approach,breakName:e.breakName,review:e.review,
+   slots:e.slots.map(({date,heure,minutes,epreuve})=>({date,heure,minutes,epreuve})),couverture:e.cover.ok});
+ if(staff){
+  return personaJson({mode:"enseignant",matiere:teacherClass.label,exams:exams.map(e=>({...examView(e),
+    sujets:e.subjects.filter(s=>(claireTuteursMatieres[s.id]||s.id)===teacherClass.subject),
+    contributions:e.contributions.filter(c=>claireMatiereLabel(c.matiere)===teacherClass.subject)}))});
+ }
+ const fiche=await db.prepare("SELECT document FROM maquette_recette_claire_fiche WHERE compte_id=? LIMIT 1").bind(claireRecette.id).first();
+ if(!fiche)return personaJson({erreur:"claire-indisponible"},503);
+ // Les recherches et séances privées ne remontent pas dans le fil de suivi parental.
+ const past=await db.prepare("SELECT document FROM maquette_recette_progression_evenements WHERE compte_id=? "+(parent?"AND categorie IN ('famille','ecole') ":"")+"ORDER BY debut_ms DESC LIMIT 380").bind(claireRecette.id).all();
+ const programme=await db.prepare("SELECT document FROM maquette_recette_agenda_previsions WHERE compte_id=? AND categorie='famille' ORDER BY jour,heure LIMIT 12").bind(claireRecette.id).all();
+ const payload=JSON.parse(fiche.document);
+ if(parent){delete payload.positionnement.axes;delete payload.historique.notionsVisitees;}
+ return personaJson({mode:own?"eleve":"parent",profil:payload,exams:exams.map(e=>({...examView(e),...(e.resultat?{resultat:e.resultat}:{})})),history:(past.results||[]).map(r=>JSON.parse(r.document)),pointsAVenir:(programme.results||[]).map(r=>JSON.parse(r.document))});
+}
+
+;(()=>{const base=Object.values(schoolScenarios.students).find(x=>x.grade==='3e'&&Array.isArray(x.notions)&&Array.isArray(x.programme));if(!base)throw Error('Modèle de classe 3e indisponible');const seed={"france-regions":86,"acides-et-bases":93,"statistiques":95,"grammaire-phrase-complexe":92,"systeme-immunitaire":98,"conception-et-prototypage-c4":94,"anglais-3e-c4":91,"seconde-guerre-mondiale":89,"volumes":96,"forces-et-poids":95,"objets-connectes-et-programmation-c4":97};const etat=id=>Object.hasOwn(seed,id)?'acquis':'a-decouvrir';schoolScenarios.students["enfant-foyer-claire"]={...base,nom:'Claire Pollenrive',label:'Claire Pollenrive',grade:'3e',section:'3e B',classe:'3e B',classeId:"467c3063-7ec0-4567-aa13-533915061bd1",parent:true,notions:base.notions.map(x=>({...x,etat:etat(x.id),score:seed[x.id]??null})),programme:base.programme.map(x=>({...x,etat:etat(x.notions?.[0])}))};})();
+/* Le sélecteur est déjà placé derrière Cloudflare Access. Aucun compte de production. */
+function klRecetteGroupes(facts,aliases){
+ if(!facts||!Array.isArray(facts.links)||!Array.isArray(facts.studies)||!Array.isArray(facts.classes))return null;
+ const fold=s=>String(s||"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
+ const byId=new Map;
+ for(const p of aliases)if(typeof p.id==="string"&&typeof p.alias==="string"){if(!byId.has(p.id))byId.set(p.id,[]);byId.get(p.id).push(p);}
+ const pick=(id,wanted)=>{
+  const choices=byId.get(id)||[];
+  return (choices.find(p=>p.role===wanted)||choices[0]||null);
+ };
+ const familyEdge=new Map;
+ for(const l of facts.links){
+  if(l.parent_id===l.enfant_id||!byId.has(l.enfant_id)||!byId.has(l.parent_id))continue;
+  const connect=(from,to)=>{if(!familyEdge.has(from))familyEdge.set(from,new Set());familyEdge.get(from).add(to);};
+  connect(l.parent_id,l.enfant_id);connect(l.enfant_id,l.parent_id);
+ }
+ const members=new Map;
+ for(const l of facts.links)if(familyEdge.get(l.parent_id)?.has(l.enfant_id)){members.set(l.parent_id,"parent");members.set(l.enfant_id,"eleve");}
+ const seen=new Set,families=[];
+ for(const a of familyEdge.keys()){
+  if(seen.has(a))continue;
+  const q=[a],ids=[];seen.add(a);
+  for(const id of q){ids.push(id);for(const n of familyEdge.get(id)||[]){if(!seen.has(n)){q.push(n);seen.add(n);}}}
+  const picked=ids.map(id=>pick(id,members.get(id))).filter(Boolean);
+  const french=(a,b)=>a.localeCompare(b,"fr");
+  const adults=picked.filter(a=>members.get(a.id)==="parent").sort((a,b)=>french(a.label,b.label));
+  const kids=picked.filter(a=>members.get(a.id)==="eleve").sort((a,b)=>french(a.label,b.label));
+  const surnames=[...new Set(adults.map(p=>p.label.trim().split(/\s+/).at(-1)).filter(s=>s&&s!=="recette"&&s!=="Parent"))];
+  const title=adults.some(p=>p.alias==="parent")&&adults.some(p=>p.alias==="parent-foyer-generique-2")?"Foyer de Parent":surnames.length===1?"Foyer "+surnames[0]:adults.length?"Foyer de "+adults.map(p=>p.label.trim().split(/\s+/)[0]).join(" et "):"Foyer de recette";
+  families.push({title,adults,kids});
+ }
+ const rank=["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","seconde","premiere","terminale"];
+ const groupMap=new Map;
+ const exactClass=(r,student)=>{
+  const nom=String(r.nom||"").trim(),raw=String(r.niveau||student?.grade||"");
+  const typed=nom.match(/^(CP|CE1|CE2|CM1|CM2|6e|5e|4e|3e|2nde|1re|Tle|Seconde|Première|Terminale)\s+([A-Z])(?=\s*[·–-]|$)/i);
+  if(typed)return typed[1]+" "+typed[2].toUpperCase();
+  const desc=student?.section;
+  if(desc&&fold(desc).startsWith(fold(raw)+" "))return desc;
+  // Do not infer e.g. 3e A from a generic subject class or merge a distinct named cohort.
+  return nom.replace(/\s*·\s*(Maths|Mathématiques|Français|Anglais|Histoire[-– ]géo(?:graphie)?(?: \/ EMC)?|Physique-chimie|SVT|Technologie|EPS|Arts plastiques|Éducation musicale)$/i,"")||raw||"Classe sans intitulé";
+ };
+ const byClassId=new Map;
+ for(const r of facts.studies){
+  const pupil=pick(r.eleve_id,"eleve");if(!pupil)continue;
+  const name=exactClass(r,pupil),grade=String(r.niveau||pupil.grade||"");
+  const key=grade+"|"+name;
+  if(!groupMap.has(key))groupMap.set(key,{name,grade,pupils:new Map,teachers:new Map});
+  const group=groupMap.get(key);group.pupils.set(pupil.id,pupil);
+  const id=r.classe_id;if(typeof id==="string"){if(!byClassId.has(id))byClassId.set(id,new Set());byClassId.get(id).add(key);}
+ }
+ for(const r of facts.classes){
+  const teacher=pick(r.prof_id,"prof");if(!teacher)continue;
+  const exact=byClassId.get(r.id);
+  if(exact){for(const k of exact)groupMap.get(k).teachers.set(teacher.id,teacher);continue;}
+  const name=exactClass(r),grade=String(r.niveau||""),key=grade+"|"+name;
+  if(!groupMap.has(key))groupMap.set(key,{name,grade,pupils:new Map,teachers:new Map});
+  groupMap.get(key).teachers.set(teacher.id,teacher);
+ }
+ const classes=[...groupMap.values()].map(g=>({...g,pupils:[...g.pupils.values()],teachers:[...g.teachers.values()]})).sort((a,b)=>(rank.indexOf(a.grade)+rank.length)%rank.length-(rank.indexOf(b.grade)+rank.length)%rank.length||a.name.localeCompare(b.name,"fr"));
+ const allOnePerAlias=new Map;
+ for(const p of aliases)allOnePerAlias.set(p.alias,p);
+ const inClass=new Set(classes.flatMap(g=>[...g.pupils,...g.teachers].map(p=>p.id)));
+ const independent=[...byId.keys()].filter(id=>!seen.has(id)&&!inClass.has(id)).map(id=>pick(id,"solo"));
+ return {families:families.sort((a,b)=>a.title.localeCompare(b.title,"fr")),classes,independent,profiles:[...allOnePerAlias.values()]};
+}
+function klRecetteGroupedHtml(facts,option,esc){
+ const aliases=Object.entries(personas).map(([alias,o])=>{
+  const c=Object.hasOwn(cohortMembership,alias)?cohortMembership[alias]:{};
+  return {alias,id:o.id,label:(o.name||c.label||alias),role:familleKid(alias)?"eleve":mixParentRole(alias)?"parent":mixProfRole(alias)?"prof":"solo",grade:c.grade||o.niveau,section:c.section};
+ });
+ const x=klRecetteGroupes(facts,aliases);
+ if(!x)return null;
+ const contexts=new Map;
+ const remember=(p,title)=>{if(!contexts.has(p.alias))contexts.set(p.alias,new Set());contexts.get(p.alias).add(title);};
+ for(const f of x.families)for(const p of [...f.adults,...f.kids])remember(p,f.title);
+ for(const g of x.classes)for(const p of [...g.pupils,...g.teachers])remember(p,g.name);
+ const viewLabels={eleve:"Élève",parent:"Parent",prof:"Enseignant",solo:"Solo"};
+ const extra=o=>Array.from(contexts.get(o.alias)||[]).join(" ");
+ const cards=a=>'<ul class="accounts">'+a.map(o=>{
+   const full=[o.label,o.grade,o.section,extra(o),viewLabels[o.role]].filter(Boolean).join(" ");
+   return option(o.alias).replace('<li class="profil">','<li class="profil" data-role="'+esc(o.role)+'" data-alias="'+esc(o.alias)+'" data-context="'+esc(full)+'">');
+ }).join("")+'</ul>';
+ const labelCount=(n,label,plural)=>n+" "+(n===1?label:plural);
+ const featured=new Set(["Foyer Pollenrive","Foyer de Parent"]);
+ const indexed=x.families.map((g,i)=>({g,i}));
+ indexed.sort((a,b)=>Number(featured.has(b.g.title))-Number(featured.has(a.g.title))||a.g.title.localeCompare(b.g.title,"fr"));
+ const household=indexed.map(({g,i})=>'<details class="kls-group" data-group="family" id="foyer-recette-'+(i+1)+'"'+(g.title==="Foyer de Parent"?' data-foyer-parent="true"':'')+'><summary><div><strong>'+esc(g.title)+'</strong><span>'+labelCount(g.adults.length,"parent","parents")+' · '+labelCount(g.kids.length,"enfant","enfants")+'</span></div></summary>'+cards([...g.adults,...g.kids])+'</details>').join("");
+ const classGroups=x.classes.map((g,i)=>'<details class="kls-group" data-group="class" id="classe-recette-'+(i+1)+'"><summary><div><strong>'+esc(g.name)+'</strong><span>'+labelCount(g.pupils.length,"élève","élèves")+' · '+labelCount(g.teachers.length,"enseignant","enseignants")+'</span></div></summary><section class="classe">'+(g.pupils.length?'<h3>Élèves</h3>'+cards(g.pupils):'<p>Aucun élève de recette rattaché à ce groupe.</p>')+(g.teachers.length?'<h3>Enseignants</h3>'+cards(g.teachers):'')+'</section></details>').join("");
+ const independent='<section data-panel="solo" id="recette-independants"><h2>Profils indépendants</h2><p>Profils sans rattachement à une famille ou à une classe.</p>'+(x.independent.length?cards(x.independent):'<p>Aucun profil indépendant.</p>')+'</section>';
+ const lookup=(t)=>x.families.findIndex(g=>g.title===t)+1;
+ const quick=[["Foyer Pollenrive",lookup("Foyer Pollenrive")],["Foyer de Parent",lookup("Foyer de Parent")]].filter(x=>x[1]).map(([t,id])=>'<a href="#foyer-recette-'+id+'">'+esc(t)+'</a>').join("");
+ const all=[...x.profiles].sort((a,b)=>a.label.localeCompare(b.label,"fr")||a.role.localeCompare(b.role));
+ return '<div id="kls-directory"><nav class="kls-nav" aria-label="Vues des profils"><a data-view="family" href="#recette-familles">Familles <small>'+x.families.length+'</small></a><a data-view="class" href="#recette-classes">Classes <small>'+x.classes.length+'</small></a><a data-view="solo" href="#recette-independants">Indépendants <small>'+x.independent.length+'</small></a><a data-view="all" href="#recette-tous">Tous les profils</a></nav>'+
+ '<div class="kls-tools" hidden><label for="kls-search">Rechercher un profil</label><div class="kls-input"><input id="kls-search" type="search" maxlength="90" autocomplete="off" placeholder="Nom, foyer, classe ou matière" aria-describedby="kls-hint"><button type="button" id="kls-clear" hidden>Effacer</button></div><p id="kls-hint">La recherche parcourt tous les profils. Par exemple : Claire, 3e B ou Mathématiques.</p><div class="kls-filter" role="group" aria-label="Filtrer par rôle">'+[["","Tous les rôles"],["eleve","Élèves"],["parent","Parents"],["prof","Enseignants"],["solo","Solo"]].map(([k,t])=>'<button type="button" data-filter="'+k+'" aria-pressed="'+(k===""?"true":"false")+'">'+t+'</button>').join("")+'</div></div>'+
+ (quick?'<aside class="kls-shortcuts" aria-label="Accès rapides"><strong>Parcours de référence</strong>'+quick+'<a id="kls-last" hidden></a></aside>':'')+
+ '<p class="kls-result" id="kls-status" role="status" aria-atomic="true" hidden></p>'+
+ '<section id="recette-familles" data-panel="family"><h2>Familles</h2><p>Retrouve parents et enfants dans le même foyer.</p><div class="kls-groups">'+household+'</div></section>'+
+ '<section id="recette-classes" data-panel="class"><h2>Classes</h2><p>Ouvre une classe pour voir ses élèves et ses enseignants.</p><div class="kls-groups">'+classGroups+'</div></section>'+independent+
+ '<section id="recette-tous" data-panel="all"><h2 id="kls-all-title">Tous les profils</h2><p>Un parent-enseignant dispose d’une entrée pour chacun de ses espaces.</p>'+cards(all)+'</section>'+
+ '<div id="kls-empty" hidden><strong>Aucun résultat.</strong><p>Essaie un nom plus court ou enlève le filtre de rôle.</p><button id="kls-reset" type="button">Réinitialiser les filtres</button></div><p id="kls-more-wrap" hidden><button type="button" id="kls-more">Afficher plus</button></p></div>';
+}
+
+const klFoyerParentAccounts=["bca2cb70-c7b2-4c05-baf3-e2b39e562a0e","f070a2cd-4a14-423c-ab20-b867861fe164"];
+const klFoyerParentChildren=["448e726d-4c48-450e-ba67-86d5422472a1","78781334-4646-4494-9948-890dbff4505a","186167bc-db9b-4c3c-946e-6f7b9f272b2c","d38f606c-5796-47b4-a088-9649f6114b44"];
+/* Foyer entièrement fictif ; appel après les gardes Cloudflare Access et de session persona. */
+async function klFoyerParentRead(env,key){
+ const actor=personas[key]?.id;
+ if(!actor)return personaJson({erreur:"non-connecte"},401);
+ const db=env.DB;
+ const [a,b]=klFoyerParentAccounts;
+ const adult=actor===a||actor===b;
+ const children=klFoyerParentChildren;
+ if(!adult&&!children.includes(actor))return personaJson({erreur:"hors-foyer"},403);
+ const firms=adult?children:[actor];
+ const links=(await db.prepare("SELECT enfant_id FROM maquette_foyers_liens WHERE parent_id=? AND length(consentement_version)>0 AND enfant_id IN (?,?,?,?)").bind(adult?actor:a,...children).all()).results||[];
+ const visible=firms.filter(x=>links.some(l=>l.enfant_id===x));
+ if(!visible.length)return personaJson({erreur:"hors-foyer"},403);
+ const q=visible.map(()=>"?").join(",");
+ const r=await db.prepare("SELECT compte_id,document FROM maquette_recette_foyer_parent_fiches WHERE compte_id IN ("+q+")").bind(...visible).all();
+ const docs=(r.results||[]).map(row=>{
+   const d=JSON.parse(row.document);
+   if(adult) d.stats={start:d.stats.start,recent:d.stats.recent,average:d.stats.average,checks:d.stats.checks,notions:d.stats.notions};
+   return d;
+ }).sort((x,y)=>x.label.localeCompare(y.label,"fr"));
+ const history=(await db.prepare("SELECT document FROM maquette_recette_progression_evenements WHERE compte_id=? AND id LIKE 'foyer-parent-v1-%' AND origine='demo-amorcage' ORDER BY debut_ms DESC LIMIT 300").bind(actor).all()).results||[];
+ const trial=adult?await db.prepare("SELECT debut,fin,statut FROM maquette_recette_foyer_parent_essai WHERE parent_a=? AND parent_b=?").bind(a,b).first():null;
+ return personaJson({mode:adult?"parent":"enfant",fiches:docs,historique:history.map(x=>JSON.parse(x.document)),trial:trial?{debut:trial.debut,fin:trial.fin,etat:Date.parse(trial.fin)>Date.now()?"en-cours":"expire",source:trial.statut==="trialing"?"stripe-sandbox":"simulation-preprod",montant:898,devise:"EUR",frequence:"mensuel",places:4}:null});
+}
+
+;(()=>{for(const [k,q] of Object.entries({"parent":{"role":"parent","label":"Parent 1"},"parent-foyer-generique-2":{"role":"parent","label":"Parent 2","coparent":true},"enfant":{"role":"eleve","label":"Enfant 1 · 3e","niveau":"3e","foyer":true},"enfant-noe":{"role":"eleve","label":"Enfant 2 · 4e","niveau":"4e","foyer":true},"enfant-lina":{"role":"eleve","label":"Enfant 3 · 5e","niveau":"5e","foyer":true},"eleve-extension-6e-a-1":{"role":"eleve","label":"Enfant 4 · 6e A","niveau":"6e","foyer":true}})){const user=schoolScenarios.students[k];if(!user)continue;const levels={"enfant":{"algorithmique-et-scratch-c4":96,"analyse-texte":76,"anglais-3e-c4":89,"construction-europeenne":null,"dynamiques-territoriales":null,"evolution":null,"acides-et-bases":null,"citoyennete":null,"arts-oeuvre-et-engagement-c4":88,"musique-creation-et-engagement-c4":null,"eps-endurance-et-sante-c4":null,"energie-et-materiaux-c4":null,"calcul-litteral":94,"argumentation":76,"eps-sports-collectifs-et-arbitrage-c4":null,"objets-connectes-et-programmation-c4":null,"decolonisation":null,"espaces-productifs":null,"genetique-et-heredite":91,"atomes-et-molecules":null,"defense-et-paix-c4":null,"denoncer-les-travers-de-la-societe-c4":85,"arithmetique":98,"france-regions":null,"sante-et-prevention-c4":null,"energie":null,"democratie":null,"equations":99,"conception-et-prototypage-c4":null,"ecrire-et-reecrire-c4":null,"guerre-froide":null,"figures-de-style":null,"monde-depuis-1990":null,"france-territoires":null,"fonctions-affines":null,"systeme-immunitaire":null,"forces-et-poids":null,"engagement-civique":null},"enfant-noe":{"algorithmique-et-scratch-c4":55,"accords":null,"anglais-4e-c4":70,"musique-genres-et-formes-c4":82,"colonisations-c4":null,"afrique-australe":null,"meteo-et-climat-c4":null,"atomes-et-molecules":null,"droits-de-lhomme":null,"arts-image-et-representation-c4":75,"eps-endurance-et-sante-c4":null,"energie-et-materiaux-c4":null,"calcul-litteral":60,"eps-sports-collectifs-et-arbitrage-c4":null,"objets-connectes-et-programmation-c4":null,"analyse-texte":null,"lumieres":null,"croquis-et-cartes-c4":null,"microbes-et-sante-c4":68,"electricite":null,"esprit-critique-et-medias-c4":null,"equations":66,"mers-oceans":null,"reproduction-humaine":null,"masse-volumique-et-melanges":null,"etat-de-droit":null,"conception-et-prototypage-c4":null,"fractions":null,"argumentation":null,"napoleon":null,"ecrire-et-reecrire-c4":null,"revolution-francaise":null,"metropolisation":null,"seismes-et-volcans":null,"nombres-relatifs":null,"mouvements":null,"justice":null},"enfant-lina":{"algorithmique-et-scratch-c4":null,"accords":null,"anglais-5e-c4":88,"chretientes-et-islam-c4":null,"changement-climatique":null,"la-cellule":97,"electricite":null,"discrimination":null,"arts-image-et-representation-c4":99,"musique-genres-et-formes-c4":null,"eps-endurance-et-sante-c4":null,"energie-et-materiaux-c4":null,"ecosystemes-et-biodiversite":99,"eps-sports-collectifs-et-arbitrage-c4":null,"conception-et-prototypage-c4":null,"angles":null,"analyse-texte":null,"moyen-age":null,"croquis-et-cartes-c4":null,"energie":null,"egalite":null,"nutrition-et-digestion":99,"question-demographique-c4":null,"etats-de-la-matiere":null,"esprit-critique-et-medias-c4":null,"calcul-litteral":null,"photosynthese":99,"ecrire-et-reecrire-c4":null,"renaissance":null,"arithmetique":null,"figures-de-style":null,"feodalite-eglise-et-pouvoirs-c4":null,"ressources":null,"masse-volumique-et-melanges":null,"respiration-et-circulation":null,"fraternite":null},"eleve-extension-6e-a-1":{"algorithmique-6e":null,"orthographe-grammaticale-6e":64,"anglais-routine-et-habiletes-6e":72,"antiquite":null,"espaces-ruraux":null,"arts-representation-et-espace-6e":91,"la-cellule":null,"energie-et-signaux-6e":null,"droit-et-regle-6e":null,"musique-lire-et-chanter-6e":null,"eps-endurance-et-sports-collectifs-6e":null,"contes-fables-mythes-6e":66,"angles":null,"anglais-se-presenter-6e":null,"peuplement-neolithique-6e":null,"habiter-la-terre-6e":null,"classification-du-vivant-6e":81,"etats-matiere-et-melanges-6e":null,"esprit-critique-et-medias-6e":null,"ecrire-pour-raconter-et-decrire-6e":78,"engagement-et-solidarite-6e":null,"divisions-6e":null,"empire-romain-christianisme-6e":null,"habiter-le-littoral-6e":null,"ecosystemes-et-biodiversite":null,"recit-d-aventures-6e":null,"masse-et-volume-6e":null,"organisme-et-effort-6e":null,"mouvement-et-vitesse-6e":null,"poesie-6e":null,"regles-vivre-ensemble-6e":null,"constructions-geometriques-6e":null}}[k]||{};user.nom=q.label;user.label=q.label;user.parent=true;if(user.niveau)user.niveau=q.niveau;if(cohortMembership[k])cohortMembership[k].label=q.label;for(const x of (user.notions||[])){x.score=levels[x.id]??null;x.etat=x.score>=80?'acquis':x.score>=65?'en-cours':x.score!==null?'a-consolider':Object.hasOwn(levels,x.id)?'en-cours':'a-decouvrir';}if(Array.isArray(user.programme))for(const x of user.programme){const st=user.notions?.find(n=>n.id===x.notions?.[0]);if(st)x.etat=st.etat;}}})();
+/* Insert only in the stage persona router, after the existing access, session and Origin guards. */
+async function klTeacherTrialHandle(request,env,key){
+ const actor=personas[key];
+ const send=(b,s=200)=>personaJson(b,s);
+ if(actor?.role!=="prof"&&actor?.role!=="parent-prof"&&actor?.role!=="prof-parent")return send({etat:"reserve"},403);
+ const db=env.DB;
+ const sql="SELECT cycle,etat,operation,ref,debut,fin FROM maquette_recette_essais_enseignants WHERE compte_id=?";
+ const row=await db.prepare(sql).bind(actor.id).first();
+ if(!row)return send({etat:"hors-campagne"},404);
+ const publicRow=r=>({cycle:r.cycle,etat:r.etat==="confirme"&&r.fin<=Math.floor(Date.now()/1000)?"expire":r.etat,debut:r.debut,fin:r.fin,devise:"EUR",montant:r.cycle==="annual"?24990:r.cycle==="monthly"?2499:0});
+ if(request.method==="GET"||row.etat==="confirme")return send(publicRow(row));
+ if(request.method!=="POST"||row.cycle==="gratuit")return send({etat:"sans-essai"},400);
+ if(!env.STRIPE_RECETTE)return send({etat:"worker-indisponible"},503);
+ const raw=await request.text();let json;try{if(raw.length>70)throw Error();json=JSON.parse(raw);}catch{return send({etat:"confirmation-requise"},400);}
+ if(!json||Object.keys(json).join()!=="confirmation"||json.confirmation!=="ESSAI-7J")return send({etat:"confirmation-requise"},400);
+ const now=Math.floor(Date.now()/1000);
+ // Allows recovery using Stripe customer/subscription reconciliation and fixed
+ // idempotency keys but requires manual review after a long ambiguous write.
+ if(row.etat==="en-cours"&&row.operation<=now-20*3600)return send({etat:"reconciliation-requise"},409);
+ await db.prepare("UPDATE maquette_recette_essais_enseignants SET etat='en-cours',operation=? WHERE compte_id=? AND etat='a-confirmer'").bind(now,actor.id).run();
+ try{
+  const res=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/teacher-trial",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref:row.ref,cycle:row.cycle})});
+  const body=await res.json();
+  if(!res.ok){
+   if(body.etat==="cle-absente"||body.etat==="cle-non-conforme"||body.etat==="mauvais-compte"||body.etat==="prix-invalide")
+     await db.prepare("UPDATE maquette_recette_essais_enseignants SET etat='a-confirmer',operation=0 WHERE compte_id=? AND etat='en-cours' AND operation=?").bind(actor.id,now).run();
+   return send({etat:["cle-absente","cle-non-conforme","cle-rejetee","droits-insuffisants","mauvais-compte","prix-invalide","reconciliation-requise"].includes(body.etat)?body.etat:"stripe-indisponible"},res.status===409?409:503);
+  }
+  if(body.etat!=="confirme"||body.cycle!==row.cycle||!/^sub_[A-Za-z0-9]+$/.test(body.ref)||!Number.isSafeInteger(body.debut)||body.fin-body.debut!==604800||body.montant!==publicRow(row).montant||body.facture!==0||body.devise!=="EUR")return send({etat:"reconciliation-requise"},409);
+  await db.prepare("UPDATE maquette_recette_essais_enseignants SET etat='confirme',stripe_ref=?,debut=?,fin=? WHERE compte_id=? AND cycle=? AND etat='en-cours'").bind(body.ref,body.debut,body.fin,actor.id,row.cycle).run();
+  return send(publicRow(await db.prepare(sql).bind(actor.id).first()));
+ }catch{return send({etat:"verification-en-attente"},503);}
+}
+
+async function klDemoCohortRead(env,key){
+ const who=personas[key];if(!who?.id)return personaJson({erreur:"hors-recette"},403);
+ const db=env.DB;
+ const id=await db.prepare("SELECT nom_famille FROM maquette_recette_identites_familles WHERE compte_id=?").bind(who.id).first();
+ const fam=who.role==="parent"?await db.prepare("SELECT composition FROM maquette_recette_foyers_demographiques WHERE parent_id=?").bind(who.id).first():null;
+ const outside=who.role==="prof"?await db.prepare("SELECT age FROM maquette_recette_enfants_hors_plateforme WHERE prof_id=?").bind(who.id).first():null;
+ return personaJson({nomFamille:id?.nom_famille||null,composition:fam?.composition||null,enfantHorsPlateforme:outside?{age:outside.age,compte:false}:null});
+}
+
+;(()=>{for(const [k,,name,familyName] of [["fe-eliott","00a14865-f9f1-4b2f-a6ee-c8b7645e01b9","Eliott Sablive M'Baye","M'Baye","4e"],["eleve-effectif-16b8127c-2","01adbf79-ca26-4659-a5cb-dfda4716f407","Marius N'Goma","N'Goma","4e"],["eleve-extension-seconde-b-2","0504d0e7-5bbd-4209-aed5-4af965f1d2e2","Zoé Haddad","Haddad","seconde"],["eleve-effectif-16b8127c-5","0549fa55-a40e-4d6d-a51e-a0ffe2798edf","Océane Anselme","Anselme","4e"],["eleve-effectif-2c9060d2-8","06596bf0-2334-4201-a018-569424a2e649","Amandine Moussajee","Moussajee","3e"],["eleve-effectif-ba67845c-3","06b2e451-7696-4905-a7be-0f6ef6a2f65e","Flora Ah-Kiem","Ah-Kiem","terminale"],["eleve-extension-premiere-a-3","0bde1111-096c-4624-ae4c-1cabad3c4ae5","Axelle Payet","Payet","premiere"],["eleve-mix-classe","0e2abbc4-d50f-49df-ae4b-bf216bcfe837","Lou Dorval","Dorval","4e"],["eleve-seconde-1","1013ee01-a3cc-457d-ac9d-e846811ddcb8","Aïna Boyer","Boyer","seconde"],["eleve-effectif-12c91f4c-6","10977b8d-37da-4572-a8f6-a17e432601e1","Clara Martins","Martins","premiere"],["eleve-terminale-1","10b16324-cb52-45b2-a30f-f6d0efbc1bed","Léa Mariani","Mariani","terminale"],["eleve-effectif-2c9060d2-5","149b3666-60cf-4264-a179-201614cae23f","Victor Nair","Nair","3e"],["enfant-lina","186167bc-db9b-4c3c-946e-6f7b9f272b2c","Enfant 3","Parent","5e"],["eleve-effectif-606045e5-5","18beb045-1d8f-4d2e-a125-8d7101d4f3ec","Maya Valmont","Valmont","seconde"],["eleve-effectif-a250653e-5","1cdaacbc-a5d5-4807-a5d3-8ecf0b328a8c","Alix Barrett-Barrett","Barrett-Barrett","5e"],["eleve-ce1-2","1fd3e5f5-480d-4966-ac60-9552ae5b3489","Nino Haddad","Haddad","CE1"],["eleve-effectif-16b8127c-7","2014afbe-2ca1-46d8-aac2-81d9cc069484","Zélie Marin","Marin","4e"],["eleve-effectif-a250653e-8","24b073de-47bd-4cab-a2de-0a8bd17cf944","Lyana Moussa","Moussa","5e"],["eleve-effectif-a250653e-4","27b3f5ea-6545-4d63-a6c6-78eabe1e1ec0","Ayden Meriç","Meriç","5e"],["fe-ilan","289e4cd9-e986-44a6-a196-6e5ea03bef6a","Ilan Passebois","Passebois","5e"],["eleve-terminale-2","2a424891-eedb-4c76-ad84-d55ea8446d21","Ismaël Ferreira","Ferreira","terminale"],["eleve-effectif-16b8127c-8","30c2747b-9252-4225-a60d-aeb5fa3a098f","Bastien Barrett-Leong","Barrett-Leong","4e"],["eleve-effectif-ba67845c-7","33340c98-0ba7-4eb3-ab57-b845ae0089ef","Sevan Robert","Robert","terminale"],["eleve-cp-1","35371b9d-38f6-48ee-a418-865e98f04a27","Anouk Cissé","Cissé","CP"],["eleve-effectif-bbf5c178-8","35600aba-514c-4522-ac5c-627a5c73dc90","Lena Chan","Chan","terminale"],["eleve-extension-4e-b-2","36598891-a7f6-4020-a442-f971ce8361e2","Eden Robert","Robert","4e"],["eleve-effectif-5af11f7a-8","3a956659-09b7-42af-a7a8-f9ea6a0a0fe4","Paco Patel","Patel","premiere"],["eleve-effectif-5544553d-3","3e5f38f6-5f7a-4417-aed8-4c8092231179","Aurore Ferreira","Ferreira","5e"],["eleve-effectif-5af11f7a-7","41d06f51-c694-40fc-a4b9-6a5a8bf6068d","Noémie Okafor","Okafor","premiere"],["enfant","448e726d-4c48-450e-ba67-86d5422472a1","Enfant 1","Parent","3e"],["eleve-effectif-bbf5c178-6","458d2235-9231-428b-a4a2-6851acb5d545","Maé Roy","Roy","terminale"],["eleve-effectif-f749a283-4","489fbdfa-cb97-4fd6-adb3-f2ff1e824f0c","Ilona Morel","Morel","4e"],["eleve-extension-terminale-b-1","4a1c074b-ab0f-4e22-a869-83218420bed0","Sara Diallo","Diallo","terminale"],["mix-eden","4a84dca9-a6a9-4173-a032-d65802582114","Éden Boisambre","Boisambre","5e"],["eleve-effectif-12c91f4c-7","511143e8-acc1-4f6e-a636-ab67921edc61","Liv Rahmani","Rahmani","premiere"],["eleve-extension-6e-a-2","5263ef8e-3b00-46b8-a3bc-bc81ed276776","Jules Suzuki","Suzuki","6e"],["eleve-premiere-2","530f1c20-7d1f-4146-a3c9-71885c69f3a9","Noam Kouadio","Kouadio","premiere"],["eleve-effectif-bbf5c178-5","54440b16-28f0-4d31-aba2-1633b8b3f398","Lison Leong","Leong","terminale"],["eleve-effectif-606045e5-4","56b681fd-0f96-42c9-a2be-ccbfe447b4af","Zayn Andriamanga","Andriamanga","seconde"],["eleve-effectif-2c9060d2-7","58b9b475-b9e8-4a89-a333-48f84b81e047","Kayden Nadar","Nadar","3e"],["eleve-extension-seconde-a-1","5c85c7d0-c60e-4262-a702-2a45dc5a823c","Nora Velayoudom","Velayoudom","seconde"],["eleve-ce1-1","5d063f87-510b-4e0e-a978-819366ec18b4","Iris Rivière","Rivière","CE1"],["eleve-cm1-2","6084bcbf-df79-4d3b-a096-0c09ed4c956c","Téo Liang","Liang","CM1"],["eleve-ce2-2","661c5d59-5dd8-4962-a278-e75446780961","Elio Patel","Patel","CE2"],["eleve-extension-terminale-b-2","6730545e-8453-4a76-afbc-3a712c55a4eb","Nils Hafiz","Hafiz","terminale"],["mix-milo","675528ea-329a-4b38-a3bb-ee2bdd60666f","Milo Rochesaule","Rochesaule","5e"],["eleve-effectif-ba67845c-6","6781937d-b1fd-403d-a18b-4eb678428604","Iona Cissé","Cissé","terminale"],["eleve-effectif-2c9060d2-4","68ab91ec-08b6-4f55-a8fd-dea5155177e8","Roxane Salim","Salim","3e"],["eleve-effectif-d4bf2f33-6","6c1740df-b334-4c8c-a5a7-732c34f92098","Iris Bachelier","Bachelier","6e"],["eleve-premiere-1","6d3ec102-bf4e-4bde-a60e-a609673481e0","Sofia Mendez","Mendez","premiere"],["mix-noa","6e3233ab-8026-4b0d-a1f5-b298cfea9acc","Noa Auberive","Auberive","5e"],["eleve-effectif-5544553d-2","74117dd9-8a63-473a-aa89-63f7000356f6","Sélène Anselme","Anselme","5e"],["enfant-mix-famille","776f122f-0e2e-4b08-acf0-63a6dfb7b758","Maë Srinivasan","Srinivasan","5e"],["eleve-effectif-d4bf2f33-5","7776b121-1758-4b45-a3b3-321d572161d9","Anis Barrett","Barrett","6e"],["enfant-noe","78781334-4646-4494-9948-890dbff4505a","Enfant 2","Parent","4e"],["eleve-effectif-5544553d-7","79bcf7f9-8d4a-4458-a157-d5e28118fc84","Éva Daoud","Daoud","5e"],["eleve-effectif-bbf5c178-7","7a4454b6-c3b6-48b6-ac56-3e4054093f8b","Malo Tung","Tung","terminale"],["eleve-extension-premiere-a-2","8041fa9a-9cbf-4b33-ad50-83cfd1ab2c29","Adem Leong","Leong","premiere"],["eleve-cm2-2","81d09c04-4e19-4fc5-a7ae-f987f0b6ecbf","Yanis Nkomo","Nkomo","CM2"],["eleve-effectif-ba67845c-4","823cb6b2-ac3c-4e9a-a5a6-e496b4a34328","Anaya Vo","Vo","terminale"],["eleve-effectif-606045e5-6","8625c03a-55f8-41cc-a150-0f8439a08fa7","Charlie El Mansouri","El Mansouri","seconde"],["eleve-effectif-f749a283-6","8c626ad7-a2e4-482c-a2d9-92623a6fbfea","Liam Lavergne","Lavergne","4e"],["fe-nino","8c981cbf-6468-4098-a9ae-344640b32718","Nino Rivemer","Rivemer","5e"],["eleve-effectif-2c9060d2-6","8d0986f7-f8b9-4550-a2fa-89dacc752484","Énora Sow","Sow","3e"],["eleve-effectif-12c91f4c-3","8f1bfd8b-3108-4e8d-abe0-4cf845287e15","Alana Chan","Chan","premiere"],["eleve-effectif-12c91f4c-4","8f831e0e-9148-4526-afb0-4e9db6607f33","Younes Cherif","Cherif","premiere"],["eleve-effectif-0f59b9dd-6","903bacb7-1ad5-400c-a397-672a37e78b62","Maélys Laurent","Laurent","seconde"],["eleve-effectif-5544553d-6","9180413d-11d5-4f0e-a297-dcba9eb29b3f","Milan Ibrahim","Ibrahim","5e"],["fe-ambre","918f8d22-25a6-45e9-a019-fd373aeecb91","Ambre Nérivage Bachelier","Bachelier","4e"],["eleve-effectif-16b8127c-6","92c89592-6cd1-49d4-a502-6fe6a7cd330a","Rayan Boukari-Boukari","Boukari-Boukari","4e"],["eleve-effectif-a250653e-3","963fc66a-2fe6-4843-ad66-dc696f87262e","Manel Teixeira","Teixeira","5e"],["eleve-effectif-0f59b9dd-7","97a2ab8a-2bc9-45db-ac7c-bf91433be1d9","Chloé Bensaïd","Bensaïd","seconde"],["eleve-effectif-5544553d-4","98ce6e24-f4c7-404f-a618-0f734fcbc439","Dorian Konaté","Konaté","5e"],["fe-celia","9b0ab0b5-1e85-4b94-a0bd-89ce71ed2133","Célia Vanelune Tung","Tung","5e"],["eleve-effectif-d4bf2f33-7","a016f2de-986e-445d-afbb-305d4059f88b","Léo Nguyen","Nguyen","6e"],["eleve-extension-4e-b-1","a0655f76-4ef5-4314-a1e7-7d45bf0d9f11","Yasmine Chan","Chan","4e"],["eleve-effectif-0f59b9dd-8","a17225f5-88bb-4685-a25a-e3635b017ed5","Lino González","González","seconde"],["eleve-effectif-5544553d-5","a5affded-05c9-47ac-a4fe-df30ff2ce39d","Léonie Ramos","Ramos","5e"],["eleve-effectif-d4bf2f33-4","a5d54e20-5665-45bc-a022-0cefa6ae4c64","Elsa Payet","Payet","6e"],["eleve-effectif-a250653e-7","a8969167-6fca-4cda-a0c1-f7c566c5a7f8","Élina Samson","Samson","5e"],["eleve-effectif-12c91f4c-8","a90ab78c-6a1a-4b96-a1a5-979a2acd103d","Naël M'Baye","M'Baye","premiere"],["eleve-extension-premiere-a-1","aadf8ddb-7953-40a2-a4e6-e6dd473b1804","Livia Ramassamy","Ramassamy","premiere"],["eleve-effectif-ba67845c-8","abed3889-2e94-4dc0-a86f-86442648eaea","Elya Anselme","Anselme","terminale"],["eleve-extension-premiere-b-2","ad499e9e-7cad-47de-a495-46f53d61a622","Tess Ferreira","Ferreira","premiere"],["eleve-extension-premiere-b-1","b2c78bbe-6ef8-4463-a01a-b7a48fd3f886","Elias George","George","premiere"],["eleve-effectif-606045e5-7","b3df66bc-8095-498b-ab7e-651b53d7977b","Elsaïm Santos","Santos","seconde"],["eleve-effectif-606045e5-3","b88f8876-ad02-4e4b-a293-8efdfb56fbb6","Elisa Delaunay","Delaunay","seconde"],["eleve-cm2-1","b9216715-e3aa-4985-a637-c18460cbd4e0","Lola Lebreton","Lebreton","CM2"],["eleve-effectif-d4bf2f33-3","bbb74d93-9154-4e42-a786-4c10bcd3d175","Corentin Robert","Robert","6e"],["eleve-effectif-f749a283-8","bec9840a-a8da-44d7-ac32-ecb9ddca374c","Antonin Devi","Devi","4e"],["eleve-effectif-16b8127c-4","c033105f-3ebb-4905-a894-25ca64f9e5e5","Tiago Jaffar","Jaffar","4e"],["mix-ana","c2888cdf-b359-483d-ac19-8c6a1aacf3f2","Ana Rochesaule","Rochesaule","5e"],["eleve-cp-2","c569d648-2e69-4554-ae86-c1e05695a761","Samy Tung","Tung","CP"],["eleve-seconde-2","c6705bbc-8d1b-42e7-a622-91d04b58cc7c","Malik Chow","Chow","seconde"],["eleve-effectif-f749a283-7","c7729328-b9be-49e6-aacf-f10959bb787b","Dahlia Benali","Benali","4e"],["fe-lina","c8b505c4-5965-41a9-acc0-50444ac0e835","Lina Clairorme","Clairorme","4e"],["eleve-effectif-2c9060d2-3","c8c84136-a012-4334-a5d8-9f73a8e9d15d","Aliya Mahé","Mahé","3e"],["eleve-extension-terminale-a-2","cea581e3-f428-4f80-afc1-43a729333848","Gabriel Picard","Picard","terminale"],["enfant-foyer-claire","d18d8ccd-e720-47b1-a500-ddf7f240f86d","Claire Pollenrive","Pollenrive","3e"],["eleve-extension-6e-a-1","d38f606c-5796-47b4-a088-9649f6114b44","Enfant 4","Parent","6e"],["eleve-effectif-606045e5-8","d468dc55-2b87-4942-a706-48d4bc2b5448","Cassandre Yi","Yi","seconde"],["eleve-effectif-d4bf2f33-8","d60ecf67-3fdb-433c-a783-206b022ee735","Jeanne Mariani","Mariani","6e"],["eleve-extension-seconde-b-1","d8468d1b-0c50-4dd9-a5dd-6956897b19cd","Isaac Cabral","Cabral","seconde"],["eleve-extension-5e-a-1","d987e14a-cc7f-4917-a912-c1e2e9ca8bf7","Inès Perera","Perera","5e"],["enfant-foyer-elo","e378f0b4-9681-4808-aabf-bd0e9d7b73ce","Éloi Pollenrive","Pollenrive","5e"],["eleve-effectif-f749a283-5","e3807d00-148f-46d6-a972-88e0028deb78","Yara Cissé","Cissé","4e"],["eleve-extension-terminale-a-1","e3bf38d2-e923-48cd-a6af-38edae8cd2be","Maëlle Kaya","Kaya","terminale"],["eleve-ce2-1","e53b25f2-d9b9-4bd6-a432-76a83ef48c0b","Maya Hoarau","Hoarau","CE2"],["eleve-extension-seconde-a-3","e7638665-2d64-4c6f-ab21-e8d2ffe99db4","Salomé Boukari","Boukari","seconde"],["eleve-effectif-16b8127c-3","e9570a68-1bfb-4878-aa8e-1c081e10b181","Liyana Liang","Liang","4e"],["eleve-extension-seconde-a-2","ec2ee706-4811-465f-ac3d-af51b31a4c48","Ilyan Bello","Bello","seconde"],["eleve-effectif-a250653e-6","ee3d6fdf-745f-495f-ac97-4c355e21cc4d","Saël Bandara","Bandara","5e"],["eleve-effectif-5af11f7a-6","f1e53394-a59a-459b-a2ba-1cdb33aeeb10","Élise Santos-Santos","Santos-Santos","premiere"],["eleve-effectif-5544553d-8","f5b8d87a-8fcc-48d0-a0fb-736e0e6f0c71","Sami González","González","5e"],["eleve-extension-3e-a-1","f7e831cf-86b1-4682-a5fa-c32b0f01b1f2","Milo Marin","Marin","3e"],["eleve-effectif-ba67845c-5","fdad5441-1f46-4906-afaa-d61752143805","Séraphin Andriamanga","Andriamanga","terminale"],["eleve-extension-5e-b-1","fe9959fb-4ac2-4f82-ae5e-0355ed292355","Sacha Haïk","Haïk","5e"],["eleve-cm1-1","fef32779-179f-4da2-ac27-918f4e3ee0df","Nina Aden","Aden","CM1"],["eleve-effectif-12c91f4c-5","ff541c1d-4858-4a13-ab76-9b7c19f98bda","Aya Rivière","Rivière","premiere"]]){const d=schoolScenarios.students[k];if(d){d.nom=name;d.label=name;d.familyName=familyName;}if(cohortMembership[k])cohortMembership[k].label=name;}})();
+async function klCpnCommande(env,ref){
+ const db=env.DB;
+ const now=klCpnTime();
+ const get=async()=>await db.prepare("SELECT c.ref,c.plan,c.compte,c.expire,c.utilise,o.etat,o.facture,o.demande FROM maquette_recette_coupons c LEFT JOIN maquette_recette_coupon_commandes o ON o.ref=c.ref WHERE c.ref=?").bind(ref).first();
+ const row=await get();
+ if(row?.etat==="confirme")return "Commande déjà confirmée dans Stripe Sandbox, facture à 0 €.";
+ if(!row||row.utilise!==null||row.expire<=now||!klCpnEligible(row.compte,row.plan))return "Bon indisponible : non réclamé dans Stripe.";
+ if(!env.STRIPE_RECETTE)return "Liaison Stripe Sandbox indisponible ; bon non consommé.";
+ if(row.demande&&row.demande<now-20*3600)return "Rapprochement nécessaire avant toute nouvelle tentative.";
+ await db.prepare("INSERT INTO maquette_recette_coupon_commandes(ref,compte,demande,etat) SELECT ref,compte,?,'en-cours' FROM maquette_recette_coupons WHERE ref=? AND compte=? AND utilise IS NULL AND expire>? ON CONFLICT(ref) DO NOTHING").bind(now,ref,row.compte,now).run();
+ const pending=await get();
+ if(pending?.etat==="confirme")return "Commande déjà confirmée dans Stripe Sandbox, facture à 0 €.";
+ if(!pending||pending.etat!=="en-cours"||pending.utilise!==null||pending.compte!==row.compte)return "Bon indisponible.";
+ try{
+  const res=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/coupon-order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref,plan:row.plan})}),v=await res.json();
+  if(!res.ok){
+   if(["cle-absente","cle-non-conforme","cle-rejetee","mauvais-compte","prix-invalide"].includes(v.etat))await db.prepare("DELETE FROM maquette_recette_coupon_commandes WHERE ref=? AND compte=? AND demande=? AND etat='en-cours'").bind(ref,row.compte,now).run();
+   return v.etat==="cle-absente"?"Clé Stripe sandbox absente ; bon non consommé.":"Stripe n’a pas confirmé le bon ; il reste à vérifier.";
+  }
+  if(v.etat!=="confirme"||v.facture!==0||v.devise!=="EUR"||!/^in_[A-Za-z0-9]+$/.test(v.invoice)||v.coupon!=="klr_"+ref.replace(/-/g,""))return "Reçu Stripe incohérent ; rapprocher avant de réessayer.";
+  const n=klCpnTime();
+  const rc=await db.batch([
+   db.prepare("UPDATE maquette_recette_coupon_commandes SET etat='confirme',facture=? WHERE ref=? AND compte=? AND etat='en-cours' AND EXISTS(SELECT 1 FROM maquette_recette_coupons WHERE ref=? AND compte=? AND utilise IS NULL AND expire>?)").bind(v.invoice,ref,row.compte,ref,row.compte,n),
+   db.prepare("UPDATE maquette_recette_coupons SET utilise=?,stripe_id=?,stripe_etat='confirme' WHERE ref=? AND compte=? AND utilise IS NULL AND expire>? AND EXISTS(SELECT 1 FROM maquette_recette_coupon_commandes WHERE ref=? AND compte=? AND etat='confirme' AND facture=?)").bind(n,v.coupon,ref,row.compte,n,ref,row.compte,v.invoice)
+  ]);
+  if(rc.every(x=>x.meta?.changes===1)||(await get())?.etat==="confirme")return "Commande confirmée dans Stripe Sandbox : 0 €, sans renouvellement.";
+  return "Reçu Stripe obtenu mais non rapproché dans KermicLab.";
+ }catch{return "Stripe non confirmé ; bon non consommé, vérification en attente.";}
+}
+
+const klSelectorCss="#kls-directory{--kls-ink:#172543;--kls-accent:#274cb0;--kls-surface:#fff;--kls-stroke:#cfd9ec;--kls-tint:#edf3ff;color:var(--kls-ink)}\n#kls-directory [hidden]{display:none!important}\n#kls-directory .kls-nav{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.9rem 0 1rem}\n#kls-directory .kls-nav a,#kls-directory .kls-shortcuts a{display:inline-flex;gap:.45rem;align-items:center;min-height:44px;padding:.55rem .8rem;border:1px solid var(--kls-stroke);border-radius:.65rem;background:var(--kls-surface);color:#254384;text-decoration:none;font-weight:650}\n#kls-directory .kls-nav a small{font-size:.77rem;border-radius:20px;padding:0 .4rem;background:#edf2ff;color:#344c80}\n#kls-directory .kls-nav a[aria-current]{background:var(--kls-accent);color:#fff;border-color:var(--kls-accent)}\n#kls-directory :is(a,button,input,summary):focus-visible{outline:3px solid #365de0;outline-offset:3px}\n#kls-directory .kls-tools{background:var(--kls-tint);border:1px solid var(--kls-stroke);border-radius:1rem;padding:1rem;display:grid;gap:.45rem}\n#kls-directory .kls-tools label{font-size:1.04rem;font-weight:750}\n#kls-directory .kls-input{display:flex;flex-wrap:wrap;align-items:stretch;gap:.45rem;max-width:780px}\n#kls-directory .kls-input input{flex:1 1 13rem;min-width:0;min-height:48px;color:var(--kls-ink);background:#fff;font:inherit;border:1px solid #7487af;border-radius:.65rem;padding:.65rem .8rem}\n#kls-directory #kls-hint{margin:.08rem 0 .45rem;font-size:.88rem;color:#374969}\n#kls-directory .kls-filter,#kls-directory .kls-shortcuts{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}\n#kls-directory .kls-shortcuts{margin:1rem 0}\n#kls-directory .kls-shortcuts strong{margin-right:.3rem}\n#kls-directory .kls-shortcuts a{font-size:.9rem;padding:.4rem .65rem}\n#kls-directory :is(.kls-filter,.kls-input,#kls-empty,#kls-more-wrap) button{font:inherit;font-weight:650;min-height:44px;border:1px solid #8296bf;border-radius:.55rem;padding:.45rem .7rem;background:#fff;color:#254384;cursor:pointer}\n#kls-directory .kls-filter button[aria-pressed=true]{background:#233e81;border-color:#233e81;color:#fff}\n#kls-directory .kls-result{font-size:.92rem;color:#374969;margin:1.1rem 0 .2rem;min-height:1.35rem}\n#kls-directory [data-panel]>h2{margin-bottom:.25rem}\n#kls-directory [data-panel]>p{margin-top:0;font-size:.92rem}\n#kls-directory .kls-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:.65rem;align-items:start}\n#kls-directory .kls-group{border:1px solid var(--kls-stroke);border-radius:.8rem;margin:0;padding:0;min-width:0;background:#fff;scroll-margin-top:1rem}\n#kls-directory .kls-group[open]{grid-column:1/-1}\n#kls-directory .kls-group>summary{display:flex;align-items:center;justify-content:space-between;gap:.55rem;list-style:none;padding:.75rem .85rem;min-height:58px;cursor:pointer;border-radius:.8rem}\n#kls-directory .kls-group>summary::-webkit-details-marker{display:none}\n#kls-directory .kls-group>summary::after{content:\"＋\";color:#23458d;font-size:1.1rem;font-weight:700}\n#kls-directory .kls-group[open]>summary::after{content:\"−\"}\n#kls-directory .kls-group[open]>summary{background:#edf3ff;border-radius:.8rem .8rem 0 0}\n#kls-directory .kls-group>summary strong,#kls-directory .kls-group>summary span{display:block;overflow-wrap:anywhere}\n#kls-directory .kls-group>summary span{font-size:.81rem;color:#3e516d;margin-top:.17rem}\n#kls-directory .kls-group>.accounts,#kls-directory .kls-group>.classe{margin:.7rem;padding-left:0}\n#kls-directory .accounts{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.6rem}\n#kls-directory .profil{min-width:0;overflow-wrap:anywhere;padding:.65rem}\n#kls-directory .profil .identite{gap:.55rem}\n#kls-directory .profil h4{font-size:1rem}\n#kls-directory .profil form button{min-height:44px}\n#kls-directory #kls-more-wrap{margin:1rem 0;text-align:center}\n#kls-directory #kls-empty{background:#edf3ff;padding:.9rem;border-radius:.8rem}\n@media(max-width:600px){#kls-directory .kls-nav a{flex:1 1 42%;justify-content:center}#kls-directory .kls-shortcuts strong{width:100%}#kls-directory .kls-filter button{flex:1 1 auto}#kls-directory .kls-group>.accounts,#kls-directory .kls-group>.classe{margin:.5rem}}\n";
+const klSelectorScript="(function(){\n const root=document.getElementById(\"kls-directory\");if(!root)return;\n const get=id=>document.getElementById(id);\n const norm=x=>String(x||\"\").normalize(\"NFD\").replace(/\\p{Diacritic}/gu,\"\").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,\" \").trim();\n const viewIds={family:\"recette-familles\",class:\"recette-classes\",solo:\"recette-independants\",all:\"recette-tous\"};\n const panels=Object.fromEntries(Array.from(root.querySelectorAll(\"[data-panel]\"),p=>[p.dataset.panel,p]));\n const index=Array.from(panels.all.querySelectorAll(\"li[data-alias]\"),el=>({el,alias:el.dataset.alias,role:el.dataset.role,text:norm(el.dataset.context+\" \"+el.textContent)}));\n const groups={family:Array.from(panels.family.querySelectorAll(\"[data-group]\")),class:Array.from(panels.class.querySelectorAll(\"[data-group]\"))};\n const nav=Array.from(root.querySelectorAll(\"[data-view]\")),filter=Array.from(root.querySelectorAll(\"[data-filter]\"));\n const search=get(\"kls-search\"),status=get(\"kls-status\"),more=get(\"kls-more\"),empty=get(\"kls-empty\");\n const key=\"kermiclab:recette:selecteur-v1\";\n function load(){try{return JSON.parse(sessionStorage.getItem(key))||{};}catch{return {};}}\n const prev=load();\n function fromHash(){\n  const id=location.hash.slice(1);const direct=Object.keys(viewIds).find(k=>viewIds[k]===id);\n  if(direct)return {v:direct};\n  const item=get(id);return item?.dataset.group?{v:item.dataset.group,id}:null;\n }\n const hash=fromHash(),restore=prev.hash===location.hash;\n let mode=hash?.v||(restore&&Object.hasOwn(viewIds,prev.mode)?prev.mode:\"family\");\n let role=restore&&filter.some(f=>f.dataset.filter===prev.role)?prev.role:\"\";\n let limit=restore&&Number.isInteger(prev.limit)?Math.max(12,Math.min(prev.limit,1000)):12;\n let last=prev.last||null;\n search.value=restore&&!hash?.id&&typeof prev.query===\"string\"?prev.query.slice(0,90):\"\";\n root.classList.add(\"kls-enhanced\");\n root.querySelector(\".kls-tools\").hidden=false;\n status.hidden=false;\n const capture=()=>Object.fromEntries(Object.keys(groups).map(k=>[k,groups[k].filter(g=>g.open).map(g=>g.id)]));\n function save(){try{sessionStorage.setItem(key,JSON.stringify({hash:location.hash,mode,role,limit,last,query:search.value,open:capture()}));}catch{}}\n if(restore)for(const k of Object.keys(groups))for(const g of groups[k])g.open=!!prev.open?.[k]?.includes(g.id);\n const klsLast=get(\"kls-last\");\n function lastRow(){return last?.alias?index.find(x=>x.alias===last.alias):null;}\n function renderLast(){if(!klsLast)return;const r=lastRow();klsLast.hidden=!r;if(r){klsLast.textContent=\"Reprendre : \"+(r.el.querySelector(\"h4\")?.textContent||\"dernier profil\");klsLast.href=\"#recette-tous\";}}\n if(klsLast)klsLast.addEventListener(\"click\",ev=>{const r=lastRow();if(!r)return;ev.preventDefault();search.value=\"\";role=\"\";mode=\"all\";limit=Math.max(index.indexOf(r)+1,12);setHash(viewIds.all);render();r.el.querySelector(\"button\")?.focus();r.el.scrollIntoView({block:\"center\"});});\n renderLast();\n function setHash(id){try{history.replaceState(history.state,\"\",\"#\"+id);}catch{}}\n function render(){\n  const q=norm(search.value), active=q?\"all\":mode, tokens=q.split(\" \").filter(Boolean);\n  for(const [k,p] of Object.entries(panels))p.hidden=k!==active;\n  nav.forEach(a=>a.dataset.view===active?a.setAttribute(\"aria-current\",\"page\"):a.removeAttribute(\"aria-current\"));\n  filter.forEach(b=>b.setAttribute(\"aria-pressed\",String(b.dataset.filter===role)));\n  get(\"kls-clear\").hidden=!search.value;\n  get(\"kls-all-title\").textContent=q?\"Résultats de recherche\":\"Tous les profils\";\n  let total=0, shown=0, label=\"profils\";\n  if(active===\"all\"){\n   for(const r of index){const pass=(!role||r.role===role)&&tokens.every(t=>t.length===1?(\" \"+r.text+\" \").includes(\" \"+t+\" \"):r.text.includes(t));if(pass)total++;r.el.hidden=!pass||total>limit;}\n   shown=Math.min(total,limit);\n  }else if(active===\"solo\"){\n   for(const e of panels.solo.querySelectorAll(\"li[data-role]\")){e.hidden=!!role&&e.dataset.role!==role;if(!e.hidden)total++;}\n   shown=total;\n  }else{\n   label=active===\"family\"?\"foyers\":\"classes\";\n   for(const g of groups[active]){\n    let count=0;for(const e of g.querySelectorAll(\"li[data-role]\")){e.hidden=!!role&&e.dataset.role!==role;if(!e.hidden)count++;}\n    for(const heading of g.querySelectorAll(\"h3\"))heading.hidden=!!role&&!!heading.nextElementSibling?.matches(\"ul.accounts\")&&!Array.from(heading.nextElementSibling.children).some(e=>!e.hidden);\n    if(count)total++;\n    g.hidden=!count||total>limit;\n   }\n   shown=Math.min(total,limit);\n  }\n  status.textContent=total===0?\"0 résultat\":shown<total?shown+\" \"+label+\" affichés sur \"+total:total+\" \"+(total===1?({profils:\"profil\",foyers:\"foyer\",classes:\"classe\"}[label]):label);\n  empty.hidden=total>0;\n  get(\"kls-more-wrap\").hidden=shown>=total;\n  if(shown<total)more.textContent=active===\"family\"?\"Afficher plus de foyers\":active===\"class\"?\"Afficher plus de classes\":\"Afficher plus de profils\";\n  save();\n }\n function openGroup(id,focus=true){\n  const group=get(id);\n  if(!group||!group.dataset.group)return;\n  mode=group.dataset.group;search.value=\"\";role=\"\";\n  limit=Math.max(limit,groups[mode].indexOf(group)+1);\n  group.open=true;render();\n  if(focus){group.querySelector(\"summary\")?.focus({preventScroll:true});group.scrollIntoView({block:\"start\"});}\n }\n nav.forEach(a=>a.addEventListener(\"click\",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();mode=a.dataset.view;search.value=\"\";limit=12;setHash(viewIds[mode]);render();}));\n root.querySelectorAll('.kls-shortcuts a[href^=\"#foyer-\"]').forEach(a=>a.addEventListener(\"click\",e=>{\n  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();const id=a.hash.slice(1);setHash(id);openGroup(id);\n }));\n search.addEventListener(\"input\",()=>{limit=12;render();});\n search.addEventListener(\"keydown\",ev=>{if(ev.key===\"Escape\"&&search.value){search.value=\"\";render();}});\n get(\"kls-clear\").addEventListener(\"click\",()=>{search.value=\"\";limit=12;render();search.focus();});\n get(\"kls-reset\").addEventListener(\"click\",()=>{search.value=\"\";role=\"\";limit=12;render();search.focus();});\n filter.forEach(b=>b.addEventListener(\"click\",()=>{role=b.dataset.filter===role?\"\":b.dataset.filter;limit=12;render();}));\n more.addEventListener(\"click\",()=>{limit+=12;render();});\n root.addEventListener(\"submit\",e=>{const el=e.target.closest(\"li[data-alias]\");if(el){last={alias:el.dataset.alias};renderLast();save();try{sessionStorage.setItem(\"kermiclab:recette:retour-profil\",location.pathname+location.search+location.hash);}catch{}}});\n for(const k of Object.keys(groups))for(const g of groups[k])g.addEventListener(\"toggle\",save);\n window.addEventListener(\"pageshow\",()=>{const p=load();if(p.last){last=p.last;renderLast();}});\n window.addEventListener(\"hashchange\",()=>{const h=fromHash();if(!h)return;if(h.id)openGroup(h.id,false);else{mode=h.v;search.value=\"\";limit=12;render();}});\n if(hash?.id)openGroup(hash.id,false);else render();\n})();\n";
+
+const klCisseScopes={"ad48629a-a50b-4fd5-a2cf-cd129f415afe":{"type":"parent","alias":"parent-demo-a43ba1a4-1"},"b70e301c-f383-4972-a6ca-e06238c55a67":{"type":"parent","alias":"parent-demo-a43ba1a4-2"},"35371b9d-38f6-48ee-a418-865e98f04a27":{"type":"enfant","alias":"eleve-cp-1"},"37f3a946-0d6b-4470-a4ce-2e9059ddd99b":{"type":"enseignant","child":"35371b9d-38f6-48ee-a418-865e98f04a27","classId":"3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"},"e3807d00-148f-46d6-a972-88e0028deb78":{"type":"enfant","alias":"eleve-effectif-f749a283-5"},"e8b4eaf8-c1af-4fe0-ada4-94f4ac09e7ee":{"type":"enseignant","child":"e3807d00-148f-46d6-a972-88e0028deb78","classId":"f749a283-e537-46ef-a170-0ebd236af204"},"6781937d-b1fd-403d-a18b-4eb678428604":{"type":"enfant","alias":"eleve-effectif-ba67845c-6"},"e161241f-363f-4860-a486-bf9b220e50dd":{"type":"enseignant","child":"6781937d-b1fd-403d-a18b-4eb678428604","classId":"ba67845c-80f3-40a7-a171-52309613d9c7"}};
+async function klCisseRead(env,key){
+ const actor=personas[key]?.id;
+ const scope=Object.hasOwn(klCisseScopes,actor)?klCisseScopes[actor]:null;
+ if(!scope)return personaJson({erreur:"hors-foyer"},403);
+ const db=env.DB;
+ const kids=Object.keys(klCisseScopes).filter(id=>klCisseScopes[id].type==="enfant");
+ let visible;
+ if(scope.type==="parent"){
+  const links=(await db.prepare("SELECT DISTINCT enfant_id FROM maquette_foyers_liens WHERE parent_id=? AND length(consentement_version)>0 AND enfant_id IN (?,?,?)").bind(actor,...kids).all()).results||[];
+  visible=kids.filter(id=>links.some(l=>l.enfant_id===id));
+ }else if(scope.type==="enseignant"){
+  const link=await db.prepare("SELECT 1 ok FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.prof_id=? AND e.eleve_id=? AND c.id=? AND length(e.accord_version)>0").bind(actor,scope.child,scope.classId).first();
+  visible=link?.ok?[scope.child]:[];
+ }else visible=[actor];
+ if(!visible.length)return personaJson({erreur:"hors-foyer"},403);
+ const r=await db.prepare("SELECT document FROM maquette_recette_cisse_carnet WHERE enfant_id IN ("+visible.map(()=>"?").join(",")+")").bind(...visible).all();
+ const docs=(r.results||[]).map(x=>{
+  const d=JSON.parse(x.document);
+  if(scope.type==="enseignant")return {nom:d.nom,classe:d.classe,ecole:d.ecole,notion:d.notion,objectif:d.objectif,points:d.points,enseignant:d.enseignant};
+  return {nom:d.nom,classe:d.classe,ecole:d.ecole,notion:d.notion,intérêt:d.intérêt,métier:d.métier,objectif:d.objectif,points:d.points,enseignant:d.enseignant};
+ });
+ const showShared=scope.type!=="parent"||visible.length===kids.length;
+ const hr=!showShared?{results:[]}:await db.prepare("SELECT document FROM maquette_recette_progression_evenements WHERE compte_id=? AND id LIKE 'cisse-v1-%' AND origine='demo-amorcage' ORDER BY debut_ms DESC LIMIT 25").bind(actor).all();
+ const pr=(scope.type==="enseignant"||!showShared)?{results:[]}:await db.prepare("SELECT document FROM maquette_recette_agenda_previsions WHERE compte_id=? AND id LIKE 'cisse-v1-%' AND origine='demo-amorcage' ORDER BY jour,heure LIMIT 5").bind(actor).all();
+ return personaJson({mode:scope.type,fiches:docs,historique:(hr.results||[]).map(x=>JSON.parse(x.document)),aVenir:(pr.results||[]).map(x=>JSON.parse(x.document))});
+}
+
+async function klHistoireFoyerRead(env,key){
+ const actor=personas[key]?.id;if(!actor)return personaJson({erreur:"hors-recette"},403);
+ const db=env.DB;
+ const row=await db.prepare("SELECT m.role,h.document FROM maquette_recette_histoires_membres m JOIN maquette_recette_histoires_foyers h ON h.id=m.foyer_id WHERE m.compte_id=?").bind(actor).first();
+ if(!row)return personaJson({erreur:"hors-recette"},404);
+ const d=JSON.parse(row.document), all=d.kids, mode=row.role;
+ if(!["solo","enfant","parent"].includes(mode)||!Array.isArray(all))return personaJson({erreur:"hors-recette"},403);
+ let kids=[],showTimeline=true;
+ if(mode==="parent"){
+  if(!all.length||all.length>10)return personaJson({erreur:"hors-foyer"},403);
+  const links=(await db.prepare("SELECT DISTINCT enfant_id FROM maquette_foyers_liens WHERE parent_id=? AND length(consentement_version)>0 AND enfant_id IN ("+all.map(()=>"?").join(",")+")").bind(actor,...all.map(x=>x.id)).all()).results||[];
+  kids=all.filter(x=>links.some(l=>l.enfant_id===x.id));if(!kids.length)return personaJson({erreur:"hors-foyer"},403);
+  showTimeline=kids.length===all.length;
+ }else if(mode==="enfant"){
+  kids=all.filter(x=>x.id===actor);
+  const linked=await db.prepare("SELECT 1 ok FROM maquette_foyers_liens f JOIN maquette_recette_histoires_membres m ON m.compte_id=f.parent_id WHERE f.enfant_id=? AND length(f.consentement_version)>0 AND m.foyer_id=? AND m.role='parent' LIMIT 1").bind(actor,d.id).first();
+  if(kids.length!==1||!linked?.ok)return personaJson({erreur:"hors-foyer"},403);
+ }
+ // Recent and upcoming entries are served only for the current persona.
+ const hr=showTimeline?(await db.prepare("SELECT document FROM maquette_recette_progression_evenements WHERE compte_id=? AND id LIKE 'histoire-foyer-v1-%' AND origine='demo-amorcage' ORDER BY debut_ms DESC LIMIT 10").bind(actor).all()).results:[];
+ const fr=showTimeline&&mode!=="solo"?(await db.prepare("SELECT document FROM maquette_recette_agenda_previsions WHERE compte_id=? AND id LIKE 'histoire-foyer-v1-%' AND origine='demo-amorcage' ORDER BY jour,heure LIMIT 6").bind(actor).all()).results:[];
+ const ownKids=kids.map(k=>({nom:k.nom,classe:k.classe,etablissement:k.etablissement,notion:k.notionTitre,mission:k.mission}));
+ const so=mode==="solo"?await db.prepare("SELECT e.nom nom,l.type_lien type,l.etat FROM maquette_recette_solo_etablissements l JOIN maquette_recette_etablissements e ON e.id=l.etablissement_id WHERE l.compte_id=? AND e.fictif=1").bind(actor).first():null;
+ const offreSolo=mode==="solo"?await db.prepare("SELECT json_extract(forfait,'$.id') id FROM maquette_offres_recette WHERE compte_id=?").bind(actor).first():null;
+ return personaJson({mode,foyer:d.foyer,projet:d.title,guide:d.special,soloProfil:d.soloProfil?{...d.soloProfil,plan:offreSolo?.id||"gratuit",lien:so||null}:null,
+  contexte:showTimeline?d.setup:null,objectif:d.artifact,premierEssai:d.observed,suite:d.next,
+  enfants:ownKids,historique:(hr||[]).map(x=>JSON.parse(x.document)),
+  aVenir:mode==="solo"?[d.soloUpcoming]:(fr||[]).map(x=>JSON.parse(x.document))});
+}
+
+async function klTrialCampaignRun(env,phase){
+ if(phase!=="controle-essais"&&phase!=="traiter-essais")return klCpnReceipt("Opération refusée","",400);
+ const rows=(await env.DB.prepare("SELECT compte_id,cycle,etat FROM maquette_recette_essais_enseignants ORDER BY cycle,compte_id").all()).results||[];
+ const totals=rows.reduce((a,r)=>(a[r.cycle]=(a[r.cycle]||0)+1,a),{});
+ if(totals.annual!==19||totals.monthly!==13||totals.gratuit!==8)return klCpnReceipt("Population non conforme","",409);
+ const profiles=new Map(Object.entries(personas).filter(([,p])=>["prof","parent-prof","prof-parent"].includes(p.role)).map(([k,p])=>[p.id,k]));
+ if(rows.some(r=>!profiles.has(r.compte_id)||r.cycle==="gratuit"&&r.etat==="confirme"))return klCpnReceipt("Population non conforme","",409);
+ const paid=rows.filter(r=>r.cycle!=="gratuit");
+ const pending=paid.filter(r=>r.etat!=="confirme");
+ const smoke=["annual","monthly"].map(c=>paid.find(r=>r.cycle===c));
+ if(phase==="traiter-essais"&&smoke.some(r=>r.etat!=="confirme"))return klCpnReceipt("Contrôles préalables manquants","",409);
+ const select=phase==="controle-essais"?smoke.filter(r=>r.etat!=="confirme"):pending.slice(0,4);
+ const results=[];
+ for(const row of select){
+  const key=profiles.get(row.compte_id);
+  const req=new Request("https://__HOTE_RECETTE__/maquette/essai-enseignant",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({confirmation:"ESSAI-7J"})});
+  const response=await klTeacherTrialHandle(req,env,key);
+  const o=await response.json();
+  const etat=String(o.etat||"inconnu");
+  results.push([row.cycle, /^[a-z-]+$/.test(etat)?etat:"inconnu"]);
+  if(!response.ok||etat!=="confirme")break;
+ }
+ const status=(await env.DB.prepare("SELECT cycle,etat,COUNT(*) n FROM maquette_recette_essais_enseignants GROUP BY cycle,etat ORDER BY cycle,etat").all()).results||[];
+ return klCpnReceipt("Campagne Enseignants · Stripe Sandbox",adminRecetteTable(["Cycle","Résultat du lot"],results)+adminRecetteTable(["Cycle","État","Nombre"],status.map(x=>[x.cycle,x.etat,String(x.n)])));
+}
+async function klTrialCampaignCard(env){
+ const rows=(await env.DB.prepare("SELECT cycle,etat,COUNT(*) n FROM maquette_recette_essais_enseignants GROUP BY cycle,etat ORDER BY cycle,etat").all()).results||[];
+ const form=(x,txt)=>'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="'+x+'"><button>'+txt+'</button></form>';
+ const n=rows.filter(x=>x.cycle!=="gratuit"&&x.etat==="confirme").reduce((z,x)=>z+x.n,0);
+ return adminRecetteCard("Essais enseignants · Stripe Sandbox",'<p>Démo uniquement : 7 jours, facture à 0 €, sans carte ni accès IA ajouté. 8 comptes gratuits restent exclus.</p>'+adminRecetteTable(["Cycle","État","Nombre"],rows.map(x=>[x.cycle,x.etat,String(x.n)]))+(n>=32?'':n<2?form("controle-essais","Vérifier un essai annuel et un mensuel"):form("traiter-essais","Traiter le prochain lot d’essais")));
+}
+
+async function klCardQueue(env){
+ const q=async(sql)=>(await env.DB.prepare(sql).all()).results||[];
+ const [plans,prev,coparents,known,log,children]=await Promise.all([
+  q("SELECT o.compte_id,o.forfait FROM maquette_offres_recette o JOIN comptes_locaux z ON z.id=o.compte_id WHERE o.forfait IS NOT NULL"),
+  q("SELECT compte_id FROM maquette_recette_essais_enseignants WHERE etat='confirme'"),
+  q("SELECT parent_reference AS a,parent_id AS b FROM maquette_foyers_coparents"),
+  q("SELECT parent_a AS a,parent_b AS b FROM maquette_recette_foyer_parent_essai WHERE stripe_ref IS NOT NULL UNION SELECT parent_a AS a,parent_b AS b FROM maquette_recette_souscriptions_foyer"),
+  q("SELECT * FROM maquette_recette_abonnements_cartes"),
+  q("SELECT enfant_id FROM familles_liens")
+ ]);
+ const ids=new Map(Object.values(personas).map(x=>[x.id,x]));
+ const minors=new Set(children.map(x=>x.enfant_id)),paid=new Set(prev.map(x=>x.compte_id)),kinds=new Map();
+ for(const x of Object.values(personas)){if(!kinds.has(x.id))kinds.set(x.id,new Set());kinds.get(x.id).add(x.role);}
+ const families=new Set(known.flatMap(x=>[x.a,x.b]));
+ const lead=new Map();
+ for(const e of coparents){if(lead.has(e.b)&&lead.get(e.b)!==e.a)lead.set(e.b,e.b);else lead.set(e.b,e.a);}
+ const own=new Map(log.map(x=>[x.compte_id,x])), result=[], billed=new Set();
+ const offerSet=new Set(["solo-base","solo-ia","parent","enseignant","parent-prof"]),intervals={mensuel:"month",annuel:"year",hebdomadaire:"week"};
+ const typed=plans.map(x=>({...x,p:JSON.parse(x.forfait)})).sort((a,b)=>(a.p.id==="parent-prof"?0:1)-(b.p.id==="parent-prof"?0:1)||Number(lead.has(a.compte_id))-Number(lead.has(b.compte_id))||a.compte_id.localeCompare(b.compte_id));
+ for(const x of typed){
+  const id=x.compte_id,p=x.p, roles=kinds.get(id);
+  if(!ids.has(id)||minors.has(id)||paid.has(id)||families.has(id)||!offerSet.has(p.id)||!Object.hasOwn(intervals,p.cycle)||!Number.isInteger(p.extra)||p.extra<0||p.extra>10||!roles)continue;
+  const parent=roles.has("parent")||roles.has("parent-prof")||roles.has("prof-parent"),prof=roles.has("prof")||roles.has("parent-prof")||roles.has("prof-parent");
+  if((p.id==="parent"&&!parent)||(p.id==="enseignant"&&!prof)||(p.id==="parent-prof"&&!(parent&&prof))||(p.id.startsWith("solo")&&(parent||prof)))continue;
+  const f=p.id==="parent"||p.id==="parent-prof"?(lead.get(id)||id):null;
+  if(f&&(billed.has(f)||families.has(f)))continue;
+  if(f)billed.add(f);
+  result.push({id,plan:p.id,interval:intervals[p.cycle],extra:p.extra,prior:own.get(id)});
+ }
+ return result;
+}
+async function klCardRun(env,how){
+ const candidates=await klCardQueue(env);
+ if(candidates.length>20||!env.STRIPE_RECETTE)return klCpnReceipt("Périmètre de recette non vérifié","",409);
+ const getRows=async sql=>(await env.DB.prepare(sql).all()).results||[];
+ const [teacher,family,logs]=await Promise.all([
+  getRows("SELECT stripe_ref FROM maquette_recette_essais_enseignants WHERE etat='confirme'"),
+  getRows("SELECT stripe_ref FROM maquette_recette_foyer_parent_essai WHERE stripe_ref IS NOT NULL"),
+  getRows("SELECT ref,stripe_ref FROM maquette_recette_abonnements_cartes")
+ ]);
+ const refs=new Set([...teacher,...family,...logs].map(x=>x.stripe_ref).filter(Boolean));
+ refs.add("__STRIPE_ABONNEMENT_FAMILLE__");
+ const tags=new Set(logs.map(x=>"kl-carte-recette-"+x.ref.replaceAll("-","")));
+ const stock=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/card-trial-stock");
+ const inv=await stock.json();
+ if(!stock.ok||!Array.isArray(inv.subscriptions))return klCpnReceipt("Inventaire Stripe non vérifié","",409);
+ const unknown=inv.subscriptions.filter(x=>!refs.has(x.ref)&&!tags.has(x.tag)).length;
+ if(unknown)return klCpnReceipt("Abonnements Stripe à rapprocher","<p>"+unknown+" abonnement(s) sans compte identifié. Aucune commande lancée.</p>",409);
+ const pending=candidates.filter(x=>!x.prior||x.prior.etat!=="confirme");
+ const select=pending.slice(0,how==="carte-controle"?1:4);
+ const results=[];
+ for(const x of select){
+  const old=x.prior;
+  if(old&&(old.plan!==x.plan||old.cycle!==x.interval||old.extra!==x.extra)){results.push([x.plan,x.interval,"offre-modifiée"]);break;}
+  if(!old)await env.DB.prepare("INSERT INTO maquette_recette_abonnements_cartes(compte_id,ref,plan,cycle,extra) VALUES(?,?,?,?,?) ON CONFLICT(compte_id) DO NOTHING").bind(x.id,crypto.randomUUID(),x.plan,x.interval,x.extra).run();
+  const row=await env.DB.prepare("SELECT * FROM maquette_recette_abonnements_cartes WHERE compte_id=?").bind(x.id).first();
+  if(!row||row.plan!==x.plan||row.cycle!==x.interval||row.extra!==x.extra){results.push([x.plan,x.interval,"offre-modifiée"]);break;}
+  if(row.etat==="confirme")continue;
+  const r=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/card-trial",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref:row.ref,plan:x.plan,interval:x.interval,extra:x.extra})});
+  const v=await r.json(),phase=["compte","tarifs","client","creation-client","carte","abonnement"].includes(v.phase)?v.phase:"contrôle";
+  if(!r.ok||v.etat!=="confirme"||v.facture!==0||v.carte!=="Visa-test"||!/^sub_[A-Za-z0-9]+$/.test(v.ref)||!Number.isSafeInteger(v.fin)){
+   results.push([x.plan,x.interval,"Non confirmé : "+phase+(Number.isInteger(v.http)&&v.http>=400&&v.http<=599?" · HTTP "+v.http:"")]);break;
+  }
+  const done=await env.DB.prepare("UPDATE maquette_recette_abonnements_cartes SET etat='confirme',stripe_ref=?,fin=? WHERE compte_id=? AND ref=? AND etat='attente'").bind(v.ref,v.fin,x.id,row.ref).run();
+  if(done.meta?.changes!==1){results.push([x.plan,x.interval,"Rapprochement nécessaire"]);break;}
+  results.push([x.plan,x.interval,"Confirmé · Visa de test · 0 €"]);
+ }
+ return klCpnReceipt("Commandes d’abonnement · cartes Sandbox",adminRecetteTable(["Offre","Cycle","Résultat"],results));
+}
+async function klCardAdmin(env){
+ const candidates=await klCardQueue(env),rows=Object.create(null);
+ let done=0;
+ for(const x of candidates){const k=x.plan+" · "+x.interval;const a=rows[k]||=[0,0];a[0]++;if(x.prior?.etat==="confirme"){done++;a[1]++;}}
+ const form=(x,txt)=>'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="'+x+'"><button>'+txt+'</button></form>';
+ return adminRecetteCard("Abonnements avec carte de test",'<p>Offres payantes enregistrées sans abonnement connu. Exclus : profils gratuits, mineurs et doubles souscriptions du même foyer. Stripe Sandbox, essai de 7 jours.</p>'+adminRecetteTable(["Offre · cycle","À couvrir","Confirmés"],Object.entries(rows).map(([k,a])=>[k,...a.map(String)]))+(candidates.length>done?(done?form("carte-lot","Traiter le prochain lot avec carte de test"):form("carte-controle","Tester une commande avec carte de test")):'<p>Aucune commande éligible restante.</p>'));
+}
+
+/* Back-office opérateur : contenu statique, sans appels ni écritures. */
+function klAdminDocumentation(){
+ const card=(id,title,html)=>'<div id="'+id+'">'+adminRecetteCard(title,html)+'</div>';
+ const esc=adminRecetteEsc, code=x=>'<code>'+esc(x)+'</code>';
+ const family=(title,desc,rows)=>'<details><summary><strong>'+esc(title)+'</strong> · '+rows.length+' méthodes</summary><p>'+esc(desc)+'</p>'+adminRecetteTable(["Méthode(s)","Chemin relatif à la session de recette"],rows)+'</details>';
+ const groups=[
+  ["Compte et forfait","Session locale et droits effectifs. Les écritures et les changements de forfait sont réservés au profil autorisé.",/compte-local|offres-mix|forfait-recette|roles-compte|essai-enseignant/],
+  ["Famille et équipe scolaire","L’acteur ne voit que ses rattachements et les enfants concernés. L’accord IA dépend du profil enfant, du forfait et des quotas.",/famille|professeur|scolarite|planning-classes|calque-ecole|foyer|claire-parcours|carnet-pluie/],
+  ["Agenda, parcours et progression","Consultation, activité de recette, carnet et résultats ; les endpoints de démonstration peuvent ne répondre qu’à certains profils.",/agenda|parcours|carnet|programme|progression|positionnement|experiences|relectures/],
+  ["Lia, IA et Web","Lia, statut et configuration ; les autorisations sont contrôlées côté serveur. Un statut ou une consultation ne prouve pas qu’un modèle a été appelé.",/llm|\/lia|\/chat|web-research|fils-recette/],
+  ["Catalogue et services transverses","Données de référence, laboratoires, confidentialité et données de recette.",/./]
+ ];
+ const all=["GET /api/catalogue","GET /api/compte-local/moi","GET /api/compte-local/souscription","GET /api/compte-local/web-research","GET /api/famille/mes-activites","GET /api/famille/mes-cahiers","GET /api/famille/moi","GET /api/famille/tableau","GET /api/labos","GET /api/llm/status","GET /api/parcours","GET /api/professeur/activites","GET /api/professeur/classes","GET /api/professeur/eleves","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/moi","GET /api/status","GET /api/suggestions","GET /api/theme","GET /maquette/agenda","GET /maquette/agenda-demo-eloi","GET /maquette/agenda-temps-metier-demo","GET /maquette/calque-ecole","GET /maquette/carnet-metiers","GET /maquette/carnet-pluie","GET /maquette/catalogue","GET /maquette/claire-parcours","GET /maquette/confidentialite","GET /maquette/demographie-recette","GET /maquette/essai-enseignant","GET /maquette/experiences","GET /maquette/famille-controles","GET /maquette/famille-echanges","GET /maquette/famille-gestion","GET /maquette/famille-historique","GET /maquette/fils-recette","GET /maquette/forfait-recette","GET /maquette/foyer-de-parent","GET /maquette/histoire-foyer","GET /maquette/journal-agenda","GET /maquette/journal-reglages","GET /maquette/lia-mode","GET /maquette/offres-mix","GET /maquette/planning-classes","GET /maquette/positionnement-metier-demo","GET /maquette/professeurs-ia-enfant","GET /maquette/programme-3e","GET /maquette/programme-parent","GET /maquette/progression","GET /maquette/progression-agenda","GET /maquette/progression-gamification","GET /maquette/relectures","GET /maquette/roles-compte","GET /maquette/scolarite","POST /api/chat","POST /api/compte-local/deconnexion","POST /api/famille/activites","POST /api/famille/cahiers","POST /api/lia","POST /api/professeur/activites","POST /api/professeur/classes","POST /maquette/confidentialite","POST /maquette/essai-enseignant","POST /maquette/famille-echanges","POST /maquette/fils-recette","POST /maquette/forfait-recette","POST /maquette/journal-agenda","POST /maquette/lia-mode","POST /maquette/programme-3e","POST /maquette/progression-gamification","PUT /api/famille/bilan","PUT /api/famille/resultats","PUT /api/professeur/bilan","PUT /api/professeur/profil","PUT /api/professeur/resultats","PUT /maquette/agenda","PUT /maquette/carnet-metiers","PUT /maquette/experiences","PUT /maquette/famille-controles","PUT /maquette/famille-gestion","PUT /maquette/professeurs-ia-enfant","PUT /maquette/programme-parent","PUT /maquette/relectures"], left=new Map();
+ for(const entry of all){const [m,p]=entry.split(' ');if(!left.has(p))left.set(p,[]);left.get(p).push(m);}
+ let families='';
+ for(const [t,d,re] of groups){const rs=[];for(const [p,ms] of left)if(re.test(p)){rs.push([ms.join(' / '),p]);left.delete(p);} if(rs.length)families+=family(t,d,rs);}
+ const steps=[
+  ["Relire le déploiement","Vue d’ensemble → Journal","Noter la version et l’heure du contrôle. Ouvrir la page concernée et comparer au témoin de recette. Ne pas traiter une simulation comme un test réel."],
+  ["Diagnostiquer un compte","Utilisateurs → Rôles et accès","Vérifier identité de démo, rôles, classe et foyer. Tester avec le persona exact. Distinguer une affiliation absente d’un rôle ou d’un forfait. Un forfait ne donne pas accès à l’administration."],
+  ["Comprendre un accès IA refusé","Utilisateurs → Souscriptions → Agents / Harness","Contrôler l’offre, le rattachement au foyer ou à l’enseignant, les autorisations par enfant, puis le quota disponible. Si un frère ou une sœur a accès, ne pas déduire que le consentement vaut pour les autres."],
+  ["Contrôler Lia et Brave","Agents → Recherche Web → Harness","Lire le mode, le modèle et la preuve du dernier contrôle. Tester d’abord sans Web, puis avec un profil pilote autorisé ; noter vrai modèle ou simulation, appels et résultat, sans copier le contenu des échanges."],
+  ["Diagnostiquer un incident","Sécurité → Télémétrie → Journal","Relever la date, la rubrique, le profil fictif et le statut ; distinguer accès, session, application et fournisseur. Comparer à un autre profil. Ne jamais collecter les jetons, les traces brutes ou les échanges de mineurs."],
+  ["Relire ou exporter l’audit","Données personnelles","Choisir Synthèse, Par domaine et étape ou Contrôles de suppression. Exporter le JSON agrégé. Vérifier la fraîcheur de la veille. Les petites populations sont présentées par tranches ou masquées."],
+  ["Suivre une suppression","Mon compte → Confidentialité ; suivi dans Données personnelles","Le titulaire peut obtenir son rapport et demander, accélérer ou retirer une demande. Le parcours standard annonce 7 jours ; une demande prioritaire n’évite pas le précontrôle. La purge réelle de recette est limitée au jeu isolé ; une demande bloquée n’est pas une suppression."],
+  ["Relire le contenu pédagogique","Contenus → Laboratoires → Graphe du référentiel → Cartographie","Vérifier niveau, couverture, liens et prérequis. Tester ensuite la navigation avec le persona, sans supposer que la carte de diagnostic modifie le catalogue."],
+  ["Vérifier une régression visuelle","Charte graphique → persona de recette","Distinguer palette de référence, thème personnel et CSS de la page. Contrôler clavier, mobile, contraste et absence de débordement."],
+  ["Changer ou diagnostiquer une version du Worker","Cloudflare → Worker de préprod","Vérifier le compte, le nom du Worker, la version active et les liaisons. Contrôler navigation et deux parcours témoins après changement. Un retour de version ne restaure pas l’état de D1 ou de Stripe."]
+ ];
+ const adminRows=[
+  ["GET / HEAD","/admin/","HTML opérateur ; paramètre vue. Documentation : vue=documentation ; Finance : vue=finance, conversion=10, 25, 50 ou 100. Les formulaires déclenchent des actions distinctes."],
+  ["GET / HEAD","/admin/recette.css","Feuille de style ; même périmètre d’administration."],
+  ["GET / HEAD","/admin/audit.json","Export agrégé ; granularite=synthese, detail ou controles."],
+  ["POST","/admin/coupons","Actions de recette via le formulaire du back-office : créer, synchroniser ou réclamer un bon ; contrôler et traiter les lots d’essais Stripe. Ne pas rejouer le formulaire si le résultat est ambigu."]
+ ];
+ const stripeRows=[
+  ["GET","/status","Compte Sandbox, tarifs, état de l’essai familial et état Stripe Tax."],
+  ["GET","/card-trial-stock","Inventaire minimal pour reconnaître les références existantes avant commandes avec carte de test."],
+  ["GET","/finance-summary","Agrégats Stripe Sandbox pour Finance : abonnements, états et factures. Lecture seule."],
+  ["POST","/coupon","Synchroniser la définition du bon, sans émettre une facture."],
+  ["POST","/coupon-order","Réclamer un bon éligible. Confirmer la facture à 0 € avant de marquer le bon comme utilisé."],
+  ["POST","/teacher-trial","Essai enseignant de 7 jours sans carte. Confirmer le reçu à 0 € et l’arrêt en l’absence de carte."],
+  ["POST","/card-trial","Essai avec moyen de paiement Stripe de test, à 0 € au départ. Vérifier prix, compte Sandbox et référence existante."]
+ ];
+ return card("demarrage","Mode d’emploi opérateur",'<p>Référence du <strong>back-office de préproduction</strong>. Cette rubrique est en lecture seule et accessible après contrôle opérateur. Les profils de recette ne donnent pas accès à l’administration.</p><nav aria-label="Sommaire de la documentation"><a href="#procedures">Tâches courantes</a> · <a href="#paiement">Stripe Sandbox</a> · <a href="/admin/?vue=finance">Finance</a> · <a href="#api">API</a> · <a href="#diagnostic">Dépannage</a></nav>')+
+ card("procedures","Tâches courantes d’administration",adminRecetteTable(["Tâche","Où aller","Contrôle à effectuer"],steps))+
+ card("paiement","Stripe Sandbox : commandes et rapprochement",'<ol><li>Dans <a href="/admin/?vue=souscriptions">Souscriptions</a>, vérifier Connexion, tarifs et périmètre Sandbox. Le comparateur donne des prix de référence, pas des encaissements.</li><li>Choisir la bonne action : bon synchronisé ≠ bon réclamé ; essai sans carte ≠ essai avec carte de test. Utiliser uniquement des comptes fictifs et une carte de test.</li><li>Pour lancer une série, commencer par le contrôle proposé, puis vérifier chaque résultat du lot. Contrôler la référence Stripe, le cycle, l’état, le montant de la facture initiale et le rapprochement dans KermicLab.</li><li>Si le résultat est inconnu, consulter Stripe avant tout rejeu. Ne pas créer un deuxième client ou un deuxième abonnement pour masquer un échec.</li><li>Un essai, un bon à 0 € et un paiement simulé ne sont ni du chiffre d’affaires ni un droit IA. La première échéance après essai est un test distinct.</li></ol><p><a href="https://docs.stripe.com/testing">Modes et cartes de test Stripe</a> · <a href="https://developers.cloudflare.com/workers/configuration/versions-and-deployments/">Versions des Workers</a></p>')+
+ card("api","Référence API de préproduction",'<h3>Administration · accès opérateur</h3>'+adminRecetteTable(["Méthodes","Chemin","Contrat"],adminRows)+
+ '<h3>API persona · accès réservé à la session</h3><p>Préfixe : '+code('/recette/personas-api/{profil}')+'. Ajouter le chemin du tableau. Une session valide du persona et, pour les écritures, l’origine de la préprod sont requises. Utiliser les écrans pour obtenir la session ; ne jamais exporter son jeton. L’autorisation effective est contrôlée par le serveur, y compris les rattachements et le rôle. Les écritures utilisent du JSON validé selon l’écran.</p><p><strong>'+all.length+' couples méthode / route recensés</strong> dans la version auditée. Ce sont des routes de recette, pas une API publique ni un engagement de stabilité. Certaines routes sont spécifiques à un scénario.</p>'+families+
+ '<h3>Exemples et lecture des réponses</h3><ul><li>'+code('GET /admin/audit.json?granularite=synthese')+' depuis l’administration : export JSON agrégé, aucune donnée nominative.</li><li>'+code('GET /maquette/essai-enseignant')+' : lire le cycle et l’état du persona. '+code('POST')+' depuis Mon compte : confirmation explicite ; ne pas relancer sur un état à rapprocher.</li><li>'+code('GET /maquette/confidentialite')+' : état et possibilité de gestion du titulaire. '+code('POST')+' : rapport avec '+code('{"action":"exporter"}')+' ou demande confirmée depuis l’interface.</li><li>'+code('POST /api/lia')+' : message court du persona ; dépend des droits, du mode et du quota. Ne pas envoyer de vraies données d’élèves en préprod.</li></ul>'+
+ '<h3>Liaison Stripe privée entre Workers</h3><p>Ces routes ne sont pas accessibles au navigateur. Les clés restent dans les secrets du Worker. Aucune clé, numéro de carte complet ni URL privée de paiement ne doit figurer dans un ticket.</p>'+adminRecetteTable(["Méthode","Route interne","Objet"],stripeRows))+
+ card("diagnostic","Erreurs et premières vérifications",adminRecetteTable(["Signal","Action"],[
+ ["401 ou session expirée","Rouvrir le bon persona depuis la sélection de recette. Pour l’administration, vérifier Cloudflare Access."],
+ ["403","Vérifier le rôle, l’origine, le rattachement et l’autorisation. Ne pas contourner le refus."],
+ ["400 / 404 / 405","Vérifier le format, la granularité, la méthode et le chemin ; un profil hors scénario peut ne pas avoir cette route."],
+ ["409 / rapprochement requis","Ne pas doubler une action. Comparer le reçu fournisseur avec l’état de l’application."],
+ ["429 / quota","Lire le périmètre et la période de consommation. Le paiement Sandbox ne crée pas de nouveaux droits."],
+ ["503 / lecture indisponible","Identifier la rubrique ou la liaison fautive. Ne pas interpréter une valeur indisponible comme zéro."]
+ ])+'<p class="note">Ne joindre que des preuves de préprod expurgées : scénario, horodatage, statut et reçu de test utile. Les limites ou valeurs affichées en direct priment sur un exemple du guide.</p>');
+}
+
+async function klAdminFinance(env,url){
+ const esc=adminRecetteEsc, table=adminRecetteTable, box=adminRecetteCard;
+ const fmt=(n,c="EUR")=>Number.isFinite(n)?new Intl.NumberFormat("fr-FR",{style:"currency",currency:c}).format(n):"Non disponible";
+ const integer=n=>Number.isSafeInteger(n)&&n>=0?String(n):"Non disponible";
+ const stamp=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(x)?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Reunion"}).format(new Date(x))+" (La Réunion)":"Non disponible";
+ const num=(n,c="EUR")=>Number.isFinite(n)?fmt(n/100,c):"Non disponible";
+ const requested=url.searchParams.get("conversion"),scenario=[10,25,50,100].includes(+requested)?+requested:25;
+ const jump='<nav aria-label="Sommaire financier"><a href="#hypotheses">Hypothèses GTM</a> · <a href="#stripe-finance">Stripe Sandbox</a> · <a href="#cloudflare-finance">Coûts Cloudflare</a> · <a href="#ventilation-couts">Ventilation</a> · <a href="/admin/?vue=documentation">Guide opérateur</a></nav>';
+ const wrap=(id,title,body)=>'<div id="'+id+'">'+box(title,body)+'</div>';
+ const [stripe,snap]=await Promise.all([
+  (async()=>{try{const r=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/finance-summary");const x=await r.json();return r.ok&&x.etat==="connecte"?x:null;}catch{return null;}})(),
+  (async()=>{try{const n=await env.DB.prepare("SELECT rapport FROM maquette_recette_finance_cf WHERE id=1").first();return n?JSON.parse(n.rapport):null;}catch{return null;}})()
+ ]);
+ const offers={"solo-base":"Solo sans IA","solo-ia":"Solo avec IA",parent:"Parent",enseignant:"Enseignant","parent-prof":"Parent + Enseignant"};
+ const statuses={trialing:"Essai",active:"Actif",canceled:"Annulé",paused:"En pause",past_due:"En retard",unpaid:"Impayé",incomplete:"Incomplet",incomplete_expired:"Incomplet expiré",autre:"Autre"};
+ const pct=[10,25,50,100].map(n=>'<a href="/admin/?vue=finance&amp;conversion='+n+'#hypotheses"'+(n===scenario?' aria-current="true"':'')+'>'+n+' %</a>').join(" · ");
+ const mrr=stripe?.unpriced===0?stripe.mrrCents:null, basis=stripe?.unpriced===0?stripe.collectibleCents:null,active=stripe?.unpriced===0?stripe.offers.reduce((a,x)=>a+x.actifCents,0):null;
+ const projected=basis===null||active===null?null:Math.round(active+basis*scenario/100);
+ const hypotheses=table(["Indicateur","Valeur","Lecture"],[
+  ["Portefeuille Sandbox normalisé",num(mrr),"Abonnements en essai ou actifs, au tarif catalogue, hors taxes, remises et impayés."],
+  ["Base d’essais avec moyen de paiement",num(basis),"Somme mensuelle normalisée des essais avec moyen de paiement défini sur l’abonnement."],
+  ["Revenu mensuel projeté",num(projected),"Actifs Sandbox + "+scenario+" % de la base des essais avec moyen de paiement."],
+  ["Projection annualisée",num(projected===null?null:projected*12),"12 × projection mensuelle ; ni prévision de trésorerie ni résultat réel."]
+ ]);
+ const cfLinks='<p><a href="https://dash.cloudflare.com/">Ouvrir Cloudflare</a> · <a href="https://developers.cloudflare.com/billing/">Comprendre la facturation Cloudflare</a></p>';
+ const dash=snap?.accountDash;
+ const invDash=Array.isArray(dash?.invoices)?dash.invoices.filter(x=>Array.isArray(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x[0])&&Number.isSafeInteger(x[1])&&x[2]==="Payée"):null;
+ const usageDash=Array.isArray(dash?.usage)?dash.usage.filter(r=>Array.isArray(r)&&r.length===4&&Number.isSafeInteger(r[3])):null;
+ const cfDetail=dash&&invDash&&usageDash?'<p><strong>Relevé manuel Cloudflare</strong> · '+esc(stamp(dash.verifiedAt))+'. Depuis ce back-office, ces données ne sont pas relues automatiquement.</p>'+
+ '<details><summary>Factures générales · '+invDash.length+' factures visibles</summary>'+table(["Date","Montant","État"],invDash.map(([d,c,e])=>[d,num(c,"USD"),e]))+'<p class="note">Les recharges AI Gateway peuvent figurer dans cet historique. Ne pas additionner ces deux sources.</p></details>'+
+ '<details><summary>Usages facturables · '+esc(dash.period)+'</summary>'+table(["Produit ou compteur","Usage total","Usage facturable","Coût d’usage"],usageDash.map(([p,t,u,c])=>[p,t,u,num(c,"USD")]))+'<p class="note">Les coûts d’usage n’incluent pas nécessairement les forfaits fixes, recharges, taxes ou charges hors période.</p></details>'+
+ '<details><summary>Abonnements Cloudflare visibles</summary>'+table(["Produit","Lecture"],(dash.subscriptions||[]).map(x=>[x,"Plan visible ; montant non ventilé sur cet écran"]))+'</details>':'';
+ const cRows=[
+  ["Usage AI Gateway sur 30 jours",fmt(snap?.usage?.usd,"USD"),snap?.usage?"Coût réellement mesuré pour le compte, non ventilé entre préprod et production.":"Lecture non confirmée."],
+  ["Recharges AI Gateway payées sur la période",num(snap?.topups?.paid?.paidCents??(snap?.topups&&!snap.historyMore?0:null),"USD"),"Achat de crédits. Ne pas additionner à la consommation : ce ne sont pas deux coûts d’usage."],
+  ["Solde de crédits AI Gateway",fmt(snap?.credits?.usd,"USD"),"Crédits disponibles au dernier relevé."],
+  ["Aperçu de facture AI Gateway",num(snap?.preview?.amountDueCents,snap?.preview?.currency?.toUpperCase()==="USD"?"USD":"USD"),snap?.previewStatus===404?"Aucun aperçu renvoyé par Cloudflare ; ce n’est pas un coût nul.":"Aperçu, distinct d’une facture payée."],
+  ["Factures générales Cloudflare",invDash?num(invDash.reduce((s,x)=>s+x[1],0),"USD"):"Non disponibles",invDash?invDash.length+" factures payées visibles, octobre à décembre 2026 ; relevé manuel.":"La lecture automatique du compte nécessite Billing Read."],
+  ["Surcoûts d’usage Cloudflare",num(dash?.usageTotalCents,"USD"),dash?"Période "+dash.period+" · compte entier, hors frais fixes et non ventilé par environnement.":"Usages facturables du compte non disponibles."],
+  ["Crédits généraux et détails non exposés","Non disponibles","Le connecteur de facturation générale répond HTTP 403 (Billing Read manquant). Le solde AI Gateway est séparé."],
+  ["Marge de préproduction","Non calculée","Le coût propre à la préprod n’est pas ventilé ; devises et périmètres ne sont pas comparables."]
+ ];
+ const iRows=Object.entries(stripe?.invoice||{}).map(([k,x])=>[k.toUpperCase(),integer(x.factures),integer(x.aZero),num(x.payeCents,k.toUpperCase()),num(x.restantCents,k.toUpperCase())]);
+ const sRows=Object.entries(stripe?.states||{}).map(([k,n])=>[statuses[k]||"Autre",integer(n)]);
+ const pRows=(stripe?.offers||[]).map(x=>[offers[x.offre]||"Autre",integer(x.quantite),integer(x.carte),num(x.mrrCents)]);
+ return wrap("cadre","Performance économique · préproduction",'<p><strong>Aucune vente réelle ici.</strong> Stripe est en sandbox ; Cloudflare fournit des coûts du compte lorsque la source est lisible. Les projections servent à préparer le go-to-market, pas à estimer une conversion observée sur des personas simulés.</p>'+jump)+
+ wrap("hypotheses","Hypothèses go-to-market",'<p>Conversion supposée des essais avec moyen de paiement : '+pct+'</p>'+hypotheses+'<p class="note">Mensuel : tarif ; annuel : tarif ÷ 12 ; hebdomadaire : tarif × 52 ÷ 12. Les bons à 0 € ne sont pas des abonnements. Pas de CAC, de churn commercial ni de marge affichés tant que le dénominateur, les frais et l’attribution des coûts ne sont pas établis.</p>')+
+ wrap("stripe-finance","Stripe Sandbox · abonnements et factures",stripe?'<p>Lecture fournisseur : '+esc(stamp(stripe.date))+' ; factures depuis '+esc(stamp(stripe.from))+'. Les montants payés sont simulés, sans transfert de fonds.</p>'+
+ table(["État des abonnements","Nombre"],sRows)+table(["Offre","Essais + actifs","Avec moyen de paiement","Base mensuelle HT simulée"],pRows)+
+ (stripe.unpriced?'<p>'+esc(integer(stripe.unpriced))+' abonnement(s) sans tarif normalisable. Les totaux projetés sont masqués.</p>':'')+
+ (stripe.invoice===null?'<p>Factures indisponibles auprès de l’API'+(Number.isSafeInteger(stripe.invoiceStatus)&&stripe.invoiceStatus>0?' · HTTP '+esc(stripe.invoiceStatus):'')+'.</p>':iRows.length?table(["Devise","Factures","À 0","Payé en test","Restant en test"],iRows):'<p>Aucune facture dans la période.</p>')+
+ '<p class="note">Le reste à payer est celui des factures ouvertes ou irrécouvrables ; il ne s’ajoute pas au revenu mensuel. Les frais réels Stripe et Stripe Live sont hors périmètre. <a href="/admin/?vue=souscriptions">Ouvrir Souscriptions</a>.</p>':'<p>Lecture Sandbox non confirmée. Aucune valeur estimée.</p>')+
+ wrap("cloudflare-finance","Cloudflare · dépenses et crédits",'<p>Dernier relevé : '+esc(stamp(snap?.checkedAt))+'. Fenêtre de coût : '+esc(stamp(snap?.from))+' → '+esc(stamp(snap?.to))+'.</p>'+table(["Source","Valeur","Périmètre"],cRows)+cfDetail+
+ '<p class="note">Les montants Cloudflare sont en USD et ne sont pas convertis en EUR. Pour calculer une marge, il faut la facturation par produit, une règle d’attribution à la préprod et un taux de change documenté.</p>'+cfLinks)+(await klFinanceAttributionCard(env));
+}
+
+const klChangeTrialFixtures=Object.freeze({
+ "solo-gratuit":{plan:"solo-base",cycle:"mensuel",interval:"month"},
+ "solo-grand-parent-jeanne":{plan:"solo-ia",cycle:"annuel",interval:"year"}
+});
+async function klChangeTrialHandle(req,env,key){
+ const issue=(erreur,code=409)=>personaJson({erreur},code);
+ if(!Object.hasOwn(klChangeTrialFixtures,key)||!Object.hasOwn(personas,key))return issue("hors-recette",404);
+ const chosen=klChangeTrialFixtures[key],id=personas[key].id,db=env.DB;
+ const q=financeQuote(chosen.plan,chosen.cycle,0);if(!q||!env.STRIPE_RECETTE)return issue("circuit-indisponible",503);
+ const row=async()=>await db.prepare("SELECT * FROM maquette_recette_transitions_stripe WHERE compte_id=?").bind(id).first();
+ const account=async()=>await db.prepare("SELECT forfait,revision FROM maquette_offres_recette WHERE compte_id=?").bind(id).first();
+ const local=async()=>{const v=await account();return v?.forfait?JSON.parse(v.forfait).id:"gratuit";};
+ const show=async r=>personaJson({etat:r?.etat||"gratuit",forfait:await local(),nom:q.name,cycle:chosen.cycle,prix:q.total,fin:r?.fin||null,annuleLe:r?.annule||null,zero:r?.etat==="essai"||r?.etat==="annule"});
+ try{
+  let r=await row();
+  if(req.method==="GET")return show(r);
+  if(req.method!=="POST"||req.headers.get("origin")!==new URL(req.url).origin)return issue("origine-invalide",403);
+  const p=await programmePayload(req);
+  if(!p||Object.keys(p).sort().join()!=="action,confirmation"||!["commencer","annuler"].includes(p.action)||p.confirmation!=="STRIPE-SANDBOX")return issue("confirmation-requise",400);
+  const send=async(path,payload)=>{const x=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal"+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const b=await x.json();if(!x.ok){if(["compte","abonnement","annulation","factures","verifier-factures"].includes(b.phase))return {etat:"echec-"+b.phase};return {etat:"echec"};}return b;};
+  if(p.action==="commencer"){
+   if(r?.etat==="essai")return show(r);
+   if(r?.etat==="annule")return issue("parcours-deja-cloture");
+   const before=await account(),base=before?.forfait??null,revision=before?.revision??0;
+   if(base!==null&&JSON.parse(base).id!=="gratuit")return issue("offre-gratuite-requise");
+   const existing=await db.prepare("SELECT 1 FROM maquette_recette_abonnements_cartes WHERE compte_id=? UNION ALL SELECT 1 FROM maquette_recette_essais_enseignants WHERE compte_id=? AND etat='confirme' LIMIT 1").bind(id,id).first();
+   if(existing)return issue("abonnement-existant");
+   if(!r){
+    await db.prepare("INSERT INTO maquette_recette_transitions_stripe(compte_id,ref,etat,avant,revision) VALUES(?,?,'en-cours',?,?) ON CONFLICT(compte_id) DO NOTHING").bind(id,crypto.randomUUID(),base,revision).run();
+    r=await row();
+   }
+   if(!r||r.etat!=="en-cours")return r?.etat==="essai"?show(r):issue("rapprochement-requis");
+   if(r.avant!==base||r.revision!==revision)return issue("forfait-modifie-entretemps");
+   const b=await send("/card-trial",{ref:r.ref,plan:chosen.plan,interval:chosen.interval,extra:0});
+   if(b.etat!=="confirme"||b.facture!==0||b.carte!=="Visa-test"||!/^sub_[A-Za-z0-9]+$/.test(b.ref)||!Number.isSafeInteger(b.fin))return issue("stripe-essai-non-confirme",503);
+   const payload=JSON.stringify(q);
+   const batch=await db.batch([
+    db.prepare(`INSERT INTO maquette_offres_recette(compte_id,forfait,revision)
+      SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM maquette_recette_transitions_stripe WHERE compte_id=? AND etat='en-cours' AND ref=?)
+      ON CONFLICT(compte_id) DO UPDATE SET forfait=excluded.forfait,revision=excluded.revision,attente_jeton_hash=NULL,attente_expire=NULL,attente_devis=NULL
+      WHERE maquette_offres_recette.revision=? AND maquette_offres_recette.forfait IS ?`).bind(id,payload,revision+1,id,r.ref,revision,base),
+    db.prepare(`UPDATE maquette_recette_transitions_stripe SET etat='essai',stripe_ref=?,fin=? WHERE compte_id=? AND ref=? AND etat='en-cours'
+      AND EXISTS(SELECT 1 FROM maquette_offres_recette WHERE compte_id=? AND revision=? AND forfait=?)`).bind(b.ref,b.fin,id,r.ref,id,revision+1,payload)
+   ]);
+   if(!batch.every(x=>x.meta?.changes===1)){const refreshed=await row();return refreshed?.etat==="essai"?show(refreshed):issue("rapprochement-requis");}
+   return show(await row());
+  }
+  if(r?.etat==="annule")return show(r);
+  if(r?.etat!=="essai"||!r.stripe_ref||r.fin<=Math.floor(Date.now()/1000))return issue("essai-actif-requis");
+  const b=await send("/card-trial-cancel",{ref:r.ref,stripe:r.stripe_ref});
+  if(b.etat!=="annule"||b.ref!==r.stripe_ref||b.facture!==0||!Number.isSafeInteger(b.annuleLe))return issue(b.etat.startsWith("echec-")?b.etat:"stripe-annulation-non-confirmee",503);
+  const d=await db.batch([
+    db.prepare(`UPDATE maquette_offres_recette SET forfait=?,revision=revision+1,attente_jeton_hash=NULL,attente_expire=NULL,attente_devis=NULL
+       WHERE compte_id=? AND revision=? AND forfait=? AND EXISTS(SELECT 1 FROM maquette_recette_transitions_stripe WHERE compte_id=? AND ref=? AND etat='essai')`).bind(r.avant,id,r.revision+1,JSON.stringify(q),id,r.ref),
+    db.prepare(`UPDATE maquette_recette_transitions_stripe SET etat='annule',annule=? WHERE compte_id=? AND ref=? AND etat='essai'
+      AND EXISTS(SELECT 1 FROM maquette_offres_recette WHERE compte_id=? AND revision=? AND forfait IS ?)`).bind(b.annuleLe,id,r.ref,id,r.revision+2,r.avant)
+  ]);
+  if(!d.every(x=>x.meta?.changes===1)){const refreshed=await row();return refreshed?.etat==="annule"?show(refreshed):issue("rapprochement-requis");}
+  return show(await row());
+ }catch{return issue("verification-en-attente",503);}
+}
+
+async function klFinanceAttributionCard(env) {
+ const esc=adminRecetteEsc, table=adminRecetteTable, card=adminRecetteCard;
+ let report=null;
+ try{
+  const row=await env.DB.prepare("SELECT rapport FROM maquette_recette_finance_attribution WHERE id=1").first();
+  if(row?.rapport)report=JSON.parse(row.rapport);
+ }catch{}
+ if(report===null)report={"schema":1,"observedAt":"2026-12-06T21:27:54.442Z","from":"2026-11-29T00:00:00.000Z","to":"2026-12-06T00:00:00.000Z","workers":{"lia":{"requests":2581,"errors":0,"cpuTimeUs":9323788},"stripe":null,"recherche":{"requests":8,"errors":0,"cpuTimeUs":17492},"confidentialite":null},"workersAccount":{"requests":9398,"errors":14,"cpuTimeUs":94827772},"d1":{"readQueries":1921,"writeQueries":478,"rowsRead":6151,"rowsWritten":1014},"d1Storage":{"databaseSizeBytes":753664},"gateway":[{"scope":"historique-final","type":"unifie","requests":25,"cost":0.1165938,"tokensIn":128629,"tokensOut":30112,"cachedRequests":0,"erroredRequests":0},{"scope":"partage","type":"autre","requests":358,"cost":0.42114085103967086,"tokensIn":869409,"tokensOut":1195,"cachedRequests":68,"erroredRequests":4},{"scope":"historique-skill","type":"unifie","requests":13,"cost":0.0164206,"tokensIn":67021,"tokensOut":19437,"cachedRequests":0,"erroredRequests":0},{"scope":"historique-2500","type":"unifie","requests":3,"cost":0.0027895999999999997,"tokensIn":13401,"tokensOut":2899,"cachedRequests":0,"erroredRequests":0},{"scope":"historique-04","type":"unifie","requests":18,"cost":0.0122052,"tokensIn":77052,"tokensOut":9000,"cachedRequests":0,"erroredRequests":0},{"scope":"partage","type":"unifie","requests":335,"cost":2.4409866999999994,"tokensIn":1195618,"tokensOut":175851,"cachedRequests":0,"erroredRequests":49}]};
+ const day=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}T00:00:00.000Z$/.test(value)?value.slice(0,10):"Indisponible";
+ const nf=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
+ const val=n=>Number.isFinite(n)&&n>=0?nf.format(n):"Non mesuré";
+ const money4=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"USD",maximumFractionDigits:4});
+ const estimate=n=>Number.isFinite(n)&&n>=0?money4.format(n):"Non mesuré";
+ const measured=report?.schema===1;
+ const block=html=>'<div id="ventilation-couts">'+card("Ventilation et rapprochement des coûts",html)+'</div>';
+ if(!measured)return block('<p>Aucun relevé analytique validé. Ce statut ne signifie pas un coût nul.</p>');
+ const known={lia:"Lia · application",stripe:"Stripe · service privé de recette",recherche:"Recherche web · service privé de recette",confidentialite:"Confidentialité · surveillance de recette"};
+ const W=Object.entries(known).map(([k,label])=>{
+  const a=report.workers?.[k];
+  return [label,val(a?.requests),val(Number.isFinite(a?.cpuTimeUs)?a.cpuTimeUs/1000:null),val(a?.errors)];
+ });
+ const overall=report.workersAccount;
+ W.push(["Tous les Workers du compte · témoin",val(overall?.requests),val(Number.isFinite(overall?.cpuTimeUs)?overall.cpuTimeUs/1000:null),val(overall?.errors)]);
+ const d=report.d1,storage=report.d1Storage;
+ const GLabels={partage:"Passerelle partagée", "historique-04":"Recette historique · dialogue 04", "historique-2500":"Recette historique · dialogue 2500", "historique-final":"Passerelle du pilote Lia actuel · exclusivité non vérifiée", "historique-skill":"Recette historique · dialogue skill",autre:"Autres passerelles"};
+ const TLabels={unifie:"Canal unifié",autre:"Hors canal unifié",indetermine:"Indéterminé"};
+ const rows=Array.isArray(report.gateway)?report.gateway.filter(g=>Object.hasOwn(GLabels,g.scope)&&Object.hasOwn(TLabels,g.type)).slice(0,18):null;
+ const A=rows===null
+  ?'<p>Relevé analytique indisponible ou incomplet.</p>'
+  :rows.length===0?'<p>Aucun signal analytique sur la période ; cela ne confirme pas une facturation nulle.</p>':
+  table(["Périmètre de la passerelle","Canal","Requêtes","Jetons entrée","Jetons sortie","Coût analytique (estimé)"], rows.map(x=>[GLabels[x.scope],TLabels[x.type],val(x.requests),val(x.tokensIn),val(x.tokensOut),estimate(x.cost)]));
+ const checked=typeof report.observedAt==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(report.observedAt)?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Reunion"}).format(new Date(report.observedAt))+" (La Réunion)":"Non mesuré";
+ return block('<p><strong>Période analytique :</strong> '+esc(day(report.from))+' → '+esc(day(report.to))+' exclu (UTC). Relevé : '+esc(checked)+'.</p>'+
+ '<h3>Préproduction · usage isolé par ressource</h3>'+
+ table(["Worker","Invocations","CPU (ms)","Erreurs"],W)+
+ '<p class="note">Les invocations incluent des appels internes. Ces mesures GraphQL ne sont ni des visites ni des lignes de facture.</p>'+
+ table(["Base dédiée","Lectures de lignes","Écritures de lignes","Requêtes de lecture / écriture","Taille maximale (Mio)"],[
+ ["D1 Lia recette (application et surveillance)",val(d?.rowsRead),val(d?.rowsWritten),val(d?.readQueries)+" / "+val(d?.writeQueries),val(Number.isFinite(storage?.databaseSizeBytes)?storage.databaseSizeBytes/1048576:null)]
+ ])+
+ '<h3>IA · coût analytique par passerelle et canal</h3>'+A+
+ '<p class="note">Les passerelles datées correspondent à des campagnes distinctes. Le pilote Lia actuel utilise la passerelle « dialogue final », mais le relevé ne prouve pas que tous ses appels proviennent de ce Worker. La passerelle partagée reste non attribuée. Un coût estimé par modèle ou passerelle n’est ni une charge facturée ni un débit de crédits ; ne pas l’additionner aux factures.</p>'+
+ '<h3>Rapprochement des montants</h3>'+
+ table(["Source","Attribution","Règle de contrôle"],[
+ ["Workers, D1 et autres produits","Usage stage mesuré ; prix net non ventilé","Rapprocher avec la période de consommation exacte et l’identifiant du compteur. Les forfaits et seuils inclus sont au niveau du compte."],
+ ["AI Gateway","Mesures par passerelle ; partage non imputé","Calculer uniquement sur une passerelle dédiée ou un marquage validé ; contrôler séparément coûts estimés, débit de crédits et recharges."],
+ ["Cloudflare · dépenses et crédits","Compte global, devises séparées","Laisser les forfaits, taxes, crédits et écarts sans correspondance en « non réparti ». Ne pas rapprocher une période glissante d’une facture mensuelle."],
+ ["Stripe Sandbox","Test ; aucun revenu ni frais réels","Rapprocher les références fonctionnelles et conserver les résultats de test hors charges et chiffre d’affaires."]
+ ])+
+ '<p class="note"><strong>Solde de préprod :</strong> non calculé. La lecture des coûts tarifés Cloudflare requiert un accès Billing Read, compatible avec les données FOCUS de ce compte ; une réponse 403 ou un produit sans ventilation n’est jamais converti en 0.</p>');
+}
+
+async function klBillingAccountRoute(req,env,key){
+ const respond=(body,status=200)=>personaJson(body,status);
+ if(req.method!=="GET")return respond({erreur:"methode-invalide"},405);
+ if(!Object.hasOwn(personas,key)||!mixAdult(key)||familleKid(key))return respond({erreur:"gestion-reservee-adulte"},403);
+ const actor=personas[key].id,db=env.DB;
+ const get=sql=>db.prepare(sql).bind(actor).first();
+ const listing=sql=>db.prepare(sql).bind(actor).all();
+ const fixed={mensuel:"Mensuel",annuel:"Annuel",month:"Mensuel",year:"Annuel",week:"Hebdomadaire",annual:"Annuel",monthly:"Mensuel"};
+ const demoLabels={"solo-base":"Solo sans IA","solo-ia":"Solo avec IA",parent:"Parent",enseignant:"Enseignant","parent-prof":"Parent + Enseignant"};
+ try{
+  const [pilot,teacher,cards,familyOwn,familyShared,orders]=await Promise.all([
+   get("SELECT stripe_ref,etat,fin FROM maquette_recette_transitions_stripe WHERE compte_id=?"),
+   get("SELECT stripe_ref,etat,fin,cycle FROM maquette_recette_essais_enseignants WHERE compte_id=?"),
+   get("SELECT stripe_ref,etat,fin,plan,cycle FROM maquette_recette_abonnements_cartes WHERE compte_id=?"),
+   get("SELECT stripe_ref,statut,fin FROM maquette_recette_foyer_parent_essai WHERE parent_a=?"),
+   get("SELECT 1 AS oui FROM maquette_recette_souscriptions_foyer WHERE parent_b=? LIMIT 1"),
+   listing("SELECT c.plan,o.etat,o.demande FROM maquette_recette_coupon_commandes o JOIN maquette_recette_coupons c ON c.ref=o.ref WHERE o.compte=? ORDER BY o.demande DESC LIMIT 10")
+  ]);
+  const known=[
+   [pilot?.stripe_ref,pilot?.etat,pilot?.fin, "Changement de forfait (recette)", null],
+   [teacher?.stripe_ref,teacher?.etat,teacher?.fin,"Enseignant",fixed[teacher?.cycle]||null],
+   [cards?.stripe_ref,cards?.etat,cards?.fin,demoLabels[cards?.plan]||"Forfait de recette",fixed[cards?.cycle]||null],
+   [familyOwn?.stripe_ref,familyOwn?.statut,null,"Parent", "Mensuel"],
+   [key==="parent-foyer-a"?"__STRIPE_ABONNEMENT_FAMILLE__":null,"trialing",null,"Parent", "Mensuel"]
+  ];
+  const seen=new Set(), subs=[];
+  for(const [ref,etat,fin,offre,cycle] of known){if(!/^sub_[A-Za-z0-9]+$/.test(ref||"")||seen.has(ref))continue;seen.add(ref);subs.push({ref,etat,fin,offre,cycle});}
+  let source="aucun",remote={};
+  if(subs.length&&env.STRIPE_RECETTE){try{
+    const reply=await env.STRIPE_RECETTE.fetch("https://stripe-recette.internal/account-subscriptions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({refs:subs.map(x=>x.ref)})});
+    const v=await reply.json();
+    if(reply.ok&&Array.isArray(v.subscriptions)&&v.subscriptions.length===subs.length){source="stripe-sandbox";remote=Object.fromEntries(v.subscriptions.map(x=>[x.ref,x]));}else source="dernier-recu";
+   }catch{source="dernier-recu";}}else if(subs.length)source="dernier-recu";
+  return respond({source,foyerGereParAutre:familyShared?.oui===1||!!(await get("SELECT 1 AS oui FROM maquette_recette_foyer_parent_essai WHERE parent_b=?"))?.oui,
+   commandes:(orders.results||[]).map(x=>({offre:demoLabels[x.plan]||"Bon de recette",etat:x.etat,initiale:x.etat==="confirme"?0:null,date:x.demande})),
+   abonnements:subs.map(x=>({offre:x.offre,cycle:x.cycle,etat:remote[x.ref]?.etat||x.etat,fin:remote[x.ref]?.fin||x.fin||null}))
+  });
+ }catch{return respond({erreur:"historique-indisponible"},503);}
+}
+
+const klLiaVoiceModel="google/gemini-3.1-flash-tts", klLiaVoiceGateway="kermiclab-preprod";
+const klLiaVoiceLimit=2600, klLiaVoiceLifetime=900, klLiaVoiceRate=24000;
+const klLiaVoiceNow=()=>Math.floor(Date.now()/1000);
+const klLiaVoiceError=(erreur,status)=>personaJson({erreur},status);
+const klLiaVoiceText=raw=>typeof raw==="string"?raw.slice(0,klLiaVoiceLimit):"";
+const klLiaVoiceSafe=text=>text.trim()&&text.length<=klLiaVoiceLimit&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text);
+const klLiaVoiceProofRE=/^(\d{10})\.([0-9a-f]{32})\.([0-9a-f]{64})$/;
+const klLiaVoiceBytes=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
+async function klLiaVoiceProof(env,key,request,text,sign){
+ const session=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+ if(!session||!env.LLM_SESSION_SECRET||!klLiaVoiceSafe(text))return null;
+ const matches=typeof sign==="string"?sign.match(klLiaVoiceProofRE):null;
+ if(sign!==undefined&&(!matches||Number(matches[1])<=klLiaVoiceNow()))return null;
+ const deadline=matches?Number(matches[1]):klLiaVoiceNow()+klLiaVoiceLifetime;
+ if(deadline>klLiaVoiceNow()+klLiaVoiceLifetime)return null;
+ const nonce=matches?matches[2]:crypto.randomUUID().replace(/-/g,"");
+ const encoder=new TextEncoder();
+ const message=encoder.encode(JSON.stringify(["kermiclab:lia-voix-preprod:v1",key,session,deadline,nonce,text]));
+ const material=await crypto.subtle.importKey("raw",encoder.encode(env.LLM_SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,[matches?"verify":"sign"]);
+ if(matches)return await crypto.subtle.verify("HMAC",material,klLiaVoiceBytes(matches[3]),message)?{nonce,deadline}:null;
+ const signature=Array.from(new Uint8Array(await crypto.subtle.sign("HMAC",material,message)),b=>b.toString(16).padStart(2,"0")).join("");
+ return deadline+"."+nonce+"."+signature;
+}
+async function klLiaVoiceResponseProof(request,env,key,data,real,receipts){
+ if(!real||!receipts.length||data.type!=="lia")return {};
+ try{
+  const preuve=await klLiaVoiceProof(env,key,request,klLiaVoiceText(data.texte));
+  return preuve?{liaVoix:preuve}:{};
+ }catch{return {};}
+}
+const klLiaVoiceAudioLimit=8*1024*1024;
+function klLiaVoiceWav(data){
+ // Google Gemini outputs raw signed little-endian PCM (mono, 24 kHz); Cloudflare wraps it in an L16 data URL.
+ const matched=typeof data==="string"&&data.length<=klLiaVoiceAudioLimit*1.4?data.match(/^data:audio\/(l16|wav|x-wav)(?:;[^,;]+)*;base64,([A-Za-z0-9+/]+={0,2})$/i):null;
+ if(!matched)throw Error("format-audio");
+ const bytes=Uint8Array.from(atob(matched[2]),c=>c.charCodeAt(0));
+ if(bytes.length<2||bytes.length>klLiaVoiceAudioLimit)throw Error("taille-audio");
+ const isWav=String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WAVE";
+ if(isWav&&bytes.length>44)return bytes;
+ if(matched[1].toLowerCase()!=="l16"||bytes.length%2)throw Error("pcm-invalide");
+ const rate=Number(matched[0].slice(0,matched[0].indexOf(",")).match(/;rate=(\d{4,5})/i)?.[1]||klLiaVoiceRate);
+ if(rate!==klLiaVoiceRate)throw Error("frequence-audio");
+ const wav=new Uint8Array(44+bytes.length), d=new DataView(wav.buffer);
+ const ascii=(offset,value)=>[...value].forEach((letter,i)=>wav[offset+i]=letter.charCodeAt(0));
+ ascii(0,"RIFF");d.setUint32(4,wav.length-8,true);ascii(8,"WAVE");ascii(12,"fmt ");d.setUint32(16,16,true);
+ d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);
+ d.setUint16(32,2,true);d.setUint16(34,16,true);ascii(36,"data");d.setUint32(40,bytes.length,true);wav.set(bytes,44);
+ return wav;
+}
+async function klLiaVoiceAccess(env,key){
+ // Identical pilot and offer barriers as /maquette/lia-mode; general minor AI grants do not extend the real preprod pilot.
+ if(!await realLiaPermission(env,key))return 403;
+ const plan=await mixOffresView(env,key), perimetre=mixCompartment(key);
+ if(!plan.iaAutorisee)return 403;
+ return plan.quotas.some(q=>q.restant>0&&(!perimetre||q.perimetre===perimetre))?200:429;
+}
+async function klLiaVoiceHandle(request,env,key){
+ if(request.headers.get("origin")!==new URL(request.url).origin)return klLiaVoiceError("origine-voix-invalide",403);
+ if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return klLiaVoiceError("lecture-invalide",415);
+ const input=await lirePetitJson(request,18000).catch(()=>null);
+ if(!input||typeof input.texte!=="string"||typeof input.preuve!=="string"||Object.keys(input).length!==2||!klLiaVoiceSafe(input.texte))return klLiaVoiceError("lecture-invalide",400);
+ try{
+  const ticket=await klLiaVoiceProof(env,key,request,input.texte,input.preuve);
+  if(!ticket)return klLiaVoiceError("lecture-non-autorisee",403);
+  const access=await klLiaVoiceAccess(env,key);
+  if(access!==200)return klLiaVoiceError(access===429?"offre-ia-quota":"lecture-non-autorisee",access);
+  if(typeof env.LIA_REAL_AI?.run!=="function")return klLiaVoiceError("voix-indisponible",503);
+  // One provider attempt per signed synthesis. Store only an opaque nonce and its expiry, never the text or audio.
+  const statements=[
+   env.DB.prepare("DELETE FROM maquette_recette_lia_voix WHERE expire_a<=?").bind(klLiaVoiceNow()),
+   env.DB.prepare("INSERT OR IGNORE INTO maquette_recette_lia_voix (nonce,expire_a) VALUES (?,?)").bind(ticket.nonce,ticket.deadline)
+  ];
+  const reserved=await env.DB.batch(statements);
+  if(!reserved.every(x=>x.success))return klLiaVoiceError("voix-indisponible",503);
+  if(reserved[1].meta?.changes!==1)return klLiaVoiceError("lecture-deja-demandee",409);
+  const voice=await env.LIA_REAL_AI.run(klLiaVoiceModel,{text:input.texte,voice:"Kore"},{gateway:{id:klLiaVoiceGateway,skipCache:true,collectLog:false},extraHeaders:{"cf-aig-skip-cache":"true","cf-aig-collect-log":"false","cf-aig-collect-log-payload":"false","cf-aig-max-attempts":"1"}});
+  const unified=voice?.gatewayMetadata?.keySource==="Unified";
+  if(!unified)return klLiaVoiceError("voix-indisponible",503);
+  return new Response(klLiaVoiceWav(voice.audio),{headers:{
+   "content-type":"audio/wav","cache-control":"private, no-store","x-content-type-options":"nosniff","x-kermiclab-voix":"gemini-3.1-flash-tts-unified"
+  }});
+ }catch{return klLiaVoiceError("voix-indisponible",503);}
+}
+
+const klBenchId="preprod-20261206-v1",klBenchGw="kermiclab-preprod",klBenchVoix="Aujourd’hui, nous comparons trois groupes de lecture. Le groupe A a lu deux livres, le groupe B en a lu cinq, et le groupe C en a lu trois. Ensemble, ils ont donc lu dix livres. Quel groupe a lu le plus ?";
+const klBenchGraph="iVBORw0KGgoAAAANSUhEUgAAAoAAAAGQCAIAAACxkUZyAAAmLElEQVR4nO3deVwU9R/H8VkOORRQUPPMwltEPPMWb/G+zbyP1DLN1PpZlpmZllZmaZmVmqWl4o33fV+ogAcoIipqigIKqKAc+/tje2zDAMu1u1925/V8+Af72dnZj8zsvJnvzqHRarUSAAAwLxvRDQAAoEYEMAAAAhDAAAAIQAADACAAAQwAgAAEMAAAAhDAAAAIQAADACAAAQwAgAAEMAAAAhDAAAAIQAADACAAAQwAgAAEMAAAAhDAAAAIQAADACAAAQwAgAAEMAAAAhDAAAAIQAADACBA4QrgP1f7u5etIf+XmpomuqlChN8PAFgNO6PP8VpEZOOWXeSV7l07rvztB6O/EQAAlqtw7QEDAKASBDAAAAIQwAAACGD874ALYujg/kMH9xfdBQAAJsceMAAAAhSuPeA/V/tPen+GvPLg9mU7O9vNW3eOGjdZX7Szsw0NPlrSwz3zHOo36XDz1m39w/HjRn7x2TTDMz9w6Ngfq/3PB1148CDmRUrKkX2ba3vV0E+j1Wr3Hzy6a8/BwLPB96MfPI6Pd3JyKlXS47WGdTv7tevq116j0WT5f9Fqtbv2HNyxe/+lS2FRt+8+ffpMY2NTqqS7j7eXb6umvXp0zrL/Avrf9Nm/rVitf1ixQrmQwAOKaSpUrvfsWZL+4afTp7w3caypO8/ul38mMGjZ73+dDjwfHf3Q1dXFy6v66/16DujbI8vfauSNqPNBF84HX7h0+cqdu/diYuOSkpLt7OxcihWtUL5srZrVOnVo07FDa4ciRXLfgOGln6Ojx0///ufaU6fPxcU9KuFe3Nur5pA3+nbv2lGSpAZNO964GaWfcsTQ1xfMn1XwftLT03ftObhn3+Gz54Ojox8mJCY6Ojp6uJfw9qrRvFnj1/v3cHN1zdxnwVcMoyxBnXx/pgArU7gCODtdOrf3cC8RG/dI9zA1NW3j5h1jRw9RTHYmMEievpIkDRvcz8Bs09LTpr7/2Z+r/eVFraTV/3z2XMjEKR9fDY+QT5CSkpiQkHg98ubf6zbXrFF16eKvM2+y792PHjLinaCQS4r6nbv37ty9t33Xvumfzu3do8vkd8fVqF7FQIcFlI8Nmdk612q1n34+/8efV2i1//7CH8bEHjp84tDhEyv/XLd65U8lirvJp794Ocy3fe/M80lLS3v+/HlMbFzwhct/rd1U6eUKi76b26LZazk2kOPSz+HlaWlTp836Y/U6feX+/Qf37z/Yu/9wt84dlv74dS7nk6d+jh4//d77M+S5LklSSsqTxMQnN2/dDtixd/aXCz6YPH7i+NGGF71REi6vS1An358pwPpYxhB0EXv7Af16yivrNmzNPJn/xgD5w8aN6lerWtnAbD+Z+ZVieydJkn5rsm7D1i69Bim2FAphV6517Dbw8NGTivrwN9/NnGFyqalp/hsDho2eaGAaIczW+Wezv168ZLn+ty136sy5Xv1GPH/+PB+zvRV1Z8DgseeDLuQ4peGln6OJkz+Wp6/ctp1733x7Snp6ei5nlct+Vq5a13vASEX6Kjx9+uyzL74ZMWZSXt89H/KxBAvymQKsj2UEsJRpX/Z80IXrkbfklZSU1M1bd8orOR7Ptez3vzIXdduTM4FBEydPz811ppKTk0eOmXT7zj/6SlDIpbPnQnJ8oRnkdUfHnJ0v+XWlgWcvXg6bOz+fF29JTk7+cMacHCczsPRztGnLjjX+mw1MsHP3gVtRd3I1r9z1c/T46fc/nJXLWA3YvufzuQsMTGCUPeC8LsGCfKYAq2QxAVy9WpXXGtWTV/wz7gQfOHRMP0YtSZKLS7HePTrnONuSHu4Lv/n8Ssixu5HB+3f6jxr+ho2NRpKkjz6dm5KSKp9y2OABxw5svRsZHHxm/7T3J9jZ2eqfehyf8KVsWxNx/Yb8hZVerrBu9S/Xw05HR126euH4prXLp0waV7FCuVz9twvGxiZvy9fMnffq0fnEoW33oy5eOn9o2tQJilT4bcXqR4/j9Q9tNDZetaq/89bItauWHtm3+XLQ4Xu3Luga27BmmW+rZvLXnj0XovgyIkvZLf0czV/wk6LSrXMH3f8l6PS+MaMG52Ymue9Hq9V+MvOrtLQM0dW7Z5fjBwPuR10MCz46a8YH9vYZvk5a8svvBn4DeV0xspOnJViQzxRglSzjO2CdoYP6nwkM0j/03xjw4Qf/DYQqBqX79e7m5ORoeIbOzk7bN6+qWsVT97BeXe96db0lSQq+cDko+KJ8ynfeGjl75r8Hc71csfy0qRNsbGzkG4j1mwLmzfnExaWYJEmKg4BGjxjUvm0r3c+lSnn4lmrm26rZx9Pe27F7/4ZN23P1P8+vvO7nmLPzNr7Nl/28QLfJLle2zLT3J6SlpX2zcIl+gqSk5B079w1+o6/uoVet6kf3b8k8n1KlPNr4Nn+tYb2XqzaQD4eePRfySqWKBhrIbunnKORiqGIQtZ5P7d9/+16XapVerjBvzoy4R4/z+isy0E9wyKWLl8PkE3do57vs53/3cV96qdTE8aOdnZ0++Ohz/QQpKalr/bdMe39Clu9llIOc8rQEC/iZAqySxewBS5LUp2cX+afxxs2owLPBup+fPHm6c3eGozqHDRmQ4wzHjh6q397JHT5yQv7QxsZm4tujFdP07dVN/jA1Ne3YiTO6n+vXqyPfFVjjv/nUmXMvUlLk02s0mq5+7Zcv/S7HJgvCxsY254lkzNn522OHK3aYxo0ZpqicPhuU8UXSxcthX87/oc/AUfUat69UrWGpCl66m1JUrFJf8WXkw9hYww1kt/RzdPrMeUVl0oQxin3KKe++ldfZGugn8xei77w1UlEZOri/q6uL4Vfp5XXFyFKelmABP1OAVbKkPWAnJ8c+PbusXPXfkS/rNmxt1LCuJEkBO/YmJyfr63Vq1/LxrpXjDLv6tcuyHnX7rvxhenp6DZ8WOc7tZtS/I34VypcdOWzg8pV/6x6GhoV36TnYzs62fLmyFSuU83z1FZ86tZo1aVi9mgmPf84fc3Ze16e2ouLhXuLliuXlX53evXtP/3Ni4pMJ730UsGNvLucvP6MmS9kt/Rzduav8btK7dk1FpXq1ykXs7RV/u+S7n8zfhtbL9NsrYm/vVbP6ydNnDbzKuPK0BAv4mQKskiUFsCRJw4YMkAfw5q07534+3d7eTjH+PGxIri6nVbnyq1nW4xMS89FbXOx/30DPm/NJubJlflq6Iu7RY10lNTXtVtSdW1F3jp04I62WJEmq7VVj9sxpvi2b5uO98i09Pf3FixcGJjBb51kOLSqKiU+e6H7QarWDhr99/GRg7uef4/HM2S39HD19+kxRKVumtKJiY2Pj4eF+73507mdroB/FCqnRaHLz24tPSMj9u+e4YuT4dlkW9Uuw4J8pwPpY0hC0JEn1fGp7e/23txEb92j/waPR0Q+PHT+tLzo6Ovbr3S2rVysVdXbOsu6WcSgvl1Jlx8jY2tpOmTQuNOToZv/fp0+b1K9Pt8aN6r9csbx8gO7S5Sv9B71p0kG2zJvU+9EPDB+GarbOExOf5Fh0Kfbv1nzfgSOK9O3q137v9rU3rp6Ju3dF9y+vBxZlt/RzVKxYUUXlaaa97fT09NjYOGP1o1ghtVptbn57WV6RQycfK0aOb5dlUb8EC/6ZAqyPhe0BS5I0ZFC/aR/P1j9ct2Fr5I2b8gNEe/fwc83dpz27kzEqlM9woK9DkSLhl07k42CQIvb2rVo0adWiib7yOD7hs9nf6M8fTU1NW/DDz7m5akQu2dvbyx/Kj0HVyfz9ZZbM0HlwyCX9EV46sXGPFKOm5cuX1f1w6HCGbxA93Ev8/tv3trb/fZF5K+pOXs98zfepOIrVQ5KkkAuX27bOMKB6Nfx6nsafDfeT+R2DQi7Jl44kSS9SUi6HXc34qrL6n421YsjlaQka6zMFWBML2wOWJGlAv+4ODg76h7v2HPzzrw3yCQp+O4fWvhnOaXn+4sX3P/6a3cTPniX9smzVlP/N1Fdu3ro9+q0p1yNvZp64uJvrG6/3kleCgw1d9SKvihfPsNOTmPjkWkSk/mFqatrCRdn+RyTzdr7kl5WKUeKlv/6hCNHGDf898exBTIy8bl/EXrG/Kz/41tSaNK6vqPyybJWisnDRL0Z8R9+WTRSVH39eoaj8udo/IeMwb2vZqVkFXDGylKclWMDPFGCVLC+A3Vxde3brpH+YnJwsPyekahXPJq81KOBb1K3jpTiGa8H3S0eNm3z46Mn79x+kpKQ+jk8IDQtf/feGUeMmV63d9MNPvpAfY5Kert20ZcdrLTp37zN06W9/ng+6EBv3KDU1LSEh8cSpwE8/ny+fc5pRr1hUo3pVRWX4m++GhoW/SEkJDQsfMvIdxdksCubs/ODh42++PfVqeERKSuq9+9Hzvln87fc/yydwcnLs0rm97mfFaOr9+w/e/3DW7Tv/JCUlB1+4PHTkhNV/Z/gjzKS8vWoqLsO5Z9+h8e9+GHH9RkpK6u07/0z/dK7iomwFVK+ut+LSjHv3H37z7alXrkakpKQ+eBCzeMny6Z/OlU9gb2/3ev//Lh5XwBUjS3laggX8TAFWyRxD0AHb97iXzfbKrqVKeVy9cDxPMxw6uH+Wl6KUJGmYMe5mqNFo5nz+Ua/+I+Tfim3eulNxpS3DtFrt8ZOBOR435FWzej67zEqrFo0dHR3lB4RfuRrRom2PPM3EbJ1v2rJj05Yd2T375sjB+osJN2/aSH9sts6KP9as+GNNARvIt/9NeUd+dxBJktb4bzZ8bayC0Gg0s2dO6ztwtHz/cuPm7Rs3Z3uq8bg3h8lPgzbKipFZ7pegUT5TgJWxvD1gSZKaN21U2bNS5noRe3v5X/0F0axJox8WzJF/y2gi700cY8S5ubm6jhr+hoEJxowa7OzsZJT3KmDnb40ZZuBZb6+a0//3rv5h966datZQ7sPJjRr+hhkWll6vHp0H9u9lYILOndpWermCEd/Rt2XT+XNn5PJ76y5+7WZ+PFVeMcWKkaclKJnxMwVYCosMYEmShryRxW2OOvu1M+I9/gb277Vzy1+Gt/uSJLm5uo4fN3LhN/8dF/bqKxX/Wrkkx5HwYsWKLl74Zcf2rQveqtyMj95THBCko9FoJo4f/dUXnxh4rTk7nzXjf+PHjcwyUZq81mDz+t/l3/Tb2dn+/cfPVbI5UWfY4AHz5hj6f5nCou/mDBmU9b22unfp8NuSBYorRzo4ZHGTxDwZNfyNjWuWGc51Z2enTz6c/MeyRZlzriArRpbytAR18v2ZAqyS5R0FrTPo9T5z53+f6dKyRhh/lmvYwOf4wYAjx07t3L3/7PkLUbfvJMQnSpLkVtz1lUoV69bxauPbok3r5kUyHmKq0Wj8Orbx69gm8kbU1m27Tp05Hxp2NSb2UWpqirOzc5mXSlev6tmqZdN+fboZOFEk3xwcHNauWrp2/da1/psvXb7y9Omz0qVLNmvS6M2Rgxs28DH8WnN2rtFovvhsWhe/tiv+WHP6zPmHD2NdXIp5edUY2D/ru8m+XLH8oT0bl6/8e8u23VfDI1JepJQuXbJBfZ9hg/orDvAxD1tb2x++/aJf724r/lhzOvB8XOyjEu7F69SupbsfcGpqWkzGc1g9jPGnoW+rZmdP7N6558CefYfPnQ+R3w+4dq0azZu9NnBAr+JuWS+agqwYWcrrEtTJ32cKsEqa3N9/Dci37G7nLqofUzt6/HTPfsPllV9/+rZv766i+ik4tS1BwAwsdQgaEGvJryuzu91CUlLyZ7O/llc0Gk2rTKcSAVA5AhjIjwcPYsaMn9qibY9fl68Ov3b92bOk5y9eRN2++9faTa079gkKyXCSdPeuHUuV9BDVKoDCyVK/AwYKg9CwcPl12bLk4lJsxkdTzNMPAAvCHjBgQk5Ojn8sW5TlWXMAVI4ABvLjnbdGDhnUz/AdIFo2b3xk3xYz3/AKgKVgCBrIj5Ie7j98+8UHk8ev+mv9kWOnrkVEJiQmOjk5ubm6VK3i2bC+T68enXM84RWAmnEaEgAAAjAEDQCAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhgJ7oBMdo3DRTdAvJm38lGolsAAGPSaLVa0T2YFdFr0YhhAFZDXUPQpK+lYwkCsBoqCmC23daB5QjAOqglgNlqWxOWJgAroJYABgCgUFFFALPDZH1YpgAsnSoCGACAwoYABgBAAAIYAAABCGAAAARQ6aUooRIpKalXwyMuXr5y8VJo2JVrd/+5//BhbFJSklbSurq4VChftq5P7V7d/Vq1bKrRaEQ3C0BdVHEpSo6YtUq5uSzlNwuXzJ33fY6T+XjXWvTd3NpeNYzRFwDkCkPQgBRyMbRr7yHngy6IbgSAihDAgCRJUmLik7HvvP/8xQvRjQBQC3ME8Igxk9zL1lD8GzN+qhneGpAkqYi9ffcuHRYv/DLw+K67kcHhl06s//u3enW9FZNF3ojaveegkA4BqJDJD8JKSEjcvfdQ5vr2nfufPHlarFhRUzcANXN1cZkyadzbY0d4uJfQF52cHNu2btGqRdPeA0YcP5nh+IAjx0716NbJ7G0CUCOT7wFvDtj5/PnzzPXk5OSt2/eY+t2hcmNHD/nkw8ny9NWzs7OdNGGMohgd/dAsfQGA6QN4rf/W7J5at36Lqd8dMKBC+XKKiqtrMSGdAFAh0wZw1O27p86cy+7ZYyfO3P3nnkkbAAyIvHFLUalWtbKQTgCokGkDeN2GrfLzjB0cHByKFNE/TE9P998QYNIGAAOW/f6X/KGdnW3/vt1FNQNAbUwcwOszjD+3bd28Tevm8sra9dkOUAMm9ePPKw4ePi6vDB3Uv1zZMqL6AaA2Jgzg80EXIq7fkFd6dOukOMT0anhEyMVQ0/UAZOmXZatmzJonr9St4zV75jRR/QBQIROehrQ24zFWReztO3dsq/vhRUqKvr7Of4uPdy3TtQEozPt28bxvFssrVat4rl31i7Ozk6iWAKiQqfaAU1JSN27eIa/4tmrm6uri6urSqmVTeX395m2pqWkmagOQ02q10z6erUjfWjWrbV2/slQpD1FdAVAnUwXw/oNHY+MeySv6weeeGUehHz6MPXj4mInaAPRSUlLHTfjg1+Wr5cXGjepv27TqpZdKieoKgGqZKoAV4892drZd/Nrpfu7Sub2dnW3GiTkUC6aVlJQ8eMT49Ru3yYsd2vluWre8uJurqK4AqJlJAjghIXFXxmvqtmzepERxN93PJYq7tWjeWP7sjl37ExOfmKITQJKk+ISE3q+P3HfgiLw4oG+P1b//5OjoKKorACpnkgDeErBLcfnJnt0zDDv37OYnf5icnLx1225TdAJERz/s2mvImcAgefGtMcOWLJqnGIkBAHMySQArhpRtbW27+LWXV7p2bm9rqxiF5rKUML4bN6P8erwRGhYuL06fNmnu59M1Go2orgBAkiSN/EpVRnH7zj91X2uX19lqNJqQwAMVypc1bjM67ZsG5jwRLM2+k41ynGbGrHk//rwi9/OsWKFcSOCBAjQFALll/D1gxeUnc0mr1XJZSgCAehg/gNf653MwmVFoAIB6GDmAg4IvKi4/mXvh164HhVwybj8AABRORr4UZea92I1rlrf2bZblxIePnuw9YKS8sm79lno+tY3bEtRs9sxpXOEZQOFkzD3g1NQ0xeUnX3qpVMsWjbObvmXzxmXKlJZXNmzazmUpAQBqYMwA3n/waExsnLzSt1c3xelGGd7bxqZPz67ySkxs3IFDR43YEgAAhZMxAzjz+POAfjnc3jzz/c/X5PcYLgAALIjxzwMuhDgP2Crl5jxgACi0THUzBgAAYAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACqCKAOWHU+rBMAVg6VQQwAACFjVoCmB0ma8LSBGAF1BLAEltta8FyBGAdVBTAEttuy8cSBGA1VHEzhsy4PYPFIXoBWBmVBjAAAGKpawgaAIBCggAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAEIYAAABCCAAQAQgAAGAEAAAhgAAAHsRDcgRvumgaJbAKAW+042Et0CCiONVqsV3YNZEb0AhCCGoaCuIWjSF4AobH+goKIAZu0HIBZbIcipJYBZ7wEUBmyLoKeWAAYAoFBRRQDzJyeAwoMtEnRUEcAAABQ2BDAAAAIQwAAACEAAAwAggEovRQkAhV+/N948cOhYbqZs3Kj+zq1/mbofGBd7wAAACEAAAwAgAAEMAIAAxv8O+FpEZOOWXbJ8SqPRODo6FHV2Ll+uTNWqnr4tm3Xt3L64m6vRewAAK+Pq6nLzKlfwsCpm3QPWarVJSckxsXEhF0PXb9w2cfL0uq+1+3X5anP2AABAYSB4CDohIXHax7OX/PK72DYAADCzQnEa0hdfLRw0sI+bK2PRAJC1pKSkXv1HhIaFxyckODo6lvRw96nj1da3eb8+3RwdHUV3h/wwxx5w964d4+5d0f0Lv3Ri8cIvFatLUlLygYO5OtcNANQpJSX1yLFTMbFxKSmpiYlPbtyM2rx157tTP6nTsG3Ajr2iu0N+mHsIuqSH+6DXe094a6SifvPWHTN3AgBWICY2bvjoiUt/+1N0I8gzMd8B16xRVVFJ16YL6QQArMDHM788ey5EdBfIGzEBfOVqhKLi+crLQjoBgEKusucrMz+eemjvxqhr5+7dDDl2YOvE8aPt7TMcwZOenj5n3kJBDSKfzH0QVtyjx3v2HVr883J5sbiba6cObczcCQAUcpU9Kw0f+nq3zu01Go2+WKtmtVkzPmjVosmAwWO1Wq2+fvT46UeP40sUdxPRKfLDHAEcsH2Pe9ka2T1ra2u7eOGXzs5OZugEACzIvDkzsnuqXZuWnTq03rXnoL6Snp4eFHyxbesWZmkNRiD4POCKFcrtDvi7i187sW0AgMVp3Ki+ovIwJlZIJ8gfwQF8+84/02d+efFymNg2AMDiyMefdWxsuLy/JRG/tM4EBvXsO/zS5SuiGwEAS3I68LyiUrpUSSGdIH/MfSGOqGvnDu7Z2Ltnhrs1PI5PmPDedDN0AgCWYs5XCxf9tOzJk6dZPrv/4NE9+w7LK0Xs7RvUq2OW1mAc5t4DLlasqI93rd+WfNui2Wvy+oVLoewEA4Be9MOYmbO/rl6n+bh3PvDfGBB5IyopKfn5ixehYeGz5nw7aPjbiiFov05tixUrKqpb5IOYa0FrNJoO7XyPnTgjL4ZcDK3tle3B0gCgQklJyf4bA/w3BhiezNnZaebHU83TEoxF2HfAmQ8fyG6kBQBggIODw6rlP77K5YwsjZgA1mq1e/cfVhTd3YuL6AUALFjDBj4Hd29o7dtMdCPIM3MPQT99+iwi8uain5YdPxmoeKqeT20zNwMAhdb8OZ8MfaNfUMilkAuXIiJvPn6c8Dg+PiE+UdJo3NxcXqlUsUE9n17d/Ro1rCu6U+ST+Cth6TRs4FOl8qtmaAYALIKjo2OjhnXJVysm/jxgSZLcXF0Xfj1bdBcAAJiP+ACuV9d7++ZVtWpWE90IAADmY+7vgDUajZOTo6uri+crlXy8a3Xp3L5Zk4byG30AAKAGxg/gqlU84+5xSQ0AAAwRPwQNAIAKEcAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIIAqAnjfyUaiWwCAf7FFgo4qAhgAgMJGLQHMn5wACgO2RdBTSwBLrPcARGMrBDkVBbDE2g9AHLY/UNBotVrRPQjQvmmg6BYAqAXRiyypNIABABBLXUPQAAAUEgQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhAAAMAIAABDACAAAQwAAACEMAAAAhgJ7oBMdo3DRTdApC1fScbiW4BgDlotFqt6B7MiuiFRSCGAaunriFo0heWgnUVsHoqCmC2aLAsrLGAdVNLALMtgyVivQWsmFoCGACAQkUVAcxuBCwXay9grVQRwAAAFDYEMAAAAhDAAAAIQAADACCASi9FCVif6OiHgeeDA88GX7gY+uBhTNyjx4/iHmtsbIo6O5UrV6ZK5VdbtWjSrUuHkh7uojsFIEkquRQlx5HCouXyspQVKtd79izJ8DROTo6TJoz5YPJ4jUZjjNYA5B9D0ICKJCUlf/X1oumfzhXdCAACGFCfpb/9GX7tuuguALUzx3fAUbfv7jtw5MSps6FhV+MePX78KN7G1tbNzaWK5yt1atdq26ZFyxZNitjbm6ETwIpVrFC+QT1v31bNqlbxLF3Kw8PD/enTZzdu3Fq9ZuMfq/3T09PlE+/Zd7ha1cqiWgUgmTqAr1yN+Pq7n7Zu252WlpbhiZSU5OTk6OiHx08GLvl1ZUkP9ymT3nprzDCTNgNYt5OHtykqDkWKuJco3qC+j7t78QXfL5U/dT/6oRlbA5AFEw5Br1y1rk2nvpu27FCmbyYxsXFbAnaZrhNA5Zo1UR7G5ebmIqQTAHqm2gOe983ied8uNtHMAeTJiVPKEwHatGoupBMAeiYJ4PUbt2VO32LFio4dPaRLp3aenq84OzvFxyeEX4s8efrsWv8t1yNvmqINQM20Wu2TJ08jrt/w3xjwy7JV8qf69u7asIGPqMYA6Bj/PODExCf1GrePe/RYXvT2qrl21dIyZUpn+ZJdew7u2nNw4TefG7cTPc4DhkXL5XnAOk+fPqtYpX52zzo6Or4zbsRH/3vXxoYzIADBjL8HvOTXlYr0LV265Ia1ywxcf8evYxu/jm2M3gkAuXJlyyz+bm5r32aiGwEgSaY4CGvDpu2KyifT3uPqd4Bw/9y732fgqAGDxz54ECO6FwDGDuC7/9y7FhEprzg5Ofbv29247wIg3/YdONK195DExCeiGwHUzsgBfDn0qqJSv663g4ODcd8FQHaKFnWOu3cl7t6Vh3cuXw87vWfb2kkTxjg6OsqnuR5585uFS0R1CEDHyAEcG/dYUXm5YnnjvgWA3LC1tS1R3K1hA5+ZH0/dtG654u4L/hsDRDUGQMfIARwfn6CoFC1a1LhvASCvGjeqX7eOl7xy//6DhIREUf0AkIwewK6uysvrPH361LhvASAfNJnOO0rLeHVoAGZm5AAu6VFCUYm6fde4bwEgs8Ejxh8/me357mfPhQSHXJJXnJwcSxR3M31fALJl5POAa9WsrqicD774/PlzjsMCTOr0mfM7dx+oVbNa/z7dmzVp5OlZqbiba1JSckTkzZ279v+4dIXibkjtWrcU1SoAHSMHcIXyZatW8ZSfiZSUlOy/IWDIoH7GfSMAmYWGhc+a822Ok9na2r43cYwZ+gFggPEvxNG3d1dF5Yt5C2Ni44z+RgDywcbGZv7cGfXr1RHdCKB2xg/gt8cMdy9RXF558CCm38A3o7O//+juvYfee/9To3cCqMeaP5e28c35BkfeXjU3rVsxcthAM7QEwDDj34xBkiT/jQHj3vlAUXRxKTZ21JAufu08PSs5Ozk/jo+/FhF54tTZdeu3Rly/0bhR/Z1b/zJ6JzrcjAEWLfc3Y7h56/amLTtPnTkXGhYeExuXnp7m7ORcooRblcqv+njX6tShTYP6dRQnBAMQxSQBLEnSV18vmr/gx9xPTwAD2cnT3ZAAWApT3ZLsww8mLpg/i4OfAQDIkgnvCTpi6OsHd2/o1aOzra2t4SlLerj37O5nuk4AAChsTDUELRd1++7e/YePnwwMDQt/9Ojx4/h4GxtbNzcXz1cqedeu0a5NS99WzRyKFDFdAwxBw6IxBA1YJXMEsHAEMCwaAQxYJRMOQQMAgOwQwAAACEAAAwAgAAEMAIAABDAAAAIQwAAACEAAAwAggCoCmNMoYblYewFrpYoABgCgsFFLALMbAUvEegtYMbUEsMS2DJaGNRawbioKYIktGiwH6ypg9VRxM4bMuD0DCi2iF1AJlQYwAABiqWsIGgCAQoIABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAABCGAAAAQggAEAEIAABgBAAAIYAAAB/g9iyz4afNw0fQAAAABJRU5ErkJggg==";
+const klBenchText="Pour une classe de collège, réponds en français. A a lu 2 livres, B en a lu 5, C en a lu 3. Donne le total, le groupe premier, l’écart entre le premier et le dernier, puis une description de diagramme à barres avec les 3 valeurs sans en inventer. Explique en deux phrases maximum. Termine par une ligne JSON avec total, premier, ecart, valeurs et unite.";
+const klBenchVision="Lis ce graphique. Réponds uniquement en JSON avec valeurs (objet A, B, C), total et premier. Réponds à partir de l’image, sans inventer.";
+const klBenchArt="Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.";
+const klBenchFull={"bench-full-haiku": "bench-texte-haiku-r2", "bench-full-sonnet": "bench-texte-sonnet-r2", "bench-full-qwen": "bench-qwen-budget-r4", "bench-full-vision-gemini": "bench-vision-gemini", "bench-full-vision-qwen": "bench-vision-qwen", "bench-full-moondream": "bench-moondream-native-r5", "bench-full-schnell": "bench-illustration-flux-schnell-r4", "bench-full-klein": "bench-illustration-flux-klein-r4", "bench-full-kore": "bench-voix-fr-direct", "bench-full-sulafat": "bench-sample-sulafat", "bench-full-vindemiatrix": "bench-sample-vindemiatrix", "bench-full-achird": "bench-sample-achird", "bench-full-aura": "bench-voice-aura-native-r3", "bench-full-whisper": "bench-whisper-native-r4", "bench-full-nova": "bench-nova-native-r4"};
+const klBenchFullAliases={"bench-full-haiku": "custom/bench-texte-haiku", "bench-full-sonnet": "custom/bench-texte-sonnet", "bench-full-qwen": "custom/bench-texte-qwen", "bench-full-vision-gemini": "custom/bench-vision-gemini", "bench-full-vision-qwen": "custom/bench-vision-qwen"};
+const klBenchFullCampaign="preprod-20261206-complet";
+const klBenchPlus={"bench-plus-gemini-text":{"id":"bench-plus-gemini-text","alias":"custom/bench-texte-gemini-lite","model":"google/gemini-3.1-flash-lite","kind":"texte","group":"bench-plus-dialogue","input":"bench-full-haiku","label":"Gemini Flash-Lite · coût dialogue"},"bench-plus-gpt-text":{"id":"bench-plus-gpt-text","alias":"custom/bench-texte-gpt-mini","model":"openai/gpt-5.4-mini","kind":"texte","group":"bench-plus-dialogue","input":"bench-full-haiku","label":"GPT-5.4 mini · JSON structuré"},"bench-plus-baseline-haiku":{"id":"bench-plus-baseline-haiku","alias":"custom/bench-texte-haiku","model":"anthropic/claude-haiku-5.5","kind":"texte","group":"bench-plus-dialogue","input":"bench-full-haiku","label":"Haiku · référence du dialogue"},"bench-plus-gpt-vision":{"id":"bench-plus-gpt-vision","alias":"custom/bench-vision-gpt-mini","model":"openai/gpt-5.4-mini","kind":"vision","group":"bench-plus-vision","input":"bench-vision-qwen","label":"GPT-5.4 mini · compatibilité et fidélité image"},"bench-plus-baseline-vision":{"id":"bench-plus-baseline-vision","alias":"custom/bench-vision-gemini","model":"google/gemini-3.1-flash-lite","kind":"vision","group":"bench-plus-vision","input":"bench-vision-qwen","label":"Gemini Flash-Lite · référence vision"},"bench-plus-klein-4b":{"id":"bench-plus-klein-4b","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-plus-art","input":"bench-illustration-flux-klein-r4","label":"FLUX.2 Klein 4B · référence image","registryAlias":"custom/bench-illustration-flux-klein"},"bench-plus-klein-9b":{"id":"bench-plus-klein-9b","model":"@cf/black-forest-labs/flux-2-klein-9b","kind":"illustration","group":"bench-plus-art","input":"bench-illustration-flux-klein-r4","label":"FLUX.2 Klein 9B · différence 4B/9B"},"bench-plus-nova":{"id":"bench-plus-nova","model":"@cf/deepgram/nova-3","kind":"transcription","group":"bench-plus-asr","input":"bench-nova-native-r4","label":"Nova-3 · transcription native","registryAlias":"custom/bench-transcription-nova"},"bench-ed-style-v2-paint":{"id":"bench-ed-style-v2-paint","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-style-v2-robinet","label":"paint","caseTitle":"Même robinet, deux rendus","buttonLabel":"Comparer la gouache et le photoréalisme","brief":"Horizontal 4:3. Même composition simple : un robinet en laiton est fixé à un mur crème à gauche. Sous sa sortie, montrer en entier un arrosoir galvanisé avec son anse supérieure, sa grande ouverture et son long bec terminé par une pomme perforée. Un filet d’eau continu, vertical, tombe dans la grande ouverture supérieure, pas dans le bec. À droite, fond végétal discret. Vue de trois quarts à hauteur d’objet, lumière naturelle. Ne remplacer l’arrosoir ni par un seau, ni par une bassine ni par un pot. Aucun personnage, texte, logo, coupe interne, cote ni flèche. Traitement gouache éditoriale mate, palette crème, bleu-gris et vert doux, contours lisibles pour un manuel de collège."},"bench-ed-style-v2-photo":{"id":"bench-ed-style-v2-photo","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-style-v2-robinet","label":"photo","caseTitle":"Même robinet, deux rendus","buttonLabel":"Comparer la gouache et le photoréalisme","brief":"Horizontal 4:3. Même composition simple : un robinet en laiton est fixé à un mur crème à gauche. Sous sa sortie, montrer en entier un arrosoir galvanisé avec son anse supérieure, sa grande ouverture et son long bec terminé par une pomme perforée. Un filet d’eau continu, vertical, tombe dans la grande ouverture supérieure, pas dans le bec. À droite, fond végétal discret. Vue de trois quarts à hauteur d’objet, lumière naturelle. Ne remplacer l’arrosoir ni par un seau, ni par une bassine ni par un pot. Aucun personnage, texte, logo, coupe interne, cote ni flèche. Traitement photographique documentaire photoréaliste, mêmes tons crème, bleu-gris et vert doux, textures et lumière naturelles, sans effet publicitaire."},"bench-example-v2-bibliotheque-4b":{"id":"bench-example-v2-bibliotheque-4b","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-exemple-v2-bibliotheque","label":"Le plaisir de lire","caseTitle":"Le plaisir de lire","brief":"Illustration éditoriale 4:3, pour un manuel de collège. Bibliothèque lumineuse de La Réunion : deux silhouettes d’élèves vues de dos choisissent un livre près d’un fauteuil coloré. Un élève à gauche tient un livre, l’autre à droite lui montre le rayon. Bibliothèque vide de toute autre personne ou silhouette, sans reflet humain. Gouache mate, palette indigo et corail, point de vue à hauteur des élèves, premier plan dégagé. Aucun texte lisible, aucun logo ni visage identifiable."},"bench-example-v2-bibliotheque-9b":{"id":"bench-example-v2-bibliotheque-9b","model":"@cf/black-forest-labs/flux-2-klein-9b","kind":"illustration","group":"bench-exemple-v2-bibliotheque","label":"Le plaisir de lire","caseTitle":"Le plaisir de lire","brief":"Illustration éditoriale 4:3, pour un manuel de collège. Bibliothèque lumineuse de La Réunion : deux silhouettes d’élèves vues de dos choisissent un livre près d’un fauteuil coloré. Un élève à gauche tient un livre, l’autre à droite lui montre le rayon. Bibliothèque vide de toute autre personne ou silhouette, sans reflet humain. Gouache mate, palette indigo et corail, point de vue à hauteur des élèves, premier plan dégagé. Aucun texte lisible, aucun logo ni visage identifiable."},"bench-example-v2-eau-4b":{"id":"bench-example-v2-eau-4b","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-exemple-v2-eau","label":"L’eau et le relief réunionnais","caseTitle":"L’eau et le relief réunionnais","brief":"Paysage d’introduction au relief de La Réunion depuis le large, île volcanique tropicale de l’océan Indien. Vue oblique proche du niveau de la mer : eau ouverte au premier plan, côte au milieu, versants abrupts et ravines végétalisées à l’arrière. Une petite averse grise ne touche qu’un seul versant, le reste du ciel est clair. Gouache mate, turquoise et vert, horizontal 4:3. Cette scène est évocatrice et ne représente aucun site précis. Pas d’île ronde vue de dessus, pas de contour cartographique, de monument inventé, de flèche, de repère ni de texte."},"bench-example-v2-eau-9b":{"id":"bench-example-v2-eau-9b","model":"@cf/black-forest-labs/flux-2-klein-9b","kind":"illustration","group":"bench-exemple-v2-eau","label":"L’eau et le relief réunionnais","caseTitle":"L’eau et le relief réunionnais","brief":"Paysage d’introduction au relief de La Réunion depuis le large, île volcanique tropicale de l’océan Indien. Vue oblique proche du niveau de la mer : eau ouverte au premier plan, côte au milieu, versants abrupts et ravines végétalisées à l’arrière. Une petite averse grise ne touche qu’un seul versant, le reste du ciel est clair. Gouache mate, turquoise et vert, horizontal 4:3. Cette scène est évocatrice et ne représente aucun site précis. Pas d’île ronde vue de dessus, pas de contour cartographique, de monument inventé, de flèche, de repère ni de texte."},"bench-example-v2-robinet-4b":{"id":"bench-example-v2-robinet-4b","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-exemple-v2-robinet","label":"À quoi sert un robinet ?","caseTitle":"À quoi sert un robinet ?","brief":"Sujet impératif : un arrosoir de jardin reconnaissable, avec anse supérieure, ouverture sur le dessus et long bec latéral oblique terminé par une pomme perforée ; montrer ces éléments en entier dans la silhouette. À gauche, un robinet mural métallique. Un filet d’eau vertical continu tombe de sa sortie dans la grande ouverture supérieure de l’arrosoir, pas dans le bec : placer l’ouverture dans l’axe du jet. Vue de trois quarts à hauteur d’objet, fond jardin sobre et clair, lumière de jour, gouache mate de manuel de collège, horizontal 4:3. Ne substituer ni seau, ni bassine, ni pot. Sans texte, logos, flèches ni coupe interne."},"bench-example-v2-robinet-9b":{"id":"bench-example-v2-robinet-9b","model":"@cf/black-forest-labs/flux-2-klein-9b","kind":"illustration","group":"bench-exemple-v2-robinet","label":"À quoi sert un robinet ?","caseTitle":"À quoi sert un robinet ?","brief":"Sujet impératif : un arrosoir de jardin reconnaissable, avec anse supérieure, ouverture sur le dessus et long bec latéral oblique terminé par une pomme perforée ; montrer ces éléments en entier dans la silhouette. À gauche, un robinet mural métallique. Un filet d’eau vertical continu tombe de sa sortie dans la grande ouverture supérieure de l’arrosoir, pas dans le bec : placer l’ouverture dans l’axe du jet. Vue de trois quarts à hauteur d’objet, fond jardin sobre et clair, lumière de jour, gouache mate de manuel de collège, horizontal 4:3. Ne substituer ni seau, ni bassine, ni pot. Sans texte, logos, flèches ni coupe interne."},"bench-example-v2-veterinaire-4b":{"id":"bench-example-v2-veterinaire-4b","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-exemple-v2-veterinaire","label":"Dans les bottes d’une vétérinaire","caseTitle":"Dans les bottes d’une vétérinaire","brief":"Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable."},"bench-example-v2-veterinaire-9b":{"id":"bench-example-v2-veterinaire-9b","model":"@cf/black-forest-labs/flux-2-klein-9b","kind":"illustration","group":"bench-exemple-v2-veterinaire","label":"Dans les bottes d’une vétérinaire","caseTitle":"Dans les bottes d’une vétérinaire","brief":"Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable."},"bench-example-v2-robinet-4b-reprise":{"id":"bench-example-v2-robinet-4b-reprise","model":"@cf/black-forest-labs/flux-2-klein-4b","kind":"illustration","group":"bench-exemple-v2-robinet-solo","label":"À quoi sert un robinet ?","caseTitle":"À quoi sert un robinet ?","brief":"Sujet impératif : un arrosoir de jardin reconnaissable, avec anse supérieure, ouverture sur le dessus et long bec latéral oblique terminé par une pomme perforée ; montrer ces éléments en entier dans la silhouette. À gauche, un robinet mural métallique. Un filet d’eau vertical continu tombe de sa sortie dans la grande ouverture supérieure de l’arrosoir, pas dans le bec : placer l’ouverture dans l’axe du jet. Vue de trois quarts à hauteur d’objet, fond jardin sobre et clair, lumière de jour, gouache mate de manuel de collège, horizontal 4:3. Ne substituer ni seau, ni bassine, ni pot. Sans texte, logos, flèches ni coupe interne.","buttonLabel":"Générer le robinet V2 avec Klein 4B (1 image)"}};
+const klBenchGroups={"bench-plus-dialogue":["bench-plus-gemini-text","bench-plus-gpt-text","bench-plus-baseline-haiku"],"bench-plus-vision":["bench-plus-gpt-vision","bench-plus-baseline-vision"],"bench-plus-art":["bench-plus-klein-4b","bench-plus-klein-9b"],"bench-plus-asr":["bench-plus-nova"],"bench-style-v2-robinet":["bench-ed-style-v2-paint","bench-ed-style-v2-photo"],"bench-exemple-v2-bibliotheque":["bench-example-v2-bibliotheque-4b","bench-example-v2-bibliotheque-9b"],"bench-exemple-v2-eau":["bench-example-v2-eau-4b","bench-example-v2-eau-9b"],"bench-exemple-v2-robinet":["bench-example-v2-robinet-4b","bench-example-v2-robinet-9b"],"bench-exemple-v2-veterinaire":["bench-example-v2-veterinaire-4b","bench-example-v2-veterinaire-9b"],"bench-exemple-v2-robinet-solo":["bench-example-v2-robinet-4b-reprise"],"bench-full-texte": ["bench-full-haiku", "bench-full-sonnet", "bench-full-qwen"], "bench-full-vision": ["bench-full-vision-gemini", "bench-full-vision-qwen", "bench-full-moondream"], "bench-full-illustration": ["bench-full-schnell", "bench-full-klein"], "bench-full-voix": ["bench-full-kore", "bench-full-sulafat", "bench-full-vindemiatrix", "bench-full-achird", "bench-full-aura"], "bench-full-transcription": ["bench-full-whisper", "bench-full-nova"],"bench-r5-moondream":["bench-moondream-native-r5"],"bench-r4-art": ["bench-illustration-flux-schnell-r4", "bench-illustration-flux-klein-r4"], "bench-r4-native": ["bench-moondream-native-r4", "bench-whisper-native-r4", "bench-nova-native-r4"], "bench-r4-qwen": ["bench-qwen-budget-r4"],
+ "bench-voix-fr-variantes":["bench-sample-sulafat", "bench-sample-vindemiatrix", "bench-sample-achird"],
+ "bench-r3-art": ["bench-illustration-flux-schnell-r3", "bench-illustration-flux-klein-r3"], "bench-r3-native": ["bench-voice-aura-native-r3", "bench-moondream-native-r3"], "bench-r3-transcription": ["bench-whisper-native-r3", "bench-nova-native-r3"], "bench-r3-qwen": ["bench-qwen-budget-r3"],
+ "bench-texte":["bench-texte-haiku","bench-texte-sonnet","bench-texte-qwen"],
+ "bench-texte-corrige":["bench-texte-haiku-r2","bench-texte-sonnet-r2","bench-texte-qwen-r2"],
+ "bench-vision":["bench-vision-qwen","bench-vision-gemini","bench-vision-moondream"],
+ "bench-illustration":["bench-illustration-flux-schnell","bench-illustration-flux-klein"],
+ "bench-lecture":["bench-voix-fr-gemini","bench-voix-aura-en"],
+ "bench-voix-direct":["bench-voix-fr-direct"],
+ "bench-transcription":["bench-transcription-whisper","bench-transcription-nova"]
+};
+const klBenchTargets={"bench-plus-gemini-text":"google/gemini-3.1-flash-lite","bench-plus-gpt-text":"openai/gpt-5.4-mini","bench-plus-baseline-haiku":"anthropic/claude-haiku-5.5","bench-plus-gpt-vision":"openai/gpt-5.4-mini","bench-plus-baseline-vision":"google/gemini-3.1-flash-lite","bench-plus-klein-4b":"@cf/black-forest-labs/flux-2-klein-4b","bench-plus-klein-9b":"@cf/black-forest-labs/flux-2-klein-9b","bench-plus-nova":"@cf/deepgram/nova-3","bench-ed-style-v2-paint":"@cf/black-forest-labs/flux-2-klein-4b","bench-ed-style-v2-photo":"@cf/black-forest-labs/flux-2-klein-4b","bench-example-v2-bibliotheque-4b":"@cf/black-forest-labs/flux-2-klein-4b","bench-example-v2-bibliotheque-9b":"@cf/black-forest-labs/flux-2-klein-9b","bench-example-v2-eau-4b":"@cf/black-forest-labs/flux-2-klein-4b","bench-example-v2-eau-9b":"@cf/black-forest-labs/flux-2-klein-9b","bench-example-v2-robinet-4b":"@cf/black-forest-labs/flux-2-klein-4b","bench-example-v2-robinet-9b":"@cf/black-forest-labs/flux-2-klein-9b","bench-example-v2-veterinaire-4b":"@cf/black-forest-labs/flux-2-klein-4b","bench-example-v2-veterinaire-9b":"@cf/black-forest-labs/flux-2-klein-9b","bench-example-v2-robinet-4b-reprise":"@cf/black-forest-labs/flux-2-klein-4b","bench-moondream-native-r5":"@cf/moondream/moondream3.1-9B-A2B","bench-illustration-flux-schnell-r4": "@cf/black-forest-labs/flux-1-schnell", "bench-illustration-flux-klein-r4": "@cf/black-forest-labs/flux-2-klein-4b", "bench-moondream-native-r4": "@cf/moondream/moondream3.1-9B-A2B", "bench-whisper-native-r4": "@cf/openai/whisper-large-v3-turbo", "bench-nova-native-r4": "@cf/deepgram/nova-3", "bench-qwen-budget-r4": "@cf/qwen/qwen3.8-27b",
+ "bench-sample-sulafat": "google/gemini-3.1-flash-tts", "bench-sample-vindemiatrix": "google/gemini-3.1-flash-tts", "bench-sample-achird": "google/gemini-3.1-flash-tts",
+ "bench-illustration-flux-schnell-r3": "@cf/black-forest-labs/flux-1-schnell", "bench-illustration-flux-klein-r3": "@cf/black-forest-labs/flux-2-klein-4b", "bench-voice-aura-native-r3": "@cf/deepgram/aura-2-en", "bench-moondream-native-r3": "@cf/moondream/moondream3.1-9B-A2B", "bench-whisper-native-r3": "@cf/openai/whisper-large-v3-turbo", "bench-nova-native-r3": "@cf/deepgram/nova-3", "bench-qwen-budget-r3": "@cf/qwen/qwen3.8-27b",
+ "bench-texte-haiku":"anthropic/claude-haiku-5.5","bench-texte-sonnet":"anthropic/claude-sonnet-5.5","bench-texte-qwen":"@cf/qwen/qwen3.8-27b",
+ "bench-texte-haiku-r2":"anthropic/claude-haiku-5.5","bench-texte-sonnet-r2":"anthropic/claude-sonnet-5.5","bench-texte-qwen-r2":"@cf/qwen/qwen3.8-27b",
+ "bench-vision-qwen":"@cf/qwen/qwen3.8-27b","bench-vision-gemini":"google/gemini-3.1-flash-lite","bench-vision-moondream":"@cf/moondream/moondream3.1-9B-A2B",
+ "bench-illustration-flux-schnell":"@cf/black-forest-labs/flux-1-schnell","bench-illustration-flux-klein":"@cf/black-forest-labs/flux-2-klein-4b",
+ "bench-voix-fr-gemini":"google/gemini-3.1-flash-tts","bench-voix-aura-en":"@cf/deepgram/aura-2-en",
+ "bench-voix-fr-direct":"google/gemini-3.1-flash-tts","bench-transcription-whisper":"@cf/openai/whisper-large-v3-turbo","bench-transcription-nova":"@cf/deepgram/nova-3"
+};
+for(const [k,v] of Object.entries(klBenchFull))klBenchTargets[k]=klBenchTargets[v];
+const klBenchModes={"bench-plus-dialogue":"texte","bench-plus-vision":"vision","bench-plus-art":"illustration","bench-plus-asr":"transcription","bench-style-v2-robinet":"illustration","bench-exemple-v2-bibliotheque":"illustration","bench-exemple-v2-eau":"illustration","bench-exemple-v2-robinet":"illustration","bench-exemple-v2-veterinaire":"illustration","bench-exemple-v2-robinet-solo":"illustration","bench-full-texte": "texte", "bench-full-vision": "vision", "bench-full-illustration": "illustration", "bench-full-voix": "voix", "bench-full-transcription": "transcription","bench-r5-moondream":"vision","bench-r4-art": "illustration", "bench-r4-native": "native-mix", "bench-r4-qwen": "texte","bench-voix-fr-variantes":"voix","bench-r3-art": "illustration", "bench-r3-native": "native", "bench-r3-transcription": "transcription", "bench-r3-qwen": "texte","bench-texte":"texte","bench-texte-corrige":"texte","bench-vision":"vision","bench-illustration":"illustration","bench-lecture":"voix","bench-voix-direct":"voix","bench-transcription":"transcription"};
+function klBenchB64(buf){let s="";for(let i=0;i<buf.length;i+=12000)s+=String.fromCharCode(...buf.slice(i,i+12000));return btoa(s);}
+function klBenchBytes(s){return Uint8Array.from(atob(s),x=>x.charCodeAt(0));}
+function klBenchTextResult(src){
+ const r=src?.result??src;
+ if(typeof r==="string")return r;
+ if(typeof r?.response==="string")return r.response;
+ if(typeof r?.answer==="string")return r.answer;
+ if(typeof r?.response?.answer==="string")return r.response.answer;
+ if(typeof r?.output?.answer==="string")return r.output.answer;
+ if(typeof r?.text==="string")return r.text;
+ if(typeof r?.transcript==="string")return r.transcript;
+ if(typeof r?.choices?.[0]?.message?.content==="string")return r.choices[0].message.content;
+ if(Array.isArray(r?.content))return r.content.filter(x=>["text","output_text"].includes(x.type)).map(x=>x.text).join("\n");
+ if(Array.isArray(r?.choices?.[0]?.message?.content))return r.choices[0].message.content.filter(x=>["text","output_text"].includes(x.type)).map(x=>x.text).join("\n");
+ if(typeof r?.output_text==="string")return r.output_text;
+ if(Array.isArray(r?.output))return r.output.flatMap(x=>x?.content||[]).filter(x=>typeof x?.text==="string").map(x=>x.text).join("\n");
+ if(r?.candidates?.[0]?.content?.parts)return r.candidates[0].content.parts.map(x=>x.text||"").join("\n");
+ const alt=r?.results?.channels?.[0]?.alternatives?.[0]?.transcript??r?.channels?.[0]?.alternatives?.[0]?.transcript;
+ return typeof alt==="string"?alt:"";
+}
+function klBenchFileType(b,mode){
+ const a=(i,n)=>String.fromCharCode(...b.slice(i,i+n));
+ if(mode==="illustration"){if(b[0]===137&&a(1,3)==="PNG")return "image/png";if(b[0]===255&&b[1]===216)return "image/jpeg";if(a(0,4)==="RIFF"&&a(8,4)==="WEBP")return "image/webp";}
+ if(mode==="voix"){if(a(0,4)==="RIFF"&&a(8,4)==="WAVE")return "audio/wav";if(a(0,3)==="ID3"||b[0]===255&&(b[1]&224)===224)return "audio/mpeg";}
+ return null;
+}
+async function klBenchMedia(raw,mode,name){
+ if(raw instanceof ReadableStream)return klBenchMedia(new Response(raw,{headers:{"content-type":mode==="voix"?"audio/mpeg":"image/png"}}),mode,name);
+ if(raw instanceof Response){
+  if(!raw.ok)throw Error("fournisseur-non-ok");
+  let type=(raw.headers.get("content-type")||"").split(";")[0];
+  if(type==="application/json")return klBenchMedia(await raw.json(),mode,name);
+  const bytes=new Uint8Array(await raw.arrayBuffer());
+  if(!/^image\/(png|jpeg|webp)$|^audio\/(mpeg|wav|x-wav|l16)$/.test(type))type=klBenchFileType(bytes,mode);
+  if(!type)throw Error("format-media");
+  if(bytes.length<20||bytes.length>1350000)throw Error("taille-media");
+  return {type,data:klBenchB64(bytes),bytes:bytes.length};
+ }
+ const r=raw?.result??raw;if(r instanceof ReadableStream||r instanceof Response)return klBenchMedia(r,mode,name);const v=r?.audio||r?.image||r?.audio_base64||r?.image_base64||r?.data?.[0]?.b64_json;
+ if(typeof v!=="string"||v.length<20||v.length>1800000)throw Error("sortie-media-incompatible");
+ const q=v.match(/^data:(image\/(?:png|jpeg|webp)|audio\/(?:mpeg|wav|x-wav|l16))(?:;[^,;]+)*;base64,([A-Za-z0-9+/]+={0,2})$/i);
+ if(!q&&!/^[A-Za-z0-9+/]+={0,2}$/.test(v))throw Error("sortie-media-incompatible");
+ const b=klBenchBytes(q?q[2]:v);
+ const format=q?q[1]:klBenchFileType(b,mode);if(!format)throw Error("format-media");
+ if(format==="audio/l16"){const w=klLiaVoiceWav(v);return {type:"audio/wav",data:klBenchB64(w),bytes:w.length};}
+ return {type:format,data:q?q[2]:v,bytes:b.length};
+}
+function klBenchJson(text){
+ for(const i of [text.indexOf("{"),text.lastIndexOf("\n{")+1]){
+  const j=text.lastIndexOf("}");
+  if(i>=0&&j>i)try{return JSON.parse(text.slice(i,j+1));}catch{}
+ }return null;
+}
+function klBenchScore(mode,text){
+ if(mode!=="texte"&&mode!=="vision")return {score:null,reason:"Écoute, transcription ou rendu à relire."};
+ const j=klBenchJson(text);if(!j)return {score:0,reason:"JSON absent ou illisible."};
+ const valeurs=j.valeurs??j;const fields=[["A",valeurs?.A===2],["B",valeurs?.B===5],["C",valeurs?.C===3],["total",j.total===10],["premier",j.premier==="B"]];
+ if(mode==="texte")fields.push(["écart",j.ecart===3],["unité",typeof j.unite==="string"&&/^livres?$/i.test(j.unite)]);
+ return {score:Math.round(100*fields.filter(([,ok])=>ok).length/fields.length),reason:fields.map(([n,ok])=>n+" : "+(ok?"OK":"écart")).join(" · ")+(j.valeurs?"":" · Schéma JSON différent")};
+}
+const klBenchFrenchVoices=Object.freeze({"bench-sample-sulafat": "Sulafat", "bench-sample-vindemiatrix": "Vindemiatrix", "bench-sample-achird": "Achird"});
+const klBenchNativeR3=Object.freeze({"bench-moondream-native-r5":"bench-vision-moondream","bench-illustration-flux-schnell-r4": "bench-illustration-flux-schnell", "bench-illustration-flux-klein-r4": "bench-illustration-flux-klein", "bench-moondream-native-r4": "bench-vision-moondream", "bench-whisper-native-r4": "bench-transcription-whisper", "bench-nova-native-r4": "bench-transcription-nova",
+ "bench-sample-sulafat": "bench-voix-fr-gemini", "bench-sample-vindemiatrix": "bench-voix-fr-gemini", "bench-sample-achird": "bench-voix-fr-gemini",
+ "bench-illustration-flux-schnell-r3":"bench-illustration-flux-schnell",
+ "bench-illustration-flux-klein-r3":"bench-illustration-flux-klein",
+ "bench-voice-aura-native-r3":"bench-voix-aura-en",
+ "bench-moondream-native-r3":"bench-vision-moondream",
+ "bench-whisper-native-r3":"bench-transcription-whisper",
+ "bench-nova-native-r3":"bench-transcription-nova"
+});
+function klBenchQwenTruncated(r){return r?.status==="echec"&&r?.reason==="sortie-vide-ou-protocole";}
+async function klBenchInput(envId,mode,env) {
+ const id=envId;
+ if(Object.hasOwn(klBenchPlus,id)){const c=klBenchPlus[id];if(c.brief&&c.kind==="illustration"){const form=new FormData();form.set("prompt",c.brief);form.set("width","640");form.set("height","480");form.set("seed","217");const res=new Response(form);return {multipart:{body:res.body,contentType:res.headers.get("content-type")}};}return klBenchInput(c.input,mode,env);}
+ if(Object.hasOwn(klBenchFull,id)){
+  if(mode==="texte")return {messages:[{role:"user",content:"Réponds uniquement en JSON compact : A a lu 2 livres, B 5, C 3. Donne valeurs {A,B,C}, total, premier, ecart entre premier et dernier, unite et une courte explication en français (clé explication)."}],max_tokens:1800};
+  return klBenchInput(klBenchFull[id],mode,env);
+ }
+ if(Object.hasOwn(klBenchFrenchVoices,id))return {text:klBenchVoix,voice:klBenchFrenchVoices[id]};
+ if(id==="bench-illustration-flux-schnell-r4")return {prompt:klBenchArt,steps:4};
+ if(id==="bench-illustration-flux-schnell-r3")return {prompt:klBenchArt,steps:4,seed:217};
+ if(/^bench-illustration-flux-klein-r[34]$/.test(id)){const f=new FormData();f.set("prompt",klBenchArt);f.set("width","640");f.set("height","480");f.set("seed","217");const res=new Response(f);return {multipart:{body:res.body,contentType:res.headers.get("content-type")}};}
+ if(id==="bench-voice-aura-native-r3")return {text:"The reading groups opened two, five and three books. Together they read ten books. Which group read the most?",encoding:"mp3"};
+ if(/^bench-moondream-native-r[45]$/.test(id))return {image:"data:image/png;base64,"+klBenchGraph,prompt:klBenchVision,max_tokens:240};
+ if(id==="bench-moondream-native-r3")return {image:Array.from(klBenchBytes(klBenchGraph)),prompt:klBenchVision,max_tokens:240};
+ if(/^bench-(?:whisper|nova)-native-r[34]$/.test(id)){
+  const row=await env.DB.prepare("SELECT media FROM maquette_recette_ai_bench WHERE id='bench-voix-fr-direct' AND etat='ok'").first();if(!row?.media)throw Error("audio-fr-absent");
+  const m=JSON.parse(row.media);if(m.type!=="audio/wav"||m.data.length>1150000)throw Error("audio-fr-absent");
+  if(id.startsWith("bench-whisper-native-"))return {audio:m.data,language:"fr",task:"transcribe"};
+  return {audio:{body:new Response(klBenchBytes(m.data)).body,contentType:"audio/wav"},language:"fr",smart_format:true};
+ }
+ if(/^bench-qwen-budget-r[34]$/.test(id)){
+  const witness=await env.DB.prepare("SELECT rapport FROM maquette_recette_ai_bench WHERE id='bench-texte-qwen-r2'").first();
+  if(!witness?.rapport||!klBenchQwenTruncated(JSON.parse(witness.rapport)))throw Error("preuve-troncature-absente");
+  return {messages:[{role:"user",content:"Réponds uniquement en JSON compact : A a lu 2 livres, B 5, C 3. Donne valeurs {A,B,C}, total, premier, ecart entre premier et dernier, unite et une courte explication en français (clé explication)."}],max_tokens:1800};
+ }
+ return klBenchInputLegacy(id,mode,env);
+}
+async function klBenchInputLegacy(id,mode,env){
+ if(mode==="texte")return {messages:[{role:"user",content:id.endsWith("-r2")?"Réponds uniquement en JSON compact : A a lu 2 livres, B 5, C 3. Donne valeurs {A,B,C}, total, premier, ecart entre premier et dernier, unite et une courte explication en français (clé explication).":klBenchText}],max_tokens:id.endsWith("-r2")?900:450};
+ if(mode==="vision"){
+  return id.endsWith("moondream")?{image:klBenchGraph,prompt:klBenchVision,max_tokens:240}:{messages:[{role:"user",content:[{type:"text",text:klBenchVision},{type:"image_url",image_url:{url:"data:image/png;base64,"+klBenchGraph}}]}],max_tokens:240};
+ }
+ if(mode==="illustration")return {prompt:klBenchArt,steps:id.endsWith("schnell")?4:6};
+ if(mode==="voix")return id.endsWith("aura-en")?{text:"The reading groups opened two, five and three books. Together they read ten books. Which group read the most?",encoding:"mp3"}:{text:klBenchVoix,voice:"Kore"};
+ const r=await env.DB.prepare("SELECT media FROM maquette_recette_ai_bench WHERE id IN ('bench-voix-fr-gemini','bench-voix-fr-direct') AND etat='ok'").first();
+ if(!r?.media)throw Error("audio-fr-absent");
+ const m=JSON.parse(r.media);
+ return id.endsWith("whisper")?{audio:m.data,language:"fr",task:"transcribe"}:{audio:m.data,language:"fr",smart_format:true};
+}
+async function klBenchRun(env,id,mode){
+ const plus=Object.hasOwn(klBenchPlus,id)?klBenchPlus[id]:null;
+ const baseline=klBenchFull[id]||id,isFull=Object.hasOwn(klBenchFull,id),fullAlias=klBenchFullAliases[id],providerNativeDirect=Boolean(plus&&!plus.alias)||baseline==="bench-illustration-flux-klein-r4"||baseline==="bench-nova-native-r4";
+ const begin=Date.now(); let state="echec",meta={},media=null,usage={};
+ if(mode==="native-mix")mode=id.startsWith("bench-moondream")?"vision":"transcription";
+ if(mode==="native")mode=id==="bench-voice-aura-native-r3"?"voix":"vision";
+ try{
+  const args=await klBenchInput(id,mode,env);
+  const alias=plus?(plus.alias||plus.model):isFull?(fullAlias||klBenchTargets[id]):id==="bench-voix-fr-direct"||Object.hasOwn(klBenchNativeR3,id)?klBenchTargets[id]:/^bench-qwen-budget-r[34]$/.test(id)?"custom/bench-texte-qwen":"custom/"+id.replace(/-r2$/,"");
+  const raw=providerNativeDirect?await env.LIA_REAL_AI.run(alias,args):await env.LIA_REAL_AI.run(alias,args,{gateway:{id:klBenchGw,skipCache:true,collectLog:true},extraHeaders:{"cf-aig-max-attempts":"1","cf-aig-skip-cache":"true","cf-aig-collect-log-payload":"false","cf-aig-metadata":JSON.stringify({benchmark:plus?"preprod-benchmark-candidats-v1":isFull?klBenchFullCampaign:klBenchId,cas:id})}});
+  const out=raw instanceof Response&&["texte","vision","transcription"].includes(mode)?await raw.json():raw;
+  const r=out?.result??out;usage=r?.usage??out?.usage??{};const gm=out?.gatewayMetadata??r?.gatewayMetadata??{};
+  if(mode==="voix"||mode==="illustration")media=await klBenchMedia(out,mode,id);
+  const text=media?null:klBenchTextResult(out).slice(0,6000);
+  if(!media&&!text?.trim())throw Error("sortie-vide-ou-protocole");
+
+  meta={text,modelActual:typeof (r?.model??out?.model)==="string"?String(r?.model??out?.model).slice(0,100):null,keySource:["Unified","WorkersAI","BYOK"].includes(gm?.keySource)?gm.keySource:null,units:{input:usage?.input_tokens??usage?.prompt_tokens??null,output:usage?.output_tokens??usage?.completion_tokens??null},...klBenchScore(mode,text||"")};
+  state="ok";
+ }catch(e){const detail=String(e?.message||"");meta={reason:/sortie-|format-media|taille-media|audio-fr-absent/.test(detail)?detail: /429|rate|quota/i.test(detail)?"quota-ou-limite":/not found|no available|alias|routing/i.test(detail)?"alias-ou-protocole":/401|403|402|billing/i.test(detail)?"autorisation-ou-facturation":"appel-non-confirme",code:detail.match(/\b(4\d{2}|5\d{2}|7\d{3})\b/)?.[1]||null};}
+ const payload=JSON.stringify({id,voice:klBenchFrenchVoices[baseline]||(id==="bench-full-kore"?"Kore":undefined),route:plus?(plus.alias?"alias-cloudflare":"workers-ai-direct"):isFull?(providerNativeDirect?"workers-ai-direct":fullAlias?"alias-cloudflare":"native"):id==="bench-illustration-flux-klein-r4"||id==="bench-nova-native-r4"?"workers-ai-direct":Object.hasOwn(klBenchNativeR3,id)?"native":/^bench-qwen-budget-r[34]$/.test(id)?"alias-cloudflare":undefined,logicalAlias:klBenchNativeR3[id],maxTokens:(isFull||plus)&&mode==="texte"||/^bench-qwen-budget-r[34]$/.test(id)?1800:undefined,alias:plus?(plus.alias||plus.model):isFull?(fullAlias||klBenchTargets[id]):id==="bench-voix-fr-direct"?"Sans alias (contrôle direct)":Object.hasOwn(klBenchNativeR3,id)?"KermicLab / "+klBenchNativeR3[id]:/^bench-qwen-budget-r[34]$/.test(id)?"custom/bench-texte-qwen":"custom/"+id.replace(/-r2$/,""),expected:klBenchTargets[id],modality:mode,status:state,ms:Date.now()-begin,...meta});
+ await env.DB.prepare("UPDATE maquette_recette_ai_bench SET etat=?,rapport=?,media=? WHERE id=? AND etat='en-cours'").bind(state,payload,media?JSON.stringify(media):null,id).run();
+ return [id,state,meta.reason||""];
+}
+async function klBenchAdminRun(env,act){
+ if(!Object.hasOwn(klBenchGroups,act)||typeof env.LIA_REAL_AI?.run!=="function")return klCpnReceipt("Benchmark indisponible","",409);
+ if(act==="bench-transcription"&&!await env.DB.prepare("SELECT id FROM maquette_recette_ai_bench WHERE id IN ('bench-voix-fr-gemini','bench-voix-fr-direct') AND etat='ok'").first())return klCpnReceipt("Audio français requis","",409);
+ const reserved=[];
+ for(const id of klBenchGroups[act]){
+  const v=await env.DB.prepare("INSERT INTO maquette_recette_ai_bench(id,etat,cree) VALUES(?,'en-cours',?) ON CONFLICT(id) DO NOTHING").bind(id,Date.now()).run();
+  if(v.meta?.changes===1)reserved.push(id);
+ }
+ const done=await Promise.all(reserved.map(id=>klBenchRun(env,id,klBenchModes[act])));
+ return klCpnReceipt("Benchmark IA · préproduction",adminRecetteTable(["Cas","Statut","Contrôle"],done)+'<p><a href="/admin/?vue=harness">Retour au benchmark IA</a></p>');
+}
+async function klBenchAdminCard(env){
+ const all=(await env.DB.prepare("SELECT id,etat,rapport FROM maquette_recette_ai_bench ORDER BY id").all()).results||[];
+ const done=new Set(all.map(x=>x.id)),labels={"bench-plus-dialogue":"Comparer les candidats texte","bench-plus-vision":"Comparer les candidats vision","bench-plus-art":"Comparer Klein 4B et 9B","bench-plus-asr":"Rejouer Nova avec le témoin français","bench-style-v2-robinet":"Comparer la gouache et le photoréalisme","bench-exemple-v2-bibliotheque":"Comparer 4B et 9B : Le plaisir de lire","bench-exemple-v2-eau":"Comparer 4B et 9B : L’eau et le relief réunionnais","bench-exemple-v2-robinet":"Comparer 4B et 9B : À quoi sert un robinet ?","bench-exemple-v2-veterinaire":"Comparer 4B et 9B : Dans les bottes d’une vétérinaire","bench-exemple-v2-robinet-solo":"Générer le robinet V2 avec Klein 4B (1 image)","bench-full-texte": "Campagne complète : texte", "bench-full-vision": "Campagne complète : vision", "bench-full-illustration": "Campagne complète : illustrations", "bench-full-voix": "Campagne complète : voix", "bench-full-transcription": "Campagne complète : transcription","bench-r5-moondream":"Valider le décodage Moondream","bench-r4-art": "Rejouer les illustrations FLUX corrigées", "bench-r4-native": "Rejouer les routes natives corrigées", "bench-r4-qwen": "Rejouer Qwen à 1 800 jetons après quota","bench-voix-fr-variantes":"Générer Sulafat, Vindemiatrix et Achird","bench-r3-art": "Tester les deux illustrations FLUX", "bench-r3-native": "Valider Aura et Moondream en route native", "bench-r3-transcription": "Rejouer Whisper et Nova en route native", "bench-r3-qwen": "Rejouer Qwen à 1 800 jetons","bench-texte":"Lancer le lot texte","bench-texte-corrige":"Rejouer les trois modèles texte (900 jetons)","bench-vision":"Lancer le lot lecture d’image","bench-illustration":"Lancer le lot illustration","bench-lecture":"Lancer le lot lecture vocale","bench-voix-direct":"Tester Gemini en direct","bench-transcription":"Lancer le lot transcription"};
+ const availableForms=(prefix)=>Object.entries(klBenchGroups).filter(([a,r])=>a.startsWith(prefix)&&r.some(x=>!done.has(x))&&!["bench-illustration","bench-r3-art","bench-r3-native","bench-r3-transcription","bench-r3-qwen"].includes(a)&&(a!=="bench-transcription"||all.some(q=>["bench-voix-fr-gemini","bench-voix-fr-direct"].includes(q.id)&&q.etat==="ok"))).map(([a])=>'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="'+a+'"><button>'+labels[a]+'</button></form>').join("");
+ const verdict=q=>{try{const r=JSON.parse(q.rapport);if(q.etat==="en-cours")return ["Résultat non reçu","—"];if(q.etat==="ok"&&r.modality==="voix")return ["Audio généré","Route native sur la passerelle dédiée"];if(q.etat==="ok"&&r.modality==="vision"&&!r.route)return ["Contenu exact, format non conforme","Vérification humaine : A = 2, B = 5, C = 3, total = 10, groupe B"];if(q.id==="bench-texte-haiku"&&q.etat==="ok")return ["Réponse partielle","Premier essai : plafond de 450 jetons consommé"];if(q.etat==="ok")return [r.modality==="illustration"?"Illustration générée":"Réponse exploitable",r.reason||""];if(r.code==="7003")return ["Alias non résolu","Cloudflare 7003"];if(r.reason==="sortie-vide-ou-protocole")return ["Sortie inexploitable","Aucun texte visible utilisable"];return ["Échec technique","Consulter les traces agrégées"];}catch{return ["Résultat non reçu","—"];}};
+ const byId=new Map(all.map(q=>[q.id,q.etat]));
+ const rec=byId.get("bench-texte-haiku-r2")==="ok"&&byId.get("bench-texte-sonnet-r2")==="ok"&&byId.get("bench-voix-fr-direct")==="ok"?adminRecetteCard("Configuration recommandée · benchmark du 7 décembre",adminRecetteTable(["Usage","Choix","Justification"],[
+ ["Dialogue de Lia et avis courts","Haiku 5.5 par défaut","Tour texte corrigé : 7/7 au barème, JSON conforme ; 0,0001884 USD consigné."],
+ ["Résumé demandé ou synthèse complexe","Sonnet 5.5, pas de bascule automatique","7/7 sur le contenu, schéma à normaliser ; 0,001218 USD consigné, soit 6,5 fois Haiku sur cet exemple. Valider sur des fils longs."],
+ ["Graphiques fournis par l’utilisateur","Gemini Flash-Lite en pilote","5/5 sur les faits à lire, comme Qwen, pour environ la moitié du coût. Formats à normaliser."],
+ ["Lecture en français","Gemini Flash TTS en direct, sur action explicite","WAV généré sur la passerelle dédiée et canal unifié ; l’alias vocal échoue encore."],
+ ["Transcription et illustration","Routes natives, validation humaine avant activation","Les deux modèles FLUX ont livré une image, Whisper et Nova ont rendu du texte. Les formats natifs restent distincts des alias Cloudflare ; relire le contenu et garder les contrôles de droits existants."]
+ ])+'<p>Recommandation, pas un changement de modèles ou de quotas. Comparer plusieurs scénarios pédagogiques et les coûts par réponse exploitable avant généralisation.</p>'):"";
+ const forms=availableForms("bench-full-");
+ const full=all.filter(q=>q.id.startsWith("bench-full-"));
+ const exportLinks=Object.entries(klBenchExports).filter(([k,a])=>k.startsWith("complet-")&&full.some(q=>q.id===a[0]&&q.etat==="ok")).map(([k,a])=>'<a href="/admin/?vue=harness&amp;echantillon='+k+'">'+adminRecetteEsc(a[2])+'</a>').join(" · ");
+ const fullCard=adminRecetteCard("Campagne complète · corpus synthétique",'<p>15 cas : dialogues, lecture d’image, illustrations, voix et transcription. Même consigne à l’intérieur de chaque comparatif. Aucun appel au chargement de la page.</p>'+forms+(exportLinks?('<p>Téléchargements : '+exportLinks+'</p>'):"")+adminRecetteTable(["Cas","Verdict du Worker","Contrôle"],full.map(x=>[x.id,...verdict(x)])));
+ const exemples=typeof klBenchExampleCard==="function"?klBenchExampleCard(all,availableForms("bench-exemple-"),verdict):"";
+ const styles=typeof klBenchStyleCard==="function"?klBenchStyleCard(all,availableForms("bench-style-"),verdict):"";
+ const plusCard=adminRecetteCard("Candidats et routes natives · Benchmark IA",'<p>Ouverture sans inférence. Les boutons sont réservés aux opérateurs de recette. Les coûts seront relevés après exécution. Le catalogue Cloudflare peut afficher un alias non compatible avec les entrées natives multipart ou audio : on ne le mélange pas avec le verdict du Worker.</p>'+availableForms("bench-plus-")+adminRecetteTable(["Candidat","Alias enregistré ou référence","Route exécutée","État"],Object.values(klBenchPlus).filter(c=>!c.caseTitle).map(c=>{const prev=all.find(q=>q.id===c.id);return [c.label,c.alias||c.registryAlias||"Sans alias Cloudflare",c.alias?"Alias Cloudflare":"Workers AI direct · "+c.model,prev?verdict(prev)[0]:"À benchmarker"]})));
+ return fullCard+plusCard+exemples+styles+rec+adminRecetteCard("Benchmark IA · passerelle de préprod",'<p>Pour les formats natifs, le nom fonctionnel KermicLab conserve le même modèle et appelle explicitement sa route native sur la passerelle ; il ne valide pas un alias Cloudflare custom/*. Le statut du Worker ne remplace pas celui du fournisseur : un appel accepté peut produire une sortie inexploitable. Les résultats d’un alias et du contrôle direct restent séparés.</p><p>La recette utilise exclusivement des consignes, images et voix fictives. Chaque alias ne peut être demandé qu’une fois dans ce run.</p>'+adminRecetteTable(["Cas","Verdict du Worker","Contrôle"],all.map(x=>[x.id,...verdict(x)])));
+}
+
+function klBenchAliasLabel(id){if(Object.hasOwn(klBenchPlus,id))return klBenchPlus[id].alias||klBenchPlus[id].model+" · Workers AI direct";if(Object.hasOwn(klBenchFull,id))return klBenchFullAliases[id]||klBenchTargets[id]+" · natif";return Object.hasOwn(klBenchNativeR3,id)?"KermicLab / "+klBenchNativeR3[id]+(id==="bench-illustration-flux-klein-r4"||id==="bench-nova-native-r4"?" · Workers AI direct":" · natif"):/^bench-qwen-budget-r[34]$/.test(id)?"custom/bench-texte-qwen":"custom/"+id.replace(/-r2$/,"");}
+const klBenchExports=Object.freeze({"complet-schnell": ["bench-full-schnell", "image/jpeg", "recette-complete-flux-schnell.jpg"], "complet-klein": ["bench-full-klein", "image/jpeg", "recette-complete-flux-klein.jpg"], "complet-kore": ["bench-full-kore", "audio/wav", "recette-complete-kore.wav"], "complet-sulafat": ["bench-full-sulafat", "audio/wav", "recette-complete-sulafat.wav"], "complet-vindemiatrix": ["bench-full-vindemiatrix", "audio/wav", "recette-complete-vindemiatrix.wav"], "complet-achird": ["bench-full-achird", "audio/wav", "recette-complete-achird.wav"],
+ sulafat:["bench-sample-sulafat","audio/wav","lia-sulafat.wav"],
+ vindemiatrix:["bench-sample-vindemiatrix","audio/wav","lia-vindemiatrix.wav"],
+ achird:["bench-sample-achird","audio/wav","lia-achird.wav"],
+ schnell:["bench-illustration-flux-schnell-r4","image/jpeg","flux-1-schnell.jpg"],
+ klein:["bench-illustration-flux-klein-r4","image/jpeg","flux-2-klein.jpg"]
+});
+async function klBenchReadExport(req,env,url){
+ const name=url.searchParams.get("echantillon");
+ if(typeof name!=="string"||!(/^[a-z0-9-]{1,60}$/.test(name))||url.searchParams.getAll("echantillon").length!==1||url.searchParams.getAll("vue").length!==1)return new Response(null,{status:404});
+ const base=Object.hasOwn(klBenchExports,name)?klBenchExports[name]:null;
+ const extra=typeof klBenchPlus!=="undefined"&&Object.hasOwn(klBenchPlus,name)&&klBenchPlus[name].kind==="illustration"?klBenchPlus[name]:null;
+ if(!base&&!extra)return new Response(null,{status:404});
+ const [id,expectedMime,file]=base||[extra.id,null,extra.id];
+ const res=await env.DB.prepare("SELECT media FROM maquette_recette_ai_bench WHERE id=? AND etat='ok'").bind(id).first();
+ if(!res?.media)return new Response(null,{status:404});
+ let m;try{m=JSON.parse(res.media);}catch{return new Response(null,{status:503});}
+ const mime=expectedMime||m.type;const suffix={"image/jpeg":".jpg","image/png":".png","image/webp":".webp"}[mime];
+ if((!expectedMime&&!suffix)||m.type!==mime||typeof m.data!=="string"||m.data.length>1800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(m.data))return new Response(null,{status:503});
+ const bytes=klBenchBytes(m.data);
+ if(klBenchFileType(bytes,mime==="audio/wav"?"voix":"illustration")!==mime)return new Response(null,{status:503});
+ return new Response(req.method==="HEAD"?null:bytes,{headers:{"content-type":mime,"content-length":String(bytes.length),"content-disposition":'attachment; filename="'+file+(expectedMime?'':suffix)+'"',"cache-control":"private,no-store","x-content-type-options":"nosniff","x-robots-tag":"noindex, nofollow"}});
+}
+
+const klBenchPrepSkills=[{"id":"schema-notion","action":"voir-schema","trigger":"Expliquer une relation ou des étapes par un schéma.","local":true,"fallback":"Étapes numérotées."},{"id":"graphique-donnees","action":"voir-graphique","trigger":"Tracer ou comparer des valeurs présentes dans l’exercice.","local":true,"fallback":"Tableau et phrase de comparaison."},{"id":"illustration-pedagogique","action":"generer-illustration","trigger":"Créer une illustration destinée à illustrer une idée, pas à servir de preuve.","local":false,"fallback":"Schéma de l’exercice ou illustration du catalogue si disponible."},{"id":"lecture-image","action":"analyser-image","trigger":"Décrire une image déjà fournie par l’utilisateur, sans en inférer plus que les éléments lisibles.","local":false,"fallback":"Demander une légende ou une description de la zone à examiner."},{"id":"lecture-vocale","action":"ecouter-reponse","trigger":"Lire en français une réponse existante à la demande explicite.","local":false,"fallback":"Garder la réponse textuelle et expliquer brièvement l’indisponibilité."},{"id":"transcription","action":"transcrire-audio","trigger":"Transformer en texte un court extrait de voix fourni volontairement.","local":false,"fallback":"Proposer la saisie manuelle, sans analyser automatiquement la transcription."}];
+function klBenchPrepCard(){
+ const rows=klBenchPrepSkills.map(x=>[x.id,x.trigger,x.action,x.local?"Déterministe, aucun fournisseur":"Contrat prêt · non activé",x.fallback]);
+ return adminRecetteCard("Skills de Lia et des professeurs IA · préparation",'<p>Six contrats, aucun nouveau déclenchement automatique. Une fiche Notion reste déterministe : le transfert vers Discuter n’appelle aucun fournisseur. Les nouveaux médias restent des capacités à recetter, avec contrôle d’offre, accord et révocation.</p>'+adminRecetteTable(["Skill","Quand le proposer","Action explicite","Mode","Si indisponible"],rows));
+}
+const klBenchIllRevision="v2";
+const klBenchIllustrationCases=[{"id":"bibliotheque","titre":"Le plaisir de lire","contexte":"Français · 6e","categorie":"Ambiance","prompt":"Illustration éditoriale 4:3, pour un manuel de collège. Bibliothèque lumineuse de La Réunion : deux silhouettes d’élèves vues de dos choisissent un livre près d’un fauteuil coloré. Un élève à gauche tient un livre, l’autre à droite lui montre le rayon. Bibliothèque vide de toute autre personne ou silhouette, sans reflet humain. Gouache mate, palette indigo et corail, point de vue à hauteur des élèves, premier plan dégagé. Aucun texte lisible, aucun logo ni visage identifiable.","alt":"Deux élèves choisissent un livre dans une bibliothèque ensoleillée.","attendus":["Deux élèves visibles, sans troisième silhouette ni reflet humain","Bibliothèque identifiable et scène lisible à taille de vignette","Aucun texte, logo ou visage identifiable"],"garde":"Le nombre de personnages reste un critère éditorial. Si le décompte est l’objectif pédagogique, utiliser un SVG.","mode":"image"},{"id":"eau","titre":"L’eau et le relief réunionnais","contexte":"SVT · collège","categorie":"Mise en situation","prompt":"Paysage d’introduction au relief de La Réunion depuis le large, île volcanique tropicale de l’océan Indien. Vue oblique proche du niveau de la mer : eau ouverte au premier plan, côte au milieu, versants abrupts et ravines végétalisées à l’arrière. Une petite averse grise ne touche qu’un seul versant, le reste du ciel est clair. Gouache mate, turquoise et vert, horizontal 4:3. Cette scène est évocatrice et ne représente aucun site précis. Pas d’île ronde vue de dessus, pas de contour cartographique, de monument inventé, de flèche, de repère ni de texte.","alt":"Une courte averse tombe sur un versant tropical au-dessus de la mer, dans un paysage évocateur de La Réunion.","attendus":["Mer ouverte, côte et versant volcanique tropical distincts, sans suggérer un contour réel","Averse nettement limitée à un versant, reste du ciel partiellement clair","Vue depuis le large, sans flèche, repère cartographique ou landmark inventé"],"garde":"Paysage évocateur et synthétique : ni localisation ni carte réelle. Pour la forme de l’île ou le cycle de l’eau, utiliser une source cartographique vérifiée ou un schéma déterministe distinct.","mode":"image"},{"id":"robinet","titre":"À quoi sert un robinet ?","contexte":"Technologie · 5e","categorie":"Objet du quotidien","prompt":"Sujet impératif : un arrosoir de jardin reconnaissable, avec anse supérieure, ouverture sur le dessus et long bec latéral oblique terminé par une pomme perforée ; montrer ces éléments en entier dans la silhouette. À gauche, un robinet mural métallique. Un filet d’eau vertical continu tombe de sa sortie dans la grande ouverture supérieure de l’arrosoir, pas dans le bec : placer l’ouverture dans l’axe du jet. Vue de trois quarts à hauteur d’objet, fond jardin sobre et clair, lumière de jour, gouache mate de manuel de collège, horizontal 4:3. Ne substituer ni seau, ni bassine, ni pot. Sans texte, logos, flèches ni coupe interne.","alt":"Un robinet extérieur laisse couler de l’eau dans un arrosoir.","attendus":["Arrosoir identifiable à son anse, son ouverture supérieure et son bec à pomme dégagé ; tout seau de remplacement invalide l’image","Jet visible et continu du robinet à l’ouverture supérieure, et non au bec","Vue d’usage lisible à taille de vignette ; aucun mécanisme interne inventé"],"garde":"Illustrer l’usage. Pour expliquer le mécanisme de commande, utiliser un schéma validé par le référentiel.","mode":"image"},{"id":"veterinaire","titre":"Dans les bottes d’une vétérinaire","contexte":"Métiers · 3e","categorie":"Découverte d’un métier","prompt":"Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable.","alt":"Une vétérinaire et une personne accompagnatrice observent un poney dans une écurie.","attendus":["Scène crédible sans geste médical inventé","Professionnelle au centre et posture attentive","Aucun logo, réglementation ni donnée personnelle visible"],"garde":"Image d’orientation, pas une consigne de soin ni une représentation d’une personne réelle.","mode":"image"},{"id":"ombres","titre":"Une ombre sur le terrain","contexte":"Physique · 5e","categorie":"Phénomène observable","prompt":"","alt":"À droite, une source lumineuse. Le poteau vertical projette une seule ombre à gauche, partant de son pied.","attendus":["Une seule ombre nette et attachée au pied du poteau","Ombre cohérente avec l’orientation visible de la lumière","Contraste suffisant entre le sol et l’ombre"],"garde":"Les éléments précis viennent d’un SVG tracé localement à partir des données fixes du cas. Aucun appel de modèle, aucune image produite par une IA.","mode":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\" width=\"640\" height=\"480\" role=\"img\" aria-label=\"À droite, une source lumineuse. Le poteau vertical projette une seule ombre à gauche, partant de son pied.\" style=\"display:block;width:100%;height:auto\"><title>À droite, une source lumineuse. Le poteau vertical projette une seule ombre à gauche, partant de son pied.</title><rect width=\"640\" height=\"480\" fill=\"#e1efff\"/><rect y=\"300\" width=\"640\" height=\"180\" fill=\"#f9e5a5\"/><circle cx=\"545\" cy=\"128\" r=\"44\" fill=\"#f0aa17\"/><path d=\"M501 159L373 251\" stroke=\"#8b4108\" stroke-dasharray=\"9 7\" stroke-width=\"4\"/><path d=\"M346 382L157 426L145 407L336 373Z\" fill=\"#374b67\" data-shadow=\"single\"/><path d=\"M341 240V378\" stroke=\"#172944\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"341\" cy=\"378\" r=\"5\" fill=\"#172944\"/></svg>"},{"id":"quantites","titre":"Trois piles, trois quantités","contexte":"Mathématiques · 6e","categorie":"Exercice déterministe de précision","prompt":"","alt":"Deux livres bleus dans la pile de gauche, cinq violets au centre et trois verts à droite, soit dix livres au total.","attendus":["2, 5 et 3 visibles sans ambiguïté","Couleurs et piles exactes, aucune tranche fantôme","Toute ambiguïté déclenche un rejet"],"garde":"Les éléments précis viennent d’un SVG tracé localement à partir des données fixes du cas. Aucun appel de modèle, aucune image produite par une IA.","mode":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\" width=\"640\" height=\"480\" role=\"img\" aria-label=\"Deux livres bleus dans la pile de gauche, cinq violets au centre et trois verts à droite, soit dix livres au total.\" style=\"display:block;width:100%;height:auto\"><title>Deux livres bleus dans la pile de gauche, cinq violets au centre et trois verts à droite, soit dix livres au total.</title><rect width=\"640\" height=\"480\" fill=\"#f3f5fa\"/><path d=\"M32 382H608\" stroke=\"#283853\" stroke-width=\"3\"/><g data-book=\"0\"><rect x=\"54\" y=\"344\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#2360a4\"/><rect x=\"64\" y=\"350\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"0\"><rect x=\"54\" y=\"304\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#2360a4\"/><rect x=\"64\" y=\"310\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"1\"><rect x=\"246\" y=\"344\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#7545a5\"/><rect x=\"256\" y=\"350\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"1\"><rect x=\"246\" y=\"304\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#7545a5\"/><rect x=\"256\" y=\"310\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"1\"><rect x=\"246\" y=\"264\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#7545a5\"/><rect x=\"256\" y=\"270\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"1\"><rect x=\"246\" y=\"224\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#7545a5\"/><rect x=\"256\" y=\"230\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"1\"><rect x=\"246\" y=\"184\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#7545a5\"/><rect x=\"256\" y=\"190\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"2\"><rect x=\"438\" y=\"344\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#207354\"/><rect x=\"448\" y=\"350\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"2\"><rect x=\"438\" y=\"304\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#207354\"/><rect x=\"448\" y=\"310\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><g data-book=\"2\"><rect x=\"438\" y=\"264\" width=\"147\" height=\"32\" rx=\"5\" fill=\"#207354\"/><rect x=\"448\" y=\"270\" width=\"124\" height=\"20\" rx=\"2\" fill=\"#fffdf5\"/></g><text x=\"128\" y=\"431\" text-anchor=\"middle\" fill=\"#172944\" font-size=\"32\" font-weight=\"700\">2</text><text x=\"320\" y=\"431\" text-anchor=\"middle\" fill=\"#172944\" font-size=\"32\" font-weight=\"700\">5</text><text x=\"512\" y=\"431\" text-anchor=\"middle\" fill=\"#172944\" font-size=\"32\" font-weight=\"700\">3</text></svg>"}];
+function klBenchExampleCard(all,forms,verdict){
+ const esc=adminRecetteEsc, prefix='bench-example-'+klBenchIllRevision+'-';
+ const cards=klBenchIllustrationCases.map(c=>{
+  const starts=prefix+c.id+'-';
+  const outcomes=all.filter(q=>q.id.startsWith(starts));
+  const rendered=c.mode==='svg'?'<figure style="max-width:640px">'+c.svg+'<figcaption>SVG déterministe · aucun appel IA</figcaption></figure>':
+  '<p><strong>Brief '+esc(klBenchIllRevision)+'</strong> : '+esc(c.prompt)+'</p><p><strong>Alt proposé :</strong> '+esc(c.alt)+'</p>'+
+  adminRecetteTable(['Modèle','État'],['4b','9b'].map(z=>{
+   const r=outcomes.find(x=>x.id===starts+z);
+   return ['Klein '+z.toUpperCase(),r?r.etat==='ok'?'Image reçue · à valider visuellement':verdict(r)[0]:'Non joué'];
+  }))+
+  (outcomes.some(r=>r.etat==='ok')?'<p>'+outcomes.filter(r=>r.etat==='ok').map(r=>'<a href="/admin/?vue=harness&amp;echantillon='+esc(r.id)+'">Télécharger '+esc(r.id)+'</a>').join(' · ')+'</p>':'');
+  return '<details><summary><strong>'+esc(c.titre)+'</strong> · '+esc(c.contexte)+'</summary>'+rendered+
+   '<h4>Critères de relecture</h4><ul>'+c.attendus.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul><p><strong>Garde-fou :</strong> '+esc(c.garde)+'</p></details>';
+ }).join('');
+ return adminRecetteCard('Illustrations · consignes révisées', '<p>Les quatre scènes éditoriales utilisent deux routes natives Workers AI par bouton, sur la même consigne. Aucune inférence à l’ouverture. Les quantités et l’ombre sont tracées localement. Un fichier image reçu n’est pas une validation du contenu.</p>'+cards+forms);
+}
+const klBenchEditorialStyles={"version":"2026-12-07","principle":"Pour comparer les styles, garder le modèle, la scène et le cadrage fixes. Pour comparer les modèles, fixer aussi le style.","styles":[{"id":"svg","label":"SVG pédagogique","type":"déterministe","usage":"Notions à lire précisément : quantités, axes, traits de construction, schémas de mécanisme validés.","selection":"Préférer dès que l’exactitude est évaluée ; obligatoirement depuis des données validées.","check":"Chiffres, axes, unités et ordre corrects ; équivalent texte ; clavier et contraste.","control":"Génération locale. Pas de SVG brut fourni par un modèle, ni d’appel fournisseur."},{"id":"paint","label":"Peint éditorial · gouache","type":"image générative","usage":"Récit, ambiance de cours, lecture, observation et orientation.","selection":"Privilégier la lisibilité à petite taille : une action, un sujet clair, une palette cohérente.","check":"L’action, le sujet et le lieu sont lisibles ; aucune légende inventée, aucun détail pédagogique trompeur.","control":"Utilisable comme illustration d’ambiance, jamais comme mesure."},{"id":"photo","label":"Photoréaliste documentaire","type":"image générative","usage":"Objets, gestes d’usage, environnements professionnels et matières.","selection":"Privilégier des scènes synthétiques sans personne identifiable et lumière plausible.","check":"Forme et continuité de l’objet et de l’action plausibles ; signaler que l’image est synthétique.","control":"Pas de faux document, pas de photographie d’élève ni d’utilisation comme preuve."}],"test":{"id":"robinet-style","titre":"Même robinet, deux rendus","base":"Horizontal 4:3. Même composition simple : un robinet en laiton est fixé à un mur crème à gauche. Sous sa sortie, montrer en entier un arrosoir galvanisé avec son anse supérieure, sa grande ouverture et son long bec terminé par une pomme perforée. Un filet d’eau continu, vertical, tombe dans la grande ouverture supérieure, pas dans le bec. À droite, fond végétal discret. Vue de trois quarts à hauteur d’objet, lumière naturelle. Ne remplacer l’arrosoir ni par un seau, ni par une bassine ni par un pot. Aucun personnage, texte, logo, coupe interne, cote ni flèche.","variantes":[{"id":"paint","suffixe":" Traitement gouache éditoriale mate, palette crème, bleu-gris et vert doux, contours lisibles pour un manuel de collège."},{"id":"photo","suffixe":" Traitement photographique documentaire photoréaliste, mêmes tons crème, bleu-gris et vert doux, textures et lumière naturelles, sans effet publicitaire."}],"modele":"@cf/black-forest-labs/flux-2-klein-4b","dimensions":[640,480],"seed":217,"appelsMax":2}};
+function klBenchStyleCard(all,forms,verdict){
+ const esc=adminRecetteEsc;
+ const st=klBenchEditorialStyles;
+ return adminRecetteCard("Styles éditoriaux · SVG, gouache et photoréalisme",'<p>'+esc(st.principle)+'</p>'+adminRecetteTable(["Style","Quand l’utiliser","Contrôle","Limite"],st.styles.map(x=>[x.label,x.usage,x.check,x.control]))+'<details><summary>Test prêt : même robinet, deux rendus</summary><p>'+esc(st.test.base)+'</p>'+adminRecetteTable(["Traitement","Consigne de style","État"],st.test.variantes.map(v=>{const r=all.find(q=>q.id==="bench-ed-style-v2-"+v.id);return [v.id,v.suffixe,r?verdict(r)[0]:"Non joué"];}))+'</details>'+forms+'<p>Le témoin SVG est tracé localement : aucun appel fournisseur.</p>'+all.filter(r=>r.id.startsWith("bench-ed-style-v2-")&&r.etat==="ok").map(r=>'<p><a href="/admin/?vue=harness&amp;echantillon='+esc(r.id)+'">Télécharger '+esc(r.id)+'</a></p>').join(""));
+}
+/* Back-office opérateur, Worker privé de préproduction uniquement. */
+const klAoDefault=Object.freeze({revision:0,dialogue:2500,resume:2500,avis:2500});
+const klAoModes=Object.freeze({dialogue:"Dialogue et synthèse standard",resume:"Résumé demandé par l’utilisateur",avis:"Avis d’un agent"});
+const klAoConfigAction="agent-config-appliquer";
+const klAoStageHost="__HOTE_RECETTE__";
+const klAoDdl="CREATE TABLE IF NOT EXISTS maquette_admin_agent_revision (revision INTEGER PRIMARY KEY CHECK(revision>0), dialogue INTEGER NOT NULL CHECK(dialogue BETWEEN 100 AND 2500), resume INTEGER NOT NULL CHECK(resume BETWEEN 100 AND 2500), avis INTEGER NOT NULL CHECK(avis BETWEEN 100 AND 2500), date_utc TEXT NOT NULL DEFAULT (datetime('now')))";
+const klAoSqlLatest="SELECT revision,dialogue,resume,avis,date_utc FROM maquette_admin_agent_revision ORDER BY revision DESC LIMIT 1";
+const klAoSqlAudit="SELECT revision,dialogue,resume,avis,date_utc FROM maquette_admin_agent_revision ORDER BY revision DESC LIMIT 10";
+const klAoSqlUpdate="INSERT INTO maquette_admin_agent_revision (revision,dialogue,resume,avis) SELECT ?1+1,?2,?3,?4 WHERE ?1=COALESCE((SELECT MAX(revision) FROM maquette_admin_agent_revision),0) AND (NOT EXISTS (SELECT 1 FROM maquette_admin_agent_revision) AND (?2<>2500 OR ?3<>2500 OR ?4<>2500) OR EXISTS (SELECT 1 FROM maquette_admin_agent_revision WHERE revision=?1 AND (dialogue<>?2 OR resume<>?3 OR avis<>?4))) ON CONFLICT(revision) DO NOTHING";
+const klAoMax=n=>Number.isSafeInteger(n)&&n>=100&&n<=2500;
+const klAoDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(x)?x+" UTC":"Non enregistrée";
+const klAoValid=v=>v&&Number.isSafeInteger(v.revision)&&v.revision>0&&Object.keys(klAoModes).every(k=>klAoMax(v[k]));
+async function klAoConfigRead(env){
+ const v=await env.DB.prepare(klAoSqlLatest).first();
+ if(v===null||v===undefined)return klAoDefault;
+ if(!klAoValid(v))throw Error("Configuration Lia non valide");
+ return v;
+}
+async function klAoTokenCap(env,summary,schema,requested){
+ // Throw on unreadable configuration; the existing orchestration catches an
+ // unavailable provider, rather than silently relaxing an operator ceiling.
+ const cap=await klAoConfigRead(env);
+ const mode=schema==="avis_agent"?"avis":summary?"resume":"dialogue";
+ return Math.max(1,Math.min(Number.isSafeInteger(requested)?requested:400,cap[mode],2500));
+}
+function klAoNormalize(f){
+ if([...f.keys()].sort().join(",")!=="action,avis,dialogue,resume,revision"||f.get("action")!==klAoConfigAction)return null;
+ const n={};for(const k of Object.keys(klAoModes)){
+  const s=f.get(k);
+  if(!s||!/^[1-9]\d{2,3}$/.test(s)||!klAoMax(Number(s)))return null;
+  n[k]=Number(s);
+ }
+ const v=f.get("revision");
+ if(!v||!/^(?:0|[1-9]\d{0,8})$/.test(v))return null;
+ return {...n,revision:Number(v)};
+}
+function klAoReceipt(title,message,status){
+ return klCpnReceipt(title,'<p>'+adminRecetteEsc(message)+'</p><p><a href="/admin/?vue=harness#configuration-operative-lia">Retour aux réglages de Lia</a></p>',status);
+}
+async function klAoAdminWrite(req,env,url,f){
+ if(req.method!=="POST"||url.hostname!==klAoStageHost||url.pathname!=="/admin/coupons"||url.search||req.headers.get("origin")!==url.origin)
+  return klAoReceipt("Réglage refusé","Seul le formulaire du back-office privé peut modifier ce paramètre.",403);
+ const form=klAoNormalize(f);
+ if(!form)return klAoReceipt("Réglage invalide","Les trois plafonds doivent être des entiers de 100 à 2 500 jetons.",422);
+ try{
+  const cur=await klAoConfigRead(env);
+  if(cur.revision!==form.revision)return klAoReceipt("Révision obsolète","Une autre modification est déjà effective. Recharge la page avant de valider.",409);
+  if(Object.keys(klAoModes).every(k=>cur[k]===form[k]))return klAoReceipt("Aucune modification","Les trois plafonds restent inchangés.",200);
+  const r=await env.DB.prepare(klAoSqlUpdate).bind(form.revision,form.dialogue,form.resume,form.avis).run();
+  if(!r.success)return klAoReceipt("Réglage indisponible","La base n’a pas confirmé le changement.",503);
+  if(r.meta?.changes!==1)return klAoReceipt("Révision obsolète","Une autre modification est déjà effective. Recharge la page avant de valider.",409);
+  return klAoReceipt("Plafonds Lia enregistrés","Révision "+(form.revision+1)+" appliquée aux prochains appels éligibles de préprod. Aucun nouvel accès IA n’a été accordé.",200);
+ }catch{return klAoReceipt("Réglage indisponible","La base n’a pas confirmé le changement.",503);}
+}
+function klAoHarnessRouteRows(){
+ const gw=typeof REAL_LIA_GATEWAY==="string"?REAL_LIA_GATEWAY:"Non exposée";
+ const hk=typeof REAL_LIA_HAIKU==="string"?REAL_LIA_HAIKU:"Non exposé";
+ const sn=typeof REAL_LIA_SONNET==="string"?REAL_LIA_SONNET:"Non exposé";
+ const voice=typeof klLiaVoiceModel==="string"?klLiaVoiceModel:"Non raccordé ici";
+ const view=typeof klLiaVoiceGateway==="string"?klLiaVoiceGateway:"Non exposée";
+ return [
+ ["Lia · dialogue / avis",hk,gw,"Modèle épinglé, si le pilote est admissible"],
+ ["Lia · synthèse explicite",sn,gw,"Modèle épinglé ; synthèse locale si indisponible"],
+ ["Lia · lecture de réponse",voice,view,"Lecture explicite uniquement ; pas de voix locale de secours"],
+ ["Agenda Parent",hk,gw,"Raccourci pilote distinct, limité à 450 jetons et au plafond thématique applicable"],
+ ["Fiches Notion","Moteur éditorial","Aucune","Conversation déterministe ; aucun appel IA ou Brave"]
+ ];
+}
+async function klAoAliasRows(env){
+ const groups=typeof klBenchGroups==="object"?klBenchGroups:{};
+ const targets=typeof klBenchTargets==="object"?klBenchTargets:{};
+ if(!Object.keys(groups).length)return [];
+ let observed;
+ try{const r=await env.DB.prepare("SELECT id,etat FROM maquette_recette_ai_bench ORDER BY id LIMIT 40").all();
+  observed=new Map((r.results||[]).map(x=>[x.id,x.etat]));
+ }catch{observed=null;}
+ const label={ok:"Sortie reçue",echec:"En échec","en-cours":"En cours"};
+ return Object.entries(groups).flatMap(([group,ids])=>ids.filter(id=>/^[a-z0-9-]{1,60}$/.test(id)&&!id.endsWith("-direct")&&Object.hasOwn(targets,id)).map(id=>[group.replace(/^bench-/,""),klBenchAliasLabel(id),targets[id],observed?label[observed.get(id)]||"Non joué":"Reçus indisponibles"]));
+}
+async function klAoAdminHarness(env){
+ const esc=adminRecetteEsc;
+ const aliases=await klAoAliasRows(env);
+ const matrix=adminRecetteCard("Routes modèles effectives et périmètre",'<p>La route de dialogue est distincte du catalogue d’alias de benchmark. La passerelle de production, les secrets et les contextes d’élèves ne sont pas exposés.</p>'+adminRecetteTable(["Fonction","Modèle de référence","Passerelle","Conditions"],klAoHarnessRouteRows()));
+ const review=adminRecetteCard("Alias du benchmark · préprod",
+  aliases.length?'<p>Ces alias ne remplacent pas automatiquement les modèles de Lia. « Sortie reçue » n’est pas un verdict qualité. Les résultats d’appel disponibles sont présentés sans réponse brute.</p>'+adminRecetteTable(["Lot","Alias","Modèle configuré dans le banc d’essai","Dernière preuve locale"],aliases):'<p>Registre du banc d’essai absent de cette version du Worker.</p>');
+ let c,a;
+ try{c=await klAoConfigRead(env);a=(await env.DB.prepare(klAoSqlAudit).all()).results||[];}catch{
+  return matrix+review+adminRecetteCard("Réglages Lia indisponibles","<p>Lecture D1 indisponible. Aucun réglage ne sera modifié ; le moteur existant dégrade les échanges vers le mode local.</p>");
+ }
+ const fields=Object.entries(klAoModes).map(([k,label])=>'<p><label for="kl-ao-'+k+'">'+esc(label)+'</label> <input id="kl-ao-'+k+'" name="'+k+'" type="number" step="1" min="100" max="2500" required value="'+c[k]+'"> jetons maximum</p>').join("");
+ const form='<form action="/admin/coupons" method="post"><input type="hidden" name="action" value="'+klAoConfigAction+'"><input type="hidden" name="revision" value="'+c.revision+'">'+fields+'<p><button type="submit">Appliquer les plafonds en préproduction</button></p></form>';
+ const history=a.filter(klAoValid).map(r=>[r.revision,klAoDate(r.date_utc),r.dialogue,r.resume,r.avis]);
+ const content='<p id="configuration-operative-lia">Révision <strong>'+c.revision+'</strong> · '+esc(c.revision?klAoDate(c.date_utc):"Valeurs initiales du Worker")+'. Les plafonds ne peuvent jamais dépasser le budget demandé par le parcours ni 2 500 jetons. Aucun changement de forfait, du plafond journalier de 12 échanges, d’autorisation IA ou de fournisseur.</p>'+form+
+ (history.length?'<h3>Historique des dix dernières modifications</h3>'+adminRecetteTable(["Révision","Date UTC","Dialogue","Résumé","Avis"],history):'<p>Aucune modification opérateur enregistrée.</p>');
+ return matrix+review+adminRecetteCard("Configuration opérationnelle des plafonds Lia",content);
+}
+function klAoAdminAgentMap(){
+ const routes=[
+ ["Lia","Conversation principale · entrée explicite","Répond à partir des ressources et avis admissibles ; résume sur demande","Sélection d’un agent · synthèse · transfert","Une consultation standard ; résumé sans nouveau Web par défaut"],
+ ["Orientation et Métiers","Projet, orientation ou métier","Explorer des options ; contextualiser les liens avec le programme","Passage de relais depuis Lia ; corpus du site","Pas d’enregistrement dans le carnet depuis un simple avis"],
+ ["Conseiller dys","Besoin d’accessibilité ou de méthode","Proposer des adaptations et une méthode de travail","Avis adressé à Lia","Ne pose pas de diagnostic"],
+ ["Professeurs de notions","Ouverture et dialogue sur une notion","Guider, proposer un exemple et orienter vers une notion liée","Arbre déterministe ; reprise de contexte explicite vers Discuter","Aucun appel à un modèle ou à Brave depuis la fiche"],
+ ["Coach Agenda Parent","Point de suivi demandé dans le profil parent pilote","Aider à planifier le suivi sans décider à la place du parent","Brouillon puis action explicite depuis l’Agenda","450 jetons demandés au maximum ; droits de l’offre vérifiés en amont"],
+ ["Lecture Lia","Lecture explicite après réponse admissible","Lire une réponse existante sans en générer une seconde","Synthèse audio sur passerelle privée","Preuve liée à la session ; accès et quota vérifiés avant synthèse"]
+ ];
+ return adminRecetteCard("Registre opérationnel des responsabilités et skills",
+  '<p>Le tableau résume les instructions métier, les points d’entrée et les déclencheurs. Les prompts, règles sûreté et secrets ne sont ni affichés ni modifiables depuis ce panneau ; une modification de contrat passe par le code et une recette.</p>'+
+  adminRecetteTable(["Agent / service","Point d’entrée","Instruction fonctionnelle","Capacité / skill","Garde-fou"],routes)+
+  '<p><a href="/admin/?vue=harness#configuration-operative-lia">Vérifier la passerelle, les alias et plafonds dans Harness</a> · <a href="/admin/?vue=rechercheWeb">Contrôler la politique de recherche Web</a></p>');
+}
+
+
+/* Back-office de recette only. Read-only; mount after the existing verified Access gate.
+ * This module has no network calls, no permission write and no payment operation. */
+const klBOUHost="__HOTE_RECETTE__";
+const klBOURoles=Object.freeze({parent:"Parent",prof:"Professeur",professeur:"Professeur",enfant:"Enfant",eleve:"Élève",solo:"Solo",visiteur:"Visiteur",admin:"Administrateur",administrateur:"Administrateur"});
+const klBOUStates=Object.freeze({"a-confirmer":"À confirmer","en-attente":"En attente",attente:"En attente","en-cours":"En cours",essai:"Essai au dernier reçu",simulation:"Essai simulé",confirme:"Reçu confirmé",trialing:"Essai en cours au dernier reçu",active:"Actif au dernier reçu",canceled:"Annulé au dernier reçu",annule:"Annulé",past_due:"Retard de paiement au dernier reçu",unpaid:"Impayé au dernier reçu",incomplete:"Incomplet au dernier reçu",incomplete_expired:"Expiré au dernier reçu",paused:"En pause au dernier reçu",annulation:"Annulation demandée","annulation-en-cours":"Annulation en cours",echec:"En échec"});
+const klBOUCycles=Object.freeze({week:"Hebdomadaire",month:"Mensuel",year:"Annuel",monthly:"Mensuel",annual:"Annuel",mensuel:"Mensuel",annuel:"Annuel",hebdomadaire:"Hebdomadaire",gratuit:"Gratuit"});
+const klBOUScope=Object.freeze({solo:"Solo",parent:"Parent",enseignant:"Enseignant"});
+const klBOUSource=Object.freeze({direct:"Forfait du compte",famille:"Délégation du foyer",classe:"Délégation de la classe"});
+const klBOUPolicies=Object.freeze({chat:"Discussion", "ia.tuteur":"Tuteur IA","ia.defi":"Défi IA", "ia.cahiers":"Cahiers IA","ia.idees":"Idées IA","ia.equipe":"Équipe IA",jeux:"Jeux",cahiers:"Cahiers",defi:"Défis","contributions.proposer":"Proposer une contribution","contributions.relire":"Relire une contribution","relecture.humaine":"Relecture humaine",famille:"Famille",synchronisation:"Synchronisation",professeur:"Espace Professeur"});
+const klBOUModes=Object.freeze({tous:"Tous",roles:"Rôles ou forfaits",personne:"Personne"});
+const klBOUView=new Set(["utilisateurs","roles","souscriptions"]);
+const klBOUGet=(o,k)=>typeof k==="string"&&Object.hasOwn(o,k)?o[k]:null;
+const klBOUBool=x=>x===true?"Oui":x===false?"Non":"Non vérifié";
+const klBOURead=async(db,sql,...args)=>await (args.length?db.prepare(sql).bind(...args):db.prepare(sql)).all();
+const klBOUAllow=(view,url,method)=>klBOUView.has(view)&&url.protocol==="https:"&&url.host===klBOUHost&&["/admin","/admin/"].includes(url.pathname)&&["GET","HEAD"].includes(method);
+const klBOUBack=(v,t)=>'<a href="/admin/?vue='+v+'#bo-usagers">'+adminRecetteEsc(t)+'</a>';
+const klBOUDate=x=>Number.isSafeInteger(x)&&x>=1600000000&&x<=4102444800?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Indian/Reunion"}).format(new Date(x*1000)):"Non enregistrée";
+const klBOUSafeRoles=list=>[...new Set((Array.isArray(list)?list:[]).map(x=>klBOUGet(klBOURoles,x)).filter(Boolean))];
+function klBOUParse(raw){try{const result=JSON.parse(raw);return Array.isArray(result)?result:[];}catch{return [];}}
+function klBOUDemoDirectory(groups,profiles){
+ const m=new Map();
+ for(const [,rows] of groups)for(const [key,label] of rows){
+   if(typeof key!=="string"||!/^[-a-z0-9]{1,48}$/.test(key)||m.has(key)||!Object.hasOwn(profiles,key)||!profiles[key]?.id)continue;
+   if(m.size===32)return m;
+   m.set(key,String(label).slice(0,100));
+ }
+ return m;
+}
+function klBOUOutcome(view,ready,permitted) {
+ if(!view||!Array.isArray(view.quotas))return "Lecture des droits indisponible";
+ if(view.iaIncluse===false)return "Aucun droit IA issu d’une offre ou d’une délégation";
+ if(view.iaAutorisee===false)return "Autorisation IA manquante ou refusée";
+ if(view.iaAutorisee!==true)return "Autorisation IA non vérifiée";
+ if(!view.quotas.some(q=>Number.isSafeInteger(q?.restant)&&q.restant>0))return "Quota épuisé";
+ if(!ready)return "Quota disponible ; fournisseur réel non confirmé";
+ return permitted===true?"IA réelle ouverte pour Lia ; sous réserve des limites au moment de l’appel":"Recette simulée ; compte hors pilote réel";
+}
+const klBOUCounts=`SELECT
+ (SELECT COUNT(*) FROM maquette_foyers_liens l WHERE l.parent_id=c.id AND length(l.consentement_version)>0) AS enfants,
+ (SELECT COUNT(*) FROM maquette_foyers_liens l WHERE l.enfant_id=c.id AND length(l.consentement_version)>0) AS parents,
+ (SELECT COUNT(*) FROM professeurs_classes p WHERE p.prof_id=c.id) AS classes,
+ (SELECT COUNT(*) FROM professeurs_eleves e WHERE e.eleve_id=c.id AND length(e.accord_version)>0
+  AND (e.classe_id IS NULL OR EXISTS(SELECT 1 FROM professeurs_classes cl WHERE cl.id=e.classe_id AND cl.prof_id=e.prof_id))) AS liens,
+ (SELECT COUNT(DISTINCT e.classe_id) FROM professeurs_eleves e JOIN professeurs_classes cl ON cl.id=e.classe_id AND cl.prof_id=e.prof_id WHERE e.eleve_id=c.id AND length(e.accord_version)>0) AS inscriptions
+ FROM comptes_locaux c WHERE c.id=?`;
+async function klBOUUsers(env,url){
+ const priority=[["Foyers témoins",[
+  ["enfant-foyer-elo","Éloi · Foyer Pollenrive"],["enfant-foyer-claire","Claire · Foyer Pollenrive"],
+  ["parent-foyer-a","Nadia · Foyer Pollenrive"],["parent-foyer-b","Thomas · Foyer Pollenrive"],
+  ["parent","Parent 1 · Foyer de Parent"],["parent-foyer-generique-2","Parent 2 · Foyer de Parent"],
+  ["eleve-extension-6e-a-1","Enfant 4 · Foyer de Parent"]
+ ]]];
+ const list=klBOUDemoDirectory([...priority,...adminMixGroups],personas), values=url.searchParams.getAll("diagnostic");
+ const selected=values.length===1&&list.has(values[0])?values[0]:null, all=list.size;
+ const select='<form action="/admin/#bo-usagers" method="get"><input type="hidden" name="vue" value="utilisateurs"><label for="bo-usagers-persona">Profil témoin de recette</label> <select id="bo-usagers-persona" name="diagnostic" required><option value="">Choisir un profil fictif</option>'+[...list].map(([key,label])=>'<option value="'+adminRecetteEsc(key)+'"'+(selected===key?" selected":"")+'>'+adminRecetteEsc(label)+'</option>').join("")+'</select> <button type="submit">Comparer les droits en lecture seule</button></form>';
+ const info='<p>Seuls les '+adminRecetteEsc(all)+' profils fictifs du jeu de contrôle sont sélectionnables. Pas de recherche par adresse, de liste exhaustive ni d’identifiant de compte affiché.</p>'+select;
+ if(!selected)return adminRecetteCard("Diagnostic d’un profil témoin",info+(values.length?'<p role="status">Le profil demandé ne fait pas partie du jeu de contrôle.</p>':''));
+ const uid=personas[selected].id;
+ const readRole=async()=>{const r=await profilCompteRoles(env,selected);return r.ok?await r.json():null;};
+ const [links,compte,offre,ready,pilot,attribution,gestion]=await Promise.all([
+  env.DB.prepare(klBOUCounts).bind(uid).first().catch(()=>null),
+  readRole().catch(()=>null),
+  mixOffresView(env,selected).catch(()=>null),
+  realLiaReady(env,"haiku").catch(()=>false),
+  realLiaPermission(env,selected).catch(()=>false),
+  env.DB.prepare("SELECT role_id AS role,roles FROM attributions_roles WHERE type_compte='compte-local' AND compte_id=? LIMIT 1").bind(uid).first().catch(()=>null),
+  env.DB.prepare("SELECT CASE WHEN bloque_jusqua>CAST(strftime('%s','now') AS INTEGER) THEN 1 ELSE 0 END AS bloque,mdp_provisoire AS provisoire FROM comptes_locaux WHERE id=? LIMIT 1").bind(uid).first().catch(()=>null)
+ ]);
+ const roles=klBOUSafeRoles(compte?.roles);
+ const meters=(Array.isArray(offre?.quotas)?offre.quotas:[]).slice(0,3).filter(q=>klBOUGet(klBOUScope,q?.perimetre)&&klBOUGet(klBOUSource,q.source));
+ return adminRecetteCard("Diagnostic d’un profil témoin",info+'<h3>'+adminRecetteEsc(list.get(selected))+'</h3>'+adminRecetteTable(["Contrôle","Observé","Autorité"],[
+  ["Rôles attribués",attribution?klBOUSafeRoles([attribution.role,...klBOUParse(attribution.roles)]).join(" · ")||"Attribution non reconnue":"Non vérifiés","Registre local ; peut différer des rôles fonctionnels"],
+  ["Connexion locale verrouillée",klBOUBool(gestion?gestion.bloque===1:null),"État du compte ; aucun secret affiché"],
+  ["Mot de passe provisoire",klBOUBool(gestion?gestion.provisoire===1:null),"État du compte ; aucune réinitialisation possible ici"],
+  ["Rôles fonctionnels",compte?(roles.join(" · ")||"Aucun rôle métier"):"Non vérifiés","Service Mon compte ; rôles effectifs issus des liens et du profil"],
+  ["Gestion adulte de Mon compte",klBOUBool(compte?.adulteGestion),"Profil et relations ; ne donne pas l’administration"],
+  ["Forfait direct du compte",offre?klBOUGet(adminRecetteOffer,offre?.forfait?.id)||"Non reconnu":"Non vérifié","Résolveur d’offres KermicLab, pas Stripe"],
+  ["Autorisation IA effective",klBOUBool(offre?.iaAutorisee),"Offre/délégation et accord parental applicable"],
+  ["Droit d’usage Lia",klBOUOutcome(offre,ready,pilot),"Quota restant et état du pilote"],
+  ["Administration de préprod","Distincte de ce profil","Identité opérateur Cloudflare Access"]
+ ])+'<h3>Rattachements validés</h3>'+adminRecetteTable(["Lien validé","Total"],[
+  ["Enfants du foyer",adminRecetteCount(links?.enfants)],["Parents liés",adminRecetteCount(links?.parents)],["Classes gérées",adminRecetteCount(links?.classes)],
+  ["Classes suivies",adminRecetteCount(links?.inscriptions)],["Liens enseignants autorisés",adminRecetteCount(links?.liens)]
+ ])+'<h3>Quotas compartimentés</h3>'+(meters.length?adminRecetteTable(["Périmètre","Origine","Plafond individuel","Consommé","Reste effectif"],meters.map(q=>[klBOUGet(klBOUScope,q.perimetre),klBOUGet(klBOUSource,q.source),adminRecetteCount(q.plafond),adminRecetteCount(q.utilise),adminRecetteCount(q.restant)])):'<p>Aucun compartiment vérifié.</p>'));
+}
+const klBOURoleSql=`WITH p AS (SELECT a.compte_id,a.role_id,a.roles FROM attributions_roles a JOIN comptes_locaux c ON c.id=a.compte_id WHERE a.type_compte='compte-local'),
+ raw AS (
+ SELECT compte_id,role_id AS role,1 AS principal FROM p
+ UNION ALL SELECT p.compte_id,j.value,0 FROM p JOIN json_each(CASE WHEN json_valid(p.roles) THEN CASE WHEN json_type(p.roles)='array' THEN p.roles ELSE '[]' END ELSE '[]' END) j WHERE j.type='text'),
+ normalized AS (SELECT compte_id,CASE role WHEN 'administrateur' THEN 'admin' WHEN 'professeur' THEN 'prof' WHEN 'prof' THEN 'prof' WHEN 'parent' THEN 'parent' WHEN 'visiteur' THEN 'visiteur' WHEN 'admin' THEN 'admin' WHEN 'enfant' THEN 'enfant' WHEN 'eleve' THEN 'eleve' WHEN 'solo' THEN 'solo' ELSE 'autre' END AS role,principal FROM raw)
+ SELECT role,COUNT(DISTINCT CASE WHEN principal=1 THEN compte_id END) AS principal,COUNT(DISTINCT compte_id) AS declares FROM normalized GROUP BY role ORDER BY role`;
+async function klBOURolePanel(env) {
+ const [roleRows,policyRows]=await Promise.all([
+  klBOURead(env.DB,klBOURoleSql),
+  klBOURead(env.DB,"SELECT fonctionnalite,mode,roles,niveaux FROM strategies_acces ORDER BY fonctionnalite LIMIT 64").catch(()=>null)
+ ]);
+ const rows=roleRows.results||[];
+ const saved=policyRows?new Map((policyRows.results||[]).filter(x=>Object.hasOwn(klBOUPolicies,x.fonctionnalite)).map(x=>[x.fonctionnalite,x])):null;
+ const policy=saved?adminRecetteTable(["Fonctionnalité","Stratégie enregistrée","Rôles ciblés","Forfaits ciblés"],Object.entries(klBOUPolicies).map(([id,label])=>{
+  const p=saved.get(id);
+  const scope=(a,m)=>[...new Set(klBOUParse(a).map(k=>klBOUGet(m,k)).filter(Boolean))].join(" · ")||"—";
+  return [label,p?(klBOUGet(klBOUModes,p.mode)||"Mode non reconnu"):"Pas de surcharge",scope(p?.roles,klBOURoles),scope(p?.niveaux,adminRecetteOffer)];
+ })):"<p>Registre des stratégies indisponible.</p>";
+ return adminRecetteCard("Attributions principales et cumulées",
+  (rows.length?adminRecetteTable(["Rôle déclaré","Comptes comme rôle principal","Comptes avec ce rôle (total)"],rows.map(x=>[klBOUGet(klBOURoles,x.role)||"Autres attributions",adminRecetteCount(x.principal),adminRecetteCount(x.declares)])):'<p>Aucune attribution locale observée.</p>')+
+  '<p>Un compte peut cumuler Parent et Professeur. Les colonnes distinctes ne sont pas cumulables entre lignes. Les rôles fonctionnels Enfant et Élève peuvent résulter des liens plutôt que d’une attribution persistée.</p>'+
+  adminRecetteTable(["Action","Contrôle préalable","Limite"],[
+   ["Gérer le suivi du foyer","Rôle Parent et enfant rattaché","Échanges d’une classe non ouverts par ce rôle"],
+   ["Gérer la classe","Rôle Professeur et périmètre de la classe","Pas d’accès à l’espace familial"],
+   ["Utiliser l’IA","Offre/délégation, autorisation applicable et solde du compartiment","Ni transfert de rôle, ni droit administratif"],
+   ["Ouvrir le back-office","Droit opérateur Cloudflare Access","Jamais octroyé par une souscription ou un persona"]
+  ])+'<details><summary>Voir les stratégies enregistrées par fonctionnalité</summary><p>Le registre est affiché pour comparaison avec la production. Une stratégie enregistrée n’est pas une preuve d’application dans la préprod : ses routes appliquent leurs propres gardes.</p>'+policy+'</details><p>'+klBOUBack("utilisateurs","Vérifier le calcul sur un profil témoin")+'</p>');
+}
+const klBOUSubSources=[
+ ["Changements de forfait","maquette_recette_transitions_stripe","etat",null,"fin"],
+ ["Campagne Enseignants","maquette_recette_essais_enseignants","etat","cycle","fin"],
+ ["Cartes de test","maquette_recette_abonnements_cartes","etat","cycle","fin"],
+ ["Essai Foyer Parent","maquette_recette_foyer_parent_essai","statut",null,"fin"]
+];
+async function klBOUSubscriptions(env) {
+ const db=env.DB;
+ const results=await Promise.all(klBOUSubSources.map(async ([name,table,state,cycle,fin])=>{
+  try{
+   const epoch="(CASE WHEN typeof("+fin+")='integer' THEN "+fin+" WHEN typeof("+fin+")='text' AND length("+fin+") BETWEEN 10 AND 30 THEN CAST(strftime('%s',"+fin+") AS INTEGER) END)";
+   const r=await klBOURead(db,`SELECT ${state} AS etat,${cycle||"NULL"} AS cycle,COUNT(*) AS n,
+ SUM(CASE WHEN stripe_ref IS NOT NULL AND stripe_ref<>'' THEN 1 ELSE 0 END) AS ref,
+ SUM(CASE WHEN ${epoch} IS NOT NULL AND ${epoch} <= CAST(strftime('%s','now') AS INTEGER) AND ${state} IN ('trialing','essai','confirme') THEN 1 ELSE 0 END) AS a_verifier,
+ MIN(CASE WHEN ${epoch} > CAST(strftime('%s','now') AS INTEGER) AND ${state} IN ('trialing','essai','confirme') THEN ${epoch} END) AS prochaine
+ FROM ${table} GROUP BY ${state},${cycle||"(NULL)"} ORDER BY ${state},${cycle||"(NULL)"} LIMIT 32`);
+   const rr=r.results||[];
+   return {name,rows:rr.map(q=>[klBOUGet(klBOUStates,q.etat)||"État non reconnu",klBOUGet(klBOUCycles,q.cycle)||"Non précisé",adminRecetteCount(q.n),adminRecetteCount(q.ref),adminRecetteCount(q.a_verifier),klBOUDate(q.prochaine)])};
+  }catch{return {name,rows:null};}
+ }));
+ return adminRecetteCard("Rapprochement des souscriptions de recette",
+  '<p>Derniers reçus stockés côté KermicLab. Une référence Stripe enregistrée n’est pas une preuve de paiement, ni de statut actuel. Les circuits sont distincts et ne s’additionnent pas.</p>'+
+  results.map(({name,rows})=>'<details'+(rows?.some(r=>r[4]!=="0")?" open":"")+'><summary>'+adminRecetteEsc(name)+' · '+(rows===null?"lecture indisponible":rows.length?rows.length+" états et cadences":"aucune trace")+'</summary>'+
+  (rows?.length?adminRecetteTable(["État au dernier reçu","Cadence","Opérations","Avec réf. sandbox","Échéance passée à revérifier","Prochaine échéance (Réunion)"],rows):'<p>'+(rows===null?"Source non disponible ; aucune opération estimée.":"Aucun reçu dans ce circuit.")+'</p>')+'</details>').join("")+
+  '<p>Un coupon ou un essai peut ouvrir des droits de recette, mais ne confère pas un rôle et ne constitue pas un revenu. Recouper avec la carte Stripe Sandbox et l’historique de Mon compte, sans créer de nouvelle commande.</p><p>'+klBOUBack("roles","Vérifier le cloisonnement des droits")+' · '+klBOUBack("utilisateurs","Examiner un solde et son origine")+'</p>');
+}
+async function klBOUAdminCard(view,env,url,method){
+ if(!klBOUAllow(view,url,method))return "";
+ try{
+  return '<div id="bo-usagers">'+await (view==="utilisateurs"?klBOUUsers(env,url):view==="roles"?klBOURolePanel(env):klBOUSubscriptions(env))+'</div>';
+ }catch{return adminRecetteCard("Diagnostic indisponible","<p>La source opérationnelle n’a pas pu être lue. Aucun résultat n’est estimé ni modifié.</p>");}
+}
+
+/* Back-office de recette, à appeler uniquement derrière la garde opérateur Access existante. */
+const klOpsTelemetryWeekMs=7*86400000;
+const klOpsTelemetryViews=Object.freeze({
+ volume:"Vue d’ensemble",modules:"Par étape des agents",modeles:"Par famille de modèle",qualite:"Qualité et replis",securite:"Signaux de sécurité"
+});
+const klOpsTelemetryGroups=Object.freeze({
+ volume:["global","recette"],modules:["lia","prof","resume","metiers","autres"],
+ modeles:["haiku","sonnet","qwen","gemini","autres"],qualite:["qualite-reelle","qualite-simulee"],securite:["securite"]
+});
+const klOpsTelemetryLabels=Object.freeze({
+ global:"Appels hors simulation",recette:"Simulations de recette",lia:"Lia et orchestration",prof:"Avis pédagogiques",resume:"Synthèse",metiers:"Métiers et orientation",haiku:"Claude Haiku",sonnet:"Claude Sonnet",qwen:"Qwen",gemini:"Gemini",autres:"Autres (codes normalisés)","qualite-reelle":"Contrôles hors simulation","qualite-simulee":"Contrôles simulés",securite:"Signaux de sécurité"
+});
+const klOpsTelemetrySim="lower(modele) IN ('test/simule','simule','deterministe','catalogue','sans-ia') OR lower(fournisseur) IN ('simule','deterministe','catalogue','sans-ia')";
+const klOpsTelemetrySql=Object.freeze({
+ volume:"CASE WHEN "+klOpsTelemetrySim+" THEN 'recette' ELSE 'global' END",
+ qualite:"CASE WHEN "+klOpsTelemetrySim+" THEN 'qualite-simulee' ELSE 'qualite-reelle' END",
+ modules:`CASE
+ WHEN lower(module) IN ('resume','lia-resume','lia-synthese','lia-synthèse') OR lower(module) LIKE 'lia-%resume%' OR lower(module) LIKE 'lia-%synthese%' THEN 'resume'
+ WHEN lower(module) IN ('prof','professeur','lia-avis') OR lower(module) LIKE 'lia-avis-%' OR lower(module) LIKE 'prof-%' THEN 'prof'
+ WHEN lower(module) IN ('lia','chat','dialogue','equipe','lia-qualite','lia-orchestratrice') THEN 'lia'
+ WHEN lower(module) IN ('metiers','orientation','clara','mehdi') THEN 'metiers' ELSE 'autres' END`,
+ modeles:`CASE
+ WHEN lower(fournisseur) IN ('cloudflare-ai-gateway','ai-gateway','anthropic') AND (lower(modele) LIKE 'anthropic/claude-haiku-%' OR lower(modele) LIKE 'claude-haiku-%') THEN 'haiku'
+ WHEN lower(fournisseur) IN ('cloudflare-ai-gateway','ai-gateway','anthropic') AND (lower(modele) LIKE 'anthropic/claude-sonnet-%' OR lower(modele) LIKE 'claude-sonnet-%') THEN 'sonnet'
+ WHEN lower(fournisseur) IN ('cloudflare-ai-gateway','ai-gateway','workers-ai') AND lower(modele) LIKE '@cf/qwen/%' THEN 'qwen'
+ WHEN lower(fournisseur) IN ('cloudflare-ai-gateway','ai-gateway','google-vertex-ai','google') AND lower(modele) LIKE 'google/gemini-%' THEN 'gemini'
+ ELSE 'autres' END`
+});
+function klOpsTelemetryWindow(index,now=Date.now()){
+ const offset=/^[0-7]$/.test(index??"")?Number(index):0;
+ const today=new Date(now);const weekday=(today.getUTCDay()+6)%7;
+ const thisMonday=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()-weekday);
+ const end=thisMonday-offset*klOpsTelemetryWeekMs;
+ const date=t=>new Date(t).toISOString().slice(0,10);
+ return {start:date(end-klOpsTelemetryWeekMs),end:date(end),last:date(end-86400000),offset};
+}
+function klOpsTelemetryQuery(view){
+ if(view==="securite")return `SELECT 'securite' bloc,sum(n) appels
+ FROM signaux_securite WHERE jour>=? AND jour<? AND typeof(n)='integer' AND n>0
+ HAVING count(DISTINCT profil)>=5 AND count(DISTINCT jour)>=3 AND sum(n)>=10`;
+ if(!Object.hasOwn(klOpsTelemetrySql,view))return null;
+ const split=view==="volume"||view==="qualite"?"":"AND NOT ("+klOpsTelemetrySim+")";
+ const nature=view==="qualite"?"AND lower(module) LIKE '%-qualite'":"AND lower(module) NOT LIKE '%-qualite'";
+ return `SELECT ${klOpsTelemetrySql[view]} bloc,
+ sum(appels) appels,sum(tokens_entree) entree,sum(tokens_sortie) sortie,sum(duree_ms) millisecondes,
+ sum(CASE WHEN lower(statut) IN ('ok','valide','success','reussi','réussi') THEN appels ELSE 0 END) succes,
+ sum(CASE WHEN lower(statut) IN ('erreur','error','timeout','indisponible','echec','échec','sortie-invalide') THEN appels ELSE 0 END) incident,
+ sum(CASE WHEN lower(statut) IN ('refus','refuse','bloque','quota','invalide','tronque','citation-refusee','refus-modele','repli') THEN appels ELSE 0 END) regulation
+ FROM telemetrie_llm
+ WHERE heure>=? AND heure<? AND typeof(appels)='integer' AND appels>0 ${split} ${nature}
+ GROUP BY bloc HAVING count(DISTINCT substr(heure,1,13))>=5 AND sum(appels)>=10`;
+}
+const klOpsTelemetryNumber=new Intl.NumberFormat("fr-FR");
+const klOpsTelemetryBand=(n,size)=>!Number.isSafeInteger(n)||n<0?"Non mesuré":n<size?"< "+klOpsTelemetryNumber.format(size):klOpsTelemetryNumber.format(Math.floor(n/size)*size)+" à "+klOpsTelemetryNumber.format(Math.floor(n/size)*size+size-1);
+function klOpsTelemetryRate(p,total){
+ if(!Number.isSafeInteger(p)||!Number.isSafeInteger(total)||p<5||total-p<5)return "Non publié";
+ const rate=Math.floor(p/total*10)*10;return rate+" à "+(rate+9)+" %";
+}
+function klOpsTelemetryRows(view,results){
+ const groups=klOpsTelemetryGroups[view];
+ const data=new Map();
+ for(const x of results)if(x&&groups.includes(x.bloc))data.set(x.bloc,x);
+ return groups.map(k=>{
+  const r=data.get(k);const label=klOpsTelemetryLabels[k];
+  if(!r)return [label,"Sous le seuil ou absent",...Array(view==="securite"?0:view==="qualite"?3:6).fill("—")];
+  const count=klOpsTelemetryBand(r.appels,5);
+  if(view==="securite")return [label,count];
+  if(view==="qualite")return [label,count,klOpsTelemetryRate(r.succes,r.appels),klOpsTelemetryRate(r.incident,r.appels),klOpsTelemetryRate(r.regulation,r.appels)];
+  const latency=r.millisecondes>0?klOpsTelemetryBand(Math.round(r.millisecondes/r.appels),250)+" ms":"Non mesuré";
+  return [label,count,latency,klOpsTelemetryBand(r.entree,100),klOpsTelemetryBand(r.sortie,100),klOpsTelemetryRate(r.succes,r.appels),klOpsTelemetryRate(r.incident,r.appels),klOpsTelemetryRate(r.regulation,r.appels)];
+ });
+}
+async function klOpsTelemetryPage(env,url){
+ const raw=url.searchParams.get("detail");
+ const view=Object.hasOwn(klOpsTelemetryViews,raw)?raw:"volume";
+ const w=klOpsTelemetryWindow(url.searchParams.get("semaine"));
+ const link=(text,v,o)=>'<a href="/admin/?vue=telemetrie&amp;detail='+v+'&amp;semaine='+o+'"'+(v===view&&o===w.offset?' aria-current="true"':'')+'>'+text+'</a>';
+ const nav=Object.entries(klOpsTelemetryViews).map(([v,title])=>link(title,v,w.offset)).join(" · ");
+ const weeks=(w.offset<7?link("← Semaine précédente",view,w.offset+1):"")+(w.offset>0?" · "+link("Semaine suivante →",view,w.offset-1):"");
+ const summary=adminRecetteCard("Télémétrie opérationnelle · préproduction",'<p><strong>Semaine UTC du '+w.start+' au '+w.last+'</strong> · périodes closes uniquement.</p><nav aria-label="Dimensions de télémétrie">'+nav+'</nav><p>'+weeks+'</p><p>Simulations et contrôles qualité séparés des appels techniques. Les appels techniques peuvent inclure des chemins sans modèle ; ce tableau ne prouve ni un usage payant ni une facture fournisseur.</p>');
+ let sqlResult;
+ try{
+  sqlResult=await env.DB.prepare(klOpsTelemetryQuery(view)).bind(w.start,w.end).all();
+  if(sqlResult?.success!==true||!Array.isArray(sqlResult.results))throw Error("lecture");
+ } catch {
+  return summary+adminRecetteCard("Source indisponible","<p>Le relevé n’a pas pu être lu. Aucun zéro ni détail technique n’est affiché par défaut.</p>");
+ }
+ const cols=view==="securite"?["Signal","Occurrences agrégées"]:view==="qualite"?["Périmètre","Contrôles qualité","Validés","Sorties invalides","Replis et refus"]:["Périmètre","Appels enregistrés","Durée moyenne","Jetons d’entrée","Jetons de sortie","Succès","Incidents","Refus / limites"];
+ const table=adminRecetteTable(cols,klOpsTelemetryRows(view,sqlResult.results));
+ const method=view==="securite"
+ ? "Publication à partir de 10 signaux, 5 profils distincts et 3 jours différents. Ni profil, ni catégorie détaillée, ni horodatage individuel ne sort de la base."
+ : "Publication à partir de 10 appels répartis sur 5 observations horaires. Les taux restent masqués si l’un des deux effectifs est inférieur à 5. Les libellés inconnus sont regroupés et les statuts ne couvrent pas les états inconnus. Le nombre de personnes et une anonymisation formelle ne peuvent pas être déduits de ces compteurs.";
+ return summary+adminRecetteCard(klOpsTelemetryViews[view],table+'<p>'+method+' Les plages évitent de publier des volumes exacts. Aucun contenu de conversation, identifiant utilisateur, adresse IP ou coût de facturation n’est affiché. Une mesure non publiée n’est pas un zéro.</p>');
+}
+
+
+const klVideoDraft5s={"schema":"kermiclab-video-benchmark-v1","id":"video-5s-01","environment":"preprod","status":"prepared_not_run","gateway":"kermiclab-video-preprod","models":[{"alias":"bench-video-grok-5s","provider":"xai","model":"xai/grok-imagine-video","usd_per_second":0.07,"input":{"duration":5,"resolution":"720p","aspect_ratio":"16:9"},"source":"https://developers.cloudflare.com/ai/models/xai/grok-imagine-video/"},{"alias":"bench-video-runway-5s","provider":"runwayml","model":"runwayml/gen-4.5","usd_per_second":0.12,"input":{"duration":5,"ratio":"1280:720"},"source":"https://developers.cloudflare.com/ai/models/runwayml/gen-4.5/"}],"prompt":"Plan fixe horizontal 16:9, cinq secondes, style gouache éditoriale. Dans une écurie lumineuse, une vétérinaire adulte en tenue neutre pose son stéthoscope sur le flanc d’un poney calme, une seule fois. Le poney respire lentement et reste immobile. Cadrage de trois quarts, mains et embout visibles, fond simple, lumière douce, même sujet et même position pendant tout le plan. Sans texte, logo, musique ni dialogue. Situation fictive, aucun personnage identifiable.","criteria":["Geste vétérinaire reconnaissable, sans geste invasif","Poney, mains et stéthoscope stables et plausibles du début à la fin","Cadrage fixe et aucun texte ou logo","Format attendu : 1280 × 720, durée proche de 5,0 s"],"gates":{"max_calls":2,"max_attempts_per_model":1,"usd_estimated_max":1,"cache":false,"record_payload":false,"customer_profiles":false,"operator_post_only":true},"review":{"motion":"compare_muted","proof_cost":"gateway_usage_not_catalog","missing_cost":null,"decision":"no winner until reviewed"}};
+function renderVideoDraft(){
+ const c=klVideoDraft5s,e=adminRecetteEsc;
+ const lines=c.models.map(x=>[e(x.model),e('custom/'+x.alias),"5 s · 720p · 16:9",(x.usd_per_second*5).toFixed(2).replace('.',',')+" $ estimés","Non lancé"]);
+ return adminRecetteCard("Comparatif vidéo · 5 secondes",
+  '<p><strong>Préparé, non lancé.</strong> Génération de recette uniquement. Passerelle dédiée : <code>'+e(c.gateway)+'</code>. Le dialogue de Lia et les offres ne sont pas modifiés.</p>'+
+  adminRecetteTable(["Modèle","Alias déclaré","Format commun","Inférence catalogue","Résultat"],lines)+
+  '<p>Deux demandes maximum par 24 h, aucun rejeu automatique et règle de dépense à 1 USD sur la passerelle. Coût réel et délais seront ajoutés seulement après exécution. Le comparatif sera relu sans son.</p>'+
+  '<details><summary>Brief et critères de relecture</summary><p>'+e(c.prompt)+'</p><ul>'+c.criteria.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></details>');
+}
+function klVideoSafeMedia(value,model){
+ if(typeof value!=="string"||value.length>3000)return null;
+ try{
+  const u=new URL(value);
+  const allow={"xai/grok-imagine-video":["imgen.x.ai","vidgen.x.ai","examples.aig.cloudflare.com"],"runwayml/gen-4.5":["dnznrvs05pmza.cloudfront.net"]};
+  return u.protocol==="https:"&&!u.port&&!u.username&&!u.password&&allow[model]?.includes(u.hostname)&&/\.mp4$/i.test(u.pathname)?u.href:null;
+ }catch{return null;}
+}
+async function klVideoRun(env,retry=false){
+ const original=klVideoDraft5s;
+ if(retry){const rows=(await env.DB.prepare("SELECT model,etat FROM maquette_recette_video_runs WHERE lot=?").bind(original.id).all()).results||[];if(!rows.some(x=>x.model==="xai/grok-imagine-video"&&x.etat==="echec")||!rows.some(x=>x.model==="runwayml/gen-4.5"&&x.etat==="recu"))return klCpnReceipt("Reprise indisponible","",409);}
+ const cfg=retry?{...original,id:original.id+"-grok-r2",models:original.models.filter(m=>m.model==="xai/grok-imagine-video")}:original;
+ const saved=await env.DB.prepare("SELECT config FROM maquette_recette_video_benchmark WHERE id=? AND etat='prepare'").bind(original.id).first();
+ if(!saved||saved.config!==JSON.stringify(original)||typeof env.LIA_REAL_AI?.run!=="function")return klCpnReceipt("Benchmark vidéo indisponible","",409);
+ const claim=await env.DB.batch(cfg.models.map(m=>env.DB.prepare("INSERT INTO maquette_recette_video_runs(lot,model,etat,cree) VALUES(?,?,'en-cours',?) ON CONFLICT(lot,model) DO NOTHING").bind(cfg.id,m.model,Date.now())));
+ if(claim.length!==(retry?1:2)||claim.some(v=>v.meta?.changes!==1))return klCpnReceipt("Lot vidéo déjà réservé",'<p>Aucune nouvelle inférence n’a été envoyée.</p>',409);
+ await Promise.all(cfg.models.map(async m=>{
+  const begin=Date.now(); let row={etat:"echec",report:{code:"appel-non-confirme"},url:null};
+  try{
+   const r=await env.LIA_REAL_AI.run(m.model,{prompt:cfg.prompt,...m.input,...(retry?{_operation:"generate"}:{})},{gateway:{id:cfg.gateway,skipCache:true,collectLog:true},extraHeaders:{"cf-aig-max-attempts":"1","cf-aig-skip-cache":"true","cf-aig-collect-log-payload":"false","cf-aig-metadata":JSON.stringify({benchmark:cfg.id,cas:m.alias}),...(retry?{}:{"cf-aig-allowed-providers":m.provider})}});
+   const d=r instanceof Response?await r.json():r, v=d?.result??d;
+   const state=String(d?.state??v?.state??v?.status??"").slice(0,40);
+   const requestId=d?.request_id??v?.request_id??d?.requestId??v?.requestId??d?.id??v?.id;
+   const key=d?.gatewayMetadata?.keySource??v?.gatewayMetadata?.keySource;
+   const rawUrl=v?.video;
+   const url=klVideoSafeMedia(rawUrl,m.model);
+   row={etat:url?"recu":/queued|running|pending|progress|accepted/i.test(state)?"en-attente":"echec",url,report:{state:/^[\w -]+$/.test(state)?state:null,keySource:["Unified","BYOK","WorkersAI"].includes(key)?key:null,requestId:typeof requestId==="string"&&/^[\w-]{4,150}$/.test(requestId)?requestId:null,outputHost:typeof rawUrl==="string"?(()=>{try{const u=new URL(rawUrl);return u.protocol==="https:"?u.hostname:null;}catch{return null;}})():null,code:url?null:typeof rawUrl==="string"?"lien-fournisseur-a-verifier":"video-absente"}};
+  }catch(e){const msg=String(e?.message??"");row.report.code=msg.match(/\b(?:429|403|402|400|5\d\d|7\d{3})\b/)?.[0]??"appel-non-confirme";}
+  row.report.ms=Date.now()-begin;
+  await env.DB.prepare("UPDATE maquette_recette_video_runs SET etat=?,rapport=?,url=? WHERE lot=? AND model=? AND etat='en-cours'").bind(row.etat,JSON.stringify(row.report),row.url,cfg.id,m.model).run();
+ }));
+ return klCpnReceipt("Benchmark vidéo · préproduction",'<p>Lot traité sans rejeu automatique.</p><p><a href="/admin/?vue=harness">Retour au comparatif vidéo</a></p>');
+}
+async function klVideoRunCard(env){
+ const c=klVideoDraft5s,e=adminRecetteEsc;
+ const all=(await env.DB.prepare("SELECT model,etat,rapport,url FROM maquette_recette_video_runs WHERE lot=?").bind(c.id).all()).results||[];
+ const retries=(await env.DB.prepare("SELECT model,etat,rapport,url FROM maquette_recette_video_runs WHERE lot=?").bind(c.id+"-grok-r2").all()).results||[];
+ const lines=c.models.map(m=>{
+  const z=all.find(x=>x.model===m.model), r=z?.rapport?JSON.parse(z.rapport):{};return [m.model,"5 s · 720p · 16:9",(m.usd_per_second*5).toFixed(2).replace(".",",")+" $ estimés",z?.etat??"Non lancé",r.ms!=null?(r.ms/1000).toFixed(1)+" s":"—",r.code??"—"];});
+ const links=all.flatMap(z=>{const u=klVideoSafeMedia(z.url,z.model);return u?['<li><a href="'+e(u)+'" rel="noreferrer noopener">Voir le clip '+e(z.model)+'</a></li>']:[];}).join("");
+ const form=all.length?"":'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="bench-video-5s-once"><button>Lancer le benchmark vidéo (2 clips)</button></form>';
+ const retryLink=retries.map(z=>{const u=klVideoSafeMedia(z.url,z.model);return u?'<p><a href="'+e(u)+'" rel="noreferrer noopener">Voir le clip Grok (reprise)</a></p>':"<p>Reprise Grok : "+e(z.etat)+"</p>";}).join("");
+ const retryForm=!retries.length&&all.some(z=>z.model==="xai/grok-imagine-video"&&z.etat==="echec")&&all.some(z=>z.model==="runwayml/gen-4.5"&&z.etat==="recu")?'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="bench-video-grok-retry-once"><button>Relancer Grok seul (1 clip)</button></form>':"";
+ return adminRecetteCard("Comparatif vidéo · 5 secondes",retryLink+retryForm+adminRecetteTable(["Modèle","Format","Catalogue","Statut","Délai","Contrôle"],lines)+(links?"<ul>"+links+"</ul>":"")+form+'<p>Passerelle vidéo dédiée. Une requête par modèle, aucun rejeu automatique. Les fichiers sont à relire sans son.</p><details><summary>Brief et critères</summary><p>'+e(c.prompt)+'</p><ul>'+c.criteria.map(k=>'<li>'+e(k)+'</li>').join("")+'</ul></details>');
+}
+
+const klVoiceVideoSpec={"schema":"kermiclab-video-french-v1","id":"video-voix-fr-01","environment":"preprod","status":"prepare","gateway":"kermiclab-video-voix-preprod","text":"Écoute bien : le poney respire lentement.","scene":"Portrait poitrine d’une vétérinaire adulte fictive, face caméra dans une écurie lumineuse, style gouache éditoriale. Caméra fixe, bouche et yeux bien visibles, peu de mouvement. Pas de musique, pas de texte affiché, pas de voix en arrière-plan.","models":[{"name":"LTX Audio-to-Video","model":"lightricks/audio-to-video","provider":"lightricks","alias":"bench-video-voix-ltx","track":"audio fourni (Lia, Gemini TTS)","seconds":5,"price_cents":30,"input":{"resolution":"1280x720","camera_motion":"static"},"requires":["audio_uri"],"source":"https://developers.cloudflare.com/ai/models/lightricks/audio-to-video/"},{"name":"Veo 3.1 Fast","model":"google/veo-3.1-fast","provider":"google-vertex-ai","alias":"bench-video-voix-veo-fast","track":"voix générée","seconds":6,"price_cents":60,"input":{"generate_audio":true,"duration":"6s","aspect_ratio":"16:9","resolution":"720p"},"requires":[],"source":"https://developers.cloudflare.com/ai/models/google/veo-3.1-fast/"},{"name":"Kling v3","model":"klingai/kling-v3","provider":"klingai","alias":"bench-video-voix-kling","track":"voix générée","seconds":5,"price_cents":84,"input":{"duration":5,"aspect_ratio":"16:9","sound":"on"},"requires":[],"source":"https://developers.cloudflare.com/ai/models/klingai/kling-v3/"}],"controls":{"max_calls":3,"max_attempts_per_model":1,"budget_inference_cents":180,"voice_reference":"Gemini Flash TTS, voix actuelle de Lia, fr-FR. Générer la phrase une seule fois à vitesse naturelle. Garder la phrase entière, puis compléter à 5 s par du silence. Publier uniquement l’échantillon synthétique via un lien HTTPS temporaire.","fixtures_ready":false,"automated_launch":false,"video_inference_estimated_cents":174,"measure_separately":["TTS","R2","frais sur achat de crédits"]},"review":{"scale":"0 à 5 par critère","weights":{"prononciation":30,"naturel":20,"synchronisation":30,"stabilite_visuelle":20},"quality_threshold":75,"minimum_critical":3,"critical":["prononciation","synchronisation"],"reject_if":["Phrase incomplète ou modifiée","Voix non française ou inaudible","Bouche masquée","MP4 illisible"],"method":"Relecture à l’aveugle, même niveau sonore. Format/durée réellement livrés consignés. Aucun classement si le coût d’une tentative manque.","unit_economics":"Coût par clip accepté = (toutes les tentatives facturées du modèle + coûts annexes imputés) / clips acceptés. Aucun clip accepté = non calculable."}};
+function renderVoiceVideoPrep(){
+ const c=klVoiceVideoSpec,e=adminRecetteEsc;
+ const lines=c.models.map(x=>[x.name,x.track,'16:9 · '+x.seconds+' s',(x.price_cents/100).toFixed(2).replace('.',',')+' USD','Non lancé']);
+ return adminRecetteCard("Vidéos avec voix française · qualité / prix",
+  '<p><strong>Trois cas ajoutés, non lancés.</strong> Phrase témoin : « '+e(c.text)+' »</p>'+
+  adminRecetteTable(["Modèle","Source de la voix","Format cible","Coût catalogue","Recette réelle"],lines)+
+  '<p>La résolution réellement livrée sera mesurée (pas de champ résolution dans la route Kling). Veo Fast est testé à 6 s, sans couper les originaux.</p>'+
+  '<p>Notes sur cinq : prononciation 30 %, naturel 20 %, synchronisation 30 %, stabilité de l’image 20 %. Seuil : 75/100, avec 3/5 minimum en prononciation et en synchronisation. Phrase fausse, voix non française ou inaudible, bouche masquée ou MP4 illisible : rejet.</p>'+
+  '<p><strong>Coût par clip accepté :</strong> toutes les tentatives facturées du modèle, plus les coûts annexes imputés, divisées par les clips retenus. Vide tant qu’aucun clip n’est accepté ou que le coût est incomplet. Budget catalogue : 1,74 USD pour trois vidéos hors TTS et stockage.</p>'+
+  '<details><summary>Scène et témoin audio</summary><p>'+e(c.scene)+'</p><p>'+e(c.controls.voice_reference)+'</p></details>');
+}
+function klVoiceClipPad(bytes){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const str=i=>String.fromCharCode(...bytes.slice(i,i+4));
+ if(bytes.length<44||str(0)!=="RIFF"||str(8)!=="WAVE")throw Error("wav attendu");
+ let fmt=null, data=null;
+ for(let p=12;p+8<=bytes.length;){
+  const n=d.getUint32(p+4,true); if(p+8+n>bytes.length)throw Error("wav tronqué");
+  if(str(p)==="fmt "&&n>=16)fmt={format:d.getUint16(p+8,true),rate:d.getUint32(p+12,true),block:d.getUint16(p+20,true),bits:d.getUint16(p+22,true),channels:d.getUint16(p+10,true)};
+  if(str(p)==="data"){data=bytes.slice(p+8,p+8+n);break;}
+  p+=8+n+(n%2);
+ }
+ if(!fmt||fmt.format!==1||fmt.bits!==16||fmt.channels!==1||fmt.block!==2||fmt.rate<8000||fmt.rate>48000||!data)throw Error("PCM mono attendu");
+ const size=5*fmt.rate*fmt.block;
+ if(data.length>size||data.length<fmt.rate*fmt.block)throw Error("témoin hors durée");
+ const wav=new Uint8Array(44+size),v=new DataView(wav.buffer);
+ const set=(p,s)=>wav.set(new TextEncoder().encode(s),p);
+ set(0,"RIFF");v.setUint32(4,36+size,true);set(8,"WAVE");set(12,"fmt ");v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,fmt.rate,true);v.setUint32(28,fmt.rate*2,true);
+ v.setUint16(32,2,true);v.setUint16(34,16,true);set(36,"data");v.setUint32(40,size,true);wav.set(data,44);
+ return wav;
+}
+function klVoiceClipUrl(v){
+ if(typeof v!=="string"||v.length>3000)return null;
+ try{const u=new URL(v);return u.protocol==="https:"&&!u.port&&!u.username&&!u.password&&u.hostname.includes(".")&&!/^[\d.]+$/.test(u.hostname)&&!u.hostname.endsWith(".local")&&u.pathname.toLowerCase().endsWith(".mp4")?u.href:null;}catch{return null;}
+}
+async function klVoiceClipAudio(env){
+ const id=klVoiceVideoSpec.id, t=Date.now();
+ const q=await env.DB.prepare("INSERT INTO maquette_recette_video_temoins(id,etat,cree) VALUES(?,'en-cours',?) ON CONFLICT(id) DO NOTHING").bind(id,t).run();
+ if(q.meta?.changes!==1)return;
+ let state="echec",data=null, err=null;
+ try{
+  const r=await env.LIA_REAL_AI.run("google/gemini-3.1-flash-tts",{text:klVoiceVideoSpec.text,voice:"Kore"},{gateway:{id:klVoiceVideoSpec.gateway,skipCache:true,collectLog:true},extraHeaders:klVoiceClipHeaders(id,"temoin-kore-r2")});
+  const m=await klBenchMedia(r,"voix","temoin-kore");
+  const w=klVoiceClipPad(klBenchBytes(m.data));data=klBenchB64(w);state="recu";
+ }catch(e){err=String(e?.message??"").match(/\b(?:429|403|402|400|5\d\d|7\d{3})\b/)?.[0]??"audio-inexploitable";}
+ await env.DB.prepare("UPDATE maquette_recette_video_temoins SET etat=?, audio=?, rapport=? WHERE id=? AND etat='en-cours'").bind(state,data,JSON.stringify({ms:Date.now()-t,code:err,duration:state==="recu"?5:null}),id).run();
+}
+function klVoiceClipHeaders(id,cas){return {"cf-aig-max-attempts":"1","cf-aig-skip-cache":"true","cf-aig-collect-log-payload":"false","cf-aig-metadata":JSON.stringify({benchmark:id,cas})};}
+async function klVoiceClipModel(env,m,id,gateway,prompt,inputs){
+ const t=Date.now(), q=await env.DB.prepare("INSERT INTO maquette_recette_video_runs(lot,model,etat,cree) VALUES(?,?,'en-cours',?) ON CONFLICT(lot,model) DO NOTHING").bind(id,m.model,t).run();
+ if(q.meta?.changes!==1)return;
+ let state="echec",url=null, report={};
+ try{
+  const r=await env.LIA_REAL_AI.run(m.model,{prompt,...inputs},{gateway:{id:gateway,skipCache:true,collectLog:true},extraHeaders:klVoiceClipHeaders(id,m.alias)});
+  const d=r instanceof Response?await r.json():r,v=d?.result??d;
+  const rawUrl=(typeof v?.video==="string"?v.video:v?.video?.url)??v?.videos?.[0]?.url??v?.data?.task_result?.videos?.[0]?.url??v?.task_result?.videos?.[0]?.url;
+  url=klVoiceClipUrl(rawUrl);
+  const remote=String(d?.state??v?.state??v?.status??v?.task_status??v?.data?.task_status??"").slice(0,40);
+  state=url?"recu":/queued|running|pending|progress|accepted/i.test(remote)?"en-attente":"echec";
+  report={remoteState:/^[\w -]+$/.test(remote)?remote:null,code:url?null:"video-absente",outputHost:url?new URL(url).hostname:null};
+ }catch(e){report.code=String(e?.message??"").match(/\b(?:429|403|402|400|5\d\d|7\d{3})\b/)?.[0]??"appel-non-confirme";}
+ report.ms=Date.now()-t;
+ await env.DB.prepare("UPDATE maquette_recette_video_runs SET etat=?,rapport=?,url=? WHERE lot=? AND model=? AND etat='en-cours'").bind(state,JSON.stringify(report),url,id,m.model).run();
+}
+async function klVoiceClipAction(env,action){
+ const c=klVoiceVideoSpec;
+ const line=' La vétérinaire dit une seule fois en français, sans rien ajouter : « '+c.text+' »';
+ if(typeof env.LIA_REAL_AI?.run!=="function")return klCpnReceipt("Liaison IA indisponible","",409);
+ if(action==="bench-voice-audio-only-once"){await klVoiceClipAudio(env);}else if(action==="bench-voice-native-once"){
+  await Promise.all([klVoiceClipAudio(env),...c.models.filter(m=>m.requires.length===0).map(m=>klVoiceClipModel(env,m,c.id,c.gateway,c.scene+line,m.input))]);
+ }else if(action==="bench-voice-ltx-once"){
+  const row=await env.DB.prepare("SELECT etat FROM maquette_recette_video_temoins WHERE id=?").bind(c.id).first();
+  if(row?.etat!=="recu")return klCpnReceipt("Témoin de Lia non disponible","",409);
+  const u=klVoiceClipAudioURL;
+  const host=new URL(u);if(host.hostname!=="kermiclab-video-temoin-fr.kermic.workers.dev"||host.protocol!=="https:"||!host.pathname.endsWith(".wav")||Date.now()>1796603059870)return klCpnReceipt("Fichier audio hors périmètre ou expiré","",409);
+  const m=c.models.find(m=>m.model==="lightricks/audio-to-video");
+  await klVoiceClipModel(env,m,c.id,c.gateway,c.scene,{...m.input,audio_uri:u});
+ }else if(action==="bench-voice-grok-probe-once"){
+  const m={model:"xai/grok-imagine-video",alias:"bench-video-grok-480p"};
+  const prompt="Five-second fixed landscape shot in gouache style. A fictional adult veterinarian stands beside a calm pony in a bright stable. Natural motion, no text, no music.";
+  await klVoiceClipModel(env,m,"video-grok-probe-480p","kermiclab-video-preprod",prompt,{duration:5,resolution:"480p",aspect_ratio:"16:9"});
+ }else return klCpnReceipt("Action non admise","",400);
+ return klCpnReceipt("Témoins vidéo · préproduction",'<p>Ce lot ne relance pas Runway ni les tentatives précédentes.</p><p><a href="/admin/?vue=harness">Retour au banc vidéo</a></p>');
+}
+async function klVoiceClipStatus(env){
+ const c=klVoiceVideoSpec;
+ const r=(await env.DB.prepare("SELECT lot,model,etat,rapport,url FROM maquette_recette_video_runs WHERE lot IN (?,?) ORDER BY model").bind(c.id,"video-grok-probe-480p").all()).results||[];
+ const t=await env.DB.prepare("SELECT etat,rapport FROM maquette_recette_video_temoins WHERE id=?").bind(c.id).first();
+ const make=(a,b)=>'<form method="post" action="/admin/coupons"><input type="hidden" name="action" value="'+a+'"><button>'+b+'</button></form>';
+ const rows=r.map(x=>{const q=x.rapport?JSON.parse(x.rapport):{};return [x.model,x.etat,q.ms!=null?(q.ms/1000).toFixed(1)+" s":"—",q.code??"—"];});
+ return adminRecetteCard("Exécution des témoins voix FR",
+  '<p>Témoin de Lia : '+adminRecetteEsc(t?.etat??"non lancé")+'</p>'+adminRecetteTable(["Modèle","État","Délai","Contrôle"],rows)+
+  (!t?make("bench-voice-audio-only-once","Générer uniquement le témoin audio de Lia"):"")+
+  (t?.etat==="recu"&&!r.some(x=>x.model==="lightricks/audio-to-video")?make("bench-voice-ltx-once","Lancer LTX avec le témoin Lia"):"")+
+  (!r.some(x=>x.lot==="video-grok-probe-480p")?make("bench-voice-grok-probe-once","Tester Grok seul en 480p"):"")+
+  '<p>La reprise Grok à 480p est un diagnostic hors classement.</p>');
+}
+
+const klVoiceClipAudioURL="https://kermiclab-video-temoin-fr.kermic.workers.dev/3ce2a743-d6aa-4ad2-8d7b-aec5517bea43215c9d30-5f11-4543-a586-76f1ac70a25c.wav";
 // --- Correctif de recette : accès du propriétaire ou du jeton de service des contrôles (acces-jeton-service.mjs) ---
 let accesRecetteCles = null;
 const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));

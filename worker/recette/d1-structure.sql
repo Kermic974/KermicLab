@@ -1,4 +1,6 @@
 -- Schéma D1 propre à la recette (tables maquette_*), généré par aligner-d1.mjs --structure. Ne pas modifier.
+CREATE TABLE maquette_admin_agent_revision (revision INTEGER PRIMARY KEY CHECK(revision>0), dialogue INTEGER NOT NULL CHECK(dialogue BETWEEN 100 AND 2500), resume INTEGER NOT NULL CHECK(resume BETWEEN 100 AND 2500), avis INTEGER NOT NULL CHECK(avis BETWEEN 100 AND 2500), date_utc TEXT NOT NULL DEFAULT (datetime('now')));
+
 CREATE TABLE maquette_agendas (
   compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,
   revision INTEGER NOT NULL CHECK (revision >= 1),
@@ -161,6 +163,8 @@ CREATE TABLE maquette_progres_notions (
  PRIMARY KEY (compte_id, notion_id)
 );
 
+CREATE TABLE maquette_recette_abonnements_cartes (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id), ref TEXT UNIQUE NOT NULL, plan TEXT NOT NULL, cycle TEXT NOT NULL CHECK(cycle IN ('week','month','year')), extra INTEGER NOT NULL CHECK(extra BETWEEN 0 AND 10), etat TEXT NOT NULL DEFAULT 'attente' CHECK(etat IN ('attente','confirme')),stripe_ref TEXT UNIQUE, fin INTEGER, CHECK(etat<>'confirme' OR (stripe_ref IS NOT NULL AND fin IS NOT NULL)));
+
 CREATE TABLE maquette_recette_accords_professeurs (enfant_id TEXT NOT NULL, prof_id TEXT NOT NULL, parent_id TEXT NOT NULL, decision TEXT NOT NULL CHECK(decision IN ('accepte','refuse')), decision_le TEXT NOT NULL, origine TEXT NOT NULL CHECK(origine IN ('demo-amorcage','parent-recette')), PRIMARY KEY(enfant_id,prof_id,parent_id));
 
 CREATE TABLE maquette_recette_agenda_complements (
@@ -207,6 +211,8 @@ CREATE TABLE maquette_recette_agenda_prive (
  generation TEXT NOT NULL, depuis INTEGER
 );
 
+CREATE TABLE maquette_recette_ai_bench (id TEXT PRIMARY KEY,etat TEXT NOT NULL CHECK(etat IN ('en-cours','ok','echec')),cree INTEGER NOT NULL,rapport TEXT CHECK(rapport IS NULL OR json_valid(rapport)),media TEXT CHECK(media IS NULL OR json_valid(media)));
+
 CREATE TABLE maquette_recette_carnet_traces (
  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
  metier_id TEXT NOT NULL,
@@ -218,6 +224,8 @@ CREATE TABLE maquette_recette_carnet_traces (
  PRIMARY KEY(compte_id,metier_id,notion_id),
  CHECK(entraine_le IS NULL OR entraine_le>=consulte_le)
 );
+
+CREATE TABLE maquette_recette_cisse_carnet (enfant_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, document TEXT NOT NULL CHECK(json_valid(document)));
 
 CREATE TABLE maquette_recette_claire_examens (
  id TEXT PRIMARY KEY,
@@ -234,6 +242,8 @@ CREATE VIEW maquette_recette_classes_etablissements AS
  SELECT c.id AS classe_id,c.prof_id,n.etablissement_id
  FROM professeurs_classes c
  JOIN maquette_recette_etablissements_niveaux n ON n.niveau=lower(trim(c.niveau));
+
+CREATE TABLE maquette_recette_coupon_commandes(ref TEXT PRIMARY KEY REFERENCES maquette_recette_coupons(ref), compte TEXT NOT NULL, demande INTEGER NOT NULL, etat TEXT NOT NULL CHECK(etat IN ('en-cours','confirme')), facture TEXT UNIQUE, CHECK(etat<>'confirme' OR facture IS NOT NULL));
 
 CREATE TABLE maquette_recette_coupons (ref TEXT PRIMARY KEY, code_hash TEXT NOT NULL UNIQUE, plan TEXT NOT NULL CHECK(plan IN ('solo-base','solo-ia','parent','enseignant','parent-prof')), compte TEXT NOT NULL, cree INTEGER NOT NULL, expire INTEGER NOT NULL CHECK(expire>cree), utilise INTEGER CHECK(utilise IS NULL OR (utilise>=cree AND utilise<expire)), stripe_etat TEXT NOT NULL DEFAULT 'a-connecter', stripe_id TEXT, UNIQUE(compte,plan));
 
@@ -276,6 +286,15 @@ CREATE TABLE maquette_recette_etablissements_niveaux (
 
 CREATE TABLE maquette_recette_execution (id TEXT PRIMARY KEY,etat TEXT NOT NULL,rapport TEXT NOT NULL,modifie_le TEXT NOT NULL DEFAULT (datetime('now')));
 
+CREATE TABLE maquette_recette_finance_attribution (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  rapport TEXT NOT NULL CHECK(json_valid(rapport))
+);
+
+CREATE TABLE maquette_recette_finance_benchmark (snapshot_id TEXT PRIMARY KEY, version INTEGER NOT NULL CHECK(version >= 1), rapport TEXT NOT NULL CHECK(json_valid(rapport) AND json_extract(rapport,'$.environment')='preprod' AND json_extract(rapport,'$.currency')='USD'));
+
+CREATE TABLE maquette_recette_finance_cf (id INTEGER PRIMARY KEY CHECK(id=1),rapport TEXT NOT NULL CHECK(json_valid(rapport)));
+
 CREATE TABLE maquette_recette_foyer_parent_essai(parent_a TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,parent_b TEXT NOT NULL REFERENCES comptes_locaux(id),debut TEXT NOT NULL,fin TEXT NOT NULL,stripe_ref TEXT,statut TEXT NOT NULL CHECK(statut IN ('simulation','trialing')), CHECK(parent_a<>parent_b));
 
 CREATE TABLE maquette_recette_foyer_parent_fiches(compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, document TEXT NOT NULL CHECK(json_valid(document)));
@@ -284,7 +303,15 @@ CREATE TABLE maquette_recette_foyer_parent_notions(compte_id TEXT NOT NULL REFER
 
 CREATE TABLE maquette_recette_foyers_demographiques (parent_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, foyer_ref TEXT NOT NULL, composition TEXT NOT NULL);
 
+CREATE TABLE maquette_recette_histoires_foyers (id TEXT PRIMARY KEY,document TEXT NOT NULL CHECK(json_valid(document)));
+
+CREATE TABLE maquette_recette_histoires_membres (foyer_id TEXT NOT NULL REFERENCES maquette_recette_histoires_foyers(id) ON DELETE CASCADE,compte_id TEXT NOT NULL UNIQUE REFERENCES comptes_locaux(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN ('parent','enfant','solo')),PRIMARY KEY(foyer_id,compte_id));
+
 CREATE TABLE maquette_recette_identites_familles (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, nom_famille TEXT NOT NULL, nom_affiche TEXT NOT NULL, type TEXT NOT NULL CHECK(type IN ('eleve','parent')));
+
+CREATE TABLE maquette_recette_lia_voix (nonce TEXT PRIMARY KEY NOT NULL, expire_a INTEGER NOT NULL);
+
+CREATE INDEX maquette_recette_lia_voix_expire ON maquette_recette_lia_voix (expire_a);
 
 CREATE TABLE maquette_recette_orientation_personnelle (compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, document TEXT NOT NULL CHECK(json_valid(document)), origine TEXT NOT NULL CHECK(origine='demo-amorcage'));
 
@@ -368,7 +395,17 @@ CREATE INDEX maquette_recette_progression_evenements_index ON maquette_recette_p
 
 CREATE TABLE maquette_recette_prospects (requete TEXT PRIMARY KEY,reference TEXT NOT NULL UNIQUE,choix TEXT NOT NULL CHECK(json_valid(choix)),cree_le TEXT NOT NULL);
 
+CREATE TABLE maquette_recette_solo_etablissements (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,etablissement_id TEXT NOT NULL REFERENCES maquette_recette_etablissements(id),type_lien TEXT NOT NULL,etat TEXT NOT NULL CHECK(etat IN ('proposé','à confirmer')));
+
 CREATE TABLE maquette_recette_souscriptions_foyer (enfant_id TEXT PRIMARY KEY, parent_a TEXT NOT NULL, parent_b TEXT NOT NULL, jour_souscription TEXT NOT NULL, jour_fin_essai TEXT NOT NULL, formule TEXT NOT NULL, source TEXT NOT NULL CHECK(source='stripe-sandbox'), CHECK(parent_a<>parent_b));
+
+CREATE TABLE maquette_recette_transitions_stripe (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id), ref TEXT UNIQUE NOT NULL,etat TEXT NOT NULL CHECK(etat IN ('en-cours','essai','annule')),avant TEXT CHECK(avant IS NULL OR json_valid(avant)),revision INTEGER NOT NULL,stripe_ref TEXT UNIQUE,fin INTEGER,annule INTEGER,CHECK(etat='en-cours' OR (stripe_ref IS NOT NULL AND fin IS NOT NULL)),CHECK(etat<>'annule' OR annule IS NOT NULL));
+
+CREATE TABLE maquette_recette_video_benchmark (id TEXT PRIMARY KEY, etat TEXT NOT NULL, config TEXT NOT NULL CHECK(json_valid(config)));
+
+CREATE TABLE maquette_recette_video_runs(lot TEXT NOT NULL,model TEXT NOT NULL,etat TEXT NOT NULL,cree INTEGER NOT NULL,rapport TEXT CHECK(rapport IS NULL OR json_valid(rapport)),url TEXT,PRIMARY KEY(lot,model));
+
+CREATE TABLE maquette_recette_video_temoins(id TEXT PRIMARY KEY,etat TEXT NOT NULL,cree INTEGER NOT NULL,audio TEXT,rapport TEXT CHECK(rapport IS NULL OR json_valid(rapport)));
 
 CREATE TABLE maquette_relectures (
   origine TEXT NOT NULL CHECK (origine IN ('famille','professeur')),
