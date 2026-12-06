@@ -54,9 +54,12 @@ L'alignement copie l'état courant de la préproduction, qui peut avoir de l'ava
 
 ```sh
 npm run build
-PROPRIETAIRE_RECETTE=<adresse Access> node worker/recette/construire.mjs \
-  --hote <hôte workers.dev de la recette> --sortie recette.mjs
+PROPRIETAIRE_RECETTE=<adresse Access> \
+  JETON_SERVICE_RECETTE=<identifiant client du jeton de service> EQUIPE_ACCESS=<domaine de l'équipe Access> \
+  node worker/recette/construire.mjs --hote <hôte workers.dev de la recette> --sortie recette.mjs
 ```
+
+`JETON_SERVICE_RECETTE` et `EQUIPE_ACCESS` sont facultatifs. Sans eux, seule la connexion du propriétaire ouvre la recette.
 
 - Les fichiers modifiés depuis l'import sont listés (`modifiesDepuisImport`).
 - Une ressource du dépôt modifiée depuis l'import arrête la construction, sauf avec `--accepter-depot`.
@@ -111,6 +114,7 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 Les tables ajoutées par `b67a3bf3` et `502f9ea8` n'apparaissent dans `d1-structure.sql` qu'au relevé suivant l'import de `2c095c99` : la structure de la D1 n'est relevée qu'au présent.
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
+- `correctifs/acces-jeton-service.mjs` : accès des contrôles automatiques par un jeton de service Cloudflare Access. Le point d'entrée de la préproduction n'accepte que l'adresse du propriétaire. Le correctif accepte en plus le seul jeton de service dont l'identifiant est donné à la construction. Il vérifie le jeton Access signé : signature RS256 avec les clés publiques de l'équipe, émetteur, audience de l'application, expiration. Tout autre appel est refusé. Ce correctif est propre à la recette et n'a pas vocation à être reporté en préproduction ;
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
 - le correctif d'interface du formulaire familial et du planning de Mon Bureau (commit `c593670f`) est retiré : la préproduction l'a intégré à sa façon au lot 11 (`3939994c`), avec des notions évaluables fournies par le serveur.
 

@@ -20,7 +20,7 @@ La recette lit la préproduction en lecture seule et ne bloque jamais Dot.
 | Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la préproduction, sans les sessions. Le réalignement copie l'état courant de la D1 de préproduction, qui peut avoir de l'avance sur la version importée : c'est sans effet tant que les ajouts restent additifs |
 | Stockage R2 | `kermiclab-preprod-claude` |
 | Secrets | `LLM_SESSION_SECRET`, `COMPTES_LOCAUX_SECRET`, `BACKOFFICE_JETON` : valeurs aléatoires propres à la recette. Aucun secret de production n'est copié |
-| Accès | Application Cloudflare Access réservée au propriétaire. Le point d'entrée revérifie aussi l'hôte et l'identité Access sur chaque requête |
+| Accès | Application Cloudflare Access réservée au propriétaire, plus un jeton de service pour les contrôles automatiques. Le point d'entrée revérifie l'hôte et l'identité Access sur chaque requête ; le jeton est vérifié par sa signature (correctif `acces-jeton-service.mjs`) |
 
 ### Construire et déployer la recette depuis Git
 

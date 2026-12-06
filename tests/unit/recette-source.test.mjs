@@ -36,7 +36,9 @@ test("ni l'adresse du propriétaire ni l'hôte de la préproduction ne sont vers
   }
   const colle = readFileSync(join(dossier, manifeste.parties.colle.fichier), "utf8");
   assert.ok(colle.includes(`var V8="${MARQUEUR_HOTE}"`));
-  assert.ok(colle.includes(`!=="${MARQUEUR_PROPRIETAIRE}"`));
+  // Contrôle du propriétaire : dans la colle d'origine, ou dans accesRecetteAutorise() après le correctif acces-jeton-service.
+  const recette = readFileSync(join(dossier, manifeste.parties.recette.fichier), "utf8");
+  assert.ok(colle.includes(`!=="${MARQUEUR_PROPRIETAIRE}"`) || (colle.includes("!(await accesRecetteAutorise(e,t))") && recette.includes(`=== "${MARQUEUR_PROPRIETAIRE}"`)));
 });
 
 test("les images et polices sont versionnées telles quelles, sans marqueurs", () => {

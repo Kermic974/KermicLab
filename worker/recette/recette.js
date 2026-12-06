@@ -2953,3 +2953,38 @@ async function prospectCreateRecette(request,env,url){
  if(!row||row.choix!==key)return personaJson({erreur:"scenario-deja-utilise"},409);
  return personaJson({reference:row.reference,prix,simulation:true});
 }
+// --- Correctif de recette : accès du propriétaire ou du jeton de service des contrôles (acces-jeton-service.mjs) ---
+let accesRecetteCles = null;
+const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function accesRecetteAutorise(requete, ctx) {
+  try {
+    if (!ctx || !ctx.access) return false;
+    const identite = await ctx.access.getIdentity().catch(() => null);
+    if (identite?.email && identite.email.toLowerCase() === "__PROPRIETAIRE_RECETTE__") return true;
+    const client = "__JETON_SERVICE_RECETTE__", equipe = "__EQUIPE_ACCESS__";
+    if (!client || client.startsWith("__") || !equipe || equipe.startsWith("__")) return false;
+    const jwt = requete.headers.get("cf-access-jwt-assertion") || "";
+    const parties = jwt.split(".");
+    if (parties.length !== 3) return false;
+    const entete = JSON.parse(new TextDecoder().decode(accesRecetteB64(parties[0])));
+    const charge = JSON.parse(new TextDecoder().decode(accesRecetteB64(parties[1])));
+    const maintenant = Math.floor(Date.now() / 1000);
+    const audiences = Array.isArray(charge.aud) ? charge.aud : [charge.aud];
+    if (entete.alg !== "RS256" || charge.common_name !== client || charge.iss !== "https://" + equipe) return false;
+    if (!ctx.access.aud || !audiences.includes(ctx.access.aud)) return false;
+    if (!Number.isFinite(charge.exp) || charge.exp <= maintenant || (Number.isFinite(charge.nbf) && charge.nbf > maintenant + 60)) return false;
+    if (!accesRecetteCles || accesRecetteCles.expire < Date.now() || !accesRecetteCles.cles.some((k) => k.kid === entete.kid)) {
+      // Les Workers n'acceptent que redirect « follow » ou « manual » : « manual » refuse de suivre une redirection (r.ok faux).
+      const r = await fetch("https://" + equipe + "/cdn-cgi/access/certs", { redirect: "manual" });
+      if (!r.ok) return false;
+      accesRecetteCles = { cles: (await r.json()).keys || [], expire: Date.now() + 3600000 };
+    }
+    const jwk = accesRecetteCles.cles.find((k) => k.kid === entete.kid);
+    if (!jwk) return false;
+    const cle = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cle, accesRecetteB64(parties[2]), new TextEncoder().encode(parties[0] + "." + parties[1]));
+  } catch {
+    return false;
+  }
+}
+// --- Fin du correctif d'accès ---
