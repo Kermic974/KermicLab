@@ -1760,6 +1760,12 @@ function planningsFamilleDemo({scenario,days,calendar,now=Date.now()}){
  }
  return results.sort((a,b)=>a.day.localeCompare(b.day));
 }
+async function relireComplementsAgendaEloi(db,account,who){
+ const elo="e378f0b4-9681-4808-aabf-bd0e9d7b73ce";
+ if(account!==elo||!["Éloi","Nadia","Thomas"].includes(who))return [];
+ const q=await db.prepare("SELECT document FROM maquette_recette_agenda_complements WHERE compte_id=? AND origine='demo-amorcage'"+(who==="Éloi"?"":" AND categorie='famille'")+" ORDER BY jour,heure,id LIMIT 1800").bind(account).all();
+ return (q.results||[]).map(r=>JSON.parse(r.document)).filter(e=>e.prevu===true&&e.actors?.includes(who));
+}
 async function overlayEloiDemo(env,key){
  const child="enfant-foyer-elo",lead="parent-foyer-a",second="parent-foyer-b";
  const reply=(data,status=200)=>Response.json(data,{status,headers:{...EE,"cache-control":"private, no-store"}});
@@ -1777,7 +1783,7 @@ async function overlayEloiDemo(env,key){
   const parentWork=(await relirePrevisionsEloi(env.DB,known[child],"famille")).filter(e=>e.actors.includes(who));
   const events=scenario.events.filter(e=>e.actors.includes(who));
   const stats=Object.fromEntries(["ecole","personnel","famille"].map(layer=>{const entries=events.filter(e=>e.group===layer);return [layer,{n:entries.length,minutes:entries.reduce((a,e)=>a+e.duration,0)}];}));
-  return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,parentWork,last:events.at(-1)?.day});
+  return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,parentWork,planning:await relireComplementsAgendaEloi(env.DB,known[child],who),derniereDateAgenda:"2027-07-02",last:events.at(-1)?.day});
  }catch{return reply({erreur:"scenario-demo-indisponible"},503);}
 }
 function progressionDefi(local){
