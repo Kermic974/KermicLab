@@ -1,0 +1,102 @@
+// Aligne la D1 de recette sur la D1 de préproduction : structure et données fictives, sans les sessions.
+// La préproduction n'est lue que par des SELECT ; seule la base de recette est écrite.
+//
+//   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/aligner-d1.mjs [--appliquer]
+//
+// Sans --appliquer : comparaison seule. Avec --appliquer : la base de recette est vidée puis recréée à
+// l'identique de la préproduction, puis remise au niveau des migrations du dépôt (worker/migrations) avec
+// le suivi d1_migrations. Les données créées pendant une campagne de recette sont donc effacées.
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+export const SOURCE = { nom: "kermiclab-lia-recette", id: "cfb5c241-1475-4459-a59e-05e1c7f73054" };
+export const CIBLE = { nom: "kermiclab-lia-recette-claude", id: "0aad0bea-f4c6-4b0a-a3a8-8abed4ed266d" };
+const INTERDITES = new Set(["4b383c6e-8a00-4950-baf3-7951ac60c375"]); // production (kermiclab-kpi)
+const EXCLUES = /^(sessions|sessions_locales)$/;
+const systeme = (t = "") => `${t}name NOT LIKE 'sqlite_%' AND ${t}name NOT LIKE '_cf_%' AND ${t}name NOT LIKE 'd1_%'`;
+
+/** Littéral SQL d'une valeur lue dans D1. */
+export const litteral = (v) => v === null || v === undefined ? "NULL" : typeof v === "number" ? (Number.isFinite(v) ? String(v) : "NULL") : "'" + String(v).replaceAll("'", "''") + "'";
+
+/** Instructions qui recréent la cible à partir des objets et des lignes de la source. */
+export function plan(objets, lignes) {
+  const tables = objets.filter((o) => o.type === "table");
+  const instructions = [];
+  for (const t of tables) instructions.push(t.sql + ";");
+  for (const t of tables) {
+    if (EXCLUES.test(t.name)) continue;
+    for (const ligne of lignes[t.name] || []) {
+      const colonnes = Object.keys(ligne);
+      instructions.push(`INSERT INTO "${t.name}" (${colonnes.map((c) => `"${c}"`).join(",")}) VALUES (${colonnes.map((c) => litteral(ligne[c])).join(",")});`);
+    }
+  }
+  for (const o of objets.filter((x) => x.type !== "table")) instructions.push(o.sql + ";");
+  return instructions;
+}
+
+function clientD1({ jeton, compte, appel = fetch }) {
+  return async (base, sql) => {
+    if (INTERDITES.has(base)) throw new Error("Base de production refusée.");
+    const r = await appel(`https://api.cloudflare.com/client/v4/accounts/${compte}/d1/database/${base}/query`, {
+      method: "POST", headers: { authorization: `Bearer ${jeton}`, "content-type": "application/json" }, body: JSON.stringify({ sql }),
+    });
+    const d = await r.json();
+    if (!d.success) throw new Error(`D1 ${r.status} : ${JSON.stringify(d.errors).slice(0, 300)}`);
+    return d.result.at(-1).results;
+  };
+}
+
+async function lire(requete, base) {
+  const objets = await requete(base, `SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND ${systeme()} ORDER BY rowid`);
+  const lignes = {};
+  for (const t of objets.filter((o) => o.type === "table")) {
+    lignes[t.name] = [];
+    for (let decalage = 0; ; decalage += 500) {
+      const lot = await requete(base, `SELECT * FROM "${t.name}" LIMIT 500 OFFSET ${decalage}`);
+      lignes[t.name].push(...lot);
+      if (lot.length < 500) break;
+    }
+  }
+  return { objets, lignes };
+}
+
+export async function aligner({ jeton, compte, appliquer = false, appel } = {}) {
+  if (SOURCE.id === CIBLE.id) throw new Error("Source et cible identiques.");
+  const requete = clientD1({ jeton, compte, appel });
+  const source = await lire(requete, SOURCE.id), cible = await lire(requete, CIBLE.id);
+  const compter = (l) => Object.fromEntries(Object.entries(l).map(([t, v]) => [t, v.length]));
+  const avant = { source: compter(source.lignes), cible: compter(cible.lignes) };
+  const ecarts = Object.keys({ ...avant.source, ...avant.cible }).filter((t) => !EXCLUES.test(t) && avant.source[t] !== avant.cible[t]);
+  if (!appliquer) return { ecarts, avant };
+
+  const suppression = [...cible.objets].reverse().filter((o) => o.type === "table" || o.type === "view").map((o) => `DROP ${o.type === "view" ? "VIEW" : "TABLE"} IF EXISTS "${o.name}";`);
+  await requete(CIBLE.id, "PRAGMA defer_foreign_keys = on;\n" + suppression.join("\n"));
+  const instructions = plan(source.objets, source.lignes);
+  for (let i = 0; i < instructions.length; i += 80) await requete(CIBLE.id, "PRAGMA defer_foreign_keys = on;\n" + instructions.slice(i, i + 80).join("\n"));
+
+  // Migrations du dépôt absentes de la préproduction, puis suivi d1_migrations.
+  const dossier = new URL("../migrations/", import.meta.url);
+  const migrations = readdirSync(dossier).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+  const colonnes = new Set((await requete(CIBLE.id, `SELECT m.name t, p.name c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND ${systeme("m.")}`)).map((x) => `${x.t}.${x.c}`));
+  const tables = new Set([...colonnes].map((x) => x.split(".")[0]));
+  for (const f of migrations) {
+    for (const instr of readFileSync(new URL(f, dossier), "utf8").replace(/--[^\n]*/g, "").split(";").map((x) => x.trim()).filter(Boolean)) {
+      const ajout = instr.match(/^ALTER TABLE (\w+) ADD COLUMN (\w+)/i);
+      const creation = instr.match(/^CREATE TABLE IF NOT EXISTS (\w+)/i);
+      if ((ajout && tables.has(ajout[1]) && !colonnes.has(`${ajout[1]}.${ajout[2]}`)) || (creation && !tables.has(creation[1]))) await requete(CIBLE.id, instr + ";");
+    }
+  }
+  await requete(CIBLE.id, "CREATE TABLE IF NOT EXISTS d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);\n" +
+    `INSERT OR IGNORE INTO d1_migrations(name) VALUES ${migrations.map((f) => `('${f}')`).join(",")};`);
+  const apres = compter((await lire(requete, CIBLE.id)).lignes);
+  const restants = Object.keys(avant.source).filter((t) => !EXCLUES.test(t) && avant.source[t] !== apres[t]);
+  return { ecarts, avant, apres, restants, migrations: migrations.length };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const jeton = process.env.CLOUDFLARE_API_TOKEN, compte = process.env.CLOUDFLARE_ACCOUNT_ID;
+  if (!jeton || !compte) throw new Error("CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID sont requis.");
+  const r = await aligner({ jeton, compte, appliquer: process.argv.includes("--appliquer") });
+  console.log(JSON.stringify({ ecarts: r.ecarts.map((t) => `${t} : préproduction ${r.avant.source[t] ?? "absente"}, recette ${r.avant.cible[t] ?? "absente"}`), restants: r.restants, migrations: r.migrations }, null, 1));
+  if (r.restants?.length) process.exitCode = 1;
+}

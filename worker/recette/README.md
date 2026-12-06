@@ -37,6 +37,15 @@ node worker/recette/importer.mjs version.multipart --version <id> --empreinte <s
 
 L'import refuse un module dont l'empreinte diffère de celle annoncée. Il réécrit `ressources/`, les fragments, `recette.js` et le manifeste : les corrections faites en recette sont à reporter dans la préproduction, ou à réappliquer après l'import.
 
+## Aligner la D1 de recette
+
+```sh
+NODE_USE_ENV_PROXY=1 CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/aligner-d1.mjs              # comparaison
+NODE_USE_ENV_PROXY=1 CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/aligner-d1.mjs --appliquer  # alignement
+```
+
+`aligner-d1.mjs` lit la D1 de préproduction par des `SELECT`. Il recrée ensuite la D1 de recette à l'identique, sans les sessions, et la remet au niveau des migrations du dépôt avec le suivi `d1_migrations`. La base de production est refusée en cible comme en source. L'alignement efface les données créées pendant une campagne de recette.
+
 ## Construire, vérifier, déployer
 
 ```sh
