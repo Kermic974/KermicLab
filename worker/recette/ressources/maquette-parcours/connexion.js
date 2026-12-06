@@ -1,3 +1,67 @@
+function afficherMonSuivi({who,school,calque,demo,agenda,missions,now=new Date()}={}){
+ const root="/maquette-parcours", l=a=>Array.isArray(a)?a:[], esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const iso=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+ const hour=s=>typeof s==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s);
+ const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"});
+ const hm=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Reunion",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ const date=val=>iso(val)?new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(val+"T12:00:00Z")):"Sans date";
+ const shift=(d,n)=>new Date(Date.parse(d+"T12:00:00Z")+n*86400000).toISOString().slice(0,10);
+ const time=n=>n<60?n+" min":Math.floor(n/60)+" h"+(n%60?" "+String(n%60).padStart(2,"0"):"");
+ const day=fmt.format(now), clock=hm.format(now), before=shift(day,-6), through=shift(day,6);
+ const when=(d,t)=>'<time datetime="'+esc(d)+(hour(t)?"T"+esc(t)+"+04:00":"")+'">'+esc(date(d)+(hour(t)?" · "+t:""))+'</time>';
+ const link=(url,copy,main=false,label="")=>'<a class="'+(main?"primary":"secondary")+'" href="'+esc(root+url)+'"'+(label?' aria-label="'+esc(label)+'"':"")+'>'+esc(copy)+'</a>';
+ const agendaDay=d=>"/agenda?date="+encodeURIComponent(d)+"&vue=jour#ag-calendar";
+ const icon=name=>{
+  const paths={school:'M4 5h16v13H4zM8 9h8m-8 4h5',work:'M6 4h11l2 2v14H6zM9 10h7m-7 4h7m-7 3h4',time:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 4v5l3 2',move:'M4 18l5-6 4 3 6-8m-5 0h5v5'};
+  return '<svg class="suivi-live-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+ };
+ const p=school?.vue==="eleve"?l(school.profils)[0]:null;
+ const cls=[...new Set([p?.niveau,p?.classe].filter(Boolean))].join(" · ");
+ const classes=l(calque?.classes).flatMap(c=>l(c.events).map(e=>({id:e.id,title:e.titre,day:e.date,hour:e.heure,duration:e.duree,subject:c.nom})));
+ const seeded=l(demo?.planning).filter(e=>e.group==="ecole"&&e.prevu===true).map(e=>({...e,hour:e.time}));
+ const courses=[...classes,...seeded].filter(e=>e.title&&iso(e.day)&&hour(e.hour)&&(e.day>day||e.day===day&&e.hour>=clock))
+  .sort((a,b)=>(a.day+a.hour).localeCompare(b.day+b.hour)||a.title.localeCompare(b.title,"fr"))
+  .filter((e,i,a)=>a.findIndex(v=>v.day===e.day&&v.hour===e.hour&&v.title===e.title)===i);
+ const course=courses[0], countDay=course?courses.filter(e=>e.day===course.day).length:0;
+ const native=l(agenda?.seances).map(e=>{const [d,t]=String(e.slot??"").split(" · ");return {...e,day:d,hour:t};}).filter(e=>iso(e.day)&&hour(e.hour));
+ const slots=new Set(native.map(e=>e.day+"T"+e.hour)), seen=new Set();
+ const home=native.concat([...l(demo?.events),...l(demo?.planning)].flatMap(e=>{
+  if(e.group!=="personnel"||e.parentWork||!iso(e.day)||!hour(e.time)||!e.id||seen.has(e.id)||slots.has(e.day+"T"+e.time))return [];
+  if(!Number.isInteger(e.duration)||e.duration<1||e.duration>720)return [];
+  seen.add(e.id);
+  return [{...e,hour:e.time,done:e.prevu!==true,actual:e.prevu===true?0:e.duration}];
+ }));
+ const mins=home.filter(e=>e.done&&e.day>=before&&e.day<=day&&Number.isInteger(e.actual)&&e.actual>0&&e.actual<=720).reduce((a,e)=>a+e.actual,0);
+ const nextHome=home.filter(e=>!e.done&&e.title&&(e.day>day||e.day===day&&e.hour>=clock)).sort((a,b)=>(a.day+a.hour).localeCompare(b.day+b.hour))[0];
+ const validM=Array.isArray(missions), assigned=l(missions).filter(x=>x.title&&!["archive","done"].includes(x.status))
+ .sort((a,b)=>(iso(a.end)?a.end:"9999").localeCompare(iso(b.end)?b.end:"9999")||a.title.localeCompare(b.title,"fr"));
+ const remit=l(missions).filter(x=>x.status==="done").length, late=assigned.filter(x=>iso(x.end)&&x.end<day).length;
+ const direct=w=>/^[a-f0-9-]{36}$/i.test(w.id||"")?"/bureau?travail="+encodeURIComponent(w.id)+"&origine="+(w.origin==="enseigner"?"professeur":"famille")+"#bureau-travaux":"/bureau#bureau-travaux";
+ const scopes=new Set(assigned.map(w=>w.origin));
+ const due=assigned.filter(w=>iso(w.end)&&w.end>=day&&w.end<=through).length;
+ const plural=(n,s,p=s+"s")=>n+" "+(n===1?s:p);
+ const titleCopy=late?"Reprendre un travail en retard":assigned.length?"Choisir un travail à faire":course?"Préparer le prochain cours":"Choisir ton prochain petit pas";
+ const cta=assigned[0]?link(direct(assigned[0]),"Ouvrir mon premier travail",true):course?link(agendaDay(course.day),"Voir le programme de la journée",true):link("/agenda#ag-calendar","Ouvrir Mon Agenda",true);
+ const schoolCopy=course?'<strong>'+esc(course.title)+'</strong><p>'+when(course.day,course.hour)+(countDay>1?' · '+esc(plural(countDay,"cours à venir ce jour-là","cours à venir ce jour-là")):"")+'</p>'+link(agendaDay(course.day),"Voir cette journée"):
+ '<strong>'+(Array.isArray(calque?.classes)||demo?.simulation?"Aucun cours à venir dans l’agenda":"Planning des cours indisponible")+'</strong><p>Consulte les autres dates ou tes créneaux personnels.</p>'+link("/agenda?filtre=cours#ag-calendar","Voir mes cours");
+ const workCopy=validM?'<strong>'+esc(plural(assigned.length,"travail à faire","travaux à faire"))+'</strong><p>'+esc(plural(due,"échéance","échéances")+" dans les 7 prochains jours"+(late?" · "+plural(late,"retard"):""))+'</p>'+link("/bureau#bureau-travaux","Ouvrir mes travaux"):'<strong>Travaux non chargés</strong><p>Le nombre de travaux reste inconnu.</p>'+link("/bureau#bureau-travaux","Vérifier Mon Bureau");
+ const timeCopy=agenda||demo?.simulation?'<strong>'+esc(time(mins))+'</strong><p>Temps renseigné sur les 7 derniers jours, hors cours et journal privé.'+(demo?.simulation?' Historique du compte Démo.':'')+'</p>'+(nextHome?'<p><b>Prochain créneau à la maison</b><br>'+esc(nextHome.title)+' · '+when(nextHome.day,nextHome.hour)+'</p>':"")+link("/agenda#ag-effort","Voir mon effort"):
+ '<strong>Temps non chargé</strong><p>Les durées ne sont pas estimées.</p>'+link("/agenda#ag-effort","Vérifier Mon Agenda");
+ const tiles=[["school","Prochain cours",schoolCopy],["work","Mes travaux",workCopy],["time","Travail personnel",timeCopy]].map(([k,t,c])=>'<article class="card suivi-tile suivi-tile--'+k+'"><div class="suivi-tile-head">'+icon(k)+'<h3>'+t+'</h3></div>'+c+'</article>').join("");
+ const workRows=assigned.slice(0,4).map(w=>{
+  const isSchool=w.origin==="enseigner", state=iso(w.end)&&w.end<day?"En retard":"À faire";
+  return '<li><div><span class="suivi-tag suivi-tag--'+(isSchool?"school":"home")+'">'+(isSchool?"École":"Famille")+'</span><strong>'+esc(w.title)+'</strong><small>'+esc(state)+' · '+(iso(w.end)?when(w.end):"Sans échéance")+'</small></div>'+link(direct(w),"Ouvrir le travail",false,"Ouvrir : "+w.title)+'</li>';
+ }).join("");
+ const remarks=scopes.size>1?"École et famille sont distinguées pour chaque travail.":"Les travaux affichés sont ceux attribués à ton compte.";
+ return '<section id="programme-scolaire" class="suivi-live" tabindex="-1" aria-labelledby="titre-scolarite">'+
+ '<header class="card suivi-cap"><div><p class="suivi-overline">À FAIRE ENSUITE</p><h2 id="titre-scolarite">'+esc(titleCopy)+'</h2><p>'+esc([cls,who?.label].filter(Boolean).join(" · "))+'</p></div><div>'+cta+'</div></header>'+
+ '<div class="suivi-tiles">'+tiles+'</div><div class="suivi-details"><section class="card suivi-list" aria-labelledby="suivi-travaux"><h3 id="suivi-travaux">Échéances et travaux</h3>'+
+ '<p>'+esc(validM?(assigned.length?remarks:"Aucun travail actif à faire n’est enregistré. "+plural(remit,"travail remis","travaux remis")+"."):"Les travaux n’ont pas pu être vérifiés. Réessaie depuis Mon Bureau.")+'</p>'+
+ (workRows?'<ul>'+workRows+'</ul>':'')+link("/bureau#bureau-travaux",assigned.length>4?"Voir les "+assigned.length+" travaux":"Voir tous mes travaux")+'</section>'+
+ '<aside class="card suivi-orient" aria-labelledby="suivi-reperes">'+icon("move")+'<h3 id="suivi-reperes">Faire le point, puis avancer</h3><p>Pour les résultats, les badges et le positionnement par matière, ouvre Ma progression. Pour reprendre une notion, retourne dans Mon parcours.</p>'+
+ link("/progression","Voir Ma progression")+link("/parcours#notions","Reprendre une notion")+(school?.rattachementFamille?link("/famille","Voir l’espace Famille"):"")+
+ '</aside></div></section>';
+}
 /* Options de présentation de la préprod : aucun quota ni droit n’est modifié ici. */
 globalThis.maquetteAccount=(()=>{
  "use strict";
@@ -967,8 +1031,16 @@ const recetteConnexion=(()=>{
    else if(view==="progression")await mountProgressionProfil(out,request);
    else if(view==="compte")await showAccount(out,who);
    else if(view==="suivi"){
-    const school=await request("/maquette/scolarite").catch(()=>null);
-    out.innerHTML=schoolDashboard.child(school);
+    if(who.role==="eleve"){
+     const [school,calque,demo,agenda,tr]=await Promise.all([
+      request("/maquette/scolarite").catch(()=>null),request("/maquette/calque-ecole").catch(()=>null),
+      id==="enfant-foyer-elo"?request("/maquette/agenda-demo-eloi").catch(()=>null):null,
+      request("/maquette/agenda").catch(()=>null),portfolio().catch(()=>null)
+     ]);
+     out.innerHTML=afficherMonSuivi({who,school,calque,demo,agenda,missions:tr?.missions});
+    }else{
+     out.innerHTML='<section class="card school-panel" id="programme-scolaire" tabindex="-1"><h2>Mon suivi scolaire</h2><p>Cette vue réunit les cours et travaux d’un compte élève. Pour ton propre suivi, ouvre ton espace connecté.</p><div class="actions"><a class="secondary" href="/maquette-parcours/espaces">Ouvrir Mes espaces</a><a class="secondary" href="/maquette-parcours/agenda">Ouvrir Mon Agenda</a></div></section>';
+    }
     if(location.hash==="#programme-scolaire")document.getElementById("programme-scolaire")?.focus();
    }
    else if(view==="discuter")await showChat(out);
