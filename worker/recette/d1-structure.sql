@@ -185,6 +185,21 @@ CREATE TABLE maquette_recette_progression_defis (
  PRIMARY KEY(compte_id,jour)
 );
 
+CREATE TABLE maquette_recette_progression_evenements (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ id TEXT NOT NULL,
+ origine TEXT NOT NULL CHECK(origine='demo-amorcage'),
+ jour TEXT NOT NULL,
+ debut_ms INTEGER NOT NULL,
+ fin_ms INTEGER NOT NULL CHECK(fin_ms>debut_ms),
+ categorie TEXT NOT NULL CHECK(categorie IN ('ecole','personnel','famille')),
+ classe_id TEXT,
+ document TEXT NOT NULL CHECK(json_valid(document)),
+ PRIMARY KEY (compte_id,id)
+);
+
+CREATE INDEX maquette_recette_progression_evenements_index ON maquette_recette_progression_evenements(compte_id,jour,debut_ms);
+
 CREATE TABLE maquette_relectures (
   origine TEXT NOT NULL CHECK (origine IN ('famille','professeur')),
   activite_id TEXT NOT NULL,

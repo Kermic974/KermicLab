@@ -1758,9 +1758,8 @@ async function overlayEloiDemo(env,key){
   const coparent=await env.DB.prepare("SELECT 1 AS ok FROM maquette_foyers_coparents WHERE enfant_id=? AND parent_reference=? AND parent_id=? AND length(consentement_version)>0").bind(known[child],known[lead],known[second]).first();
   if(!owner||!coparent)return reply({erreur:"scenario-hors-perimetre"},403);
   const local=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const plan=await overlaySchool(env,child);
-  if(!plan.ok)return reply({erreur:"scenario-demo-indisponible"},503);
-  const scenario=buildEloiDemo({days:classPlanningSchoolDays,school:await plan.json(),catalogue:await overlayCatalogue(),until:local});
+  const fin=local<"2026-12-06"?local:"2026-12-06";
+  const scenario={debut:"2026-08-18",fin,events:await relireHistoriqueRecette(env.DB,known[child],fin)};
   const parentWork=planningsFamilleDemo({scenario,days:classPlanningSchoolDays,calendar:CALENDRIER_REUNION_2026_2027}).filter(e=>e.actors.includes(who));
   const events=scenario.events.filter(e=>e.actors.includes(who));
   const stats=Object.fromEntries(["ecole","personnel","famille"].map(layer=>{const entries=events.filter(e=>e.group===layer);return [layer,{n:entries.length,minutes:entries.reduce((a,e)=>a+e.duration,0)}];}));
@@ -1839,6 +1838,12 @@ function resumeApprentissagesDemo(ecole,maison,notionIndex){
  }
  return [...rows.values()].sort((a,b)=>b.dernier.localeCompare(a.dernier)||a.titre.localeCompare(b.titre,"fr"));
 }
+async function relireHistoriqueRecette(db,account,local,classes=null){
+ if(classes&&classes.length===0)return [];
+ const select="SELECT document FROM maquette_recette_progression_evenements WHERE compte_id=? AND origine='demo-amorcage' AND jour<=?"+(classes?" AND classe_id IN ("+classes.map(()=>"?").join(",")+")":"")+" ORDER BY debut_ms,id LIMIT 900";
+ const q=await db.prepare(select).bind(account,local,...(classes||[])).all();
+ return (q.results||[]).map(r=>JSON.parse(r.document));
+}
 async function progressionEloiDemo(env,key,role,catalogue,local){
  const child="enfant-foyer-elo",lead="parent-foyer-a",second="parent-foyer-b";
  const elo="e378f0b4-9681-4808-aabf-bd0e9d7b73ce",nad="c9dd8ea3-909d-44ea-ae43-cc69b42a17b9",tho="19071998-b5aa-4719-a276-e451732fc487";
@@ -1860,7 +1865,9 @@ async function progressionEloiDemo(env,key,role,catalogue,local){
  const resp=await overlaySchool(env,child);
  if(!resp.ok)return null;
  const school=await resp.json(),until=local<"2026-12-06"?local:"2026-12-06";
- const sc=buildEloiDemo({days:classPlanningSchoolDays,school,catalogue,until});
+ const stored=await relireHistoriqueRecette(env.DB,account,until,who==="enseignant"?classes.map(c=>c.id):null);
+ if(!stored.length)return null;
+ const sc={debut:"2026-08-18",fin:until,events:stored};
  const notionIndex=new Map((catalogue?.notions||[]).filter(n=>n.type==="notion").map(n=>[n.id,n]));
  const notion=e=>{const x=notionIndex.get(e?.notion);return x?{id:x.id,titre:x.titre}:null;};
  const latest=events=>events.slice(-3).reverse().map(e=>({jour:e.day,titre:e.title,notion:notion(e)}));
@@ -1877,7 +1884,7 @@ async function progressionEloiDemo(env,key,role,catalogue,local){
   return [{id:c.id,nom:c.nom,seances:cours.length,notions:new Set(cours.map(e=>e.notion).filter(n=>notionIndex.has(n))).size,
    recent:latest(recent),prochain:plan.events.find(e=>e.date>local)||null}];
  });
- const base={debut:sc.debut,fin:sc.fin,eleve:"Éloi",kind:who==="enseignant"?"enseignant":who==="Éloi"?"eleve":"parent"};
+ const base={historiqueEnregistre:true,debut:sc.debut,fin:sc.fin,eleve:"Éloi",kind:who==="enseignant"?"enseignant":who==="Éloi"?"eleve":"parent"};
  if(who==="enseignant")return {...base,classes:schoolBrief,rythme:resumeRythmeDemo({ecole:coursDuProf},sc.fin)};
  if(who!=="Éloi")return {...base,acteur:who,rythme:resumeRythmeDemo({famille},sc.fin),points:famille.length,partages:famille.filter(e=>e.actors.includes("Éloi")).length,recent:latest(famille).map(({jour,titre})=>({jour,titre}))};
  const subjects=new Map();
@@ -1922,7 +1929,7 @@ async function progressionProfilStage(request,env,key){
   ]);
   const notionIndex=new Map((catalogue?.notions||[]).filter(n=>n.type==="notion").map(n=>[n.id,n]));
   const jours30=new Date(Date.parse(local+"T00:00:00Z")-29*86400000).toISOString().slice(0,10);
-  let rows=[],supervision=null;
+  let rows=[],supervision=null,actions=[];
   if(role==="eleve"){
    rows=await all(`SELECT 'famille' AS origine,a.id,a.type,a.parametres,r.maj_le,r.duree_s,r.meilleur,r.total
     FROM familles_resultats r JOIN familles_activites a ON a.id=r.activite_id WHERE r.enfant_id=? AND r.termine=1
@@ -1935,6 +1942,9 @@ async function progressionProfilStage(request,env,key){
     `SELECT count(*) AS donnes FROM professeurs_activites WHERE prof_id=? AND statut='active'`,account);
    const rev=await one("SELECT count(*) AS relus FROM maquette_relectures WHERE auteur_id=? AND origine=?",account,scope);
    supervision={donnes:totals?.donnes||0,relus:rev?.relus||0,coparent:!!coparent,teacher};
+   const givenTable=family?"familles_activites":"professeurs_activites", givenColumn=family?"parent_id":"prof_id";
+   actions=await all("SELECT 'donnes' AS type,date(cree_le,'+4 hours') AS jour FROM "+givenTable+" WHERE "+givenColumn+"=? AND statut='active' AND date(cree_le,'+4 hours') BETWEEN ? AND ? UNION ALL SELECT 'relus',date(revu_le,'+4 hours') AS jour FROM maquette_relectures WHERE auteur_id=? AND origine=? AND date(revu_le,'+4 hours') BETWEEN ? AND ? ORDER BY jour DESC LIMIT 500",account,jours30,local,account,scope,jours30,local);
+ 
   }
   let effort={actif:!!opt?.depuis,journalActif:false,secondes30:null,jours:0,joursActifs:[]};
   if(opt?.depuis){
@@ -1955,7 +1965,7 @@ async function progressionProfilStage(request,env,key){
   });
   const aDefi=defiable?{theme,notion,jour:local,termine:!!done,resultat:done,...(!done?{questions:questions.map(x=>({titre:x[0],choix:x[1]}))}:{})}:null;
   const demoScenario=await progressionEloiDemo(env,key,role,catalogue,local).catch(()=>null);
-  return api({role,jour:local,jours30,travaux:audit,supervision,effort,histoire:history,demoScenario,
+  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,
    jeux:exp?{record:Math.max(0,exp.record||0),tuile:Math.max(0,exp.tuile||0),jalons:(exp.jalons||0)&3}:null,
    xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
  }catch{return api({erreur:"progression-indisponible"},503);}
