@@ -18,12 +18,14 @@
 | P1 (PC22–PC36) | 4 | 4 | 2 | 2 | 3 |
 | P2 (PC37–PC38) | 1 | 0 | 0 | 0 | 1 |
 
+Après le correctif proposé (voir « Correctifs »), PC25 et PC27 sont réussis sur la préproduction de comparaison. Ils restent en échec sur la version `30085a59` tant que le correctif n’est pas reporté dans la source de la maquette.
+
 **Les 21 contrôles P0 sont réussis** : identité vérifiée par le Worker, attribution individuelle et de classe, remise persistée, coupure réseau et double onglet sans doublon, relectures, droits du coparent et des comptes témoins, accords IA. Les tentatives d'accès indu envoyées directement au serveur sont refusées, sans aucune écriture.
 
 ## Constats à traiter
 
-1. **PC27 · retour après erreur absent (échec).** Après une remise à 1/5, l'élève ne voit que « 1 / 5 bonnes réponses » et l'état de relecture. Rien n'indique quoi revoir ni où.
-2. **PC25 · même banque de questions (échec).** Le devoir du professeur et la consolidation familiale sur les fractions posent les cinq mêmes questions, dans le même ordre. Le second résultat mesure surtout la mémorisation.
+1. **PC27 · retour après erreur absent (échec, corrigé en préproduction Claude).** Après une remise à 1/5, l'élève ne voit que « 1 / 5 bonnes réponses » et l'état de relecture. Rien n'indique quoi revoir ni où.
+2. **PC25 · même banque de questions (échec, corrigé en préproduction Claude).** Le devoir du professeur et la consolidation familiale sur les fractions posent les cinq mêmes questions, dans le même ordre. Le second résultat mesure surtout la mémorisation.
 3. **PC30 · texte des messages en D1 (réserve).** La messagerie parent–professeur enregistre le texte des messages dans `maquette_echanges_pedagogiques`, ce qu'AGENTS.md interdit. L'arbitrage est déjà demandé avant toute migration (plan 0019–0023).
 4. **Parcours absents (bloqué).** Il n'y a ni canal élève ↔ professeur (PC28), ni fil enfant ↔ parent (PC29), ni groupes (PC32), ni archivage d'un devoir (PC38). Les fils de l'élève se limitent à Lia et restent dans l'onglet.
 5. **PC23 · séance de 15 minutes (réserve).** Rien n'est écrit pendant la saisie et la séance n'apparaît que chez le parent qui l'ajoute. En revanche, le formulaire n'a ni destinataire ni étape de confirmation distincte.
@@ -64,9 +66,9 @@
 | PC22 · P1 | Réussi | Vues Mois, Semaine, Liste et Kanban : les devoirs apparaissent aux bonnes dates de La Réunion (22 et 23 décembre), avec leur origine. |
 | PC23 · P1 | Réussi avec réserve | Aucune écriture pendant la saisie ; `PUT /maquette/agenda` à l'ajout ; séance visible chez le parent seulement. Pas de destinataire ni d'étape de confirmation distincte. |
 | PC24 · P1 | Réussi | La fiche Fractions s'ouvre sur la bonne notion. Le suivi reste identique avant et après consultation (« Progression simulée »). |
-| PC25 · P1 | Échec | Cinq questions identiques sur cinq, dans le même ordre, entre le devoir du professeur et la consolidation familiale sur les fractions. |
+| PC25 · P1 | Échec (`30085a59`) · réussi après correctif | Avant : cinq questions identiques sur cinq, dans le même ordre, entre le devoir du professeur et la consolidation familiale sur les fractions. Après correctif : aucune question commune. |
 | PC26 · P1 | Réussi | Une question saisie dans « Où bloques-tu ? » puis « Envoyer » depuis la fiche : aucune requête envoyée. |
-| PC27 · P1 | Échec | Après 1/5 : « Travail remis · 1 / 5 bonnes réponses », sans piste de révision ni lien vers la notion. |
+| PC27 · P1 | Échec (`30085a59`) · réussi après correctif | Avant : « Travail remis · 1 / 5 bonnes réponses », sans piste ni lien. Après correctif, remise à 2/5 : « À revoir · 3 questions à reprendre sur les fractions », correction de chaque erreur dans l’onglet de remise, liens « Revoir les fractions » et « Planifier une révision » (aussi dans une nouvelle session). Le serveur reçoit toujours seulement le résultat et les compteurs. |
 | PC28 · P1 | Bloqué | Pas de canal élève ↔ professeur : les fils de l'élève restent dans l'onglet, sans requête au serveur. |
 | PC29 · P1 | Bloqué | Pas de fil enfant ↔ parent : la messagerie serveur ne relie que parent et professeur. |
 | PC30 · P1 | Réussi avec réserve | Question du parent de référence reçue par le professeur, réponse reçue par le parent, rien chez le parent témoin. Deux messages en base reliés au bon élève. Le texte est stocké en D1 (voir constat 3). |
@@ -79,10 +81,19 @@
 | PC37 · P2 | Réussi | Métiers, Carnet, Atelier, Compte et Aide : réponse 200, session conservée. Seuls liens externes : les sources open data de la page Métiers. |
 | PC38 · P2 | Bloqué | Aucune commande d'archivage dans l'Espace prof. |
 
+## Correctifs
+
+Le correctif des évaluations est `worker/preprod/corriger-maquette-evaluations.mjs`, testé par `tests/unit/preprod-correctif-maquette.test.mjs`. La source de la maquette n'étant pas dans le dépôt, il modifie les quatre copies du script des travaux embarquées dans le bundle.
+
+- **PC25** : chaque notion a une banque pour les devoirs du professeur et une autre, de cinq nouvelles questions, pour les consolidations familiales. L'ordre des questions est mélangé de façon stable pour chaque travail.
+- **PC27** : après la remise, un bloc « À revoir » indique le nombre de questions à reprendre et propose « Revoir la notion » et « Planifier une révision ». Dans l'onglet de remise, il montre aussi la réponse donnée et la bonne réponse. Ce détail reste dans l'onglet, comme les brouillons.
+
+À reporter par Dot dans la source de la maquette. Limite : deux consolidations familiales sur la même notion reprennent les mêmes questions (dans un autre ordre).
+
 ## Données créées dans la préproduction Claude
 
 Uniquement dans la D1 de la préproduction de comparaison, avec des comptes fictifs :
-- sept travaux intitulés « Recette Claude PC… » et leurs résultats ;
+- huit travaux intitulés « Recette Claude PC… » et leurs résultats ;
 - deux relectures ;
 - une séance d'agenda ;
 - deux messages fictifs entre le parent de référence et le professeur.

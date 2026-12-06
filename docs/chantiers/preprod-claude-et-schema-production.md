@@ -9,7 +9,7 @@ Ce document accompagne la PR brouillon de refonte des profils, droits et offres 
 | Élément | Valeur |
 |---|---|
 | Adresse | `https://kermiclab-lia-recette-claude.kermic.workers.dev` |
-| Contenu servi | **La maquette de recette de Dot** (`/recette/personas`, `/maquette-parcours`), recopiée depuis le Worker `kermiclab-lia-recette`. Seul l'hôte attendu par son contrôle d'accès change. Version de Dot du 2026-12-06 à 10:19 (`30085a59`) |
+| Contenu servi | **La maquette de recette de Dot** (`/recette/personas`, `/maquette-parcours`), recopiée depuis le Worker `kermiclab-lia-recette`. Seul l'hôte attendu par son contrôle d'accès change. Version de Dot du 2026-12-06 à 10:19 (`30085a59`), avec le correctif des évaluations (PC25, PC27) |
 | IA | Comme dans la recette de Dot : le vrai modèle (liaison `LIA_REAL_AI`, AI Gateway `kermiclab-dialogue-final-20261204`) seulement pour les comptes pilotes autorisés, simulé pour les autres |
 | Autre mode disponible | L'application de production (`main`) : `worker/wrangler.preprod-claude.toml` et `worker/preprod/` (voir plus bas). Déployé et validé le 2026-12-06, puis remplacé par la maquette à la demande du propriétaire |
 | Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la recette de Dot, sans les sessions |
@@ -20,7 +20,7 @@ Ce document accompagne la PR brouillon de refonte des profils, droits et offres 
 
 ### Recopier une nouvelle version de la maquette de Dot
 
-La source de la maquette n'est pas dans le dépôt (demandée sur #507). En attendant, la recopie passe par l'API Cloudflare : lire le module `recette.mjs` de `kermiclab-lia-recette`, remplacer `"kermiclab-lia-recette.kermic.workers.dev"` par `"kermiclab-lia-recette-claude.kermic.workers.dev"` (une seule occurrence attendue), puis le publier sur `kermiclab-lia-recette-claude` avec les liaisons `DB` (D1 de préproduction Claude) et `LIA_REAL_AI`, en gardant les secrets (`keep_bindings: ["secret_text"]`). Avant de publier, vérifier que la D1 de préproduction contient toutes les colonnes de la D1 de Dot.
+La source de la maquette n'est pas dans le dépôt (demandée sur #507). En attendant, la recopie passe par l'API Cloudflare, et le correctif des évaluations (PC25, PC27) s'applique avec `node worker/preprod/corriger-maquette-evaluations.mjs <module> <module corrigé>` avant la publication, tant qu'il n'est pas reporté dans la source : lire le module `recette.mjs` de `kermiclab-lia-recette`, remplacer `"kermiclab-lia-recette.kermic.workers.dev"` par `"kermiclab-lia-recette-claude.kermic.workers.dev"` (une seule occurrence attendue), puis le publier sur `kermiclab-lia-recette-claude` avec les liaisons `DB` (D1 de préproduction Claude) et `LIA_REAL_AI`, en gardant les secrets (`keep_bindings: ["secret_text"]`). Avant de publier, vérifier que la D1 de préproduction contient toutes les colonnes de la D1 de Dot.
 
 ### Déployer l'application de production à la place
 
