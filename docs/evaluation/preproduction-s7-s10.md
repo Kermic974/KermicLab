@@ -15,6 +15,8 @@
 
 Les liaisons D1 du Worker de production et des deux Workers de recette sont distinctes. Les réglages Cloudflare ont été lus sans lancer de recette connectée. Un environnement Wrangler dédié déclare ses propres bindings et variables. [Environnements Wrangler](https://developers.cloudflare.com/workers/wrangler/environments/)
 
+Le build local explicite génère les sept pages pilotes du gabarit sous `/recette-s7/`. Il conserve leur CSP autonome avec empreintes et autorise leur intégration dans une iframe de la même origine. Le test Fractions contrôle les dix exercices dans l'iframe à origine opaque sans requête depuis la page. Ces artefacts restent à servir derrière Access sur la cible de préproduction. [Règles d'en-têtes Pages](https://developers.cloudflare.com/pages/configuration/headers/#detach-a-header)
+
 ## Mises à niveau requises
 
 1. Préparer une cible privée avec Cloudflare Access et une origine unique pour le site et l'API. Servir le catalogue construit et les ressources associées. Partir d'un D1 dédié et de comptes fictifs. Lier un R2 de recette uniquement si les parcours retenus l'exigent. Vérifier l'accès autorisé et le refus hors session aux pages, ressources et API. Un aperçu Pages ne suffit pas à qualifier les écritures. [Aperçus Pages](https://developers.cloudflare.com/pages/configuration/preview-deployments/)

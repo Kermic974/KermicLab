@@ -1,7 +1,8 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { navigateur, ouvrir, racine, servir } from "./outils.mjs";
-import { preparerRecetteFicheS7, preparerRecetteGabaritS7 } from "../s7-recette.mjs";
+import { preparerRecetteFicheS7 } from "../../scripts/lib/gabarit-recette-s7.mjs";
+import { preparerRecetteGabaritS7 } from "../s7-recette.mjs";
 import { schemasEvaluation } from "../evaluation-fixtures.mjs";
 
 let nav, serveur, sources;
@@ -15,19 +16,21 @@ after(async () => { await nav?.close(); await serveur?.fermer(); });
 const id = "recette-s7";
 const cle = `kermiclab:${id}:etoiles`;
 const saisie = "SAISIE_PRIVEE_SYNTHETIQUE";
-const htmlParent = idModule => `<!doctype html><meta charset="utf-8"><script>
+const htmlParent = (idModule, { isole = false } = {}) => `<!doctype html><meta charset="utf-8"><script>
 window.messages = [];
+const origineAttendue = ${isole ? '"null"' : "location.origin"};
+const origineCible = ${isole ? '"*"' : "location.origin"};
 window.addEventListener("message", e => {
-  if (e.origin !== location.origin || e.source !== document.querySelector("iframe")?.contentWindow) return;
+  if (e.origin !== origineAttendue || e.source !== document.querySelector("iframe")?.contentWindow) return;
   window.messages.push(e.data);
   if (e.data.type === "kermiclab:evenements:pret") {
-    e.source.postMessage({ type: "kermiclab:evenements:ecouter", v: 1, notion: ${JSON.stringify(idModule)} }, location.origin);
+    e.source.postMessage({ type: "kermiclab:evenements:ecouter", v: 1, notion: ${JSON.stringify(idModule)} }, origineCible);
   }
   if (e.data.type === "kermiclab:trophees:pret") {
-    e.source.postMessage({ type: "kermiclab:trophees:charger", module: ${JSON.stringify(idModule)}, etat: null }, location.origin);
+    e.source.postMessage({ type: "kermiclab:trophees:charger", module: ${JSON.stringify(idModule)}, etat: null }, origineCible);
   }
 });
-</script><iframe title="Exercices" src="/__s7-exercices" style="width:100%;height:800px"></iframe>`;
+</script><iframe title="Exercices" src="/__s7-exercices"${isole ? ' sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"' : ""} style="width:100%;height:800px"></iframe>`;
 
 async function exercerGabarit(avecPont) {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null, viewport: { width: 900, height: 900 } });
@@ -39,7 +42,6 @@ async function exercerGabarit(avecPont) {
     }, cle);
     await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent(id) }));
     await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: avecPont ? sources.recette : sources.publicV0 }));
-    await page.route("**/__s7-validateur.js", r => r.fulfill({ contentType: "application/javascript", body: sources.validateur }));
     await page.goto(`${serveur.url}/__s7-parent`);
     await page.waitForFunction(() => window.messages.some(m => m.evenement === "demarre"));
     const cadre = page.frameLocator("iframe"), pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
@@ -85,8 +87,7 @@ async function exercerGabarit(avecPont) {
       const url = new URL(r.url);
       assert.equal(url.origin, serveur.url);
       assert.equal(r.method, "GET"); assert.equal(r.data, null); assert.equal(url.search, "");
-      assert.ok(["/__s7-parent", "/__s7-exercices", ...(avecPont ? ["/gabarit/evaluation-recette.js", "/__s7-validateur.js",
-        "/web/evaluation-correction-v1.js", "/web/evaluation-journal.js"] : [])].includes(url.pathname), url.pathname);
+      assert.ok(["/__s7-parent", "/__s7-exercices"].includes(url.pathname), url.pathname);
     }
     if (avecPont) {
       await pageExercice.goto(`${serveur.url}/__s7-exercices`);
@@ -129,20 +130,22 @@ test("recette S7 : QCM et nombre du vrai gabarit, traces exactes et parité V0",
   assert.deepEqual(nombre.events[5].diagnostic.matches, ["fraction-not-reduced"]);
 });
 
-test("recette S7 : les dix exercices de Fractions résolvent leurs révisions et conservent le parcours V0", async () => {
-  const { recette, validateur, liaisons } = await preparerRecetteFicheS7(serveur.url, "fractions");
+test("recette S7 : les dix exercices de Fractions dans l’iframe isolée sans accès réseau", async () => {
+  const { recette, liaisons } = await preparerRecetteFicheS7(serveur.url, "fractions");
   assert.equal(liaisons.length, 10);
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null });
   try {
     const requetes = [];
     page.on("request", r => requetes.push([r.method(), r.url()]));
-    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent("fractions") }));
-    await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: recette }));
-    await page.route("**/__s7-validateur.js", r => r.fulfill({ contentType: "application/javascript", body: validateur }));
+    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent("fractions", { isole: true }) }));
+    await page.route("**/__s7-exercices", r => r.fulfill({
+      contentType: "text/html", headers: { "content-security-policy": "frame-ancestors 'self'" }, body: recette
+    }));
     await page.goto(`${serveur.url}/__s7-parent`);
     const cadre = page.frameLocator("iframe");
     const pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
     await pageExercice.waitForFunction(() => Boolean(window.recetteS7));
+    assert.equal(await pageExercice.evaluate(() => window.origin), "null");
     const carte = idExercice => cadre.locator(`[data-exercice="${idExercice}"]`);
     const nombre = async (idExercice, reponse) => {
       const champ = carte(idExercice).getByRole("textbox");
@@ -188,8 +191,9 @@ test("recette S7 : les dix exercices de Fractions résolvent leurs révisions et
     const etatV0 = await page.evaluate(() => ({ messages: window.messages, local: Object.entries(localStorage) }));
     assert.deepEqual(etatV0.messages.filter(m => m.evenement === "reponse" && m.correct).map(m => m.exercice),
       liaisons.map(liaison => liaison.legacyEventId));
+    assert.deepEqual(etatV0.local, []);
     assert.ok(!JSON.stringify({ journaux, etatV0 }).includes(saisie));
-    assert.ok(requetes.every(([methode, url]) => methode === "GET" && new URL(url).origin === serveur.url));
+    assert.deepEqual(requetes, [["GET", `${serveur.url}/__s7-parent`], ["GET", `${serveur.url}/__s7-exercices`]]);
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); }
 });

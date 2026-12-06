@@ -277,7 +277,13 @@ await writeFile(`${racine}dist/_headers`, `/*
 
 /labs/*
   ! Content-Security-Policy
-`);
+${recetteS7S10 ? `
+/recette-s7/*
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self'
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+` : ""}`);
 // L'ancienne maquette /dashboard/ est devenue l'accueil : les liens existants y mènent.
 // Ne pas réécrire /equipe vers equipe.html : Pages sert déjà chaque page.html à l'adresse sans
 // extension et renvoie l'adresse avec extension vers elle. Une réécriture 200 boucle (308).
@@ -319,6 +325,17 @@ for (const lab of labos) {
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
+
+if (recetteS7S10) {
+  const { construirePagesRecetteGabaritS7 } = await import("./lib/gabarit-recette-s7.mjs");
+  const pages = await construirePagesRecetteGabaritS7(origineRecette.origin, jourBlog);
+  for (const [slug, html] of pages) {
+    const dossier = `${racine}dist/recette-s7/${slug}`;
+    await mkdir(dossier, { recursive: true });
+    await writeFile(`${dossier}/index.html`, html);
+  }
+  console.log(`Recette S7 : ${pages.size} fiches isolées sous /recette-s7/.`);
+}
 
 const relevePerimetre = await releverPerimetrePublic({ racine, catalogue, sources, labos });
 await writeFile(`${racine}${FICHIER_RELEVE_PUBLIC}`, `${JSON.stringify(relevePerimetre, null, 2)}\n`);
