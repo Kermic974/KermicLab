@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { navigateur, ouvrir, racine, servir } from "./outils.mjs";
 import { appliquerCsp, lireFrontMatter } from "../../scripts/lib/catalogue.mjs";
 import { genererPage } from "../../scripts/lib/gabarit.mjs";
+import { indexerDonneesJSON } from "../../scripts/lib/experiences-adaptateurs.mjs";
 import { construirePagesRecetteGabaritS7, construirePagesRelectureMathematiquesS7, lierOrigineRecetteS7,
   preparerRecetteFicheS7 } from "../../scripts/lib/gabarit-recette-s7.mjs";
 import { preparerRecetteGabaritS7 } from "../s7-recette.mjs";
@@ -20,7 +21,7 @@ after(async () => { await nav?.close(); await serveur?.fermer(); });
 const id = "recette-s7";
 const cle = `kermiclab:${id}:etoiles`;
 const saisie = "SAISIE_PRIVEE_SYNTHETIQUE";
-const htmlParent = (idModule, { isole = false } = {}) => `<!doctype html><meta charset="utf-8"><script>
+const htmlParent = (idModule, { isole = false } = {}) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
 window.messages = [];
 const origineAttendue = ${isole ? '"null"' : "location.origin"};
 const origineCible = ${isole ? '"*"' : "location.origin"};
@@ -202,8 +203,45 @@ test("recette S7 : les dix exercices de Fractions dans l’iframe isolée sans a
   } finally { await contexte.close(); }
 });
 
-async function rejouerActivites(slug, html, contenu, avecPont) {
+test("recette S7 : consulter la solution clôt l’exercice au clavier sans ajouter de verdict", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null });
+  try {
+    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent(id, { isole: true }) }));
+    await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: sources.recette }));
+    await page.goto(`${serveur.url}/__s7-parent`);
+    const cadre = page.frameLocator("iframe"), exercice = cadre.locator('[data-exercice="app-2"]');
+    const pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
+    const relever = () => pageExercice.evaluate(() => window.recetteS7.relever());
+    await cadre.locator("#onglet-explication").press("ArrowRight");
+    assert.equal(await cadre.locator("#onglet-application").getAttribute("aria-selected"), "true");
+    const champ = exercice.getByRole("textbox");
+    await champ.press("Enter");
+    assert.deepEqual(await relever(), [], "une saisie vide ne crée pas de soumission");
+    await champ.fill("1/4");
+    await champ.press("Enter");
+    const [avant] = await relever();
+    assert.deepEqual(avant.events.filter(e => e.recordType === "decision").map(e => e.outcome), ["failure"]);
+    await exercice.getByRole("button", { name: "Voir la solution" }).press("Enter");
+    assert.equal(await exercice.locator(".retour").textContent(), "Solution : Divise par 2.");
+    assert.equal(await champ.isDisabled(), true);
+    assert.equal(await cadre.locator("#etoiles").textContent(), "★ 0 / 5");
+    const [apres] = await relever();
+    assert.deepEqual(apres.attempt, avant.attempt);
+    assert.deepEqual(apres.events.slice(0, -1), avant.events);
+    assert.deepEqual([apres.events.at(-1).recordType, apres.events.at(-1).reason], ["closure", "abandoned"]);
+    assert.equal(schemasEvaluation.get("journal")(apres), true);
+    await pageExercice.evaluate(() => {
+      window.recetteS7.abandonner("app-2");
+      window.recetteS7.reponse("app-2", "3/4");
+    });
+    assert.deepEqual(await relever(), [apres]);
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});
+
+async function rejouerActivites(slug, html, contenu, avecPont) {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null,
+    viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   try {
     const requetes = [];
     page.on("request", r => requetes.push([r.method(), r.url()]));
@@ -216,22 +254,42 @@ async function rejouerActivites(slug, html, contenu, avecPont) {
     assert.equal(await pageExercice.evaluate(() => window.origin), "null");
     if (avecPont) await pageExercice.waitForFunction(() => Boolean(window.recetteS7));
     else assert.equal(await pageExercice.evaluate(() => typeof window.recetteS7), "undefined", slug);
-    const parcours = [["application", "app", contenu.application.exercices], ["mise-en-situation", "defi", contenu.situation.etapes]];
+    const liaisons = avecPont ? new Map(liaisonsDe(html).map(l => [l.legacyEventId, l])) : new Map();
+    const contenuLivre = JSON.parse(await cadre.locator("#kermiclab-contenu").textContent());
+    const ancres = indexerDonneesJSON(contenuLivre);
+    const parcours = new Map([["application", ["app", contenu.application.exercices]], ["mise-en-situation", ["defi", contenu.situation.etapes]]]);
+    const onglets = await cadre.getByRole("tab").evaluateAll(boutons => boutons.map(b => b.dataset.onglet));
     const reponses = [];
-    for (const [onglet, prefixe, exercices] of parcours) {
-      await cadre.locator(`#onglet-${onglet}`).click();
+    for (const [index, onglet] of onglets.entries()) {
+      if (index) await cadre.locator('[role="tab"][aria-selected="true"]').press("ArrowRight");
+      assert.equal(await cadre.locator(`#onglet-${onglet}`).getAttribute("aria-selected"), "true", `${slug} : ${onglet}`);
+      assert.equal(await cadre.locator(`#panneau-${onglet}`).isVisible(), true);
+      assert.equal(await pageExercice.evaluate(() => window.innerWidth <= 360 &&
+        document.documentElement.scrollWidth <= window.innerWidth), true, `${slug} : ${onglet} à 360 px`);
+      if (!parcours.has(onglet)) continue;
+      const [prefixe, exercices] = parcours.get(onglet);
       for (const [position, ex] of exercices.entries()) {
         const cleV0 = ex.legacyEventId ?? `${prefixe}-${position + 1}`;
         const carte = cadre.locator(`[data-exercice="${cleV0}"]`);
         if (ex.type === "qcm") {
-          await carte.getByRole("group", { name: "Réponses possibles" }).getByRole("button").nth(ex.bonne).click();
+          await carte.getByRole("group", { name: "Réponses possibles" }).getByRole("button").nth(ex.bonne).press("Enter");
         } else {
           assert.ok(!ex.fractionIrreductible, "rejouer une fraction canonique explicite");
           const champ = carte.getByRole("textbox");
           await champ.fill(String(ex.reponse));
           await champ.press("Enter");
         }
-        assert.match(await carte.locator(".retour").getAttribute("class"), /\bok\b/, `${slug} : ${cleV0}`);
+        const retour = carte.locator(".retour");
+        assert.match(await retour.getAttribute("class"), /\bok\b/, `${slug} : ${cleV0}`);
+        const feedback = liaisons.get(cleV0)?.definition.criteria[0].feedback?.source;
+        if (feedback) {
+          assert.equal(feedback.path, `catalogue/${slug}/contenu.json`);
+          assert.equal(feedback.format, "catalogue-json");
+          const champ = ex.type === "qcm" ? "explication" : "solution";
+          assert.equal(ancres.get(feedback.anchor), ex[champ], `${slug} : feedback désigné pour ${cleV0}`);
+          const texte = ex[champ].replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_motif, gras, italique) => gras ?? italique);
+          assert.ok((await retour.textContent()).endsWith(texte), `${slug} : feedback affiché pour ${cleV0}`);
+        }
         reponses.push(cleV0);
       }
     }

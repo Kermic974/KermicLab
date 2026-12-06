@@ -67,8 +67,12 @@ export function creerPontRecette({ index, jour, validerJournal,
   }, events: [] };
   const enregistrement = (recordType, journal) => ({ id: creerId(recordType), recordType, attemptId: journal.attempt.id,
     sequence: journal.events.length + 1, day: jour });
-  const actif = (journal, liaison) => !journal.events.some(e => e.recordType === "closure") &&
-    journal.events.filter(e => e.recordType === "submission").length < liaison.definition.submissionPolicy.maxSubmissions;
+  const ferme = journal => journal.events.at(-1)?.recordType === "closure";
+  const limiteAtteinte = (journal, liaison) =>
+    journal.events.filter(e => e.recordType === "submission").length >= liaison.definition.submissionPolicy.maxSubmissions;
+  const actif = (journal, liaison) => !ferme(journal) && !limiteAtteinte(journal, liaison);
+  const cloturer = (journal, raison, contexte) =>
+    ajouterEvenementEvaluation(journal, { ...enregistrement("closure", journal), reason: raison }, contexte).journal;
 
   return Object.freeze({
     indice(id, rang) {
@@ -97,10 +101,14 @@ export function creerPontRecette({ index, jour, validerJournal,
       // La valeur ne quitte ni cet appel ni la correction V1. La mise à jour est atomique après validation.
       journal = evaluerCritereSoumis(journal, { id: creerId("decision"), day: jour, submissionId: soumission.id,
         criterionId, entree: { responseState: etat, value: valeur } }, contexte).journal;
-      if (journal.events.at(-1).outcome === "success") {
-        journal = ajouterEvenementEvaluation(journal, { ...enregistrement("closure", journal), reason: "completed" }, contexte).journal;
+      if (journal.events.at(-1).outcome === "success" || limiteAtteinte(journal, liaison)) {
+        journal = cloturer(journal, "completed", contexte);
       }
       journals.set(id, journal);
+    },
+    abandonner(id) {
+      const journal = journals.get(id);
+      if (journal && !ferme(journal)) journals.set(id, cloturer(journal, "abandoned", contexteDe(index.get(id))));
     },
     relever() { return structuredClone([...journals.values()]); }
   });

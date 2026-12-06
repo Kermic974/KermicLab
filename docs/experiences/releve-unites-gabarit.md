@@ -75,6 +75,6 @@ node --test tests/e2e/gabarit-recette-s7.test.mjs
 
 L'option ajoute les trois copies françaises sous `/recette-s7/`. Le Worker de recette protégé les sert aux adresses habituelles des maquettes. Les copies reprennent le relevé du build courant et les ancres préparées en mémoire. Les 14 liaisons directes restent en `draft` dans ces copies et les six exercices ouverts suivent leur correction V0. La revue pédagogique et les trois arbitrages précèdent l'enregistrement des objets canoniques.
 
-Le test Chromium compare chaque copie au rendu des sources V0 d'origine. Il vérifie les 20 identifiants, les étoiles, les événements transmis, les 14 journaux à révision exacte et la fermeture du réseau dans l'iframe.
+Le test Chromium compare chaque copie au rendu des sources V0 d'origine. Il vérifie les 20 identifiants, les étoiles, les événements transmis, les 14 journaux à révision exacte et le texte des feedbacks référencés. Il parcourt les onglets et soumet les réponses au clavier dans l'iframe à 360 px, sans débordement horizontal ni requête émise depuis la fiche.
 
 English summary: reproduce the unit-level survey of 476 built template pages and trace exact pilot candidates and draft S7 criteria. Source positions remain distinct from stable experience identities.

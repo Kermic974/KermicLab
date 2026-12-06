@@ -25,11 +25,13 @@ Les cinq exercices ouverts portent sur Périclès, les protections pour manipule
 
 Les 51 premières versions sont `draft` selon S7-01. Leurs expériences et cibles conservent leurs statuts S6 et S4. Une évaluation compte un critère et exige une réponse complète par soumission. Le modèle autorise des soumissions successives jusqu'à la borne technique de 99 déjà prévue par S7. Une aide préparée autorise l'observation `help`. Le feedback reste une référence S6 et aucun barème n'est déclaré.
 
+La réussite ou l'atteinte de la borne de soumissions clôt la tentative. Dans un exercice numérique, l'action « Voir la solution » ferme le formulaire V0 et clôt la tentative ouverte comme `abandoned`. Les décisions précédentes restent consultables. La consultation de la solution n'ajoute aucune soumission, décision ou étoile.
+
 La recette locale charge les dix exercices de Fractions depuis leur contenu et leurs révisions S6/S7 exactes. Le test Chromium vérifie dans une iframe à origine opaque les réessais, les aides, le déblocage des quatre étapes de défi et l'attribution des dix étoiles V0. Les scripts restent autonomes sous la CSP à empreintes. Le test vérifie l'absence de requêtes depuis l'iframe ainsi que l'absence de saisie brute dans le journal, les messages et le stockage.
 
 Le build explicite de recette produit les sept fiches sous `dist/recette-s7/`. Le build public conserve ses pages habituelles. Le déploiement de ces pages de recette exige la cible privée du [plan de préproduction](preproduction-s7-s10.md). La qualification du corpus, ce déploiement et la revue humaine restent à faire. Les cas du cercle, des jeux et des labs suivent leurs propres parcours de recette.
 
-La suite navigateur rejoue également les 46 activités des six autres fiches dans leurs iframes à origine opaque. Les 41 activités liées produisent des journaux avec leurs révisions exactes et les cinq cibles ouvertes restent sans journal. Le scénario utilise les réponses préparées et contrôle la réussite du parcours V0 sur les 46 activités.
+La suite navigateur rejoue également les 46 activités des six autres fiches dans leurs iframes à origine opaque. Les 41 activités liées produisent des journaux avec leurs révisions exactes et les cinq cibles ouvertes restent sans journal. Le scénario passe les onglets et soumet les réponses au clavier à 360 px. Il contrôle les étoiles, l'absence de débordement horizontal et le texte du feedback à partir de la référence S6 déclarée.
 
 ## Vérification
 

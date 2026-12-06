@@ -7,6 +7,7 @@ export function creerPontRecetteSolaire({ jour, prepare, definition, experience,
   const id = prepare.experienceId;
   const index = new Map([[id, { prepare, definition, experience, critere: definition.criteria[0] }]]);
   const ouvrir = () => creerPontRecette({ index, jour, validerJournal });
+  const precedentes = [];
   let pont = ouvrir();
   return Object.freeze({
     reponse(question, indice) {
@@ -16,7 +17,10 @@ export function creerPontRecetteSolaire({ jour, prepare, definition, experience,
         throw new Error("Recette du lab solaire : question ou choix incompatible avec la source S6.");
       pont.reponse(id, indice);
     },
-    recommencer() { pont = ouvrir(); },
-    relever() { return pont.relever(); }
+    recommencer() {
+      precedentes.push(...pont.relever());
+      pont = ouvrir();
+    },
+    relever() { return [...structuredClone(precedentes), ...pont.relever()]; }
   });
 }

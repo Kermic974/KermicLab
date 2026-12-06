@@ -102,6 +102,8 @@ export async function genererPageRecetteS7(origine, { fiche, contenu, liaisons }
     ['const lu = lireNombre(champ.value);', 'globalThis.recetteS7.reponse(id, champ.value);']
   ];
   for (const [marqueur, raccord] of points) recette = insererUneFois(recette, marqueur, `${raccord}\n        ${marqueur}`);
+  recette = insererUneFois(recette, 'solution.addEventListener("click", () => terminer(false));',
+    'solution.addEventListener("click", () => { terminer(false); globalThis.recetteS7.abandonner(id); });');
   const parametres = { versionPage: { ...reference(fiche), langue: "fr" }, liaisons, jour };
   scriptPont ??= compilerPontRecetteS7(`
 import { creerPontRecetteGabarit } from "./scripts/lib/evaluation-pont-recette-s7.js";

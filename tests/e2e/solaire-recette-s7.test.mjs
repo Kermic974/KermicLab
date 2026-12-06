@@ -1,9 +1,10 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { navigateur, ouvrir } from "./outils.mjs";
+import { navigateur, ouvrir, racine } from "./outils.mjs";
 import { schemasEvaluation } from "../evaluation-fixtures.mjs";
 import { lireMetaHtml } from "../../scripts/lib/catalogue.mjs";
 import { preparerRecetteSolaireS7 } from "../../scripts/lib/solaire-recette-s7.mjs";
+import { creerLecteurSources } from "../../scripts/lib/experiences-sources.mjs";
 
 const origine = "https://recette.example.invalid";
 const url = origine + "/recette-s7/systeme-solaire/";
@@ -16,7 +17,8 @@ before(async () => {
 after(async () => { await nav?.close(); });
 
 async function exercerLab(avecPont) {
-  const { page, contexte, erreurs } = await ouvrir(nav, url, { audience: null, viewport: { width: 900, height: 900 } });
+  const { page, contexte, erreurs } = await ouvrir(nav, url, { audience: null,
+    viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   try {
     const requetes = [];
     await page.route("**/*", route => {
@@ -30,28 +32,33 @@ async function exercerLab(avecPont) {
     });
     await page.goto(url);
     assert.equal(await page.evaluate(() => typeof window.recetteS7), avecPont ? "object" : "undefined");
-    await page.getByRole("tab", { name: "Mission" }).click();
+    await page.locator("#onglet-explication").press("ArrowRight");
+    assert.equal(await page.locator("#onglet-application").getAttribute("aria-selected"), "true");
+    await page.locator("#onglet-application").press("ArrowRight");
+    assert.equal(await page.getByRole("tab", { name: "Mission" }).getAttribute("aria-selected"), "true");
     const quiz = page.locator("#quiz");
     const bouton = name => quiz.getByRole("button", { name, exact: true });
     const relever = () => avecPont ? page.evaluate(() => window.recetteS7.relever()) : [];
     const choisir = async (reponse, suivante = "Question suivante") => {
-      await bouton(reponse).click();
+      await bouton(reponse).press("Enter");
       const retour = await quiz.locator(".note").textContent();
-      await bouton(suivante).click();
+      assert.equal(await page.evaluate(() => window.innerWidth === 360 &&
+        document.documentElement.scrollWidth <= window.innerWidth), true, "le quiz et son feedback tiennent à 360 px");
+      await bouton(suivante).press("Enter");
       return retour;
     };
     const retours = [], scores = [], journaux = [];
     for (const reponse of ["Le Soleil s'éteint la nuit", "La Terre tourne sur elle-même"]) {
       retours.push(await choisir("8"), await choisir("Une orbite"));
-      assert.deepEqual(await relever(), [], "les deux premières questions restent hors de S7");
+      assert.deepEqual(await relever(), journaux, "les deux premières questions restent hors de S7");
       retours.push(await choisir(reponse));
       const apresJourNuit = await relever();
       retours.push(await choisir("Saturne"), await choisir("une étoile", "Voir le score"));
       assert.deepEqual(await relever(), apresJourNuit, "les deux dernières questions restent hors de S7");
-      journaux.push(...apresJourNuit);
+      journaux.push(...apresJourNuit.slice(journaux.length));
       scores.push(await quiz.locator("p").textContent());
-      await bouton("Recommencer").click();
-      assert.deepEqual(await relever(), [], "Recommencer écarte la tentative précédente");
+      await bouton("Recommencer").press("Enter");
+      assert.deepEqual(await relever(), journaux, "Recommencer conserve les résultats et attend une nouvelle réponse");
     }
     const navigateur = await page.evaluate(() => ({
       local: Object.entries(localStorage).sort(), session: Object.entries(sessionStorage), messages: window.messagesRecus
@@ -79,6 +86,8 @@ test("le vrai quiz solaire qualifie seulement Jour/nuit et ouvre une nouvelle te
   assert.deepEqual(horsRecette, []);
   assert.deepEqual(recette, v0);
   assert.deepEqual(recette.scores, ["4 / 5.", "5 / 5."]);
+  const feedback = await creerLecteurSources(racine).source(config.liaisons[0].definition.criteria[0].feedback.source);
+  assert.ok(recette.retours[2].endsWith(feedback) && recette.retours[7].endsWith(feedback));
   assert.equal(journaux.length, 2);
   assert.notEqual(journaux[0].attempt.id, journaux[1].attempt.id);
   for (const [i, journal] of journaux.entries()) {
@@ -87,8 +96,7 @@ test("le vrai quiz solaire qualifie seulement Jour/nuit et ouvre une nouvelle te
     assert.deepEqual(journal.attempt.definition, { id: "evaluation.svt.systeme-solaire-quiz-jour-nuit", version: 1 });
     assert.equal(journal.attempt.origin, "local-session");
     const [observation, soumission, decision, cloture] = journal.events;
-    assert.deepEqual(journal.events.map(e => e.recordType), i === 0
-      ? ["observation", "submission", "decision"] : ["observation", "submission", "decision", "closure"]);
+    assert.deepEqual(journal.events.map(e => e.recordType), ["observation", "submission", "decision", "closure"]);
     assert.equal(observation.responseState, "provided");
     assert.deepEqual(soumission.observations, [observation.id]);
     assert.deepEqual(decision.evidence, [observation.id]);
@@ -97,7 +105,7 @@ test("le vrai quiz solaire qualifie seulement Jour/nuit et ouvre une nouvelle te
     assert.equal(decision.replayability, "input-not-retained");
     assert.deepEqual(decision.diagnostic.matches, []);
     assert.equal(decision.score, undefined);
-    if (i === 1) assert.equal(cloture.reason, "completed");
+    assert.equal(cloture.reason, "completed");
     assert.doesNotMatch(JSON.stringify(journal), /Terre tourne|Soleil s'éteint|"(?:choix|value|answerText|choiceIndex)"/);
   }
 });
