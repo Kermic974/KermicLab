@@ -14,7 +14,7 @@ async function mountProgressionProfil(host,request){
  const round=(k,num,max,caption)=>'<li><span class="gp-medal" aria-hidden="true">'+k+'</span><div><strong>'+h(caption)+'</strong><p>'+h(num+" / "+max)+'</p><progress value="'+num+'" max="'+max+'" aria-label="'+h(caption)+'"></progress></div></li>';
  const title=(k,t,desc)=>'<header><p class="gp-kicker">'+h(k)+'</p><h2>'+h(t)+'</h2><p>'+h(desc)+'</p></header>';
  const panel=(name,k,t,desc,body)=>'<section id="'+name+'" class="gp-panel" aria-label="'+h(t)+'">'+title(k,t,desc)+body+'</section>';
- let data,range="30",waiting=false,error="",answers={};
+ let data,range="30",skillFilter="tous",waiting=false,error="",answers={};
  const flag=document.getElementById("gp-live");
  function next(){
   const d=data.defi,w=data.travaux.find(x=>x.score!==null&&x.total&&x.score<x.total&&x.notions?.length);
@@ -68,7 +68,7 @@ async function mountProgressionProfil(host,request){
   const details=[...daily.entries()].sort(([a],[b])=>b.localeCompare(a)).filter(([,x])=>count(x)).map(([d,x])=>'<li><time datetime="'+h(d)+'">'+h(date(d))+'</time><span>'+h(names(x).join(" · "))+'</span></li>').join("");
   const effort=data.effort?.journalActif?n(daysActive.length,"jour dans le journal","jours dans le journal")+" · "+duration(daysActive.reduce((s,x)=>s+x.secondes,0))+" d’activité mesurée dans l’application":null;
   return panel("gp-rythme","MON RYTHME","Mon activité","Tes activités et tes actions de recette, réunies par jour.",
-    '<div class="gp-switch" role="group" aria-label="Période des compteurs">'+["7","30"].map(v=>'<button type="button" class="gp-btn secondary" data-period="'+v+'" aria-pressed="'+(range===v)+'">'+v+' jours</button>').join("")+'</div>'+
+
     '<p class="gp-activity-count">'+h(labels.join(" · "))+'</p>'+
     '<ol class="'+(days===7?"gp-bars":"gp-demo-bars")+'" aria-label="Activités dans la période">'+bars+'</ol>'+
     (details?'<details><summary>Voir le détail par jour</summary><ul class="gp-demo-daily">'+details+'</ul></details>':'<p class="gp-small">Aucune activité sur cette période.</p>')+
@@ -147,23 +147,92 @@ async function mountProgressionProfil(host,request){
   return panel("gp-defi","5 QUESTIONS","Défi express : "+d.theme,"Chaque bonne réponse rapporte 5 XP. Un résultat par jour, sans chrono ni pénalité.",content+
    (valid(d.notion)?a("/parcours?notion="+encodeURIComponent(d.notion),"Revoir la notion"):""));
  }
+const reperesMicro=[["fractions","Calculer","Comparer des fractions","Place deux fractions sur une droite graduée, puis explique l’ordre obtenu."],["arithmetique","Calculer","Repérer les diviseurs d’un nombre","Cherche deux paires de facteurs de 24 et vérifie-les par une multiplication."],["angles","Raisonner","Déduire un angle dans un triangle","Calcule le troisième angle d’un triangle dont deux angles mesurent 40° et 65°."],["calcul-litteral","Calculer","Tester une expression en remplaçant une lettre","Remplace x par 4 dans 2x + 3 et vérifie chaque étape."],["algorithmique-et-scratch-c4","Raisonner","Décomposer une action en instructions","Écris trois instructions pour déplacer un personnage, puis teste leur ordre."],["analyse-texte","S’exprimer","Justifier une interprétation par une citation","Choisis une phrase du texte pour expliquer une réaction du personnage."],["accords","S’exprimer","Accorder le verbe avec son sujet","Change le sujet d’une phrase du singulier au pluriel et adapte le verbe."],["ecrire-et-reecrire-c4","S’exprimer","Renforcer un argument avec un exemple","Relis un argument et ajoute un exemple qui le rend plus concret."],["anglais-5e-c4","S’exprimer","Raconter un fait passé en anglais","Écris deux phrases sur ta journée d’hier et vérifie les verbes."],["conception-et-prototypage-c4","Observer","Tester un prototype selon un critère","Choisis un critère observable et écris comment tu vérifierais le résultat."],["croquis-et-cartes-c4","Observer","Lire la légende d’une carte","Choisis un symbole et explique son rôle en t’appuyant sur la légende."],["ecosystemes-et-biodiversite","Observer","Relier deux êtres vivants dans un écosystème","Dessine une flèche entre deux êtres vivants et explique leur relation."],["electricite","Raisonner","Distinguer circuit ouvert et circuit fermé","Dessine un circuit avec interrupteur ; indique quand la lampe peut s’allumer."],["nutrition-et-digestion","Observer","Reconstituer le trajet d’un aliment","Remets dans l’ordre les principaux organes traversés et explique une étape."],["energie","Raisonner","Identifier une conversion d’énergie","Choisis un appareil et nomme l’énergie reçue puis l’énergie produite."],["arts-image-et-representation-c4","Observer","Décrire l’effet d’un cadrage","Imagine deux cadrages de la même scène et compare ce que chacun montre."]];
+function construireMicrocompetences(apprentissages,travaux){
+ const n=new Map((apprentissages||[]).map(x=>[x.id,x]));
+ const w=new Map();
+ for(const x of travaux||[]){
+  for(const id of new Set((x.notions||[]).map(m=>m.id))){
+   const prev=w.get(id)||{count:0,latest:""};
+   w.set(id,{count:prev.count+1,latest:x.jour>prev.latest?x.jour:prev.latest});
+  }
+ }
+ return reperesMicro.flatMap(([id,action,titre,invitation])=>{
+  const x=n.get(id),y=w.get(id);
+  if(!x&&!y)return [];
+  return [{id,action,titre,invitation,ecole:x?.ecole||0,maison:x?.maison||0,remises:y?.count||0,
+   date:[x?.dernier||"",y?.latest||""].sort().at(-1)}];
+ }).sort((a,b)=>Number(b.maison>0)-Number(a.maison>0)||Number(b.remises>0)-Number(a.remises>0)||b.date.localeCompare(a.date)||a.titre.localeCompare(b.titre,"fr"));
+}
+function construireKpi(data,days){
+ const start=new Date(Date.parse(data.jour+"T12:00:00Z")-(days-1)*86400000).toISOString().slice(0,10);
+ const inPeriod=x=>x.jour>=start&&x.jour<=data.jour;
+ const d=data.demoScenario||{},works=data.travaux||[],daily=(d.rythme?.jours||[]).filter(inPeriod),w=works.filter(inPeriod),
+  h=(data.histoire||[]).filter(inPeriod),a=(data.actions||[]).filter(inPeriod),measures=(data.effort?.joursActifs||[]).filter(inPeriod);
+ const allDays=new Set([...daily,...w,...h,...a,...measures].map(x=>x.jour));
+ const chronology=Array.from({length:days},(_,i)=>new Date(Date.parse(start+"T12:00:00Z")+i*86400000).toISOString().slice(0,10)).map(x=>allDays.has(x));
+ const notionIds=new Set([...(d.apprentissages||[]).map(x=>x.id),...works.flatMap(x=>(x.notions||[]).map(n=>n.id))]);
+ const within={ecole:0,maison:0,famille:0};
+ for(const x of daily)for(const k of Object.keys(within))within[k]+=x[k]||0;
+ return {jours:allDays.size,chronology,start,fin:data.jour,notions:notionIds.size,remises:w.length,donnes:a.filter(x=>x.type==="donnes").length,
+  relus:a.filter(x=>x.type==="relus").length,defis:h.length,...within};
+}
+ function iconProgress(kind){
+  const paths={rythme:'<path d="M4 19V5m0 14h16m-13-4 4-4 3 2 5-6"/>',notions:'<path d="M12 5c-2-2-5-2-8-1v14c3-1 6-1 8 1 2-2 5-2 8-1V4c-3-1-6-1-8 1zm0 0v14"/>',travaux:'<path d="M9 5H6v15h12V5h-3M9 3h6v4H9zm0 11 2 2 4-4"/>',skills:'<path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm7 13v5m-2.5-2.5h5"/>'};
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[kind]||paths.rythme)+'</svg>';
+ }
+ function cockpitProgress(){
+  const s=data.demoScenario,days=range==="7"?7:30,k=construireKpi(data,days);
+  const cumulative=s?.kind==="eleve"||data.role==="eleve";
+  const skills=competences();
+  const period='<span>'+h(date(k.start)+" → "+date(k.fin))+'</span>';
+  const switcher='<div class="gp-switch" role="group" aria-label="Période de progression">'+["7","30"].map(v=>'<button type="button" class="gp-btn secondary" data-period="'+v+'" aria-pressed="'+(range===v)+'">'+v+' jours</button>').join("")+'</div>';
+  const cells=k.chronology.map((x,i)=>'<span class="'+(x?'gp-day-on':'')+'" title="'+h(date(minus(k.fin,days-1-i))+(x?" : activité enregistrée":" : aucune activité enregistrée"))+'"></span>').join("");
+  const card=(kind,title,value,note,foot,href)=>'<article class="gp-kpi gp-kpi-'+kind+'"><div class="gp-kpi-head">'+iconProgress(kind)+'<h3><a href="'+href+'">'+h(title)+'</a></h3></div><strong class="gp-kpi-value">'+h(value)+'</strong><p>'+h(note)+'</p>'+foot+'</article>';
+  const rhythm=card("rythme","Jours actifs",k.jours+" / "+days,"Activité, remise, défi ou temps journalisé",'<div class="gp-days" aria-hidden="true">'+cells+'</div>',"#gp-rythme");
+  const effort=data.supervision?card("travaux","Travaux accompagnés",k.donnes+k.relus,n(k.donnes,"attribution","attributions")+" · "+n(k.relus,"relecture","relectures"),"","#gp-travaux"):
+   card("travaux","Actions terminées",k.remises+k.defis,n(k.remises,"remise","remises")+" · "+n(k.defis,"défi joué","défis joués"),"","#gp-rythme");
+  const other=cumulative?card("notions","Notions suivies",k.notions,s?.historiqueEnregistre?"Depuis la rentrée · notion ≠ acquis":"Cumul des notions · notion ≠ acquis","","#gp-travaux"):s?.kind==="parent"?
+   card("notions","Points de suivi",k.famille,"Pendant la période sélectionnée","","#gp-rythme"):s?.kind==="enseignant"?
+   card("notions","Séances de classe",k.ecole,"Pendant la période sélectionnée","","#gp-rythme"):"";
+  return '<section class="gp-cockpit" aria-labelledby="gp-kpi-titre"><div class="gp-cockpit-head"><div><p class="gp-kicker">TES REPÈRES</p><h2 id="gp-kpi-titre">Ta progression en un coup d’œil</h2><p class="gp-small">'+period+'</p></div>'+switcher+'</div>'+
+   '<div class="gp-kpi-grid">'+rhythm+effort+other+(skills.length?card("skills","Micro-compétences",skills.length,"Repérées dans les activités et remises","","#gp-micro"):"")+'</div></section>';
+ }
+ function competences(){
+  if(data.role!=="eleve")return [];
+  return construireMicrocompetences(data.demoScenario?.apprentissages||[],data.travaux);
+ }
+ function microPanel(){
+  const all=competences();
+  if(!all.length)return "";
+  const visible=all.filter(x=>skillFilter==="tous"||(skillFilter==="maison"?x.maison>0:x.remises>0));
+  const html=(x)=>'<article class="gp-micro-card"><div class="gp-micro-meta">'+iconProgress("skills")+'<p class="gp-kicker">'+h(x.action)+'</p></div><h3>'+h(x.titre)+'</h3><p class="gp-small">'+h([x.ecole?n(x.ecole,"séance en classe","séances en classe"):"",x.maison?n(x.maison,"reprise à la maison","reprises à la maison"):"",x.remises?n(x.remises,"remise liée","remises liées"):""].filter(Boolean).join(" · "))+'</p>'+
+   '<details><summary>Un petit défi pour pratiquer</summary><p>'+h(x.invitation)+'</p></details><a class="gp-btn secondary" aria-label="'+h("Revoir la notion : "+x.titre)+'" href="'+root+'/parcours?notion='+encodeURIComponent(x.id)+'">Revoir la notion</a></article>';
+  return panel("gp-micro","SAVOIR-FAIRE","Micro-compétences travaillées","Des gestes concrets associés aux notions que tu as travaillées. Les activités et remises sont des repères, pas une validation de maîtrise.",
+   '<div class="gp-switch gp-skill-switch" role="group" aria-label="Filtrer les micro-compétences">'+[["tous","Toutes",all.length],["maison","Reprises à la maison",all.filter(x=>x.maison>0).length],["remise","Avec une remise",all.filter(x=>x.remises>0).length]].map(([k,l,count])=>'<button class="gp-btn secondary" type="button" data-skill-filter="'+k+'" aria-pressed="'+(skillFilter===k)+'">'+h(l+" · "+count)+'</button>').join("")+'</div>'+
+   (visible.length?'<div class="gp-micro-grid">'+visible.slice(0,4).map(html).join("")+'</div>':'<p class="gp-empty">Aucune micro-compétence ne correspond à ce filtre.</p>')+
+   (visible.length>4?'<details class="gp-micro-more"><summary>Voir '+(visible.length-4)+' autres micro-compétences</summary><div class="gp-micro-grid">'+visible.slice(4).map(html).join("")+'</div></details>':""));
+ }
+
  function render(){
   const c=data,nextStep=next(),level=Math.floor((c.xp||0)/100)+1,bar=(c.xp||0)%100;
   const hero='<div class="gp-cover"><div><p class="gp-kicker">'+(c.demoScenario?.historiqueEnregistre?'PROFIL DÉMO · ':'PROFIL CONNECTÉ · ')+h(label[c.role]||"Recette")+'</p><h1>Ma progression</h1><p>Un seul endroit pour tes progrès enregistrés, tes badges et ton prochain défi.</p><nav aria-label="Rubriques de progression">'+
-   (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'' +'<a href="#gp-travaux">'+(c.role==='eleve'?'Apprentissages':'Travaux')+'</a><a href="#gp-rythme">Activité</a><a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
+   (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'' +'<a href="#gp-travaux">'+(c.role==='eleve'?'Apprentissages':'Travaux')+'</a><a href="#gp-rythme">Activité</a>'+(competences().length?'<a href="#gp-micro">Micro-compétences</a>':"")+'<a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
    (c.defi?'<aside class="gp-level"><p class="gp-kicker">MES XP D’APPRENTISSAGE</p><strong>Niveau '+level+'</strong><p>'+h(c.xp+" XP · "+n(c.defis,"défi terminé","défis terminés"))+'</p><progress value="'+bar+'" max="100" aria-label="Progression vers le niveau suivant"></progress><p class="gp-small">'+(100-bar)+' XP avant le niveau suivant</p></aside>':"")+'</div>';
-  host.innerHTML=hero+'<div class="gp-next"><div><p class="gp-kicker">LE PROCHAIN PETIT PAS</p><strong>'+h(nextStep.t)+'</strong><p>'+h(nextStep.p)+'</p></div><a class="gp-btn primary" href="'+h(nextStep.href)+'">'+h(nextStep.cta)+'</a></div>'+
+  host.innerHTML=hero+cockpitProgress()+'<div class="gp-next"><div><p class="gp-kicker">LE PROCHAIN PETIT PAS</p><strong>'+h(nextStep.t)+'</strong><p>'+h(nextStep.p)+'</p></div><a class="gp-btn primary" href="'+h(nextStep.href)+'">'+h(nextStep.cta)+'</a></div>'+
    '<p class="gp-scope">'+(c.demoScenario?.historiqueEnregistre?'Compte Démo : historique prérempli et actions de recette. Les scores et l’XP proviennent des remises et défis joués.':'Compte de recette : les résultats affichés sont ceux enregistrés en préproduction.')+'</p>'+
-   '<div class="gp-layout"><div>'+works()+challengePanel()+'</div><div>'+badgePanel()+activity()+atelier()+'</div></div>';
+   '<div class="gp-layout"><div>'+microPanel()+works()+challengePanel()+'</div><div>'+badgePanel()+activity()+atelier()+'</div></div>';
  }
  async function load(){
   try{const x=await request("/maquette/progression-gamification");if(x?.mesure!=="preprod-connectee")throw Error("progression");data=x;render();return true;}
   catch{host.innerHTML='<section class="gp-panel"><h1>Ma progression</h1><p role="status">Les données du profil n’ont pas pu être lues. Aucun total n’est estimé.</p><button type="button" class="gp-btn secondary" data-retry>Réessayer</button></section>';return false;}
  }
  host.addEventListener("click",e=>{
-  const p=e.target.closest?.("[data-period], [data-retry]");
+  const p=e.target.closest?.("[data-period], [data-retry], [data-skill-filter]");
   if(p?.hasAttribute("data-retry")){void load();return;}
-  if(data&&p&&["7","30"].includes(p.dataset.period)){range=p.dataset.period;render();host.querySelector('[data-period="'+range+'"]')?.focus();}
+  if(data&&p&&["7","30"].includes(p.dataset.period)){range=p.dataset.period;render();host.querySelector('[data-period="'+range+'"]')?.focus();if(flag)flag.textContent="Indicateurs mis à jour sur "+range+" jours.";}
+  if(data&&p&&["tous","maison","remise"].includes(p.dataset.skillFilter)){skillFilter=p.dataset.skillFilter;render();host.querySelector('[data-skill-filter="'+skillFilter+'"]')?.focus();if(flag)flag.textContent=p.textContent;}
+ 
  });
  host.addEventListener("change",e=>{const el=e.target;if(el.matches?.('#gp-questions input[type="radio"]'))answers[Number(el.name.slice(1))]=Number(el.value);});
  host.addEventListener("submit",async e=>{

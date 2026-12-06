@@ -34,3 +34,24 @@
 .gp-earned li>span{display:grid;place-items:center;flex:none;width:1.55rem;height:1.55rem;border-radius:50%;background:#e8dff8;color:#5a387d;font-size:1.08rem}
 .gp-learning-group .gp-results li>div{flex:1}
 .gp-panel>details>summary{min-height:44px;padding:.45rem 0}
+
+.gp-cockpit{margin-block:1rem .75rem;padding:clamp(.65rem,2vw,1.05rem);border:1px solid #d5e0ef;border-radius:1rem;background:#fff}
+.gp-cockpit-head{display:flex;justify-content:space-between;align-items:end;gap:.45rem;flex-wrap:wrap;margin-bottom:.6rem}
+.gp-cockpit-head h2{line-height:1.16;font-size:clamp(1.3rem,3vw,1.85rem)}
+.gp-cockpit-head .gp-kicker{color:#4d5e9f}
+.gp-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+.gp-kpi{padding:.68rem .78rem;border:1px solid #d7e3f6;border-radius:.72rem;background:#f2f7ff;min-inline-size:0;overflow-wrap:anywhere}
+.gp-kpi-head{display:flex;align-items:center;gap:.45rem;color:#204e85}
+.gp-kpi-head svg,.gp-micro-meta svg{width:1.5rem;height:1.5rem;flex:none}
+.gp-kpi-head h3{margin:0;font-size:1rem}.gp-kpi-head a{text-underline-offset:.18em}
+.gp-kpi-value{display:block;color:#182f53;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.08;margin-block:.35rem .2rem;letter-spacing:-.03em}
+#progression-principale .gp-kpi p{font-size:.84rem;margin:.23rem 0;color:#435870}
+.gp-kpi-skills{background:#f7f1ff;border-color:#e4d7f4}.gp-kpi-travaux{background:#edf8f4;border-color:#d0e9df}.gp-kpi-notions{background:#fffaf0;border-color:#eee1c8}
+.gp-days{display:flex;flex-wrap:wrap;gap:3px;margin-top:.35rem}.gp-days span{background:#dce7f3;width:6px;height:7px;border-radius:2px}.gp-days .gp-day-on{background:#406f9c}
+.gp-micro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.56rem}
+.gp-skill-switch{margin-block:.65rem}
+.gp-micro-card{padding:.65rem;border:1px solid #e1d8f6;border-radius:.75rem;background:#fcfaff;min-inline-size:0}
+.gp-micro-meta{display:flex;align-items:center;gap:.38rem;color:#634398}.gp-micro-meta .gp-kicker{margin:0}
+.gp-micro-card h3{line-height:1.25;font-size:1.01rem;margin:.44rem 0 .22rem}
+.gp-micro-card summary{min-height:44px;padding:.43rem 0;font-weight:650;font-size:.87rem}
+.gp-micro-more>summary{margin-bottom:.55rem}
