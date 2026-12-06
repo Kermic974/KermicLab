@@ -1,4 +1,22 @@
-function afficherMonSuivi({who,school,calque,demo,agenda,missions,now=new Date()}={}){
+function afficherEchangesScolaires({contacts,cap,notions,esc}){
+ const root="/maquette-parcours", path=url=>root+url;
+ const link=(url,copy)=>'<a class="secondary" href="'+esc(path(url))+'">'+esc(copy)+'</a>';
+ const list=Array.isArray(contacts?.fils)?contacts.fils:null;
+ const profs=(list||[]).filter(p=>p?.contexte==="classe"&&/^[a-f0-9]{64}$/.test(p.fil)&&p.titre).slice(0,12);
+ const label={reviser:"Préparer un cours",blocage:"Débloquer un devoir",retour:"Comprendre un retour"};
+ const teacher=profs.length?'<ul class="suivi-ex-teachers">'+profs.map(p=>'<li><div><strong>'+esc(p.titre)+'</strong><small>'+esc(p.classe||"Professeur rattaché")+'</small></div>'+link("/discuter?"+new URLSearchParams({depuis:"suivi",classeFil:p.fil}),"Écrire à "+p.titre)+'</li>').join("")+'</ul>': '<p class="suivi-ex-note">'+(list?"Aucun fil de classe autorisé pour ce compte.":"Aucun fil de classe n’a pu être chargé pour ce compte.")+'</p>';
+ const seen=new Set(), fromCatalogue=(Array.isArray(notions)?notions:[]).filter(n=>n?.titre&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(n.id||"")&&!seen.has(n.id)&&seen.add(n.id));
+ const seeded=fromCatalogue.find(n=>n.etat==="a-consolider")||fromCatalogue[0];
+ const ia=cap?.parental===true&&cap?.accessible===true;
+ function tile(type,num,k,h,body){
+  return '<article class="card suivi-ex-card suivi-ex-'+type+'"><div class="suivi-ex-type"><b aria-hidden="true">'+num+'</b><span>'+k+'</span></div><h3>'+h+'</h3>'+body+'</article>';
+ }
+ return '<section id="aide-scolaire" class="suivi-ex" aria-labelledby="titre-aide-scolaire"><header><p class="suivi-overline">ÉCHANGES PÉDAGOGIQUES</p><h2 id="titre-aide-scolaire">À qui demander de l’aide ?</h2><p>Une consigne ou un retour : ton professeur. Une notion à revoir : le guide de la notion. Une méthode de travail : Lia.</p></header><div class="suivi-ex-grid">'+
+ tile("classe","01","FIL DE CLASSE · HUMAIN","Mon professeur",'<p>Pose une question sur un devoir, un cours ou un retour. Le fil reste séparé des conversations avec l’IA.</p>'+teacher)+
+ tile("notion","02","GUIDE DE NOTION · SANS IA","M’entraîner sur une notion",'<p>Retrouve le guide pédagogique du professeur associé, avec des questions et des indices sans appel à l’IA.</p>'+(seeded?'<strong class="suivi-ex-current">'+esc(seeded.titre)+'</strong>'+link("/parcours?"+new URLSearchParams({notion:seeded.id})+"#discussion-notion","Ouvrir le guide"):"")+link("/parcours#notions","Choisir une notion"))+
+ tile("lia","03",ia?(cap.reel===true&&cap.autorise===true?"TUTRICE IA · BROUILLON":"TUTRICE · MODE RECETTE"):"TUTRICE · NON DISPONIBLE","Préparer avec Lia",'<p>'+(ia?"Prépare une question que tu peux modifier avant de l’envoyer. Aucun résultat ni message privé n’est repris.":"Lia n’est pas accessible pour ce compte. Le guide de notion reste disponible sans IA.")+'</p>'+(ia?'<div class="suivi-ex-buttons">'+Object.entries(label).map(([k,v])=>link("/discuter?"+new URLSearchParams({depuis:"suivi",objectif:k}),v)).join("")+'</div>':link("/parcours#notions","Réviser sans IA")))+'</div></section>';
+}
+function afficherMonSuivi({who,school,calque,demo,agenda,missions,contacts,cap,now=new Date()}={}){
  const root="/maquette-parcours", l=a=>Array.isArray(a)?a:[], esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const iso=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s);
  const hour=s=>typeof s==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s);
@@ -55,7 +73,7 @@ function afficherMonSuivi({who,school,calque,demo,agenda,missions,now=new Date()
  const remarks=scopes.size>1?"École et famille sont distinguées pour chaque travail.":"Les travaux affichés sont ceux attribués à ton compte.";
  return '<section id="programme-scolaire" class="suivi-live" tabindex="-1" aria-labelledby="titre-scolarite">'+
  '<header class="card suivi-cap"><div><p class="suivi-overline">À FAIRE ENSUITE</p><h2 id="titre-scolarite">'+esc(titleCopy)+'</h2><p>'+esc([cls,who?.label].filter(Boolean).join(" · "))+'</p></div><div>'+cta+'</div></header>'+
- '<div class="suivi-tiles">'+tiles+'</div><div class="suivi-details"><section class="card suivi-list" aria-labelledby="suivi-travaux"><h3 id="suivi-travaux">Échéances et travaux</h3>'+
+ '<div class="suivi-tiles">'+tiles+'</div>'+afficherEchangesScolaires({contacts,cap,notions:p?.notions,esc})+'<div class="suivi-details"><section class="card suivi-list" aria-labelledby="suivi-travaux"><h3 id="suivi-travaux">Échéances et travaux</h3>'+
  '<p>'+esc(validM?(assigned.length?remarks:"Aucun travail actif à faire n’est enregistré. "+plural(remit,"travail remis","travaux remis")+"."):"Les travaux n’ont pas pu être vérifiés. Réessaie depuis Mon Bureau.")+'</p>'+
  (workRows?'<ul>'+workRows+'</ul>':'')+link("/bureau#bureau-travaux",assigned.length>4?"Voir les "+assigned.length+" travaux":"Voir tous mes travaux")+'</section>'+
  '<aside class="card suivi-orient" aria-labelledby="suivi-reperes">'+icon("move")+'<h3 id="suivi-reperes">Faire le point, puis avancer</h3><p>Pour les résultats, les badges et le positionnement par matière, ouvre Ma progression. Pour reprendre une notion, retourne dans Mon parcours.</p>'+
@@ -1032,12 +1050,14 @@ const recetteConnexion=(()=>{
    else if(view==="compte")await showAccount(out,who);
    else if(view==="suivi"){
     if(who.role==="eleve"){
-     const [school,calque,demo,agenda,tr]=await Promise.all([
+     const [school,calque,demo,agenda,tr,contacts,cap]=await Promise.all([
       request("/maquette/scolarite").catch(()=>null),request("/maquette/calque-ecole").catch(()=>null),
       id==="enfant-foyer-elo"?request("/maquette/agenda-demo-eloi").catch(()=>null):null,
-      request("/maquette/agenda").catch(()=>null),portfolio().catch(()=>null)
+      request("/maquette/agenda").catch(()=>null),portfolio().catch(()=>null),
+      request("/maquette/fils-recette").catch(()=>null),request("/maquette/lia-mode").catch(()=>null)
      ]);
-     out.innerHTML=afficherMonSuivi({who,school,calque,demo,agenda,missions:tr?.missions});
+     out.innerHTML=afficherMonSuivi({who,school,calque,demo,agenda,missions:tr?.missions,contacts,cap});
+     if(location.hash==="#aide-scolaire")document.getElementById("aide-scolaire")?.scrollIntoView();
     }else{
      out.innerHTML='<section class="card school-panel" id="programme-scolaire" tabindex="-1"><h2>Mon suivi scolaire</h2><p>Cette vue réunit les cours et travaux d’un compte élève. Pour ton propre suivi, ouvre ton espace connecté.</p><div class="actions"><a class="secondary" href="/maquette-parcours/espaces">Ouvrir Mes espaces</a><a class="secondary" href="/maquette-parcours/agenda">Ouvrir Mon Agenda</a></div></section>';
     }
@@ -1079,7 +1099,7 @@ const recetteConnexion=(()=>{
 
 /* Explicitly separate persistent person-to-person FE messages from local Lia conversations. */
 async function mountFEThreads(out,{id,request}){
- if(!/^fe-(?:maya-[pt]|salome-[pt]|yanis-[pt]|zoe-[pt]|amir|ilona|nino|celia|ilan|eliott|lina|ambre)$/.test(id))return;
+ if(!["enfant-foyer-elo","professeur"].includes(id)&&!/^fe-(?:maya-[pt]|salome-[pt]|yanis-[pt]|zoe-[pt]|amir|ilona|nino|celia|ilan|eliott|lina|ambre)$/.test(id))return;
  const previous=out.parentElement?.querySelector("[data-fe-threads]");
  if(previous)previous.remove();
  const box=document.createElement("section");
@@ -1140,11 +1160,22 @@ async function mountFEThreads(out,{id,request}){
   catch{if(rev===revision)error();}
  }
  picker.addEventListener("change",()=>{current=picker.value;load();});
+ const refer=new URLSearchParams(location.search);
+ const target=refer.get("depuis")==="suivi"?refer.get("classeFil"):null;
+ if(target&&contacts.some(f=>f.contexte==="classe"&&f.fil===target)){
+  current=picker.value=target;
+  await load();
+  if(current===target&&!form.hidden){
+   if(!field.value){field.value="Bonjour, j’ai une question sur [le cours ou le devoir]. J’ai essayé [ma démarche] et je bloque à [l’étape]. Pourriez-vous m’indiquer comment continuer ?";field.setAttribute("data-suivi-template",field.value);}
+   field.focus();
+  }
+ }
  refresh.addEventListener("click",load);
  form.addEventListener("submit",async ev=>{
   ev.preventDefault();if(!current||locked)return;
   const fil=current, msg=field.value.trim(), prev=saved.get(fil);
   if(!msg)return;
+  if(msg===field.getAttribute("data-suivi-template")){status.textContent="Remplace les exemples entre crochets par ta question avant d’envoyer.";return;}
   const requete=prev?.msg===msg?prev.requete:crypto.randomUUID();
   saved.set(fil,{msg,requete});locked=true;picker.disabled=refresh.disabled=send.disabled=field.disabled=true;
   status.textContent="Envoi…";

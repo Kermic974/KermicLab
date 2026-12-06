@@ -915,6 +915,16 @@ globalThis.accountQuota=(()=>{
    (enfant?'<p class="mini">Tes parents ou responsables gèrent tes autorisations. Tes rôles ne dépendent pas d’un forfait.</p>':'<p class="mini">Tes rôles ne dépendent pas d’un forfait.</p>'));
  }
 
+ function compteEtablissements(ui,d){
+  const kinds={primaire:"Primaire",college:"Collège",lycee:"Lycée"};
+  const labels={eleve:"Ma scolarité",famille:"Scolarité de mes enfants",enseignant:"Mes classes",soutien:"Élèves accompagnés"};
+  const values=(x)=>Array.isArray(x)?x.filter(x=>x?.fictif===true&&x?.statut==="prive"&&Object.hasOwn(kinds,x.type)):[];
+  const rows=values(d?.rattaches), catalog=values(d?.reference);
+  const title=rows.length?"Mes établissements":"Établissements de la démo";
+  const html=(rows.length?rows:catalog).map(x=>'<li class="etablissement-compte__ligne"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11m-9 0v-5h4v5m-2-9h.01"/></svg><div><strong>'+esc(x.nom)+'</strong><span>'+esc(kinds[x.type])+' · Privé · '+esc(x.territoire)+'</span>'+(x.agrementSimule===true?'<small>Agrément Éducation nationale simulé</small>':'')+(rows.length?'<small>'+esc((Array.isArray(x.liens)?x.liens:[]).filter(k=>Object.hasOwn(labels,k)).map(k=>labels[k]).join(" · "))+'</small>':"")+'</div></li>').join("");
+  return ui.panel("etablissements-compte",title,'<p class="mini">'+(rows.length?"Établissements fictifs de préproduction.":"Aucun rattachement scolaire établi sur ce compte. Les établissements ci-dessous sont des repères de démo, pas des inscriptions.")+'</p><ul class="etablissement-compte">'+html+'</ul>');
+ }
+
  async function showAccount(out,who){
   const profil=await request("/maquette/roles-compte").catch(()=>null);
   const jeune=who.role==="eleve"||profil?.roles?.some(r=>r==="eleve"||r==="enfant")===true;
@@ -945,7 +955,7 @@ globalThis.accountQuota=(()=>{
     (offer.description?'<details class="account-offer-detail"><summary>Détail de cette offre</summary><p>'+esc(offer.description)+'</p></details>':"")+change);
   }catch(e){offerPanel=ui.panel("offre-compte","Offre et plafonds",mixCard+'<p role="status">L’offre n’a pas pu être lue pour ce compte.</p>'+change);}
   const profile=ui.pref(scope,"<p>Choisis comment tu veux retrouver ton planning. Ce réglage ne change ni ton profil ni tes droits.</p>");
-  out.innerHTML=ui.lia(jeune?"eleve":who.role)+ui.nav(jeune)+'<div class="module-grid account-grid">'+sessionPanel+profile+offerPanel+'<div class="account-detail-stack">'+privacy+(jeune?"":accountQuota.panel(ui,mix))+'</div></div>';
+  out.innerHTML=ui.lia(jeune?"eleve":who.role)+ui.nav(jeune)+'<div class="module-grid account-grid">'+sessionPanel+profile+offerPanel+'<div class="account-detail-stack">' +privacy+(profil?.etablissements?compteEtablissements(ui,profil.etablissements):'')+(jeune?"":accountQuota.panel(ui,mix))+'</div></div>';
   ui.bind(out,scope);
   if(!jeune)accountQuota.bind(out,request,current.dual);
   if(adulte)globalThis.offresCompte?.mount(profil);

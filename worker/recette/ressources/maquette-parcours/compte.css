@@ -75,3 +75,8 @@ body[data-module=compte] :is(.account-panel,.account-lia) :is(.primary,.secondar
 .learner-account-roles small{color:#405573}
 .learner-role-pill{background:#e2ebff;color:#203e76;border-radius:20rem;padding:.19rem .55rem;font-weight:780}
 .learner-account-roles article+article .learner-role-pill{background:#d6eedf;color:#15553a}
+
+.etablissement-compte{list-style:none;padding:0;display:grid;gap:.45rem;margin:.75rem 0 0}
+.etablissement-compte__ligne{display:flex;align-items:flex-start;gap:.65rem;background:var(--card,#f6f8fd);border:1px solid var(--line,#dbe4f3);border-radius:.7rem;padding:.65rem}
+.etablissement-compte__ligne svg{flex:none;color:#3158a7}
+.etablissement-compte__ligne strong,.etablissement-compte__ligne span,.etablissement-compte__ligne small{display:block;overflow-wrap:anywhere}

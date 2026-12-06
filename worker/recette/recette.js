@@ -1123,6 +1123,7 @@ const feThreadClassGuard="SELECT 1 FROM professeurs_eleves e JOIN professeurs_cl
 const feThreadGuard="((thread.contexte='famille' AND actor.role IN('eleve','parent') AND EXISTS("+feThreadFamilyGuard+")) OR (thread.contexte='classe' AND actor.role IN('eleve','professeur') AND EXISTS("+feThreadClassGuard+"))) AND (actor.role<>'eleve' OR thread.enfant_id=actor.id)";
 async function feThreadContacts(db,actor,role){
  const ids=new Map(Object.entries(personas).filter(([alias])=>feThreadsPrefix.test(alias)).map(([,p])=>[p.id,p]));
+ const eloi=personas["enfant-foyer-elo"]?.id,julien=personas.professeur?.id;
  const isChild=role==="eleve";
  const out=[];
  if(role==="parent"||isChild){
@@ -1131,7 +1132,7 @@ async function feThreadContacts(db,actor,role){
  }
  if(role==="professeur"||isChild){
   const res=await db.prepare("SELECT e.eleve_id AS enfant_id,e.prof_id AS professeur_id,e.pseudo,c.nom,p.nom_affiche FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id LEFT JOIN professeurs_profils p ON p.compte_id=e.prof_id WHERE "+(isChild?"e.eleve_id=?":"e.prof_id=?")+" AND length(e.accord_version)>0 ORDER BY c.nom,e.pseudo LIMIT 30").bind(actor).all();
-  for(const r of res.results||[])if(ids.has(r.enfant_id)&&ids.has(r.professeur_id))out.push({contexte:"classe",enfant_id:r.enfant_id,professeur_id:r.professeur_id,titre:isChild?r.nom_affiche:r.pseudo,classe:r.nom});
+  for(const r of res.results||[])if((ids.has(r.enfant_id)&&ids.has(r.professeur_id))||(r.enfant_id===eloi&&r.professeur_id===julien))out.push({contexte:"classe",enfant_id:r.enfant_id,professeur_id:r.professeur_id,titre:isChild?r.nom_affiche:r.pseudo,classe:r.nom});
  }
  return await Promise.all(out.map(async r=>({...r,fil:await feThreadsKey(r)})));
 }
@@ -1168,7 +1169,7 @@ async function feThreadResources(db,cte,args,now,body){
 }
 
 async function feThreadsHandle(request,db,key){
- if(!feThreadsPrefix.test(key)||!Object.hasOwn(personas,key))return personaJson({erreur:"fils-recette-non-disponibles"},404);
+ if((!feThreadsPrefix.test(key)&&!["enfant-foyer-elo","professeur"].includes(key))||!Object.hasOwn(personas,key))return personaJson({erreur:"fils-recette-non-disponibles"},404);
  const actor=personas[key].id, role=familleKid(key)?"eleve":mixParentRole(key)?"parent":mixProfRole(key)?"professeur":"";
  if(!role)return personaJson({erreur:"fils-recette-non-disponibles"},404);
  const contacts=await feThreadContacts(db,actor,role);
@@ -2025,6 +2026,33 @@ async function progressionProfilStage(request,env,key){
    xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
  }catch{return api({erreur:"progression-indisponible"},503);}
 }
+async function profilEtablissements(db,account,{eleve,parent,prof,soutien}){
+ const result=await db.prepare(`WITH acteur(eleve,parent,prof,soutien,id) AS (VALUES (?,?,?,?,?)), liens AS (
+  SELECT x.etablissement_id,'eleve' AS lien
+   FROM acteur,professeurs_eleves e JOIN maquette_recette_classes_etablissements x ON x.classe_id=e.classe_id AND x.prof_id=e.prof_id
+   WHERE acteur.eleve=1 AND e.eleve_id=acteur.id AND length(e.accord_version)>0
+  UNION SELECT x.etablissement_id,'famille'
+   FROM acteur,maquette_foyers_liens f JOIN professeurs_eleves e ON e.eleve_id=f.enfant_id
+    JOIN maquette_recette_classes_etablissements x ON x.classe_id=e.classe_id AND x.prof_id=e.prof_id
+   WHERE acteur.parent=1 AND f.parent_id=acteur.id AND length(f.consentement_version)>0 AND length(e.accord_version)>0
+  UNION SELECT x.etablissement_id,'enseignant'
+   FROM acteur,maquette_recette_classes_etablissements x WHERE acteur.prof=1 AND x.prof_id=acteur.id
+  UNION SELECT x.etablissement_id,'soutien'
+   FROM acteur,professeurs_eleves s JOIN professeurs_eleves e ON e.eleve_id=s.eleve_id
+    JOIN maquette_recette_classes_etablissements x ON x.classe_id=e.classe_id AND x.prof_id=e.prof_id
+   WHERE acteur.soutien=1 AND s.prof_id=acteur.id AND length(s.accord_version)>0 AND length(e.accord_version)>0
+ ) SELECT v.id,v.nom,v.type,v.statut,v.territoire,v.fictif,v.agrement_simule,l.lien
+  FROM maquette_recette_etablissements v LEFT JOIN liens l ON l.etablissement_id=v.id
+  ORDER BY CASE v.type WHEN 'primaire' THEN 0 WHEN 'college' THEN 1 ELSE 2 END,l.lien`)
+  .bind(+!!eleve,+!!parent,+!!prof,+!!(prof&&soutien),account).all();
+ const etablissements=new Map();
+ for(const {lien,agrement_simule,...row} of result.results||[]){
+  if(!etablissements.has(row.id))etablissements.set(row.id,{...row,fictif:row.fictif===1,agrementSimule:agrement_simule===1,liens:[]});
+  if(lien)etablissements.get(row.id).liens.push(lien);
+ }
+ const all=[...etablissements.values()],rattaches=all.filter(x=>x.liens.length);
+ return {rattaches,reference:rattaches.length?[]:all};
+}
 async function profilCompteRoles(env,key){
  const profile=personas[key],db=env.DB;
  if(!profile?.id)return personaJson({erreur:"profil-inattendu"},403);
@@ -2040,7 +2068,8 @@ async function profilCompteRoles(env,key){
   const parent=!isYouth&&mixParentRole(key),prof=!isYouth&&mixProfRole(key);
   if(parent)roles.push("parent");
   if(prof)roles.push("professeur");
-  return personaJson({roles,adulteGestion:!!(parent||prof),
+  const etablissements=await profilEtablissements(db,profile.id,{eleve:enrolled.length>0,parent,prof,soutien:key==="prof-soutien"||key==="parent-prof-t"}).catch(()=>null);
+  return personaJson({roles,adulteGestion:!!(parent||prof),etablissements,
    niveau:typeof profile.niveau==="string"?profile.niveau:null,
    classes:enrolled.filter(c=>c.nom).map(c=>({nom:c.nom,niveau:c.niveau,matiere:c.matiere}))});
  }catch{return personaJson({erreur:"roles-compte-indisponibles"},503);}

@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "2c095c99-6e0d-43e2-b965-6418ce424647",
-  "empreinte": "600fbf8619b0f82467a42a820656875723b68cc666d2913993b645fa21bb9f04",
+  "version": "2bbd0fbe-67d3-4bb2-93a9-c13d9aae16a8",
+  "empreinte": "02609fc33b09a968b4719f0bb9bce88aaf60886178396eaf297015fcbb7918a5",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -20,7 +20,7 @@
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "5faba766f5c2086e535791875593da95f8acbf5cb1c81da4b8ade8d96ed7648b"
+   "sha256": "e8b85c6682798676a32e93a049c8be67c391e5adcfb3742f75d8b5cf32a41ba1"
   }
  },
  "ressources": [
@@ -640,7 +640,7 @@
    "chemin": "/maquette-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/index.html",
-   "sha256": "b73320bdeebd1e3f4b4f18fe014568bcecd4869c96e82f35af10f4f2535ef53d"
+   "sha256": "cfb8b78e5710e9b2ea394fc0b0d257195c3b96a13a01dedd3d4aba74c6c95f18"
   },
   {
    "chemin": "/maquette-parcours.css",
@@ -688,31 +688,31 @@
    "chemin": "/maquette-parcours/apprendre",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/apprendre/index.html",
-   "sha256": "a803b0c0c836c2da69c13362484adf0d4fd9315d104f07653ef7ca8f766d2e24"
+   "sha256": "5ac02cc4d6a7323fb16bfeaeab18a95085d8ad4eaa5e4dac0c3e273a521aa229"
   },
   {
    "chemin": "/maquette-parcours/suivi",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/suivi/index.html",
-   "sha256": "5e2684ebfd2b13b781b3b75cdb6c653b7376077262194ea22d97310c05823e6d"
+   "sha256": "40321c46b5e3bdeb46c0b47bc627c9b44470cab010919d6e024bc0d28129418c"
   },
   {
    "chemin": "/maquette-parcours/discuter",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/discuter/index.html",
-   "sha256": "0ec6649332af6b360c0effe49bab93aca1b8baa0132bce9b614873e6e2e36205"
+   "sha256": "caa54c93c1b7d4a0f7132ed5418e847438a5308378a3a87e41db38760bd6817d"
   },
   {
    "chemin": "/maquette-parcours/famille",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/famille/index.html",
-   "sha256": "7a4a361264f6cda6644cfc2cd38353b3e39d43d69464038d624033e373276c5f"
+   "sha256": "e289e26e482cd10e85da90e6fb7490b17f390da14c7e125825cfb450d6bf41fc"
   },
   {
    "chemin": "/maquette-parcours/enseigner",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/enseigner/index.html",
-   "sha256": "99a93905179afec36ea6de7f7bfe1114d02f34f8e2cfc81c8809b6eecf3fb582"
+   "sha256": "8fc78074f5d53c2bc0fdbd65b643e4aa39ca87b7ef442a4a65775e450c9cad30"
   },
   {
    "chemin": "/maquette-parcours/modules.js",
@@ -730,7 +730,7 @@
    "chemin": "/maquette-parcours/nouveautes",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/nouveautes/index.html",
-   "sha256": "1204b4758b66187c309bec7a4eacf7af0cae06406fc7f530c6c7fd9e2867e6dd"
+   "sha256": "10d49e4fd5872be5b129fe9aae2aa284870298a2400dd2c90ba1d146460b8005"
   },
   {
    "chemin": "/maquette-parcours/nouveautes.js",
@@ -742,19 +742,19 @@
    "chemin": "/maquette-parcours/metiers",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/metiers/index.html",
-   "sha256": "3ec8dd16fda4d390771e786281016c6a2feb79b5be0fe79fc562c361a92deab5"
+   "sha256": "e650546a222ea5204cfb9d3e6b27b2bca556e8fc6ed8e6cbdb9c48ae75bde86f"
   },
   {
    "chemin": "/maquette-parcours/parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/parcours/index.html",
-   "sha256": "d1283d99c87c49d592ec4178f848990ea427993f98c4eac8d2e4bd2ac1b5d92f"
+   "sha256": "9c91e86c97095b3e0b330239d5f47c4e09f2ed115d679fd65bf25091e96501dd"
   },
   {
    "chemin": "/maquette-parcours/espaces",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/espaces/index.html",
-   "sha256": "bd4f01919fef267ba3d515b67169ae4f00657ef8c0f8ea518d8e8ba48851bc44"
+   "sha256": "0a2823198e34fbaae8241888d0c7d570985f0ed0dfe102c2eab5680e060ad171"
   },
   {
    "chemin": "/maquette-parcours/profil",
@@ -766,13 +766,13 @@
    "chemin": "/maquette-parcours/aide",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/aide/index.html",
-   "sha256": "6e07c61d6b25dfa4981dfbdd54abafe795a7c4f5469952904e8410d79f42f638"
+   "sha256": "1496eb1e96f6b8658395a76d47f1617dfa0ba7f43a9d426356c3941e59c4efa1"
   },
   {
    "chemin": "/maquette-parcours/agenda",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda/index.html",
-   "sha256": "7a65f31f9b9c5c0cab9a0bd21696d858b807e6acab6a2e91af9cda16e2007ff5"
+   "sha256": "09e5a090da17a62f8a46fcc1004782d49c7f14eb76c36fd8647a532a16ceaa81"
   },
   {
    "chemin": "/maquette-parcours/bureau",
@@ -784,7 +784,7 @@
    "chemin": "/maquette-parcours/atelier",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/atelier/index.html",
-   "sha256": "99bcd0c6acd4b85f723124b6e258a79a174b794156cb11d968dbdc63bb8952db"
+   "sha256": "ffe300bd61d7bca731cf52ff3bcadcb55fbafd93e2cfa22227f047f511535d4d"
   },
   {
    "chemin": "/maquette-parcours/metiers-data.js",
@@ -808,13 +808,13 @@
    "chemin": "/maquette-parcours/connexion.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/connexion.js",
-   "sha256": "51a2e1f7e3e512ba6c33a064f4f3178942fd1d862625b32bdfcba18e03726679"
+   "sha256": "2a9b23fb1652fa041272e948c951b13dbc977580d3624ef5a2cf485a3f7ba90a"
   },
   {
    "chemin": "/maquette-parcours/compte",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte/index.html",
-   "sha256": "a05a93ac9d53f1d3fd41886a92e96d4ef1f7f6d1282c6b2090beacfdd110afda"
+   "sha256": "3ef68b22c35b086b545b22aca272a8fc0bf5efe092beb356616df786f49d46f1"
   },
   {
    "chemin": "/maquette-parcours/catalogue-recette.json",
@@ -832,7 +832,7 @@
    "chemin": "/maquette-parcours/jouer-2048",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-2048/index.html",
-   "sha256": "4f0391495a79dacc9ac5aa42dcc44fc0d6df670f0808782ab08c44ea79be3c06"
+   "sha256": "fd7b36cd1594262169b46276bbd711562a032767c9bb0597e60a82e29bbd4e4a"
   },
   {
    "chemin": "/maquette-parcours/contenu-2048.html",
@@ -844,7 +844,7 @@
    "chemin": "/maquette-parcours/labo-cercle",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-cercle/index.html",
-   "sha256": "e27767d4686c84afb1ba1e3375b43f74cb8df2b467341c75c2f6897e51bc7eda"
+   "sha256": "6ff1b4af8623e521a3296ae7eee7a606d629b53145a399d69119a8d6dad36577"
   },
   {
    "chemin": "/maquette-parcours/contenu-cercle.html",
@@ -940,7 +940,7 @@
    "chemin": "/maquette-parcours/programme-3e",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/programme-3e/index.html",
-   "sha256": "d582c119c890bf6d61288af1797c5fe240888607955c55138f62e89a41526383"
+   "sha256": "409a7eeb2ec212c925f941d6751e733d51767d9c5d252be84a7d85e9bfdbd8d9"
   },
   {
    "chemin": "/maquette-parcours/programme-3e.js",
@@ -964,19 +964,19 @@
    "chemin": "/maquette-parcours/labo-atomes",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-atomes/index.html",
-   "sha256": "0c23090da8b32d3bd5764cab2da92d264cc8954ca99c8b76b4cc42e377e7521b"
+   "sha256": "56b94d49cd17eb3874c8f5600fc880c9e0ce19587f38044e192e6a73c7158c0a"
   },
   {
    "chemin": "/maquette-parcours/labo-titrage",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-titrage/index.html",
-   "sha256": "07d4cece362de0b9c5e94dabfdf78919d245f932d4684a8a43c4dc9ab312d14b"
+   "sha256": "4c1014fd747aaee674b9b3984f39898329c14d57451efe1c54413fcb8060c8ea"
   },
   {
    "chemin": "/maquette-parcours/jouer-sudoku",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-sudoku/index.html",
-   "sha256": "c3e3fbbf11b064d8a0cddffef9ac73be2cc1bc1fe6c0462856e468ccaf14decf"
+   "sha256": "c1f3ded1d2745cabf1af52c1ef9bac4ae550f1d5fed50e130e12d01e3593ac38"
   },
   {
    "chemin": "/maquette-parcours/contenu-atomes.html",
@@ -1060,19 +1060,19 @@
    "chemin": "/maquette-parcours/compte.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte.css",
-   "sha256": "b8e0c94d246f7c0a5321973cc93edf51c19d0ed1763f795e4dc253e0614f59d8"
+   "sha256": "af91ec9e98500ab7fab79dc982c3a721235619cc1961b86e381e3183af8c670b"
   },
   {
    "chemin": "/maquette-parcours/scolarite.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/scolarite.css",
-   "sha256": "3068b27d4697c907a01083515fb0c1b99a3675ebfb9154a42f4c1afad2d29b6e"
+   "sha256": "2da660a382fd6c4a2c59bd193f34339f688645889ed4fa81750e34b0d00ad04c"
   },
   {
    "chemin": "/maquette-parcours/jouer-belote",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-belote/index.html",
-   "sha256": "6f1d169e20e164163e59eb78cc985ffa4717e6976e841d8469b1a47d6f900b61"
+   "sha256": "d3e9a5cdd10c6824251ede148717dd2b9a92f9a7106e34427bceb9e8bd192731"
   },
   {
    "chemin": "/maquette-parcours/contenu-belote.html",
@@ -1084,7 +1084,7 @@
    "chemin": "/maquette-parcours/jouer-demineur",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-demineur/index.html",
-   "sha256": "1dd8ce1fad7ed8101335a8b0970f49ddd9fc30c6447e20bfd6f1c4d552a27489"
+   "sha256": "decaa14b9016800c74f2ed287261d77caea9968e507b8544513c80a3d14523cd"
   },
   {
    "chemin": "/maquette-parcours/contenu-demineur.html",
@@ -1096,7 +1096,7 @@
    "chemin": "/maquette-parcours/jouer-echecs",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-echecs/index.html",
-   "sha256": "7060474ab351e13f869477a6357d9520cdfb9ad7b64d3532a804338f07eee6f3"
+   "sha256": "0debb8eba88a276635277477edfa53876fc56b2087421fa2da36f32c8504a66c"
   },
   {
    "chemin": "/maquette-parcours/contenu-echecs.html",
@@ -1108,7 +1108,7 @@
    "chemin": "/maquette-parcours/jouer-mots-croises",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-mots-croises/index.html",
-   "sha256": "2f25ce53eab9a21defe7d86e8845fd7b8eb4a874e2e06449d41556473315dd1f"
+   "sha256": "4b67fb520ec2e3a0dbb6bf0d1f61fb73964d66ecaad198633a88e86e077f9456"
   },
   {
    "chemin": "/maquette-parcours/contenu-mots-croises.html",
@@ -1120,7 +1120,7 @@
    "chemin": "/maquette-parcours/jouer-mots-fleches",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-mots-fleches/index.html",
-   "sha256": "714efa587982b8baf7d7fa545fae5e650c2d7d9e75477b92a92f8bac80f0da8d"
+   "sha256": "cb7af9bf55c80515b82b3a72b044c7cdec4501fa0863eff764142bc3e2caef2a"
   },
   {
    "chemin": "/maquette-parcours/contenu-mots-fleches.html",
@@ -1132,7 +1132,7 @@
    "chemin": "/maquette-parcours/jouer-pendu",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-pendu/index.html",
-   "sha256": "e42bd01e69e66e5046e14bc0f2e895fe060138ab44ff40f90f040b38c6d12189"
+   "sha256": "5780c19f4f355f03b73c039658b586ee1cb285f860630c93766968c77027fdbc"
   },
   {
    "chemin": "/maquette-parcours/contenu-pendu.html",
@@ -1144,7 +1144,7 @@
    "chemin": "/maquette-parcours/jouer-poker-texas-holdem",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/jouer-poker-texas-holdem/index.html",
-   "sha256": "def61c049730128a7f60a21f0becdc528832f555f2f6dad06ded9aa66428350f"
+   "sha256": "56a0a56bfd453d466bbcd1933ca7e248fb1415dd2291e175f75e8d60daa80138"
   },
   {
    "chemin": "/maquette-parcours/contenu-poker-texas-holdem.html",
@@ -1336,25 +1336,25 @@
    "chemin": "/maquette-parcours/feuille-de-route",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/feuille-de-route/index.html",
-   "sha256": "a75fc313e77cdd519ad88f64d0ef333eb4ac2c5758767057cb982e4a41033a63"
+   "sha256": "84fab240b9cdacb34259c721d09dde107b7ce8d4ce77ee82fb8d7b906c3c9d56"
   },
   {
    "chemin": "/maquette-parcours/confidentialite",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/confidentialite/index.html",
-   "sha256": "a17a10290e9263239b2947661bc145b802ddc6ab4f78347f3bcc3c0b85c671b3"
+   "sha256": "e1b4066fba32ffa97318ccdbaf767a27e82f4093f5795924fdf412bd54a2951e"
   },
   {
    "chemin": "/maquette-parcours/mentions-legales",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/mentions-legales/index.html",
-   "sha256": "6f04ac3e66438cfe2b5a2a06d1f411b44020beaa96e6d528476cfed5365fc1ea"
+   "sha256": "4a25a85fe5b36229cdf9e8f53bf2f2d860cdde114f9cefb61e261e3cc909837c"
   },
   {
    "chemin": "/maquette-parcours/boite-a-idees",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/boite-a-idees/index.html",
-   "sha256": "901ef08eeee9258b5a2416761093f0aa96f24b40c6456c50093a4d558b003e7b"
+   "sha256": "86dbc533380efbe8bd8c4cb5af9f868824ce285ac4a2771f033f8c4cdf6436f1"
   },
   {
    "chemin": "/maquette-parcours/articles.css",
@@ -1372,7 +1372,7 @@
    "chemin": "/maquette-parcours/labo-business-plan",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-business-plan/index.html",
-   "sha256": "5f86a90771f63d374e78079a51464b3db14ca0b215419356455f11481b0d4c91"
+   "sha256": "301c141ec5042bd33dc584f482e099e4dc4a08d747708f9c4960c5846ea9ae6c"
   },
   {
    "chemin": "/maquette-parcours/contenu-business-plan.html",
@@ -1384,7 +1384,7 @@
    "chemin": "/maquette-parcours/labo-quantique",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-quantique/index.html",
-   "sha256": "a68c195d0c149e095edf197bf7b809f44afec01a0e767e7c6b4d0330a701b934"
+   "sha256": "73a6db6a2ad29488abc5c349ec257759a40c1ce3c3d52e2153649986eb93d7b7"
   },
   {
    "chemin": "/maquette-parcours/contenu-quantique.html",
@@ -1396,7 +1396,7 @@
    "chemin": "/maquette-parcours/labo-marche-ses",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-marche-ses/index.html",
-   "sha256": "6ae513357925159588548b05c542774079cb841306bab62571f9e95e5f0e6ffd"
+   "sha256": "9d03023361f6d8621d9e4f36324970129e366109d611607e4fb466a0560c854d"
   },
   {
    "chemin": "/maquette-parcours/contenu-marche-ses.html",
@@ -1408,7 +1408,7 @@
    "chemin": "/maquette-parcours/labo-systeme-solaire",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-systeme-solaire/index.html",
-   "sha256": "35da4ee52fccefd0049682ae09ea0342624b3d5a8e37c81c1bf67415d59ca8a0"
+   "sha256": "10bafc7cfb4758b8bf9e2952984dadb35725e2d0135841012682c349d5f3ce5b"
   },
   {
    "chemin": "/maquette-parcours/contenu-systeme-solaire.html",
@@ -1420,7 +1420,7 @@
    "chemin": "/maquette-parcours/labo-remediation-tdah",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/labo-remediation-tdah/index.html",
-   "sha256": "df0c00f3e80a282dee57fceea1676b29640ae6821b3cdc0cda22a4e510fc111a"
+   "sha256": "b5feb41aec02614a1575ab5a828cecf3401d0f2b1ca1cb7b4bdbca48c30efd5a"
   },
   {
    "chemin": "/maquette-parcours/contenu-remediation-tdah.html",
@@ -1432,7 +1432,7 @@
    "chemin": "/maquette-parcours/discussions-module.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/discussions-module.js",
-   "sha256": "3aca38fc2c24264b363f5f6c2f85babaac02ff822cb243c68ab833dd0cb3c328"
+   "sha256": "82811505ac188a21ad8e061d36d54462515088027cfbdb1a90bc8241de1c1e01"
   },
   {
    "chemin": "/maquette-parcours/recette-integrale",
@@ -1594,7 +1594,7 @@
    "chemin": "/maquette-parcours/compte-connexion.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte-connexion.js",
-   "sha256": "26e9e79ee77698d302ac60d9e669d6fc717f0721b1766e3483bee3e9043c1ad6"
+   "sha256": "f49464835a175abaa8fe6cdbde8093495157653b7d51fa4fe476a6e0dfe2a45a"
   },
   {
    "chemin": "/maquette-parcours/compte-module.js",
@@ -1630,13 +1630,13 @@
    "chemin": "/maquette-parcours/progression",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/progression/index.html",
-   "sha256": "ac47480525568afcfe7df6173a9e81be116b9ec8f2a922c86505e84bef0f995e"
+   "sha256": "debcc10ea226ef4bf3e10d9ca52eeab917df8c83ed06f9f177380362974d09ae"
   },
   {
    "chemin": "/maquette-parcours/guide-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/guide-parcours/index.html",
-   "sha256": "5dadbad3f2ffb9a437cce8a6fc71829adcf5875575bd89e2b47e917201b9c7b1"
+   "sha256": "30ed271cc12bf6d7421dff5ace5e3f1f32312db50fb087e97e1b6db59186791e"
   },
   {
    "chemin": "/maquette-parcours/guide-eloi-semaine.jpg",

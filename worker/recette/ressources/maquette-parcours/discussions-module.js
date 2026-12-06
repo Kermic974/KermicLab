@@ -978,7 +978,20 @@ const discussionUi=(()=>{
  return {esc,action,options,fold,frame,thread,team,teamPanel,resources,matches,links,tests,formActions,feedController,submitKey,sendButton};
 })();
 /* Le Worker reçoit un message par envoi. L'historique reste dans cet onglet, séparé par compte. */
+function suiviBrouillonLia(loc,role){
+ if(loc.hash||role!=="eleve")return null;
+ const q=new URLSearchParams(loc.search||"");
+ if(q.get("depuis")!=="suivi")return null;
+ const drafts={
+  reviser:"Aide-moi à préparer mon prochain cours. Demande-moi la matière et la notion, puis propose une révision de 15 minutes avec un exemple différent du devoir.",
+  blocage:"Aide-moi à formuler mon blocage pour que je puisse en parler à mon professeur. Pose une question à la fois, puis donne-moi une piste sans faire le travail à ma place.",
+  retour:"Aide-moi à tirer une prochaine étape d’un retour de mon professeur. Demande-moi de le résumer sans citer de nom ni de note, puis propose une façon de vérifier que j’ai compris."
+ };
+ const k=q.get("objectif");
+ return Object.hasOwn(drafts,k)?{label:"Mon suivi scolaire",returnTo:"/maquette-parcours/suivi#aide-scolaire",text:drafts[k]}:null;
+}
 function planningLia(loc,role){
+ const suivi=suiviBrouillonLia(loc,role);if(suivi)return suivi;
  if(loc.hash||typeof URLSearchParams!=="function")return null;
  const tutor=typeof bureauTuteur!=="undefined"?bureauTuteur.fromLocation(loc,role):null;
  if(tutor)return tutor;
