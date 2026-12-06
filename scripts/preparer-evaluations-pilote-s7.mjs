@@ -3,9 +3,9 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chargerSchemasEvaluations } from "./lib/evaluations-structure.mjs";
+import { definirEvaluationGabarit } from "./lib/evaluations-definition-gabarit.mjs";
 import { creerLecteurSources } from "./lib/experiences-sources.mjs";
 import { lireCorpusRevision } from "./lib/referentiel-historique.mjs";
-import { methodeConnue } from "../web/evaluation-correction-v1.js";
 
 const racine = new URL("../", import.meta.url);
 const cwd = fileURLToPath(racine);
@@ -76,21 +76,9 @@ async function preparer() {
       continue;
     }
     assert.equal(diagnostiques.length, 1, ref.id + " : cible diagnostique absente ou ambiguë.");
-    const method = { id: "catalogue-" + exp.task.format, version: 1, mode: "deterministic" };
-    assert.equal(methodeConnue(method)?.format, exp.task.format);
-    const observationKinds = ["answer"];
-    if (exp.task.hints?.length) observationKinds.push("help");
-    const feedback = exp.task.feedback || [];
-    assert.ok(feedback.length <= 1, ref.id + " : choix de feedback à établir.");
-    const id = exp.id.replace(/^experience\./, "evaluation.");
-    const objet = { id, type: "evaluation", version: 1, status: "draft", label: exp.label, experience: ref,
-      submissionPolicy: { allowPartial: false, maxSubmissions: 99 },
-      criteria: [{ id: "reponse", unit: ref, method, observationKinds,
-        bindings: [{ target: reference(diagnostiques[0]), relation: "direct" }],
-        contextTargets: contexte.map(reference),
-        ...(feedback.length ? { feedback: { source: feedback[0], required: false } } : {}) }],
-      provenance: [{ path: "docs/evaluation/gabarit-pilote-s7.md", anchor: "sources-des-criteres-candidats" }, ...exp.provenance.references]
-    };
+    const objet = definirEvaluationGabarit(exp, diagnostiques[0], contexte[0],
+      [{ path: "docs/evaluation/gabarit-pilote-s7.md", anchor: "sources-des-criteres-candidats" }, ...exp.provenance.references]);
+    const { id } = objet;
     assert.ok(valider(objet), id + " : " + JSON.stringify(valider.errors));
     assert.ok(!sorties.has(id + ".json"), id + " dupliquée.");
     sorties.set(id + ".json", JSON.stringify(objet, null, 2) + "\n");

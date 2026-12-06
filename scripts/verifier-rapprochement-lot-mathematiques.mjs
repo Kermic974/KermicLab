@@ -8,7 +8,7 @@ import { FICHIER_RELEVE_PUBLIC } from "./lib/releve-perimetre-public.mjs";
 import { lireFichiersRevision } from "./lib/referentiel-historique.mjs";
 
 const ANNEXE = "experiences/perimetre-migration-v1.json";
-const PROPOSITION = "docs/experiences/rapprochement-lot-mathematiques.proposition.json";
+export const PROPOSITION_RAPPROCHEMENT = "docs/experiences/rapprochement-lot-mathematiques.proposition.json";
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const sha256LF = texte => createHash("sha256").update(texte.replace(/\r\n/g, "\n")).digest("hex");
 const etats = ["direct-propose", "a-arbitrer", "sans-cible"];
@@ -30,7 +30,7 @@ function preuveExercice({ type, question, choix, bonne, explication, reponse, un
     : { type, question, reponse, ...(unite === undefined ? {} : { unite }), solution };
 }
 
-export async function verifierRapprochementMathematiques(racine, proposition) {
+export async function lireRapprochementMathematiques(racine, proposition) {
   const depot = await realpath(racine);
   async function lire(path) {
     const fichier = resolve(depot, path);
@@ -42,9 +42,9 @@ export async function verifierRapprochementMathematiques(racine, proposition) {
   }
 
   const [lot, annexe, releve] = await Promise.all([
-    proposition ?? lireJSON(PROPOSITION), lireJSON(ANNEXE), lireJSON(FICHIER_RELEVE_PUBLIC)
+    proposition ?? lireJSON(PROPOSITION_RAPPROCHEMENT), lireJSON(ANNEXE), lireJSON(FICHIER_RELEVE_PUBLIC)
   ]);
-  verifierChamps(lot, ["formatVersion", "status", "sourceRevision", "fiches"], PROPOSITION);
+  verifierChamps(lot, ["formatVersion", "status", "sourceRevision", "fiches"], PROPOSITION_RAPPROCHEMENT);
   assert.equal(lot.formatVersion, 1);
   assert.equal(lot.status, "proposed", "Le lot doit rester une proposition.");
   assert.equal(lot.sourceRevision, annexe.sourceRevision, "Révision de l’annexe différente.");
@@ -55,7 +55,7 @@ export async function verifierRapprochementMathematiques(racine, proposition) {
   assert.equal(new Set(lot.fiches.map(fiche => fiche.id)).size, lot.fiches.length, "Fiche dupliquée.");
 
   const compteurs = Object.fromEntries(etats.map(etat => [etat, 0]));
-  const sourcesAnnexees = [];
+  const sourcesAnnexees = [], fiches = [];
   for (const fiche of lot.fiches) {
     const { id, version, source, route, contexteMission, unites } = fiche;
     verifierChamps(fiche, ["id", "version", "source", "route", "contexteMission", "unites"], id);
@@ -88,6 +88,7 @@ export async function verifierRapprochementMathematiques(racine, proposition) {
     assert.deepEqual(contexteMission, donnees.situation.histoire, "Contexte de mission différent : " + id);
     const exercices = new Map(extraireUnitesGabarit(donnees, path).filter(u => u.format).map(u => [u.pointeur, u]));
     assert.equal(unites.length, exercices.size, "Couverture incomplète des exercices construits : " + id);
+    const unitesObservees = [];
     for (const unite of unites) {
       const { pointeur, evenementV0, statut, cibles, preuve, justification } = unite;
       const ou = path + "#" + pointeur;
@@ -113,13 +114,20 @@ export async function verifierRapprochementMathematiques(racine, proposition) {
         assert.deepEqual(cible, { id: canonique.id, version: canonique.version }, "Référence de cible obsolète : " + cible.id);
       }
       compteurs[statut]++;
+      unitesObservees.push({ ...unite, exercice });
     }
+    fiches.push({ id, version, route, source, sourcesAnnexees: historique.sources,
+      ciblesAutorisees: historique.allowedTargets, donnees, unites: unitesObservees });
   }
   const archives = await lireFichiersRevision(depot, lot.sourceRevision, sourcesAnnexees.map(s => s.path));
   for (const { path, sha256LF: attendue } of sourcesAnnexees) {
     assert.equal(sha256LF(decoder.decode(archives.get(path))), attendue, "Archive différente de l’annexe : " + path);
   }
-  return compteurs;
+  return { sourceRevision: lot.sourceRevision, compteurs, fiches };
+}
+
+export async function verifierRapprochementMathematiques(racine, proposition) {
+  return (await lireRapprochementMathematiques(racine, proposition)).compteurs;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

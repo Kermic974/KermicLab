@@ -55,4 +55,15 @@ node scripts/verifier-rapprochement-lot-mathematiques.mjs
 
 Le contrôle confronte les trois fiches au build, à l'annexe et à l'archive Git. Il vérifie la couverture de chaque exercice, les preuves reproduites et la version des MicroSkills. La proposition conserve le statut `proposed` et les cibles sont en `review`. La revue humaine du lot précède l'ajout d'identités S6 et la préparation de définitions S7.
 
+### Préparation à blanc du lot mathématiques
+
+```bash
+npm run build
+node scripts/planifier-rapprochement-lot-mathematiques.mjs > plan-lot-mathematiques.json
+```
+
+Le plan JSON reprend les preuves de la proposition et de l'annexe. Il contient les opérations JSON Patch attendues (`test` sur l'exercice exact, puis ajout des deux métadonnées), les 20 exercices S6 en `draft` et les 14 brouillons S7 correspondant aux cibles directes proposées. Les trois arbitrages et les trois exercices sans cible comportent leur motif et la Notion de contexte. Une définition S7 demande une cible directe.
+
+Les identifiants S6 proposés reposent sur la fiche, l'onglet et une empreinte de l'exercice. Les ajouts conservent les clés V0 `app-N` et `defi-N` observées. Une collision entre deux exercices identiques d'un même onglet demande un arbitrage sur leur identité. Les preuves lient le plan au contenu et à l'ordre exacts, et le script refuse une modification ou un réordonnancement de la source. Il imprime le plan sur la sortie standard. La revue s'appuie sur ces identifiants et empreintes avant tout ajout au catalogue ou aux objets canoniques.
+
 English summary: reproduce the unit-level survey of 476 built template pages and trace exact pilot candidates and draft S7 criteria. Source positions remain distinct from stable experience identities.
