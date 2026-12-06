@@ -80,6 +80,12 @@ Sans manifeste, le build conserve son fonctionnement et le contrôle S6 continue
 
 Un consommateur peut appeler `lireCorpusExperiencesControle(cwd, { revision: sha })` pour contrôler la publication à un commit Git exact de l'ascendance de HEAD. Le résultat indique le SHA effectivement relu. Le manifeste, l'annexe, les objets S4/S6, les registres et leurs preuves, les inventaires et les sources sont tirés de ce commit et de ses ancêtres. Le contrôle utilise les validateurs chargés dans l'outil. Un manifeste absent ou proposé rend `publication: null`. Une preuve postérieure au commit contrôlé est refusée.
 
+### Artefacts des routes publiques
+
+Le build relit les sorties du pilote avant d'écrire l'index et les correspondances S6. Pour `/cercle/`, il compare `index.html` à la révision Git de sa fermeture, rejoue l'intégration du pont du labo, de la CSP et des métadonnées publiques, puis compare le résultat à `dist/cercle/index.html`. Il vérifie la même chaîne de rendu pour `/labs/systeme-solaire/` à partir de sa source de catalogue. Pour les maquettes, il relit les pages embarquées par le Worker et les rapproche de leur rendu hors ligne après application de la boîte à idées, du signal d'activité et de la CSP.
+
+Le champ `artefactsS6` du relevé du build associe le chemin source, le fichier cible, la route et les empreintes des octets observés, normalisés LF. Pour les maquettes, l'empreinte désigne le HTML embarqué avant l'injection des origines de parent selon la configuration du Worker. Une divergence dans une sortie ou dans le relevé bloque le build. La proposition exécute ce contrôle technique. L'index et les correspondances exigent les preuves d'adoption du manifeste.
+
 ## Reste à livrer
 
 Après synchronisation avec `fe32052b`, le rapprochement avec l'annexe historique accepte 78 candidats JSON sans fermeture et refuse les 84 rattachés aux trois sources révisées (Pythagore, ADN et lab solaire). Ce refus protège la preuve figée. L'évolution approuvée des sources sur `main` doit faire l'objet d'un nouveau rapprochement documenté avant leur export.

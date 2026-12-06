@@ -151,6 +151,7 @@ async function analyserExperiences(cwd, options, verifierSansManifeste) {
     }
   }
   return { rapport: rapportExperiences(issues, entrees.length), publication, experiences, cibles, fermetures,
+    ...(options.releverSelection ? { selection: manifeste?.entries } : {}),
     ...(lecteurArchive ? { revision } : {}) };
 }
 
@@ -175,16 +176,21 @@ export function lireCorpusExperiencesControle(cwd, options = {}) {
   return analyserExperiences(cwd, options, true);
 }
 
-export async function construirePublicationExperiences(cwd) {
-  const { rapport, publication } = await analyserExperiences(cwd, {}, false);
+export async function preparerPublicationExperiences(cwd) {
+  const { rapport, publication, selection = [], fermetures = new Map() } = await analyserExperiences(cwd, { releverSelection: true }, false);
   if (rapport.errors) {
     const details = rapport.issues.filter(i => i.severity === "ERROR").map(i => i.rule + " " + i.location + " — " + i.message);
     throw new Error("Publication S6 refusée.\n" + details.join("\n"));
   }
-  return publication === null ? null : {
+  const exportPublication = publication === null ? null : {
     index: serialiserIndexExperiences(publication.index),
     correspondances: serialiserIndexExperiences(publication.correspondances)
   };
+  return { publication: exportPublication, selection, fermetures };
+}
+
+export async function construirePublicationExperiences(cwd) {
+  return (await preparerPublicationExperiences(cwd)).publication;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

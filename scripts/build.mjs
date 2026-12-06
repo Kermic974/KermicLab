@@ -28,7 +28,8 @@ import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 import { versionnerModules } from "./lib/versions-modules.mjs";
 import { FICHIER_RELEVE_PUBLIC, releverPerimetrePublic } from "./lib/releve-perimetre-public.mjs";
-import { construirePublicationExperiences } from "./check-experiences.mjs";
+import { FICHIER_CATALOGUE_WORKER, serialiserCatalogueWorker, verifierArtefactsServisS6 } from "./lib/experiences-artefacts-servis.mjs";
+import { preparerPublicationExperiences } from "./check-experiences.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const options = process.argv.slice(2);
@@ -54,22 +55,14 @@ const fichierIndex = `${racine}index.html`;
 const sourceIndex = await readFile(fichierIndex, "utf8");
 const index = appliquerCsp(sourceIndex, { styles: true });
 if (sourceIndex !== index) { await writeFile(fichierIndex, index); console.log(`CSP mise à jour : ${fichierIndex}`); }
-const publicationExperiences = await construirePublicationExperiences(racine);
+const { publication: publicationExperiences, selection, fermetures } = await preparerPublicationExperiences(racine);
 
 await mkdir(`${racine}worker/src/generated`, { recursive: true });
-await writeFile(
-  `${racine}worker/src/generated/catalogue.js`,
-  `// Fichier généré par scripts/build.mjs — ne pas modifier.\nexport const CATALOGUE = ${JSON.stringify(catalogue)};\n`
-);
+await writeFile(`${racine}${FICHIER_CATALOGUE_WORKER}`, serialiserCatalogueWorker(catalogue));
 await writeFile(`${racine}worker/src/generated/catalogue-index.json`, `${JSON.stringify(catalogue.index, null, 2)}\n`);
 
 await rm(`${racine}dist`, { recursive: true, force: true });
 await cp(`${racine}web`, `${racine}dist`, { recursive: true });
-if (publicationExperiences !== null) {
-  await mkdir(`${racine}dist/experiences`, { recursive: true });
-  await writeFile(`${racine}dist/experiences/index.json`, publicationExperiences.index);
-  await writeFile(`${racine}dist/experiences/correspondances-v1.json`, publicationExperiences.correspondances);
-}
 // Module partagé des jeux (révisions de Leitner, ADR 0015) servi aussi au tableau de bord comme module ES (issue #187) :
 // une seule source, gabarit/jeux/progression.js, pas de second moteur.
 await writeFile(`${racine}dist/progression-jeux.js`,
@@ -334,7 +327,14 @@ for (const lab of labos) {
 await genererSeoStatique(`${racine}dist`);
 
 const relevePerimetre = await releverPerimetrePublic({ racine, catalogue, sources, labos });
+const artefactsS6 = await verifierArtefactsServisS6({ racine, selection, fermetures, sources, releve: relevePerimetre });
+if (artefactsS6.length) relevePerimetre.artefactsS6 = artefactsS6;
 await writeFile(`${racine}${FICHIER_RELEVE_PUBLIC}`, `${JSON.stringify(relevePerimetre, null, 2)}\n`);
+if (publicationExperiences !== null) {
+  await mkdir(`${racine}dist/experiences`, { recursive: true });
+  await writeFile(`${racine}dist/experiences/index.json`, publicationExperiences.index);
+  await writeFile(`${racine}dist/experiences/correspondances-v1.json`, publicationExperiences.correspondances);
+}
 
 if (recetteS7S10) {
   const { construirePagesRecetteGabaritS7, construirePagesRelectureMathematiquesS7 } = await import("./lib/gabarit-recette-s7.mjs");
