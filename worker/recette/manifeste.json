@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "502f9ea8-7ab4-4cd3-8b6b-62836a09a108",
-  "empreinte": "bb1065a41edec95a0c9695d11694994d11a7a09b3a6810d41b64640d68ab325c",
+  "version": "e78459fc-879e-4236-b7df-7c2bee31e0a2",
+  "empreinte": "376e70acd73a8d5f25e2765aa31927843ca95396bcefde83eef9dcfb7d4f4bb1",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -772,7 +772,7 @@
    "chemin": "/maquette-parcours/agenda",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda/index.html",
-   "sha256": "1b089051dc3d10a32392ae1637638f362158010832e7c58a5c0fdb3b5de843be"
+   "sha256": "6c9692f471ff9586344e89097069c04488f7d5f1bad8b4544b3228a1f6dfa0ee"
   },
   {
    "chemin": "/maquette-parcours/bureau",
@@ -934,7 +934,7 @@
    "chemin": "/maquette-parcours/agenda.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda.css",
-   "sha256": "4fdbff10f1e81f18383c779f968d78b93c11ad1c0064df9464144e7419226a2d"
+   "sha256": "f40fdabe6daedbbd8e730aaf3fe838160288fbf924bb1c82c9f661326e7b6265"
   },
   {
    "chemin": "/maquette-parcours/programme-3e",
@@ -1516,7 +1516,7 @@
    "chemin": "/maquette-parcours/agenda-module.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda-module.js",
-   "sha256": "ef9a863d8464120c75477be180310bd6a8088820a302f84fdd5ad70ee3e7b483"
+   "sha256": "a583b28f64f0c747bc37da902bffe6a55376c2932d1755fbcb990852232b3c4d"
   },
   {
    "chemin": "/maquette-parcours/coach-agenda.js",
@@ -1636,7 +1636,7 @@
    "chemin": "/maquette-parcours/guide-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/guide-parcours/index.html",
-   "sha256": "5bf2acdbab405939ab281b032d63c09967f617ea8ab3aa331bc21e521cce85b7"
+   "sha256": "ef410e8acf42711b8344a6b936982c945df93bdba003d4bda6a2097882a66360"
   },
   {
    "chemin": "/maquette-parcours/guide-eloi-semaine.jpg",

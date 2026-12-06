@@ -310,7 +310,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
  const requestedDate=params.get("date");
  const requestedDuration=params.get("duree");
  let durationPref=/^(10|15|20|25|30)$/.test(requestedDuration||"")?Number(requestedDuration):null;
- let view=startingView(),anchor=calendar.day(requestedDate||"")?requestedDate:todayDate(),edit=null,busy=false,jumpToProposal=!!pref||location.hash==="#ag-form",filter="all",remove=null,saveIssue="",markDone=false,restored=null;
+ let view=startingView(),anchor=calendar.day(requestedDate||"")?requestedDate:todayDate(),edit=null,busy=false,jumpToProposal=!!pref||location.hash==="#ag-form",filter=params.get("filtre")==="cours"?"cours":"all",remove=null,saveIssue="",markDone=false,restored=null;
  let initialList=true,detailPage=0,latePage=0,unknownPage=0,weeks=[],seek=null,boardFocus="all",openedEvent="",shownItems=[];
  const boardPages={late:0,todo:0,planned:0,done:0};
  const lanes={
@@ -326,7 +326,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
  const timeSpan=e=>e.hour?(finishTime(e)?e.hour+" – "+finishTime(e):e.hour):"";
  const keyOf=e=>e.kind==="seance"?"s-"+e.i:e.kind==="travail"?"t-"+e.origin+"-"+e.id:e.kind+"-"+e.id;
  const pageSize=8;
- const filters={all:"Tout",seance:"Séances",travail:"Travaux",termine:"Terminés",trace:"Activité et résultats"};
+ const filters={all:"Tout",cours:"Cours",seance:"Séances",travail:"Travaux",termine:"Terminés",trace:"Activité et résultats"};
  const profileIntro={
   eleve:"Repère ton prochain créneau et ce qui est à rendre. Garde du temps pour réviser à ton rythme.",
   parent:"Retrouve les échéances et prévois un temps de travail ensemble. Ce que tu planifies ici reste dans ton agenda.",
@@ -374,12 +374,21 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   if(weekly()||view==="semaine")return weekLabel(...range());
   return dateMonth(anchor);
  }
+ const isCours=e=>e&&layer(e)==="ecole"&&!e.parentWork&&(e.kind==="prevision"||e.kind==="trace"&&e.demo);
+ const schoolProfile=()=>connected&&model().layers?.eloiDemo?.simulation&&model().layers.eloiDemo.role==="eleve";
+ function prochainCours(items,today,now=""){
+  return items.find(e=>isCours(e)&&!e.done&&(e.day>today||e.day===today&&(!now||e.hour>=now)));
+ }
  function prepareWeeks(dated,today){
   const current=calendar.monday(today);
   const eventWeeks=dated.filter(e=>e.day).map(e=>calendar.monday(e.day));
   if(initialList){
    initialList=false;
    const near=dated.find(e=>e.day>=today);
+   const prochain=schoolProfile()&&enabled.has("ecole")&&prochainCours(dated,today);
+   if(prochain&&!requestedDate&&!jumpToProposal&&!params.get("vue")&&
+      (view==="jour"||weekly()||view==="semaine")&&calendar.monday(prochain.day)!==current)anchor=prochain.day;
+ 
    if(near&&weekly()&&!jumpToProposal&&!requestedDate&&!eventWeeks.includes(current)&&!model().layers?.eloiDemo?.simulation)anchor=near.day;
   }
   const seeded=model().layers?.eloiDemo;
@@ -646,7 +655,8 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
  }
  function highlights(all,today,options=all){
   const now=new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",...(connected?{timeZone:"Indian/Reunion"}:{})}).format(new Date());
-  const future=options.find(e=>(e.kind==="seance"||e.kind==="prevision"&&!e.parentWork)&&!e.done&&(e.day>today||(e.day===today&&e.hour>=now)));
+  const course=schoolProfile()?prochainCours(options,today,now):null;
+  const future=course||options.find(e=>(e.kind==="seance"||e.kind==="prevision"&&!e.parentWork)&&!e.done&&(e.day>today||(e.day===today&&e.hour>=now)));
   const due=all.find(e=>e.kind==="travail"&&e.day&&e.day>=today);
   const late=all.filter(e=>e.kind==="travail"&&e.day&&e.day<today).length;
   const start=calendar.monday(today),end=calendar.move(start,6);
@@ -654,14 +664,14 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const mins=sessions.filter(e=>e.done).reduce((a,e)=>a+(e.actual||0),0), prep=sessions.reduce((a,e)=>a+(e.duration||0),0);
   const display=(theme,ico,title,value,detail,cta)=>'<article class="ag-highlight '+theme+'">'+badge(ico)+'<div><h2>'+esc(title)+'</h2><p class="ag-highlight-title">'+esc(value)+'</p><p>'+esc(detail)+'</p>'+cta+'</div></article>';
   return '<div class="ag-highlights">'+
-   display("ag-planning","clock","Prochaine séance",future?.title||"Pas encore de créneau",future?dateLong(future.day)+(future.hour?" · "+future.hour:"")+(future.duration?" · "+enMinutes(future.duration):""):"Choisis un moment pour avancer.",future?(future.programme?shortcut(programmeURL(future.programme),"Ouvrir cette étape"):action("ag-open-day","Voir le créneau",future.day)):shortcut("#ag-form","Planifier une séance"))+
+   display("ag-planning","clock",course?"Prochain cours":"Prochaine séance",future?.title||"Pas encore de créneau",future?dateLong(future.day)+(future.hour?" · "+future.hour:"")+(future.duration?" · "+enMinutes(future.duration):""):"Choisis un moment pour avancer.",course?action("ag-see-courses","Voir mes cours",course.day):future?(future.programme?shortcut(programmeURL(future.programme),"Ouvrir cette étape"):action("ag-open-day","Voir le créneau",future.day)):shortcut("#ag-form","Planifier une séance"))+
    display("ag-deadline","work","Prochaine échéance",due?.title||(late?numLabel(late,"travail en retard","travaux en retard"):"Aucun travail daté à venir"),(due?dateLong(due.day)+" · "+(due.origin==="enseigner"?"Professeur":"Famille")+(late?" · "+numLabel(late,"retard","retards"):""):(model().role==="solo"?"Ton agenda n’impose aucun travail.":late?"Retrouve les travaux à consulter.":"Les travaux datés apparaîtront ici.")),due?workLink(due):late?action("ag-open-late","Voir les retards"):shortcut(path+"/bureau","Ouvrir Mon Bureau"))+
    display("ag-effort","effort","Effort cette semaine",enMinutes(mins)+" réalisées",enMinutes(prep)+" prévues"+(model().agendaGoal?" · Objectif : "+enMinutes(model().agendaGoal):""),shortcut("#ag-effort","Voir mon suivi"))+'</div>';
  }
  function overlayToolbar(options){
   const marks=Object.entries(layers).map(([id,[label,tip]])=>'<button type="button" data-ag-layer="'+id+'" aria-pressed="'+enabled.has(id)+'" title="'+esc(tip)+'">'+label+'</button>').join("");
   const news=connected&&model().layers?.schoolLayer===null?" Le prévisionnel de classe ne répond pas pour le moment.":"";
-  return '<div class="ag-layers"><strong>Calques de l’agenda</strong><div class="ag-layer-row" role="group" aria-label="Calques de l’agenda">'+marks+'</div><p class="mini ag-layer-help">Active un ou plusieurs calques. Les cours prévisionnels n’ajoutent aucun devoir. Heures de La Réunion.'+news+'</p></div>';
+  return '<div class="ag-layers"><strong>Calques de l’agenda</strong><div class="ag-layer-row" role="group" aria-label="Calques de l’agenda">'+marks+'</div><p class="mini ag-layer-help">Active un ou plusieurs calques. Les cours prévisionnels n’ajoutent aucun devoir. Heures de La Réunion.'+news+'</p>'+(schoolProfile()&&!enabled.has("ecole")?'<p class="ag-courses-off">Le calque École est masqué. '+action("ag-see-courses","Afficher mes cours",anchor)+'</p>':"")+'</div>';
  }
  function journalToolbar(){
   if(!connected)return "";
@@ -681,7 +691,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const all=agendaItems(), today=todayDate();
   const pastSet=new Set((model().layers?.eloiDemo?.events||[]).flatMap(e=>e.forecastId?[e.forecastId]:[]));
   const options=agendaItems(true).filter(e=>enabled.has(layer(e))&&(e.demo||e.kind!=="prevision"||!pastSet.has(e.id)));
-  const items=options.filter(e=>filter==="all"||(filter==="termine"?e.done:filter==="seance"?e.kind==="seance"||e.kind==="prevision"&&!e.parentWork||e.demo&&e.calque==="ecole":filter==="travail"?e.kind==="travail"||e.parentWork:e.kind===filter));
+  const items=options.filter(e=>filter==="all"||(filter==="cours"?isCours(e):filter==="termine"?e.done:filter==="seance"?e.kind==="seance"||e.kind==="prevision"&&!e.parentWork||e.demo&&e.calque==="ecole":filter==="travail"?e.kind==="travail"||e.parentWork:e.kind===filter));
   const due=items.filter(e=>e.kind==="travail"&&!e.done&&e.day&&e.day<today);
   const rest=items;
   const unknown=rest.filter(e=>!e.day);
@@ -796,7 +806,14 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
    [...out.querySelectorAll("[data-ag-entry]")].find(el=>el.dataset.agEntry===key)?.querySelector("h4")?.focus();
    return;
   }
-  if(Object.hasOwn(filters,b.dataset.agFilter)){filter=b.dataset.agFilter;detailPage=latePage=unknownPage=0;remove=null;resetBoard();render();out.querySelector('[data-ag-filter="'+filter+'"]')?.focus();return;}
+  if(b.dataset.action==="ag-see-courses"){
+   enabled.add("ecole");
+   try{sessionStorage.setItem(layerStorage(),JSON.stringify([...enabled]));}catch{}
+   if(calendar.day(b.dataset.val))anchor=b.dataset.val;
+   filter="cours";view="semaine";initialList=false;resetBoard();detailPage=0;openedEvent="";render();
+   focus("ag-period-label");announcePeriod();return;
+  }
+  if(Object.hasOwn(filters,b.dataset.agFilter)){filter=b.dataset.agFilter;if(filter==="cours"&&!enabled.has("ecole")){enabled.add("ecole");try{sessionStorage.setItem(layerStorage(),JSON.stringify([...enabled]));}catch{}}detailPage=latePage=unknownPage=0;remove=null;resetBoard();render();out.querySelector('[data-ag-filter="'+filter+'"]')?.focus();return;}
   if(Object.hasOwn(views,b.dataset.agView)){view=b.dataset.agView;detailPage=0;remove=null;resetBoard();render();announcePeriod();out.querySelector('[data-ag-view="'+view+'"]')?.focus();return;}
   if(calendar.day(b.dataset.agDay)){anchor=b.dataset.agDay;detailPage=0;remove=null;render();announcePeriod();if(b.hasAttribute("data-ag-reveal"))focus("ag-day-detail");else out.querySelector('[data-ag-day="'+anchor+'"]')?.focus();return;}
   const a=b.dataset.action;if(!a?.startsWith("ag-"))return;
