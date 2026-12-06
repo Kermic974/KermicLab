@@ -207,3 +207,17 @@ body[data-module=discuter] .module-intro{display:flex;align-items:flex-start;jus
 
 .fe-threads{display:grid;gap:.45rem;margin-block:1rem;padding:1rem;background:#edf6fb;border:1px solid #aacad9;border-radius:1rem;color:#17364a}
 .fe-threads h2,.fe-threads h3,.fe-threads p{margin:0}.fe-threads-body{min-width:0}.fe-threads-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.5rem 0}.fe-threads form{margin-top:.7rem}.fe-threads textarea{display:block;width:100%;margin:.3rem 0;resize:vertical}.fe-threads :is(button,select,textarea){font:inherit;border:1px solid #67899e;border-radius:.5rem;padding:.45rem .65rem;background:white;color:#17364a;min-height:44px}.fe-threads button:not(:disabled){background:#1e5879;color:white;cursor:pointer}.fe-threads :is(button,select,textarea):focus-visible{outline:3px solid #117277;outline-offset:3px}.fe-threads ol{padding:0;list-style:none;max-height:21rem;overflow:auto}.fe-threads li{padding:.5rem;background:white;border-radius:.45rem;border:1px solid #c1d5e0;margin:.35rem 0}.fe-threads li p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.fe-threads [aria-label="Ressources partagées"]{border-top:1px solid #aacad9;margin-top:.85rem;padding-top:.7rem;display:grid;gap:.45rem}
+.fe-threads [aria-label="Ressources partagées"][hidden]{display:none}
+.fe-threads [aria-label="Ressources partagées"] :is(h4,ul){margin:0}
+.fe-threads [aria-label="Ressources partagées"] ul{list-style:none;padding:0}
+.fe-threads [aria-label="Ressources partagées"] form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .65rem;margin-top:.25rem}
+.fe-threads label[for="fe-thread-resource-search"]{grid-column:1;grid-row:1}
+.fe-threads #fe-thread-resource-search{grid-column:1;grid-row:2}
+.fe-threads label[for="fe-thread-resource-select"]{grid-column:2;grid-row:1}
+.fe-threads #fe-thread-resource-select{grid-column:2;grid-row:2;min-width:0}
+.fe-threads [aria-label="Ressources partagées"] button{grid-column:1/-1;justify-self:start}
+.fe-threads [aria-label="Ressources partagées"] input{font:inherit;border:1px solid #67899e;border-radius:.5rem;padding:.45rem .65rem;background:white;color:#17364a;min-height:44px;min-width:0}
+.fe-threads [aria-label="Ressources partagées"] input:focus-visible{outline:3px solid #117277;outline-offset:3px}
+@media(max-width:560px){.fe-threads [aria-label="Ressources partagées"] form{display:flex;flex-direction:column;align-items:stretch}}

@@ -694,7 +694,7 @@ const recetteConnexion=(()=>{
  async function request(endpoint,method="GET",body){
   const s=session();
   if(!s)throw err(401,"session-expiree");
-  if(!allow.has(method+" "+endpoint))throw err(403,"route-non-autorisee");
+  if(!allow.has(method+" "+endpoint)&&!(view==="enseigner"&&method==="GET"&&endpoint.startsWith("/maquette/fiche-classe/")&&ficheClasseId(endpoint.slice("/maquette/fiche-classe/".length))))throw err(403,"route-non-autorisee");
   let r;
   try{
    r=await fetch("/recette/personas-api/"+id+endpoint,{method,credentials:"same-origin",redirect:"error",cache:"no-store",...(method==="PUT"&&endpoint==="/maquette/experiences"?{keepalive:true}:{}),
@@ -863,7 +863,10 @@ const recetteConnexion=(()=>{
     (editable?'<div id="recette-travaux" class="module-grid" aria-label="Travaux de recette connectés"><p role="status">Chargement des travaux…</p></div>':"");
   if(editable) await globalThis.renderConnectedWork({host:document.getElementById("recette-travaux"),who,raw:who.raw||{},request,esc,card,explain,
    async refresh(){portfolioPromise=null;try{await showRoles(out,await portfolio());}catch(error){showFailure(out,error);throw error;}}});
-  if(view==="enseigner"&&who.role==="prof")globalThis.familyTeacherChat?.mount(out,request);
+  if(view==="enseigner"&&who.role==="prof"){
+   ficheClasseAnnuaire(out,who.classes);
+   globalThis.familyTeacherChat?.mount(out,request);
+  }
  }
  const offreLimits={tokensSession:"Jetons par session",tokensAppel:"Jetons par appel",defisJour:"Générations de défis par jour",cahiersJour:"Générations de cahiers par jour",equipeJour:"Échanges équipe professorale par jour"};
  async function showAccount(out,who){
@@ -910,13 +913,45 @@ const recetteConnexion=(()=>{
  function atelierMount(out,data){
   out.dispatchEvent(new CustomEvent("recette-atelier-ready",{detail:data}));
  }
+ const ficheClasseParam=()=>view==="enseigner"?new URLSearchParams(location.search).get("classe"):null;
+ const ficheClasseId=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
+ const ficheClasseLien=k=>path+"/enseigner?classe="+encodeURIComponent(k)+"#fiche-classe";
+ function ficheClasseAnnuaire(out,classes){
+  const liens=list(classes).filter(c=>c&&ficheClasseId(c.id)).map(c=>'<li>'+button(ficheClasseLien(c.id),"Ouvrir la fiche de "+c.nom)+'</li>');
+  out.insertAdjacentHTML("afterbegin",card("Mes fiches de classe",liens.length?'<p>Ouvre une fiche pour consulter ses élèves et ses travaux communs.</p><ul>'+liens.join("")+'</ul>':'<p>Aucune classe rattachée.</p>'));
+ }
+ function ficheClasseRefus(out,message="Cette fiche n’est pas accessible avec le rôle ou le compte actif."){
+  out.innerHTML='<section id="fiche-classe" tabindex="-1">'+card("Fiche de classe indisponible","<p>"+esc(message)+"</p>"+button(path+"/enseigner","Retour à l’espace Enseignement"))+'</section>';
+  document.getElementById("fiche-classe")?.focus();
+ }
+ async function ficheClasseOuvrir(out,who,requested){
+  if(who.role!=="prof"||!ficheClasseId(requested)){ficheClasseRefus(out);return;}
+  let x;
+  try{x=await request("/maquette/fiche-classe/"+requested);}catch(e){
+   ficheClasseRefus(out,e?.status===404?undefined:"La fiche n’a pas pu être chargée. Réessaie depuis l’espace Enseignement.");
+   return;
+  }
+  const names=list(x.eleves),tasks=list(x.travaux);
+  const discipline=typeof connectedCatalogueSubject==="object"&&Object.hasOwn(connectedCatalogueSubject,x.matiere)?connectedCatalogueSubject[x.matiere]:x.matiere;
+  const items=xs=>'<ul>'+xs.join("")+'</ul>';
+  out.innerHTML='<section id="fiche-classe" tabindex="-1">'+card("Fiche de classe : "+x.nom,'<p>'+esc(discipline)+" · "+esc(x.niveau)+" · "+esc(x.effectif)+' élève(s) avec un rattachement actif</p>'+
+   '<h3>Élèves rattachés</h3>'+(names.length?items(names.map(n=>'<li>'+esc(n)+'</li>')):'<p>Aucun élève rattaché.</p>')+
+   (x.effectif>names.length?'<p>Les 40 premiers élèves sont affichés.</p>':'')+'<h3>Travaux communs de la classe</h3>'+
+   (tasks.length?items(tasks.map(a=>'<li><strong>'+esc(a.titre)+'</strong>'+(a.echeance?' · <time datetime="'+esc(a.echeance)+'">'+esc(a.echeance)+'</time>':'')+'</li>')):'<p>Aucun travail commun actif.</p>')+
+   button(path+"/enseigner","Retour à l’espace Enseignement"))+'</section>';
+  document.getElementById("fiche-classe")?.focus();
+ }
+
  async function start(out,{agenda}){
+  const classRequest=ficheClasseParam();
+  if(!active&&classRequest!==null){ficheClasseRefus(out,"Ouvre un compte enseignant de recette, puis reviens à la fiche.");return true;}
   if(!active||!live.has(view))return false;
   out.innerHTML='<p role="status">Connexion au Worker de préproduction…</p>';
   try{
    const who=await identity();
    note("Compte vérifié par le Worker.");
-   if(view==="compte")await showAccount(out,who);
+   if(classRequest!==null)await ficheClasseOuvrir(out,who,classRequest);
+   else if(view==="compte")await showAccount(out,who);
    else if(view==="suivi"){
     const school=await request("/maquette/scolarite").catch(()=>null);
     out.innerHTML=schoolDashboard.child(school);
@@ -984,7 +1019,8 @@ async function mountFEThreads(out,{id,request}){
  const send=elm("button","Envoyer dans ce fil");send.type="submit";
  form.append(messageLabel,field,send);
  const head=elm("div");head.className="fe-threads-controls";head.append(lbl,picker,refresh);
- root.append(head,heading,messages,form);
+ const resources=createFEThreadResources({elm,status,request,busy:()=>locked,visible:()=>current,deliver:result=>render(result)});
+ root.append(head,heading,messages,form,resources.panel);
  const requestThread=(fil,action,extra={})=>request("/maquette/fils-recette","POST",{fil,action,...extra});
  function render(result){
   messages.replaceChildren();
@@ -994,9 +1030,11 @@ async function mountFEThreads(out,{id,request}){
    li.append(who,msg);messages.append(li);
   }
   status.textContent=messages.children.length?messages.children.length+" message(s) dans ce fil.":"Aucun message. Écris le premier pour commencer.";
+  resources.display(result);
  }
  async function load(){
   const rev=++revision, fil=current;
+  resources.hide();
   messages.replaceChildren();
   if(!fil){form.hidden=heading.hidden=messages.hidden=true;refresh.disabled=true;return;}
   refresh.disabled=false;form.hidden=true;heading.hidden=false;messages.hidden=false;
@@ -1019,5 +1057,54 @@ async function mountFEThreads(out,{id,request}){
   catch(e){if(e?.status===400)status.textContent="Utilise un texte fictif sans coordonnées ni lien, de 500 caractères au plus.";else error();}
   finally{locked=false;picker.disabled=refresh.disabled=send.disabled=field.disabled=false;}
  });
+}
+
+
+function createFEThreadResources({elm,status,request,busy,visible,deliver}){
+ const panel=elm("section");panel.hidden=true;panel.setAttribute("aria-label","Ressources partagées");
+ const h=elm("h4","Ressources partagées");
+ const hint=elm("p","Choisis une notion du catalogue KermicLab. Aucun fichier ni lien externe.");
+ const links=elm("ul");links.setAttribute("aria-label","Liens partagés");
+ const empty=elm("p","Aucune ressource partagée dans ce fil.");
+ const form=elm("form");
+ const field=elm("input");field.id="fe-thread-resource-search";field.type="search";field.placeholder="Ex. fractions";
+ const label=elm("label","Filtrer les notions");label.htmlFor=field.id;
+ const select=elm("select");select.id="fe-thread-resource-select";select.required=true;
+ const label2=elm("label","Notion à partager");label2.htmlFor=select.id;
+ const send=elm("button","Partager la notion");send.type="submit";send.disabled=true;
+ form.append(label,field,label2,select,send);panel.append(h,hint,links,empty,form);
+ let notions=[],ready=false,pending=false,cataloguePromise=null;
+ const norm=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+ function filter(){
+  const q=norm(field.value.trim()),chosen=select.value;
+  select.replaceChildren(new Option("Choisir une notion…",""));
+  for(const n of notions.filter(n=>!q||norm(n.titre+" "+(n.matiere||"")).includes(q)).slice(0,75))select.append(new Option(n.titre+(n.matiere?" · "+n.matiere:""),n.id));
+  if(Array.from(select.options).some(o=>o.value===chosen))select.value=chosen;
+  send.disabled=!ready||!select.value||pending;
+ }
+ field.addEventListener("input",filter);select.addEventListener("change",()=>{send.disabled=!ready||!select.value||pending;});
+ function display(result){
+  links.replaceChildren();
+  for(const row of result.ressources||[]){
+   if(typeof row?.titre!=="string"||typeof row?.url!=="string"||!/^\/maquette-parcours\/parcours\?notion=[a-z0-9][a-z0-9-]{0,99}$/.test(row.url))continue;
+   const li=elm("li"),a=elm("a",row.titre);a.href=row.url;li.append(a);links.append(li);
+  }
+  empty.hidden=links.children.length!==0;
+  panel.hidden=false;
+  if(!cataloguePromise)cataloguePromise=request("/maquette/catalogue").then(data=>{
+   notions=(Array.isArray(data?.notions)?data.notions:[]).filter(n=>n?.type==="notion"&&typeof n.id==="string"&&typeof n.titre==="string").sort((a,b)=>a.titre.localeCompare(b.titre,"fr"));
+   ready=true;filter();
+  }).catch(()=>{cataloguePromise=null;hint.textContent="Catalogue indisponible. Actualise le fil pour réessayer."});
+ }
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const fil=visible();if(!fil||pending||busy()||!select.value)return;
+  pending=true;filter();status.textContent="Partage…";
+  try{
+   const result=await request("/maquette/fils-recette","POST",{fil,action:"partager",notion:select.value});
+   if(visible()===fil){deliver(result);status.textContent="Notion partagée dans ce fil.";}
+  }catch{if(visible()===fil)status.textContent="Partage impossible. Vérifie ton accès et le catalogue."; }
+  finally{pending=false;filter();}
+ });
+ return {panel,display,hide:()=>{panel.hidden=true;links.replaceChildren();}};
 }
 
