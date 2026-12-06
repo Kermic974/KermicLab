@@ -1124,6 +1124,14 @@ async function mountPlanningClasses(out,who,request){
  const subjects={histoire:"Histoire-géographie",francais:"Français",maths:"Mathématiques",technologie:"Technologie",svt:"SVT",anglais:"Anglais",espagnol:"Espagnol",physique:"Physique-chimie",physique_chimie:"Physique-chimie",philosophie:"Philosophie",ses:"Sciences économiques et sociales",emc:"EMC",eps:"EPS"};
  const types={entrainement:"Entraînement",cours:"Cours",evaluation:"Évaluation",revision:"Révision",remediation:"Remédiation",bilan:"Bilan",diagnostic:"Diagnostic",projet:"Projet"};
  const typeName=t=>types[t]||t||"Séance";
+ const classLabel=k=>{
+  const label=k.matiereLibelle||subjects[k.matiere]||k.matiere;
+  const suffix=String(k.nom||"").split(/[·–]/).at(-1)?.trim();
+  const normalized=x=>String(x||"").normalize("NFD").replace(/\p{M}/gu,"").trim().toLowerCase();
+  const a=normalized(label),b=normalized(suffix);
+  const same=a===b||a==="mathematiques"&&b==="maths"||a==="histoire-geographie"&&["histoire-geo","histoire-geographie"].includes(b);
+  return [k.nom,same?"":label].filter(Boolean).join(" · ");
+ };
  const list=x=>Array.isArray(x)?x:[];
  const focused=()=>{if(deep){section.focus({preventScroll:true});section.scrollIntoView({block:"start"});}};
  section.innerHTML='<header><span class="pc-kicker">MON AGENDA · ENSEIGNEMENT</span><h2>Planning de mes classes</h2></header><p role="status">Chargement du programme prévisionnel…</p>';
@@ -1162,14 +1170,14 @@ async function mountPlanningClasses(out,who,request){
   const ev=chronological(list(active.events)),kinds=[...new Set(ev.map(e=>e.type).filter(Boolean))],filtered=ev.filter(e=>!kind||e.type===kind);
   const c=active.couverture??{},notions=Number(c.notions)||0,covered=Number(c.couvertes)||0;
   let from=debut,to=fin,title="Vue annuelle",content="";
-  const grand=new Set(["evaluation","diagnostic","bilan"]), assessments=ev.filter(e=>grand.has(e.type)).length;
+  const grand=new Set(["evaluation","diagnostic","bilan"]), assessments=ev.filter(e=>e.type==="evaluation").length;
   if(mode==="month"){from=month+"-01";to=stepMonth(1)+"-01";title=monthLabel(month);}
   if(mode==="period"){const p=currentPeriod();if(p){from=p.debut;to=p.fin;title=p.libelle;}}
   if(mode==="year"){
    content='<div class="pc-year">'+periods.map((p,i)=>{
     const entries=filtered.filter(e=>e.date>=p.debut&&e.date<=p.fin);
     const marks=entries.filter(e=>grand.has(e.type));
-    return '<article><h4>'+h(p.libelle)+'</h4><p>'+dateLabel(p.debut)+' au '+dateLabel(p.fin)+'</p><p><strong>'+entries.length+'</strong> séance'+(entries.length===1?"":"s")+(kind?" au filtre":"")+' · <strong>'+marks.length+'</strong> évaluation'+(marks.length===1?"":"s")+'/bilan</p><button type="button" data-pc="open-period" data-index="'+i+'">Voir le détail de '+h(p.libelle)+'</button></article>';
+    return '<article><h4>'+h(p.libelle)+'</h4><p>'+dateLabel(p.debut)+' au '+dateLabel(p.fin)+'</p><p><strong>'+entries.length+'</strong> séance'+(entries.length===1?"":"s")+(kind?" au filtre":"")+' · <strong>'+marks.length+'</strong> évaluation'+(marks.length===1?"":"s")+'/diagnostic/bilan</p><button type="button" data-pc="open-period" data-index="'+i+'">Voir le détail de '+h(p.libelle)+'</button></article>';
    }).join("")+'</div>';
   }else{
    const shown=filtered.filter(e=>e.date>=from&&(mode==="month"?e.date<to:e.date<=to));
@@ -1178,8 +1186,8 @@ async function mountPlanningClasses(out,who,request){
   const monthCtrl=mode==="month"?'<div class="pc-pagination"><button data-pc="prev" type="button" '+(month<=low?"disabled":"")+' aria-label="Mois précédent">←</button><span>'+h(title)+'</span><button data-pc="next" type="button" '+(month>=high?"disabled":"")+' aria-label="Mois suivant">→</button></div>':"";
   const periodCtrl=mode==="period"?'<label>Période<select data-pc="period-select">'+periods.map((p,i)=>'<option value="'+i+'"'+(String(p.id)===pid?" selected":"")+'>'+h(p.libelle)+'</option>').join("")+'</select></label>':"";
   section.innerHTML=intro+(missing?'<p role="status">La classe demandée ne figure pas dans ce planning. Voici tes classes disponibles.</p>':"")+
-   '<div class="pc-controls"><label>Classe et matière<select data-pc="class-select">'+classes.map((k,i)=>'<option value="'+i+'"'+(active===k?" selected":"")+'>'+h([k.nom,k.matiereLibelle||subjects[k.matiere]||k.matiere].filter(Boolean).join(" · "))+'</option>').join("")+'</select></label><div class="pc-views" aria-label="Vue du planning" role="group">'+[["month","Mois"],["period","Période"],["year","Année"]].map(([m,l])=>'<button type="button" data-pc="'+m+'" aria-pressed="'+(mode===m)+'">'+l+'</button>').join("")+'</div>'+periodCtrl+'<label>Type de séance<select data-pc="kind"><option value="">Tous les types</option>'+kinds.map(t=>'<option value="'+h(t)+'"'+(t===kind?" selected":"")+'>'+h(typeName(t))+'</option>').join("")+'</select></label></div>'+
-   '<p class="pc-coverage" role="status">'+(notions>0?h(covered)+' sur '+h(notions)+' notions du catalogue KermicLab planifiées':'Couverture du catalogue non renseignée')+(Number(c.complements)>0?' · '+Number(c.complements)+' compléments à préparer':'')+(active.indicatif?' · progression indicative':'')+' · '+assessments+(assessments>1?' évaluations ou bilans prévisionnels':' évaluation ou bilan prévisionnel')+' sur l’année</p>'+
+   '<div class="pc-controls"><label>Classe et matière<select data-pc="class-select">'+classes.map((k,i)=>'<option value="'+i+'"'+(active===k?" selected":"")+'>'+h(classLabel(k))+'</option>').join("")+'</select></label><div class="pc-views" aria-label="Vue du planning" role="group">'+[["month","Mois"],["period","Période"],["year","Année"]].map(([m,l])=>'<button type="button" data-pc="'+m+'" aria-pressed="'+(mode===m)+'">'+l+'</button>').join("")+'</div>'+periodCtrl+'<label>Type de séance<select data-pc="kind"><option value="">Tous les types</option>'+kinds.map(t=>'<option value="'+h(t)+'"'+(t===kind?" selected":"")+'>'+h(typeName(t))+'</option>').join("")+'</select></label></div>'+
+   '<p class="pc-coverage" role="status">'+(notions>0?h(covered)+' sur '+h(notions)+' notions du catalogue KermicLab planifiées':'Couverture du catalogue non renseignée')+(Number(c.complements)>0?' · '+Number(c.complements)+' compléments à préparer':'')+(active.indicatif?' · progression indicative':'')+' · '+assessments+(assessments>1?' évaluations prévues':' évaluation prévue')+' sur l’année</p>'+
    (active.indicatif?'<p class="pc-notice">'+h(active.indicatif)+'</p>':"")+(refsMarkup(active.referencesProgramme)?'<details class="pc-notice"><summary>Repères de programme</summary><ul>'+refsMarkup(active.referencesProgramme)+'</ul></details>':"")+
    '<h3 tabindex="-1" data-pc="heading">'+h(title)+'</h3>'+monthCtrl+breakMarkup(from,mode==="month"?lastDay(to):to)+content;
   if(focus){const el=section.querySelector('[data-pc="'+focus+'"]'); if(el&&!el.disabled)el.focus({preventScroll:true});else section.querySelector('[data-pc="heading"]').focus({preventScroll:true});}
