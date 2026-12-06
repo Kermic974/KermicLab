@@ -22,6 +22,12 @@ Les liaisons D1 du Worker de production et des deux Workers de recette sont dist
 3. Qualifier la montée depuis l'état de référence et le retour arrière. Rejouer les migrations additives sur des données synthétiques au format antérieur. Vérifier l'historique, l'absence de doublons et la lecture par la version précédente. Le retour de version Cloudflare conserve les ressources liées. [Retour arrière Workers](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 4. Préparer les activations successives. Le workflow actuel déploie site et Worker ensemble. Vérifier chaque passage S7 → S8 → S9 → S10, le refus d'un saut et la restauration du dernier palier qualifié. Conserver les preuves d'activation avec le déploiement exact.
 
+## Contrôle local de l'ordre des mises en service
+
+Le [contrôle d'enchaînement](../../scripts/lib/paliers-livraison.mjs) compare l'état observé et la demande à partir du SHA Git complet, de la référence du déploiement effectif et du palier. Le premier passage ouvre S7. Une montée suivante exige une preuve référencée avec verdict `PASS` en production pour le palier précédent sur ce même déploiement et ce même SHA. Une demande qui répète le palier actif avec les mêmes références est sans effet. Un saut, une demande antérieure ou des références divergentes sont refusés.
+
+L'appelant doit lire l'état et la preuve depuis les sources de confiance propres à la livraison. Le test de fumée actuel vérifie la disponibilité et ne constitue pas cette preuve de qualification. Le contrôle local ne contacte aucun service et ne change aucun état. L'adoption des décisions, la revue applicable, l'authentification des preuves et des opérateurs, l'écriture conditionnelle si l'état observé est toujours courant et la qualification de la restauration restent à raccorder et à vérifier. Les tests utilisent uniquement des références fictives.
+
 ## Scénarios de recette
 
 Le build local `npm run build -- --recette-s7-s10=https://recette.example.invalid` prépare le site pour appeler son API à la même origine. Fournir l'origine HTTPS exacte de recette pour les liens absolus des maquettes. Le build retire le script de mesure Cloudflare du HTML construit, désactive Google Analytics et masque le sélecteur temporaire de rôles. Utiliser un checkout dédié pour séparer son `dist/` de celui du déploiement ordinaire. Le Worker, les bindings et la protection Access font partie de la qualification distante.
