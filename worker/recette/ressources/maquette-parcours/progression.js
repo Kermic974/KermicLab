@@ -127,8 +127,29 @@ async function mountProgressionProfil(host,request){
    rhythm+'<div class="gp-foyer-links">'+go+a("/agenda#ag-calendar","Ouvrir Mon Agenda")+'</div>');
  }
 
+ function actionsAccompagnementPanel(){
+  const f=data.accompagnement,s=data.supervision,teacher=s.teacher,days=range==="7"?7:30,k=construireKpi(data,days);
+  const scope=teacher?"/enseigner":"/famille";
+  const go=a(scope+(teacher?"":"#famille-travaux"),teacher?"Ouvrir Enseignement":"Voir les travaux du foyer","primary");
+  if(!f)return panel("gp-travaux","ACCOMPAGNEMENT","Mes actions d’accompagnement","Les indicateurs n’ont pas pu être chargés.",go);
+  const metric=(kind,label,num,detail)=>'<article class="gp-foyer-metric gp-foyer-'+kind+'"><span class="gp-foyer-icon">'+foyerIcon(kind)+'</span><h3>'+h(label)+'</h3><strong>'+h(num)+'</strong><p>'+h(detail)+'</p></article>';
+  const open=f.attendus-f.remis,review=f.remis-f.relus;
+  const progress=f.attendus?'<div class="gp-foyer-progress"><span>Avancement des remises</span><progress max="'+f.attendus+'" value="'+f.remis+'" aria-label="Avancement des remises"></progress></div>':"";
+  const next=f.prochain?'<strong>'+h(f.prochain.titre)+'</strong><p><time datetime="'+h(f.prochain.echeance)+'">'+h(date(f.prochain.echeance))+'</time> · '+h(n(f.prochain.restant,"remise attendue","remises attendues"))+'</p>':
+    '<strong>Aucune échéance datée à venir</strong>'+(open?'<p>'+h(n(open,"remise reste attendue","remises restent attendues"))+'</p>':"");
+  const description=teacher?"Tes travaux actifs dans l’espace Enseignement. Un travail de classe peut attendre plusieurs remises.":"Tes travaux actifs dans l’espace Famille. Un travail partagé peut attendre une remise par enfant.";
+  return panel("gp-travaux","ACCOMPAGNEMENT · "+(teacher?"ENSEIGNEMENT":"FAMILLE"),"Mes actions d’accompagnement",description,
+   '<div class="gp-foyer-grid">'+metric("home","Travaux actifs attribués",f.actifs,[n(f.destinataires,"destinataire","destinataires"),n(f.objectifs,"objectif sans remise","objectifs sans remise")].join(" · "))+
+   metric("check","Remises reçues",f.remis+" / "+f.attendus,f.retard?h(n(f.retard,"en retard","en retard")+" · "+n(open,"reste attendue","restent attendues")):n(open,"reste attendue","restent attendues"))+
+   metric("eye","Mes relectures",f.relus+" / "+f.remis,review?n(review,"à relire","à relire"):f.remis?"Toutes les remises sont relues":"Aucune remise à relire")+'</div>'+
+   progress+'<div class="gp-foyer-next"><span class="gp-foyer-icon">'+foyerIcon("calendar")+'</span><div><h3>Prochaine échéance</h3>'+next+'</div></div>'+
+   '<div class="gp-foyer-rhythm"><span class="gp-foyer-icon">'+foyerIcon("rhythm")+'</span><div><h3>Mes actions sur '+days+' jours</h3><p>'+h(n(k.donnes,"attribution","attributions")+" · "+n(k.relus,"relecture","relectures"))+'</p></div></div>'+
+   '<div class="gp-foyer-links">'+go+a("/agenda#ag-calendar","Ouvrir Mon Agenda")+'</div>');
+ }
+
  function worksOriginal(){
   if(data.supervision?.coparent)return suiviFoyerPanel();
+  if(data.supervision)return actionsAccompagnementPanel();
   if(data.supervision){
    const s=data.supervision,headline=s.coparent?"Suivi du foyer":"Mes actions d’accompagnement";
    return panel("gp-travaux","ACCOMPAGNEMENT",headline,"Les résultats et le temps personnel des autres comptes ne deviennent pas tes récompenses.",

@@ -1986,6 +1986,42 @@ async function mesurerSuiviFoyer(db,account,jour){
  return {...totaux,enfants:enfants.length,prenom:enfants.length===1?enfants[0].prenom:null,
   prochain:p&&/^\d{4}-\d{2}-\d{2}$/.test(p.echeance)?{echeance:p.echeance,titre:typeof p.titre==="string"&&p.titre.trim()?p.titre.slice(0,100):"Travail à remettre",prenom:p.prenom}:null};
 }
+async function mesurerAccompagnement(db,account,role,jour){
+ if(role!=="parent"&&role!=="enseignant")return null;
+ const fam=role==="parent", origine=fam?"famille":"professeur";
+ const sources=fam?
+  `FROM familles_activites a JOIN familles_liens e ON e.parent_id=a.parent_id AND length(e.consentement_version)>0
+    AND (a.enfant_id=e.enfant_id OR a.enfant_id IS NULL)
+    LEFT JOIN familles_resultats r ON r.activite_id=a.id AND r.enfant_id=e.enfant_id
+    WHERE a.parent_id=? AND a.statut='active'`:
+  `FROM professeurs_activites a JOIN professeurs_eleves e ON e.prof_id=a.prof_id AND length(e.accord_version)>0
+    AND (a.eleve_id=e.eleve_id OR (a.classe_id IS NOT NULL AND a.classe_id=e.classe_id AND EXISTS
+      (SELECT 1 FROM professeurs_classes c WHERE c.id=a.classe_id AND c.prof_id=a.prof_id)))
+    LEFT JOIN professeurs_resultats r ON r.activite_id=a.id AND r.eleve_id=e.eleve_id
+    WHERE a.prof_id=? AND a.statut='active'`;
+ const enfant=fam?"e.enfant_id":"e.eleve_id", proprio=fam?"a.parent_id":"a.prof_id";
+ const cte=`WITH actifs AS (
+  SELECT DISTINCT a.id,a.type,a.echeance,a.parametres,${enfant} enfant,
+   CASE WHEN r.termine=1 THEN 1 ELSE 0 END remis,
+   CASE WHEN EXISTS(SELECT 1 FROM maquette_relectures m
+     WHERE m.origine='${origine}' AND m.eleve_id=${enfant} AND m.activite_id=a.id
+       AND m.auteur_id=${proprio} AND m.revu_le IS NOT NULL) THEN 1 ELSE 0 END relu
+  ${sources}
+ )`;
+ const q=async(sql)=>(await db.prepare(cte+sql).bind(account,jour).first())||{};
+ const [stats,p]=await Promise.all([
+  q(` SELECT count(DISTINCT id) actifs,count(DISTINCT enfant) destinataires,
+    count(DISTINCT CASE WHEN type='objectif' THEN id END) objectifs,
+    coalesce(sum(type<>'objectif'),0) attendus,
+    coalesce(sum(type<>'objectif' AND remis=1),0) remis,
+    coalesce(sum(type<>'objectif' AND remis=1 AND relu=1),0) relus,
+    coalesce(sum(type<>'objectif' AND remis=0 AND echeance<?),0) retard FROM actifs`),
+  q(` SELECT id,echeance,CASE WHEN json_valid(parametres) THEN json_extract(parametres,'$.libelle') END titre,
+    count(*) restant FROM actifs WHERE type<>'objectif' AND remis=0 AND echeance>=?
+    GROUP BY id,echeance ORDER BY echeance,id LIMIT 1`)]);
+ return {...stats,prochain:p.echeance&&/^\d{4}-\d{2}-\d{2}$/.test(p.echeance)?
+  {echeance:p.echeance,titre:typeof p.titre==="string"&&p.titre.trim()?p.titre.slice(0,100):"Travail à remettre",restant:p.restant}:null};
+}
 async function progressionProfilStage(request,env,key){
  const api=(v,status=200)=>Response.json(v,{status,headers:{...EE,"cache-control":"private, no-store"}});
  const account=personas[key].id,db=env.DB;
@@ -2055,7 +2091,8 @@ async function progressionProfilStage(request,env,key){
   const aDefi=defiable?{theme,notion,jour:local,termine:!!done,resultat:done,...(!done?{questions:questions.map(x=>({titre:x[0],choix:x[1]}))}:{})}:null;
   const demoScenario=await progressionEloiDemo(env,key,role,catalogue,local).catch(()=>null);
   const suiviFoyer=supervision?.coparent?await mesurerSuiviFoyer(db,account,local).catch(()=>null):null;
-  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,suiviFoyer,programmeRadar:role==="eleve"?positionProgrammeRadar(niveau,catalogue,demoScenario?.apprentissages,audit):null,
+  const accompagnement=supervision&&!supervision.coparent?await mesurerAccompagnement(db,account,role,local).catch(()=>null):null;
+  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,suiviFoyer,accompagnement,programmeRadar:role==="eleve"?positionProgrammeRadar(niveau,catalogue,demoScenario?.apprentissages,audit):null,
    jeux:exp?{record:Math.max(0,exp.record||0),tuile:Math.max(0,exp.tuile||0),jalons:(exp.jalons||0)&3}:null,
    xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
  }catch{return api({erreur:"progression-indisponible"},503);}
