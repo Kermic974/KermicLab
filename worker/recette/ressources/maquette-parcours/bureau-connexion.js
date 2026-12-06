@@ -703,7 +703,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/journal-reglages","POST /maquette/journal-agenda","GET /maquette/offres-mix","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/calque-ecole","GET /maquette/agenda-demo-eloi","GET /maquette/journal-reglages","POST /maquette/journal-agenda","GET /maquette/offres-mix","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -837,9 +837,10 @@ const recetteConnexion=(()=>{
    card("Classes et élèves",lines(who.classes,c=>line(c.nom,c.niveau+" · "+c.eleves+" élève(s)"),"Aucune classe.")+lines(who.eleves,e=>line(e.pseudo),"Aucun élève.")):card("Compte Solo","<p>Aucun rattachement famille. Aucun devoir attribué.</p>");
   const editable=view==="famille"||view==="enseigner"||view==="bureau"&&who.role==="eleve";
   if(view==="bureau"){
-   const [agenda,progres]=await Promise.all([
+   const [agenda,progres,planning]=await Promise.all([
     request("/maquette/agenda").then(x=>Array.isArray(x?.seances)?x.seances:null).catch(()=>null),
-    scoreFixture?request("/maquette/progression").catch(()=>null):Promise.resolve(null)
+    scoreFixture?request("/maquette/progression").catch(()=>null):Promise.resolve(null),
+    globalThis.planningCommun.lire(request,id)
    ]);
    const extras=rel;
    const work=who.travauxClasses?.length?'<details class="desk-agent-shared"><summary>Travaux de classe partagés</summary>'+activities(who.travauxClasses)+'</details>':"";
@@ -852,7 +853,7 @@ const recetteConnexion=(()=>{
     }catch{return "";}
    })();
    const workSection=editable?'<section class="desk-work" id="bureau-travaux" tabindex="-1" aria-labelledby="titre-bureau-travaux"><h2 id="titre-bureau-travaux">Faire mes travaux</h2><p>Un brouillon peut être repris dans cet onglet. La remise se fait après la relecture.</p><div id="recette-travaux" class="module-grid" aria-label="Travaux de recette connectés"><p role="status">Chargement des travaux…</p></div></section>':"";
-   out.innerHTML=bureauUi.render({role:who.role,label:who.label,connected:true,schoolOnly:who.schoolOnly,missions:who.missions,appointments:agenda||[],agendaUnavailable:agenda===null,progress:progres,workAnchor:editable,workSection,extras,supports:{lia:liaison,work}});
+   out.innerHTML=bureauUi.render({role:who.role,label:who.label,connected:true,schoolOnly:who.schoolOnly,missions:who.missions,appointments:agenda||[],planningRows:globalThis.planningCommun.versBureau(globalThis.planningCommun.construire(planning)),agendaUnavailable:agenda===null||planning.planningPartiel,progress:progres,workAnchor:editable,workSection,extras,supports:{lia:liaison,work}});
   }else if(view==="enseigner"&&id==="prof-soutien"){
    const school=await request("/maquette/scolarite").catch(()=>null);
    const subjects=list(who.prof?.profil?.matieres);

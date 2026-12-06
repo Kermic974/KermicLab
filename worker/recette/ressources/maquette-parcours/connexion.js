@@ -1053,11 +1053,8 @@ const recetteConnexion=(()=>{
    else if(view==="agenda"){
     const [model,agendaDoc,programmeData]=await Promise.all([portfolio(),request("/maquette/agenda"),
      hasProgramme?request("/maquette/programme-3e").catch(()=>null):Promise.resolve(null)]);
-    const [schoolLayer,journalLayer,progressLayer,eloiDemo]=await Promise.all([
-     request("/maquette/calque-ecole").catch(()=>null),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null),
-     ["enfant-foyer-elo","parent-foyer-a","parent-foyer-b"].includes(id)?request("/maquette/agenda-demo-eloi").catch(()=>null):null
-    ]);
-    agenda(model,agendaDoc,programmeData,{schoolLayer,journalLayer,progressLayer,eloiDemo,
+    const [planning,journalLayer,progressLayer]=await Promise.all([globalThis.planningCommun.lire(request,id),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null)]);
+    agenda(model,agendaDoc,programmeData,{...planning,journalLayer,progressLayer,
      changeJournal:async action=>{
       const s=await request("/maquette/journal-agenda","POST",action);
       agendaTracker?.update(s);

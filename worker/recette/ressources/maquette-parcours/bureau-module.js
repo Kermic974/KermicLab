@@ -1266,9 +1266,9 @@ const bureauUi=(()=>{
   a.onclick=pick?ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey)return;ev.preventDefault();open(pick);}:null;
   if(previous)a.focus({preventScroll:true});
  }
- function render({role,label,connected=false,schoolOnly=false,missions=[],appointments=[],agendaUnavailable=false,progress=null,workAnchor=false,extras="",workSection="",supports={}}){
+ function render({role,label,connected=false,schoolOnly=false,missions=[],appointments=[],planningRows=[],agendaUnavailable=false,progress=null,workAnchor=false,extras="",workSection="",supports={}}){
   const copy=roleViews[role]||roleViews.solo;
-  const planned=sessions(appointments), t=tasks(missions), first=planned[0], priority=t.next[0];
+  const planned=sessions([...appointments,...planningRows]), t=tasks(missions), first=planned[0], priority=t.next[0];
   const href=workAnchor?"#bureau-travaux":root+copy.href;
   const qualified=connected?"Compte de recette":"Démonstration";
   const focus=topTask(role,workAnchor,priority,first,agendaUnavailable,copy);
@@ -1293,7 +1293,7 @@ const bureauUi=(()=>{
   const cards=role==="solo"?plan+mehdi+labo:role==="eleve"?work+plan+homeCard+mehdi+labo:work+plan;
   const note=connected?"Sélectionne une carte pour repérer les éléments associés dans le calendrier.":"Sélectionne une carte pour repérer ses éléments dans le calendrier de démo." ;
   return '<div class="desk-dashboard"><section class="desk-hero" aria-labelledby="desk-title"><div class="desk-hero-copy"><p class="desk-overline">'+esc(qualified)+'</p><p class="desk-badge">'+esc(label)+'</p><h2 id="desk-title">'+esc(copy.title)+'</h2><p>'+esc(copy.tip)+'</p></div><div class="desk-hero-side">'+illustration+primaryCard(focus)+'</div></section>'+tutorPanel(role,supports.lia)+
-    nextTiles(role,schoolOnly)+(workSection||"")+'<dl class="desk-counts" aria-label="Repères de travail">'+counters+'</dl><section class="desk-team" aria-labelledby="desk-team-title"><div class="desk-team-head"><h2 id="desk-team-title">Ton équipe d’accompagnement</h2><p>'+esc(note)+(typeof agendaAccompagnement!=="undefined"?' <a class="desk-planning-jump" href="#bureau-planning">Aller au planning mensuel</a>':"")+'</p></div><div class="desk-team-and-month"><div class="desk-agent-grid">'+cards+'</div>'+(typeof agendaAccompagnement!=="undefined"?agendaAccompagnement.html(appointments,agendaUnavailable,{missions,role,connected}):"")+'</div></section>'+
+    nextTiles(role,schoolOnly)+(workSection||"")+'<dl class="desk-counts" aria-label="Repères de travail">'+counters+'</dl><section class="desk-team" aria-labelledby="desk-team-title"><div class="desk-team-head"><h2 id="desk-team-title">Ton équipe d’accompagnement</h2><p>'+esc(note)+(typeof agendaAccompagnement!=="undefined"?' <a class="desk-planning-jump" href="#bureau-planning">Aller au planning mensuel</a>':"")+'</p></div><div class="desk-team-and-month"><div class="desk-agent-grid">'+cards+'</div>'+(typeof agendaAccompagnement!=="undefined"?agendaAccompagnement.html(appointments,agendaUnavailable,{missions,role,connected,planningRows}):"")+'</div></section>'+
     (extras?'<details class="desk-reperes"><summary>Repères du compte</summary><div class="desk-grid">'+extras+'</div></details>':"")+'</div>';
  }
  return {render,panel,titleList,link,upgradeStudent};

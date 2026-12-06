@@ -1646,11 +1646,8 @@ const agendaItems=(withDone=false)=>{
   done:b.notions.length>0&&b.notions.every(id=>b.phase==="valider"?(notes.get(id)?.meilleur??-1)>=programme.seuil:notes.get(id)?.prepare===1),i:"p-"+b.id
  }));
  const extra=state.layers||{};
- const demo=extra.eloiDemo?.simulation&&Array.isArray(extra.eloiDemo.events)?[...extra.eloiDemo.events,...(extra.eloiDemo.parentWork||[]),...(extra.eloiDemo.planning||[])].map(e=>({
-  id:e.id,kind:e.prevu||e.parentWork&&!e.done?"prevision":"trace",calque:e.group,day:e.day,hour:e.time,duration:e.basedOn?null:e.duration,title:e.title,
-  detail:[e.prevu?"Prévision du compte Démo":null,e.type==="Présentiel"?"Cours avec le professeur (présentiel)":e.group==="personnel"?e.type+" à la maison":e.type,e.subject,e.detail].filter(Boolean).join(" · ")+" · "+e.duration+" min",
-  notion:e.notion,done:e.prevu?false:e.parentWork?e.done:true,demo:true,parentWork:e.parentWork===true
- })):[]; const overlays=withDone?[...demo,...agOverlay.school(extra.schoolLayer),...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
+ const shared=globalThis.planningCommun.construire(extra);
+ const overlays=withDone?[...shared,...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
  return [...personal,...homework,...communes,...overlays].sort((a,b)=>(a.day||"9999").localeCompare(b.day||"9999")||a.hour.localeCompare(b.hour)||a.title.localeCompare(b.title));
 };
 function renderSharedStory(){
