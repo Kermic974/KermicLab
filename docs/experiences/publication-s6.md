@@ -58,6 +58,14 @@ Les inventaires recoupent 314 définitions canoniques sur 10 fiches et le lab so
 
 Ce relevé n'atteste aucune exclusion unitaire. Les inventaires signalent les agrégats de jeu et de sauvegarde (records, XP, badges et progression), ainsi que les onglets self-test inactifs des pages manuelles et du lab solaire. Les deux meilleurs scores du cercle autonome relèvent aussi des agrégats. Ces éléments restent distingués des unités pédagogiques actives, dont les cinq questions de la mission solaire. Un futur retrait d'unité demandera une source exacte, un motif et une revue archivés avant d'être reconnu par le contrôle.
 
+## Correspondances historiques du pilote
+
+`construireCorrespondancesPilote` rapproche les trois inventaires instrumentés de leur révision Git, des sources réellement lues par les dispositifs et des définitions S6 exactes. Il produit 66 correspondances d'événements v1 (56 exercices du gabarit et 10 défis du cercle catalogue) et 37 correspondances de cartes locales de l'Académie d'échecs. Chaque ligne indique la page et sa version, la clé dans son espace, l'ancre de source et l'ID/version S6. La version d'une page manuelle est comparée à sa fiche.
+
+Le contrôle lit les exercices JSON, le tableau statique du cercle et le parcours JSON d'échecs. Il refuse une unité runtime sans correspondance, un doublon, une version obsolète ou une clé différente de l'inventaire. La projection reste identique après réordonnancement des exercices ancrés. Les 19 autres exercices du pilote n'ont pas de clé historique unitaire, y compris les quatre énigmes d'échecs et les cinq questions solaires. Les agrégats V0 restent dans leurs moteurs.
+
+Le branchement à un export public requiert le manifeste adopté et les mêmes entrées vérifiées que l'index. Le test `experiences-correspondances-pilote.test.mjs` exerce les données réelles et les refus sur des copies en mémoire.
+
 ## Vérification et build
 
 `npm run check:experiences` vérifie le manifeste facultatif avec le même corpus que son rapport S5. Le build utilise cette analyse après génération des pages sources. Un manifeste illisible, une proposition incohérente avec l'annexe ou les définitions courantes, ou une adoption sans les preuves requises produit une erreur `S6-PUBLICATION`.
