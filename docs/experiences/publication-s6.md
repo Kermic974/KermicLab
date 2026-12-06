@@ -58,12 +58,18 @@ Les inventaires recoupent 314 définitions canoniques sur 10 fiches et le lab so
 
 Ce relevé n'atteste aucune exclusion unitaire. Les inventaires signalent les agrégats de jeu et de sauvegarde (records, XP, badges et progression), ainsi que les onglets self-test inactifs des pages manuelles et du lab solaire. Les deux meilleurs scores du cercle autonome relèvent aussi des agrégats. Ces éléments restent distingués des unités pédagogiques actives, dont les cinq questions de la mission solaire. Un futur retrait d'unité demandera une source exacte, un motif et une revue archivés avant d'être reconnu par le contrôle.
 
-## Raccordement restant à livrer
+## Vérification et build
+
+`npm run check:experiences` vérifie le manifeste facultatif avec le même corpus que son rapport S5. Le build utilise cette analyse après génération des pages sources. Un manifeste illisible, une proposition incohérente avec l'annexe ou les définitions courantes, ou une adoption sans les preuves requises produit une erreur `S6-PUBLICATION`.
+
+Sans manifeste, le build conserve son fonctionnement et le contrôle S6 continue d'analyser le corpus. Une proposition conforme passe les contrôles de forme, de sélection et d'empreintes et ne produit aucun index. Le statut adopté impose en plus la proposition Git citée, les preuves documentaires, la conservation et le contrôle de couverture du lot. L'index `dist/experiences/index.json` est alors généré par la projection déterministe du même corpus.
+
+## Reste à livrer
 
 Après synchronisation avec `fe32052b`, le rapprochement avec l'annexe historique accepte 78 candidats JSON sans fermeture et refuse les 84 rattachés aux trois sources révisées (Pythagore, ADN et lab solaire). Ce refus protège la preuve figée. L'évolution approuvée des sources sur `main` doit faire l'objet d'un nouveau rapprochement documenté avant leur export.
 
-Les correspondances historiques, les diagnostics S5, le manifeste de publication et le branchement au build restent requis. Le rapport et les Map doivent provenir du même snapshot contrôlé du dépôt. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles et invariants de composition ou de variante.
+Les correspondances historiques et le manifeste adopté restent à livrer. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles et invariants de composition ou de variante.
 
 L'export public reste soumis aux adoptions et justifications applicables. La portée du contrôle de couverture s'arrête aux six inventaires du pilote sur cette révision. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
 
-English summary: exact publication selection, deterministic projection, archived source evidence and the pilot coverage check are prepared. Publication manifest, build integration and public qualification remain pending.
+English summary: the S6 validation and build share exact publication selection, archived proofs and a deterministic export. An adopted manifest and public qualification remain pending.

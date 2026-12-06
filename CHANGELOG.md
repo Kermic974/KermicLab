@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
-- **Sélection de publication S6** : résolution exacte, projection déterministe, manifeste fermé et contrôle des documents Git archivés. Le contrôle réunit les preuves de conservation des sources, d'assemblage du cercle autonome et de couverture des 314 définitions inventoriées du pilote. Le manifeste adopté et le raccordement au build restent à livrer. / Prepare exact publication selection, deterministic projection, archived source evidence and coverage of the 314 inventoried pilot definitions. The adopted manifest and build integration remain pending.
+- **Sélection de publication S6** : résolution exacte, manifeste fermé et contrôle des documents Git archivés. Le contrôle S6 et le build partagent la validation du corpus. L'index déterministe exige un manifeste adopté et des preuves de conservation et de couverture vérifiées. Le manifeste adopté reste à livrer. / Share S6 validation between the CLI and the build, with a deterministic index gated by an adopted manifest and verified proofs.
 
 - **Quatre énigmes d'échecs S6** : profil distinct de mat en un coup, exercices canoniques et lab versionné pour les inclure. Le lecteur restitue les contenus des templates sans les exécuter ; les mats légaux sont qualifiés séparément par le moteur. Complément proposé D6-P9, sans promotion de statut ni résultat apprenant. / Prepare mate-in-one puzzles with their real controller and complete inert-template descriptions.
 

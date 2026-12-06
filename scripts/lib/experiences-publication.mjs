@@ -24,6 +24,60 @@ function sourcesObjet(o, resultat = []) {
   return resultat;
 }
 
+function verifierContexte(manifeste, perimetre, experiences, rapportCorpus) {
+  exiger(schema(manifeste), "forme invalide.");
+  exiger(schemaPerimetre(perimetre) && manifeste.sourceRevision === perimetre.sourceRevision, "annexe incompatible.");
+  exiger(experiences instanceof Map, "snapshot canonique incomplet.");
+  exiger(rapportCorpus && ["PASS", "WARNING"].includes(rapportCorpus.verdict) && rapportCorpus.errors === 0 &&
+    rapportCorpus.objects === experiences.size && Array.isArray(rapportCorpus.issues) &&
+    !rapportCorpus.issues.some(i => i.severity === "ERROR"), "corpus non contrôlé ou en erreur.");
+}
+
+function resoudreSelection(manifeste, perimetre, experiences) {
+  const inventaire = new Map(), entrees = new Set(), unites = new Set();
+  for (const e of perimetre.entries) {
+    exiger(!inventaire.has(cle(e)), "entrée historique ambiguë : " + cle(e));
+    inventaire.set(cle(e), e);
+  }
+  return manifeste.entries.map(e => {
+    const k = cle(e), historique = inventaire.get(k), sourcesPubliees = new Set();
+    exiger(!entrees.has(k), "entrée publiée en double : " + k);
+    entrees.add(k);
+    const selections = e.units.map(u => {
+      const r = reference(u.experience), entree = experiences.get(u.experience.id), o = entree?.objet;
+      exiger(!unites.has(u.experience.id), "unité affectée plusieurs fois : " + u.experience.id);
+      unites.add(u.experience.id);
+      exiger(o?.id === u.experience.id && o.version === u.experience.version, "unité absente ou obsolète : " + r);
+      exiger(schemasExperiences.get(o.type)?.(o) === true, "définition invalide : " + r);
+      exiger((u.mode === "legacy-review" && o.status === "review") || (u.mode === "validated" && o.status === "validated"), "mode incompatible avec le statut : " + r);
+      exiger(u.definitionSha256 === empreinteDefinitionExperience(o), "définition différente de celle du manifeste : " + r);
+      exiger(u.sourceSignature === entree.signature, "sources différentes de celles du manifeste : " + r);
+      if (u.mode === "legacy-review") {
+        exiger(historique, "nouvelle entrée sans dérogation historique : " + k);
+        const migration = o.provenance?.migration;
+        exiger(o.provenance.type === "legacy-v0" && migration?.slug === e.id && migration.revision === perimetre.sourceRevision,
+          "rattachement historique incompatible : " + r);
+        exiger(o.targets.every(id => historique.allowedTargets.includes(id)), "extension de cible non autorisée : " + r);
+      }
+      for (const s of sourcesObjet(o)) sourcesPubliees.add(cleSource(s));
+      return { unite: u, objet: o, reference: r };
+    });
+    const exclusions = new Set();
+    for (const x of e.exclusions) {
+      const s = cleSource(x.source);
+      exiger(!exclusions.has(s) && !sourcesPubliees.has(s), "exclusion dupliquée ou déjà publiée : " + s);
+      exclusions.add(s);
+    }
+    return { entree: e, historique, selections };
+  });
+}
+
+export function verifierPropositionPublication({ manifeste, perimetre, experiences, rapportCorpus }) {
+  verifierContexte(manifeste, perimetre, experiences, rapportCorpus);
+  exiger(manifeste.adoption.status === "proposed", "statut proposé requis.");
+  resoudreSelection(manifeste, perimetre, experiences);
+}
+
 /**
  * Contrôle sémantique du manifeste dans un snapshot déjà vérifié du dépôt.
  * Les vérificateurs sont fournis par le contrôleur Git. La proposition lue
@@ -32,12 +86,8 @@ function sourcesObjet(o, resultat = []) {
  */
 export async function controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures,
   rapportCorpus, lirePropositionAdoptee, verifierDocument, verifierCompatibilite, verifierCouverture }) {
-  exiger(schema(manifeste), "forme invalide.");
-  exiger(schemaPerimetre(perimetre) && manifeste.sourceRevision === perimetre.sourceRevision, "annexe incompatible.");
-  exiger([experiences, cibles, fermetures].every(m => m instanceof Map), "snapshot canonique incomplet.");
-  exiger(rapportCorpus && ["PASS", "WARNING"].includes(rapportCorpus.verdict) && rapportCorpus.errors === 0 &&
-    rapportCorpus.objects === experiences.size && Array.isArray(rapportCorpus.issues) &&
-    !rapportCorpus.issues.some(i => i.severity === "ERROR"), "corpus non contrôlé ou en erreur.");
+  verifierContexte(manifeste, perimetre, experiences, rapportCorpus);
+  exiger([cibles, fermetures].every(m => m instanceof Map), "snapshot canonique incomplet.");
   exiger([lirePropositionAdoptee, verifierDocument, verifierCompatibilite, verifierCouverture].every(f => typeof f === "function"), "vérificateurs de preuves requis.");
   exiger(manifeste.adoption.status === "adopted", "adoption encore proposée.");
   const preuve = await lirePropositionAdoptee(manifeste.adoption.source, manifeste.adoption.revision);
@@ -46,26 +96,10 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
     schema(proposition) && proposition.adoption.status === "proposed", "proposition archivée non vérifiée.");
   exiger(proposition.formatVersion === manifeste.formatVersion && proposition.sourceRevision === manifeste.sourceRevision &&
     isDeepStrictEqual(proposition.entries, manifeste.entries), "sélection différente de la proposition archivée adoptée.");
-  const inventaire = new Map();
-  for (const e of perimetre.entries) {
-    exiger(!inventaire.has(cle(e)), "entrée historique ambiguë : " + cle(e));
-    inventaire.set(cle(e), e);
-  }
-  const entrees = new Set(), unites = new Set(), autorisations = new Map(), references = [];
-  for (const e of proposition.entries) {
-    const k = cle(e), historique = inventaire.get(k);
-    exiger(!entrees.has(k), "entrée publiée en double : " + k); entrees.add(k);
-    const sourcesPubliees = new Set();
-    for (const u of e.units) {
-      const r = reference(u.experience), entree = experiences.get(u.experience.id), o = entree?.objet;
-      exiger(!unites.has(u.experience.id), "unité affectée plusieurs fois : " + u.experience.id); unites.add(u.experience.id);
-      exiger(o?.id === u.experience.id && o.version === u.experience.version, "unité absente ou obsolète : " + r);
-      exiger(schemasExperiences.get(o.type)?.(o) === true, "définition invalide : " + r);
-      exiger((u.mode === "legacy-review" && o.status === "review") || (u.mode === "validated" && o.status === "validated"), "mode incompatible avec le statut : " + r);
-      exiger(u.definitionSha256 === empreinteDefinitionExperience(o), "définition différente de celle adoptée : " + r);
-      exiger(u.sourceSignature === entree.signature, "sources différentes de celles adoptées : " + r);
+  const autorisations = new Map(), references = [];
+  for (const { entree: e, historique, selections } of resoudreSelection(proposition, perimetre, experiences)) {
+    for (const { unite: u, objet: o, reference: r } of selections) {
       if (u.mode === "legacy-review") {
-        exiger(historique, "nouvelle entrée sans dérogation historique : " + k);
         exiger(await verifierDocument(u.justification, revisionProposition) === true, "justification non vérifiée : " + r);
         const f = o.sourceClosure ? fermetures.get(reference(o.sourceClosure)) : null;
         // La fermeture adoptée ne suffit pas : le rapprochement avec la source
@@ -75,14 +109,10 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
           sourceRevision: perimetre.sourceRevision, entry: { kind: e.kind, id: e.id }, allowedTargets: historique.allowedTargets,
           sourcePaths: [...new Set([...historique.sources.map(s => s.path), ...(f?.adoption?.status === "adopted" ? f.paths || [] : [])])] });
       }
-      for (const s of sourcesObjet(o)) sourcesPubliees.add(cleSource(s));
       references.push(u.experience);
     }
-    const exclusions = new Set();
     for (const x of e.exclusions) {
       const s = cleSource(x.source);
-      exiger(!exclusions.has(s) && !sourcesPubliees.has(s), "exclusion dupliquée ou déjà publiée : " + s);
-      exclusions.add(s);
       exiger(await verifierDocument(x.review.source, x.review.revision) === true, "revue d'exclusion non vérifiée : " + s);
     }
   }

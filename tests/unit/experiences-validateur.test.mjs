@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { verifierExperiences } from "../../scripts/check-experiences.mjs";
+import { verifierExperiences, construirePublicationExperiences } from "../../scripts/check-experiences.mjs";
+import { empreinteDefinitionExperience } from "../../scripts/lib/experiences-export.mjs";
+import { creerLecteurSources, preparerSources } from "../../scripts/lib/experiences-sources.mjs";
 import { verifierCouverture } from "../preuves-referentiel.mjs";
 
 const couverture = verifierCouverture("tests/unit/experiences-validateur.test.mjs");
@@ -35,6 +37,70 @@ async function espace(t, objet = base, unites = [unite]) {
   return { cwd, ecrire, rapport };
 }
 const contient = (r, regle) => assert.ok(r.issues.some(i => i.rule === regle), JSON.stringify(r));
+
+const cheminManifeste = "experiences/publication.json";
+const revisionPublique = "a".repeat(40);
+const proposition = () => ({ formatVersion: 1, sourceRevision: revisionPublique,
+  adoption: { status: "proposed", source: document("Source") }, entries: [] });
+const annexe = () => ({ formatVersion: 1, specificationVersion: "1.0.1", sourceRevision: revisionPublique,
+  entries: [{ kind: "fiche", id: "test", discipline: "maths", version: "1.0.0",
+    sources: [{ path: source.path, sha256LF: "b".repeat(64) }], allowedTargets: base.targets }] });
+
+function initialiserHistorique(cwd) {
+  const git = (...args) => execFileSync("git", ["-c", "core.autocrlf=false", "-c", "user.name=Fixture",
+    "-c", "user.email=fixture@example.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" });
+  git("init", "-b", "main");
+  git("add", "."); git("commit", "-m", "Fixture");
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  return git("rev-parse", "HEAD").trim();
+}
+
+test("F-PUBLICATION-ERROR", async t => {
+  const { cwd, ecrire, rapport } = await espace(t);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  for (const m of ["{", null, { ...proposition(), allowDraft: true }]) {
+    await ecrire(cheminManifeste, m);
+    const r = await rapport();
+    assert.equal(r.verdict, "ERROR");
+    contient(r, "S6-PUBLICATION");
+    assert.ok(r.issues.some(i => i.location === cheminManifeste && i.severity === "ERROR"));
+    await assert.rejects(construirePublicationExperiences(cwd), /S6-PUBLICATION/);
+  }
+});
+
+test("F-PUBLICATION-PREUVE-ERROR", async t => {
+  const { cwd, ecrire, rapport } = await espace(t);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  const revision = initialiserHistorique(cwd), m = proposition();
+  m.adoption = { ...m.adoption, status: "adopted", revision };
+  await ecrire(cheminManifeste, m);
+  const r = await rapport();
+  assert.equal(r.verdict, "ERROR");
+  contient(r, "S6-PUBLICATION");
+  await assert.rejects(construirePublicationExperiences(cwd), /S6-PUBLICATION/);
+});
+
+test("publication S6 : absence et proposition conforme ne produisent aucun index", async t => {
+  const objet = { ...base, status: "review", provenance: { ...base.provenance, type: "legacy-v0",
+    migration: { slug: "test", revision: revisionPublique, sourcePaths: [source.path] } } };
+  const { cwd, ecrire, rapport } = await espace(t, objet);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  initialiserHistorique(cwd);
+  assert.equal(await construirePublicationExperiences(cwd), null);
+  const entree = { objet };
+  await preparerSources(entree, creerLecteurSources(cwd), () => assert.fail("Source de fixture invalide"));
+  const m = proposition();
+  m.entries.push({ kind: "fiche", id: "test", exclusions: [], units: [{ experience: { id: objet.id, version: objet.version },
+    mode: "legacy-review", definitionSha256: empreinteDefinitionExperience(objet), sourceSignature: entree.signature, justification: document("Source") }] });
+  await ecrire(cheminManifeste, m);
+  const r = await rapport();
+  assert.equal(r.errors, 0, JSON.stringify(r));
+  assert.equal(await construirePublicationExperiences(cwd), null);
+  m.entries[0].units[0].experience.version++;
+  await ecrire(cheminManifeste, m);
+  contient(await rapport(), "S6-PUBLICATION");
+  await assert.rejects(construirePublicationExperiences(cwd), /unité absente ou obsolète/);
+});
 
 test("F-CORE-VALID", async t => {
   const { rapport } = await espace(t);

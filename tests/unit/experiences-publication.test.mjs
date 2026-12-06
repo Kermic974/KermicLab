@@ -121,9 +121,9 @@ test("publication S6 : revue d'exclusion archivée et inventaire complet restent
 test("publication S6 : une définition ou une signature modifiée à version identique ne bénéficie pas de l'adoption", async () => {
   const x = contexte(), y = contexte();
   x.experiences.values().next().value.objet.label = "Ressource modifiée";
-  await assert.rejects(controlerPublicationExperiences(x), /définition différente de celle adoptée/);
+  await assert.rejects(controlerPublicationExperiences(x), /définition différente de celle du manifeste/);
   y.experiences.values().next().value.signature = "d".repeat(64);
-  await assert.rejects(controlerPublicationExperiences(y), /sources différentes de celles adoptées/);
+  await assert.rejects(controlerPublicationExperiences(y), /sources différentes de celles du manifeste/);
 });
 
 test("publication S6 : les empreintes, références et exclusions du manifeste courant ne remplacent pas la proposition", async () => {

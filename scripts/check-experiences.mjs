@@ -9,6 +9,8 @@ import { lireHistorique } from "./lib/referentiel-historique.mjs";
 import { creerLecteurSources, preparerSources } from "./lib/experiences-sources.mjs";
 import { creerFermeturesDepot } from "./lib/experiences-fermetures-depot.mjs";
 import { creerProfilsDepot } from "./lib/experiences-profils.mjs";
+import { cheminsPublication, lireManifestePublication, controlerPublicationDepot } from "./lib/experiences-publication-depot.mjs";
+import { serialiserIndexExperiences } from "./lib/experiences-export.mjs";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 async function* fichiersJson(dossier) {
@@ -25,22 +27,34 @@ async function* fichiersJson(dossier) {
   }
 }
 
-export async function verifierExperiences(cwd = process.cwd(), options = {}) {
+async function analyserExperiences(cwd, options, verifierSansManifeste) {
   const issues = [];
   const entrees = [];
   const signaler = (e, rule, message, severity = "ERROR", pointer = "") =>
     issues.push({ rule, severity, message, location: e.location + pointer });
+  const lieuPublication = { location: cheminsPublication.manifeste };
+  let manifeste;
+  try { manifeste = await lireManifestePublication(cwd); }
+  catch { signaler(lieuPublication, "S6-PUBLICATION", "Manifeste JSON illisible ou fichier non régulier."); }
+  if (manifeste === undefined && !verifierSansManifeste)
+    return { rapport: rapportExperiences(issues, 0), index: null };
+
+  const cibles = new Map(), fermetures = new Map();
   const schemas = await chargerSchemasExperiences();
   const lecteurDe = options.lecteurDe || ((revision) => creerLecteurSources(cwd, revision, options.adaptateurs));
   const lecteur = lecteurDe(null);
   try { await creerProfilsDepot(cwd).verifierToutes(); }
   catch { signaler({ location: "experiences/profils.json" }, "S6-SOURCE", "Registre, implémentation ou historique des profils préparés invalide."); }
   try {
-    const fermetures = await creerFermeturesDepot(cwd).verifierToutes((ref, revisionPreuve) =>
+    const fermees = await creerFermeturesDepot(cwd).verifierToutes((ref, revisionPreuve) =>
       (revisionPreuve ? lecteurDe(revisionPreuve) : lecteur).document(ref));
-    for (const f of fermetures) if (f.adoption.status !== "adopted")
-      signaler({ location: "experiences/fermetures-sources.json#" + f.reference.id + "@" + f.reference.version }, "S6-EVIDENCE-REVIEW",
+    for (const f of fermees) {
+      const cle = f.reference.id + "@" + f.reference.version;
+      fermetures.set(cle, f);
+      if (f.adoption.status !== "adopted")
+        signaler({ location: "experiences/fermetures-sources.json#" + cle }, "S6-EVIDENCE-REVIEW",
         "Fermeture préparée proposée : adoption humaine encore requise avant publication.", "WARNING");
+    }
   } catch { signaler({ location: "experiences/fermetures-sources.json" }, "S6-SOURCE", "Registre, archive, graphe de dépendances ou code courant de fermeture invalide."); }
   try {
     for await (const path of fichiersJson(join(cwd, "experiences/objets"))) {
@@ -59,7 +73,6 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
     }
   } catch { signaler({ location: "experiences/objets" }, "S6-JSON", "Corpus d’expériences illisible."); }
   if (entrees.length) {
-    const cibles = new Map();
     const schemasS4 = await chargerSchemasReferentiel();
     try {
       const chemins = [];
@@ -95,6 +108,22 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
     } catch { historique = null; signaler({ location: "experiences/objets" }, "S6-HISTORY", "Historique complet des objets et sources requis."); }
     verifierIntegriteExperiences(entrees, cibles, historique, signaler);
   }
+  let index = null;
+  if (manifeste !== undefined) {
+    try {
+      index = await controlerPublicationDepot(cwd, { manifeste, cibles, fermetures,
+        experiences: new Map(entrees.map(e => [e.objet.id, e])),
+        rapportCorpus: rapportExperiences(issues, entrees.length) });
+    } catch (e) {
+      const message = /^(?:Manifeste S6|Publication S6|Couverture S6 du pilote|Compatibilité S6|Assemblage S6 du cercle) :/.test(e?.message)
+        ? e.message : "Annexe, manifeste ou preuve Git de publication non vérifié.";
+      signaler(lieuPublication, "S6-PUBLICATION", message);
+    }
+  }
+  return { rapport: rapportExperiences(issues, entrees.length), index };
+}
+
+function rapportExperiences(issues, objects) {
   const champs = ["location", "rule", "severity", "message"];
   const uniques = [...new Map(issues.map(i => [JSON.stringify(i), i])).values()];
   uniques.sort((a, b) => {
@@ -103,7 +132,20 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
   });
   const errors = uniques.filter(i => i.severity === "ERROR").length;
   const warnings = uniques.length - errors;
-  return { specificationVersion: "1.0.0", verdict: errors ? "ERROR" : warnings ? "WARNING" : "PASS", errors, warnings, objects: entrees.length, issues: uniques };
+  return { specificationVersion: "1.0.0", verdict: errors ? "ERROR" : warnings ? "WARNING" : "PASS", errors, warnings, objects, issues: uniques };
+}
+
+export async function verifierExperiences(cwd = process.cwd(), options = {}) {
+  return (await analyserExperiences(cwd, options, true)).rapport;
+}
+
+export async function construirePublicationExperiences(cwd) {
+  const { rapport, index } = await analyserExperiences(cwd, {}, false);
+  if (rapport.errors) {
+    const details = rapport.issues.filter(i => i.severity === "ERROR").map(i => i.rule + " " + i.location + " — " + i.message);
+    throw new Error("Publication S6 refusée.\n" + details.join("\n"));
+  }
+  return index === null ? null : serialiserIndexExperiences(index);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
