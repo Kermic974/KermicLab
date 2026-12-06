@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "f73c5431-b001-41d1-ab22-3eec816ab033",
-  "empreinte": "412724868c2df33c1189c5bae0311b5213bdc5ff6356e7784559d18ee3ad2bae",
+  "version": "31513fbc-0db5-4b4f-80de-8ef44fa4b92e",
+  "empreinte": "986f038788ade849db1b49b6eae5f0846716e18840347083bae65defeaf0bd60",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -20,7 +20,7 @@
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "ac7b0ba860fff3eb30b04b79af843e8ace27eb0ff91797ca6bef8e4215eb6196"
+   "sha256": "69110e35cc37d7b1dfce48661935d1b06a3e589ae1dc174a1ed3ca9302b062b7"
   }
  },
  "ressources": [
@@ -706,7 +706,7 @@
    "chemin": "/maquette-parcours/famille",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/famille/index.html",
-   "sha256": "b3a9d18311f1727cfd2f63cdfbf06e184105460380b0d1869abcf8a4adac3b53"
+   "sha256": "a1c221c47eef65cea9005f949cace311a1325bf45ab6d912dd56ab7280fbfdd9"
   },
   {
    "chemin": "/maquette-parcours/enseigner",
@@ -772,13 +772,13 @@
    "chemin": "/maquette-parcours/agenda",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda/index.html",
-   "sha256": "43937299ec0ba0c1bde969225d1890a8596e96ef2d2d43a07fd9a59e63292ed6"
+   "sha256": "1c6949c0efeef17777b87cade454b5c90b4ee26b36ec3de4cce618c362f66b0b"
   },
   {
    "chemin": "/maquette-parcours/bureau",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/bureau/index.html",
-   "sha256": "020d643de1442532174fb6f8fb11e02571a0a325f25ee0c70f434a0ab80b84e3"
+   "sha256": "fa39bc8664c949a5525ce0c48c9b35f1af312091a602f60309fd5f87b6ec281f"
   },
   {
    "chemin": "/maquette-parcours/atelier",
@@ -934,7 +934,7 @@
    "chemin": "/maquette-parcours/agenda.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda.css",
-   "sha256": "bcb84da23372f371763036279e2c0a507434985193137de45e0bafda6a53be4c"
+   "sha256": "e0179dfff620c10690a9f450d4d6c61921abd910c8e30f2ef03c89749cd4908b"
   },
   {
    "chemin": "/maquette-parcours/programme-3e",
@@ -1036,7 +1036,7 @@
    "chemin": "/maquette-parcours/famille-connexion.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/famille-connexion.js",
-   "sha256": "28370f2c5dfdb298e3e53b6a2004a99f5d888dc43835683bb1d2b6043370ee51"
+   "sha256": "243d2544d7715ce93ad0d0c5747b01c629d7ca08dbba9183a20d4d34586789ed"
   },
   {
    "chemin": "/maquette-parcours/famille.js",
@@ -1492,7 +1492,7 @@
    "chemin": "/maquette-parcours/bureau-connexion.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/bureau-connexion.js",
-   "sha256": "3955fed395aa37680ee5d4a3ac300b8a76a354f05a4a21d35409179ab8c60814"
+   "sha256": "6f70c12f66834fa10fc3de2a322f9219c1a46534852669c0aee7faa961ea5520"
   },
   {
    "chemin": "/maquette-parcours/bureau-module.js",
@@ -1516,7 +1516,7 @@
    "chemin": "/maquette-parcours/agenda-module.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda-module.js",
-   "sha256": "d3e97ef6cfa28d8ca0d7c9b1c2617bed8e27f7adc62e7756b2fcf3fbf88e62d6"
+   "sha256": "ca7ea5c5cf0b56f62088851faf16d385f18da450db1dc5662456d10787a73b9c"
   },
   {
    "chemin": "/maquette-parcours/coach-agenda.js",

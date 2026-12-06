@@ -285,10 +285,11 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
  const demoKinds={tout:"Toute l’activité",ecole:"Présentiel",personnel:"Maison",famille:"Suivi parental"};
  const demoPref=()=> layerStorage()+":demo-eloi";
  let demoEnabled=true,demoView="tout";
+ let openDemoWork=false;
  try{const x=JSON.parse(sessionStorage.getItem(demoPref()));if(x){demoEnabled=x.visible!==false;demoView=Object.hasOwn(demoKinds,x.vue)?x.vue:"tout";}}catch{}
 
  const frenchDate=d=>new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(d+"T12:00:00Z"));
- const sourceLabel=e=>'<span class="ag-layer-label" data-ag-source="'+layer(e)+'">'+layers[layer(e)][0]+'</span>'+(e.demo?'<span class="ag-demo-chip">Démo</span>':"");
+ const sourceLabel=e=>'<span class="ag-layer-label" data-ag-source="'+layer(e)+'">'+layers[layer(e)][0]+'</span>'+(e.demo?'<span class="ag-demo-chip">Démo'+(e.parentWork?' · Travail parental':'')+'</span>':"");
  const sourceAttr=e=>' data-ag-source="'+layer(e)+'"'+(e.demo?' data-ag-demo="true"':"");
  const categories={parcours:"Parcours",atelier:"Atelier",devoir:"Devoir",revision:"Révision",autre:"Autre"};
  const weekdays=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
@@ -660,9 +661,20 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
  function journalToolbar(){
   if(!connected)return "";
   const s=model().layers?.journalLayer;
+  const sourceNotice=s?.actif&&model().layers?.eloiDemo?.simulation?'<aside class="ag-journal-sources"><strong>Deux chronologies séparées</strong><p>Le journal affiche l’heure du clic et le temps mesuré ici. Les dates antidatées décrivent les séances saisies et les travaux du scénario, pas des clics enregistrés dans le passé.</p>'+action("ag-demo-recent","Voir la dernière semaine Démo",model().layers.eloiDemo.last)+'</aside>':"";
   const buttons=!s?action("ag-journal-refresh","Réessayer"):s.actif?action("ag-journal-refresh","Actualiser")+action("ag-journal-ask","Options de suppression"):action("ag-journal-on","Activer le journal");
   const confirm=journalAsk&&s?.actif?'<div role="group" aria-label="Effacer le journal"><p>Effacer l’activité mesurée ne supprime ni les travaux, ni les résultats, ni les créneaux.</p>'+action("ag-journal-erase","Effacer l’historique")+action("ag-journal-off","Désactiver et effacer")+action("ag-journal-cancel","Annuler")+'</div>':"";
-  return '<details class="ag-journal"'+(journalOpen?' open':'')+'><summary id="ag-journal-summary">Journal d’activité privé · '+(!s?"indisponible":s.actif?"activé":"désactivé")+'</summary><p class="mini">Facultatif. Mesure uniquement les périodes d’utilisation dans l’onglet actif, après interaction, avec pause en arrière-plan ou après une minute d’inactivité. Aucun message ni texte saisi n’est conservé. Les 90 derniers jours sont visibles par ce compte uniquement.</p>'+(journalError?'<p role="status">'+esc(journalError)+'</p>':"")+'<div class="ag-journal-actions">'+buttons+'</div>'+confirm+'</details>';
+  return '<details class="ag-journal"'+(journalOpen?' open':'')+'><summary id="ag-journal-summary">Journal d’activité privé · '+(!s?"indisponible":s.actif?"activé":"désactivé")+'</summary><p class="mini">Facultatif. Mesure uniquement les périodes d’utilisation dans l’onglet actif, après interaction, avec pause en arrière-plan ou après une minute d’inactivité. Aucun message ni texte saisi n’est conservé. Les 90 derniers jours sont visibles par ce compte uniquement.</p>'+(journalError?'<p role="status">'+esc(journalError)+'</p>':"")+'<div class="ag-journal-actions">'+buttons+'</div>'+confirm+sourceNotice+'</details>';
+ }
+ function eloiDemoWork(s){
+  const rows=s.parentWork||[];
+  if(!rows.length)return "";
+  const periods=[["Semaine scolaire",false],["Vacances scolaires",true]];
+  return '<details class="ag-demo-work"'+(openDemoWork?' open':'')+'><summary>Travaux donnés par les parents · '+rows.length+' repères Démo</summary><p class="mini">Une pratique courte pendant les semaines de cours, plus d’autonomie pendant les vacances. Les travaux réellement attribués s’affichent à part dans les échéances.</p>'+periods.map(([label,holiday])=>{
+   const subset=rows.filter(e=>!!e.hol===holiday);
+   if(!subset.length)return "";
+   return '<section><h4>'+label+'</h4><ul>'+subset.map(e=>'<li><strong>'+esc(e.title)+'</strong><span>'+esc(frenchDate(e.day)+" · "+e.time+" · "+e.duration+" min · "+(e.done?"Fait (simulé)":"À venir (démo)"))+'</span><p>'+esc(e.detail)+'</p>'+action("ag-demo-work-date","Voir dans l’agenda",e.day)+'</li>').join("")+'</ul></section>';
+  }).join("")+'</details>';
  }
  function eloiDemoPanel(){
   const s=model().layers?.eloiDemo;if(!s?.simulation)return "";
@@ -672,7 +684,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   return '<aside class="ag-demo" aria-label="Historique de démonstration"><div class="ag-demo-head"><div><span class="ag-demo-kicker">DÉMO · HISTORIQUE SIMULÉ</span><h3>La rentrée d’Éloi et le suivi de ses parents</h3><p class="mini">'+esc(s.acteur)+' · du '+esc(frenchDate(s.debut))+' au '+esc(frenchDate(s.fin))+' · heure de La Réunion</p></div><div class="ag-demo-actions">'+
    '<button type="button" class="secondary" data-action="ag-demo-toggle" aria-pressed="'+demoEnabled+'">Afficher la démo</button>'+
    (demoEnabled&&s.last?action("ag-demo-recent","Voir la dernière semaine",s.last):"")+'</div></div>'+
-   (demoEnabled?'<div class="ag-demo-stats" aria-label="Totaux du scénario">'+stats+'</div><div class="ag-demo-filters" role="group" aria-label="Filtrer l’historique Démo">'+filter+'</div>':"")+
+   (demoEnabled?'<div class="ag-demo-stats" aria-label="Totaux du scénario">'+stats+'</div><div class="ag-demo-filters" role="group" aria-label="Filtrer l’historique Démo">'+filter+'</div>'+eloiDemoWork(s):"")+
    '<p class="mini">Les créneaux, bilans et travaux de cet historique sont fictifs. Ils ne modifient ni les devoirs, ni les notes, ni le journal privé.</p></aside>';
  }
  function visibleUpcoming(items,today){
@@ -735,6 +747,10 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
  async function click(e){
   if(busy)return;
   const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.action==="ag-demo-work-date"&&calendar.day(b.dataset.val)){
+   anchor=b.dataset.val;view="jour";filter="all";demoEnabled=true;demoView="famille";enabled.add("famille");
+   initialList=false;resetBoard();detailPage=0;openedEvent="";render();focus("ag-period-label");return;
+  }
   if(model().layers?.eloiDemo?.simulation&&(b.dataset.action==="ag-demo-toggle"||b.dataset.action==="ag-demo-recent"||Object.hasOwn(demoKinds,b.dataset.agDemoView))){
    const id=b.dataset.agDemoView;
    if(b.dataset.action==="ag-demo-recent"&&calendar.day(b.dataset.val)){
@@ -898,7 +914,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const ok=await persistAgenda();
   if(ok){
    const box=model().layers;
-   if(done&&!old?.done&&box?.journalLayer?.actif)try{box.journalLayer=await box.noteDone(actual*60);render();}catch{say("Séance enregistrée, mais pas le pointage dans le journal.");focus("ag-reference");return;}
+   if(done&&!old?.done&&box?.journalLayer?.actif)try{box.journalLayer=await box.noteDone(actual*60);}catch{say("Séance enregistrée, mais pas le pointage dans le journal.");focus("ag-reference");return;}
    focus("ag-reference");say("Séance enregistrée dans Mon Agenda.");
   }
   else{
@@ -908,7 +924,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   }
 
  }
- out.addEventListener("toggle",e=>{if(e.target.matches?.(".ag-journal"))journalOpen=e.target.open;},true);
+ out.addEventListener("toggle",e=>{if(e.target.matches?.(".ag-journal"))journalOpen=e.target.open;else if(e.target.matches?.(".ag-demo-work"))openDemoWork=e.target.open;},true);
  out.addEventListener("click",click);out.addEventListener("change",change);out.addEventListener("input",e=>{if(["schedule-date","schedule-time","schedule-duration"].includes(e.target.id))refreshPlanCoach();});out.addEventListener("submit",submit);
  return {render,reset(){view=startingView();anchor=todayDate();edit=null;filter="all";boardFocus="all";resetBoard();remove=null;restored=null;markDone=false;saveIssue="";initialList=true;detailPage=latePage=unknownPage=0;seek=null;}};
 }
@@ -1612,10 +1628,10 @@ const agendaItems=(withDone=false)=>{
   done:b.notions.length>0&&b.notions.every(id=>b.phase==="valider"?(notes.get(id)?.meilleur??-1)>=programme.seuil:notes.get(id)?.prepare===1),i:"p-"+b.id
  }));
  const extra=state.layers||{};
- const demo=extra.eloiDemo?.simulation&&Array.isArray(extra.eloiDemo.events)?extra.eloiDemo.events.map(e=>({
-  id:e.id,kind:"trace",calque:e.group,day:e.day,hour:e.time,duration:e.duration,title:e.title,
+ const demo=extra.eloiDemo?.simulation&&Array.isArray(extra.eloiDemo.events)?[...extra.eloiDemo.events,...(extra.eloiDemo.parentWork||[])].map(e=>({
+  id:e.id,kind:e.parentWork&&!e.done?"prevision":"trace",calque:e.group,day:e.day,hour:e.time,duration:e.basedOn?null:e.duration,title:e.title,
   detail:[e.type==="Présentiel"?"Cours avec le professeur (présentiel)":e.group==="personnel"?e.type+" à la maison":e.type,e.subject,e.detail].filter(Boolean).join(" · ")+" · "+e.duration+" min",
-  notion:e.notion,done:true,demo:true
+  notion:e.notion,done:e.parentWork?e.done:true,demo:true,parentWork:e.parentWork===true
  })):[]; const overlays=withDone?[...demo,...agOverlay.school(extra.schoolLayer),...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
  return [...personal,...homework,...communes,...overlays].sort((a,b)=>(a.day||"9999").localeCompare(b.day||"9999")||a.hour.localeCompare(b.hour)||a.title.localeCompare(b.title));
 };

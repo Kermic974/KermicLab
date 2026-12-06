@@ -1708,6 +1708,44 @@ function buildEloiDemo({days,school,catalogue,until="2026-12-06",now=Date.now()}
  const events=[...classes,...work,...parents].sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.id.localeCompare(b.id));
  return {debut,fin,events,coverage:{courses:classes.length,home:work.length,follow:parents.length,days:uniqueDays.length,weeks:weekList.length}};
 }
+function planningsFamilleDemo({scenario,days,calendar,now=Date.now()}){
+ const targetDay=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(now));
+ const monthSessions=new Map();
+ for(const event of scenario.events){
+  if(event.group!=="personnel"||!event.notion||event.type!=="Devoir")continue;
+  const key=event.ref;
+  if(!monthSessions.has(key))monthSessions.set(key,event);
+ }
+ const results=[],parents=["Nadia","Thomas"],schoolDates=new Set(days);
+ function row(day,time,duration,title,goal,parentsIn,notion,hol=false){
+  const starts=Date.parse(day+"T"+time+":00+04:00"),done=starts+duration*60000<=now;
+  const type=hol?"Travail parental · vacances":"Travail parental · semaine scolaire";
+  const authors=parentsIn.join(" et "),level=done?(notion?"Repère de progression : méthode expliquée":"Repère de progression : activité relue"):"À faire, sans obligation de note";
+  const eleve="Éloi", id="eloi-demo-travail-parent-"+day;
+  results.push({id,day,time,duration,group:"famille",type,title,detail:authors+" propose"+(parentsIn.length>1?"nt":"")+" : "+goal+". "+level+".",actors:[...parentsIn,eleve],notion,done,parentWork:true,hol});
+ }
+ for(const [i,[w,r]] of [...monthSessions.entries()].entries()){
+  row(r.day,r.time,r.duration,"Travail donné · "+r.title.replace(/^Devoir · /,""),
+   "reprendre le dernier cours, expliquer une méthode puis choisir un exercice à vérifier", [parents[i%2]],r.notion,false);
+  results.at(-1).ref=w;results.at(-1).basedOn=r.id;
+ }
+ for(const [day,time,title,goal,authors,notion] of [
+  ["2026-10-14","10:10","Vacances · Mesurer et partager à parts égales","partager une recette simple, puis noter deux fractions équivalentes",["Nadia"],"fractions"],
+  ["2026-10-21","10:20","Vacances · Deux sources, une idée","comparer le manuel et une ressource déjà revue ensemble, puis expliquer une idée à l’oral",["Thomas"],""],
+  ["2026-12-23","10:15","Vacances · Un menu et ses proportions","ajuster une petite recette et expliquer le calcul sans refaire une série d’exercices",["Nadia"],"fractions"],
+  ["2027-01-06","10:20","Vacances · Carnet d’observation","décrire une observation en trois phrases et distinguer ce qui est observé de ce qui est supposé",["Thomas"],""],
+  ["2027-01-20","10:15","Vacances · Point sur les acquis","choisir une notion à revoir et expliquer un exemple à ses parents, sans correction à sa place",["Nadia","Thomas"],"fractions"]
+ ]){
+  const within=calendar.vacances.some(v=>day>=v.debut&&(!v.reprise||day<v.reprise));
+  if(!within||schoolDates.has(day))continue;
+  row(day,time,15,title,goal,authors,notion,true);
+ }
+ for(const [day,authors] of [["2026-12-10",["Thomas"]],["2026-12-17",["Nadia"]]]){
+  if(schoolDates.has(day)&&day>targetDay)row(day,"19:15",15,"Travail donné · Bilan après les cours",
+   "faire un exercice court sur les fractions puis expliquer comment reconnaître deux fractions égales",authors,"fractions");
+ }
+ return results.sort((a,b)=>a.day.localeCompare(b.day));
+}
 async function overlayEloiDemo(env,key){
  const child="enfant-foyer-elo",lead="parent-foyer-a",second="parent-foyer-b";
  const reply=(data,status=200)=>Response.json(data,{status,headers:{...EE,"cache-control":"private, no-store"}});
@@ -1723,9 +1761,10 @@ async function overlayEloiDemo(env,key){
   const plan=await overlaySchool(env,child);
   if(!plan.ok)return reply({erreur:"scenario-demo-indisponible"},503);
   const scenario=buildEloiDemo({days:classPlanningSchoolDays,school:await plan.json(),catalogue:await overlayCatalogue(),until:local});
+  const parentWork=planningsFamilleDemo({scenario,days:classPlanningSchoolDays,calendar:CALENDRIER_REUNION_2026_2027}).filter(e=>e.actors.includes(who));
   const events=scenario.events.filter(e=>e.actors.includes(who));
   const stats=Object.fromEntries(["ecole","personnel","famille"].map(layer=>{const entries=events.filter(e=>e.group===layer);return [layer,{n:entries.length,minutes:entries.reduce((a,e)=>a+e.duration,0)}];}));
-  return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,last:events.at(-1)?.day});
+  return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,parentWork,last:events.at(-1)?.day});
  }catch{return reply({erreur:"scenario-demo-indisponible"},503);}
 }
 async function personaApiResponse(request,env,ctx,url,key,endpoint){

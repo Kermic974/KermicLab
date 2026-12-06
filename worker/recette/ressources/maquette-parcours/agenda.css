@@ -276,3 +276,10 @@ body[data-module=agenda] .ag-hero-actions .ag-cta-light{color:#fff}
 .ag-cal-event[data-ag-demo=true] .ag-demo-chip{margin-inline:0 .25rem}
 .ag-event[data-ag-demo=true],.ag-kanban-card[data-ag-demo=true]{background-image:linear-gradient(90deg,rgba(236,226,255,.35),transparent 9rem)}
 .ag-event[data-ag-demo=true] .ag-event-in{min-width:0}
+
+.ag-demo-work{margin-block:.65rem .45rem;border:1px solid #d5caed;border-radius:.85rem;padding:.55rem .7rem;background:#fff}
+.ag-demo-work summary{min-height:36px;font-weight:750;cursor:pointer;padding-top:.32rem}
+.ag-demo-work section{margin:.5rem 0}.ag-demo-work h4{margin:.2rem 0}.ag-demo-work ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem}
+.ag-demo-work li{padding:.65rem;border:1px solid #e6dbf3;border-radius:.55rem}
+.ag-demo-work li strong,.ag-demo-work li span{display:block}.ag-demo-work li span{font-size:.77rem;margin:.28rem 0}.ag-demo-work li p{font-size:.82rem}
+.ag-journal-sources{margin-top:.55rem;padding:.5rem .65rem;background:white;border-radius:.5rem}
