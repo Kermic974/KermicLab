@@ -24,6 +24,8 @@ Le code de sortie est 0 pour PASS/WARNING, 1 pour ERROR et 2 pour une invocation
 
 Les définitions commencent en draft, sans extension implicite de la dérogation historique S6. Un changement de définition, source ou méthode exige une version supérieure. Les références d'expérience, cible et relation de contribution sont exactes. La dépréciation n'empêche pas l'audit d'une révision historique disponible. Une définition active ne contourne pas une dépréciation courante ; une publication avec une expérience review exige une autorisation S6 explicite et qualifiée.
 
+Le validateur vérifie cette autorisation dans l'index S6 issu du contrôle de publication. Il compare l'identifiant et la version de l'expérience. Pour une définition archivée, il vérifie les preuves dans sa révision Git. Une proposition de manifeste ne fournit aucune autorisation.
+
 ## Suite et limites
 
 Les [premières définitions candidates S7-C](../docs/evaluation/gabarit-pilote-s7.md) couvrent 51 des 56 exercices du gabarit dans les sept fiches JSON du pilote. Leurs références S4, S6 et méthodes V1 sont exactes. Les cinq exercices sans cible diagnostique adaptée restent ouverts. Ces premières révisions suivent le statut `draft` exigé par S7-01, avant revue et activation.

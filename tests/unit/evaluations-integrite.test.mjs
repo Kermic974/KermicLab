@@ -35,6 +35,18 @@ test("S7-03 : cible exacte de MicroSkill ; Notion, cible implicite, périmée ou
   ]) { const b = copieEvaluation(); modifier(b); assert.ok(erreur(await verifier(b, undefined, t.name), "S7-03")); }
 });
 
+test("S7 : une expérience en revue exige son autorisation de publication S6 à la version exacte", async () => {
+  const b = copieEvaluation();
+  b.experience.status = "review";
+  b.definition.status = "validated";
+  b.definition.review = { source: b.definition.provenance[0], day: "2026-11-24", version: b.definition.version };
+  const { id, version } = b.experience;
+  assert.ok(erreur(await verifier(b), "S7-02"));
+  assert.ok(erreur(await verifier(b, ctx => { ctx.disponibles = new Set([id + "@" + (version + 1)]); }), "S7-02"));
+  const autorise = await verifier(b, ctx => { ctx.disponibles = new Set([id + "@" + version]); });
+  assert.deepEqual(autorise.issues, []);
+});
+
 test("S7-04 : Skill directe justifiée et contribution qualifiée, sans poids ou score propagé", async t => {
   const b = copieEvaluation();
   const skill = { target: { id: "skill.maths.calcul", version: 1 }, relation: "direct" };
