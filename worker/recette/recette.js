@@ -1591,6 +1591,143 @@ async function overlayProgress(env,key){
   return [{id:x.id,origine:x.origine,titre:title,date:at,duree:Number.isInteger(x.duree_s)&&x.duree_s>0?x.duree_s:null,reussis:x.meilleur,total:x.total}];
  })});
 }
+function buildEloiDemo({days,school,catalogue,until="2026-12-06",now=Date.now()}){
+ const debut="2026-08-18",fin=until<"2026-12-06"?until:"2026-12-06";
+ const subjects={francais:"Français",anglais:"Anglais",espagnol:"Espagnol",emc:"EMC",musique:"Éducation musicale",histoire:"Histoire-géographie",technologie:"Technologie",svt:"SVT","physique-chimie":"Physique-chimie",eps:"EPS","arts-plastiques":"Arts plastiques",mathematiques:"Mathématiques"};
+ const timetable=[
+  [["08:00","francais"],["09:05","anglais"],["10:20","svt"],["11:25","technologie"],["13:05","histoire"],["14:10","eps"]],
+  [["08:00","histoire"],["09:05","francais"],["10:20","physique-chimie"],["11:25","anglais"],["13:05","arts-plastiques"],["14:10","musique"]],
+  [["08:00","anglais"],["09:05","francais"],["10:20","technologie"],["11:25","eps"]],
+  [["08:00","francais"],["09:05","histoire"],["10:20","physique-chimie"],["11:25","espagnol"],["13:05","eps"],["14:10","technologie"]],
+  [["08:00","svt"],["09:05","francais"],["10:20","histoire"],["11:25","espagnol"],["13:05","emc"],["14:10","anglais"]]
+ ];
+ const eps=["Relais : transmettre le témoin en mouvement","Endurance : tenir une allure régulière","Sports collectifs : se démarquer","Échauffement : construire sa routine","Équilibre et coordination"];
+ const arts=["Composer avec les contrastes","Images et points de vue","Dessiner un espace en profondeur","Matériaux et textures","Une image, plusieurs interprétations"];
+ const oral={anglais:["Décrire une routine et poser une question","Raconter une journée au passé","Comprendre et restituer un dialogue","Donner son avis sur une activité"],espagnol:["Se présenter et saluer","Parler de sa famille","Dire l’heure et parler de son emploi du temps","Décrire un lieu","Parler de ses goûts"]};
+ const docs=["Comparer deux explications et noter une différence","Relever l’auteur, la date et l’idée principale","Choisir un exemple fiable et l’expliquer avec ses mots","Préparer une question à poser au prochain cours","Réunir deux repères pour compléter la fiche"];
+ const notes=["Refait un exemple sans regarder le corrigé, puis note le point qui reste fragile.","Prépare deux exercices et vérifie la méthode, sans chercher à aller plus vite.","Compare sa démarche avec le cours et reformule la règle en deux phrases.","Relit les consignes, termine, puis prépare une question pour le professeur.","Consacre cinq minutes à retrouver de mémoire les repères clés."];
+ const kinds={cours:"Cours",evaluation:"Évaluation en classe",entrainement:"Exercices guidés",diagnostic:"Diagnostic de rentrée",revision:"Révision en classe",remediation:"Reprise accompagnée",bilan:"Bilan",projet:"Projet"};
+ const pool={};
+ for(const n of catalogue?.notions||[]){
+  if(n?.type!=="notion"||!n.classes?.includes("5e")||typeof n.id!=="string"||!n.titre)continue;
+  const s=n.matiere==="geographie"?"histoire":n.matiere;if(!Object.hasOwn(subjects,s))continue;
+  (pool[s]??=[]).push(n);
+ }
+ const uniqueDays=[...new Set(days)].filter(d=>d>=debut&&d<=fin).sort(),schoolSet=new Set(uniqueDays);
+ const schoolRows=(school?.classes||[]).filter(c=>c.nom?.startsWith("5e B")).flatMap(c=>c.events||[]);
+ const parse=s=>Number(s.slice(0,2))*60+Number(s.slice(3,5));
+ const clock=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+ const plus=(d,i)=>new Date(Date.parse(d+"T12:00:00Z")+i*86400000).toISOString().slice(0,10);
+ const dow=d=>(new Date(d+"T12:00:00Z").getUTCDay()+6)%7;
+ const monday=d=>plus(d,-dow(d));
+ const occurs=(d,h,n)=>Date.parse(d+"T"+h+":00+04:00")+n*60000<=now;
+ const classes=[],work=[],parents=[],seq={};
+ function record(list,day,time,duration,group,type,title,detail,actors,ref,notion=""){
+  if(day<debut||day>fin||!occurs(day,time,duration))return null;
+  const out={id:"eloi-demo-"+day+"-"+group+"-"+time+"-"+type.replaceAll(/[^a-z]/gi,"").toLowerCase(),day,time,duration,group,type,title,detail,actors,ref,...(notion?{notion}:{})};
+  list.push(out);return out;
+ }
+ function topic(s,pos){
+  const n=pool[s]?.[pos%pool[s].length];
+  if(oral[s])return [oral[s][pos%oral[s].length],n?.id||""];
+  if(n)return [n.titre,n.id];
+  return s==="eps"?[eps[pos%eps.length],""]:s==="arts-plastiques"?[arts[pos%arts.length],""]:[subjects[s],""];
+ }
+ const weekList=[...new Set(uniqueDays.map(monday))];
+ const weekly=new Map();
+ for(const [index,d] of uniqueDays.entries()){
+  const idx=dow(d),w=monday(d),week=weekList.indexOf(w),group=[];
+  const busy=[];
+  const matches=schoolRows.filter(e=>e.date===d).sort((a,b)=>a.heure.localeCompare(b.heure));
+  for(const [j,e] of matches.entries()){
+   const duration=Math.min(80,Math.max(30,Number(e.duree)||55));
+   const hh=idx===2&&parse(e.heure)>=13*60?clock(10*60+20+j*60):e.heure, a=parse(hh);
+   if(busy.some(([s,z])=>s<a+duration&&a<z))continue;
+   busy.push([a,a+duration]);
+   const n=e.notion&&pool.mathematiques?.find(x=>x.id===e.notion);
+   const item=record(classes,d,hh,duration,"ecole","Présentiel",e.titre,(kinds[e.type]||"Séance")+" · 5e B",["Éloi"],w,n?.id);
+   if(item){group.push(item);item.forecastId=e.id;item.subject="Mathématiques";}
+  }
+  for(const [slot,[h,s]] of timetable[idx].entries()){
+   const dur=s==="eps"&&idx!==2?75:50,a=parse(h);
+   if(busy.some(([start,end])=>start<a+dur&&a<end))continue;
+   const ord=seq[s]??0;seq[s]=ord+1;
+   const [label,n]=topic(s,Math.floor(ord/3));
+   const phase=ord%3;
+   const intro=phase===0?"Découverte guidée":phase===1?"Exercices et échanges":"Trace écrite et réinvestissement";
+   const detail=(s==="eps"?"Pratique encadrée":intro)+" · avec le professeur, salle de classe ou installations du collège";
+   const row=record(classes,d,h,dur,"ecole","Présentiel",subjects[s]+" · "+label,detail,["Éloi"],w,n);
+   if(row){row.subject=subjects[s];group.push(row);busy.push([a,a+dur]);}
+  }
+  const endOfSchool=Math.max(11*60+15,...busy.map(x=>x[1]));
+  const slotFor=Math.max(endOfSchool+45,idx===2?15*60+20:17*60+(idx===0?20:idx===3?5:15));
+  const linked=group.find(s=>s.subject==="Mathématiques")||group[(index+1)%group.length]||group[0];
+  const short=linked?.title?.split(" · ").at(-1)||"Relecture et organisation du cartable";
+  function home(time,dur,type,desc,which=linked){
+   const item=record(work,d,clock(time),dur,"personnel",type,type+" · "+(which?.title?.split(" · ").at(-1)||short),desc,["Éloi"],w,which?.notion);
+   if(item){item.subject=which?.subject;const x=weekly.get(w)||[];x.push(item);weekly.set(w,x);}
+   return item;
+  }
+  if(idx===0||idx===1||idx===3||idx===4){
+   const length=(idx===4?20:30)+5*((index+week)%3);
+   home(slotFor,length,"Devoir",notes[(index+week)%notes.length]);
+   if(idx===1&&week%2===0)home(slotFor+length+10,15+(week%3)*5,"Approfondissement","Un problème de transfert ou une nouvelle formulation, sans aide des parents.");
+   if(idx===3&&week%2===1){
+    const fromScience=group.find(s=>["SVT","Technologie","Physique-chimie","Histoire-géographie"].includes(s.subject));
+    home(slotFor+length+10,15+(week%3)*5,"Recherche",docs[week%docs.length]+" dans le manuel, au CDI ou via une ressource déjà indiquée.",fromScience||linked);
+   }
+  }
+  if(idx===2){
+   const search=group.find(s=>["Histoire-géographie","Technologie","SVT"].includes(s.subject));
+   home(slotFor,25+(week%3)*5,week%2===0?"Recherche":"Approfondissement",week%2===0?docs[week%docs.length]+" à partir des ressources du programme.":"Complète sa fiche, s’autoévalue et marque un point à revoir.",search||linked);
+  }
+ }
+ for(const [i,w] of weekList.entries()){
+  const wDays=uniqueDays.filter(d=>monday(d)===w), entries=weekly.get(w)||[];
+  const mid=wDays.find(d=>dow(d)===2)||wDays.find(d=>dow(d)===1)||wDays[0];
+  const thurs=wDays.find(d=>dow(d)===3)||wDays.at(-1),sunday=plus(w,6),shared=entries[0], late=entries.at(-1);
+  if(!mid||!thurs)continue;
+  const primary=i%2===0?"Nadia":"Thomas",secondary=primary==="Nadia"?"Thomas":"Nadia";
+  const homeEnd=d=>Math.max(16*60+30,...entries.filter(x=>x.day===d).map(x=>parse(x.time)+x.duration));
+  const t1=Math.max(17*60+20,homeEnd(mid)+15);
+  record(parents,mid,clock(t1),12+(i%3)*3,"famille","Appui avec Éloi",primary+" et Éloi · point de mi-semaine",
+   (shared?"Repartent de « "+shared.title.split(" · ").at(-1)+" ». ":"")+"Le parent demande à Éloi d’expliquer sa méthode et l’aide à choisir une seule prochaine action.",[primary,"Éloi"],w,shared?.notion);
+  const t2=Math.max(18*60+25,homeEnd(thurs)+15,(thurs===mid?t1+30:0));
+  const t3=t2+20;
+  record(parents,thurs,clock(t2),12,"famille","Suivi parental",secondary+" · vérifie la charge et les échéances",
+   (late?"Relit avec attention le repère « "+late.title.split(" · ").at(-1)+" » et prépare la suite. ":"Relit les échéances et vérifie que la charge laisse assez de temps de pause. ")+"N’intervient pas dans les réponses.",[secondary],w,late?.notion);
+  record(parents,thurs,clock(t3),8,"famille","Relais entre parents",primary+" et "+secondary+" · relais de suivi",
+   "Même bilan de semaine : ce qui est acquis, le point à laisser à l’autonomie et le prochain créneau d’appui. Pas de message envoyé.",["Nadia","Thomas"],w);
+  if(schoolSet.has(plus(w,7))||sunday===fin){
+   const together=record(parents,sunday,"16:40",18,"famille","Bilan partagé","Éloi, Nadia et Thomas · bilan de la semaine",
+    "Éloi montre un travail dont il est fier, choisit une notion à revoir et se réserve deux créneaux. Ses parents vérifient que le temps de repos reste préservé.",["Éloi","Nadia","Thomas"],w,late?.notion);
+   if(together&&i%3===0)record(parents,sunday,"17:08",10,"famille","Relais entre parents","Nadia et Thomas · préparer la semaine qui suit",
+    "Répartissent les deux points de suivi à venir et laissent Éloi choisir l’ordre de ses révisions.",["Nadia","Thomas"],w);
+  }
+ }
+ const events=[...classes,...work,...parents].sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.id.localeCompare(b.id));
+ return {debut,fin,events,coverage:{courses:classes.length,home:work.length,follow:parents.length,days:uniqueDays.length,weeks:weekList.length}};
+}
+async function overlayEloiDemo(env,key){
+ const child="enfant-foyer-elo",lead="parent-foyer-a",second="parent-foyer-b";
+ const reply=(data,status=200)=>Response.json(data,{status,headers:{...EE,"cache-control":"private, no-store"}});
+ if(![child,lead,second].includes(key))return reply({erreur:"scenario-hors-perimetre"},403);
+ const known={ [child]:"e378f0b4-9681-4808-aabf-bd0e9d7b73ce",[lead]:"c9dd8ea3-909d-44ea-ae43-cc69b42a17b9",[second]:"19071998-b5aa-4719-a276-e451732fc487" };
+ if(Object.keys(known).some(a=>personas[a]?.id!==known[a]))return reply({erreur:"scenario-hors-perimetre"},403);
+ const who=key===lead?"Nadia":key===second?"Thomas":"Éloi";
+ try{
+  const owner=await env.DB.prepare("SELECT 1 AS ok FROM familles_liens WHERE enfant_id=? AND parent_id=? AND length(consentement_version)>0").bind(known[child],known[lead]).first();
+  const coparent=await env.DB.prepare("SELECT 1 AS ok FROM maquette_foyers_coparents WHERE enfant_id=? AND parent_reference=? AND parent_id=? AND length(consentement_version)>0").bind(known[child],known[lead],known[second]).first();
+  if(!owner||!coparent)return reply({erreur:"scenario-hors-perimetre"},403);
+  const local=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const plan=await overlaySchool(env,child);
+  if(!plan.ok)return reply({erreur:"scenario-demo-indisponible"},503);
+  const scenario=buildEloiDemo({days:classPlanningSchoolDays,school:await plan.json(),catalogue:await overlayCatalogue(),until:local});
+  const events=scenario.events.filter(e=>e.actors.includes(who));
+  const stats=Object.fromEntries(["ecole","personnel","famille"].map(layer=>{const entries=events.filter(e=>e.group===layer);return [layer,{n:entries.length,minutes:entries.reduce((a,e)=>a+e.duration,0)}];}));
+  return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,last:events.at(-1)?.day});
+ }catch{return reply({erreur:"scenario-demo-indisponible"},503);}
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -1602,7 +1739,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
   const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
   const classPlanningRead=pair==="GET /maquette/planning-classes";
-  const overlay=["GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
+  const overlay=["GET /maquette/agenda-demo-eloi","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
   const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
@@ -1639,6 +1776,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(feClassPath)return feClassSheet(env.DB,key,feClassPath[1]);
   if(classPlanningRead)return classPlanningStage(env,key);
   if(overlay){
+   if(endpoint==="/maquette/agenda-demo-eloi")return overlayEloiDemo(env,key);
    if(endpoint==="/maquette/calque-ecole")return overlaySchool(env,key);
    if(endpoint==="/maquette/progression-agenda")return overlayProgress(env,key);
    return overlayJournal(request,env.DB,personas[key].id,endpoint==="/maquette/journal-reglages");
