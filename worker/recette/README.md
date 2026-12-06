@@ -44,6 +44,8 @@ NODE_USE_ENV_PROXY=1 CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node wor
 NODE_USE_ENV_PROXY=1 CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/aligner-d1.mjs --appliquer  # alignement
 ```
 
+Avec `--structure preproduction` (ou `recette`), le script écrit `d1-structure.sql`. Ce fichier contient le schéma des objets propres à la recette (`maquette_*`), dans un ordre stable. Il est régénéré à chaque import : la migration additive d'un lot apparaît dans le diff de son commit.
+
 `aligner-d1.mjs` lit la D1 de préproduction par des `SELECT`. Il recrée ensuite la D1 de recette à l'identique, sans les sessions, et la remet au niveau des migrations du dépôt avec le suivi `d1_migrations`. La base de production est refusée en cible comme en source. L'alignement efface les données créées pendant une campagne de recette.
 
 ## Construire, vérifier, déployer

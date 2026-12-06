@@ -2,11 +2,15 @@
 // La préproduction n'est lue que par des SELECT ; seule la base de recette est écrite.
 //
 //   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/aligner-d1.mjs [--appliquer]
+//   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/aligner-d1.mjs --structure [preproduction|recette]
+//
+// --structure écrit worker/recette/d1-structure.sql : le schéma des objets propres à la recette (maquette_*),
+// dans un ordre stable, pour que chaque import montre sa migration additive dans Git. Aucune écriture dans D1.
 //
 // Sans --appliquer : comparaison seule. Avec --appliquer : la base de recette est vidée puis recréée à
 // l'identique de la préproduction, puis remise au niveau des migrations du dépôt (worker/migrations) avec
 // le suivi d1_migrations. Les données créées pendant une campagne de recette sont donc effacées.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const SOURCE = { nom: "kermiclab-lia-recette", id: "cfb5c241-1475-4459-a59e-05e1c7f73054" };
@@ -46,10 +50,10 @@ function clientD1({ jeton, compte, appel = fetch }) {
   };
 }
 
-async function lire(requete, base) {
-  const objets = await requete(base, `SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND ${systeme()} ORDER BY rowid`);
+async function lire(requete, base, { sansLignes = false } = {}) {
+  const objets = await requete(base, `SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND ${systeme()} ORDER BY rowid`);
   const lignes = {};
-  for (const t of objets.filter((o) => o.type === "table")) {
+  for (const t of sansLignes ? [] : objets.filter((o) => o.type === "table")) {
     lignes[t.name] = [];
     for (let decalage = 0; ; decalage += 500) {
       const lot = await requete(base, `SELECT * FROM "${t.name}" LIMIT 500 OFFSET ${decalage}`);
@@ -58,6 +62,22 @@ async function lire(requete, base) {
     }
   }
   return { objets, lignes };
+}
+
+/** Schéma des objets propres à la recette (tables maquette_* et leurs index, vues et déclencheurs), ordre stable. */
+export function structure(objets) {
+  const rang = { table: 0, index: 1, trigger: 2, view: 3 };
+  const propres = objets.filter((o) => /^maquette_/.test(o.tbl_name || o.name) || /^maquette_/.test(o.name))
+    .sort((a, b) => (a.tbl_name || a.name).localeCompare(b.tbl_name || b.name) || rang[a.type] - rang[b.type] || a.name.localeCompare(b.name));
+  return "-- Schéma D1 propre à la recette (tables maquette_*), généré par aligner-d1.mjs --structure. Ne pas modifier.\n" +
+    propres.map((o) => o.sql.trim().replace(/\s+$/, "") + ";").join("\n\n") + "\n";
+}
+
+export async function exporterStructure({ jeton, compte, depuis = "preproduction", appel } = {}) {
+  const base = { preproduction: SOURCE.id, recette: CIBLE.id }[depuis];
+  if (!base) throw new Error("--structure attend preproduction ou recette.");
+  const { objets } = await lire(clientD1({ jeton, compte, appel }), base, { sansLignes: true });
+  return structure(objets);
 }
 
 export async function aligner({ jeton, compte, appliquer = false, appel } = {}) {
@@ -96,6 +116,13 @@ export async function aligner({ jeton, compte, appliquer = false, appel } = {}) 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const jeton = process.env.CLOUDFLARE_API_TOKEN, compte = process.env.CLOUDFLARE_ACCOUNT_ID;
   if (!jeton || !compte) throw new Error("CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID sont requis.");
+  const i = process.argv.indexOf("--structure");
+  if (i >= 0) {
+    const fichier = new URL("./d1-structure.sql", import.meta.url);
+    writeFileSync(fichier, await exporterStructure({ jeton, compte, depuis: process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : "preproduction" }));
+    console.log(JSON.stringify({ structure: fichier.pathname }));
+    process.exit(0);
+  }
   const r = await aligner({ jeton, compte, appliquer: process.argv.includes("--appliquer") });
   console.log(JSON.stringify({ ecarts: r.ecarts.map((t) => `${t} : préproduction ${r.avant.source[t] ?? "absente"}, recette ${r.avant.cible[t] ?? "absente"}`), restants: r.restants, migrations: r.migrations }, null, 1));
   if (r.restants?.length) process.exitCode = 1;
