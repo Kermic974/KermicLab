@@ -283,3 +283,13 @@ body[data-module=agenda] .ag-hero-actions .ag-cta-light{color:#fff}
 .ag-demo-work li{padding:.65rem;border:1px solid #e6dbf3;border-radius:.55rem}
 .ag-demo-work li strong,.ag-demo-work li span{display:block}.ag-demo-work li span{font-size:.77rem;margin:.28rem 0}.ag-demo-work li p{font-size:.82rem}
 .ag-journal-sources{margin-top:.55rem;padding:.5rem .65rem;background:white;border-radius:.5rem}
+
+/* Avoid horizontal overflow at narrow widths with enlarged text. */
+.ag-planning-tabs,.ag-date-tools,.ag-date-tools .module-control{min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+.ag-date-tools input{inline-size:100%;min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+.ag-layer-label{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:430px){
+ .ag-event.module-row,.ag-event.ag-overlay-entry{grid-template-columns:minmax(0,1fr);gap:.2rem}
+ .ag-event-time{padding-block:.15rem}
+ .ag-date-tools{inline-size:100%}
+}

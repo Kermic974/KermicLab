@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "3939994c-589e-43ee-bc77-c88be6eb0106",
-  "empreinte": "2ffc60f378c4f7368da06954863a4148d77d39e55573df1e079ec1f4447e1210",
+  "version": "37dde3c5-1e93-4bf1-b153-f35989f17ef9",
+  "empreinte": "1a6f495f3ee8ee1586c6aab517870fd2c8eba8617a8d30d36d784d75b1e4f92a",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -772,7 +772,7 @@
    "chemin": "/maquette-parcours/agenda",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda/index.html",
-   "sha256": "b8ab0758e6c3b795d3b3f5d8ce0364aff423e1fb05ff3931c075cb5d3aa587d0"
+   "sha256": "4f52a149311e2fd3e628e3eed203fa37df8a31d57d687b2c36e6f163fbd1033c"
   },
   {
    "chemin": "/maquette-parcours/bureau",
@@ -934,7 +934,7 @@
    "chemin": "/maquette-parcours/agenda.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda.css",
-   "sha256": "e0179dfff620c10690a9f450d4d6c61921abd910c8e30f2ef03c89749cd4908b"
+   "sha256": "a8242d73924186c4748247255a79ec258b0c74b015e88289751b2b946d2cd758"
   },
   {
    "chemin": "/maquette-parcours/programme-3e",
