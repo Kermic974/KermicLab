@@ -171,8 +171,8 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
 }
 
 /** Conserve les objets préparés et leur rapport dans le même instantané de contrôle. */
-export function lireCorpusExperiencesControle(cwd, { revision = null } = {}) {
-  return analyserExperiences(cwd, { revision }, true);
+export function lireCorpusExperiencesControle(cwd, options = {}) {
+  return analyserExperiences(cwd, options, true);
 }
 
 export async function construirePublicationExperiences(cwd) {

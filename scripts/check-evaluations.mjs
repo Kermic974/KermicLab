@@ -46,7 +46,7 @@ export async function verifierEvaluations(cwd = process.cwd(), options = {}) {
   } catch { signaler({ location: "evaluations/objets" }, "S7-01", "Corpus de définitions illisible ou JSON invalide."); }
 
   if (entrees.length) {
-    const controleS6 = await lireCorpusExperiencesControle(cwd, options.experiences);
+    const controleS6 = await lireCorpusExperiencesControle(cwd, { ...options.experiences, revision: null });
     if (controleS6.rapport.errors) signaler({ location: "experiences/objets" }, "S7-02", "Sources S6 non conformes ; corriger leur rapport avant évaluation.");
     const contextes = new Map();
     const fichierGit = async (revision, chemin) => decoder.decode((await executer("git", ["show", revision + ":" + chemin], { cwd, encoding: "buffer", maxBuffer: 16 * 1024 * 1024 })).stdout);
