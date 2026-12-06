@@ -1229,6 +1229,270 @@ async function feClassSheet(db,key,classId){
   })});
 }
 
+let classPlanningCatalogue;
+const CALENDRIER_REUNION_2026_2027={"annee":"2026-2027","fuseau":"Indian/Reunion","source":"https://www.ac-reunion.fr/le-calendrier-scolaire","sources":{"rectorat":"https://www.ac-reunion.fr/le-calendrier-scolaire","arrete":"https://www.reunion.gouv.fr/contenu/telechargement/50275/378951/file/Arr%C3%AAt%C3%A9%20DSM%20n%C2%B02025-84%20du%2017.12.2025%20fixant%20les%20calendriers%20scolaires%202026-2027-2028-2029.pdf#page=2","joursFeries":"https://www.service-public.gouv.fr/particuliers/vosdroits/F24496"},"hypothese":"Créneaux prévisionnels du lundi au vendredi. Pour un établissement sans cours le mercredi, le départ de mai intervient le mardi après les cours ; le calendrier n’est pas un emploi du temps d’établissement.","rentreeEnseignants":"2026-08-17","debut":"2026-08-18","fin":"2027-07-02","vacances":[{"titre":"Vacances après la période 1","debut":"2026-10-10","departOfficiel":"2026-10-10","dernierJourCoursPlanifie":"2026-10-09","reprise":"2026-10-26"},{"titre":"Vacances d’été austral","debut":"2026-12-19","departOfficiel":"2026-12-19","dernierJourCoursPlanifie":"2026-12-18","reprise":"2027-02-01"},{"titre":"Vacances après la période 3","debut":"2027-03-17","departOfficiel":"2027-03-16","dernierJourCoursPlanifie":"2027-03-16","reprise":"2027-03-30"},{"titre":"Vacances après la période 4","debut":"2027-05-06","departOfficiel":"2027-05-05","dernierJourCoursPlanifie":"2027-05-05","reprise":"2027-05-19"},{"titre":"Vacances d’hiver austral","debut":"2027-07-03","departOfficiel":"2027-07-03","dernierJourCoursPlanifie":"2027-07-02","reprise":null}],"joursFeries":[{"date":"2026-11-01","label":"Toussaint"},{"date":"2026-11-11","label":"Armistice de 1918"},{"date":"2026-12-20","label":"Commémoration de l’abolition de l’esclavage à La Réunion"},{"date":"2026-12-25","label":"Noël"},{"date":"2027-01-01","label":"Jour de l’an"},{"date":"2027-03-29","label":"Lundi de Pâques"},{"date":"2027-05-01","label":"Fête du Travail"},{"date":"2027-05-06","label":"Ascension"},{"date":"2027-05-08","label":"Victoire de 1945"},{"date":"2027-05-17","label":"Lundi de Pentecôte"}],"periodes":[{"id":"P1","libelle":"Période 1","debut":"2026-08-18","fin":"2026-10-09"},{"id":"P2","libelle":"Période 2","debut":"2026-10-26","fin":"2026-12-18"},{"id":"P3","libelle":"Période 3","debut":"2027-02-01","fin":"2027-03-16"},{"id":"P4","libelle":"Période 4","debut":"2027-03-30","fin":"2027-05-05"},{"id":"P5","libelle":"Période 5","debut":"2027-05-19","fin":"2027-07-02"}]};
+const classPlanningSchoolDays=["2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-08","2027-02-09","2027-02-10","2027-02-11","2027-02-12","2027-02-15","2027-02-16","2027-02-17","2027-02-18","2027-02-19","2027-02-22","2027-02-23","2027-02-24","2027-02-25","2027-02-26","2027-03-01","2027-03-02","2027-03-03","2027-03-04","2027-03-05","2027-03-08","2027-03-09","2027-03-10","2027-03-11","2027-03-12","2027-03-15","2027-03-16","2027-03-30","2027-03-31","2027-04-01","2027-04-02","2027-04-05","2027-04-06","2027-04-07","2027-04-08","2027-04-09","2027-04-12","2027-04-13","2027-04-14","2027-04-15","2027-04-16","2027-04-19","2027-04-20","2027-04-21","2027-04-22","2027-04-23","2027-04-26","2027-04-27","2027-04-28","2027-04-29","2027-04-30","2027-05-03","2027-05-04","2027-05-05","2027-05-19","2027-05-20","2027-05-21","2027-05-24","2027-05-25","2027-05-26","2027-05-27","2027-05-28","2027-05-31","2027-06-01","2027-06-02","2027-06-03","2027-06-04","2027-06-07","2027-06-08","2027-06-09","2027-06-10","2027-06-11","2027-06-14","2027-06-15","2027-06-16","2027-06-17","2027-06-18","2027-06-21","2027-06-22","2027-06-23","2027-06-24","2027-06-25","2027-06-28","2027-06-29","2027-06-30","2027-07-01","2027-07-02"];
+const classPlanningProgrammeSources=[{"titre":"Programmes et ressources pédagogiques","url":"https://eduscol.education.gouv.fr/"}];
+function buildPlanningClasses({rows,catalogue,calendar,schoolDays,extensions={},support,programmeSources=[]}){
+ const norm=x=>String(x??"").normalize("NFD").replace(/\p{M}/gu,"").trim().toLowerCase();
+ const display=(x,limit=120)=>String(x??"").trim().slice(0,limit);
+ const alias={ "1ere":"premiere","2nde":"seconde","tle":"terminale","3eme":"3e","4eme":"4e","5eme":"5e","6eme":"6e" };
+ const grade=x=>{const v=norm(x);return alias[v]||v;};
+ const gradeCycle={cp:"cycle-2",ce1:"cycle-2",ce2:"cycle-2",cm1:"cycle-3",cm2:"cycle-3","6e":"cycle-3","5e":"cycle-4","4e":"cycle-4","3e":"cycle-4"};
+ const nbWeek={mathematiques:3,francais:3,anglais:2,histoire:2,geographie:2,"physique-chimie":2,svt:2,technologie:2,eps:2,"arts-plastiques":1,ses:2,philosophie:2};
+ const names={mathematiques:"Mathématiques",francais:"Français",anglais:"Anglais",histoire:"Histoire-géographie",geographie:"Géographie",emc:"EMC",svt:"SVT","physique-chimie":"Physique-chimie",technologie:"Technologie",eps:"EPS","arts-plastiques":"Arts plastiques",ses:"SES",philosophie:"Philosophie"};
+ const list=x=>Array.isArray(x)?x:[];
+ const orderDate=(a,b)=>a.date.localeCompare(b.date)||a.heure.localeCompare(b.heure);
+ const isoMon=d=>{const a=new Date(d+"T12:00:00Z");a.setUTCDate(a.getUTCDate()-((a.getUTCDay()+6)%7));return a.toISOString().slice(0,10);};
+ const heures=["08:00","09:35","11:10","13:00","14:35","16:10"];
+ const period=calendar.periodes.map(p=>({...p,jours:schoolDays.filter(d=>d>=p.debut&&d<=p.fin)}));
+ const sets=period.map(p=>({p,weeks:[...p.jours.reduce((m,d)=>{const k=isoMon(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d);return m;},new Map()).entries()]}));
+ const orderedRows=[...rows].sort((a,b)=>display(a.nom).localeCompare(display(b.nom),"fr",{numeric:true})||String(a.id).localeCompare(String(b.id)));
+ const slots=new Map(orderedRows.map(c=>[c.id,new Map(period.map(p=>[p.id,[]]))]));
+ // Allocate the same teacher's classrooms together; no suggested slots overlap.
+ for(const {p,weeks} of sets)for(const [semaine,days] of weeks){
+   const taken=new Set();
+   const requests=orderedRows.map((c,index)=>({c,index,count:Math.min(nbWeek[norm(c.matiere)]||2,days.length),dates:new Set()}));
+   for(let round=0;round<3;round++)for(const r of requests){
+     if(round>=r.count)continue;
+     const ideal=(Math.round(round*(days.length-1)/Math.max(1,r.count-1))+r.index)%days.length;
+     const choice=days.map((d,i)=>({d,rank:(i-ideal+days.length)%days.length})).sort((a,b)=>(r.dates.has(a.d)?1:0)-(r.dates.has(b.d)?1:0)||a.rank-b.rank);
+     let selected=null;
+     for(const {d} of choice){
+       const preferred=heures.map((h,i)=>heures[(i+r.index+round)%heures.length]);
+       const h=preferred.find(x=>!taken.has(d+"T"+x));
+       if(h){selected={date:d,heure:h,semaine};taken.add(d+"T"+h);r.dates.add(d);break;}
+     }
+     if(selected)slots.get(r.c.id).get(p.id).push(selected);
+   }
+ }
+ const index=list(catalogue?.notions).filter(n=>n?.type==="notion"&&typeof n.id==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(n.id)&&n.titre);
+ function curriculum(c){
+   const g=grade(c.niveau),sub=norm(c.matiere),disc=sub==="histoire"?["histoire","geographie"]:[sub];
+   const accept=n=>{
+     if(!disc.includes(norm(n.matiere)))return false;
+     const classes=list(n.classes).map(grade);
+     const levels=list(n.niveaux).map(grade);
+     const schoolGrades=new Set(["cp","ce1","ce2","cm1","cm2","6e","5e","4e","3e","seconde","premiere","terminale"]);
+     const explicit=classes.filter(x=>schoolGrades.has(x));
+     if(g==="seconde"||g==="premiere"||g==="terminale"){
+       if(disc.length===2&&/(?:^hggsp-|^specialite-|hggsp|spécialité)/i.test(n.id+" "+n.titre))return false;
+       return explicit.length?explicit.includes(g):levels.includes(g)||grade(n.niveau)===g;
+     }
+     return explicit.length?explicit.includes(g):levels.includes(g)||grade(n.niveau)===g||!!gradeCycle[g]&&levels.includes(gradeCycle[g]);
+   };
+   const rows=index.filter(accept), pool=new Map(rows.map(n=>[n.id,n]));
+   const out=[], state=new Set(),done=new Set();
+   function visit(n){
+     if(done.has(n.id)||state.has(n.id))return;
+     state.add(n.id);
+     for(const id of list(n.prerequis))if(pool.has(id))visit(pool.get(id));
+     state.delete(n.id);done.add(n.id);
+     out.push({id:n.id,titre:display(n.titre),matiere:norm(n.matiere),source:"catalogue"});
+   }
+   for(const n of rows)visit(n);
+   // Alternate History and Geography when they have separate catalog sequences.
+   const sorted=disc.length===2?(()=>{
+     const a=out.filter(x=>x.matiere===disc[0]),b=out.filter(x=>x.matiere===disc[1]),m=[];
+     for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])m.push(a[i]);if(b[i])m.push(b[i]);}
+     return m;
+   })():out;
+   const ext=typeof support==="function"?support(g,sub,sorted.length):extensions[g+"|"+sub];
+   const picks=[];
+   for(const t of list(ext?.reperes||ext?.topics)){
+     const title=display(typeof t==="string"?t:t?.titre);
+     if(!title||picks.some(x=>x.titre===title))continue;
+     picks.push({id:null,titre:title,matiere:sub,source:"complément",periode:Number.isSafeInteger(t?.periode)?t.periode:null});
+   }
+   return {g,sub,sorted,picks,notice:display(ext?.reserve||ext?.notice,300),source:ext?.source||null,references:list(ext?.references)};
+ }
+ const plans=orderedRows.map(c=>{
+   const cur=curriculum(c);
+   const pSlots=period.map(p=>({p,events:slots.get(c.id).get(p.id).sort(orderDate)}));
+   const lessons=[];
+   for(const {p,events} of pSlots){
+     const n=events.length;
+     for(const [i,e] of events.entries()){
+       e.periode=p.id;
+       e.type=n>=4&&i===n-3?"revision":n>=3&&i===n-2?"evaluation":n>=2&&i===n-1?"remediation":
+        i===0&&p===period[0]?"diagnostic":"ouverte";
+       if(e.type==="ouverte")lessons.push(e);
+     }
+   }
+   for(const [i,v] of cur.picks.entries()){
+     const prefer=v.periode?pSlots[v.periode-1]?.events?.filter(e=>e.type==="ouverte"):null;
+     const choices=prefer?.length?prefer:lessons;
+     if(!choices.length)break;
+     const ix=Math.floor((i%3+1)*choices.length/4);
+     (choices[Math.min(ix,choices.length-1)].travaille??=[]).push(v);
+   }
+   const windows=pSlots.map(({events})=>{
+     const open=events.filter(e=>e.type==="ouverte"),free=open.filter(e=>!e.travaille?.length);
+     return free.length?free:open;
+   }).filter(x=>x.length>0);
+   const capacity=windows.reduce((n,es)=>n+es.length,0);
+   let pos=0,allocated=0,weight=0;
+   for(const [j,els] of windows.entries()){
+     weight+=els.length;
+     const count=cur.sorted.length, minEach=count>=windows.length?1:0;
+     const future=windows.length-j-1;
+     const aimed=Math.round(count*weight/Math.max(1,capacity));
+     const next=j===windows.length-1?count:Math.max(allocated+minEach,Math.min(count-future*minEach,aimed));
+     const n=next-allocated;
+     for(let i=0;i<n;i++){
+       const ix=Math.floor(i*els.length/n),v=cur.sorted[pos++];
+       (els[ix].travaille??=[]).push(v);
+     }
+     allocated=next;
+   }
+   const programme=[];
+   const duration=cur.sub==="eps"?90:["cp","ce1","ce2"].includes(cur.g)?45:55;
+   let last=[];
+   for(const [pi,{p,events}] of pSlots.entries()){
+     const forTerm=events.flatMap(e=>e.travaille||[]);
+     const refTerm=forTerm.length?forTerm:last;
+     let prev=[];
+     for(const e of events){
+       let related=[], title, detail;
+       if(e.type==="diagnostic"){
+         title="Diagnostic de rentrée";detail="Vérifier les acquis et les prérequis, sans note programmée.";related=refTerm.slice(0,3);
+       }else if(e.type==="revision"){
+         title="Révision de fin de période";detail="Reprendre les notions abordées avant l’évaluation.";related=refTerm.slice(-5);
+       }else if(e.type==="evaluation"){
+         title="Évaluation prévue · Période "+(pi+1);detail="Évaluation à préparer par l’enseignant ; aucun devoir, note ou examen officiel n’est créé.";related=refTerm;
+       }else if(e.type==="remediation"){
+         if(pi===pSlots.length-1){e.type="bilan";title="Bilan et transition de fin d’année";detail="Bilan des acquis et points à consolider pour la suite.";}
+         else{title="Correction et remédiation";detail="Reprendre les erreurs et adapter l’entraînement.";}
+         related=refTerm.slice(-5);
+       }else if(e.travaille?.length){
+         e.type="cours";related=e.travaille;last=prev=related;
+         title=related.length===1?related[0].titre:"Séquence : "+related.map(n=>n.titre).join(" · ");
+         detail=related.some(n=>n.source==="complément")?"Progression prévisionnelle et repères indicatifs à valider.":"Découverte ou approfondissement des notions du catalogue.";
+       }else{
+         e.type="entrainement";related=prev.length?prev:last.length?last:refTerm.slice(0,2);
+         title=related.length===1?"Entraînement · "+related[0].titre:"Atelier d’entraînement";
+         detail=related.length?"Exercices et reprise progressive de la séquence.":"Méthodes, entraînement et travail de consolidation à préciser.";
+       }
+       const notions=related.filter(n=>n.id).map(n=>({id:n.id,titre:n.titre}));
+       programme.push({id:c.id+":"+e.date+":"+e.heure,date:e.date,heure:e.heure,semaine:e.semaine,duree:duration,type:e.type,titre:title,
+        notion:notions[0]?.id||null,notions,indications:related.filter(n=>!n.id).map(n=>n.titre),periode:e.periode,detail});
+     }
+   }
+   const couv=new Set(programme.filter(e=>e.type==="cours").flatMap(e=>e.notions.map(x=>x.id)));
+   return {id:c.id,nom:display(c.nom),niveau:c.niveau,matiere:cur.sub,matiereLibelle:names[cur.sub]||display(c.matiere),cadence:nbWeek[cur.sub]||2,
+    couverture:{notions:cur.sorted.length,couvertes:couv.size,complements:cur.picks.length},
+    indicatif:cur.notice||(["premiere","terminale"].includes(cur.g)?"Voie et spécialité non renseignées : progression catalogue à valider.":"Progression catalogue à valider par l’enseignant."),
+    sourceProgramme:cur.source,referencesProgramme:cur.references,events:programme};
+ });
+ return {...calendar,programmeSources,classes:plans};
+}
+function curriculumSupport(niveau,matiere,coveredCount=0) {
+ const refs={
+  langues5:["BO 29 mai 2025 · Anglais collège","https://www.education.gouv.fr/bo/2025/Hebdo22/MENE2504621A"],
+  langues4:["Éduscol · Langues vivantes au collège (4e et 3e : programme antérieur en 2026–2027)","https://eduscol.education.gouv.fr/4758/ressources-d-accompagnement-pour-les-langues-vivantes-etrangeres-et-regionales-au-college"],
+  languesL:["Éduscol · Langues vivantes au lycée général et technologique","https://eduscol.education.gouv.fr/5811/programmes-et-ressources-en-langues-vivantes-voie-gt"],
+  arts:["Éduscol · Arts plastiques au cycle 4","https://eduscol.education.gouv.fr/5718/ressources-d-accompagnement-du-programme-d-arts-plastiques-au-cycle-4"],
+  eps:["Éduscol · EPS au cycle 4","https://eduscol.education.gouv.fr/5724/ressources-d-accompagnement-du-programme-d-education-physique-et-sportive-au-cycle-4"],
+  techno:["BO 29 février 2024 · Technologie au cycle 4","https://www.education.gouv.fr/bo/2024/Hebdo9/MENE2402802A"],
+  pc:["Éduscol · Physique-chimie au cycle 4","https://eduscol.education.gouv.fr/5739/ressources-d-accompagnement-du-programme-de-physique-chimie-au-cycle-4"],
+  svt:["Éduscol · SVT au cycle 4","https://eduscol.education.gouv.fr/5742/ressources-d-accompagnement-du-programme-de-sciences-de-la-vie-et-de-la-terre-au-cycle-4"],
+  svtL:["Éduscol · SVT au lycée général et technologique","https://eduscol.education.gouv.fr/5835/programmes-et-ressources-en-sciences-de-la-vie-et-de-la-terre-voie-gt"],
+  hg:["Éduscol · Histoire-géographie au lycée général et technologique","https://eduscol.education.gouv.fr/5799/programmes-et-ressources-en-histoire-geographie-voie-gt"],
+  fr:["Éduscol · Français en seconde et en première","https://eduscol.education.gouv.fr/5793/programmes-et-ressources-en-francais-voie-gt"],
+  cycleT:["Éduscol · Enseignements communs et spécialités de la voie générale","https://eduscol.education.gouv.fr/5418/cycle-terminal-de-la-voie-generale"],
+  math:["Éduscol · Mathématiques et calendrier d’application 2026–2027","https://eduscol.education.gouv.fr/4509/mathematiques"],
+  fr5:["BO 5 mars 2026 · Français et mathématiques du cycle 4","https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A"],
+  fr1:["BO 24 juillet 2025 · Œuvres de première pour 2026–2027","https://www.education.gouv.fr/bo/2025/Hebdo30/MENE2518792N"]
+ };
+ const rep={
+  "5e/anglais":["langues5",["Décrire un portrait et poser des questions","Présenter et comparer des habitudes quotidiennes","Raconter une expérience et situer des lieux","Découvrir le Royaume-Uni à travers des documents","Créer et présenter un récit ou un portrait"]],
+  "4e/anglais":["langues4",["Présenter son environnement et sa scolarité","Comparer des modes de vie et donner des conseils","Raconter un voyage et interpréter un témoignage","Découvrir des parcours interculturels","Restituer et argumenter à partir de documents"]],
+  "3e/anglais":["langues4",["Décrire des pratiques culturelles et scolaires","Interpréter un récit de voyage ou de migration","Comparer des points de vue et répondre à une objection","Observer des usages des médias anglophones","Présenter une synthèse argumentée à l’oral et à l’écrit"]],
+  "seconde/anglais":["languesL",["Identité, image de soi et relations","Dialogue entre les générations","Héritages et diversité du Commonwealth","Transitions de société et points de vue","Création, réécriture et présentation d’un projet"]],
+  "premiere/anglais":["languesL",["Identités et interactions culturelles","Espaces, innovations et vie collective","Mémoires en Amérique du Nord et dans les Caraïbes","Arts, pouvoir et circulation des idées","Débat et dossier de synthèse en anglais"]],
+  "terminale/anglais":["languesL",["Frontières entre vie privée et espace public","Territoires, mémoires et nations du Royaume-Uni","Récit, fiction et construction du réel","Information, influence et expression dans les médias","Usages civiques du numérique et synthèse argumentée"]],
+  "5e/arts-plastiques":["arts",["Images, cadrages et points de vue","Transformer un objet banal","Explorer les matières et les textures","Mettre une réalisation en espace","Présenter et commenter une création"]],
+  "4e/arts-plastiques":["arts",["Créer un récit visuel entre réel et fiction","Assembler et expérimenter avec le volume","Jouer avec la matérialité de l’image","Concevoir une présentation destinée au spectateur","Constituer un carnet de références commentées"]],
+  "3e/arts-plastiques":["arts",["Construire une intention et choisir son médium","Art et engagements : analyser puis expérimenter","Matériaux, signes et espace d’exposition","Mener un projet autonome et le documenter","Présenter le projet et expliquer sa réception"]],
+  "5e/eps":["eps",["Produire une performance mesurable et se situer","S’orienter et se déplacer en sécurité","Construire une prestation corporelle simple","Coopérer, s’opposer et respecter les règles","Comparer ses progrès et fixer un objectif"]],
+  "4e/eps":["eps",["Réguler une performance en tenant compte de son effort","Adapter son trajet et assurer sa sécurité","Composer et faire évoluer une prestation","Organiser des rôles et ajuster une stratégie collective","Tenir un bilan de progression"]],
+  "3e/eps":["eps",["Planifier et mesurer une progression personnelle","S’engager avec autonomie et en sécurité","Affiner et présenter une composition","Conduire une opposition et assumer un rôle d’arbitre","Construire un bilan d’effort et de coopération"]],
+  "5e/technologie":["techno",["Identifier des usages et des besoins","Observer un objet et décrire sa fonction","Matériaux, ressources et impacts","Représenter un fonctionnement et expérimenter","Imaginer, réaliser et tester une amélioration"]],
+  "4e/technologie":["techno",["Comparer les objets techniques et leurs usages","Relier composants, information et énergie","Programmation, données et essais sur un dispositif","Évaluer des choix de conception au fil du cycle de vie","Prototyper, tester et expliquer une solution"]],
+  "3e/technologie":["techno",["Choix techniques, usages et responsabilité","Décrire les fonctions des chaînes d’information et d’énergie","Environnement, réparation et cycle de vie","Programmer puis vérifier un comportement","Conduire un projet : valider et expliquer les compromis"]],
+  "5e/physique-chimie":["pc",["Décrire et mesurer l’état de la matière","Réaliser et séparer des mélanges","Observer un mouvement et comparer des vitesses","Identifier les transferts et conversions d’énergie","Observer et communiquer avec des signaux"]],
+  "4e/svt":["svt",["Terre dynamique et risques géologiques","Météorologie, climat et ressources","Diversité du vivant, cycles et reproduction","Micro-organismes, comportements et santé","Analyser des données pour étayer une explication"]],
+  "3e/svt":["svt",["Comparer des populations et expliquer l’évolution","Relier caractères, information génétique et hérédité","Étudier des interactions entre le vivant et son milieu","Prévention, immunité et santé","Relier environnement, risques et choix collectifs"]],
+  "seconde/svt":["svtL",["Démarche scientifique et diversité du vivant","Organisation et fonctionnement des êtres vivants","Évolution, biodiversité et changements du milieu","Sols, agrosystèmes et enjeux contemporains","Corps humain et santé : analyser des données et des choix de prévention"]],
+  "seconde/histoire":["hg",[
+   ["histoire","Mondes méditerranéens de l’Antiquité et du Moyen Âge"],
+   ["histoire","Ouverture atlantique et transformations européennes"],
+   ["geographie","Environnement, développement et inégalités à différentes échelles"],
+   ["geographie","Mobilités, réseaux et territoires"],
+   ["histoire","États, idées et sociétés dans l’Europe moderne"]
+  ]],
+  "premiere/histoire":["hg",[
+   ["histoire","Révolutions et constructions nationales"],
+   ["geographie","Métropolisation et hiérarchie des espaces urbains"],
+   ["histoire","Sociétés, citoyenneté et industrialisation au XIXe siècle"],
+   ["geographie","Espaces productifs et recompositions rurales"],
+   ["histoire","Première Guerre mondiale : sociétés et empires en recomposition"]
+  ]],
+  "terminale/histoire":["hg",[
+   ["histoire","Crises des années 1930 et Seconde Guerre mondiale"],
+   ["geographie","Mers, océans et flux de la mondialisation"],
+   ["histoire","Guerre froide et décolonisations"],
+   ["geographie","Intégration régionale, tensions et coopérations"],
+   ["histoire","Mutations politiques et sociétés depuis les années 1970"]
+  ]],
+  "terminale/francais":["fr",["Atelier : sélectionner et justifier des lectures","Atelier : analyser les procédés d’un texte","Atelier : construire une argumentation écrite","Atelier : présenter une lecture et débattre","Atelier : dossier personnel et retour critique"]]
+ };
+ const h=["seconde","premiere","terminale"].includes(niveau), terminalFrench=niveau==="terminale"&&matiere==="francais";
+ const special=h&&(
+  ["premiere","terminale"].includes(niveau)&&["mathematiques","physique-chimie","ses","svt","philosophie"].includes(matiere)
+  ||["histoire","francais","anglais","ses","svt","mathematiques","physique-chimie"].includes(matiere)
+ );
+ const phase=["compétence","étude","application","projet","synthèse"];
+ const track=rep[niveau+"/"+matiere];
+ const out=[];
+ if(track&&(coveredCount<5||matiere==="histoire"&&h||terminalFrench)){
+  for(const [i,item] of track[1].entries()){
+   const [subject,titre]=Array.isArray(item)?item:[matiere,item];
+   out.push({periode:i+1,titre,matiere:subject,type:terminalFrench?"atelier-indicatif":"repere-editorial",format:phase[i],source:refs[track[0]][1]});
+  }
+ }
+ const refKeys=new Set(out.length?[track[0]]:[]);
+ if(special)refKeys.add("cycleT");
+ if(niveau==="5e"&&["francais","mathematiques"].includes(matiere))refKeys.add("fr5");
+ if(["CP","CE1","CE2","CM1","CM2","6e","4e","3e","seconde","premiere","terminale"].includes(niveau)&&matiere==="mathematiques")refKeys.add("math");
+ if(niveau==="premiere"&&matiere==="francais"){refKeys.add("fr");refKeys.add("fr1");}
+ const reserve=terminalFrench?"Pas de français commun en terminale des voies générale et technologique. Ces ateliers fictifs n’attribuent ni une voie ni la spécialité HLP. La voie réelle doit être précisée avant tout alignement réglementaire.":
+  special&&matiere==="histoire"?"Repères du tronc commun, d’orientation générale au cycle terminal. La voie exacte et l’éventuelle spécialité HGGSP ne sont pas déclarées pour ce groupe.":
+  special?"La voie, série, spécialité ou option de cette classe n’est pas déclarée. Projection pédagogique indicative, pas programme réglementaire.":"";
+ return {reperes:out,reserve,references:[...refKeys].map(k=>({titre:refs[k][0],url:refs[k][1]}))};
+}
+async function classPlanningStage(env,key){
+ const reply=(value,status=200)=>Response.json(value,{status,headers:{...EE,"cache-control":"private, no-store"}});
+ if(!Object.hasOwn(personas,key)||!mixProfRole(key)||mixParentRole(key))
+  return reply({erreur:"planning-classe-hors-perimetre"},403);
+ const db=env.DB;
+ const q=await db.prepare("SELECT id,nom,niveau,matiere FROM professeurs_classes WHERE prof_id=? ORDER BY nom COLLATE NOCASE,id LIMIT 80").bind(personas[key].id).all();
+ const rows=Array.isArray(q?.results)?q.results:[];
+ const calendar=CALENDRIER_REUNION_2026_2027;
+ if(!rows.length)return reply({...calendar,classes:[]});
+ try{
+  classPlanningCatalogue??=(async()=>{
+   const loc=K2["/maquette-parcours/catalogue-recette.json"];
+   if(!Array.isArray(loc)||typeof loc[1]!=="string")throw new Error("Catalogue non servi");
+   const u=Uint8Array.from(atob(loc[1]),x=>x.charCodeAt(0));
+   const cat=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+   if(!Array.isArray(cat.notions))throw new Error("Notions non servies");
+   return cat;
+  })().catch(e=>{classPlanningCatalogue=undefined;throw e;});
+  const data=await classPlanningCatalogue;
+  return reply(buildPlanningClasses({rows,catalogue:data,calendar,schoolDays:classPlanningSchoolDays,support:curriculumSupport,programmeSources:classPlanningProgrammeSources}));
+ }catch{return reply({erreur:"planning-classes-indisponible"},503);}
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -1239,6 +1503,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
   const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
+  const classPlanningRead=pair==="GET /maquette/planning-classes";
   const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
@@ -1250,7 +1515,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -1273,6 +1538,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
    if(pair==="POST /api/lia"&&agendaParentInput(key,input)&&await realLiaPermission(env,key))return agendaParentResponse(env,key,await realLiaReady(env),debit);
   }
   if(feClassPath)return feClassSheet(env.DB,key,feClassPath[1]);
+  if(classPlanningRead)return classPlanningStage(env,key);
   if(school)return schoolView(env,key);
   if(liaMode){
    const autorise=await realLiaPermission(env,key);

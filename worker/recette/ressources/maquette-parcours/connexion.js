@@ -686,7 +686,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/planning-classes","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -932,13 +932,14 @@ const recetteConnexion=(()=>{
    return;
   }
   const names=list(x.eleves),tasks=list(x.travaux);
+  const classeAgenda=button(path+"/agenda?classe="+encodeURIComponent(requested)+"#planning-classes","Ouvrir le planning de cette classe");
   const discipline=typeof connectedCatalogueSubject==="object"&&Object.hasOwn(connectedCatalogueSubject,x.matiere)?connectedCatalogueSubject[x.matiere]:x.matiere;
   const items=xs=>'<ul>'+xs.join("")+'</ul>';
   out.innerHTML='<section id="fiche-classe" tabindex="-1">'+card("Fiche de classe : "+x.nom,'<p>'+esc(discipline)+" · "+esc(x.niveau)+" · "+esc(x.effectif)+' élève(s) avec un rattachement actif</p>'+
    '<h3>Élèves rattachés</h3>'+(names.length?items(names.map(n=>'<li>'+esc(n)+'</li>')):'<p>Aucun élève rattaché.</p>')+
    (x.effectif>names.length?'<p>Les 40 premiers élèves sont affichés.</p>':'')+'<h3>Travaux communs de la classe</h3>'+
    (tasks.length?items(tasks.map(a=>'<li><strong>'+esc(a.titre)+'</strong>'+(a.echeance?' · <time datetime="'+esc(a.echeance)+'">'+esc(a.echeance)+'</time>':'')+'</li>')):'<p>Aucun travail commun actif.</p>')+
-   button(path+"/enseigner","Retour à l’espace Enseignement"))+'</section>';
+   classeAgenda+button(path+"/enseigner","Retour à l’espace Enseignement"))+'</section>';
   document.getElementById("fiche-classe")?.focus();
  }
 
@@ -968,6 +969,7 @@ const recetteConnexion=(()=>{
     const [model,agendaDoc,programmeData]=await Promise.all([portfolio(),request("/maquette/agenda"),
      hasProgramme?request("/maquette/programme-3e").catch(()=>null):Promise.resolve(null)]);
     agenda(model,agendaDoc,programmeData);
+    if(who.role==="prof")void mountPlanningClasses(out,who,request);
    }else await showRoles(out,await portfolio());
   }catch(error){showFailure(out,error);}
   return true;
@@ -1106,5 +1108,94 @@ function createFEThreadResources({elm,status,request,busy,visible,deliver}){
   finally{pending=false;filter();}
  });
  return {panel,display,hide:()=>{panel.hidden=true;links.replaceChildren();}};
+}
+
+
+async function mountPlanningClasses(out,who,request){
+ if(who?.role!=="prof"||!out?.isConnected||document.getElementById("planning-classes"))return;
+ const section=document.createElement("section");section.id="planning-classes";section.className="pc-panel";section.setAttribute("aria-label","Planning annuel de mes classes");section.tabIndex=-1;
+ out.before(section);
+ const deep=location.hash==="#planning-classes";
+ const h=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function dates(s){return new Date(s+"T12:00:00Z")}
+ const dateLabel=s=>{const d=dates(s);return Number.isNaN(+d)?"":new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"}).format(d)};
+ const monthLabel=s=>{const d=dates(s+"-01");return Number.isNaN(+d)?"":new Intl.DateTimeFormat("fr-FR",{year:"numeric",month:"long",timeZone:"UTC"}).format(d)};
+ const asDate=(s,v)=>/^\d{4}-\d{2}-\d{2}$/.test(s??"")?s:v;
+ const subjects={histoire:"Histoire-géographie",francais:"Français",maths:"Mathématiques",technologie:"Technologie",svt:"SVT",anglais:"Anglais",espagnol:"Espagnol",physique:"Physique-chimie",physique_chimie:"Physique-chimie",philosophie:"Philosophie",ses:"Sciences économiques et sociales",emc:"EMC",eps:"EPS"};
+ const types={entrainement:"Entraînement",cours:"Cours",evaluation:"Évaluation",revision:"Révision",remediation:"Remédiation",bilan:"Bilan",diagnostic:"Diagnostic",projet:"Projet"};
+ const typeName=t=>types[t]||t||"Séance";
+ const list=x=>Array.isArray(x)?x:[];
+ const focused=()=>{if(deep){section.focus({preventScroll:true});section.scrollIntoView({block:"start"});}};
+ section.innerHTML='<header><span class="pc-kicker">MON AGENDA · ENSEIGNEMENT</span><h2>Planning de mes classes</h2></header><p role="status">Chargement du programme prévisionnel…</p>';
+ let data;try{data=await request("/maquette/planning-classes");if(!data||typeof data!=="object"||!Array.isArray(data.classes))throw new Error("planning");}catch{section.querySelector("p").textContent="Le planning des classes est momentanément indisponible. Recharge la page pour réessayer.";focused();return;}
+ if(!section.isConnected)return;
+ const classes=list(data.classes),yr=String(data.annee||"2026-2027");
+ const debut=asDate(data.debut,"2026-08-18"),fin=asDate(data.fin,"2027-07-02");
+ const low=debut.slice(0,7),high=fin.slice(0,7);
+ const parts=new Intl.DateTimeFormat("fr-FR",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Indian/Reunion"}).formatToParts(new Date());
+ const now=parts.find(p=>p.type==="year").value+"-"+parts.find(p=>p.type==="month").value;
+ const today=now+"-"+parts.find(p=>p.type==="day").value;
+ let month=now<low?low:now>high?high:now;
+ const periods=list(data.periodes),vac=list(data.vacances),feries=list(data.joursFeries);
+ let mode="month",pid=String((periods.find(p=>p.debut<=today&&p.fin>=today)||periods.find(p=>p.debut.slice(0,7)<=month&&p.fin.slice(0,7)>=month)||(now>high?periods.at(-1):periods[0]))?.id??"");
+ const preselect=new URLSearchParams(location.search).get("classe");
+ let active=classes.find(c=>String(c.id)===preselect)||classes[0],kind="";
+ const missing=Boolean(preselect&&!classes.some(c=>String(c.id)===preselect));
+ let source="";try{const u=new URL(data.source);if(u.protocol==="https:"&&["www.ac-reunion.fr","ac-reunion.fr","www.reunion.gouv.fr","www.education.gouv.fr","www.service-public.fr"].includes(u.hostname))source=u.href;}catch{}
+ const currentPeriod=()=>periods.find(p=>String(p.id)===pid);
+ const lastDay=s=>new Date(+dates(s)-86400000).toISOString().slice(0,10);
+ const stepMonth=n=>{const d=dates(month+"-01");d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)};
+ const schoolBreaks=(from,to)=>vac.filter(v=>v.debut<=to&&(!v.reprise||v.reprise>from));
+ const publicHolidays=(from,to)=>feries.filter(v=>v.date>=from&&v.date<=to);
+ const breakMarkup=(from,to)=>{
+  const closures=schoolBreaks(from,to),days=publicHolidays(from,to);
+  if(!closures.length&&!days.length)return "";
+  return '<aside class="pc-breaks" aria-label="Dates sans cours"><strong>Vacances et jours fériés</strong><ul>'+closures.map(v=>'<li>'+h(v.titre)+(v.reprise?' · du '+dateLabel(v.debut)+' à la reprise du '+dateLabel(v.reprise):' · à partir du '+dateLabel(v.debut))+'</li>').join("")+days.map(v=>'<li>'+dateLabel(v.date)+' · '+h(v.label)+'</li>').join("")+'</ul></aside>';
+ };
+ const notionMarkup=e=>list(e.notions).filter(n=>n&&/^[a-z0-9][a-z0-9_-]{0,150}$/i.test(n.id??"")).map(n=>'<a href="/maquette-parcours/parcours?notion='+encodeURIComponent(n.id)+'">Voir la notion <span>'+h(n.titre||n.id)+'</span></a>').join("");
+ const eventMarkup=e=>'<li><time datetime="'+h(e.date)+'">'+dateLabel(e.date)+'</time><div><span class="pc-kind">'+h(typeName(e.type))+'</span><strong>'+h(e.titre)+'</strong>'+(typeof e.detail==="string"&&e.detail?'<p>'+h(e.detail)+'</p>':"")+'<div class="pc-notions">'+notionMarkup(e)+'</div></div><span class="pc-when">'+h(e.heure||"")+(e.heure&&e.duree?" · ":"")+(Number.isFinite(e.duree)?h(e.duree)+" min":"")+'</span></li>';
+ const chronological=array=>array.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.heure??"").localeCompare(String(b.heure??"")));
+ const refsMarkup=refs=>list(refs).flatMap(r=>{try{const u=new URL(r.url);return u.protocol==="https:"&&["eduscol.education.gouv.fr","www.education.gouv.fr"].includes(u.hostname)?['<li><a href="'+h(u.href)+'" target="_blank" rel="noopener noreferrer">'+h(r.titre)+'</a></li>']:[];}catch{return [];} }).join("");
+ const intro='<header><span class="pc-kicker">MON AGENDA · ENSEIGNEMENT</span><h2>Planning de mes classes · '+h(yr)+'</h2><p>Programme et évaluations prévisionnels. Les créneaux proposés ne sont pas un emploi du temps confirmé et ne créent aucun devoir élève.</p><p class="pc-reference">La Réunion · heure locale'+(source?' · <a href="'+h(source)+'" target="_blank" rel="noopener noreferrer">Calendrier scolaire officiel</a>':"")+'</p></header>';
+ const render=focus=>{
+  if(!active){section.innerHTML=intro+'<p role="status">Aucune classe avec un planning prévisionnel n’est rattachée à ce compte.</p>';return;}
+  const ev=chronological(list(active.events)),kinds=[...new Set(ev.map(e=>e.type).filter(Boolean))],filtered=ev.filter(e=>!kind||e.type===kind);
+  const c=active.couverture??{},notions=Number(c.notions)||0,covered=Number(c.couvertes)||0;
+  let from=debut,to=fin,title="Vue annuelle",content="";
+  const grand=new Set(["evaluation","diagnostic","bilan"]), assessments=ev.filter(e=>grand.has(e.type)).length;
+  if(mode==="month"){from=month+"-01";to=stepMonth(1)+"-01";title=monthLabel(month);}
+  if(mode==="period"){const p=currentPeriod();if(p){from=p.debut;to=p.fin;title=p.libelle;}}
+  if(mode==="year"){
+   content='<div class="pc-year">'+periods.map((p,i)=>{
+    const entries=filtered.filter(e=>e.date>=p.debut&&e.date<=p.fin);
+    const marks=entries.filter(e=>grand.has(e.type));
+    return '<article><h4>'+h(p.libelle)+'</h4><p>'+dateLabel(p.debut)+' au '+dateLabel(p.fin)+'</p><p><strong>'+entries.length+'</strong> séance'+(entries.length===1?"":"s")+(kind?" au filtre":"")+' · <strong>'+marks.length+'</strong> évaluation'+(marks.length===1?"":"s")+'/bilan</p><button type="button" data-pc="open-period" data-index="'+i+'">Voir le détail de '+h(p.libelle)+'</button></article>';
+   }).join("")+'</div>';
+  }else{
+   const shown=filtered.filter(e=>e.date>=from&&(mode==="month"?e.date<to:e.date<=to));
+   content=shown.length?'<ol class="pc-events">'+shown.map(eventMarkup).join("")+'</ol>':'<p class="pc-empty">Aucune séance prévue dans cette sélection.</p>';
+  }
+  const monthCtrl=mode==="month"?'<div class="pc-pagination"><button data-pc="prev" type="button" '+(month<=low?"disabled":"")+' aria-label="Mois précédent">←</button><span>'+h(title)+'</span><button data-pc="next" type="button" '+(month>=high?"disabled":"")+' aria-label="Mois suivant">→</button></div>':"";
+  const periodCtrl=mode==="period"?'<label>Période<select data-pc="period-select">'+periods.map((p,i)=>'<option value="'+i+'"'+(String(p.id)===pid?" selected":"")+'>'+h(p.libelle)+'</option>').join("")+'</select></label>':"";
+  section.innerHTML=intro+(missing?'<p role="status">La classe demandée ne figure pas dans ce planning. Voici tes classes disponibles.</p>':"")+
+   '<div class="pc-controls"><label>Classe et matière<select data-pc="class-select">'+classes.map((k,i)=>'<option value="'+i+'"'+(active===k?" selected":"")+'>'+h([k.nom,k.matiereLibelle||subjects[k.matiere]||k.matiere].filter(Boolean).join(" · "))+'</option>').join("")+'</select></label><div class="pc-views" aria-label="Vue du planning" role="group">'+[["month","Mois"],["period","Période"],["year","Année"]].map(([m,l])=>'<button type="button" data-pc="'+m+'" aria-pressed="'+(mode===m)+'">'+l+'</button>').join("")+'</div>'+periodCtrl+'<label>Type de séance<select data-pc="kind"><option value="">Tous les types</option>'+kinds.map(t=>'<option value="'+h(t)+'"'+(t===kind?" selected":"")+'>'+h(typeName(t))+'</option>').join("")+'</select></label></div>'+
+   '<p class="pc-coverage" role="status">'+(notions>0?h(covered)+' sur '+h(notions)+' notions du catalogue KermicLab planifiées':'Couverture du catalogue non renseignée')+(Number(c.complements)>0?' · '+Number(c.complements)+' compléments à préparer':'')+(active.indicatif?' · progression indicative':'')+' · '+assessments+(assessments>1?' évaluations ou bilans prévisionnels':' évaluation ou bilan prévisionnel')+' sur l’année</p>'+
+   (active.indicatif?'<p class="pc-notice">'+h(active.indicatif)+'</p>':"")+(refsMarkup(active.referencesProgramme)?'<details class="pc-notice"><summary>Repères de programme</summary><ul>'+refsMarkup(active.referencesProgramme)+'</ul></details>':"")+
+   '<h3 tabindex="-1" data-pc="heading">'+h(title)+'</h3>'+monthCtrl+breakMarkup(from,mode==="month"?lastDay(to):to)+content;
+  if(focus){const el=section.querySelector('[data-pc="'+focus+'"]'); if(el&&!el.disabled)el.focus({preventScroll:true});else section.querySelector('[data-pc="heading"]').focus({preventScroll:true});}
+ };
+ section.addEventListener("change",e=>{
+  const target=e.target,key=target?.dataset?.pc;
+  if(key==="class-select"&&classes[Number(target.value)]){active=classes[Number(target.value)];kind="";render(key);}
+  else if(key==="kind"){kind=target.value;render(key);}
+  else if(key==="period-select"&&periods[Number(target.value)]){pid=String(periods[Number(target.value)].id);render(key);}
+ });
+ section.addEventListener("click",e=>{
+  const btn=e.target.closest?.("button[data-pc]"),key=btn?.dataset.pc;
+  if(key==="open-period"&&periods[Number(btn.dataset.index)]){pid=String(periods[Number(btn.dataset.index)].id);mode="period";render("heading");}
+  else if(["month","period","year"].includes(key)){mode=key;render(key);}
+  else if(key==="prev"||key==="next"){const next=stepMonth(key==="next"?1:-1);if(next>=low&&next<=high){month=next;render(key);}}
+ });
+ render();focused();
 }
 
