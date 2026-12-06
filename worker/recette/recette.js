@@ -2911,3 +2911,45 @@ function adminMixExplorer(groups,params){
  return header+(groupsHtml||'<p class="mix-empty">Aucun persona ne correspond à ces filtres. Réinitialise-les pour retrouver les cas de référence.</p>')+'</section>';
 }
 
+
+const ProspectKermic=(()=>{
+ const roles=Object.freeze({
+  eleve:{nom:"Élève",demo:"Éloi",intro:"Planifier tes devoirs, retrouver tes notions et explorer des métiers.",offres:[],route:"/maquette-parcours/parcours"},
+  parent:{nom:"Parent",demo:"Nadia",intro:"Accompagner mes enfants et suivre leur travail.",offres:["parent","gratuit"],route:"/maquette-parcours/famille"},
+  prof:{nom:"Enseignant",demo:"Julien",intro:"Préparer des activités et suivre mes élèves.",offres:["enseignant","gratuit"],route:"/maquette-parcours/enseigner"},
+  duo:{nom:"Parent et enseignant",demo:"Deux espaces distincts",intro:"Garder mon foyer et mes classes séparés dans un seul compte.",offres:["parent-prof","gratuit"],route:"/maquette-parcours/espaces"},
+  solo:{nom:"Solo",demo:"Apprendre en autonomie",intro:"Me former à mon rythme, avec ou sans IA.",offres:["solo-base","solo-ia","gratuit"],route:"/maquette-parcours/parcours"},
+  etablissement:{nom:"Établissement",demo:"Équipe pédagogique",intro:"Découvrir le fonctionnement pour plusieurs classes.",offres:[],route:"/maquette-parcours/enseigner"}
+ });
+ const plans=Object.freeze({
+  gratuit:{nom:"Gratuit",mois:0,tag:"Sans IA · accès de base"},
+  "solo-base":{nom:"Solo sans IA",mois:99,tag:"Parcours en autonomie, sans IA"},
+  "solo-ia":{nom:"Solo avec IA",mois:499,tag:"60 échanges IA par mois"},
+  parent:{nom:"Parent",mois:799,tag:"3 enfants inclus · 150 échanges IA par mois",famille:true},
+  enseignant:{nom:"Enseignant",mois:2499,tag:"500 échanges IA par mois"},
+  "parent-prof":{nom:"Parent + Enseignant",mois:2999,tag:"3 enfants inclus · 150 échanges foyer + 500 enseignant par mois",famille:true}
+ });
+ const cycles=Object.freeze({hebdomadaire:"Semaine",mensuel:"Mois",annuel:"An"});
+ function tarif(role,offre,cycle,enfants){
+  if(!Object.hasOwn(roles,role)||!roles[role].offres.includes(offre)||!Object.hasOwn(cycles,cycle))return null;
+  const p=plans[offre];if(p.famille&&(!Number.isInteger(enfants)||enfants<1||enfants>50))return null;
+  const extra=p.famille?Math.max(0,enfants-3):0;
+  const mois=p.mois+extra*99, cents=cycle==="annuel"?10*mois:cycle==="hebdomadaire"?Math.round(mois/3):mois;
+  return {cents,mois,extra,essai:p.mois>0?7:0,arrondi:cycle==="hebdomadaire"&&mois%3!==0};
+ }
+ return Object.freeze({roles,plans,cycles,tarif});
+})();
+
+async function prospectCreateRecette(request,env,url){
+ if(request.method!=="POST")return personaJson({erreur:"methode-non-autorisee"},405);
+ if(request.headers.get("origin")!==url.origin||!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))return personaJson({erreur:"requete-non-autorisee"},403);
+ const x=await lirePetitJson(request,512).catch(()=>null);
+ if(!x||Object.keys(x).sort().join()!=="cycle,enfants,offre,profil,requete"||!/^[-a-f0-9]{36}$/.test(x.requete??""))return personaJson({erreur:"scenario-invalide"},400);
+ const prix=ProspectKermic.tarif(x.profil,x.offre,x.cycle,x.enfants);
+ if(!prix||!Number.isInteger(x.enfants)||x.enfants!==(ProspectKermic.plans[x.offre].famille?x.enfants:0))return personaJson({erreur:"scenario-invalide"},400);
+ const key=JSON.stringify([x.profil,x.offre,x.cycle,x.enfants]), uuid=crypto.randomUUID();
+ const row=await env.DB.prepare("INSERT INTO maquette_recette_prospects(requete,reference,choix,cree_le) VALUES(?,?,?,datetime('now')) ON CONFLICT(requete) DO NOTHING RETURNING reference,choix").bind(x.requete,uuid,key).first()
+  ||await env.DB.prepare("SELECT reference,choix FROM maquette_recette_prospects WHERE requete=?").bind(x.requete).first();
+ if(!row||row.choix!==key)return personaJson({erreur:"scenario-deja-utilise"},409);
+ return personaJson({reference:row.reference,prix,simulation:true});
+}

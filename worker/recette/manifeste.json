@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "1280e468-e112-4bf8-a358-f9da6ff0e6d1",
-  "empreinte": "7582f6e85f84ef0a93aa3de6b3a542d8ee0582a18a78f474365715e7116e0a10",
+  "version": "9dc9516f-e975-48fe-8b34-c2b1910aac19",
+  "empreinte": "8f389db0a7c37607424477015863da70ba4c6fbd441605233b3313aab50eed49",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -16,11 +16,11 @@
   },
   "colle": {
    "fichier": "generated/colle.js.fragment",
-   "sha256": "6000a5459bf68f925341648cbd142053793805429d42fd4ea7f5801fc9ff04b0"
+   "sha256": "af50d190aa1e3a1e4f5afb73aaffecda0038d4f8b123696a1a844471e7567b70"
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "51aa1d33f55a5483033269fe8bade1e1c45e5ee4347d21beb6949b6eda0abaee"
+   "sha256": "21353f4bd744c4117f48fa73b4a62d836817a65f85ba834b6f6e722ec6bca17d"
   }
  },
  "ressources": [
@@ -640,7 +640,7 @@
    "chemin": "/maquette-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/index.html",
-   "sha256": "686bbb69bcfaa9ee52e0548577a0bbf84bff9a98717d575c276b530f8c1385d6"
+   "sha256": "e4a0f4c378ace6bbdafa67865f7d12fd4294d1b26e52830406cb00089e5336c9"
   },
   {
    "chemin": "/maquette-parcours.css",
@@ -814,7 +814,7 @@
    "chemin": "/maquette-parcours/compte",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte/index.html",
-   "sha256": "d21a3d51848cdc4771376261d43f7c31413ee949cc476bedf3344e75eb91df3e"
+   "sha256": "fb556146b74c5f197bcf78643594d0e12e89c2c90e17446e9fa5c41ffdf37c63"
   },
   {
    "chemin": "/maquette-parcours/catalogue-recette.json",
@@ -1713,6 +1713,18 @@
    "type": "text/javascript",
    "fichier": "ressources/maquette-parcours/planning-commun.js",
    "sha256": "fabbc468bf72f79cec09857a2ea537cf3a3f13a5751f6d572429ea50489577c3"
+  },
+  {
+   "chemin": "/maquette-parcours/prospect.js",
+   "type": "text/javascript",
+   "fichier": "ressources/maquette-parcours/prospect.js",
+   "sha256": "5377cf6e93c91a4d713b9a2a14413a7513296e5885f59bef671b32df9b16f0dd"
+  },
+  {
+   "chemin": "/maquette-parcours/prospect.css",
+   "type": "text/css",
+   "fichier": "ressources/maquette-parcours/prospect.css",
+   "sha256": "598d15fc9d2e1b27f5ce31e8428fdebce552daaf19a1fff97569c63ed55b29c4"
   }
  ]
 }
