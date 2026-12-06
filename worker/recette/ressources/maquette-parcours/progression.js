@@ -24,6 +24,42 @@ async function mountProgressionProfil(host,request){
   if(data.role==="enseignant")return {t:"Préparer la prochaine séance",p:"Retrouve le planning de tes classes et les travaux à relire.",href:root+"/enseigner",cta:"Ouvrir Enseignement"};
   return {t:"Choisis ton prochain petit pas",p:"Reviens à une notion, ou essaie l’un des ateliers connectés.",href:root+"/parcours",cta:"Explorer les notions"};
  }
+ function demoRhythm(){
+  const s=data.demoScenario;if(!s?.rythme)return "";
+  const days=range==="7"?7:30,start=minus(s.fin,days-1),members=items(s.rythme.jours).filter(x=>x.jour>=start&&x.jour<=s.fin);
+  const fields=s.kind==="eleve"?[["ecole","Classe"],["maison","Maison"],["famille","Famille"]]:s.kind==="enseignant"?[["ecole","Séances de la classe"]]:[["famille","Suivi familial"]];
+  const recorded=members.reduce((q,x)=>{for(const [k] of fields)q[k]=(q[k]||0)+(x[k]||0);q.minutes+=x.minutes;return q;},{minutes:0});
+  const total=e=>fields.reduce((v,[k])=>v+(e[k]||0),0);
+  const scale=Math.max(1,...members.map(total)),counts=new Map(members.map(e=>[e.jour,total(e)]));
+  const graph=Array.from({length:days},(_,i)=>{const d=minus(s.fin,days-1-i),val=counts.get(d)||0;
+   return '<li><progress max="'+scale+'" value="'+val+'" title="'+h(date(d)+": "+n(val,"activité Démo","activités Démo"))+'"></progress>'+(days===7?'<span>'+h(date(d))+'</span>':"")+'</li>';}).join("");
+  const lists=members.map(row=>'<li><time datetime="'+h(row.jour)+'">'+h(date(row.jour))+'</time><span>'+h(fields.filter(([k])=>row[k]>0).map(([k,l])=>l+" : "+row[k]).join(" · ")+" · "+duration(row.minutes*60))+'</span></li>').join("");
+  const summary=fields.map(([k,l])=>l+" : "+(recorded[k]||0)).join(" · ");
+  return '<section class="gp-demo-sub" aria-label="Activité simulée"><p class="gp-kicker">DÉMO · HISTORIQUE SIMULÉ</p><h3>Rythme simulé</h3>'+
+   '<p class="gp-small">Du '+h(date(start))+' au '+h(date(s.fin))+' · la période se termine au dernier jour du scénario.</p>'+
+   '<p class="gp-activity-count">'+h(summary+" · "+duration(recorded.minutes*60)+" simulées")+'</p>'+
+   '<ol class="gp-demo-bars '+(days===7?"gp-demo-bars-7":"")+'" aria-hidden="true">'+graph+'</ol>'+
+   (lists?'<details><summary>Voir le détail de la période Démo</summary><ul class="gp-demo-daily">'+lists+'</ul></details>':'<p class="gp-small">Aucune activité simulée sur cette période.</p>')+
+   '<a class="gp-btn secondary" href="#gp-scenario">Voir l’historique Démo</a></section>';
+ }
+ function demoBadges(){
+  const s=data.demoScenario;if(!s?.rythme)return "";
+  const sum=f=>items(s.classes).reduce((a,c)=>a+(Number(c[f])||0),0);
+  const badges=s.kind==="eleve"?[
+   ["◇",s.cours,100,"100 séances en classe"],["✦",s.maison,50,"50 activités à la maison"],["☀",s.points,25,"25 points en famille"],["◈",s.rythme.joursDepuisRentree,100,"100 jours actifs dans le scénario"]
+  ]:s.kind==="parent"?[
+   ["◇",s.points,1,"Premier point de suivi"],["✦",s.points,25,"25 points de suivi"],["☀",s.partages,10,"10 moments avec Éloi"],["◈",s.partages,25,"25 moments avec Éloi"]
+  ]:[
+   ["◇",sum("seances"),1,"Première séance avec Éloi"],["✦",sum("seances"),25,"25 séances avec Éloi"],["☀",sum("seances"),50,"50 séances avec Éloi"]
+  ];
+  const done=badges.filter(x=>x[1]>=x[2]),close=badges.filter(x=>x[1]<x[2]&&x[1]>0).sort((a,b)=>b[1]/b[2]-a[1]/a[2]).slice(0,2);
+  return '<section class="gp-demo-sub" aria-label="Badges du scénario Démo"><p class="gp-kicker">DÉMO · HISTORIQUE SIMULÉ</p><h3>Badges Démo</h3>'+
+   '<p class="gp-small">Calculés depuis la rentrée sur le scénario de ce profil, indépendamment de la période 7 / 30 jours. Ils ne sont pas ajoutés aux badges obtenus ni à l’XP.</p>'+
+   (done.length?'<h4>Atteints dans la simulation</h4><ul class="gp-badges">'+done.map(([k,v,max,c])=>round(k,max,max,c)).join("")+'</ul>':"")+
+   (close.length?'<h4>À portée dans la simulation</h4><ul class="gp-badges">'+close.map(x=>round(...x)).join("")+'</ul>':"")+
+   (!done.length&&!close.length?'<p class="gp-small">Aucun jalon atteint dans ce scénario.</p>':"")+'</section>';
+ }
+
  function badgePanel(){
   const w=items(data.travaux),def=data.defis||0,xp=data.xp||0,circle=(data.jeux?.jalons&1?1:0)+(data.jeux?.jalons&2?1:0);
   const defs=data.supervision?[
@@ -36,7 +72,7 @@ async function mountProgressionProfil(host,request){
   const done=visible.filter(x=>x[1]>=x[2]),close=visible.filter(x=>x[1]<x[2]&&x[1]>0).sort((a,b)=>b[1]/b[2]-a[1]/a[2]).slice(0,2);
   return panel("gp-badges","COLLECTION","Mes badges","Des jalons liés à un fait enregistré, pas au nombre de visites.",
    (done.length?'<h3>Obtenus</h3><ul class="gp-badges">'+done.map(([k,a,b,c])=>round(k,Math.min(a,b),b,c)).join("")+'</ul>':'<p class="gp-empty">Pas encore de badge obtenu. Les jalons apparaissent après une réussite ou une activité confirmée.</p>')+
-   (close.length?'<h3>À portée</h3><ul class="gp-badges">'+close.map(x=>round(...x)).join("")+'</ul>':""));
+   (close.length?'<h3>À portée</h3><ul class="gp-badges">'+close.map(x=>round(...x)).join("")+'</ul>':"")+demoBadges());
  }
  function activity(){
   const days=range==="7"?7:30,start=minus(data.jour,days-1),work=items(data.travaux).filter(x=>x.jour>=start),challenge=items(data.histoire).filter(x=>x.jour>=start);
@@ -44,15 +80,39 @@ async function mountProgressionProfil(host,request){
   const scores=new Map();
   work.forEach(x=>scores.set(x.jour,(scores.get(x.jour)||0)+1));
   challenge.forEach(x=>scores.set(x.jour,(scores.get(x.jour)||0)+1));
-  const most=Math.max(1,...scores.values()), bars=Array.from({length:7},(_,i)=>{const d=minus(data.jour,6-i),v=scores.get(d)||0;
-   return '<li><progress max="'+most+'" value="'+v+'" aria-hidden="true"></progress><span>'+h(date(d))+'</span><span class="gp-bar-num">'+v+'</span></li>';}).join("");
+  const most=Math.max(1,...scores.values()), bars=Array.from({length:days},(_,i)=>{const d=minus(data.jour,days-1-i),v=scores.get(d)||0;
+   return '<li><progress max="'+most+'" value="'+v+'" aria-hidden="true" title="'+h(date(d)+": "+v)+'"></progress>'+(days===7?'<span>'+h(date(d))+'</span><span class="gp-bar-num">'+v+'</span>':'<span class="gp-hide">'+h(date(d)+": "+v)+'</span>')+'</li>';}).join("");
   const effort=data.effort?.journalActif?n(daysActive.length,"jour dans le journal","jours dans le journal")+" · "+duration(daysActive.reduce((s,x)=>s+x.secondes,0))+" d’activité mesurée":null;
-  return panel("gp-rythme","MON RYTHME","Mon activité","Le graphique compte les travaux remis et les défis terminés des sept derniers jours.",
+  return panel("gp-rythme","MON RYTHME","Mon activité","Les remises et défis enregistrés restent distincts du rythme simulé.",
    '<div class="gp-switch" role="group" aria-label="Période des compteurs">'+["7","30"].map(v=>'<button type="button" class="gp-btn secondary" data-period="'+v+'" aria-pressed="'+(range===v)+'">'+v+' jours</button>').join("")+'</div>'+
    '<p class="gp-activity-count">'+h(n(work.length,"travail remis","travaux remis")+" · "+n(challenge.length,"défi joué","défis joués")+(effort?" · "+effort:""))+'</p>'+
-   '<ol class="gp-bars" aria-label="Activités terminées par jour">'+bars+'</ol>'+
-   (!effort?'<p class="gp-small">Le temps n’est pas estimé si le journal n’est pas activé. '+a("/agenda#ag-calendar","Gérer mon journal")+'</p>':'<p class="gp-small">Le temps est un repère personnel. Il ne rapporte pas d’XP.</p>'));
+   '<h3>Remises et défis enregistrés</h3><ol class="'+(days===7?"gp-bars":"gp-demo-bars")+'" aria-label="Activités enregistrées dans la période">'+bars+'</ol>'+
+   (!effort?'<p class="gp-small">Le temps n’est pas estimé si le journal n’est pas activé. '+a("/agenda#ag-calendar","Gérer mon journal")+'</p>':'<p class="gp-small">Le temps est un repère personnel. Il ne rapporte pas d’XP.</p>')+demoRhythm());
  }
+ function demoLearning(){
+  const dataDemo=data.demoScenario;if(dataDemo?.kind!=="eleve")return "";
+  const records=items(dataDemo.apprentissages).filter(x=>valid(x.id)),by=new Map();
+  for(const x of records){
+   const key=x.matiere||"autre";
+   if(!by.has(key))by.set(key,[]);
+   by.get(key).push(x);
+  }
+  const touched=records.filter(x=>x.ecole>0).length,revised=records.filter(x=>x.maison>0).length;
+  const labels={...maths,espagnol:"Espagnol",musique:"Éducation musicale","arts-plastiques":"Arts plastiques",eps:"EPS",autre:"Autres matières"};
+  const groups=[...by].sort(([x],[y])=>(labels[x]||x).localeCompare(labels[y]||y,"fr")).map(([k,rs])=>{
+   const entries=rs.map(x=>'<li><div><strong>'+h(x.titre)+'</strong><p class="gp-small">Dernière activité : <time datetime="'+h(x.dernier)+'">'+h(date(x.dernier))+'</time></p><p class="gp-learning-tags">'+
+    (x.ecole>0?'<span>En classe · '+h(n(x.ecole,"séance","séances"))+'</span>':"")+
+    (x.maison>0?'<span>À la maison · '+h(n(x.maison,"activité","activités"))+'</span>':"")+
+    '</p></div>'+a("/parcours?notion="+encodeURIComponent(x.id),"Ouvrir la fiche", "secondary")+'</li>').join("");
+   return '<details class="gp-learning-group"><summary><strong>'+h(labels[k]||k)+'</strong><span>'+h(n(rs.length,"notion","notions"))+'</span></summary><ul class="gp-results">'+entries+'</ul></details>';
+  }).join("");
+  return '<section class="gp-demo-sub gp-learning" aria-labelledby="gp-learning-title"><p class="gp-kicker">DÉMO · HISTORIQUE SIMULÉ</p><h3 id="gp-learning-title">Notions abordées depuis la rentrée</h3>'+
+   '<p class="gp-small">Reprises du même historique que Mon Agenda. Seules les notions reliées à une fiche du catalogue sont affichées. Une notion abordée n’est pas un acquis validé.</p>'+
+   '<div class="gp-counters"><p><strong>'+h(touched)+'</strong> '+h(touched===1?"notion abordée en classe":"notions abordées en classe")+'</p><p><strong>'+h(revised)+'</strong> '+h(revised===1?"notion travaillée à la maison":"notions travaillées à la maison")+'</p></div>'+
+   (groups||'<p class="gp-empty">Aucune notion du catalogue n’est encore reliée à l’historique Démo.</p>')+
+   '<p class="gp-small">Une même notion peut figurer dans les deux compteurs. Les remises enregistrées ci-dessus restent séparées.</p></section>';
+ }
+
  function works(){
   if(data.supervision){
    const s=data.supervision,headline=s.coparent?"Suivi du foyer":"Mes actions d’accompagnement";
@@ -69,8 +129,8 @@ async function mountProgressionProfil(host,request){
   const groups=[...by].map(([m,v])=>'<article><h3>'+h(maths[m]||m)+'</h3><p>'+h(n(v.work.size,"travail vérifié","travaux vérifiés"))+'</p><ul>'+[...v.n].slice(0,6).map(([id,t])=>'<li>'+a("/parcours?notion="+encodeURIComponent(id),t)+'</li>').join("")+'</ul></article>').join("");
   const recent=xs.slice(0,8).map(x=>'<li><div><p class="gp-kicker">'+h((x.origine==="famille"?"Famille":"École")+" · "+date(x.jour))+'</p><strong>'+h(x.titre)+'</strong></div><b>'+h(x.score!==null&&x.total?x.score+" / "+x.total:"Remis")+'</b></li>').join("");
   return panel("gp-travaux","MES APPRENTISSAGES","Travaux et notions","Un bon résultat est un repère de progression. Il ne suffit pas à lui seul à établir une maîtrise.",
-   recent?'<ul class="gp-results">'+recent+'</ul>'+(groups?'<h3>Notions travaillées, par matière</h3><div class="gp-topic-grid">'+groups+'</div>':"")+a("/bureau#bureau-travaux","Retrouver mes travaux"):
-   '<p class="gp-empty">Aucune remise mesurée pour ce profil. Les ouvertures et les activités antidatées de la démo ne sont pas des validations.</p>'+a("/parcours","Choisir une notion"));
+   (recent?'<h3>Remises enregistrées</h3><ul class="gp-results">'+recent+'</ul>'+(groups?'<h3>Notions travaillées, par matière</h3><div class="gp-topic-grid">'+groups+'</div>':"")+a("/bureau#bureau-travaux","Retrouver mes travaux"):
+   '<p class="gp-empty">Aucune remise mesurée pour ce profil. Les ouvertures et les activités antidatées de la démo ne sont pas des validations.</p>'+a("/parcours","Choisir une notion"))+demoLearning());
  }
  function atelier(){
   const q=data.jeux,stars=(q?.jalons&1?1:0)+(q?.jalons&2?1:0);
@@ -110,7 +170,7 @@ async function mountProgressionProfil(host,request){
    out='<div class="gp-counters">'+count(s.points,"point de suivi","points de suivi")+count(s.partages,"moment avec Éloi","moments avec Éloi")+'</div>'+list(s.recent)+a("/famille","Ouvrir le suivi d’Éloi");
   }else out=classes;
   const heading=s.kind==="eleve"?"Mon parcours depuis la rentrée":s.kind==="parent"?"Mon accompagnement d’Éloi":"Le parcours d’Éloi dans mes classes";
-  return panel("gp-scenario","DÉMO · HISTORIQUE SIMULÉ",heading,"Du "+date(s.debut)+" au "+date(s.fin)+". Ces activités fictives ne donnent ni note, ni badge, ni XP.",out);
+  return panel("gp-scenario","DÉMO · HISTORIQUE SIMULÉ",heading,"Du "+date(s.debut)+" au "+date(s.fin).replace(/\.$/,"")+". Ces activités fictives ne donnent ni note ni XP. Leurs badges Démo restent à part.",out);
  }
 
  function render(){

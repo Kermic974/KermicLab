@@ -1813,6 +1813,32 @@ function progressionTemps(intervals,cutoff,now){
  const joursActifs=[...daily].map(([jour,ms])=>({jour,secondes:Math.floor(ms/1000)})).filter(e=>e.secondes>0);
  return {actif:true,secondes30:Math.floor(total/1000),jours:joursActifs.length,joursActifs};
 }
+function resumeRythmeDemo(groups,fin){
+ const dates=new Map(),full=new Set();
+ const start=new Date(Date.parse(fin+"T12:00:00Z")-29*86400000).toISOString().slice(0,10);
+ for(const [type,events] of Object.entries(groups))for(const e of events){
+  if(e.day>fin)continue;
+  full.add(e.day);
+  if(e.day<start)continue;
+  const row=dates.get(e.day)||{jour:e.day,ecole:0,maison:0,famille:0,minutes:0};
+  row[type]++;
+  row.minutes+=e.duration;
+  dates.set(e.day,row);
+ }
+ return {jours:[...dates.values()].sort((a,b)=>a.jour.localeCompare(b.jour)),joursDepuisRentree:full.size};
+}
+function resumeApprentissagesDemo(ecole,maison,notionIndex){
+ const rows=new Map();
+ for(const [type,events] of [["ecole",ecole],["maison",maison]])for(const e of events){
+  if(typeof e.notion!=="string"||!notionIndex.has(e.notion))continue;
+  const n=notionIndex.get(e.notion);
+  const x=rows.get(e.notion)||{id:n.id,titre:n.titre,matiere:n.matiere,ecole:0,maison:0,dernier:e.day};
+  x[type]++;
+  if(e.day>x.dernier)x.dernier=e.day;
+  rows.set(e.notion,x);
+ }
+ return [...rows.values()].sort((a,b)=>b.dernier.localeCompare(a.dernier)||a.titre.localeCompare(b.titre,"fr"));
+}
 async function progressionEloiDemo(env,key,role,catalogue,local){
  const child="enfant-foyer-elo",lead="parent-foyer-a",second="parent-foyer-b";
  const elo="e378f0b4-9681-4808-aabf-bd0e9d7b73ce",nad="c9dd8ea3-909d-44ea-ae43-cc69b42a17b9",tho="19071998-b5aa-4719-a276-e451732fc487";
@@ -1839,19 +1865,21 @@ async function progressionEloiDemo(env,key,role,catalogue,local){
  const notion=e=>{const x=notionIndex.get(e?.notion);return x?{id:x.id,titre:x.titre}:null;};
  const latest=events=>events.slice(-3).reverse().map(e=>({jour:e.day,titre:e.title,notion:notion(e)}));
  const ecole=sc.events.filter(e=>e.group==="ecole"),maison=sc.events.filter(e=>e.group==="personnel"),famille=sc.events.filter(e=>e.group==="famille"&&e.actors.includes(who));
+ const coursDuProf=[];
  const schoolBrief=classes.flatMap(c=>{
   const plan=school.classes?.find(x=>x.id===c.id);
   if(!plan)return [];
   const previous=plan.events.filter(e=>e.date<=until);
   const projected=new Map(previous.map(e=>[e.id,e]));
   const cours=ecole.filter(e=>projected.has(e.forecastId));
+  coursDuProf.push(...cours);
   const recent=cours.map(e=>({...e,title:projected.get(e.forecastId).titre}));
   return [{id:c.id,nom:c.nom,seances:cours.length,notions:new Set(cours.map(e=>e.notion).filter(n=>notionIndex.has(n))).size,
    recent:latest(recent),prochain:plan.events.find(e=>e.date>local)||null}];
  });
  const base={debut:sc.debut,fin:sc.fin,eleve:"Éloi",kind:who==="enseignant"?"enseignant":who==="Éloi"?"eleve":"parent"};
- if(who==="enseignant")return {...base,classes:schoolBrief};
- if(who!=="Éloi")return {...base,acteur:who,points:famille.length,partages:famille.filter(e=>e.actors.includes("Éloi")).length,recent:latest(famille).map(({jour,titre})=>({jour,titre}))};
+ if(who==="enseignant")return {...base,classes:schoolBrief,rythme:resumeRythmeDemo({ecole:coursDuProf},sc.fin)};
+ if(who!=="Éloi")return {...base,acteur:who,rythme:resumeRythmeDemo({famille},sc.fin),points:famille.length,partages:famille.filter(e=>e.actors.includes("Éloi")).length,recent:latest(famille).map(({jour,titre})=>({jour,titre}))};
  const subjects=new Map();
  for(const e of [...ecole,...maison])if(e.subject){
   const s=subjects.get(e.subject)||{titre:e.subject,cours:0,maison:0,notions:new Set()};
@@ -1859,8 +1887,8 @@ async function progressionEloiDemo(env,key,role,catalogue,local){
   if(notionIndex.has(e.notion))s.notions.add(e.notion);
   subjects.set(e.subject,s);
  }
- return {...base,cours:ecole.length,maison:maison.length,points:famille.length,classes:schoolBrief,
-  matieres:[...subjects.values()].map(s=>({...s,notions:s.notions.size})).sort((a,b)=>a.titre.localeCompare(b.titre,"fr")),recent:latest(maison)};
+ return {...base,rythme:resumeRythmeDemo({ecole,maison,famille},sc.fin),cours:ecole.length,maison:maison.length,points:famille.length,classes:schoolBrief,
+  apprentissages:resumeApprentissagesDemo(ecole,maison,notionIndex),matieres:[...subjects.values()].map(s=>({...s,notions:s.notions.size})).sort((a,b)=>a.titre.localeCompare(b.titre,"fr")),recent:latest(maison)};
 }
 async function progressionProfilStage(request,env,key){
  const api=(v,status=200)=>Response.json(v,{status,headers:{...EE,"cache-control":"private, no-store"}});

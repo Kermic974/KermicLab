@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "059f2ecb-0cf4-4e93-bef2-51850e290eed",
-  "empreinte": "f41c1612e3d226147d191266abb4e233062f2bde572a5e6b8afc74261272aad1",
+  "version": "c9899972-4314-494d-8fa3-7e0242282346",
+  "empreinte": "c9d42ec8d14fbf18b4537900247a02546da838244fbc5bd22f92c2d6b0c03e7f",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -20,7 +20,7 @@
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "c16ce787d60c46b19a3a21767cd70f6aed36c05e432cf2f15339de3dd9d492e6"
+   "sha256": "5dc656924c5ad04460bc41fa9f9e89184a7f414e0c673ee68bbd6511b686277e"
   }
  },
  "ressources": [
@@ -1612,13 +1612,13 @@
    "chemin": "/maquette-parcours/progression.js",
    "type": "text/javascript",
    "fichier": "ressources/maquette-parcours/progression.js",
-   "sha256": "dd80b8ce3905c2ce14c8b958bfd070971f33f707742cb3ace0f37b39b2d60bc3"
+   "sha256": "32191b26816736325ca29f119f293ef31e3cf5a54629b03c3d45011a49b09276"
   },
   {
    "chemin": "/maquette-parcours/progression.css",
    "type": "text/css",
    "fichier": "ressources/maquette-parcours/progression.css",
-   "sha256": "618637584595d4bf18904c854b7d1f1ebecbf81e6f6c9744b464d6f5638e3294"
+   "sha256": "e05093be85753a1ccf12625542109f38a9562f03258a79faaecefc7c9df630af"
   },
   {
    "chemin": "/maquette-parcours/guide-parcours.css",
@@ -1630,13 +1630,13 @@
    "chemin": "/maquette-parcours/progression",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/progression/index.html",
-   "sha256": "ddbca1b706c4a43c2c95cd831b16050733b2d2d5da339d20a7ede28fde78b349"
+   "sha256": "0bf3cdd9653170933f7bfa28bf4fdf0a89f8cf410b6e6c844a4669f09b38b8bf"
   },
   {
    "chemin": "/maquette-parcours/guide-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/guide-parcours/index.html",
-   "sha256": "d269b303b11ece08c8aff2d4e910ccea9a3860dae4ffc74c1e834c6ab0c7bd52"
+   "sha256": "8c8a8b2a534e51a1681f6ee956d9cc0023272390571c5875e4a3308da90d125f"
   },
   {
    "chemin": "/maquette-parcours/guide-eloi-semaine.jpg",
