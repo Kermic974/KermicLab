@@ -64,6 +64,22 @@ CREATE INDEX maquette_fils_fe_messages_historique ON maquette_fils_fe_messages(c
 
 CREATE INDEX maquette_fils_fe_messages_limite ON maquette_fils_fe_messages(auteur_id,cree_a);
 
+CREATE TABLE maquette_fils_fe_ressources(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ contexte TEXT NOT NULL CHECK(contexte IN('famille','classe')),
+ enfant_id TEXT NOT NULL,
+ professeur_id TEXT NOT NULL DEFAULT '',
+ auteur_id TEXT NOT NULL,
+ notion_id TEXT NOT NULL CHECK(length(notion_id) BETWEEN 1 AND 100),
+ cree_a INTEGER NOT NULL,
+ CHECK((contexte='famille' AND professeur_id='') OR (contexte='classe' AND length(professeur_id)>0)),
+ UNIQUE(contexte,enfant_id,professeur_id,notion_id)
+);
+
+CREATE INDEX maquette_fils_fe_ressources_fil ON maquette_fils_fe_ressources(contexte,enfant_id,professeur_id,id DESC);
+
+CREATE INDEX maquette_fils_fe_ressources_limite ON maquette_fils_fe_ressources(auteur_id,cree_a);
+
 CREATE TABLE maquette_foyers_coparents (
  enfant_id TEXT PRIMARY KEY NOT NULL,
  parent_reference TEXT NOT NULL,

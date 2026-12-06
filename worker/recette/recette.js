@@ -1135,6 +1135,38 @@ async function feThreadContacts(db,actor,role){
  }
  return await Promise.all(out.map(async r=>({...r,fil:await feThreadsKey(r)})));
 }
+let feThreadResourceCache;
+async function feThreadResourceCatalogue(){
+ feThreadResourceCache??=(async()=>{
+  const entry=K2["/maquette-parcours/catalogue-recette.json"];
+  if(!Array.isArray(entry)||typeof entry[1]!=="string")throw Error("Catalogue de recette absent");
+  const raw=Uint8Array.from(atob(entry[1]),c=>c.charCodeAt(0));
+  const cat=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  if(!Array.isArray(cat.notions))throw Error("Notions de recette indisponibles");
+  const index=new Map();
+  for(const n of cat.notions)if(n?.type==="notion"&&typeof n.id==="string"&&/^[a-z0-9][a-z0-9-]{0,99}$/.test(n.id)&&typeof n.titre==="string"&&n.titre.trim())index.set(n.id,n.titre.trim().slice(0,120));
+  return index;
+ })().catch(error=>{feThreadResourceCache=undefined;throw error;});
+ return feThreadResourceCache;
+}
+async function feThreadResources(db,cte,args,now,body){
+ const catalogue=await feThreadResourceCatalogue();
+ if(body.action==="partager"){
+  if(typeof body.notion!=="string"||!catalogue.has(body.notion))return personaJson({erreur:"fil-ressource-invalide"},400);
+  const a=await db.prepare(cte+"INSERT INTO maquette_fils_fe_ressources(contexte,enfant_id,professeur_id,auteur_id,notion_id,cree_a) "+
+   "SELECT thread.contexte,thread.enfant_id,thread.professeur_id,actor.id,?,? FROM thread CROSS JOIN actor WHERE "+feThreadGuard+
+   " AND (SELECT count(*) FROM maquette_fils_fe_ressources m WHERE m.auteur_id=actor.id AND m.cree_a>?)<25"+
+   " AND (SELECT count(*) FROM maquette_fils_fe_ressources m WHERE m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id)<100"+
+   " ON CONFLICT(contexte,enfant_id,professeur_id,notion_id) DO NOTHING").bind(...args,body.notion,now,now-86400).run();
+  if(!a.meta.changes){
+   const old=await db.prepare(cte+"SELECT 1 AS ok FROM thread CROSS JOIN actor JOIN maquette_fils_fe_ressources m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id WHERE "+feThreadGuard+" AND m.notion_id=?").bind(...args,body.notion).first();
+   if(!old)return personaJson({erreur:"fil-partage-indisponible"},409);
+  }
+ }
+ const list=await db.prepare(cte+"SELECT m.notion_id FROM thread CROSS JOIN actor JOIN maquette_fils_fe_ressources m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id WHERE "+feThreadGuard+" ORDER BY m.id DESC LIMIT 100").bind(...args).all();
+ return (list.results||[]).flatMap(r=>catalogue.has(r.notion_id)?[{titre:catalogue.get(r.notion_id),url:"/maquette-parcours/parcours?"+new URLSearchParams({notion:r.notion_id})}]:[]);
+}
+
 async function feThreadsHandle(request,db,key){
  if(!feThreadsPrefix.test(key)||!Object.hasOwn(personas,key))return personaJson({erreur:"fils-recette-non-disponibles"},404);
  const actor=personas[key].id, role=familleKid(key)?"eleve":mixParentRole(key)?"parent":mixProfRole(key)?"professeur":"";
@@ -1142,7 +1174,7 @@ async function feThreadsHandle(request,db,key){
  const contacts=await feThreadContacts(db,actor,role);
  if(request.method==="GET")return personaJson({fils:contacts.map(({fil,contexte,titre,classe})=>({fil,contexte,titre,classe}))});
  const body=await lirePetitJson(request,6000).catch(()=>null);
- if(!body||typeof body.fil!=="string"||!/^([a-f0-9]{64})$/.test(body.fil)||!["lire","envoyer"].includes(body.action)||Object.keys(body).length!==(body.action==="lire"?2:4))return personaJson({erreur:"fil-invalide"},400);
+ if(!body||typeof body.fil!=="string"||!/^([a-f0-9]{64})$/.test(body.fil)||!["lire","envoyer","partager"].includes(body.action)||Object.keys(body).length!==(body.action==="lire"?2:body.action==="partager"?3:4))return personaJson({erreur:"fil-invalide"},400);
  const thread=contacts.find(r=>r.fil===body.fil);
  if(!thread)return personaJson({erreur:"fil-indisponible"},404);
  const args=[thread.contexte,thread.enfant_id,thread.professeur_id,actor,role];
@@ -1163,7 +1195,38 @@ async function feThreadsHandle(request,db,key){
   }
  }
  const list=await db.prepare(cte+"SELECT m.role_auteur AS role,m.auteur_id=actor.id AS moi,m.message,m.cree_a AS date FROM thread CROSS JOIN actor JOIN maquette_fils_fe_messages m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id WHERE "+feThreadGuard+" AND m.cree_a>=? ORDER BY m.id DESC LIMIT 50").bind(...args,now-feThreadRecent).all();
- return personaJson({fil:thread.fil,messages:(list.results||[]).reverse()});
+ let ressources;
+ try{ressources=await feThreadResources(db,cte,args,now,body);}
+ catch{if(body.action==="partager")return personaJson({erreur:"fil-catalogue-indisponible"},503);ressources=[];}
+ if(ressources instanceof Response)return ressources;
+ return personaJson({fil:thread.fil,messages:(list.results||[]).reverse(),ressources});
+}
+
+/* One server-authorized read model for the stage class card. No writes or account identifiers. */
+async function feClassSheet(db,key,classId){
+ const reply=(value,status=200)=>Response.json(value,{status,headers:{...EE,"cache-control":"private, no-store"}});
+ const missing=()=>reply({erreur:"fiche-classe-indisponible"},404);
+ if(!idRecette(classId)||!Object.hasOwn(personas,key)||!mixProfRole(key)||mixParentRole(key))return missing();
+ const owner=personas[key].id;
+ const row=await db.prepare(`SELECT c.nom,c.matiere,c.niveau,
+  (SELECT COUNT(*) FROM professeurs_eleves e WHERE e.classe_id=c.id AND e.prof_id=c.prof_id AND length(e.accord_version)>0) AS effectif,
+  (SELECT json_group_array(pseudo) FROM (SELECT e.pseudo FROM professeurs_eleves e
+    WHERE e.classe_id=c.id AND e.prof_id=c.prof_id AND length(e.accord_version)>0
+    ORDER BY e.pseudo COLLATE NOCASE,e.eleve_id LIMIT 40)) AS eleves,
+  (SELECT json_group_array(json_object('type',type,'parametres',parametres,'echeance',echeance)) FROM (
+    SELECT a.type,a.parametres,a.echeance FROM professeurs_activites a
+    WHERE a.prof_id=c.prof_id AND a.classe_id=c.id AND a.eleve_id IS NULL AND a.statut='active'
+    ORDER BY a.echeance IS NULL,a.echeance,a.id LIMIT 30)) AS travaux
+  FROM professeurs_classes c WHERE c.id=? AND c.prof_id=?`).bind(classId,owner).first();
+ if(!row)return missing();
+ const list=x=>{try{const a=JSON.parse(x||"[]");return Array.isArray(a)?a:[];}catch{return [];}};
+ const plain=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
+ return reply({nom:plain(row.nom,120),matiere:plain(row.matiere,50),niveau:plain(row.niveau,32),effectif:Number.isSafeInteger(row.effectif)?row.effectif:0,
+  eleves:list(row.eleves).map(x=>plain(x,100)).filter(Boolean),
+  travaux:list(row.travaux).map(x=>{
+   let titre;try{titre=plain(JSON.parse(x.parametres||"{}").libelle,100);}catch{}
+   return {titre:titre||({evaluation:"Évaluation",objectif:"Objectif",defi:"Défi"}[x.type]||"Travail"),echeance:/^\d{4}-\d{2}-\d{2}$/.test(x.echeance||"")?x.echeance:null};
+  })});
 }
 
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
@@ -1176,6 +1239,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
   const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
+  const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
   const school=pair==="GET /maquette/scolarite";
@@ -1186,7 +1250,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -1208,6 +1272,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
    if(!debit.ok)return personaJson({erreur:debit.reason==="accord-parental-requis"?"famille-ia-non-autorisee":debit.reason==="quota"?"offre-ia-quota":"offre-ia-indisponible"},debit.reason==="quota"?429:403);
    if(pair==="POST /api/lia"&&agendaParentInput(key,input)&&await realLiaPermission(env,key))return agendaParentResponse(env,key,await realLiaReady(env),debit);
   }
+  if(feClassPath)return feClassSheet(env.DB,key,feClassPath[1]);
   if(school)return schoolView(env,key);
   if(liaMode){
    const autorise=await realLiaPermission(env,key);
