@@ -24,6 +24,19 @@ Le build local explicite génère les sept pages pilotes du gabarit sous `/recet
 3. Qualifier la montée depuis l'état de référence et le retour arrière. Rejouer les migrations additives sur des données synthétiques au format antérieur. Vérifier l'historique, l'absence de doublons et la lecture par la version précédente. Le retour de version Cloudflare conserve les ressources liées. [Retour arrière Workers](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 4. Préparer les activations successives. Le workflow actuel déploie site et Worker ensemble. Vérifier chaque passage S7 → S8 → S9 → S10, le refus d'un saut et la restauration du dernier palier qualifié. Conserver les preuves d'activation avec le déploiement exact.
 
+## Relevé local des artefacts
+
+Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé produit le SHA du checkout, celui du catalogue privé s'il est présent, les empreintes des verrous de dépendances, l'empreinte de l'arbre statique et celle du fichier Worker indiqué. Il vérifie l'origine, la date et les métadonnées des fiches de recette observées.
+
+```sh
+export KERMICLAB_BLOG_JOUR=2026-12-06
+npm run build -- --recette-s7-s10=https://recette.example.invalid
+npx wrangler deploy --dry-run --config worker/wrangler.toml --outdir ../worker-recette
+node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=2026-12-06 --worker=../worker-recette/index.js
+```
+
+Le relevé décrit les octets observés et la révision du checkout local. La qualification distante doit encore relier ces entrées aux identifiants de déploiement et vérifier l'accès à la cible protégée.
+
 ## Contrôle local de l'ordre des mises en service
 
 Le [contrôle d'enchaînement](../../scripts/lib/paliers-livraison.mjs) compare l'état observé et la demande à partir du SHA Git complet, de la référence du déploiement effectif et du palier. Le premier passage ouvre S7. Une montée suivante exige une preuve référencée avec verdict `PASS` en production pour le palier précédent sur ce même déploiement et ce même SHA. Une demande qui répète le palier actif avec les mêmes références est sans effet. Un saut, une demande antérieure ou des références divergentes sont refusés.
