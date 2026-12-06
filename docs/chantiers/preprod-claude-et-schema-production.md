@@ -9,16 +9,20 @@ Ce document accompagne la PR brouillon de refonte des profils, droits et offres 
 | Élément | Valeur |
 |---|---|
 | Adresse | `https://kermiclab-lia-recette-claude.kermic.workers.dev` |
-| Contenu | Le code de production : le Worker `kermiclab-api` (`worker/src/index.js`) et le build du site (`npm run build`), servis par un seul Worker à la même origine |
-| Point d'entrée | `worker/preprod/entree-preprod-claude.js` |
-| Configuration | `worker/wrangler.preprod-claude.toml` : réglages de production, sauf les origines autorisées, le rappel d'authentification, l'absence de cron et des quotas IA réduits (signalés dans le fichier) |
+| Contenu servi | **La maquette de recette de Dot** (`/recette/personas`, `/maquette-parcours`), recopiée depuis le Worker `kermiclab-lia-recette`. Seul l'hôte attendu par son contrôle d'accès change. Version de Dot du 2026-12-06 à 10:19 (`30085a59`) |
+| IA | Comme dans la recette de Dot : le vrai modèle (liaison `LIA_REAL_AI`, AI Gateway `kermiclab-dialogue-final-20261204`) seulement pour les comptes pilotes autorisés, simulé pour les autres |
+| Autre mode disponible | L'application de production (`main`) : `worker/wrangler.preprod-claude.toml` et `worker/preprod/` (voir plus bas). Déployé et validé le 2026-12-06, puis remplacé par la maquette à la demande du propriétaire |
 | Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la recette de Dot, sans les sessions |
 | Stockage R2 | `kermiclab-preprod-claude` |
 | Secrets | `LLM_SESSION_SECRET`, `COMPTES_LOCAUX_SECRET`, `BACKOFFICE_JETON` : valeurs aléatoires de préproduction. Aucun secret de production n'est copié |
 | Accès | Application Cloudflare Access « KermicLab Lia — préprod Claude », réservée au propriétaire. Le point d'entrée revérifie aussi l'hôte et l'identité Access sur **chaque** requête, pages du site comprises |
 | Prévisualisations | Désactivées |
 
-### Déployer une nouvelle version
+### Recopier une nouvelle version de la maquette de Dot
+
+La source de la maquette n'est pas dans le dépôt (demandée sur #507). En attendant, la recopie passe par l'API Cloudflare : lire le module `recette.mjs` de `kermiclab-lia-recette`, remplacer `"kermiclab-lia-recette.kermic.workers.dev"` par `"kermiclab-lia-recette-claude.kermic.workers.dev"` (une seule occurrence attendue), puis le publier sur `kermiclab-lia-recette-claude` avec les liaisons `DB` (D1 de préproduction Claude) et `LIA_REAL_AI`, en gardant les secrets (`keep_bindings: ["secret_text"]`). Avant de publier, vérifier que la D1 de préproduction contient toutes les colonnes de la D1 de Dot.
+
+### Déployer l'application de production à la place
 
 Depuis `worker/`, avec un jeton Cloudflare limité au compte (Workers Scripts, D1 et R2 en écriture) :
 
@@ -29,12 +33,12 @@ npx wrangler d1 migrations apply kermiclab-lia-recette-claude --remote -c wrangl
 npx wrangler deploy -c wrangler.preprod-claude.toml
 ```
 
-Le site est embarqué dans le Worker (`preprod/generated/site.js`, ignoré par Git). La raison : l'envoi des fichiers statiques Workers utilise un jeton propre à l'envoi, qu'un proxy réécrivant l'en-tête `Authorization` remplace. `preprod/site-statique.js` reprend les règles Cloudflare Pages du dépôt : `_headers` (la CSP de production, sans l'API de production), `_redirects`, `chemin.html`, `chemin/index.html`, et le repli sur `/index.html`.
+Le site est embarqué dans le Worker (`preprod/generated/site.js`, ignoré par Git) et décodé une seule fois par fichier, avec le décodeur natif. La raison : l'envoi des fichiers statiques Workers utilise un jeton propre à l'envoi, qu'un proxy réécrivant l'en-tête `Authorization` remplace. `preprod/site-statique.js` reprend les règles Cloudflare Pages du dépôt : `_headers` (la CSP de production, sans l'API de production), `_redirects`, `chemin.html`, `chemin/index.html`, et le repli sur `/index.html`.
 
 ### Limites connues
 
-- **Fonctions IA basées sur Claude** : il faut le secret `AI_GATEWAY_TOKEN`, que seul le propriétaire peut saisir (tableau de bord du Worker, *Settings → Add variable → Secret*). Sans lui, seules les fonctions Workers AI (Llama) répondent.
-- **Comptes** : le sélecteur de comptes fictifs de la recette de Dot n'existe pas dans l'application de production. On crée un compte dans l'application.
+- **Fonctions IA basées sur Claude (mode application de production)** : il faut le secret `AI_GATEWAY_TOKEN`, que seul le propriétaire peut saisir (tableau de bord du Worker, *Settings → Add variable → Secret*). Sans lui, seules les fonctions Workers AI (Llama) répondent.
+- **Comptes (mode application de production)** : l'application de production n'a pas le sélecteur de comptes fictifs de la maquette. On y crée un compte.
 - **Recherche Web** : le mode `pilote-lumni` est actif, mais sans compte pilote ni jeton Brave. Aucune recherche n'aboutit.
 
 ### Retrait

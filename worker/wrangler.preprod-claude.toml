@@ -20,6 +20,9 @@ workers_dev = true
 preview_urls = false
 # Pas de cron : les purges et sauvegardes restent propres à la production.
 
+[observability]
+enabled = true
+
 [ai]
 binding = "AI"
 
