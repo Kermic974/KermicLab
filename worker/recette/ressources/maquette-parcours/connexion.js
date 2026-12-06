@@ -1,3 +1,98 @@
+const programmeParentModele=(function creerModeleProgrammeParent(){
+ const types={point:'Point de suivi',sollicitation:'Prise de nouvelles',ensemble:'Travail ensemble'};
+ const civil=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
+ const move=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const dow=d=>((new Date(d+'T12:00:00Z').getUTCDay()+6)%7)+1;
+ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Indian/Reunion',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ function normaliser(xs,jour){
+  if(!civil(jour)||!Array.isArray(xs)||xs.length>3)return null;
+  const list=[],seen=new Set(),dateRange=move(jour,366);
+  for(const x of xs){
+   if(!x||!Object.hasOwn(types,x.type)||seen.has(x.type)||!civil(x.debut)||x.debut<'2026-01-01'||x.debut>dateRange||
+    !Array.isArray(x.jours)||x.jours.length<1||x.jours.length>3||new Set(x.jours).size!==x.jours.length||x.jours.some(d=>!Number.isInteger(d)||d<1||d>7)||
+    ![1,2].includes(x.semaines)||!Number.isInteger(x.duree)||x.duree<5||x.duree>90||
+    typeof x.heure!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.heure)||Number(x.heure.slice(0,2))*60+Number(x.heure.slice(3))+x.duree>1440)return null;
+   seen.add(x.type);list.push({type:x.type,debut:x.debut,jours:[...x.jours].sort(),semaines:x.semaines,duree:x.duree,heure:x.heure});
+  }
+  return list;
+ }
+ function projet(r,jour,nb=62){
+  const regles=normaliser(r.regles,jour),out=[];
+  for(const x of regles||[]){
+   let first=x.debut;while(!x.jours.includes(dow(first)))first=move(first,1);const anchor=move(first,1-dow(first));
+   for(let i=0;i<nb;i++){
+    const d=move(jour,i);
+    if(d<x.debut||!x.jours.includes(dow(d)))continue;
+    const week=Math.floor((Date.parse(d+'T12:00:00Z')-Date.parse(anchor+'T12:00:00Z'))/604800000);
+    if(week%x.semaines)continue;
+    out.push({id:'programme-parent:'+r.id+':'+x.type+':'+d,kind:'prevision',calque:'famille',day:d,hour:x.heure,duration:x.duree,title:types[x.type]+' · '+r.prenom,detail:'Programme parental · '+x.duree+' min · '+(x.semaines===2?'Une semaine sur deux':'Chaque semaine'),done:false,programmeParent:true});
+   }
+  }
+  return out.sort((a,b)=>(a.day+a.hour+a.id).localeCompare(b.day+b.hour+b.id));
+ }
+ return {types,civil,move,today,normaliser,projet};
+})();
+function mountProgrammeParent(out,initial,save,apply){
+ const m=programmeParentModele,root=document.createElement("section");
+ document.getElementById("programme-parent")?.remove();root.className="card ag-parent-programme";root.id="programme-parent";root.setAttribute("aria-labelledby","ag-pp-title");out.after(root);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const dates=new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+ const jour=m.civil(initial?.jour)?initial.jour:m.today();
+ const defaults={point:{jours:[3],semaines:1,duree:15,heure:"18:00"},sollicitation:{jours:[1,5],semaines:1,duree:5,heure:"17:30"},ensemble:{jours:[6],semaines:2,duree:30,heure:"10:00"}};
+ const presets={leger:["point"],regulier:["sollicitation","point"],collectif:["sollicitation","point","ensemble"]};
+ const prefill=k=>Object.hasOwn(presets,k)?presets[k].map(type=>({type,debut:jour,...defaults[type]})):null;
+ const applied=prefill(new URLSearchParams(location.search).get("modele"));
+ let child=initial?.enfants?.[0],draft=null,busy=false;
+ const heading='<header><p class="eyebrow">PRÉVOIR SANS SURCHARGER</p><h2 id="ag-pp-title">Mon programme de suivi parental</h2><p>Choisissez un rythme pour chaque enfant. Les créneaux se renouvellent dans votre agenda sur les 62 prochains jours. Cela n’envoie ni invitation, ni rappel, ni devoir à l’enfant.</p><div class="actions"><a class="secondary" href="/maquette-parcours/discuter?depuis=agenda&amp;objectif=suivi-parent">Choisir mon rythme avec Lia</a></div></header>';
+ const fields=rules=>Object.keys(m.types).map(type=>{
+  const active=rules.find(x=>x.type===type),e=active||{type,debut:jour,...defaults[type]};
+  return '<fieldset data-pp-type="'+type+'"><legend>'+esc(m.types[type])+'</legend><label><input name="actif" type="checkbox" '+(active?"checked":"")+'> Inclure ce rendez-vous</label><div class="ag-pp-fields"><label>Début <input name="debut" type="date" value="'+esc(e.debut)+'"></label><label>Répétition <select name="semaines"><option value="1">Chaque semaine</option><option value="2" '+(e.semaines===2?"selected":"")+'>Une semaine sur deux</option></select></label><label>Heure <input name="heure" type="time" value="'+esc(e.heure)+'"></label><label>Durée (min) <input name="duree" type="number" min="5" max="90" value="'+esc(e.duree)+'"></label></div><div class="ag-pp-days" role="group" aria-label="Jours : '+esc(m.types[type])+'">'+["Lun.","Mar.","Mer.","Jeu.","Ven.","Sam.","Dim."].map((l,i)=>'<label><input name="jours" type="checkbox" value="'+(i+1)+'" '+(e.jours.includes(i+1)?"checked":"")+'> '+l+'</label>').join("")+'</div></fieldset>';
+ }).join("");
+ function render(rules,notice=""){
+  draft=null;
+  if(!child){root.innerHTML=heading+'<p role="status">'+(initial?"Aucun enfant n’est rattaché à ce compte.":"Impossible de charger le programme parental. Actualisez pour réessayer.")+'</p>';return;}
+  root.innerHTML=heading+'<p class="mini">Les créneaux récurrents comptent dans le prévu, pas dans le réalisé. Pour arrêter un programme, décochez ses rendez-vous et confirmez.</p><label>Pour quel enfant ? <select data-pp-child>'+initial.enfants.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===child.id?"selected":"")+'>'+esc(c.prenom)+'</option>').join("")+'</select></label><div class="actions ag-pp-presets"><button type="button" class="secondary" data-pp-preset="leger">Rythme léger</button><button type="button" class="secondary" data-pp-preset="regulier">Rythme régulier</button><button type="button" class="secondary" data-pp-preset="collectif">Travail en famille</button></div><form><div class="ag-pp-grid">'+fields(rules)+'</div><div class="actions"><button class="primary" type="submit">Prévisualiser</button></div><div data-pp-preview></div><p data-pp-status role="status" tabindex="-1">'+esc(notice)+'</p></form>';
+ }
+ const tell=x=>{const el=root.querySelector("[data-pp-status]");if(el)el.textContent=x;};
+ root.addEventListener("change",ev=>{
+  if(busy)return;
+  if(ev.target.matches("[data-pp-child]")){child=initial.enfants.find(c=>c.id===ev.target.value);render(child?.regles||[]);root.querySelector("[data-pp-child]")?.focus();return;}
+  if(draft){draft=null;root.querySelector("[data-pp-preview]").replaceChildren();tell("Réglages modifiés. Prévisualisez à nouveau avant de confirmer.");}
+ });
+ root.addEventListener("submit",ev=>{
+  ev.preventDefault();if(!child||busy)return;
+  const rows=[...root.querySelectorAll("[data-pp-type]")].flatMap(f=>{
+   const v=n=>f.querySelector('[name="'+n+'"]').value;
+   return f.querySelector('[name="actif"]').checked?[{type:f.dataset.ppType,debut:v("debut"),heure:v("heure"),semaines:Number(v("semaines")),duree:Number(v("duree")),jours:[...f.querySelectorAll('[name="jours"]:checked')].map(e=>Number(e.value))}]:[];
+  });
+  const preview=root.querySelector("[data-pp-preview]");preview.replaceChildren();draft=m.normaliser(rows,jour);
+  if(!draft){tell("Vérifiez les dates, les durées et sélectionnez de un à trois jours par rendez-vous.");return;}
+  const projected=m.projet({...child,regles:draft},jour,14),others=initial.enfants.filter(c=>c.id!==child.id).flatMap(c=>m.projet(c,jour,14));
+  const min=h=>Number(h.slice(0,2))*60+Number(h.slice(3));
+  const overlap=projected.some((a,i)=>[...projected.slice(i+1),...others].some(b=>a.day===b.day&&min(a.hour)<min(b.hour)+b.duration&&min(b.hour)<min(a.hour)+a.duration));
+  const total=projected.reduce((acc,e)=>acc+e.duration,0);
+  preview.innerHTML='<section class="ag-pp-preview" aria-label="Prévisualisation du programme"><strong>'+projected.length+' créneau'+(projected.length===1?"":"x")+' sur 14 jours · '+total+' min prévues</strong>'+(overlap?"<p>Des créneaux récurrents se chevauchent. Modifiez les horaires avant de confirmer.</p>":"")+(projected.length?'<ul>'+projected.slice(0,12).map(e=>'<li>'+esc(dates.format(new Date(e.day+"T12:00:00Z"))+" · "+e.hour+" · "+e.title+" · "+e.duration+" min")+'</li>').join("")+'</ul>':!draft.length?"<p>Ce réglage retire les créneaux récurrents de cet enfant.</p>":"<p>Le programme commence après cette période.</p>")+'<button type="button" class="primary" data-pp-save '+(overlap?"disabled":"")+'>Confirmer dans mon agenda</button></section>';
+  tell("Aperçu uniquement. Rien n’a été enregistré.");preview.querySelector("[data-pp-save]")?.focus();
+ });
+ root.addEventListener("click",async ev=>{
+  if(busy||!child)return;
+  const preset=ev.target.closest("[data-pp-preset]");if(preset){render(prefill(preset.dataset.ppPreset),"Modèle chargé comme brouillon.");root.querySelector("[type=submit]")?.focus();return;}
+  const btn=ev.target.closest("[data-pp-save]");if(!btn||btn.disabled||!draft)return;
+  const snapshot=draft;busy=true;tell("Confirmation du programme…");
+  const controls=[...root.querySelectorAll("input,select,button")].filter(e=>!e.disabled);for(const el of controls)el.disabled=true;
+  try{
+   const response=await save({enfant:child.id,revision:child.revision,regles:snapshot,confirmer:true});
+   if(!Array.isArray(response?.enfants))throw Error("programme non confirmé");
+   initial=response;child=initial.enfants.find(c=>c.id===child.id)||initial.enfants[0];apply?.(response);
+   const u=new URL(location.href);u.searchParams.delete("modele");history.replaceState(null,"",u.href);
+   render(child?.regles||[],"Programme confirmé. Les créneaux ont été mis à jour.");root.querySelector("[data-pp-status]")?.focus();
+  }catch(e){tell(e?.status===409?"Des créneaux se chevauchent ou une autre modification a été enregistrée. Vérifiez le planning et actualisez avant de confirmer.":"Programme non confirmé. Le brouillon reste affiché.");}
+  finally{busy=false;for(const el of controls)el.disabled=false;}
+ });
+ render(applied||child?.regles||[],applied?"Modèle Lia chargé comme brouillon. Rien n’est planifié sans votre confirmation.":child?.regles?.length?"Programme enregistré dans votre agenda.":"");
+ if(location.hash==="#programme-parent")root.scrollIntoView({block:"start"});
+}
+
 function afficherEchangesScolaires({contacts,cap,notions,esc}){
  const root="/maquette-parcours", path=url=>root+url;
  const link=(url,copy)=>'<a class="secondary" href="'+esc(path(url))+'">'+esc(copy)+'</a>';
@@ -778,7 +873,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/programme-parent","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -1073,8 +1168,8 @@ const recetteConnexion=(()=>{
    else if(view==="agenda"){
     const [model,agendaDoc,programmeData]=await Promise.all([portfolio(),request("/maquette/agenda"),
      hasProgramme?request("/maquette/programme-3e").catch(()=>null):Promise.resolve(null)]);
-    const [planning,journalLayer,progressLayer]=await Promise.all([globalThis.planningCommun.lire(request,id),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null)]);
-    agenda(model,agendaDoc,programmeData,{...planning,journalLayer,progressLayer,
+    const [planning,journalLayer,progressLayer,parentSchedule]=await Promise.all([globalThis.planningCommun.lire(request,id),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null),model?.role==="parent"?request("/maquette/programme-parent").catch(()=>null):null]);
+    const applyProgramme=agenda(model,agendaDoc,programmeData,{...planning,journalLayer,progressLayer,parentSchedule,
      changeJournal:async action=>{
       const s=await request("/maquette/journal-agenda","POST",action);
       agendaTracker?.update(s);
@@ -1082,6 +1177,7 @@ const recetteConnexion=(()=>{
      },
      noteDone:async duree=>{await agendaTracker?.done(duree);return request("/maquette/journal-agenda");}
     });
+    if(model?.role==="parent")mountProgrammeParent(out,parentSchedule,payload=>request("/maquette/programme-parent","PUT",payload),applyProgramme);
     if(who.role==="prof")void mountPlanningClasses(out,who,request);
    }else await showRoles(out,await portfolio());
   }catch(error){showFailure(out,error);}

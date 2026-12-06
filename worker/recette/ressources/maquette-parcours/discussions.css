@@ -221,3 +221,5 @@ body[data-module=discuter] .module-intro{display:flex;align-items:flex-start;jus
 .fe-threads [aria-label="Ressources partagées"] input{font:inherit;border:1px solid #67899e;border-radius:.5rem;padding:.45rem .65rem;background:white;color:#17364a;min-height:44px;min-width:0}
 .fe-threads [aria-label="Ressources partagées"] input:focus-visible{outline:3px solid #117277;outline-offset:3px}
 @media(max-width:560px){.fe-threads [aria-label="Ressources partagées"] form{display:flex;flex-direction:column;align-items:stretch}}
+
+.lia-programme{margin:0 0 1rem;padding:clamp(.85rem,2.4vw,1.35rem);border-top:4px solid #3c558e}.lia-programme h2{margin:.25rem 0}.lia-programme p{margin:.4rem 0}.lia-programme-modeles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}.lia-programme-modele{padding:.75rem;background:#edf3ff;border-radius:12px;min-width:0}.lia-programme-modele a{margin-top:.25rem;overflow-wrap:anywhere}

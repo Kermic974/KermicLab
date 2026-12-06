@@ -600,7 +600,25 @@ function sessionsEffortAgenda(base, agendaAvecCalques, aujourdHui, inclureDemo){
  });
  return [...normalized,...demo];
 }
- function effort(items,sourceDemo=false){
+function sessionsEffortParent(base,overlays,aujourdhui,sourceDemo,maintenant="23:59"){
+ const native=base.filter(e=>e.kind==="seance");
+ const valid=e=>typeof e.day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.day)&&typeof e.hour==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.hour)&&Number.isInteger(e.duration)&&e.duration>0&&e.duration<=720;
+ const key=e=>e.day+"T"+e.hour;
+ const manualSlots=new Set(native.filter(e=>e.day&&e.hour).map(key)),used=new Set();
+ const extras=overlays.filter(e=>e.calque==="famille"&&!e.parentWork&&valid(e)&&e.id&&
+   (sourceDemo&&e.demo||e.programmeParent===true))
+  .sort((a,b)=>Number(b.demo===true)-Number(a.demo===true));
+ for(const e of extras){
+  const termine=e.demo===true&&e.kind==="trace"&&e.done===true&&e.day<=aujourdhui&&
+    Date.parse(e.day+"T"+e.hour+":00Z")+e.duration*60000<=Date.parse(aujourdhui+"T"+maintenant+":59Z");
+  const prevu=e.kind==="prevision"&&e.done!==true;
+  if((!termine&&!prevu)||manualSlots.has(key(e))||used.has(key(e)))continue;
+  used.add(key(e));
+  native.push({...e,kind:"seance",category:"autre",done:termine,duration:prevu?e.duration:null,actual:termine?e.duration:null});
+ }
+ return native;
+}
+ function effort(items,sourceDemo=false,sourceParent=false){
   const [a,b]=range(), sessions=items.filter(e=>e.kind==="seance"&&e.day&&e.day>=a&&e.day<=b);
   const completed=sessions.filter(e=>e.done), estimates=sessions.filter(e=>e.duration);
   const planned=estimates.reduce((sum,e)=>sum+e.duration,0), actual=completed.reduce((sum,e)=>sum+(e.actual||0),0);
@@ -615,12 +633,12 @@ function sessionsEffortAgenda(base, agendaAvecCalques, aujourdHui, inclureDemo){
   const weekDone=weekSessions.filter(e=>e.done), weekLogged=weekDone.filter(e=>Number.isFinite(e.actual)&&e.actual>0);
   const weekActual=weekLogged.reduce((sum,e)=>sum+e.actual,0);
   const today=todayDate(), period=today<weekStart?"future":today>weekEnd?"past":"current";
-  const weekAdvice=coach&&sourceDemo&&period==="future"&&weekSessions.length?
+  const weekAdvice=coach&&(sourceDemo||sourceParent)&&period==="future"&&weekSessions.length?
    {opinion:numLabel(weekSessions.length,"séance est prévue","séances sont prévues")+". Cette semaine n’a pas encore commencé.",tip:"Garde de la marge entre les séances. Le réalisé reste à zéro tant qu’aucune séance n’a été terminée."}:coach?.effort({plannedCount:weekSessions.length,completedCount:weekDone.length,loggedCount:weekLogged.length,actual:weekActual,goal:Number(model().agendaGoal)||0,period});
   const goal=model().agendaGoal;
   const goalCopy=goal?'<label for="ag-progress">'+enMinutes(weekActual)+' réalisées sur '+enMinutes(goal)+'</label><progress id="ag-progress" value="'+Math.min(goal,weekActual)+'" max="'+goal+'"></progress>':'<p class="mini">Aucun objectif défini.</p>';
-  const tracking='<div class="ag-stats"><div><strong>'+enMinutes(planned)+'</strong><span>Prévues</span></div><div><strong>'+enMinutes(actual)+'</strong><span>Réalisées</span></div><div><strong>'+completed.length+'/'+sessions.length+'</strong><span>Séances faites</span></div></div>'+(estimates.length<sessions.length?'<p class="mini">Les séances sans durée prévue ne comptent pas dans ce total.</p>':'')+summaries+'<hr><h3>Objectif de la semaine</h3><p class="mini">Du '+esc(dateLong(weekStart))+' au '+esc(dateLong(weekEnd))+'.</p>'+goalCopy+coachCard("Ton rythme cette semaine",weekAdvice,'<a class="secondary" href="#ag-form">Préparer mon prochain petit pas</a>')+'<form class="module-form ag-goal" data-form="schedule-goal"><label class="module-control">Objectif en minutes <input id="ag-goal" type="number" min="0" max="2400" value="'+esc(goal??0)+'" required></label><button class="secondary">Enregistrer</button><p class="mini">0 désactive l’objectif. Le réalisé est saisi quand tu termines une séance.</p></form>';
-  return '<section class="card ag-tools-card" id="ag-effort" aria-labelledby="ag-effort-title"><p class="ag-overline">TEMPS DE TRAVAIL</p><h2 id="ag-effort-title">Suivi de l’effort</h2><p class="mini">Les chiffres couvrent la période de la vue, indépendamment des filtres. '+(sourceDemo?'Les séances de travail à la maison enregistrées dans la Démo sont incluses. Les cours, échéances et temps du journal privé sont comptés à part.':'Les échéances ne sont pas comptées comme des séances.')+'</p>'+tracking+'</section>';
+  const tracking='<div class="ag-stats"><div><strong>'+enMinutes(planned)+'</strong><span>Prévues</span></div><div><strong>'+enMinutes(actual)+'</strong><span>Réalisées</span></div><div><strong>'+completed.length+'/'+sessions.length+'</strong><span>Séances faites</span></div></div>'+(estimates.length<sessions.length?'<p class="mini">Les séances sans durée prévue ne comptent pas dans ce total.</p>':'')+summaries+'<hr><h3>Objectif de la semaine</h3><p class="mini">Du '+esc(dateLong(weekStart))+' au '+esc(dateLong(weekEnd))+'.</p>'+(sourceParent&&goal&&model().agendaGoalLabel?'<p class="ag-parent-goal"><strong>Mon objectif :</strong> '+esc(model().agendaGoalLabel)+'</p>':'')+goalCopy+coachCard("Ton rythme cette semaine",weekAdvice,'<a class="secondary" href="#ag-form">Préparer mon prochain petit pas</a>')+'<form class="module-form ag-goal" data-form="schedule-goal"><label class="module-control">Objectif en minutes <input id="ag-goal" type="number" min="0" max="2400" value="'+esc(goal??0)+'" required></label><button class="secondary">Enregistrer</button><p class="mini">0 désactive l’objectif. Le réalisé est saisi quand tu termines une séance.</p></form>';
+  return '<section class="card ag-tools-card" id="ag-effort" aria-labelledby="ag-effort-title"><p class="ag-overline">TEMPS DE TRAVAIL</p><h2 id="ag-effort-title">Suivi de l’effort</h2><p class="mini">Les chiffres couvrent la période de la vue, indépendamment des filtres. '+(sourceParent?'Les créneaux de suivi parental comptent dans le prévu. Le réalisé inclut seulement le temps saisi et les points de suivi du compte Démo déjà enregistrés. Ni les devoirs de l’enfant ni le journal privé ne sont comptés.':sourceDemo?'Les séances de travail à la maison enregistrées dans la Démo sont incluses. Les cours, échéances et temps du journal privé sont comptés à part.':'Les échéances ne sont pas comptées comme des séances.')+'</p>'+tracking+'</section>';
  }
  function suggestedGuide(kind,notionId){
   if(kind==="atelier")return "tuteur-labs";
@@ -706,8 +724,8 @@ function sessionsEffortAgenda(base, agendaAvecCalques, aujourdHui, inclureDemo){
   if(intro)intro.textContent=profileIntro[model().role]||profileIntro.eleve;
   const all=agendaItems(), today=todayDate();
   const pastSet=new Set((model().layers?.eloiDemo?.events||[]).flatMap(e=>e.forecastId?[e.forecastId]:[]));
-  const expanded=agendaItems(true), sourceDemo=schoolProfile();
-  const effortSessions=sessionsEffortAgenda(all,expanded,today,sourceDemo);
+  const expanded=agendaItems(true), sourceParent=connected&&model().role==="parent", sourceDemo=schoolProfile();
+  const effortSessions=sourceParent?sessionsEffortParent(all,expanded,today,model().layers?.eloiDemo?.simulation===true,new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Indian/Reunion"}).format(new Date())):sessionsEffortAgenda(all,expanded,today,sourceDemo);
   const options=expanded.filter(e=>enabled.has(layer(e))&&(e.demo||e.kind!=="prevision"||!pastSet.has(e.id)));
   const items=options.filter(e=>filter==="all"||(filter==="cours"?isCours(e):filter==="termine"?e.done:filter==="seance"?e.kind==="seance"||e.kind==="prevision"&&!e.parentWork||e.demo&&e.calque==="ecole":filter==="travail"?e.kind==="travail"||e.parentWork:e.kind===filter));
   const due=items.filter(e=>e.kind==="travail"&&!e.done&&e.day&&e.day<today);
@@ -739,11 +757,11 @@ function sessionsEffortAgenda(base, agendaAvecCalques, aujourdHui, inclureDemo){
   const quick='<aside class="ag-proposal" aria-label="Raccourcis Mon Agenda"><strong>Organiser la suite</strong><p>Prépare un brouillon avec Lia, ou ajoute un créneau toi-même.</p>'+actions(
    shortcut(path+"/discuter?"+new URLSearchParams({depuis:"agenda",vue:view,date:anchor}),"Préparer mon planning avec Lia","primary")+shortcut("#ag-form","Planifier une séance")+
    ((model().role==="parent"||model().role==="eleve"&&!model().schoolOnly)?shortcut(path+"/famille","Espace famille"):"")+
-   shortcut(path,"Retour à l’accueil"))+'</aside>';
+   (connected&&model().role==="parent"?shortcut("#programme-parent","Programmer mon suivi parental"):"")+shortcut(path,"Retour à l’accueil"))+'</aside>';
   out.innerHTML=highlights(all,today,options,effortSessions)+quick+programLink+notice+'<section class="card ag-calendar-card" id="ag-calendar" aria-labelledby="ag-calendar-title"><p class="ag-overline">MES CRÉNEAUX ET TRAVAUX</p>'+
   '<h2 id="ag-calendar-title">Mon planning</h2>'+(model().layers?.eloiDemo?.simulation?'<p class="ag-account-tag"><span class="ag-demo-chip">Compte Démo</span> L’historique et le planning 2026–2027 sont enregistrés pour ce compte.</p>':"")+overlayToolbar(options)+visibleUpcoming(options,today)+toolbar+(weekly()?'<p class="mini ag-period-help">Les flèches te font passer d’une semaine à l’autre. Pour aller directement à une date, utilise le calendrier.</p>':"")+calendarView+
   late+undated+(enabled.size===0?'<p role="status">Aucun calque actif. Active École, Suivi parental ou Personnel.</p>':"")+journalToolbar()+
-  '</section><div class="ag-bottom"><section class="card ag-tools-card" aria-labelledby="ag-plan-title"><p class="ag-overline">PRÉPARER LA SUITE</p><h2 id="ag-plan-title">'+(edit===null?"Planifier une séance":markDone?"Renseigner le temps réalisé":"Modifier la séance")+'</h2>'+form()+'</section>' +effort(effortSessions,sourceDemo)+'</div>';
+  '</section><div class="ag-bottom"><section class="card ag-tools-card" aria-labelledby="ag-plan-title"><p class="ag-overline">PRÉPARER LA SUITE</p><h2 id="ag-plan-title">'+(edit===null?"Planifier une séance":markDone?"Renseigner le temps réalisé":"Modifier la séance")+'</h2>'+form()+'</section>' +effort(effortSessions,sourceDemo,sourceParent)+'</div>';
   if(jumpToProposal){jumpToProposal=false;focus("schedule-title");}
  }
  function shift(n){
@@ -1647,7 +1665,7 @@ const agendaItems=(withDone=false)=>{
  }));
  const extra=state.layers||{};
  const shared=globalThis.planningCommun.construire(extra);
- const overlays=withDone?[...shared,...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
+ const overlays=withDone?[...shared,...(Array.isArray(extra.parentSchedule?.evenements)?extra.parentSchedule.evenements:[]),...agOverlay.progress(extra.progressLayer),...agOverlay.activities(extra.journalLayer?.entrees)]:[];
  return [...personal,...homework,...communes,...overlays].sort((a,b)=>(a.day||"9999").localeCompare(b.day||"9999")||a.hour.localeCompare(b.hour)||a.title.localeCompare(b.title));
 };
 function renderSharedStory(){
@@ -1879,6 +1897,7 @@ const applyAgenda=doc=>{
  storedAgenda={objectif:doc.objectif,revision:doc.revision,seances:doc.seances.map(e=>({...e}))};
  state.appointments=storedAgenda.seances.map(e=>({...e}));
  state.agendaGoal=storedAgenda.objectif;
+ if(typeof doc.objectifLibelle==="string")state.agendaGoalLabel=doc.objectifLibelle.slice(0,120);
 };
 async function persistWorkerAgenda(){
  try{
@@ -1905,6 +1924,7 @@ if(connected?.liveHere){
  void connected.start(out,{agenda(who,doc,programme,layers){
    state={...state,programme3e:programme?.niveau==="3e"?programme:null,role:who.role,schoolOnly:who.schoolOnly,missions:who.role==="parent"?[...who.missions,...(who.travauxClasses||[])]:who.missions,appointments:[],layers};
    applyAgenda(doc);richAgenda.render();
+   return fresh=>{layers.parentSchedule=fresh;richAgenda.render();};
  }}).then(anchorPreferences);
 }else{
  const liaDraft=moduleId==="discuter"&&planningLia(location,state.role);

@@ -990,7 +990,24 @@ function suiviBrouillonLia(loc,role){
  const k=q.get("objectif");
  return Object.hasOwn(drafts,k)?{label:"Mon suivi scolaire",returnTo:"/maquette-parcours/suivi#aide-scolaire",text:drafts[k]}:null;
 }
+function liaisonProgrammeParent(loc,role){
+ if(role!=="parent"||loc.hash||typeof URLSearchParams!=="function")return null;
+ const q=new URLSearchParams(loc.search||"");
+ if(q.getAll("depuis").length!==1||q.get("depuis")!=="agenda"||q.getAll("objectif").length!==1)return null;
+ const i=q.get("objectif");
+ return i==="suivi-parent"?"guide":i==="conseil-suivi-parent"?"conseil":null;
+}
+function brouillonProgrammeParent(){
+ return {label:"Programme de suivi parental",returnTo:"/maquette-parcours/discuter?depuis=agenda&objectif=suivi-parent",text:"Propose deux rythmes légers pour accompagner un enfant fictif : un point de suivi, une sollicitation non intrusive et un court travail collaboratif. Explique comment tester un rythme pendant deux semaines et quand l’alléger. Ne demande ni nom, ni note, ni emploi du temps réel ; aucun outil externe."};
+}
+function afficherLiaProgrammeParent(options={}){
+ const models=[["leger","Reprendre sans surcharger","Un point court pour écouter ce qui a été facile, puis noter une seule prochaine action."],["regulier","Faire le point régulièrement","Alterner une courte sollicitation et un bilan. L’enfant choisit d’abord ce qu’il veut raconter."],["collectif","Travailler ensemble","Prévoir un temps commun. Laisser l’enfant expliquer sa démarche avant de proposer un exemple."]];
+ const choices=models.map(([key,title,desc])=>'<li class="lia-programme-modele"><strong>'+title+'</strong><p>'+desc+'</p><a class="secondary" href="/maquette-parcours/agenda?modele='+key+'#programme-parent">Prévisualiser le modèle · '+title+'</a></li>').join("");
+ return '<section class="card lia-programme" aria-labelledby="titre-lia-programme"><p class="eyebrow">LIA · CONSEILS SANS IA</p><h2 id="titre-lia-programme">Quel rythme de suivi convient à votre famille ?</h2><p>Choisissez un point de départ. Le modèle ouvre un brouillon dans Mon Agenda : vous pouvez tout modifier avant d’enregistrer. Aucun message ni rendez-vous n’est créé à cette étape.</p><ul class="lia-programme-modeles">'+choices+'</ul>'+(options.allowAI?'<p><a class="secondary" href="/maquette-parcours/discuter?depuis=agenda&amp;objectif=conseil-suivi-parent">Préparer une question facultative à Lia IA</a> <small>Exemple fictif, sans reprise de vos données. Le clic n’envoie rien.</small></p>':'')+'</section>';
+}
 function planningLia(loc,role){
+ const programme=liaisonProgrammeParent(loc,role);
+ if(programme)return programme==="conseil"?brouillonProgrammeParent():null;
  const suivi=suiviBrouillonLia(loc,role);if(suivi)return suivi;
  if(loc.hash||typeof URLSearchParams!=="function")return null;
  const tutor=typeof bureauTuteur!=="undefined"?bureauTuteur.fromLocation(loc,role):null;
@@ -1111,7 +1128,8 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
   const pending=ui.formActions(f,actionPending,true);
   const scope='<footer class="discussion-footer"><p id="recette-message-status" role="status">'+e(status)+'</p><p id="discussion-scope" class="mini">Worker de préprod · '+(real?("Claude Haiku pour la discussion. "+(sonnet?"Sonnet pour les résumés. ":"Résumé local uniquement pour le moment. ")+"En cliquant sur Envoyer à Lia, tu envoies ton message au modèle. Utilise seulement des exemples fictifs."):authorized?"Compte Parent autorisé pour le modèle réel. Le contrôle fournisseur n’est pas encore confirmé ; la réponse reste simulée.":"Mode simulé, aucun appel au modèle.")+' · Web désactivé. Les fils restent dans cet onglet, séparés par compte.'+(writeError?" Le navigateur ne permet pas la sauvegarde locale.":"")+'</p>'+quotaText+(authorized&&!real?'<p class="mini">Le contrôle utilise uniquement un exemple fictif avec chacun des deux modèles ; aucun message de ce fil n’est utilisé.</p>'+ui.action("verify-provider","Valider les modèles IA"):"")+'</footer>';
   const chat=view==="journal"?exchange(f):null;
-  out.innerHTML=ui.frame({filtered,total:threads.length,kind,category,query,th:f,view,mode:real?"Compte de recette · IA réelle":"Compte de recette · Simulé",listOpen,
+  const guideParent=liaisonProgrammeParent(location,role)==="guide"?afficherLiaProgrammeParent({allowAI:real&&authorized&&!blockedIA}):"";
+  out.innerHTML=guideParent+ui.frame({filtered,total:threads.length,kind,category,query,th:f,view,mode:real?"Compte de recette · IA réelle":"Compte de recette · Simulé",listOpen,
    body:pending+(chat?.body??(view==="ressources"?ui.resources(f,true):summary(f))),composer:chat?.composer,teamHtml:ui.teamPanel(true,draft().agent),footer:scope});
   painted=selected;feed.after(selected,{tail});
  }

@@ -201,7 +201,8 @@ async function agendaRecette(request,db,account){
   body=agendaNormaliser(JSON.parse(new TextDecoder().decode(bytes)));
  }catch{return personaJson({erreur:"donnees-invalides"},400);}
  if(!body)return personaJson({erreur:"donnees-invalides"},400);
- const doc={objectif:body.objectif,seances:body.seances};
+ const avant=body.revision>0?await db.prepare("SELECT json_extract(document,'$.objectifLibelle') AS nom FROM maquette_agendas WHERE compte_id=? AND revision=?").bind(account,body.revision).first():null;
+ const doc={objectif:body.objectif,seances:body.seances,...(typeof avant?.nom==="string"?{objectifLibelle:avant.nom.slice(0,120)}:{})};
  const revision=body.revision+1;
  const r=body.revision===0?
   await db.prepare("INSERT INTO maquette_agendas (compte_id,revision,document) VALUES (?,1,?) ON CONFLICT(compte_id) DO NOTHING").bind(account,JSON.stringify(doc)).run():
@@ -1780,7 +1781,7 @@ async function overlayEloiDemo(env,key){
   if(!owner||!coparent)return reply({erreur:"scenario-hors-perimetre"},403);
   const local=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const fin=local<"2026-12-06"?local:"2026-12-06";
-  const scenario={debut:"2026-08-18",fin,events:await relireHistoriqueRecette(env.DB,known[child],fin)};
+  const scenario={debut:"2026-08-18",fin,events:await relireHistoriqueRecette(env.DB,known[key],fin)};
   const parentWork=(await relirePrevisionsEloi(env.DB,known[child],"famille")).filter(e=>e.actors.includes(who));
   const events=scenario.events.filter(e=>e.actors.includes(who));
   const stats=Object.fromEntries(["ecole","personnel","famille"].map(layer=>{const entries=events.filter(e=>e.group===layer);return [layer,{n:entries.length,minutes:entries.reduce((a,e)=>a+e.duration,0)}];}));
@@ -2145,11 +2146,72 @@ async function profilCompteRoles(env,key){
    classes:enrolled.filter(c=>c.nom).map(c=>({nom:c.nom,niveau:c.niveau,matiere:c.matiere}))});
  }catch{return personaJson({erreur:"roles-compte-indisponibles"},503);}
 }
+const programmeParentModele=(function creerModeleProgrammeParent(){
+ const types={point:'Point de suivi',sollicitation:'Prise de nouvelles',ensemble:'Travail ensemble'};
+ const civil=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
+ const move=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const dow=d=>((new Date(d+'T12:00:00Z').getUTCDay()+6)%7)+1;
+ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Indian/Reunion',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ function normaliser(xs,jour){
+  if(!civil(jour)||!Array.isArray(xs)||xs.length>3)return null;
+  const list=[],seen=new Set(),dateRange=move(jour,366);
+  for(const x of xs){
+   if(!x||!Object.hasOwn(types,x.type)||seen.has(x.type)||!civil(x.debut)||x.debut<'2026-01-01'||x.debut>dateRange||
+    !Array.isArray(x.jours)||x.jours.length<1||x.jours.length>3||new Set(x.jours).size!==x.jours.length||x.jours.some(d=>!Number.isInteger(d)||d<1||d>7)||
+    ![1,2].includes(x.semaines)||!Number.isInteger(x.duree)||x.duree<5||x.duree>90||
+    typeof x.heure!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.heure)||Number(x.heure.slice(0,2))*60+Number(x.heure.slice(3))+x.duree>1440)return null;
+   seen.add(x.type);list.push({type:x.type,debut:x.debut,jours:[...x.jours].sort(),semaines:x.semaines,duree:x.duree,heure:x.heure});
+  }
+  return list;
+ }
+ function projet(r,jour,nb=62){
+  const regles=normaliser(r.regles,jour),out=[];
+  for(const x of regles||[]){
+   let first=x.debut;while(!x.jours.includes(dow(first)))first=move(first,1);const anchor=move(first,1-dow(first));
+   for(let i=0;i<nb;i++){
+    const d=move(jour,i);
+    if(d<x.debut||!x.jours.includes(dow(d)))continue;
+    const week=Math.floor((Date.parse(d+'T12:00:00Z')-Date.parse(anchor+'T12:00:00Z'))/604800000);
+    if(week%x.semaines)continue;
+    out.push({id:'programme-parent:'+r.id+':'+x.type+':'+d,kind:'prevision',calque:'famille',day:d,hour:x.heure,duration:x.duree,title:types[x.type]+' · '+r.prenom,detail:'Programme parental · '+x.duree+' min · '+(x.semaines===2?'Une semaine sur deux':'Chaque semaine'),done:false,programmeParent:true});
+   }
+  }
+  return out.sort((a,b)=>(a.day+a.hour+a.id).localeCompare(b.day+b.hour+b.id));
+ }
+ return {types,civil,move,today,normaliser,projet};
+})();
+async function programmeParentApi(request,db,key){
+ if(!mixParentRole(key)||!personas[key]?.id)return personaJson({erreur:'programme-parent-interdit'},403);
+ const actor=personas[key].id,m=programmeParentModele,jour=m.today();
+ const rights='SELECT 1 FROM maquette_foyers_liens l WHERE l.parent_id=? AND l.enfant_id=? AND length(l.consentement_version)>0';
+ if(request.method==='PUT'){
+  const p=await lirePetitJson(request,6000).catch(()=>null),regles=m.normaliser(p?.regles,jour);
+  if(!p||p.confirmer!==true||typeof p.enfant!=='string'||!/^[a-f0-9-]{36}$/.test(p.enfant)||!Number.isSafeInteger(p.revision)||p.revision<0||p.revision>=1000000000||!regles)return personaJson({erreur:'programme-parent-invalide'},400);
+  if(!await db.prepare(rights).bind(actor,p.enfant).first())return personaJson({erreur:'programme-parent-interdit'},403);
+  const own=await db.prepare('SELECT enfant_id,regles FROM maquette_recette_programmes_parents WHERE parent_id=?').bind(actor).all();
+  const tous=[{id:p.enfant,prenom:'',regles},...(own.results||[]).filter(x=>x.enfant_id!==p.enfant).map(x=>({id:x.enfant_id,prenom:'',regles:JSON.parse(x.regles)}))].flatMap(x=>m.projet(x,jour));
+  const intervals=tous.map(x=>({start:Date.parse(x.day+'T'+x.hour+':00+04:00'),duree:x.duration})).sort((a,b)=>a.start-b.start);
+  if(intervals.some((x,i)=>i>0&&x.start<intervals[i-1].start+intervals[i-1].duree*60000))return personaJson({erreur:'programme-parent-chevauchement'},409);
+  const w=await db.prepare(
+   'INSERT INTO maquette_recette_programmes_parents (parent_id,enfant_id,revision,regles) '+
+   'SELECT ?,?,?,? WHERE EXISTS('+rights+') AND ('+
+   'EXISTS(SELECT 1 FROM maquette_recette_programmes_parents WHERE parent_id=? AND enfant_id=? AND revision=?) '+
+   'OR (?=0 AND NOT EXISTS(SELECT 1 FROM maquette_recette_programmes_parents WHERE parent_id=? AND enfant_id=?))) '+
+   'ON CONFLICT(parent_id,enfant_id) DO UPDATE SET revision=excluded.revision,regles=excluded.regles '+
+   'WHERE maquette_recette_programmes_parents.revision=excluded.revision-1'
+  ).bind(actor,p.enfant,p.revision+1,JSON.stringify(regles),actor,p.enfant,actor,p.enfant,p.revision,p.revision,actor,p.enfant).run();
+  if(w.meta.changes!==1)return personaJson({erreur:'programme-parent-modifie'},409);
+ }
+ const r=await db.prepare('SELECT l.enfant_id AS id, MAX(l.prenom) AS prenom, coalesce(p.revision,0) AS revision,p.regles FROM maquette_foyers_liens l LEFT JOIN maquette_recette_programmes_parents p ON p.parent_id=l.parent_id AND p.enfant_id=l.enfant_id WHERE l.parent_id=? AND length(l.consentement_version)>0 GROUP BY l.enfant_id ORDER BY prenom,l.enfant_id LIMIT 30').bind(actor).all();
+ const enfants=(r.results||[]).map(({id,prenom,revision,regles})=>({id,prenom,revision,regles:regles?JSON.parse(regles):[]}));
+ return personaJson({jour,enfants,evenements:enfants.flatMap(e=>m.projet(e,jour))});
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
   const ia=["POST /api/lia","POST /api/chat"].includes(pair);
   const agenda=["GET /maquette/agenda","PUT /maquette/agenda"].includes(pair);
+  const parentProgramme=["GET /maquette/programme-parent","PUT /maquette/programme-parent"].includes(pair);
   const carnet=["GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers"].includes(pair);
   const gestionFamille=["GET /maquette/famille-gestion","PUT /maquette/famille-gestion"].includes(pair);
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
@@ -2169,7 +2231,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -2213,6 +2275,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(progression)return progressionNotionsMaquette(env.DB,personas[key].id);
   if(experience)return experiencesMaquette(request,env.DB,personas[key].id);
   if(agenda)return agendaRecette(request,env.DB,personas[key].id);
+  if(parentProgramme)return programmeParentApi(request,env.DB,key).catch(()=>personaJson({erreur:"programme-parent-indisponible"},503));
   if(carnet)return carnetRecette(request,env.DB,personas[key].id);
   if(gestionFamille)return mixParentRole(key)?gestionFamilleRecette(request,env.DB,personas[key].id):personaJson({erreur:"famille-hors-perimetre"},403);
   if(programme)return programmeHandle(request,env,key);

@@ -296,3 +296,5 @@ body[data-module=agenda] .ag-hero-actions .ag-cta-light{color:#fff}
 
 .ag-account-tag{margin:.45rem 0 .75rem;color:#405675;font-size:.88rem}.ag-account-tag .ag-demo-chip{margin-inline-end:.28rem}
 .ag-courses-off{margin:.45rem 0 0}.ag-courses-off .secondary{margin-inline-start:.3rem}
+.ag-parent-programme{margin-top:1.2rem;padding:clamp(.8rem,2.4vw,1.15rem);scroll-margin-top:6rem}.ag-parent-programme header{background:#edf5ff;border:1px solid #d6e5fe;border-radius:12px;padding:.8rem;margin-bottom:.75rem}.ag-pp-grid,.ag-pp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}.ag-pp-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));margin:.55rem 0}.ag-pp-fields label{display:grid;gap:.2rem}.ag-pp-fields input,.ag-pp-fields select{min-width:0;width:100%}.ag-pp-days,.ag-pp-presets{display:flex;flex-wrap:wrap;gap:.45rem;margin-block:.6rem}.ag-pp-grid fieldset{min-width:0;border:1px solid #cbd9ee;border-radius:10px;padding:.65rem}.ag-pp-preview{background:#e8f7f1;border-radius:12px;padding:.75rem;margin:.75rem 0}
+.ag-parent-goal{padding:.75rem;border-radius:10px;background:#edf5ff;color:#203e6b}
