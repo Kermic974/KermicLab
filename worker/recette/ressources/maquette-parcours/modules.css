@@ -74,3 +74,12 @@ body[data-module=atelier] .atelier-hero :focus-visible{outline-color:#d0fff1}
 .k-report form button{justify-self:start}
 .k-report [aria-label="Aperçu du signalement"]:not([hidden]){padding:.75rem 1rem;margin-top:.5rem;border:1px solid #aebfe0;border-radius:.75rem}
 .k-report [aria-label="Aperçu du signalement"] p{overflow-wrap:anywhere;white-space:pre-wrap}
+
+.orientation-discussions{margin-block:1rem;padding:clamp(.85rem,2vw,1.35rem);border-radius:1rem}
+.orientation-discussions>details{margin:.65rem 0;padding:.65rem .85rem;border:1px solid #c7d7ee;border-radius:.75rem;scroll-margin-top:6rem}
+.orientation-discussions summary{cursor:pointer;font-weight:700}
+.orientation-tours{list-style:none;padding:0;display:grid;gap:.45rem}
+.orientation-tours li{max-width:48rem;padding:.65rem .85rem;border-radius:.75rem;color:#15304e;overflow-wrap:anywhere}
+.orientation-tours p{margin:.3rem 0 0}
+.orientation-agent{background:#e8f4ff;justify-self:start}
+.orientation-eleve{background:#f0f3f8;justify-self:end}

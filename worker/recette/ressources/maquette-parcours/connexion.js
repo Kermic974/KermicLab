@@ -1571,3 +1571,39 @@ if(typeof window!=="undefined"){
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",KermicSignalement.ui,{once:true});else KermicSignalement.ui();
 }
 if(typeof module!=="undefined")module.exports=KermicSignalement;
+
+/* Scènes IA de démo éditoriales. Ne fait appel ni au modèle ni à la messagerie utilisateur. */
+(function demoOrientation(){
+ if(document.body.dataset.module!=="discuter"||typeof recetteConnexion==="undefined"||!recetteConnexion.active||recetteConnexion.role!=="eleve")return;
+ const main=document.getElementById("contenu-module");if(!main)return;
+ const conn=recetteConnexion,account=conn.account;
+ const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
+ void (async()=>{
+  let data;try{data=await conn.request("/maquette/carnet-metiers");}catch{return;}
+  const p=data?.orientation;if(conn.account!==account||p?.type!=="exploration"||!Array.isArray(p.fils)||!p.fils.length)return;
+  const panel=el("section");panel.id="orientation-discussions";panel.className="card orientation-discussions";
+  const head=el("h2","Clara et Mehdi : échanges d’orientation");head.id="orientation-fils-titre";panel.setAttribute("aria-labelledby",head.id);
+  panel.append(head,el("p","Réponses IA simulées · scénario du 3 décembre 2026. Aucun appel réel et aucun message entre utilisateurs."));
+  const ret=el("a","Revoir mes trois parcours dans Mon Parcours");ret.href="/maquette-parcours/parcours#orientation-personnelle";ret.className="secondary";panel.append(ret);
+  for(const x of p.fils){
+   if(!["clara","mehdi"].includes(x.id)||!Array.isArray(x.tours)||!Array.isArray(x.controle))continue;
+   const box=el("details");box.id="orientation-"+x.id;
+   const title=el("summary",x.agent+" · "+x.role+" · "+x.titre);box.append(title);
+   const hist=el("ol");hist.className="orientation-tours";hist.setAttribute("aria-label","Scène fictive avec "+x.agent);
+   for(const [a,m] of x.tours){
+    const li=el("li");li.className=a===x.agent?"orientation-agent":"orientation-eleve";
+    li.append(el("strong",a+(a===x.agent?" · IA simulée":" · scénario")),el("p",m));hist.append(li);
+   }
+   const ctl=el("details");ctl.append(el("summary","Critères de contrôle pour la recette sur modèle réel"));
+   const list=el("ul");for(const v of x.controle)list.append(el("li",v));ctl.append(list,el("p","Comparer les critères, pas la formulation mot à mot. Aucun verdict réel à ce stade."));
+   box.append(hist,ctl);panel.append(box);
+  }
+  const insert=main.querySelector(".module-intro");if(insert)insert.after(panel);else main.prepend(panel);
+  const reveal=()=>{
+   const hash=location.hash;if(hash!=="#orientation-discussions"&&!["#orientation-clara","#orientation-mehdi"].includes(hash))return;
+   const target=panel.querySelector(hash)||panel;if(target.tagName==="DETAILS")target.open=true;
+   target.scrollIntoView({block:"start"});
+  };
+  addEventListener("hashchange",reveal);reveal();
+ })();
+})();

@@ -1,3 +1,69 @@
+async function mountOrientationPersonnelle(out,conn){
+ if(!conn?.active||!["parent","eleve"].includes(conn.role))return;
+ const hero=out.querySelector(".route-hero");
+ if(!hero)return;
+ const root="/maquette-parcours", account=conn.account;
+ const make=(tag,label)=>{const a=document.createElement(tag);if(label)a.textContent=label;return a;};
+ const anchor=(url,label)=>{const a=make("a",label);a.href=url;a.className="route-action";return a;};
+ const path=(route,q={},hash="")=>root+"/"+route+(Object.keys(q).length?"?"+new URLSearchParams(q):"")+hash;
+ const calendar=notion=>path("agenda",{notion,revision:"Préparer la reprise d’études",metier:"medecin-generaliste"},"#ag-form");
+ const lookup=typeof klCareerPath==="undefined"?null:klCareerPath;
+ let r;
+ try{r=await conn.request("/maquette/carnet-metiers");}catch{return;}
+ if(!hero.isConnected||conn.account!==account)return;
+ const p=r?.orientation;
+ if(!p||p.positionnement!=="2026-12-03")return;
+ const block=make("section");block.id="orientation-personnelle";block.className="route-orientation";block.tabIndex=-1;
+ const title=make("h2");title.id="titre-orientation-personnelle";block.setAttribute("aria-labelledby",title.id);
+ const k=make("p",p.type==="reconversion"?"MON PROJET DE RECONVERSION · DÉMO":"MON EXPLORATION DES MÉTIERS · DÉMO");k.className="route-overline";
+ block.append(k,title);
+ if(p.type==="reconversion"&&conn.role==="parent"&&p.metier==="medecin-generaliste"&&r.entries?.some(x=>x.id===p.metier)){
+  title.textContent="Médecin généraliste : préparer ma reprise d’études";
+  block.append(make("p",p.situation+" · Premier positionnement le 3 décembre 2026. Résultats détaillés non renseignés : les priorités sont proposées, pas notées."));
+  const milestone=make("p");milestone.className="route-orientation-milestone";
+  milestone.append(make("strong","Janvier 2030 · point d’étape"),make("span","Viser un projet d’études engagé ou une candidature prête, selon l’admission. Ce n’est ni une date de diplôme ni une autorisation d’exercer."));
+  block.append(milestone,make("p",p.rythme));
+  const links=make("div");links.className="route-orientation-actions";
+  links.append(anchor(path("parcours",{metierFiltre:p.metier},"#notions"),"Notions liées à ce métier"),anchor("#carnet-metiers","Voir mon carnet"),anchor(calendar("la-cellule"),"Préparer une séance dans Mon Agenda"));
+  block.append(links,make("h3","Compétences à travailler"));
+  const grid=make("ul");grid.className="route-orientation-grid";
+  for(const [name,summary,n] of p.piliers||[]){
+   const li=make("li");li.append(make("h4",name),make("p",summary));
+   if(n)li.append(anchor(path("parcours",{notion:n},"#notions"),"Ouvrir une notion d’appui"));
+   grid.append(li);
+  }
+  block.append(grid,make("h3","Jalons jusqu’en janvier 2030"));
+  const modes=make("ol");modes.className="route-orientation-timeline";
+  for(const [period,name,summary] of p.jalons||[]){
+   const li=make("li");li.append(make("strong",period+" · "+name),make("p",summary));modes.append(li);
+  }
+  const sources=make("div");sources.className="route-orientation-actions";
+  sources.append(anchor("https://www.univ-reunion.fr/fiche-formation/diplome-de-formation-generale-en-sciences-medicales-dfgsm/","Université de La Réunion : conditions d’accès"),anchor("https://www.onisep.fr/formation/les-principaux-domaines-de-formation/les-etudes-de-sante/les-etudes-de-medecine","Onisep : études de médecine"));
+  block.append(modes,make("p","Les notions KermicLab aident à se préparer. Ni les exercices ni le positionnement ne remplacent une formation médicale."),sources);
+ }else if(p.type==="exploration"&&conn.role==="eleve"){
+  title.textContent="Trois parcours métiers, sans choix définitif";
+  if(p.profil)block.append(make("p",p.profil));
+  block.append(make("p","Premier positionnement le 3 décembre 2026. Ces pistes de démo servent à explorer. Elles ne constituent ni un classement ni un résultat du test."));
+  if(p.fils?.length){const guides=make("div");guides.className="route-orientation-actions";guides.append(anchor(path("discuter",{},"#orientation-clara"),"Relire le fil avec Clara"),anchor(path("discuter",{},"#orientation-mehdi"),"Relire le fil avec Mehdi"));block.append(guides);}
+  const grid=make("ul");grid.className="route-orientation-grid";
+  for(const [id,challenge,n] of p.pistes||[]){
+   const job=lookup?.job(id);if(!job)continue;
+   const li=make("li");li.append(make("h3",job[0]),make("p",challenge),anchor(path("parcours",{notion:n},"#notions"),"Essayer la notion"),anchor(lookup.jobURL(id),"Voir la fiche métier"));
+   if(r.entries?.some(x=>x.id===id))li.append(make("p","Enregistré dans ton carnet"));
+   const project=p.parcours?.[id];
+   if(project){
+    const d=make("details");d.append(make("summary","Mon mini-projet"),make("p",project.intention));
+    const steps=make("ol");for(const step of project.etapes||[])steps.append(make("li",step));d.append(steps,make("strong","À produire : "+project.livrable));li.append(d);
+   }
+   grid.append(li);
+  }
+  block.append(grid,make("h3","Après chaque essai"),make("p","Note ce qui t’a donné envie de continuer, ce qui t’a demandé de l’aide et la prochaine question à poser. Garde une piste dans ton carnet seulement si tu veux y revenir."),anchor("#carnet-metiers","Ouvrir mon carnet métiers"));
+ }else return;
+ hero.after(block);
+ const actions=hero.querySelector(".route-hero-actions");if(actions)actions.append(anchor("#orientation-personnelle",p.type==="reconversion"?"Mon projet médecine":"Comparer mes pistes"));
+ if(location.hash==="#orientation-personnelle"){block.scrollIntoView({block:"start"});block.focus({preventScroll:true});}
+}
+
 /* Mon Parcours: published curriculum, with separate account progress and planning. */
 (()=>{
 "use strict";
@@ -103,6 +169,7 @@ function mount({data:index,progress,role}){
  (valid?'<div class="route-modes" role="group" aria-label="Filtrer par progression"><button type="button" class="route-action" aria-pressed="true" data-r-mode="all">Toutes</button><button type="button" class="route-action" aria-pressed="false" data-r-mode="scored">Déjà validées</button><button type="button" class="route-action" aria-pressed="false" data-r-mode="unscored">Sans résultat</button></div>':"")+
  (careerNav()?'<section class="route-job-filter" aria-label="Recherche par métier"><label for="route-job-query">Rechercher un métier</label><input id="route-job-query" type="search" maxlength="80" placeholder="Ex. architecte, météorologue…" aria-controls="route-job-results" aria-describedby="route-job-help"><p id="route-job-help">Choisis un métier pour afficher les notions associées et leurs prérequis.</p><div id="route-job-filter-active"></div><div id="route-job-results"></div><p class="sr" id="route-job-search-status" aria-live="polite"></p></section>':"")+
  viewSwitch()+'<p class="route-count" aria-live="polite"></p><div class="route-results"></div><div class="route-pages"></div></details></section>';
+ void mountOrientationPersonnelle(out,pref);
  controls=Object.fromEntries(["search","subject","level"].map(k=>[k,out.querySelector("[data-r-"+k+"]")]));
  controls.level.value=[...controls.level.options].some(o=>o.value===classDefault)?classDefault:"";
  out.querySelector("form").addEventListener("submit",e=>e.preventDefault());

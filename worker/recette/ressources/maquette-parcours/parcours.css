@@ -95,3 +95,14 @@
 .route-job-filter p{font-size:.87rem;margin:.3rem 0;color:#3e5474}
 .route-job-filter .route-job-active{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .route-job-matches{padding:0;margin:.45rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem;list-style:none}
+
+.route-orientation{border:1px solid #b6c8e8;background:linear-gradient(120deg,#f5f9ff,#fff 55%);color:#152e50;border-radius:1.35rem;margin:1.15rem 0;padding:clamp(1rem,3vw,2rem);scroll-margin-top:6rem}
+.route-orientation h2,.route-orientation h3,.route-orientation h4{margin:.5rem 0}
+.route-orientation-milestone{margin:1rem 0;background:#17345f;color:#fff;border-radius:.9rem;padding:.8rem 1rem;display:grid;gap:.2rem}
+.route-orientation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem;list-style:none;padding:0}
+.route-orientation-grid li{border:1px solid #c9d8ee;background:white;border-radius:.9rem;padding:.85rem;min-width:0}
+.route-orientation-actions,.route-orientation-grid li{overflow-wrap:anywhere}
+.route-orientation-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.route-orientation-grid .route-action{margin:.3rem .3rem 0 0}
+.route-orientation-timeline li{padding:.35rem .5rem}
+.route-orientation-timeline p{margin:.2rem 0}

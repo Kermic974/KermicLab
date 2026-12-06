@@ -686,7 +686,9 @@ function carnetMutation(doc,a,c,revision){
 async function carnetRecette(request,db,account){
  const load=()=>db.prepare("SELECT document,revision FROM maquette_carnets_metiers WHERE compte_id=?").bind(account).first();
  if(request.method==="GET"){
-  const row=await load();return personaJson(row?{entries:JSON.parse(row.document),revision:row.revision}:{entries:[],revision:0});
+  const row=await load();
+  const projet=await db.prepare("SELECT document FROM maquette_recette_orientation_personnelle WHERE compte_id=? AND origine='demo-amorcage'").bind(account).first().catch(()=>null);
+  return personaJson({entries:row?JSON.parse(row.document):[],revision:row?.revision||0,...(projet?{orientation:JSON.parse(projet.document)}:{})});
  }
  if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json")return personaJson({erreur:"json-requis"},415);
  let body;
