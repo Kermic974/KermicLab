@@ -83,7 +83,7 @@ Après le correctif proposé (voir « Correctifs »), PC25 et PC27 sont réussis
 
 ## Correctifs
 
-Le correctif des évaluations est `worker/preprod/corriger-maquette-evaluations.mjs`, testé par `tests/unit/preprod-correctif-maquette.test.mjs`. La source de la maquette n'étant pas dans le dépôt, il modifie les quatre copies du script des travaux embarquées dans le bundle.
+Le correctif est appliqué à la source versionnée de la recette (`worker/recette/ressources/maquette-parcours/`, quatre copies du script des travaux) par `worker/recette/correctifs/evaluations-pc25-pc27.mjs`, et testé par `tests/unit/recette-correctif-evaluations.test.mjs`.
 
 - **PC25** : chaque notion a une banque pour les devoirs du professeur et une autre, de cinq nouvelles questions, pour les consolidations familiales. L'ordre des questions est mélangé de façon stable pour chaque travail.
 - **PC27** : après la remise, un bloc « À revoir » indique le nombre de questions à reprendre et propose « Revoir la notion » et « Planifier une révision ». Dans l'onglet de remise, il montre aussi la réponse donnée et la bonne réponse. Ce détail reste dans l'onglet, comme les brouillons.

@@ -277,9 +277,26 @@ function renderStudentWork({host,activities,request,esc,refresh,explain,known,re
   const n=d?.answers.filter(a=>a!==null).length||0;
   return '<li><button type="button" class="work-v2-pick" data-student-action="select" data-student-id="'+esc(idOf(x))+'"'+(idOf(x)===choice?' aria-current="true"':'')+'><span class="work-v2-pick-meta"><span class="work-v2-origin work-v2-origin--'+x.origine+'">'+origins[x.origine]+'</span><span class="work-v2-state work-v2-state--'+klass(x)+'">'+esc(state(x))+'</span></span><strong>'+esc(x.title)+'</strong><span class="work-v2-pick-date">'+(x.date?(x.late?'Échéance passée : ':'À rendre : '):"")+deadline(x)+(n?' · Brouillon '+n+'/'+x.questions.length:'')+'</span></button></li>';
  }
+ const nomsNotions={fractions:"les fractions",pythagore:"le théorème de Pythagore"};
+ // Après la remise : quoi revoir et où. Le détail des réponses n'existe que dans l'onglet de remise.
+ function suite(x){
+  const r=x.result, n=r?.reussis, total=r?.total;
+  if(!Number.isInteger(n)||!Number.isInteger(total)||total<=0||n<0||n>total)return "";
+  const notions=(x.notions||[]).filter(k=>Object.hasOwn(nomsNotions,k));
+  const liens=notions.map(k=>'<a class="secondary" href="'+root+'/parcours?notion='+encodeURIComponent(k)+'">Revoir '+esc(nomsNotions[k])+'</a> '+
+   '<a class="secondary" href="'+root+'/agenda?notion='+encodeURIComponent(k)+'&amp;revision='+encodeURIComponent(nomsNotions[k])+'#ag-form">Planifier une révision</a>').join(" ");
+  if(n===total)return '<div class="work-v2-next"><p>Toutes les réponses sont justes.</p>'+(liens?'<p class="work-v2-next-links">'+liens+'</p>':"")+'</div>';
+  const detail=sessionGet("correction:"+idOf(x));
+  const lignes=Array.isArray(detail)?detail.filter(c=>c&&typeof c.q==="string"&&typeof c.bonne==="string").slice(0,10):[];
+  const reste=total-n;
+  return '<div class="work-v2-next"><h5>À revoir</h5><p>'+reste+' question'+(reste>1?"s":"")+' à reprendre'+(notions.length?' sur '+notions.map(k=>esc(nomsNotions[k])).join(" et "):"")+'.</p>'+
+   (lignes.length?'<ol class="work-v2-correction">'+lignes.map(c=>'<li><strong>'+esc(c.q)+'</strong><p>Ta réponse : '+esc(typeof c.ta==="string"?c.ta:"Sans réponse")+'</p><p>Bonne réponse : '+esc(c.bonne)+'</p></li>').join("")+'</ol>'
+    :'<p>Le détail des réponses reste dans l’onglet où le travail a été remis.</p>')+
+   (liens?'<p class="work-v2-next-links">'+liens+'</p>':"")+'</div>';
+ }
  function overview(x){
   if(x.done)return '<div class="work-v2-result"><h4>Travail remis</h4>'+(grade(x)?'<p><strong class="work-v2-score">'+esc(grade(x))+'</strong> bonnes réponses</p>':'<p>Score non communiqué.</p>')+
-   (x.reviewed?'<p>'+esc(x.origine==="famille"?"Relu par la famille":"Relu par le professeur")+'</p>':reviewsAvailable?'<p>Pas encore de relecture signalée.</p>':'<p>La relecture n’a pas pu être vérifiée.</p>')+'</div>';
+   (x.reviewed?'<p>'+esc(x.origine==="famille"?"Relu par la famille":"Relu par le professeur")+'</p>':reviewsAvailable?'<p>Pas encore de relecture signalée.</p>':'<p>La relecture n’a pas pu être vérifiée.</p>')+suite(x)+'</div>';
   if(x.late)return '<p class="work-v2-message">L’échéance est passée. Ce travail reste consultable ici, mais il n’est plus possible de le remettre dans la maquette.</p>';
   if(!x.questions.length)return '<p>Cette activité est consultable ici. Son évaluation n’est pas encore intégrée à la préproduction : aucune remise ou note n’est enregistrée.</p>'+
    (x.consigne?'<p><strong>Consigne :</strong> '+esc(x.consigne)+'</p>':'')+
@@ -391,7 +408,7 @@ function renderStudentWork({host,activities,request,esc,refresh,explain,known,re
    busy=false;feedback="La remise n’a pas été confirmée. "+(known[err.code]||explain(err)||"Réessaie.");render();focus("#work-v2-step");return;
   }
   busy=false;x.done=true;x.result={reussis,total:x.questions.length,termine:true};view="overview";status="done";choice=idOf(x);
-  drafts.delete(choice);sessionRemove("brouillon:"+choice);sessionSet("remise",choice);
+  sessionSet("correction:"+choice,x.questions.map(([q,o,c],i)=>d.answers[i]===c?null:{q,ta:o[d.answers[i]]??null,bonne:o[c]}).filter(Boolean));drafts.delete(choice);sessionRemove("brouillon:"+choice);sessionSet("remise",choice);
   feedback="Travail remis.";render();focus("#work-v2-title");
   if(refresh)try{await refresh();document.getElementById("work-v2-title")?.focus();}catch{}
  }
@@ -407,20 +424,38 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  const notices={famille:"Famille",professeur:"Professeur"};
  const sujets={fractions:"Fractions",pythagore:"Théorème de Pythagore"};
  const bank={
-  fractions:[
-   ["Combien valent 1/4 + 2/4 ?",["3/8","3/4","2/16"],1],
-   ["Quelle fraction est égale à 1/2 ?",["2/4","1/4","2/3"],0],
-   ["Quelle fraction est la plus grande ?",["1/8","3/8","5/8"],2],
-   ["Combien valent les trois quarts de 12 ?",["3","8","9"],2],
-   ["Comment simplifier 6/9 ?",["2/3","3/4","6/3"],0]
-  ],
-  pythagore:[
-   ["Dans un triangle rectangle, comment appelle-t-on le côté opposé à l’angle droit ?",["La hauteur","L’hypoténuse","La médiane"],1],
-   ["Un triangle est rectangle en A. Quelle égalité est vraie ?",["AB² = AC² + BC²","BC = AB + AC","BC² = AB² + AC²"],2],
-   ["Les deux côtés de l’angle droit font 6 cm et 8 cm. Quelle est la longueur de l’hypoténuse ?",["10 cm","14 cm","100 cm"],0],
-   ["L’hypoténuse mesure 13 cm et un côté de l’angle droit 5 cm. Quelle est la longueur de l’autre côté ?",["8 cm","12 cm","18 cm"],1],
-   ["Un triangle a des côtés de 5, 12 et 13 cm. Que permet de conclure la réciproque du théorème ?",["Il est isocèle","Il est rectangle","Il est équilatéral"],1]
-  ]
+  fractions:{
+   professeur:[
+    ["Combien valent 1/4 + 2/4 ?",["3/8","3/4","2/16"],1],
+    ["Quelle fraction est égale à 1/2 ?",["2/4","1/4","2/3"],0],
+    ["Quelle fraction est la plus grande ?",["1/8","3/8","5/8"],2],
+    ["Combien valent les trois quarts de 12 ?",["3","8","9"],2],
+    ["Comment simplifier 6/9 ?",["2/3","3/4","6/3"],0]
+   ],
+   famille:[
+    ["Combien valent 2/5 + 1/5 ?",["3/10","3/5","2/25"],1],
+    ["Quelle fraction est égale à 3/4 ?",["6/8","3/8","4/3"],0],
+    ["Quelle fraction est la plus petite ?",["5/6","1/6","3/6"],1],
+    ["Combien valent les deux tiers de 15 ?",["5","10","30"],1],
+    ["Comment simplifier 8/12 ?",["2/3","3/4","4/8"],0]
+   ]
+  },
+  pythagore:{
+   professeur:[
+    ["Dans un triangle rectangle, comment appelle-t-on le côté opposé à l’angle droit ?",["La hauteur","L’hypoténuse","La médiane"],1],
+    ["Un triangle est rectangle en A. Quelle égalité est vraie ?",["AB² = AC² + BC²","BC = AB + AC","BC² = AB² + AC²"],2],
+    ["Les deux côtés de l’angle droit font 6 cm et 8 cm. Quelle est la longueur de l’hypoténuse ?",["10 cm","14 cm","100 cm"],0],
+    ["L’hypoténuse mesure 13 cm et un côté de l’angle droit 5 cm. Quelle est la longueur de l’autre côté ?",["8 cm","12 cm","18 cm"],1],
+    ["Un triangle a des côtés de 5, 12 et 13 cm. Que permet de conclure la réciproque du théorème ?",["Il est isocèle","Il est rectangle","Il est équilatéral"],1]
+   ],
+   famille:[
+    ["Le triangle ABC est rectangle en B. Quel côté est l’hypoténuse ?",["[AB]","[AC]","[BC]"],1],
+    ["Les deux côtés de l’angle droit mesurent 3 cm et 4 cm. Quelle est la longueur de l’hypoténuse ?",["5 cm","7 cm","25 cm"],0],
+    ["L’hypoténuse mesure 10 cm et un côté de l’angle droit 6 cm. Quelle est la longueur de l’autre côté ?",["4 cm","8 cm","16 cm"],1],
+    ["Un triangle a des côtés de 6, 8 et 10 cm. Est-il rectangle ?",["Oui, car 6² + 8² = 10²","Non, car 6 + 8 ≠ 10","On ne peut pas savoir"],0],
+    ["Un triangle a des côtés de 4, 5 et 6 cm. Que peut-on conclure ?",["Il est rectangle","Il n’est pas rectangle","Il est isocèle"],1]
+   ]
+  }
  };
  const kinds={defi:"Défi",cahier:"Cahier",objectif:"Objectif",evaluation:"Évaluation"};
  const dateDuJour=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion"}).format(new Date());
@@ -428,11 +463,21 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  const end=a=>a.echeance?' · avant le '+esc(a.echeance):"";
  const title=a=>a.parametres?.libelle||kinds[a.type]||"Travail";
  const score=r=>Number.isSafeInteger(r?.reussis)&&Number.isSafeInteger(r.total)&&r.total>0?esc(r.reussis)+"/"+esc(r.total):"Score non communiqué";
- const supported=a=>{
+ // Ordre stable propre à chaque travail : deux travaux sur la même notion ne se ressemblent pas.
+ const ordre=(id,n)=>{
+  let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  const t=Array.from({length:n},(_,i)=>i);
+  for(let i=n-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822507)>>>0;h=(h^(h>>>13))>>>0;const j=h%(i+1);[t[i],t[j]]=[t[j],t[i]];}
+  return t;
+ };
+ // Banque propre à l'origine : une consolidation familiale ne reprend pas les questions du devoir du professeur.
+ const supported=(a,origine)=>{
   if (a.type!=="evaluation"||a.statut!=="active"||echeancePassee(a))return [];
   const n=a.parametres?.nbQuestions, keys=[...new Set(list(a.parametres?.notions))];
+  const serie=origine==="famille"?"famille":"professeur";
   if (!Number.isSafeInteger(n)||n<5||!keys.length||keys.some(k=>!Object.hasOwn(bank,k))||n>keys.length*5)return [];
-  return Array.from({length:n},(_,i)=>bank[keys[i%keys.length]][Math.floor(i/keys.length)]);
+  const pool=Array.from({length:n},(_,i)=>bank[keys[i%keys.length]][serie][Math.floor(i/keys.length)]);
+  return ordre(a.id,pool.length).map(i=>pool[i]);
  };
  const family=globalThis.familyDashboard;
  const isChild=who.role==="eleve", adultOrigin={parent:"famille",prof:"professeur"}[who.role];
@@ -487,7 +532,7 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  if(isChild){
   const activities=["famille","professeur"].flatMap(origine=>list(raw?.[origine]?.activites).map(a=>{
    const result=a.resultat||null;
-   return {id:a.id,origine,title:title(a),date:a.echeance||"",done:result?.termine===true,late:echeancePassee(a),result,archived:a.statut==="archivee",reviewed:!!ack(origine,a.id,result?.eleve),questions:supported(a),notions:[...new Set(list(a.parametres?.notions))].filter(k=>typeof k==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(k)).slice(0,8),consigne:typeof a.parametres?.consigne==="string"?a.parametres.consigne.slice(0,500):""};
+   return {id:a.id,origine,title:title(a),date:a.echeance||"",done:result?.termine===true,late:echeancePassee(a),result,archived:a.statut==="archivee",reviewed:!!ack(origine,a.id,result?.eleve),questions:supported(a,origine),notions:[...new Set(list(a.parametres?.notions))].filter(k=>typeof k==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(k)).slice(0,8),consigne:typeof a.parametres?.consigne==="string"?a.parametres.consigne.slice(0,500):""};
   }));
   if(family){
    host.innerHTML=family.overview({parent:false,connected:true,entries:activities.map(a=>({title:a.title,end:a.date,done:a.done,archived:a.archived,origin:notices[a.origine]}))})+

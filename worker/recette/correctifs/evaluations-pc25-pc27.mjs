@@ -1,16 +1,14 @@
-// Corrige les évaluations de la maquette de recette (PR 507, tests PC25 et PC27) dans le bundle déployé.
-// La source de la maquette n'est pas encore dans le dépôt : ce script modifie les quatre copies du script
-// des travaux embarquées dans le module du Worker (carte des ressources gzip + base64), puis écrit le module corrigé.
+// Correctif des évaluations de la maquette (PR 507, tests PC25 et PC27), appliqué à la source de la recette.
+// À réappliquer après un import de la préproduction tant qu'il n'y est pas reporté :
 //
-//   node worker/preprod/corriger-maquette-evaluations.mjs <module ou multipart téléchargé> <module corrigé>
+//   node worker/recette/correctifs/evaluations-pc25-pc27.mjs
 //
 // PC25 : une banque par origine (devoir du professeur, consolidation familiale) et un ordre stable par travail.
 // PC27 : après la remise, l'élève voit quoi revoir et où ; le détail des réponses reste dans l'onglet.
 // Aucune donnée supplémentaire n'est envoyée au serveur : seuls le résultat et les compteurs sont transmis.
 import { readFileSync, writeFileSync } from "node:fs";
-import { gunzipSync, gzipSync } from "node:zlib";
 
-const RESSOURCES = ["bureau-connexion.js", "compte-connexion.js", "connexion.js", "famille-connexion.js"].map((f) => "/maquette-parcours/" + f);
+export const FICHIERS = ["bureau-connexion.js", "compte-connexion.js", "connexion.js", "famille-connexion.js"].map((f) => new URL("../ressources/maquette-parcours/" + f, import.meta.url));
 
 const BANQUE = ` const bank={
   fractions:{
@@ -112,29 +110,11 @@ export function corrigerScript(js) {
   return s;
 }
 
-export function corrigerModule(module) {
-  let sortie = module;
-  for (const chemin of RESSOURCES) {
-    const motif = new RegExp('"' + chemin.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + '":\\["([^"]+)","([A-Za-z0-9+/=]+)"\\]', "g");
-    const trouves = [...sortie.matchAll(motif)];
-    if (trouves.length !== 1) throw new Error(`${chemin} : ${trouves.length} entrée(s) dans la carte des ressources`);
-    const [entree, type, donnees] = trouves[0];
-    const corrige = corrigerScript(gunzipSync(Buffer.from(donnees, "base64")).toString("utf8"));
-    const nouvelle = `"${chemin}":["${type}","${gzipSync(Buffer.from(corrige, "utf8"), { level: 9 }).toString("base64")}"]`;
-    sortie = sortie.replace(entree, () => nouvelle);
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  for (const f of FICHIERS) {
+    const js = readFileSync(f, "utf8");
+    if (js.includes("const nomsNotions=")) { console.log("déjà corrigé :", f.pathname.split("/").pop()); continue; }
+    writeFileSync(f, corrigerScript(js));
+    console.log("corrigé :", f.pathname.split("/").pop());
   }
-  return sortie;
-}
-
-function lireModule(chemin) {
-  const brut = readFileSync(chemin, "utf8");
-  if (!brut.startsWith("--")) return brut;
-  return brut.slice(brut.indexOf("\r\n\r\n") + 4, brut.lastIndexOf("\r\n--"));
-}
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const [entree, sortie] = process.argv.slice(2);
-  if (!entree || !sortie) throw new Error("Usage : node worker/preprod/corriger-maquette-evaluations.mjs <module ou multipart> <module corrigé>");
-  writeFileSync(sortie, corrigerModule(lireModule(entree)));
-  console.log(JSON.stringify({ ressources: RESSOURCES.length, sortie }));
 }

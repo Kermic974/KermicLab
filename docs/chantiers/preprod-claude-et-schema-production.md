@@ -1,26 +1,35 @@
-# Préproduction « Claude » et plan des transformations du schéma de production
+# Environnement de recette Claude et plan des transformations du schéma de production
 
-**Statut : livré pour la recette (environnement) · plan en revue (schéma).** Aucune migration de production n'est appliquée par ce document. La mise en production reste une décision du propriétaire.
+**Statut : recette de référence en place (environnement) · plan en revue (schéma).** Aucune migration de production n'est appliquée par ce document. La mise en production reste une décision du propriétaire.
 
-Ce document accompagne la PR brouillon de refonte des profils, droits et offres (Kermic974/KermicLab#507), construite avec Dot. Dot livre la recette ; Claude contrôle la recette, gère les PR en coédition et tient cet environnement de comparaison.
+Ce document accompagne la PR brouillon de refonte des profils, droits et offres (Kermic974/KermicLab#507). Chaque environnement a un responsable :
+- **Préproduction** (Worker `kermiclab-lia-recette`) : Dot y itère librement.
+- **Recette** (Worker `kermiclab-lia-recette-claude`) : Claude la construit depuis Git. C'est la référence testée et validée.
+- **Production** : Claude la déploie, sur validation du propriétaire.
 
-## 1. Environnement de recette livré
+La recette lit la préproduction en lecture seule et ne bloque jamais Dot.
+
+## 1. Environnement de recette
 
 | Élément | Valeur |
 |---|---|
-| Adresse | `https://kermiclab-lia-recette-claude.kermic.workers.dev` |
-| Contenu servi | **La maquette de recette de Dot** (`/recette/personas`, `/maquette-parcours`), recopiée depuis le Worker `kermiclab-lia-recette`. Seul l'hôte attendu par son contrôle d'accès change. Version de Dot du 2026-12-06 à 10:19 (`30085a59`), avec le correctif des évaluations (PC25, PC27) |
-| IA | Comme dans la recette de Dot : le vrai modèle (liaison `LIA_REAL_AI`, AI Gateway `kermiclab-dialogue-final-20261204`) seulement pour les comptes pilotes autorisés, simulé pour les autres |
-| Autre mode disponible | L'application de production (`main`) : `worker/wrangler.preprod-claude.toml` et `worker/preprod/` (voir plus bas). Déployé et validé le 2026-12-06, puis remplacé par la maquette à la demande du propriétaire |
-| Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la recette de Dot, sans les sessions |
+| Worker | `kermiclab-lia-recette-claude` (sous-domaine workers.dev du compte, prévisualisations désactivées) |
+| Contenu servi | La source versionnée de [`worker/recette/`](../../worker/recette/README.md) : import de la version de préproduction `3a0d9f68`, avec le correctif des évaluations (PC25, PC27) |
+| IA | Comme en préproduction : le vrai modèle (liaison `LIA_REAL_AI`) seulement pour les comptes pilotes autorisés, simulé pour les autres |
+| Autre mode disponible | L'application de production (`main`) : `worker/wrangler.preprod-claude.toml` et `worker/preprod/` (voir plus bas) |
+| Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la préproduction, sans les sessions |
 | Stockage R2 | `kermiclab-preprod-claude` |
-| Secrets | `LLM_SESSION_SECRET`, `COMPTES_LOCAUX_SECRET`, `BACKOFFICE_JETON` : valeurs aléatoires de préproduction. Aucun secret de production n'est copié |
-| Accès | Application Cloudflare Access « KermicLab Lia — préprod Claude », réservée au propriétaire. Le point d'entrée revérifie aussi l'hôte et l'identité Access sur **chaque** requête, pages du site comprises |
-| Prévisualisations | Désactivées |
+| Secrets | `LLM_SESSION_SECRET`, `COMPTES_LOCAUX_SECRET`, `BACKOFFICE_JETON` : valeurs aléatoires propres à la recette. Aucun secret de production n'est copié |
+| Accès | Application Cloudflare Access réservée au propriétaire. Le point d'entrée revérifie aussi l'hôte et l'identité Access sur chaque requête |
 
-### Recopier une nouvelle version de la maquette de Dot
+### Construire et déployer la recette depuis Git
 
-La source de la maquette n'est pas dans le dépôt (demandée sur #507). En attendant, la recopie passe par l'API Cloudflare, et le correctif des évaluations (PC25, PC27) s'applique avec `node worker/preprod/corriger-maquette-evaluations.mjs <module> <module corrigé>` avant la publication, tant qu'il n'est pas reporté dans la source : lire le module `recette.mjs` de `kermiclab-lia-recette`, remplacer `"kermiclab-lia-recette.kermic.workers.dev"` par `"kermiclab-lia-recette-claude.kermic.workers.dev"` (une seule occurrence attendue), puis le publier sur `kermiclab-lia-recette-claude` avec les liaisons `DB` (D1 de préproduction Claude) et `LIA_REAL_AI`, en gardant les secrets (`keep_bindings: ["secret_text"]`). Avant de publier, vérifier que la D1 de préproduction contient toutes les colonnes de la D1 de Dot.
+Voir [`worker/recette/README.md`](../../worker/recette/README.md). Les étapes :
+1. Importer une version signalée par Dot (lecture seule, empreinte vérifiée).
+2. Réappliquer les correctifs de recette non encore reportés en préproduction (`worker/recette/correctifs/`).
+3. Construire le module pour l'hôte de la recette.
+4. Aligner la D1 de recette sur la D1 de préproduction (structure et données fictives, sans les sessions).
+5. Publier le module, puis rejouer la campagne de recette.
 
 ### Déployer l'application de production à la place
 
@@ -28,7 +37,7 @@ Depuis `worker/`, avec un jeton Cloudflare limité au compte (Workers Scripts, D
 
 ```sh
 (cd .. && npm run build)
-node preprod/preparer-site-preprod-claude.mjs https://kermiclab-lia-recette-claude.kermic.workers.dev
+node preprod/preparer-site-preprod-claude.mjs https://<hôte de la recette>
 npx wrangler d1 migrations apply kermiclab-lia-recette-claude --remote -c wrangler.preprod-claude.toml
 npx wrangler deploy -c wrangler.preprod-claude.toml
 ```
@@ -47,7 +56,7 @@ Le cahier des 38 tests connectés de la PR 507 y a été joué le 2026-12-06 : 2
 
 ### Retrait
 
-Supprimer le Worker `kermiclab-lia-recette-claude`, l'application Access « KermicLab Lia — préprod Claude », la base D1 `kermiclab-lia-recette-claude` et le bucket `kermiclab-preprod-claude`. Révoquer ensuite le jeton d'API `kermiclab-preprod-claude`.
+Supprimer le Worker `kermiclab-lia-recette-claude`, son application Access, la base D1 `kermiclab-lia-recette-claude` et le bucket `kermiclab-preprod-claude`. Révoquer ensuite le jeton d'API `kermiclab-preprod-claude`.
 
 ## 2. État du schéma : production et recette
 
