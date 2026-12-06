@@ -957,6 +957,28 @@ const foyerKind=Object.freeze({
 });
 // A second parent's reads are based on their own authenticated account and an approved live stage link.
 // Authoring/review mutations remain on the existing single-primary application path.
+async function foyerLireTravaux(db,compte){
+ // The activity owner, child, consent on both links and result child must all match.
+ const query=await db.prepare(`SELECT a.id,a.enfant_id AS cible,a.type,a.parametres,a.echeance,a.statut,
+   c.enfant_id AS enfant,r.enfant_id AS resultat,r.reussis,r.total,r.meilleur,r.termine
+  FROM maquette_foyers_coparents c
+  JOIN familles_liens l ON l.enfant_id=c.enfant_id AND l.parent_id=c.parent_reference
+  JOIN familles_activites a ON a.parent_id=c.parent_reference AND (a.enfant_id=c.enfant_id OR a.enfant_id IS NULL)
+  LEFT JOIN familles_resultats r ON r.activite_id=a.id AND r.enfant_id=c.enfant_id
+  WHERE c.parent_id=? AND length(c.consentement_version)>0 AND length(l.consentement_version)>0
+  ORDER BY a.statut='archivee',a.echeance IS NULL,a.echeance,a.cree_le DESC,a.id,c.enfant_id
+  LIMIT 400`).bind(compte).all();
+ const activites=new Map(),resultats=[];
+ for(const a of query.results||[]){
+  if(!activites.has(a.id)){
+   let titre;
+   try{const p=JSON.parse(a.parametres);if(typeof p?.libelle==="string")titre=p.libelle.trim().slice(0,90);}catch{}
+   activites.set(a.id,{id:a.id,enfantId:a.cible??null,famille:a.cible==null,type:a.type,parametres:titre?{libelle:titre}:{},echeance:a.echeance,statut:a.statut});
+  }
+  if(a.resultat===a.enfant)resultats.push({activite:a.id,eleve:a.enfant,reussis:a.reussis,total:a.total,meilleur:a.meilleur,termine:a.termine===1});
+ }
+ return {activites:[...activites.values()],resultats};
+}
 async function foyerRead(request,db,key,pair){
  if(!foyerSecond(key))return null;
  const acct=personas[key].id;
@@ -965,7 +987,9 @@ async function foyerRead(request,db,key,pair){
    WHERE parent_id=? AND length(consentement_version)>0 ORDER BY prenom`).bind(acct).all();
   const enfants=r.results||[];
   if(pair==="GET /api/famille/moi")return personaJson({parent:enfants.length>0,enfant:null,enfants:enfants.length});
-  return personaJson({enfants,activites:[],resultats:[],coparent:true});
+  if(!mixParentRole(key))return personaJson({erreur:"famille-hors-perimetre"},403);
+  const travaux=await foyerLireTravaux(db,acct);
+  return personaJson({enfants,...travaux,coparent:true});
  }
  if(["GET /api/famille/mes-cahiers","GET /api/famille/mes-activites"].includes(pair))
   return personaJson({activites:[],resultats:[],cahiers:[]});
@@ -1090,6 +1114,58 @@ async function agendaParentResponse(env,key,ready,debit){
  }catch{return guide();}finally{await HT(env,identity,now).catch(()=>{});}
 }
 
+/* Stage FE personas only. Existing outer Access, CSRF and same-account session checks still apply. */
+const feThreadsPrefix=/^fe-(?:maya-[pt]|salome-[pt]|yanis-[pt]|zoe-[pt]|amir|ilona|nino|celia|ilan|eliott|lina|ambre)$/;
+const feThreadsKey=async r=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([r.contexte,r.enfant_id,r.professeur_id]))))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const feThreadRecent=30*24*3600;
+const feThreadFamilyGuard="SELECT 1 FROM maquette_foyers_liens l WHERE l.enfant_id=thread.enfant_id AND length(l.consentement_version)>0 AND (actor.role='eleve' OR l.parent_id=actor.id)";
+const feThreadClassGuard="SELECT 1 FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id=thread.enfant_id AND e.prof_id=thread.professeur_id AND length(e.accord_version)>0 AND (actor.role='eleve' OR e.prof_id=actor.id)";
+const feThreadGuard="((thread.contexte='famille' AND actor.role IN('eleve','parent') AND EXISTS("+feThreadFamilyGuard+")) OR (thread.contexte='classe' AND actor.role IN('eleve','professeur') AND EXISTS("+feThreadClassGuard+"))) AND (actor.role<>'eleve' OR thread.enfant_id=actor.id)";
+async function feThreadContacts(db,actor,role){
+ const ids=new Map(Object.entries(personas).filter(([alias])=>feThreadsPrefix.test(alias)).map(([,p])=>[p.id,p]));
+ const isChild=role==="eleve";
+ const out=[];
+ if(role==="parent"||isChild){
+  const res=await db.prepare("SELECT DISTINCT enfant_id,prenom FROM maquette_foyers_liens WHERE "+(isChild?"enfant_id=?":"parent_id=?")+" AND length(consentement_version)>0 ORDER BY prenom LIMIT 30").bind(actor).all();
+  for(const r of res.results||[])if(ids.has(r.enfant_id)&&!out.some(x=>x.enfant_id===r.enfant_id&&x.contexte==="famille"))out.push({contexte:"famille",enfant_id:r.enfant_id,professeur_id:"",titre:isChild?"Mon foyer":r.prenom});
+ }
+ if(role==="professeur"||isChild){
+  const res=await db.prepare("SELECT e.eleve_id AS enfant_id,e.prof_id AS professeur_id,e.pseudo,c.nom,p.nom_affiche FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id LEFT JOIN professeurs_profils p ON p.compte_id=e.prof_id WHERE "+(isChild?"e.eleve_id=?":"e.prof_id=?")+" AND length(e.accord_version)>0 ORDER BY c.nom,e.pseudo LIMIT 30").bind(actor).all();
+  for(const r of res.results||[])if(ids.has(r.enfant_id)&&ids.has(r.professeur_id))out.push({contexte:"classe",enfant_id:r.enfant_id,professeur_id:r.professeur_id,titre:isChild?r.nom_affiche:r.pseudo,classe:r.nom});
+ }
+ return await Promise.all(out.map(async r=>({...r,fil:await feThreadsKey(r)})));
+}
+async function feThreadsHandle(request,db,key){
+ if(!feThreadsPrefix.test(key)||!Object.hasOwn(personas,key))return personaJson({erreur:"fils-recette-non-disponibles"},404);
+ const actor=personas[key].id, role=familleKid(key)?"eleve":mixParentRole(key)?"parent":mixProfRole(key)?"professeur":"";
+ if(!role)return personaJson({erreur:"fils-recette-non-disponibles"},404);
+ const contacts=await feThreadContacts(db,actor,role);
+ if(request.method==="GET")return personaJson({fils:contacts.map(({fil,contexte,titre,classe})=>({fil,contexte,titre,classe}))});
+ const body=await lirePetitJson(request,6000).catch(()=>null);
+ if(!body||typeof body.fil!=="string"||!/^([a-f0-9]{64})$/.test(body.fil)||!["lire","envoyer"].includes(body.action)||Object.keys(body).length!==(body.action==="lire"?2:4))return personaJson({erreur:"fil-invalide"},400);
+ const thread=contacts.find(r=>r.fil===body.fil);
+ if(!thread)return personaJson({erreur:"fil-indisponible"},404);
+ const args=[thread.contexte,thread.enfant_id,thread.professeur_id,actor,role];
+ const now=Math.floor(Date.now()/1000);
+ const cte="WITH thread(contexte,enfant_id,professeur_id) AS (VALUES(?,?,?)), actor(id,role) AS (VALUES(?,?)) ";
+ if(body.action==="envoyer"){
+  const msg=typeof body.message==="string"?body.message.normalize("NFC").trim():"";
+  if(!msg||msg.length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f@]|https?:|www\.|(?:\d[ .-]*){7}/i.test(msg)||typeof body.requete!=="string"||!/^[a-f0-9-]{36}$/.test(body.requete))
+   return personaJson({erreur:"fil-message-invalide"},400);
+  const a=await db.prepare(cte+"INSERT INTO maquette_fils_fe_messages(contexte,enfant_id,professeur_id,auteur_id,role_auteur,message,cree_a,cle_requete) "+
+   "SELECT thread.contexte,thread.enfant_id,thread.professeur_id,actor.id,actor.role,?,?,? FROM thread CROSS JOIN actor WHERE "+feThreadGuard+
+   " AND (SELECT count(*) FROM maquette_fils_fe_messages m WHERE m.auteur_id=actor.id AND m.cree_a>?)<30"+
+   " AND (SELECT count(*) FROM maquette_fils_fe_messages m WHERE m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id AND m.cree_a>?)<200"+
+   " ON CONFLICT(contexte,enfant_id,professeur_id,auteur_id,cle_requete) DO NOTHING").bind(...args,msg,now,body.requete,now-86400,now-feThreadRecent).run();
+  if(!a.meta.changes){
+   const old=await db.prepare(cte+"SELECT 1 AS ok FROM thread CROSS JOIN actor JOIN maquette_fils_fe_messages m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id AND m.auteur_id=actor.id WHERE "+feThreadGuard+" AND m.cle_requete=?").bind(...args,body.requete).first();
+   if(!old)return personaJson({erreur:"fil-envoi-indisponible"},409);
+  }
+ }
+ const list=await db.prepare(cte+"SELECT m.role_auteur AS role,m.auteur_id=actor.id AS moi,m.message,m.cree_a AS date FROM thread CROSS JOIN actor JOIN maquette_fils_fe_messages m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id WHERE "+feThreadGuard+" AND m.cree_a>=? ORDER BY m.id DESC LIMIT 50").bind(...args,now-feThreadRecent).all();
+ return personaJson({fil:thread.fil,messages:(list.results||[]).reverse()});
+}
+
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -1099,6 +1175,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const gestionFamille=["GET /maquette/famille-gestion","PUT /maquette/famille-gestion"].includes(pair);
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
+  const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
   const school=pair==="GET /maquette/scolarite";
@@ -1109,7 +1186,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -1122,6 +1199,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(mixOffer)return mixOffresRead(env,key);
   if(offreRecette)return offresRecette(request,env,key);
   if(familleChat)return familleEchanges(request,env.DB,key);
+  if(feSharedThread)return feThreadsHandle(request,env.DB,key);
   if(familleCtrl)return familleControls(request,env.DB,key);
   if(ia){
    const input=await lirePetitJson(request.clone(),65536).catch(()=>null);

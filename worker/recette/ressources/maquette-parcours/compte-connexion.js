@@ -394,8 +394,11 @@ function renderStudentWork({host,activities,request,esc,refresh,explain,known,re
 globalThis.renderConnectedWork = async function renderConnectedWork({host,who,raw,request,esc,card,refresh,explain}) {
  const list=v=>Array.isArray(v)?v:[];
  const notices={famille:"Famille",professeur:"Professeur"};
- const sujets={fractions:"Fractions",pythagore:"Théorème de Pythagore"};
+ const evaluationExtras={"accords":{"title":"Les accords dans la phrase","subject":"francais","questions":[["Quel groupe nominal est correctement accordé ?",["Des chat noir","Des chats noirs","Des chats noir"],1],["Complète : « Les feuilles ___ dans la cour. »",["tombe","tombes","tombent"],2],["Complète : « Une histoire ___ ».",["curieuse","curieux","curieuses"],0],["Dans « Les petites étoiles brillent », quel est le sujet de « brillent » ?",["petites","Les petites étoiles","brillent"],1],["Quelle phrase est correctement accordée ?",["Les fenêtres reste ouvertes.","Les fenêtre restent ouvertes.","Les fenêtres restent ouvertes."],2]]},"seismes-et-volcans":{"title":"Séismes, volcans et tectonique des plaques","subject":"svt","questions":[["Comment appelle-t-on le point en profondeur où commence la rupture lors d’un séisme ?",["Le foyer","L’épicentre","Le cratère"],0],["Qu’enregistre un sismomètre ?",["La température de la lave","Les vibrations du sol","La vitesse du vent"],1],["Comment appelle-t-on le magma qui atteint la surface ?",["Le granite","Le manteau","La lave"],2],["Où observe-t-on le plus souvent des séismes ?",["Près des limites de plaques","Seulement au centre des continents","Uniquement sous les volcans actifs"],0],["Comment appelle-t-on la zone où une plaque s’enfonce sous une autre ?",["Une zone de subduction","Un foyer sismique","Une chambre magmatique"],0]]}};
+ const sujets={fractions:"Fractions",pythagore:"Théorème de Pythagore",...Object.fromEntries(Object.entries(evaluationExtras).map(([k,v])=>[k,v.title]))};
+ const subjectOf={fractions:"mathematiques",pythagore:"mathematiques",...Object.fromEntries(Object.entries(evaluationExtras).map(([k,v])=>[k,v.subject]))};
  const bank={
+  ...Object.fromEntries(Object.entries(evaluationExtras).map(([k,v])=>[k,v.questions])),
   fractions:[
    ["Combien valent 1/4 + 2/4 ?",["3/8","3/4","2/16"],1],
    ["Quelle fraction est égale à 1/2 ?",["2/4","1/4","2/3"],0],
@@ -470,6 +473,7 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
   "deja-terminee":"Cette évaluation est déjà terminée sur le Worker. Actualise la page pour voir le résultat.",
   "echeance-invalide":"Choisis une échéance valide.",
   "notion-hors-profil":"Cette notion n’est pas comprise dans les matières autorisées pour ce compte.",
+  "notion-hors-classe":"Cette notion ne correspond pas à la matière de la classe choisie.",
   "profil-requis":"Configure d’abord le profil professeur dans l’interface de recette actuelle.",
   "cible-invalide":"Choisis un destinataire et une notion.",
   "libelle-caracteres":"Utilise des lettres, des chiffres, des espaces ou un signe simple : apostrophe, point, tiret ou parenthèses.",
@@ -521,9 +525,23 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  const name=e=>e.prenom||e.pseudo||e.nom||"Élève rattaché";
  const targets=[...people.map(e=>({label:name(e),cible:{[adultOrigin==="famille"?"enfantId":"eleveId"]:e.id}})),
   ...classes.map(c=>({label:"Classe : "+c.nom,cible:{classeId:c.id}}))];
+ const teacherSubjects=list(who.prof?.profil?.matieres);
+ const availableNotions=target=>{
+  if(!target)return [];
+  if(adultOrigin==="famille")return Object.entries(sujets);
+  const targetClassId=target.cible.classeId||people.find(e=>e.id===target.cible.eleveId)?.classeId;
+  const targetClass=targetClassId?classes.find(c=>c.id===targetClassId):null;
+  if(targetClassId&&(!targetClass||typeof targetClass.matiere!=="string"))return [];
+  return Object.entries(sujets).filter(([id])=>teacherSubjects.includes(subjectOf[id])&&(!targetClass||targetClass.matiere===subjectOf[id]));
+ };
+ const writeNotions=(select,notions)=>{
+  select.replaceChildren(new Option(notions.length?"Choisir…":"Aucune évaluation disponible pour ce destinataire","",true,true));
+  for(const [id,title] of notions)select.add(new Option(title,id));
+  select.disabled=!notions.length;
+ };
  const enrol=targets.length?'<form data-travaux-attribuer><p>L’évaluation de recette contient cinq questions et s’enregistre dans les travaux du compte fictif concerné.</p>'+
   '<label class="list-search">Destinataire <select name="cible" required><option value="">Choisir…</option>'+targets.map((t,i)=>'<option value="'+i+'">'+esc(t.label)+'</option>').join("")+'</select></label>'+
-  '<label class="list-search">Notion <select name="notion" required><option value="">Choisir…</option>'+Object.entries(sujets).map(([v,n])=>'<option value="'+v+'">'+esc(n)+'</option>').join("")+'</select></label>'+
+  '<label class="list-search">Notion <select name="notion" required disabled><option value="">Choisis d’abord un destinataire…</option></select></label>'+
   '<label class="list-search">Intitulé (facultatif) <input name="libelle" maxlength="60"></label>'+
   '<label class="list-search">Échéance (facultative) <input name="echeance" type="date" min="'+dateDuJour+'"></label>'+
   '<button class="primary" type="submit">Attribuer l’évaluation</button>'+pending+'</form>':'<p>Aucun enfant, élève ou classe rattaché : aucune attribution possible.</p>';
@@ -539,7 +557,7 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
    (family&&echeancePassee(a)&&a.statut==="active"&&(!peopleResults.length||peopleResults.some(r=>r.termine!==true))?'<span class="tag">Échéance passée</span>':"")+
    (peopleResults.length?'<ul class="connected-rows">'+peopleResults.map(r=>{
     const revis=ack(adultOrigin,a.id,r.eleve);
-    const canReview=a.statut==="active"&&r.termine===true&&!revis&&relectures!==null&&Boolean(r.eleve);
+    const canReview=!who.coparent&&a.statut==="active"&&r.termine===true&&!revis&&relectures!==null&&Boolean(r.eleve);
     const i=canReview?actions.push({origine:adultOrigin,activite:a.id,eleve:r.eleve})-1:-1;
     const form=canReview?'<form data-travaux-relecture="'+i+'"><button type="submit" class="primary">Marquer comme relu</button>'+pending+'</form>':"";
     if(family&&canReview)reviewRows.push('<li><strong>'+esc(title(a))+'</strong><p>'+esc(personMap.get(r.eleve)||"Élève rattaché")+' · '+score(r)+'</p>'+form+'</li>');
@@ -572,15 +590,30 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
   family.focusAnchor();
  }
  const assign=host.querySelector("[data-travaux-attribuer]");
- if(assign)run(assign,assign.querySelector("button"),async data=>{
-  const notion=data.get("notion"), cible=data.get("cible")!==""?targets[Number(data.get("cible"))]?.cible:null;
-  if(!Object.hasOwn(sujets,notion)||!cible)throw backendError("cible-invalide");
+ if(assign){
+  const target=assign.elements.namedItem("cible"), notion=assign.elements.namedItem("notion");
+  const submit=assign.querySelector("button");
+  const getTarget=value=>value!==""&&/^\d+$/.test(value)?targets[Number(value)]:null;
+  const syncOptions=()=>{
+   const selected=getTarget(target.value);
+   if(selected)writeNotions(notion,availableNotions(selected));
+   else{
+    notion.replaceChildren(new Option("Choisis d’abord un destinataire…","",true,true));
+    notion.disabled=true;
+   }
+   submit.disabled=notion.disabled;
+  };
+  target.addEventListener("change",syncOptions);syncOptions();
+  run(assign,submit,async data=>{
+  const notion=data.get("notion"), selected=getTarget(data.get("cible")), cible=selected?.cible;
+  if(!cible||!availableNotions(selected).some(([id])=>id===notion))throw backendError("cible-invalide");
   const libelle=String(data.get("libelle")||"").normalize("NFC").trim().replace(/\s+/g," ")||"Évaluation - "+sujets[notion], echeance=data.get("echeance");
   if(!/^[\p{L}\p{N} .'’()-]+$/u.test(libelle)||!/[\p{L}\p{N}]/u.test(libelle))throw backendError("libelle-caracteres");
   if(/\d{6,}/.test(libelle.replace(/\s/g,"")))throw backendError("libelle-chiffres");
   const response=await request("/api/"+adultOrigin+"/activites","POST",{type:"evaluation",cible,notions:[notion],libelle,nbQuestions:5,...(echeance?{echeance}:{})});
   if(typeof response?.id!=="string"||!response.id)throw backendError("confirmation-invalide");
  },"Évaluation attribuée.",refresh);
+ }
  for(const form of host.querySelectorAll("[data-travaux-relecture]"))run(form,form.querySelector("button"),async()=>{
   const action=actions[Number(form.dataset.travauxRelecture)];
   const res=await request("/maquette/relectures","PUT",action);

@@ -204,3 +204,6 @@ body[data-module=discuter] .module-intro{display:flex;align-items:flex-start;jus
  body[data-module=discuter] .discussion-session summary{min-height:38px;padding:.42rem .25rem}
  .discussion-feed{height:clamp(11rem,36dvh,26rem)}
 }
+
+.fe-threads{display:grid;gap:.45rem;margin-block:1rem;padding:1rem;background:#edf6fb;border:1px solid #aacad9;border-radius:1rem;color:#17364a}
+.fe-threads h2,.fe-threads h3,.fe-threads p{margin:0}.fe-threads-body{min-width:0}.fe-threads-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.5rem 0}.fe-threads form{margin-top:.7rem}.fe-threads textarea{display:block;width:100%;margin:.3rem 0;resize:vertical}.fe-threads :is(button,select,textarea){font:inherit;border:1px solid #67899e;border-radius:.5rem;padding:.45rem .65rem;background:white;color:#17364a;min-height:44px}.fe-threads button:not(:disabled){background:#1e5879;color:white;cursor:pointer}.fe-threads :is(button,select,textarea):focus-visible{outline:3px solid #117277;outline-offset:3px}.fe-threads ol{padding:0;list-style:none;max-height:21rem;overflow:auto}.fe-threads li{padding:.5rem;background:white;border-radius:.45rem;border:1px solid #c1d5e0;margin:.35rem 0}.fe-threads li p{white-space:pre-wrap;overflow-wrap:anywhere}
