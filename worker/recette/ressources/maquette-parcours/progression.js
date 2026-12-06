@@ -95,14 +95,32 @@ async function mountProgressionProfil(host,request){
   return panel("gp-defi","5 QUESTIONS","Défi express : "+d.theme,"Chaque bonne réponse rapporte 5 XP. Un résultat par jour, sans chrono ni pénalité.",content+
    (valid(d.notion)?a("/parcours?notion="+encodeURIComponent(d.notion),"Revoir la notion"):""));
  }
+ function demoScenario(){
+  const s=data.demoScenario;if(!s)return "";
+  const count=(value,one,many)=>'<p><strong>'+h(value)+'</strong> '+h(value===1?one:many)+'</p>';
+  const list=xs=>items(xs).length?'<ul class="gp-results">'+xs.map(e=>'<li><div><p class="gp-kicker">'+h(date(e.jour))+'</p><strong>'+h(e.titre)+'</strong></div>'+(valid(e.notion?.id)?a("/parcours?notion="+encodeURIComponent(e.notion.id),"Ouvrir la notion"):"")+'</li>').join("")+'</ul>':"";
+  const classes=s.kind==="enseignant"?items(s.classes).map(c=>'<article><h3>'+h(c.nom)+'</h3><div class="gp-counters">'+count(c.seances,"séance fictive","séances fictives")+count(c.notions,"notion abordée","notions abordées")+'</div>'+list(c.recent)+(c.prochain?'<p><strong>Prochaine séance prévue :</strong> '+h(date(c.prochain.date)+" · "+c.prochain.titre)+'</p>':"")+(valid(c.id)?a("/agenda?classe="+encodeURIComponent(c.id)+"#planning-classes","Ouvrir l’agenda de la classe"):"")+'</article>').join(""):"";
+  let out="";
+  if(s.kind==="eleve"){
+   const subjects=items(s.matieres).map(x=>'<tr><th scope="row">'+h(x.titre)+'</th><td>'+h(x.cours)+'</td><td>'+h(x.maison)+'</td><td>'+h(x.notions)+'</td></tr>').join("");
+   out='<div class="gp-counters">'+count(s.cours,"séance en classe","séances en classe")+count(s.maison,"activité à la maison","activités à la maison")+count(s.points,"point en famille","points en famille")+'</div>'+
+    (subjects?'<details><summary>Voir le détail par matière</summary><table class="gp-demo-matieres"><thead><tr><th>Matière</th><th>Cours</th><th>Maison</th><th>Notions abordées</th></tr></thead><tbody>'+subjects+'</tbody></table></details>':"")+
+    '<h3>Dernières activités à la maison</h3>'+list(s.recent)+a("/agenda","Retrouver ces activités dans Mon Agenda");
+  }else if(s.kind==="parent"){
+   out='<div class="gp-counters">'+count(s.points,"point de suivi","points de suivi")+count(s.partages,"moment avec Éloi","moments avec Éloi")+'</div>'+list(s.recent)+a("/famille","Ouvrir le suivi d’Éloi");
+  }else out=classes;
+  const heading=s.kind==="eleve"?"Mon parcours depuis la rentrée":s.kind==="parent"?"Mon accompagnement d’Éloi":"Le parcours d’Éloi dans mes classes";
+  return panel("gp-scenario","DÉMO · HISTORIQUE SIMULÉ",heading,"Du "+date(s.debut)+" au "+date(s.fin)+". Ces activités fictives ne donnent ni note, ni badge, ni XP.",out);
+ }
+
  function render(){
   const c=data,nextStep=next(),level=Math.floor((c.xp||0)/100)+1,bar=(c.xp||0)%100;
   const hero='<div class="gp-cover"><div><p class="gp-kicker">PROFIL CONNECTÉ · '+h(label[c.role]||"Recette")+'</p><h1>Ma progression</h1><p>Un seul endroit pour tes progrès enregistrés, tes badges et ton prochain défi.</p><nav aria-label="Rubriques de progression">'+
-   (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'<a href="#gp-travaux">Résultats</a><a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
+   (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'' +(c.demoScenario?'<a href="#gp-scenario">Historique Démo</a>':"")+'<a href="#gp-travaux">Résultats</a><a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
    (c.defi?'<aside class="gp-level"><p class="gp-kicker">MES XP D’APPRENTISSAGE</p><strong>Niveau '+level+'</strong><p>'+h(c.xp+" XP · "+n(c.defis,"défi terminé","défis terminés"))+'</p><progress value="'+bar+'" max="100" aria-label="Progression vers le niveau suivant"></progress><p class="gp-small">'+(100-bar)+' XP avant le niveau suivant</p></aside>':"")+'</div>';
   host.innerHTML=hero+'<div class="gp-next"><div><p class="gp-kicker">LE PROCHAIN PETIT PAS</p><strong>'+h(nextStep.t)+'</strong><p>'+h(nextStep.p)+'</p></div><a class="gp-btn primary" href="'+h(nextStep.href)+'">'+h(nextStep.cta)+'</a></div>'+
-   '<p class="gp-scope">Compte de recette · Les activités simulées dans l’agenda ne sont pas comptées ici. Les remises et défis réellement joués avec ce compte de démo le sont.</p>'+
-   '<div class="gp-layout"><div>'+challengePanel()+works()+'</div><div>'+badgePanel()+activity()+atelier()+'</div></div>';
+   '<p class="gp-scope">Compte de recette · Les activités reprises dans l’historique Démo ne changent pas les résultats, les badges ni l’XP.</p>'+
+   '<div class="gp-layout"><div>'+works()+demoScenario()+challengePanel()+'</div><div>'+badgePanel()+activity()+atelier()+'</div></div>';
  }
  async function load(){
   try{const x=await request("/maquette/progression-gamification");if(x?.mesure!=="preprod-connectee")throw Error("progression");data=x;render();return true;}

@@ -1813,6 +1813,55 @@ function progressionTemps(intervals,cutoff,now){
  const joursActifs=[...daily].map(([jour,ms])=>({jour,secondes:Math.floor(ms/1000)})).filter(e=>e.secondes>0);
  return {actif:true,secondes30:Math.floor(total/1000),jours:joursActifs.length,joursActifs};
 }
+async function progressionEloiDemo(env,key,role,catalogue,local){
+ const child="enfant-foyer-elo",lead="parent-foyer-a",second="parent-foyer-b";
+ const elo="e378f0b4-9681-4808-aabf-bd0e9d7b73ce",nad="c9dd8ea3-909d-44ea-ae43-cc69b42a17b9",tho="19071998-b5aa-4719-a276-e451732fc487";
+ if(personas[child]?.id!==elo||personas[lead]?.id!==nad||personas[second]?.id!==tho)return null;
+ const account=personas[key]?.id;
+ const who=key===child&&role==="eleve"?"Éloi":key===lead&&role==="parent"?"Nadia":key===second&&role==="parent"?"Thomas":role==="enseignant"?"enseignant":null;
+ if(!who||!account)return null;
+ const db=env.DB;
+ const all=async(q,...p)=>(await db.prepare(q).bind(...p).all()).results||[];
+ let classes=[];
+ if(who==="enseignant"||who==="Éloi"){
+  classes=await all("SELECT c.id,c.nom,c.matiere FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id=? AND length(e.accord_version)>0"+(who==="enseignant"?" AND e.prof_id=?":"")+" ORDER BY c.nom,c.id LIMIT 40",elo,...(who==="enseignant"?[account]:[]));
+  if(who==="enseignant"&&!classes.length)return null;
+ }else{
+  const owner=await db.prepare("SELECT 1 FROM familles_liens WHERE enfant_id=? AND parent_id=? AND length(consentement_version)>0").bind(elo,nad).first();
+  if(!owner)return null;
+  if(who==="Thomas"&&!await db.prepare("SELECT 1 FROM maquette_foyers_coparents WHERE enfant_id=? AND parent_reference=? AND parent_id=? AND length(consentement_version)>0").bind(elo,nad,tho).first())return null;
+ }
+ const resp=await overlaySchool(env,child);
+ if(!resp.ok)return null;
+ const school=await resp.json(),until=local<"2026-12-06"?local:"2026-12-06";
+ const sc=buildEloiDemo({days:classPlanningSchoolDays,school,catalogue,until});
+ const notionIndex=new Map((catalogue?.notions||[]).filter(n=>n.type==="notion").map(n=>[n.id,n]));
+ const notion=e=>{const x=notionIndex.get(e?.notion);return x?{id:x.id,titre:x.titre}:null;};
+ const latest=events=>events.slice(-3).reverse().map(e=>({jour:e.day,titre:e.title,notion:notion(e)}));
+ const ecole=sc.events.filter(e=>e.group==="ecole"),maison=sc.events.filter(e=>e.group==="personnel"),famille=sc.events.filter(e=>e.group==="famille"&&e.actors.includes(who));
+ const schoolBrief=classes.flatMap(c=>{
+  const plan=school.classes?.find(x=>x.id===c.id);
+  if(!plan)return [];
+  const previous=plan.events.filter(e=>e.date<=until);
+  const projected=new Map(previous.map(e=>[e.id,e]));
+  const cours=ecole.filter(e=>projected.has(e.forecastId));
+  const recent=cours.map(e=>({...e,title:projected.get(e.forecastId).titre}));
+  return [{id:c.id,nom:c.nom,seances:cours.length,notions:new Set(cours.map(e=>e.notion).filter(n=>notionIndex.has(n))).size,
+   recent:latest(recent),prochain:plan.events.find(e=>e.date>local)||null}];
+ });
+ const base={debut:sc.debut,fin:sc.fin,eleve:"Éloi",kind:who==="enseignant"?"enseignant":who==="Éloi"?"eleve":"parent"};
+ if(who==="enseignant")return {...base,classes:schoolBrief};
+ if(who!=="Éloi")return {...base,acteur:who,points:famille.length,partages:famille.filter(e=>e.actors.includes("Éloi")).length,recent:latest(famille).map(({jour,titre})=>({jour,titre}))};
+ const subjects=new Map();
+ for(const e of [...ecole,...maison])if(e.subject){
+  const s=subjects.get(e.subject)||{titre:e.subject,cours:0,maison:0,notions:new Set()};
+  if(e.group==="ecole")s.cours++;else s.maison++;
+  if(notionIndex.has(e.notion))s.notions.add(e.notion);
+  subjects.set(e.subject,s);
+ }
+ return {...base,cours:ecole.length,maison:maison.length,points:famille.length,classes:schoolBrief,
+  matieres:[...subjects.values()].map(s=>({...s,notions:s.notions.size})).sort((a,b)=>a.titre.localeCompare(b.titre,"fr")),recent:latest(maison)};
+}
 async function progressionProfilStage(request,env,key){
  const api=(v,status=200)=>Response.json(v,{status,headers:{...EE,"cache-control":"private, no-store"}});
  const account=personas[key].id,db=env.DB;
@@ -1877,7 +1926,8 @@ async function progressionProfilStage(request,env,key){
     notions:tags.map(k=>({id:k,titre:notionIndex.get(k).titre,matiere:notionIndex.get(k).matiere})),secondes:Number.isSafeInteger(r.duree_s)&&r.duree_s>0?r.duree_s:null}];
   });
   const aDefi=defiable?{theme,notion,jour:local,termine:!!done,resultat:done,...(!done?{questions:questions.map(x=>({titre:x[0],choix:x[1]}))}:{})}:null;
-  return api({role,jour:local,jours30,travaux:audit,supervision,effort,histoire:history,
+  const demoScenario=await progressionEloiDemo(env,key,role,catalogue,local).catch(()=>null);
+  return api({role,jour:local,jours30,travaux:audit,supervision,effort,histoire:history,demoScenario,
    jeux:exp?{record:Math.max(0,exp.record||0),tuile:Math.max(0,exp.tuile||0),jalons:(exp.jalons||0)&3}:null,
    xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
  }catch{return api({erreur:"progression-indisponible"},503);}
