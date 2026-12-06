@@ -67,7 +67,7 @@ async function preparerScriptPont() {
   const validateurs = await validerDansNavigateur();
   const { outputFiles } = await build({
     stdin: { resolveDir: fileURLToPath(racine), contents: `
-import { creerPontRecetteGabarit } from "./gabarit/evaluation-recette.js";
+import { creerPontRecetteGabarit } from "./scripts/lib/evaluation-pont-recette-s7.js";
 ${validateurs}
 const lire = id => JSON.parse(document.getElementById(id).textContent);
 window.recetteS7 = creerPontRecetteGabarit({ ...lire("kermiclab-recette-s7"), page: lire("kermiclab-meta"),

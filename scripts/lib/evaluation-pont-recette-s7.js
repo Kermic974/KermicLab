@@ -1,5 +1,5 @@
-import { methodeConnue, motifsPrepares } from "../web/evaluation-correction-v1.js";
-import { ajouterEvenementEvaluation, evaluerCritereSoumis, jourValide, referenceEgale } from "../web/evaluation-journal.js";
+import { methodeConnue, motifsPrepares } from "../../web/evaluation-correction-v1.js";
+import { ajouterEvenementEvaluation, evaluerCritereSoumis, jourValide, referenceEgale } from "../../web/evaluation-journal.js";
 
 const reference = ({ id, version }) => ({ id, version });
 const formatS6 = { qcm: "qcm", nombre: "number" };
