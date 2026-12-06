@@ -686,7 +686,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/planning-classes","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -697,7 +697,7 @@ const recetteConnexion=(()=>{
   if(!allow.has(method+" "+endpoint)&&!(view==="enseigner"&&method==="GET"&&endpoint.startsWith("/maquette/fiche-classe/")&&ficheClasseId(endpoint.slice("/maquette/fiche-classe/".length))))throw err(403,"route-non-autorisee");
   let r;
   try{
-   r=await fetch("/recette/personas-api/"+id+endpoint,{method,credentials:"same-origin",redirect:"error",cache:"no-store",...(method==="PUT"&&endpoint==="/maquette/experiences"?{keepalive:true}:{}),
+   r=await fetch("/recette/personas-api/"+id+endpoint,{method,credentials:"same-origin",redirect:"error",cache:"no-store",...((method==="PUT"&&endpoint==="/maquette/experiences"||method==="POST"&&endpoint==="/maquette/journal-agenda")?{keepalive:true}:{}),
     headers:{authorization:"Bearer "+s.jeton,...(body===undefined?{}:{"content-type":"application/json"})},
     ...(body===undefined?{}:{body:JSON.stringify(body)})});
   }catch{throw err(0,"connexion-worker");}
@@ -710,7 +710,9 @@ const recetteConnexion=(()=>{
   if(!r.ok||data?.erreur)throw err(r.status,data?.erreur);
   return data;
  }
+ let agendaTracker;
  let identityPromise;
+ if(active&&session())queueMicrotask(()=>{agendaTracker=agendaPrivateTracker(request,view,{account:id});});
  function identity(){
   identityPromise??=(async()=>{
    const famille=await request("/api/famille/moi");
@@ -968,7 +970,17 @@ const recetteConnexion=(()=>{
    else if(view==="agenda"){
     const [model,agendaDoc,programmeData]=await Promise.all([portfolio(),request("/maquette/agenda"),
      hasProgramme?request("/maquette/programme-3e").catch(()=>null):Promise.resolve(null)]);
-    agenda(model,agendaDoc,programmeData);
+    const [schoolLayer,journalLayer,progressLayer]=await Promise.all([
+     request("/maquette/calque-ecole").catch(()=>null),request("/maquette/journal-agenda").catch(()=>null),request("/maquette/progression-agenda").catch(()=>null)
+    ]);
+    agenda(model,agendaDoc,programmeData,{schoolLayer,journalLayer,progressLayer,
+     changeJournal:async action=>{
+      const s=await request("/maquette/journal-agenda","POST",action);
+      agendaTracker?.update(s);
+      return request("/maquette/journal-agenda");
+     },
+     noteDone:async duree=>{await agendaTracker?.done(duree);return request("/maquette/journal-agenda");}
+    });
     if(who.role==="prof")void mountPlanningClasses(out,who,request);
    }else await showRoles(out,await portfolio());
   }catch(error){showFailure(out,error);}
@@ -1205,5 +1217,45 @@ async function mountPlanningClasses(out,who,request){
   else if(key==="prev"||key==="next"){const next=stepMonth(key==="next"?1:-1);if(next>=low&&next<=high){month=next;render(key);}}
  });
  render();focused();
+}
+
+
+// Explicitly enabled per verified account. No messages, page URLs, inputs, keystrokes or titles are sent.
+function agendaPrivateTracker(request,view,who){
+ const suffix=location.pathname.split("/").filter(Boolean).at(-1)||"";
+ const zones=["parcours","apprendre","programme-3e","bureau","discuter","atelier","agenda","famille","enseigner"];
+ const zone=suffix.startsWith("jouer-")?"jeu":suffix.startsWith("labo-")?"labo":view==="parcours"&&new URLSearchParams(location.search).has("notion")?"notion":view==="programme-3e"?"programme":view==="apprendre"?"parcours":zones.includes(view)?view:"";
+ if(!zone)return;
+ let state=null,started=0,stamp=0,lastSent=0,run="",busy=false,queued=null,epoch=0;
+ const lastIdle=60000,period=20000;
+ const active=()=>document.visibilityState==="visible"&&document.hasFocus();
+ const post=payload=>request("/maquette/journal-agenda","POST",payload);
+ const updates=typeof BroadcastChannel==="function"?new BroadcastChannel("kermiclab-agenda-journal-"+who.account):null;
+ const load=(s)=>{epoch++;started=0;run="";queued=null;state=s?.actif&&s.generation?s:null;stamp=0;};
+ const activity=()=>{if(!state||!active())return;const now=Date.now();if(started&&(now-stamp>lastIdle||now-started>7000000))close(Math.min(now,stamp+lastIdle));stamp=now;
+  if(!started){started=Math.max(now,state.depuis);lastSent=started;run=crypto.randomUUID();}
+ };
+ const send=async p=>{
+  if(!p)return;if(busy){queued=p;return;}busy=true;
+  try{await post(p);}catch{/* Short losses do not change existing measurements. */}
+  finally{busy=false;if(queued){const n=queued;queued=null;void send(n);}}
+ };
+ const flush=end=>{
+  if(state&&started&&end-started>=1000&&end-lastSent>=1000){
+   lastSent=end;void send({action:"temps",id:run,generation:state.generation,zone,debut:started,fin:end});
+  }
+ };
+ const close=(at=Date.now())=>{flush(at);started=0;run="";};
+ if(who?.journal)load(who.journal);
+ for(const name of ["pointerdown","keydown","wheel","touchstart"])window.addEventListener(name,activity,{capture:true,passive:true});
+ document.addEventListener("visibilitychange",()=>{if(!active())close(Math.min(Date.now(),stamp+lastIdle));});
+ window.addEventListener("blur",()=>close(Math.min(Date.now(),stamp+lastIdle)));
+ window.addEventListener("pagehide",()=>close(Math.min(Date.now(),stamp+lastIdle)));
+ const refresh=async()=>{const v=epoch;try{const s=await request("/maquette/journal-reglages");if(v===epoch&&(!state||s.generation!==state.generation))load(s);}catch{}};
+ updates?.addEventListener("message",()=>{load(null);void refresh();});
+ if(!who?.journal)void refresh();
+ setInterval(()=>{if(!started)return;const now=Date.now();if(!active()||now-stamp>=lastIdle||now-started>7000000)close(Math.min(now,stamp+lastIdle));else flush(now);},period);
+ return {update(s){load(s);if(state)activity();updates?.postMessage("etat-modifie");},
+  async done(duree){if(!state)return null;return post({action:"seance-faite",id:crypto.randomUUID(),generation:state.generation,zone:"agenda",duree});}};
 }
 

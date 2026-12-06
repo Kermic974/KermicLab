@@ -1493,6 +1493,104 @@ async function classPlanningStage(env,key){
   return reply(buildPlanningClasses({rows,catalogue:data,calendar,schoolDays:classPlanningSchoolDays,support:curriculumSupport,programmeSources:classPlanningProgrammeSources}));
  }catch{return reply({erreur:"planning-classes-indisponible"},503);}
 }
+async function overlayJournal(request,db,account,settingsOnly=false){
+ const reply=(value,status=200)=>Response.json(value,{status,headers:{...EE,"cache-control":"private, no-store"}});
+ const now=Date.now(), cutoff=now-90*86400000;
+ const zones=["parcours","notion","programme","bureau","discuter","atelier","jeu","labo","agenda","famille","enseigner"];
+ const readState=()=>db.prepare("SELECT generation,depuis FROM maquette_recette_agenda_prive WHERE compte_id=?").bind(account).first();
+ if(request.method==="GET"){
+  const cfg=await readState();
+  if(!cfg?.depuis)return reply({actif:false,entrees:[]});
+  if(settingsOnly)return reply({actif:true,generation:cfg.generation,depuis:cfg.depuis});
+  const rows=await db.prepare(`SELECT cle AS id,categorie AS zone,debut,fin,evenement AS type,duree_s AS duree FROM maquette_recette_agenda_journal
+   WHERE compte_id=? AND fin>=? AND generation=? ORDER BY fin DESC LIMIT 2000`).bind(account,cutoff,cfg.generation).all();
+  return reply({actif:true,generation:cfg.generation,depuis:cfg.depuis,entrees:rows.results||[]});
+ }
+ const b=await lirePetitJson(request,768).catch(()=>null);
+ if(!b||typeof b!=="object")return reply({erreur:"journal-invalide"},400);
+ if(b.action==="regler"&&typeof b.actif==="boolean"&&Object.keys(b).length===2){
+  if(b.actif){
+   await db.prepare(`INSERT INTO maquette_recette_agenda_prive(compte_id,generation,depuis) VALUES(?,?,?)
+    ON CONFLICT(compte_id) DO UPDATE SET generation=excluded.generation,depuis=excluded.depuis WHERE depuis IS NULL`).bind(account,crypto.randomUUID(),now).run();
+  }else{
+   await db.batch([db.prepare("UPDATE maquette_recette_agenda_prive SET depuis=NULL,generation=? WHERE compte_id=?").bind(crypto.randomUUID(),account),
+    db.prepare("DELETE FROM maquette_recette_agenda_journal WHERE compte_id=?").bind(account)]);
+  }
+  const s=await readState();return reply(s?.depuis?{actif:true,generation:s.generation,depuis:s.depuis}:{actif:false});
+ }
+ if(b.action==="effacer"&&Object.keys(b).length===1){
+  await db.batch([db.prepare("UPDATE maquette_recette_agenda_prive SET generation=?,depuis=CASE WHEN depuis IS NULL THEN NULL ELSE ? END WHERE compte_id=?").bind(crypto.randomUUID(),now,account),
+   db.prepare("DELETE FROM maquette_recette_agenda_journal WHERE compte_id=?").bind(account)]);
+  const s=await readState();return reply(s?.depuis?{actif:true,generation:s.generation,depuis:s.depuis}:{actif:false});
+ }
+ if(!idRecette(b.generation)||!idRecette(b.id)||!zones.includes(b.zone))return reply({erreur:"journal-invalide"},400);
+ let start=b.debut,end=b.fin,duration=0;
+ if(b.action==="temps"&&Object.keys(b).length===6){
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<now-43200000||end>now+15000||end-start<1000||end-start>7200000)return reply({erreur:"journal-duree-invalide"},400);
+  duration=Math.floor((end-start)/1000);
+ }else if(b.action==="seance-faite"&&Object.keys(b).length===5&&b.zone==="agenda"&&Number.isInteger(b.duree)&&b.duree>=60&&b.duree<=43200){
+  start=end=now;duration=b.duree;
+ }else return reply({erreur:"journal-invalide"},400);
+ const saved=await db.prepare(`INSERT INTO maquette_recette_agenda_journal(compte_id,cle,generation,categorie,debut,fin,evenement,duree_s)
+  SELECT compte_id,?,generation,?,?,?,?,? FROM maquette_recette_agenda_prive
+  WHERE compte_id=? AND generation=? AND depuis IS NOT NULL AND depuis<=? AND
+  (EXISTS (SELECT 1 FROM maquette_recette_agenda_journal WHERE compte_id=? AND cle=?) OR
+   (SELECT count(*) FROM maquette_recette_agenda_journal WHERE compte_id=? AND fin>=?)<2000)
+  ON CONFLICT(compte_id,cle) DO UPDATE SET fin=excluded.fin,duree_s=excluded.duree_s
+  WHERE generation=excluded.generation AND categorie=excluded.categorie AND evenement='temps' AND debut=excluded.debut AND fin<excluded.fin
+  RETURNING cle`).bind(b.id,b.zone,start,end,b.action,duration,account,b.generation,start,account,b.id,account,cutoff).first();
+ await db.prepare("DELETE FROM maquette_recette_agenda_journal WHERE compte_id=? AND fin<?").bind(account,cutoff).run();
+ return reply({enregistre:!!saved});
+}
+async function overlaySchool(env,key){
+ const reply=(value,status=200)=>Response.json(value,{status,headers:{...EE,"cache-control":"private, no-store"}});
+ const account=personas[key].id,teacher=mixProfRole(key)&&!mixParentRole(key);
+ try{
+  const rows=(await env.DB.prepare(teacher?
+   "SELECT id,prof_id,nom,niveau,matiere FROM professeurs_classes WHERE prof_id=? ORDER BY nom COLLATE NOCASE,id LIMIT 80":
+   `SELECT c.id,c.prof_id,c.nom,c.niveau,c.matiere FROM professeurs_classes c JOIN professeurs_eleves e
+    ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id=? AND length(e.accord_version)>0 ORDER BY c.nom,c.id LIMIT 40`).bind(account).all()).results||[];
+  if(!rows.length)return reply({classes:[]});
+  const scopes=new Map();
+  for(const item of rows){if(!scopes.has(item.prof_id))scopes.set(item.prof_id,new Set());scopes.get(item.prof_id).add(item.id);}
+  if(!teacher&&scopes.size>20)return reply({erreur:"planning-classes-indisponible"},503);
+  const catalogue=await overlayCatalogue();
+  const all=await Promise.all([...scopes].map(async([prof,allowed])=>{
+   const full=teacher?rows:(await env.DB.prepare("SELECT id,prof_id,nom,niveau,matiere FROM professeurs_classes WHERE prof_id=? ORDER BY nom COLLATE NOCASE,id LIMIT 80").bind(prof).all()).results||[];
+   return buildPlanningClasses({rows:full,catalogue,calendar:CALENDRIER_REUNION_2026_2027,schoolDays:classPlanningSchoolDays,support:curriculumSupport}).classes
+    .filter(c=>allowed.has(c.id)).map(c=>({id:c.id,nom:c.nom,matiere:c.matiereLibelle,events:c.events.map(e=>({id:e.id,date:e.date,heure:e.heure,duree:e.duree,titre:e.titre,type:e.type,notion:e.notions?.[0]?.id||""}))}));
+  }));
+  return reply({classes:all.flat()});
+ }catch{return reply({erreur:"planning-classes-indisponible"},503);}
+}
+async function overlayCatalogue(){
+ classPlanningCatalogue??=(async()=>{
+  const loc=K2["/maquette-parcours/catalogue-recette.json"];
+  const zip=Uint8Array.from(atob(loc[1]),x=>x.charCodeAt(0));
+  const result=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  if(!Array.isArray(result.notions))throw Error("Catalogue non servi");
+  return result;
+ })().catch(e=>{classPlanningCatalogue=undefined;throw e;});
+ return classPlanningCatalogue;
+}
+async function overlayProgress(env,key){
+ const account=personas[key].id, child=key==="enfant"||Object.hasOwn(personas[key],"niveau");
+ const reply=data=>Response.json(data,{headers:{...EE,"cache-control":"private, no-store"}});
+ if(!child)return reply({resultats:[]});
+ const r=await env.DB.prepare(`SELECT 'famille' AS origine,a.id,a.type,a.parametres,r.maj_le,r.duree_s,r.meilleur,r.total
+  FROM familles_resultats r JOIN familles_activites a ON a.id=r.activite_id WHERE r.enfant_id=? AND r.termine=1
+  UNION ALL SELECT 'ecole',a.id,a.type,a.parametres,r.maj_le,r.duree_s,r.meilleur,r.total
+  FROM professeurs_resultats r JOIN professeurs_activites a ON a.id=r.activite_id WHERE r.eleve_id=? AND r.termine=1
+  ORDER BY maj_le DESC LIMIT 300`).bind(account,account).all();
+ const labels={evaluation:"Évaluation",objectif:"Objectif",cahier:"Cahier",defi:"Défi"};
+ return reply({resultats:(r.results||[]).flatMap(x=>{
+  const stamp=String(x.maj_le).replace(" ","T");
+  const at=Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(stamp)?stamp:stamp+"Z");
+  if(!Number.isFinite(at))return [];
+  let title=labels[x.type]||"Travail";try{const p=JSON.parse(x.parametres);if(typeof p.libelle==="string"&&p.libelle.trim())title=p.libelle.trim().slice(0,120);}catch{}
+  return [{id:x.id,origine:x.origine,titre:title,date:at,duree:Number.isInteger(x.duree_s)&&x.duree_s>0?x.duree_s:null,reussis:x.meilleur,total:x.total}];
+ })});
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -1504,6 +1602,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
   const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
   const classPlanningRead=pair==="GET /maquette/planning-classes";
+  const overlay=["GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
   const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
@@ -1515,7 +1614,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -1539,6 +1638,11 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   }
   if(feClassPath)return feClassSheet(env.DB,key,feClassPath[1]);
   if(classPlanningRead)return classPlanningStage(env,key);
+  if(overlay){
+   if(endpoint==="/maquette/calque-ecole")return overlaySchool(env,key);
+   if(endpoint==="/maquette/progression-agenda")return overlayProgress(env,key);
+   return overlayJournal(request,env.DB,personas[key].id,endpoint==="/maquette/journal-reglages");
+  }
   if(school)return schoolView(env,key);
   if(liaMode){
    const autorise=await realLiaPermission(env,key);

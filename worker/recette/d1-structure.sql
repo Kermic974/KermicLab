@@ -161,6 +161,20 @@ CREATE TABLE maquette_progres_notions (
  PRIMARY KEY (compte_id, notion_id)
 );
 
+CREATE TABLE maquette_recette_agenda_journal (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ cle TEXT NOT NULL, generation TEXT NOT NULL, categorie TEXT NOT NULL,
+ debut INTEGER NOT NULL, fin INTEGER NOT NULL, evenement TEXT NOT NULL CHECK(evenement IN ('temps','seance-faite')),
+ duree_s INTEGER NOT NULL CHECK(duree_s>0), PRIMARY KEY(compte_id,cle)
+);
+
+CREATE INDEX maquette_recette_agenda_journal_fin ON maquette_recette_agenda_journal(compte_id,fin);
+
+CREATE TABLE maquette_recette_agenda_prive (
+ compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ generation TEXT NOT NULL, depuis INTEGER
+);
+
 CREATE TABLE maquette_recette_execution (id TEXT PRIMARY KEY,etat TEXT NOT NULL,rapport TEXT NOT NULL,modifie_le TEXT NOT NULL DEFAULT (datetime('now')));
 
 CREATE TABLE maquette_relectures (
