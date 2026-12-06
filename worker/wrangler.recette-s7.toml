@@ -1,6 +1,6 @@
 name = "kermiclab-recette-s7"
 main = "src/recette-s7.js"
-compatibility_date = "2026-12-06"
+compatibility_date = "2026-11-30"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 preview_urls = false

@@ -15,7 +15,7 @@
 
 Les liaisons D1 du Worker de production et des deux Workers de recette sont distinctes. Les réglages Cloudflare ont été lus sans lancer de recette connectée. Un environnement Wrangler dédié déclare ses propres bindings et variables. [Environnements Wrangler](https://developers.cloudflare.com/workers/wrangler/environments/)
 
-Le build local explicite génère les sept pages pilotes du gabarit sous `/recette-s7/`. Il conserve leur CSP autonome avec empreintes et autorise leur intégration dans une iframe de la même origine. Le test Fractions contrôle les dix exercices dans l'iframe à origine opaque sans requête depuis la page. Ces artefacts restent à servir derrière Access sur la cible de préproduction. [Règles d'en-têtes Pages](https://developers.cloudflare.com/pages/configuration/headers/#detach-a-header)
+Le build local explicite génère les sept pages pilotes du gabarit et le lab solaire sous `/recette-s7/`. Il conserve leur CSP autonome avec empreintes et autorise leur intégration dans une iframe de la même origine. Le test Fractions contrôle les dix exercices dans l'iframe à origine opaque sans requête depuis la page. Ces artefacts restent à servir derrière Access sur la cible de préproduction. [Règles d'en-têtes Pages](https://developers.cloudflare.com/pages/configuration/headers/#detach-a-header)
 
 ## Mises à niveau requises
 
@@ -34,6 +34,8 @@ Le premier palier autorise les ressources statiques et les lectures du Worker ex
 
 Le build privé inscrit les routes des sept maquettes françaises et du Système solaire dans sa configuration. Le Worker sert leurs copies S7 aux adresses d'ouverture habituelles, après validation d'Access. Elles conservent les ponts V0 utilisés par le tableau de bord. Les autres pages suivent leur desserte normale.
 
+Le contrôle local utilise `node --test tests/unit/worker-recette-s7.test.mjs` après le build. Les tests emploient des jetons et clés synthétiques. Le bundle et les assets ont aussi été chargés dans `workerd` avec un serveur de clés simulé. L'accueil, la CSS, le lab solaire et l'API de santé refusent l'accès sans jeton. Avec un jeton valide, le lab, la CSS et l'API de santé répondent et la route d'écriture du chat reste fermée.
+
 ## Relevé local des artefacts
 
 Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé produit le SHA du checkout, celui du catalogue privé s'il est présent, les empreintes des verrous de dépendances, l'empreinte de l'arbre statique et celle du fichier Worker indiqué. Il vérifie l'origine, la date et les métadonnées des fiches de recette observées.
@@ -41,7 +43,7 @@ Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé pr
 ```sh
 export KERMICLAB_BLOG_JOUR=2026-12-06
 npm run build -- --recette-s7-s10=https://recette.example.invalid
-npx wrangler deploy --dry-run --config worker/wrangler.recette-s7.toml --outdir ../worker-recette
+npx wrangler deploy --dry-run --config worker/wrangler.recette-s7.toml --outdir "$PWD/../worker-recette"
 node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=2026-12-06 --worker=../worker-recette/recette-s7.js
 ```
 
