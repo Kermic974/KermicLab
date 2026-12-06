@@ -329,6 +329,12 @@ function renderStudentWork({host,activities,request,esc,refresh,explain,known,re
    (view==="overview"||shown.done?overview(shown)+(feedback?'<p role="status" class="work-v2-feedback">'+esc(feedback)+'</p>':""):journey(shown,getDraft(shown))):'<p class="work-v2-empty">Choisis un travail dans la liste pour l’ouvrir.</p>')+
    '<p class="mini work-v2-local">'+(storageAvailable?"Ton brouillon reste dans cet onglet. Aucun résultat n’est transmis avant la remise.":"Le navigateur ne permet pas de garder le brouillon après un rechargement. Aucun résultat n’est transmis avant la remise.")+'</p></div></div></div>';
  }
+ // Ouverture depuis le planning du Bureau : sélectionne le travail sans recharger la page, le jour choisi reste affiché.
+ globalThis.bureauTravaux={ouvrir(id,origine){
+  const x=items.find(i=>i.id===id&&i.origine===origine);if(!x||busy)return false;
+  switchTo(x);status=x.done?"done":"pending";origin="all";render();
+  host.scrollIntoView?.({block:"start"});focus("#work-v2-title");return true;
+ }};
  function focus(id){host.querySelector(id)?.focus();}
  function tick(d){
   if(!startedAt)return;
@@ -550,7 +556,8 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  const teacherSubjects=list(who.prof?.profil?.matieres);
  const availableNotions=target=>{
   if(!target)return [];
-  if(adultOrigin==="famille")return Object.entries(sujets);
+  // La route familiale vérifie la matière par l’index du catalogue du Worker, qui refuse les évaluations de recette par matière.
+  if(adultOrigin==="famille")return Object.entries(sujets).filter(([id])=>!Object.hasOwn(evaluationExtras,id));
   const targetClassId=target.cible.classeId||people.find(e=>e.id===target.cible.eleveId)?.classeId;
   const targetClass=targetClassId?classes.find(c=>c.id===targetClassId):null;
   if(targetClassId&&(!targetClass||typeof targetClass.matiere!=="string"))return [];
@@ -564,7 +571,7 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  const enrol=targets.length?'<form data-travaux-attribuer><p>L’évaluation de recette contient cinq questions et s’enregistre dans les travaux du compte fictif concerné.</p>'+
   '<label class="list-search">Destinataire <select name="cible" required><option value="">Choisir…</option>'+targets.map((t,i)=>'<option value="'+i+'">'+esc(t.label)+'</option>').join("")+'</select></label>'+
   '<label class="list-search">Notion <select name="notion" required disabled><option value="">Choisis d’abord un destinataire…</option></select></label>'+
-  '<label class="list-search">Intitulé (facultatif) <input name="libelle" maxlength="60"></label>'+
+  '<label class="list-search">Intitulé (facultatif) <input name="libelle" maxlength="60" aria-describedby="libelle-regle"></label><p class="mini" id="libelle-regle">Lettres, chiffres, espaces et signes simples (apostrophe, point, tiret, parenthèses) ; 60 caractères au plus, sans longue suite de chiffres.</p>'+
   '<label class="list-search">Échéance (facultative) <input name="echeance" type="date" min="'+dateDuJour+'"></label>'+
   '<button class="primary" type="submit">Attribuer l’évaluation</button>'+pending+'</form>':'<p>Aucun enfant, élève ou classe rattaché : aucune attribution possible.</p>';
  const activities=list(source?.activites);
@@ -626,6 +633,15 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
    submit.disabled=notion.disabled;
   };
   target.addEventListener("change",syncOptions);syncOptions();
+  // Même règle que la vérification à l’envoi, annoncée pendant la saisie.
+  const titre=assign.elements.namedItem("libelle"), statutTitre=assign.querySelector("[data-travaux-status]");
+  titre.addEventListener("input",()=>{
+   const v=String(titre.value||"").normalize("NFC").trim().replace(/\s+/g," ");
+   const code=!v?"":!/^[\p{L}\p{N} .'’()-]+$/u.test(v)||!/[\p{L}\p{N}]/u.test(v)?"libelle-caracteres":/\d{6,}/.test(v.replace(/\s/g,""))?"libelle-chiffres":"";
+   titre.setCustomValidity(code?known[code]:"");titre.setAttribute("aria-invalid",String(Boolean(code)));
+   if(code)statutTitre.textContent=known[code];
+   else if(statutTitre.textContent===known["libelle-caracteres"]||statutTitre.textContent===known["libelle-chiffres"])statutTitre.textContent="";
+  });
   run(assign,submit,async data=>{
   const notion=data.get("notion"), selected=getTarget(data.get("cible")), cible=selected?.cible;
   if(!cible||!availableNotions(selected).some(([id])=>id===notion))throw backendError("cible-invalide");
