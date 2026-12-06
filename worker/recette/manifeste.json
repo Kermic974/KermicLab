@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "187822bd-dca4-455c-99d5-51b503ec3e0c",
-  "empreinte": "f24253c8695360ff353ee0472b16f6354437cfc4ffedbeb9d45fdeb5addbaea8",
+  "version": "b2b6392f-9ff7-4e28-a074-07d50f1a7e39",
+  "empreinte": "12dc4cd169dc54175585dd80cb365e5cb0c73b175a7fc681d6f1c2d9674fe7dd",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -20,7 +20,7 @@
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "d3e380991390143f28de96e0441bae665d60a3b281ae28aff2a1653e90b397c6"
+   "sha256": "6f5c17a928f041ccce0ec10ca0bbe83979ec4447cd74c9433bd91294eb21f0e1"
   }
  },
  "ressources": [
@@ -814,7 +814,7 @@
    "chemin": "/maquette-parcours/compte",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte/index.html",
-   "sha256": "4bf60b5136c3d2a0d395116437c3d3ac0f872d808da56734e3e84869f1fdd422"
+   "sha256": "a05a93ac9d53f1d3fd41886a92e96d4ef1f7f6d1282c6b2090beacfdd110afda"
   },
   {
    "chemin": "/maquette-parcours/catalogue-recette.json",
@@ -1060,7 +1060,7 @@
    "chemin": "/maquette-parcours/compte.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte.css",
-   "sha256": "4e91875796b5e35fe6469fa2693f64f0ce60c856e928e88c90cb07a6a7efdcf3"
+   "sha256": "b8e0c94d246f7c0a5321973cc93edf51c19d0ed1763f795e4dc253e0614f59d8"
   },
   {
    "chemin": "/maquette-parcours/scolarite.css",
@@ -1588,19 +1588,19 @@
    "chemin": "/maquette-parcours/offres-choix.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/offres-choix.js",
-   "sha256": "7c68d3c4f7b9f3318f81a3c24cbe9d56ebbc5227f81a0cf8d6542045bb584b96"
+   "sha256": "ee7a5de123e6b0a1ab0366e51a267b21bd6e63b5c2c7f575be510698e738d751"
   },
   {
    "chemin": "/maquette-parcours/compte-connexion.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte-connexion.js",
-   "sha256": "35ee7f6e1367f7b475bc9d190a59cf7c84dfddf15d8a385745256a5394c4896e"
+   "sha256": "26e9e79ee77698d302ac60d9e669d6fc717f0721b1766e3483bee3e9043c1ad6"
   },
   {
    "chemin": "/maquette-parcours/compte-module.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/compte-module.js",
-   "sha256": "78939fcfae5883b517dffd17dbda56be5680d690b785298f47cad47880fd32fe"
+   "sha256": "112009f75b5c9b755dc092ea609ba252f1937ae049bd05d93cf75a2fbc53499d"
   },
   {
    "chemin": "/maquette-parcours/compte-mix.js",
@@ -1612,13 +1612,13 @@
    "chemin": "/maquette-parcours/progression.js",
    "type": "text/javascript",
    "fichier": "ressources/maquette-parcours/progression.js",
-   "sha256": "898213e00f36ce78eb6496231753364ee44d5fbed7b1fd3124b6144e8f7dc03b"
+   "sha256": "70e9fc79d0330bf8d4ae16daa1f7330f1532f76130fb7f47b43ee341c8cfa440"
   },
   {
    "chemin": "/maquette-parcours/progression.css",
    "type": "text/css",
    "fichier": "ressources/maquette-parcours/progression.css",
-   "sha256": "3d6855a130075e6a9d0d042e2f76e3fcc80fa67c1939137835e8693078b201cc"
+   "sha256": "1fd686522aad7834d8a7512f426a4e15ac88a3fe56d543b3630b5bdb326bd277"
   },
   {
    "chemin": "/maquette-parcours/guide-parcours.css",
@@ -1630,13 +1630,13 @@
    "chemin": "/maquette-parcours/progression",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/progression/index.html",
-   "sha256": "c2fd7cf0de5d1917bb01cca00b9ab06c4e209fb3de6b962c0eef94aa3d87de4e"
+   "sha256": "e4e4fdc7277f57b734fd62595f4a2513ef84932eede0b1add04eca86ddaa0317"
   },
   {
    "chemin": "/maquette-parcours/guide-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/guide-parcours/index.html",
-   "sha256": "248a69829fdea76dec10b8aebfacc7b6a214e45598fc88363a8a70dd8a4686b5"
+   "sha256": "467665dd7bd601896ce32cb7bd032cae3c5c03e562d8d70aa04fcdb9c9dab0e1"
   },
   {
    "chemin": "/maquette-parcours/guide-eloi-semaine.jpg",

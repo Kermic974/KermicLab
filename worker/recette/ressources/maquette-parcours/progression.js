@@ -214,12 +214,39 @@ function construireKpi(data,days){
    (visible.length>4?'<details class="gp-micro-more"><summary>Voir '+(visible.length-4)+' autres micro-compétences</summary><div class="gp-micro-grid">'+visible.slice(4).map(html).join("")+'</div></details>':""));
  }
 
+ function programmePanel(){
+  const p=data.programmeRadar;if(!p?.axes?.length)return "";
+  const titres={arts:"Arts", "arts-plastiques":"Arts", musique:"Musique","education-musicale":"Musique",emc:"EMC",eps:"EPS",francais:"Français",mathematiques:"Maths",anglais:"Anglais",espagnol:"Espagnol",histoire:"Histoire",geographie:"Géographie",technologie:"Technologie",svt:"SVT","physique-chimie":"Physique-chimie"};
+  const groups=[["Sciences, maths et technique",["mathematiques","svt","physique-chimie","technologie"]],
+   ["Langues, lettres et société",["francais","anglais","espagnol","histoire","geographie","emc"]],
+   ["Arts et mouvement",["arts-plastiques","arts","musique","education-musicale","eps"]]];
+  const pool=new Map(p.axes.filter(x=>valid(x.matiere)&&Number.isInteger(x.attendu)&&x.attendu>0&&Number.isInteger(x.aborde)&&x.aborde>=0&&x.aborde<=x.attendu).map(x=>[x.matiere,x]));
+  const label=k=>titres[k]||k.replaceAll("-"," ");
+  function graph(xs){
+   if(xs.length<3)return "";
+   const point=(i,r)=>{const a=i*2*Math.PI/xs.length-Math.PI/2;return [180+r*Math.cos(a),116+r*Math.sin(a)].map(v=>v.toFixed(1));};
+   const coords=(r)=>xs.map((x,i)=>point(i,typeof r==="function"?r(x):r).join(",")).join(" ");
+   const rings=[18,36,54,72].map(r=>'<polygon class="gp-radar-ring" points="'+coords(r)+'"/>').join("");
+   const spokes=xs.map((_,i)=>{const [x,y]=point(i,72);return '<line x1="180" y1="116" x2="'+x+'" y2="'+y+'"/>';}).join("");
+   const labels=xs.map((x,i)=>{const [a,b]=point(i,93);const dx=+a-180;const anchor=dx>18?"start":dx< -18?"end":"middle";return '<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" dominant-baseline="middle">'+h(label(x.matiere))+'</text>';}).join("");
+   const dots=xs.map((x,i)=>{const [a,b]=point(i,72*x.aborde/x.attendu);return '<circle cx="'+a+'" cy="'+b+'" r="3.1"/>';}).join("");
+   return '<svg class="gp-radar-visual" viewBox="0 0 360 232" aria-hidden="true" focusable="false">'+rings+spokes+'<polygon class="gp-radar-target" points="'+coords(72)+'"/><polygon class="gp-radar-aborde" points="'+coords(x=>72*x.aborde/x.attendu)+'"/><g class="gp-radar-dots">'+dots+'</g>'+labels+'</svg>';
+  }
+  const metrics=xs=>'<table class="gp-radar-table"><caption class="gp-hide">Positionnement par matière</caption><thead><tr><th scope="col">Matière</th><th scope="col">Abordées / repères</th><th scope="col">Remises notées</th></tr></thead><tbody>'+xs.map(a=>'<tr><th scope="row">'+h(label(a.matiere))+'</th><td>'+h(a.aborde+" / "+a.attendu)+'</td><td>'+(a.evaluation?h(a.evaluation.points+" / "+a.evaluation.total+" pts · "+n(a.evaluation.remises,"remise","remises")):"Non mesuré")+'</td></tr>').join("")+'</tbody></table>';
+  const list=[];
+  for(const [titre,keys] of groups){const xs=keys.flatMap(k=>{const e=pool.get(k);pool.delete(k);return e?[e]:[];});if(xs.length)list.push([titre,xs]);}
+  if(pool.size)list.push(["Autres matières", [...pool.values()]]);
+  if(!list.length)return "";
+  const cards=list.map(([titre,xs])=>'<article class="gp-radar-card"><h3>'+h(titre)+'</h3>'+graph(xs)+metrics(xs)+'</article>').join("");
+  return panel("gp-programme","REPÈRES SCOLAIRES","Mon positionnement dans le programme","Niveau "+p.classe+" · comparaison annuelle avec les notions du catalogue KermicLab rattachées au niveau. Ce repère ne couvre pas à lui seul tout le programme officiel.",'<p class="gp-radar-legend"><span>Contour : ensemble des notions repères</span><span>Surface : notions abordées ou remises</span></p><div class="gp-radar-grid">'+cards+'</div><p class="gp-small">Les remises notées sont indiquées à part : pas de note déduite des activités de démo ni de maîtrise déduite du radar. « Non mesuré » ne signifie pas zéro.</p>');
+ }
+
  function render(){
   const c=data,nextStep=next(),level=Math.floor((c.xp||0)/100)+1,bar=(c.xp||0)%100;
   const hero='<div class="gp-cover"><div><p class="gp-kicker">'+(c.demoScenario?.historiqueEnregistre?'PROFIL DÉMO · ':'PROFIL CONNECTÉ · ')+h(label[c.role]||"Recette")+'</p><h1>Ma progression</h1><p>Un seul endroit pour tes progrès enregistrés, tes badges et ton prochain défi.</p><nav aria-label="Rubriques de progression">'+
-   (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'' +'<a href="#gp-travaux">'+(c.role==='eleve'?'Apprentissages':'Travaux')+'</a><a href="#gp-rythme">Activité</a>'+(competences().length?'<a href="#gp-micro">Micro-compétences</a>':"")+'<a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
+   (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'' +'<a href="#gp-travaux">'+(c.role==='eleve'?'Apprentissages':'Travaux')+'</a><a href="#gp-rythme">Activité</a>'+(competences().length?'<a href="#gp-micro">Micro-compétences</a>':"")+''+(c.programmeRadar?.axes?.length?'<a href="#gp-programme">Positionnement</a>':"")+'<a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
    (c.defi?'<aside class="gp-level"><p class="gp-kicker">MES XP D’APPRENTISSAGE</p><strong>Niveau '+level+'</strong><p>'+h(c.xp+" XP · "+n(c.defis,"défi terminé","défis terminés"))+'</p><progress value="'+bar+'" max="100" aria-label="Progression vers le niveau suivant"></progress><p class="gp-small">'+(100-bar)+' XP avant le niveau suivant</p></aside>':"")+'</div>';
-  host.innerHTML=hero+cockpitProgress()+'<div class="gp-next"><div><p class="gp-kicker">LE PROCHAIN PETIT PAS</p><strong>'+h(nextStep.t)+'</strong><p>'+h(nextStep.p)+'</p></div><a class="gp-btn primary" href="'+h(nextStep.href)+'">'+h(nextStep.cta)+'</a></div>'+
+  host.innerHTML=hero+cockpitProgress()+programmePanel()+'<div class="gp-next"><div><p class="gp-kicker">LE PROCHAIN PETIT PAS</p><strong>'+h(nextStep.t)+'</strong><p>'+h(nextStep.p)+'</p></div><a class="gp-btn primary" href="'+h(nextStep.href)+'">'+h(nextStep.cta)+'</a></div>'+
    '<p class="gp-scope">'+(c.demoScenario?.historiqueEnregistre?'Compte Démo : historique prérempli et actions de recette. Les scores et l’XP proviennent des remises et défis joués.':'Compte de recette : les résultats affichés sont ceux enregistrés en préproduction.')+'</p>'+
    '<div class="gp-layout"><div>'+microPanel()+works()+challengePanel()+'</div><div>'+badgePanel()+activity()+atelier()+'</div></div>';
  }

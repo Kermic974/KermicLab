@@ -22,10 +22,10 @@ globalThis.maquetteAccount=(()=>{
   "donnees-compte":["Confidentialité","M12 3l7 3v5c0 4-3 7-7 10-4-3-7-6-7-10V6l7-3m-3 9 2 2 4-4"]
  };
  const icon=p=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
- const panel=(name,title,content)=>'<section id="'+name+'" class="card connected-card account-panel" tabindex="-1" aria-labelledby="titre-'+name+'"><div class="account-card-head"><span class="account-card-icon">'+icon(panels[name]?.[1]||panels["session-compte"][1])+'</span><div><p class="account-tag">'+escape(panels[name]?.[0]||"Repère")+'</p><h2 id="titre-'+name+'">'+escape(title)+'</h2></div></div>'+content+'</section>';
- function nav(){
+ const panel=(name,title,content)=>'<section id="'+name+'" class="card connected-card account-panel" tabindex="-1" aria-labelledby="titre-'+name+'"><div class="account-card-head"><span class="account-card-icon">'+icon(title==="Mes rattachements"?"M6 8h12m-9 4h6m-9 4h12":panels[name]?.[1]||panels["session-compte"][1])+'</span><div><p class="account-tag">'+escape(title==="Mes rattachements"?"Rôles":panels[name]?.[0]||"Repère")+'</p><h2 id="titre-'+name+'">'+escape(title)+'</h2></div></div>'+content+'</section>';
+ function nav(learner=false){
   return '<nav class="account-nav" aria-label="Rubriques de Mon compte">'+
-   [["session-compte","Session"],["preferences","Préférences"],["offre-compte","Offre et quotas"],["donnees-compte","Données"]].map(([id,label])=>jump("#"+id,label)).join("")+'</nav>';
+   [["session-compte","Session"],["preferences","Préférences"],["offre-compte",learner?"Rattachements":"Offre et quotas"],["donnees-compte","Données"]].map(([id,label])=>jump("#"+id,label)).join("")+'</nav>';
  }
  function quotaTiles(limits){
   if(!limits.length)return '<p>Le Worker n’a pas retourné de plafond pour cette offre.</p>';
@@ -36,12 +36,13 @@ globalThis.maquetteAccount=(()=>{
   session:["Changer de compte","Pour passer à un autre compte de recette, ouvre le sélecteur. Fermer cette session ne supprime ni le compte ni ses données.","#session-compte","Gérer la session"],
   agenda:["Choisir ma vue Agenda","Liste pour vérifier les échéances, Kanban pour faire le point sur le travail, Mois pour prendre du recul. Le réglage s’applique à cet onglet.","#preferences","Choisir une vue"],
   offres:["Lire les quotas","Un plafond indique le maximum prévu, pas ce qu’il te reste. Les quotas du forfait simulé s’affichent à part et ne changent pas les droits du compte.","#offre-compte","Voir les plafonds"],
+  rattachements:["Comprendre mes rôles","Élève désigne ton rattachement scolaire ; Enfant désigne ton lien avec ton foyer. Les deux rôles peuvent coexister.","#offre-compte","Voir mes rattachements"],
   donnees:["Comprendre mes données","Les travaux, les échanges pédagogiques et les fils avec Lia n’ont pas tous la même durée ni le même public. Vérifie le détail avant de partager.","#donnees-compte","Voir les données"]
  };
  function lia(role){
   return '<section class="account-lia" id="aide-compte-lia" aria-labelledby="account-lia-title" tabindex="-1" data-account-guide data-account-role="'+escape(role)+'">'+
    '<div class="account-lia-heading"><img src="'+root+'/identite-lia.svg" width="76" height="76" alt="" decoding="async"><div><p class="account-tag">LIA · GUIDE DU COMPTE</p><h2 id="account-lia-title">Besoin d’un repère ?</h2><p>Choisis un sujet. Le guide s’ouvre ici sans appel IA.</p></div></div>'+
-   '<div class="account-lia-topics" role="group" aria-label="Sujets du guide Lia">'+Object.entries(help).map(([k,h])=>'<button type="button" class="secondary" data-account-topic="'+k+'" aria-pressed="'+(k==="offres")+'">'+escape(h[0])+'</button>').join("")+'</div>'+
+   '<div class="account-lia-topics" role="group" aria-label="Sujets du guide Lia">'+Object.entries(help).filter(([k])=>role==="eleve"?k!=="offres":k!=="rattachements").map(([k,h])=>'<button type="button" class="secondary" data-account-topic="'+k+'" aria-pressed="'+(k===(role==="eleve"?"rattachements":"offres"))+'">'+escape(h[0])+'</button>').join("")+'</div>'+
    '<div class="account-lia-answer" data-account-answer aria-live="polite"></div></section>';
  }
  function answer(box,key,role){
@@ -62,7 +63,7 @@ globalThis.maquetteAccount=(()=>{
   const guide=out.querySelector("[data-account-guide]");
   if(guide){
    const b=guide.querySelector("[data-account-answer]"),role=guide.dataset.accountRole;
-   answer(b,"offres",role);
+   answer(b,role==="eleve"?"rattachements":"offres",role);
    guide.addEventListener("click",ev=>{
     const button=ev.target.closest("[data-account-topic]"),key=button?.dataset.accountTopic;
     if(!Object.hasOwn(help,key))return;
@@ -664,7 +665,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/roles-compte","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -899,8 +900,26 @@ globalThis.accountQuota=(()=>{
 })();
 
  const offreLimits=["tokensSession","tokensAppel","defisJour","cahiersJour","equipeJour"];
+ function learnerAccountPanel(ui,profile){
+  const r=Array.isArray(profile?.roles)?profile.roles:[],enfant=r.includes("enfant"),eleve=r.includes("eleve");
+  const school=Array.isArray(profile?.classes)?profile.classes.filter(x=>x?.nom):[];
+  const topics={mathematiques:"Mathématiques",francais:"Français",anglais:"Anglais",histoire:"Histoire-géographie",technologie:"Technologie",svt:"SVT","physique-chimie":"Physique-chimie"};
+  const strip=(!eleve&&!enfant?'<p role="status">Tes rattachements n’ont pas pu être confirmés. Tu peux toujours retrouver ton travail dans Mon Bureau.</p>':
+   '<div class="learner-account-roles">'+
+   (eleve?'<article><span class="learner-role-pill">Élève</span><h3>Ma scolarité</h3>'+
+    (school.length?'<ul>'+school.map(c=>'<li>'+esc(c.nom)+(c.matiere?' <small>'+esc(topics[c.matiere]||c.matiere)+'</small>':"")+'</li>').join("")+'</ul>':'<p>Tu es rattaché à un enseignant.</p>')+
+    button(path+"/suivi","Voir mon suivi scolaire")+'</article>':"")+
+   (enfant?'<article><span class="learner-role-pill">Enfant</span><h3>Mon foyer</h3><p>Tu peux retrouver les travaux et les repères donnés par ta famille.</p>'+button(path+"/famille","Ouvrir mon espace Famille")+'</article>':"")+'</div>');
+  return ui.panel("offre-compte","Mes rattachements",strip+
+   '<div class="actions">'+button(path+"/bureau#bureau-travaux","Retrouver mes travaux")+button(path+"/progression","Voir ma progression")+'</div>'+
+   (enfant?'<p class="mini">Tes parents ou responsables gèrent tes autorisations. Tes rôles ne dépendent pas d’un forfait.</p>':'<p class="mini">Tes rôles ne dépendent pas d’un forfait.</p>'));
+ }
+
  async function showAccount(out,who){
-  const nature=who.schoolOnly?"Rattaché à une classe":who.role==="eleve"?"Rattaché à une famille":who.role==="parent"?
+  const profil=await request("/maquette/roles-compte").catch(()=>null);
+  const jeune=who.role==="eleve"||profil?.roles?.some(r=>r==="eleve"||r==="enfant")===true;
+  const adulte=!jeune&&profil?.adulteGestion===true;
+  const nature=jeune?"Profil de démo · accès personnel":who.schoolOnly?"Rattaché à une classe":who.role==="eleve"?"Rattaché à une famille":who.role==="parent"?
    Number(who.famille.enfants||0)+" enfant"+(Number(who.famille.enfants||0)===1?" rattaché":"s rattachés"):who.role==="prof"?"Accès professeur vérifié":"Compte sans rattachement famille";
   const ui=globalThis.maquetteAccount, scope="recette:"+id;
   const sessionPanel=ui.panel("session-compte","Session et accès",'<div class="account-id"><p class="account-pill">Compte de recette connecté</p><p><strong>'+esc(who.label)+'</strong><span>'+esc(nature)+'</span></p></div>'+
@@ -909,11 +928,12 @@ globalThis.accountQuota=(()=>{
   const privacy=ui.panel("donnees-compte","Compte et données",
    '<dl class="account-data"><div><dt>Dans cet onglet</dt><dd>Fils de discussion avec Lia et préférence d’affichage.</dd></div><div><dt>Sur le compte de recette</dt><dd>Agenda et travaux enregistrés en préprod. Les messages pédagogiques ne sont visibles que des comptes rattachés au fil.</dd></div><div><dt>Pas de service commercial</dt><dd>Recherche Web et paiement réel indisponibles en recette.</dd></div></dl>'+
    '<div class="actions">'+button(path+"/agenda","Voir mon agenda")+button(path+"/confidentialite","Lire la confidentialité")+'</div>');
-  const change=who.role==="eleve"?'<p class="mini">Un adulte gère les forfaits et les autorisations IA.</p>':'<div class="actions"><a class="primary" href="#offres-cible">Choisir ou changer mon forfait</a></div>';
-  const mix=await request("/maquette/offres-mix").catch(()=>null);
+  const change=adulte?'<div class="actions"><a class="primary" href="#offres-cible">Choisir ou changer mon forfait</a></div>':"";
+  const mix=jeune?null:await request("/maquette/offres-mix").catch(()=>null);
   const mixCard=globalThis.accountMix?.markup(mix,{dual:current.dual})||"";
   let offerPanel;
-  try{
+  if(jeune)offerPanel=learnerAccountPanel(ui,profil);
+  else try{
    const status=await request("/api/compte-local/souscription");
    const offer=status.actuelle;
    if(!offer||typeof offer.libelle!=="string")throw err(200,"offre-non-retournee");
@@ -925,9 +945,10 @@ globalThis.accountQuota=(()=>{
     (offer.description?'<details class="account-offer-detail"><summary>Détail de cette offre</summary><p>'+esc(offer.description)+'</p></details>':"")+change);
   }catch(e){offerPanel=ui.panel("offre-compte","Offre et plafonds",mixCard+'<p role="status">L’offre n’a pas pu être lue pour ce compte.</p>'+change);}
   const profile=ui.pref(scope,"<p>Choisis comment tu veux retrouver ton planning. Ce réglage ne change ni ton profil ni tes droits.</p>");
-  out.innerHTML=ui.lia(who.role)+ui.nav()+'<div class="module-grid account-grid">'+sessionPanel+profile+offerPanel+'<div class="account-detail-stack">'+privacy+accountQuota.panel(ui,mix)+'</div></div>';
+  out.innerHTML=ui.lia(jeune?"eleve":who.role)+ui.nav(jeune)+'<div class="module-grid account-grid">'+sessionPanel+profile+offerPanel+'<div class="account-detail-stack">'+privacy+(jeune?"":accountQuota.panel(ui,mix))+'</div></div>';
   ui.bind(out,scope);
-  accountQuota.bind(out,request,current.dual);
+  if(!jeune)accountQuota.bind(out,request,current.dual);
+  if(adulte)globalThis.offresCompte?.mount(profil);
   const logout=out.querySelector("[data-account-logout]");
   logout?.addEventListener("click",async()=>{
    logout.disabled=true;

@@ -55,3 +55,18 @@
 .gp-micro-card h3{line-height:1.25;font-size:1.01rem;margin:.44rem 0 .22rem}
 .gp-micro-card summary{min-height:44px;padding:.43rem 0;font-weight:650;font-size:.87rem}
 .gp-micro-more>summary{margin-bottom:.55rem}
+
+.gp-radar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.55rem}
+.gp-radar-card{min-width:0;border:1px solid #d5e0ef;border-radius:.72rem;padding:.65rem;background:#fbfcff}
+.gp-radar-card h3{margin:.18rem 0 .45rem;font-size:1.04rem;line-height:1.2}
+.gp-radar-visual{display:block;width:100%;height:auto;max-width:23rem;margin-inline:auto;overflow:visible}
+.gp-radar-visual .gp-radar-ring,.gp-radar-visual line{stroke:#cad3e2;stroke-width:1;fill:none}
+.gp-radar-visual .gp-radar-target{stroke:#455b7c;stroke-width:1.4;stroke-dasharray:4 4;fill:none}
+.gp-radar-visual .gp-radar-aborde{fill:#4b6ccd;fill-opacity:.24;stroke:#3756ad;stroke-width:2}
+.gp-radar-visual .gp-radar-dots{fill:#3756ad}
+.gp-radar-visual text{fill:#253958;font:11px system-ui,sans-serif}
+.gp-radar-legend{display:flex;flex-wrap:wrap;gap:.45rem 1rem;font-size:.81rem}
+.gp-radar-legend span::before{content:"";display:inline-block;width:.9em;height:.65em;margin-inline-end:.28em;border:1.5px dashed #455b7c}
+.gp-radar-legend span+span::before{border:1.5px solid #3756ad;background:#d9e3ff}
+.gp-radar-table{border-collapse:collapse;width:100%;text-align:left;font-size:.78rem}
+.gp-radar-table :is(td,th){border-bottom:1px solid #e3eaf3;padding:.32rem .25rem;overflow-wrap:anywhere;vertical-align:top}

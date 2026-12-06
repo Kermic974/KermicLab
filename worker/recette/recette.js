@@ -1897,6 +1897,41 @@ async function progressionEloiDemo(env,key,role,catalogue,local){
  return {...base,rythme:resumeRythmeDemo({ecole,maison,famille},sc.fin),cours:ecole.length,maison:maison.length,points:famille.length,classes:schoolBrief,
   apprentissages:resumeApprentissagesDemo(ecole,maison,notionIndex),matieres:[...subjects.values()].map(s=>({...s,notions:s.notions.size})).sort((a,b)=>a.titre.localeCompare(b.titre,"fr")),recent:latest(maison)};
 }
+function positionProgrammeRadar(niveau,catalogue,apprentissages,remises){
+ const classe=String(niveau||"").trim().toLowerCase();
+ if(!/^(6e|5e|4e|3e|seconde|premi[eè]re|terminale)$/.test(classe))return null;
+ const cycle=classe==="6e"?"cycle-3":/^[345]e$/.test(classe)?"cycle-4":null;
+ const equivalence=x=>String(x||"").toLowerCase().replace("è","e");
+ const programme=new Map();
+ for(const n of catalogue?.notions||[]){
+  if(n?.type!=="notion"||!n.id||!n.matiere)continue;
+  const classes=(Array.isArray(n.classes)?n.classes:[]).map(equivalence);
+  const niveaux=(Array.isArray(n.niveaux)?n.niveaux:[]).map(equivalence);
+  if(classes.length?!classes.includes(equivalence(classe)):!niveaux.includes(equivalence(classe))&&!(cycle&&niveaux.includes(cycle)))continue;
+  programme.set(n.id,n.matiere);
+ }
+ const vues=new Set((apprentissages||[]).filter(n=>n?.ecole>0||n?.maison>0).map(n=>n.id));
+ const scores=new Map();
+ for(const r of remises||[]){
+  const subjects=new Set();
+  for(const n of r.notions||[]){
+   const mat=programme.get(n.id);
+   if(mat){vues.add(n.id);subjects.add(mat);}
+  }
+  // An assignment spanning several subjects cannot be attributed to each subject.
+  if(subjects.size!==1||!Number.isInteger(r.score)||!Number.isInteger(r.total)||r.total<1||r.score<0||r.score>r.total)continue;
+  const subj=[...subjects][0];
+  const p=scores.get(subj)||{remises:0,points:0,total:0};
+  p.remises++;p.points+=r.score;p.total+=r.total;scores.set(subj,p);
+ }
+ const axes=new Map();
+ for(const [id,matiere] of programme){
+  const a=axes.get(matiere)||{matiere,attendu:0,aborde:0};
+  a.attendu++;if(vues.has(id))a.aborde++;axes.set(matiere,a);
+ }
+ if(!axes.size)return null;
+ return {classe,support:"catalogue",axes:[...axes.values()].map(a=>({...a,evaluation:scores.get(a.matiere)||null}))};
+}
 async function progressionProfilStage(request,env,key){
  const api=(v,status=200)=>Response.json(v,{status,headers:{...EE,"cache-control":"private, no-store"}});
  const account=personas[key].id,db=env.DB;
@@ -1965,10 +2000,30 @@ async function progressionProfilStage(request,env,key){
   });
   const aDefi=defiable?{theme,notion,jour:local,termine:!!done,resultat:done,...(!done?{questions:questions.map(x=>({titre:x[0],choix:x[1]}))}:{})}:null;
   const demoScenario=await progressionEloiDemo(env,key,role,catalogue,local).catch(()=>null);
-  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,
+  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,programmeRadar:role==="eleve"?positionProgrammeRadar(niveau,catalogue,demoScenario?.apprentissages,audit):null,
    jeux:exp?{record:Math.max(0,exp.record||0),tuile:Math.max(0,exp.tuile||0),jalons:(exp.jalons||0)&3}:null,
    xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
  }catch{return api({erreur:"progression-indisponible"},503);}
+}
+async function profilCompteRoles(env,key){
+ const profile=personas[key],db=env.DB;
+ if(!profile?.id)return personaJson({erreur:"profil-inattendu"},403);
+ try{
+  const [family,school]=await Promise.all([
+   db.prepare("SELECT 1 AS ok FROM familles_liens WHERE enfant_id=? AND length(consentement_version)>0 LIMIT 1").bind(profile.id).first(),
+   db.prepare("SELECT DISTINCT c.nom,c.niveau,c.matiere FROM professeurs_eleves e LEFT JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id=? AND length(e.accord_version)>0 AND (e.classe_id IS NULL OR c.id IS NOT NULL) ORDER BY c.nom LIMIT 16").bind(profile.id).all()
+  ]);
+  const enrolled=(school.results||[]),isYouth=!!family||enrolled.length>0;
+  const roles=[];
+  if(enrolled.length)roles.push("eleve");
+  if(family)roles.push("enfant");
+  const parent=!isYouth&&mixParentRole(key),prof=!isYouth&&mixProfRole(key);
+  if(parent)roles.push("parent");
+  if(prof)roles.push("professeur");
+  return personaJson({roles,adulteGestion:!!(parent||prof),
+   niveau:typeof profile.niveau==="string"?profile.niveau:null,
+   classes:enrolled.filter(c=>c.nom).map(c=>({nom:c.nom,niveau:c.niveau,matiere:c.matiere}))});
+ }catch{return personaJson({erreur:"roles-compte-indisponibles"},503);}
 }
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
@@ -1985,6 +2040,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
+  const rolesCompte=pair==="GET /maquette/roles-compte";
   const school=pair==="GET /maquette/scolarite";
   const liaMode=["GET /maquette/lia-mode","POST /maquette/lia-mode"].includes(pair);
   const programme=["GET /maquette/programme-3e","POST /maquette/programme-3e"].includes(pair);
@@ -1993,7 +2049,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -2003,6 +2059,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   }
   if((key==="prof-soutien"||Object.hasOwn(cohortProfScopes,personas[key].id))&&pair==="PUT /api/professeur/profil")return personaJson({erreur:"profil-soutien-configure"},409);
   if(foyerSecond(key)){const f=await foyerRead(request,env.DB,key,pair);if(f)return f;}
+  if(rolesCompte)return profilCompteRoles(env,key);
   if(mixOffer)return mixOffresRead(env,key);
   if(offreRecette)return offresRecette(request,env,key);
   if(familleChat)return familleEchanges(request,env.DB,key);

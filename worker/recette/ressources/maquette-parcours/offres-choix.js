@@ -155,5 +155,14 @@ function financeQuote(id,cycle,count){
   catch{text.select();status.textContent="Brouillon sélectionné. Copie-le avec ton clavier.";}
  });
  }
- if(document.readyState==="complete")init();else document.addEventListener("DOMContentLoaded",init,{once:true});
+ globalThis.offresCompte=Object.freeze({mount(profile){
+   if(profile?.adulteGestion!==true||!Array.isArray(profile.roles)||!profile.roles.some(r=>r==="parent"||r==="professeur")||profile.roles.some(r=>r==="enfant"||r==="eleve"))return false;
+   const source=document.getElementById("offres-parent-prof");
+   if(!source||document.getElementById("offres-cible"))return false;
+   source.after(source.content.cloneNode(true));
+   init();
+   if(location.hash==="#offres-cible")document.getElementById("offres-cible")?.scrollIntoView();
+   return true;
+ }});
+ if(!document.getElementById("offres-parent-prof")){if(document.readyState==="complete")init();else document.addEventListener("DOMContentLoaded",init,{once:true});}
 })();

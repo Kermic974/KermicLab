@@ -1319,7 +1319,7 @@ function renderDemoAccount(){
  out.innerHTML=ui.lia(state.role)+ui.nav()+'<div class="module-grid account-grid">'+
  ui.panel("session-compte","Session et accès",session)+
  ui.pref(scope,'<p><span class="demo-badge">Démo</span> Choisis un métier et un niveau pour explorer un parcours. Cela ne change aucun droit.</p>'+jobPicker())+
- ui.panel("offre-compte","Offre et quotas",'<p>Le mode démo ne lit aucun abonnement ni quota. Connecte un compte de recette pour consulter son offre.</p><div class="actions"><a class="primary" href="#offres-cible">Comparer les forfaits</a></div>')+
+ ui.panel("offre-compte","Offre et quotas",'<p>Le mode démo ne lit aucun abonnement ni quota. Connecte un compte de recette pour consulter ses accès.</p>')+
  ui.panel("donnees-compte","Compte et données","<p>Les données fictives de la démo restent dans cet onglet. Aucun identifiant de production n’est demandé ici.</p>"+actions(moduleLink("bureau","Explorer le bureau")+moduleLink("discuter","Essayer une discussion")))+'</div>';
  ui.bind(out,scope);
 }
