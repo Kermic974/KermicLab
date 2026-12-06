@@ -2,12 +2,15 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { navigateur, ouvrir } from "./outils.mjs";
 import { schemasEvaluation } from "../evaluation-fixtures.mjs";
+import { lireMetaHtml } from "../../scripts/lib/catalogue.mjs";
 import { preparerRecetteSolaireS7 } from "../../scripts/lib/solaire-recette-s7.mjs";
 
-const url = "https://recette.example.invalid/lab-solaire";
+const origine = "https://recette.example.invalid";
+const url = origine + "/recette-s7/systeme-solaire/";
+const jour = "2026-11-24";
 let nav, sources;
 before(async () => {
-  sources = await preparerRecetteSolaireS7("2026-11-24");
+  sources = await preparerRecetteSolaireS7(origine, jour);
   nav = await navigateur();
 });
 after(async () => { await nav?.close(); });
@@ -64,6 +67,13 @@ async function exercerLab(avecPont) {
 }
 
 test("le vrai quiz solaire qualifie seulement Jour/nuit et ouvre une nouvelle tentative au prochain clic après Recommencer", async () => {
+  const { id, version, langue, parentOrigin, ...meta } = lireMetaHtml(sources.recette);
+  assert.equal(parentOrigin, origine);
+  assert.deepEqual(lireMetaHtml(sources.publicV0), { ...meta, id, version, langue });
+  const config = JSON.parse(sources.recette.match(/id="kermiclab-recette-s7">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(config.versionPage, { id, version, langue });
+  assert.equal(config.jour, jour);
+  assert.equal(config.liaisons.length, 1);
   const { journaux, ...recette } = await exercerLab(true);
   const { journaux: horsRecette, ...v0 } = await exercerLab(false);
   assert.deepEqual(horsRecette, []);
@@ -98,7 +108,7 @@ test("le pont écarte une permutation des choix de Jour/nuit même si l'ancre es
     await page.route(url, route => route.fulfill({ contentType: "text/html", body: sources.recette }));
     await page.goto(url);
     const resultat = await page.evaluate(() => {
-      const { prepare } = JSON.parse(document.getElementById("kermiclab-recette-s7").textContent);
+      const { liaisons: [{ prepare }] } = JSON.parse(document.getElementById("kermiclab-recette-s7").textContent);
       const questionModifiee = { ...prepare, choix: prepare.choix.toReversed() };
       try { window.recetteS7.reponse(questionModifiee, 0); }
       catch (e) { return { message: e.message, journaux: window.recetteS7.relever() }; }

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { appliquerCsp } from "./catalogue.mjs";
+import { appliquerCsp, lireMetaHtml } from "./catalogue.mjs";
 import { creerLecteurSources } from "./experiences-sources.mjs";
 import { validerExercice } from "./gabarit.mjs";
-import { assemblerRecetteS7, compilerPontRecetteS7, insererUneFois } from "./gabarit-recette-s7.mjs";
+import { assemblerRecetteS7, compilerPontRecetteS7, insererUneFois, lierOrigineRecetteS7 } from "./gabarit-recette-s7.mjs";
 import { methodeConnue } from "../../web/evaluation-correction-v1.js";
 import { jourValide, referenceEgale } from "../../web/evaluation-journal.js";
 
@@ -17,7 +17,7 @@ const pointRecommencer = "qIndex = 0; score = 0; choisi = null; quiz();";
 let scriptPont;
 
 /** Produit une copie privée du vrai lab. Le rendu et les scores V0 continuent à utiliser le tableau QUIZ de la page. */
-export async function preparerRecetteSolaireS7(jour) {
+export async function preparerRecetteSolaireS7(origine, jour) {
   assert.ok(jourValide(jour), "jour de recette S7 requis");
   const [experience, definition] = await Promise.all([
     lireJson("experiences/objets/pilote/experience.svt.systeme-solaire-quiz-jour-nuit.json"),
@@ -35,13 +35,18 @@ export async function preparerRecetteSolaireS7(jour) {
   const [html, prepare] = await Promise.all([lecteur.lire(source.path), lecteur.source(source)]);
   validerExercice(prepare, source.anchor);
   assert.equal(prepare.experienceId, source.anchor);
+  const { id, version, langue } = lireMetaHtml(html);
+  assert.equal(id, "systeme-solaire");
+  const versionPage = { id, version, langue };
   const publicV0 = appliquerCsp(html);
-  const avecReponse = insererUneFois(publicV0, pointReponse, `${pointReponse}\n        globalThis.recetteS7.reponse(q, i);`);
+  const prive = lierOrigineRecetteS7(publicV0, origine);
+  const avecReponse = insererUneFois(prive, pointReponse, `${pointReponse}\n        globalThis.recetteS7.reponse(q, i);`);
   const instrumente = insererUneFois(avecReponse, pointRecommencer, `${pointRecommencer} globalThis.recetteS7.recommencer();`);
   scriptPont ??= compilerPontRecetteS7(`
 import { creerPontRecetteSolaire } from "./scripts/lib/evaluation-pont-solaire-recette-s7.js";
-const config = JSON.parse(document.getElementById("kermiclab-recette-s7").textContent);
-window.recetteS7 = creerPontRecetteSolaire({ ...config, validerDefinition, validerJournal });`);
-  const recette = await assemblerRecetteS7(instrumente, { jour, prepare, definition, experience }, scriptPont);
+const { jour, liaisons: [liaison] } = JSON.parse(document.getElementById("kermiclab-recette-s7").textContent);
+window.recetteS7 = creerPontRecetteSolaire({ ...liaison, jour, validerDefinition, validerJournal });`);
+  const parametres = { jour, versionPage, liaisons: [{ prepare, definition, experience }] };
+  const recette = await assemblerRecetteS7(instrumente, parametres, scriptPont);
   return { recette, publicV0 };
 }

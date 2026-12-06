@@ -84,12 +84,16 @@ export async function assemblerRecetteS7(html, parametres, script) {
 <script id="kermiclab-pont-s7">${await script}</script></body>`));
 }
 
+export function lierOrigineRecetteS7(html, origine) {
+  return html.replace(/(<script type="application\/json" id="kermiclab-meta">)([\s\S]*?)(<\/script>)/,
+    (_m, a, b, c) => a + jsonDansScript({ ...JSON.parse(b), parentOrigin: origine }) + c);
+}
+
 let scriptPont;
 export async function genererPageRecetteS7(origine, { fiche, contenu, liaisons }, jour = fiche.date) {
   const html = await genererPage({ fiche, contenu });
   assert.doesNotMatch(html, /recetteS7|evaluation-recette/);
-  const publicV0 = appliquerCsp(html.replace(/(<script type="application\/json" id="kermiclab-meta">)([\s\S]*?)(<\/script>)/,
-    (_m, a, b, c) => a + jsonDansScript({ ...JSON.parse(b), parentOrigin: origine }) + c));
+  const publicV0 = appliquerCsp(lierOrigineRecetteS7(html, origine));
   let recette = publicV0;
   const points = [
     ['signaler("indice", { exercice: id, rang: donnes });', 'globalThis.recetteS7.indice(id, donnes);'],

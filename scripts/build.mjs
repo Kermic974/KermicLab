@@ -328,7 +328,12 @@ await genererSeoStatique(`${racine}dist`);
 
 if (recetteS7S10) {
   const { construirePagesRecetteGabaritS7 } = await import("./lib/gabarit-recette-s7.mjs");
-  const pages = await construirePagesRecetteGabaritS7(origineRecette.origin, jourBlog);
+  const { preparerRecetteSolaireS7 } = await import("./lib/solaire-recette-s7.mjs");
+  const [pages, solaire] = await Promise.all([
+    construirePagesRecetteGabaritS7(origineRecette.origin, jourBlog),
+    preparerRecetteSolaireS7(origineRecette.origin, jourBlog)
+  ]);
+  pages.set("systeme-solaire", solaire.recette);
   for (const [slug, html] of pages) {
     const dossier = `${racine}dist/recette-s7/${slug}`;
     await mkdir(dossier, { recursive: true });
