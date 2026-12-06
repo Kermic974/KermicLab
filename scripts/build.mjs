@@ -49,7 +49,7 @@ const fichierIndex = `${racine}index.html`;
 const sourceIndex = await readFile(fichierIndex, "utf8");
 const index = appliquerCsp(sourceIndex, { styles: true });
 if (sourceIndex !== index) { await writeFile(fichierIndex, index); console.log(`CSP mise à jour : ${fichierIndex}`); }
-const indexExperiences = await construirePublicationExperiences(racine);
+const publicationExperiences = await construirePublicationExperiences(racine);
 
 await mkdir(`${racine}worker/src/generated`, { recursive: true });
 await writeFile(
@@ -60,9 +60,10 @@ await writeFile(`${racine}worker/src/generated/catalogue-index.json`, `${JSON.st
 
 await rm(`${racine}dist`, { recursive: true, force: true });
 await cp(`${racine}web`, `${racine}dist`, { recursive: true });
-if (indexExperiences !== null) {
+if (publicationExperiences !== null) {
   await mkdir(`${racine}dist/experiences`, { recursive: true });
-  await writeFile(`${racine}dist/experiences/index.json`, indexExperiences);
+  await writeFile(`${racine}dist/experiences/index.json`, publicationExperiences.index);
+  await writeFile(`${racine}dist/experiences/correspondances-v1.json`, publicationExperiences.correspondances);
 }
 // Module partagé des jeux (révisions de Leitner, ADR 0015) servi aussi au tableau de bord comme module ES (issue #187) :
 // une seule source, gabarit/jeux/progression.js, pas de second moteur.

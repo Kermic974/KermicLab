@@ -64,7 +64,13 @@ Ce relevé n'atteste aucune exclusion unitaire. Les inventaires signalent les ag
 
 Le contrôle lit les exercices JSON, le tableau statique du cercle et le parcours JSON d'échecs. Il refuse une unité runtime sans correspondance, un doublon, une version obsolète ou une clé différente de l'inventaire. La projection reste identique après réordonnancement des exercices ancrés. Les 19 autres exercices du pilote n'ont pas de clé historique unitaire, y compris les quatre énigmes d'échecs et les cinq questions solaires. Les agrégats V0 restent dans leurs moteurs.
 
-Le branchement à un export public requiert le manifeste adopté et les mêmes entrées vérifiées que l'index. Le test `experiences-correspondances-pilote.test.mjs` exerce les données réelles et les refus sur des copies en mémoire.
+Le branchement du build à `dist/experiences/correspondances-v1.json` exige un manifeste adopté et les mêmes références publiées que l'index. Le test `experiences-correspondances-pilote.test.mjs` exerce les données réelles et les refus sur des copies en mémoire.
+
+## Sélection proposée du pilote
+
+`experiences/publication.json` propose les 314 définitions `review` réparties sur les 11 entrées historiques inventoriées. Chaque référence lie sa version, l'empreinte de sa définition et la signature des sources contrôlées. La sélection représente la préparation du pilote et ses rapprochements techniques. Elle ne contient aucune exclusion unitaire ni aucune attestation d'adoption. Les six fermetures restent proposées et l'évolution des trois sources révisées requiert une justification de compatibilité avant publication.
+
+Le contrôle `node scripts/preparer-publication-pilote-s6.mjs --check` reproduit cette sélection à partir du corpus contrôlé et des inventaires exacts de `HEAD`. L'option `--write` crée une proposition initiale à un emplacement vacant. Tout changement ultérieur après revue suit les règles d'adoption et de versionnement.
 
 ## Vérification et build
 
@@ -76,7 +82,7 @@ Sans manifeste, le build conserve son fonctionnement et le contrôle S6 continue
 
 Après synchronisation avec `fe32052b`, le rapprochement avec l'annexe historique accepte 78 candidats JSON sans fermeture et refuse les 84 rattachés aux trois sources révisées (Pythagore, ADN et lab solaire). Ce refus protège la preuve figée. L'évolution approuvée des sources sur `main` doit faire l'objet d'un nouveau rapprochement documenté avant leur export.
 
-Les correspondances historiques et le manifeste adopté restent à livrer. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles et invariants de composition ou de variante.
+Le manifeste adopté et sa qualification restent à livrer. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles, les invariants de composition ou de variante et les correspondances liées aux références publiées.
 
 L'export public reste soumis aux adoptions et justifications applicables. La portée du contrôle de couverture s'arrête aux six inventaires du pilote sur cette révision. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
 

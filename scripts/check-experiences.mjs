@@ -37,7 +37,7 @@ async function analyserExperiences(cwd, options, verifierSansManifeste) {
   try { manifeste = await lireManifestePublication(cwd); }
   catch { signaler(lieuPublication, "S6-PUBLICATION", "Manifeste JSON illisible ou fichier non régulier."); }
   if (manifeste === undefined && !verifierSansManifeste)
-    return { rapport: rapportExperiences(issues, 0), index: null };
+    return { rapport: rapportExperiences(issues, 0), publication: null };
 
   const cibles = new Map(), fermetures = new Map();
   const schemas = await chargerSchemasExperiences();
@@ -108,19 +108,20 @@ async function analyserExperiences(cwd, options, verifierSansManifeste) {
     } catch { historique = null; signaler({ location: "experiences/objets" }, "S6-HISTORY", "Historique complet des objets et sources requis."); }
     verifierIntegriteExperiences(entrees, cibles, historique, signaler);
   }
-  let index = null;
+  const experiences = new Map(entrees.map(e => [e.objet.id, e]));
+  let publication = null;
   if (manifeste !== undefined) {
     try {
-      index = await controlerPublicationDepot(cwd, { manifeste, cibles, fermetures,
-        experiences: new Map(entrees.map(e => [e.objet.id, e])),
+      publication = await controlerPublicationDepot(cwd, { manifeste, cibles, fermetures,
+        experiences,
         rapportCorpus: rapportExperiences(issues, entrees.length) });
     } catch (e) {
-      const message = /^(?:Manifeste S6|Publication S6|Couverture S6 du pilote|Compatibilité S6|Assemblage S6 du cercle) :/.test(e?.message)
+      const message = /^(?:Manifeste S6|Publication S6|Couverture S6 du pilote|Compatibilité S6|Assemblage S6 du cercle|Correspondances S6) :/.test(e?.message)
         ? e.message : "Annexe, manifeste ou preuve Git de publication non vérifié.";
       signaler(lieuPublication, "S6-PUBLICATION", message);
     }
   }
-  return { rapport: rapportExperiences(issues, entrees.length), index };
+  return { rapport: rapportExperiences(issues, entrees.length), publication, experiences, cibles, fermetures };
 }
 
 function rapportExperiences(issues, objects) {
@@ -139,13 +140,21 @@ export async function verifierExperiences(cwd = process.cwd(), options = {}) {
   return (await analyserExperiences(cwd, options, true)).rapport;
 }
 
+/** Conserve les objets préparés et leur rapport dans le même instantané de contrôle. */
+export function lireCorpusExperiencesControle(cwd) {
+  return analyserExperiences(cwd, {}, true);
+}
+
 export async function construirePublicationExperiences(cwd) {
-  const { rapport, index } = await analyserExperiences(cwd, {}, false);
+  const { rapport, publication } = await analyserExperiences(cwd, {}, false);
   if (rapport.errors) {
     const details = rapport.issues.filter(i => i.severity === "ERROR").map(i => i.rule + " " + i.location + " — " + i.message);
     throw new Error("Publication S6 refusée.\n" + details.join("\n"));
   }
-  return index === null ? null : serialiserIndexExperiences(index);
+  return publication === null ? null : {
+    index: serialiserIndexExperiences(publication.index),
+    correspondances: serialiserIndexExperiences(publication.correspondances)
+  };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -4,6 +4,7 @@ import { controlerPublicationExperiences, verifierPropositionPublication } from 
 import { creerLecteurPreuvesPublication } from "./experiences-publication-preuves.mjs";
 import { creerVerificateurConservationPublication } from "./experiences-publication-conservation.mjs";
 import { creerVerificateurCouverturePilote } from "./experiences-publication-couverture.mjs";
+import { construireCorrespondancesPilote } from "./experiences-correspondances-pilote.mjs";
 
 export const cheminsPublication = {
   manifeste: "experiences/publication.json",
@@ -33,10 +34,21 @@ export async function controlerPublicationDepot(cwd, { manifeste, experiences, c
     return null;
   }
   const lecteur = creerLecteurPreuvesPublication(cwd);
-  return controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures, rapportCorpus,
-    lirePropositionAdoptee: lecteur.lirePropositionAdoptee,
+  let revisionInventaires;
+  const index = await controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures, rapportCorpus,
+    async lirePropositionAdoptee(...args) {
+      const preuve = await lecteur.lirePropositionAdoptee(...args);
+      revisionInventaires = preuve.revisionProposition;
+      return preuve;
+    },
     verifierDocument: lecteur.verifierDocument,
     verifierCompatibilite: creerVerificateurConservationPublication({ revisionHistorique: perimetre?.sourceRevision, lecteur }),
     verifierCouverture: creerVerificateurCouverturePilote({ lecteur })
   });
+  const correspondances = await construireCorrespondancesPilote({ lecteur, experiences, revisionInventaires });
+  const publiees = new Map(index.experiences.map(e => [e.id, e.version]));
+  for (const { experience } of [...correspondances.events, ...correspondances.storage]) {
+    if (publiees.get(experience.id) !== experience.version) throw new Error("Correspondances S6 : révision absente de l'index publié : " + experience.id);
+  }
+  return { index, correspondances };
 }
