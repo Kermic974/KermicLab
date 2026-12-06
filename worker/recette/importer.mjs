@@ -6,7 +6,8 @@
 //   generated/application.js.fragment  application groupée et minifiée, construite depuis le dépôt (jusqu'à « var K2={ »)
 //   generated/colle.js.fragment        colle minifiée : métadonnées, hôte attendu, IA simulée, point d'entrée (jusqu'à l'export)
 //   recette.js                         code de recette lisible : comptes fictifs, API de recette, raccordement de Lia
-//   ressources/…                       ressources propres à la recette ; celles identiques au site construit (dist/) sont référencées
+//   ressources/…                       ressources propres à la recette ; celles identiques au site construit (dist/) sont référencées ;
+//                                      les images et polices sont rangées telles quelles (binaire: true dans le manifeste)
 // L'hôte de la préproduction et l'adresse du propriétaire sont remplacés par des marqueurs, réinjectés par construire.mjs.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -21,6 +22,10 @@ const RACINE = join(ICI, "../..");
 const ENTREE = /"(\/[^"\s]{1,200})":\["([^"]{1,80})","([A-Za-z0-9+/=]{20,})"\]/g;
 
 export const sha256 = (donnees) => createHash("sha256").update(donnees).digest("hex");
+/** Types servis tels quels : versionnés en binaire, sans substitution des marqueurs. */
+export const BINAIRES = /^(image\/(jpeg|png|webp|gif|avif)|font\/[a-z0-9-]+)$/;
+/** Vrai si le contenu est un texte UTF-8 qui se relit à l'identique. */
+export const estTexte = (contenu) => { const t = contenu.toString("utf8"); return !t.includes("\uFFFD") && Buffer.from(t, "utf8").equals(contenu); };
 
 export function lireModule(brut) {
   const texte = Buffer.isBuffer(brut) ? brut.toString("utf8") : brut;
@@ -89,11 +94,10 @@ export function importer(module, { version, empreinte }) {
     ressources: parties.ressources.map(({ chemin, type, contenu }) => {
       const origine = dist.get(sha256(contenu));
       if (origine && !contenu.includes(hote)) return { chemin, type, depot: origine, sha256: sha256(contenu) };
-      const masque = Buffer.from(masquer(contenu.toString("utf8")), "utf8");
-      if (!masque.toString("utf8").includes("�") && Buffer.compare(Buffer.from(masque.toString("utf8"), "utf8"), masque) === 0) {
-        return { chemin, type, ...ecrire(rangement(chemin), masque) };
-      }
-      throw new Error(`Ressource non textuelle non prévue : ${chemin}`);
+      if (estTexte(contenu)) return { chemin, type, ...ecrire(rangement(chemin), Buffer.from(masquer(contenu.toString("utf8")), "utf8")) };
+      // Image ou police : versionnée telle quelle, sans marqueurs ; elle ne doit donc contenir ni l'hôte ni le propriétaire.
+      if (BINAIRES.test(type) && !contenu.includes(hote) && !contenu.includes(proprietaire)) return { chemin, type, binaire: true, ...ecrire(rangement(chemin), contenu) };
+      throw new Error(`Ressource non textuelle non prévue : ${chemin} (${type})`);
     }),
   };
   const restes = JSON.stringify(manifeste) + [parties.application, parties.colle, parties.recette].map(masquer).join("");

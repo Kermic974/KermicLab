@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, rangement, sha256 } from "../../worker/recette/importer.mjs";
+import { BINAIRES, MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, estTexte, rangement, sha256 } from "../../worker/recette/importer.mjs";
 import { comparer, construire } from "../../worker/recette/construire.mjs";
 
 // Source versionnée de la recette de référence (worker/recette/README.md).
@@ -39,6 +39,16 @@ test("ni l'adresse du propriétaire ni l'hôte de la préproduction ne sont vers
   assert.ok(colle.includes(`!=="${MARQUEUR_PROPRIETAIRE}"`));
 });
 
+test("les images et polices sont versionnées telles quelles, sans marqueurs", () => {
+  assert.equal(estTexte(Buffer.from("<p>é</p>")), true);
+  assert.equal(estTexte(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46])), false);
+  for (const r of manifeste.ressources.filter((x) => x.binaire)) {
+    assert.match(r.type, BINAIRES, r.chemin);
+    assert.ok(r.fichier, `${r.chemin} : une ressource binaire est un fichier de recette`);
+    assert.equal(sha256(readFileSync(join(dossier, r.fichier))), r.sha256, r.fichier);
+  }
+});
+
 test("la découpe sépare application, ressources, colle et code de recette", () => {
   const entree = (chemin, texte) => `"${chemin}":["text/html; charset=utf-8","${gzipSync(Buffer.from(texte)).toString("base64")}"]`;
   const module = "var a=1;var K2={" + entree("/page", "<p>un</p>") + "," + entree("/x/app.js", "x()") +
@@ -60,7 +70,9 @@ test("la construction réinjecte l'hôte et le propriétaire et reste équivalen
   assert.ok(r.module.includes('var V8="recette.exemple.workers.dev"'));
   const proprietaires = manifeste.ressources.filter((x) => x.fichier).map((x) => x.fichier).concat(Object.values(manifeste.parties).map((x) => x.fichier));
   for (const f of r.modifies) assert.ok(proprietaires.includes(f), f);
-  assert.equal(decouper(r.module).ressources.length, manifeste.ressources.length);
+  const servies = new Map(decouper(r.module).ressources.map((x) => [x.chemin, x.contenu]));
+  assert.equal(servies.size, manifeste.ressources.length);
+  for (const x of manifeste.ressources.filter((y) => y.binaire)) assert.ok(servies.get(x.chemin).equals(readFileSync(join(dossier, x.fichier))), `${x.chemin} reconstruite à l'octet près`);
   assert.deepEqual(comparer(r.module, construire(options).module), []);
   assert.equal(r.empreinte, sha256(Buffer.from(r.module, "utf8")));
   assert.throws(() => construire({ ...options, proprietaire: "" }), /PROPRIETAIRE_RECETTE/);

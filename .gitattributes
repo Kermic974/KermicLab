@@ -1,2 +1,10 @@
 * text=auto eol=lf
 worker/recette/generated/** linguist-generated=true
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.gif binary
+*.avif binary
+*.woff binary
+*.woff2 binary

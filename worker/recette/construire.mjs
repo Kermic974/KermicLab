@@ -36,7 +36,7 @@ export function construire({ hote, proprietaire, accepterDepot = false, lire = (
     } else {
       contenu = lire(join(ICI, r.fichier));
       if (sha256(contenu) !== r.sha256) modifies.push(r.fichier);
-      contenu = Buffer.from(rendre(contenu.toString("utf8")), "utf8");
+      if (!r.binaire) contenu = Buffer.from(rendre(contenu.toString("utf8")), "utf8");
     }
     return `"${r.chemin}":["${r.type}","${gzipSync(contenu, { level: 9 }).toString("base64")}"]`;
   });
