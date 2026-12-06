@@ -3,12 +3,14 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import Ajv2020 from "ajv/dist/2020.js";
 import compiler from "ajv/dist/standalone/index.js";
-import { appliquerCsp } from "../scripts/lib/catalogue.mjs";
+import { appliquerCsp, lireFrontMatter } from "../scripts/lib/catalogue.mjs";
 import { genererPage } from "../scripts/lib/gabarit.mjs";
 
 const lire = chemin => readFile(new URL("../" + chemin, import.meta.url), "utf8");
+const lireJson = async chemin => JSON.parse(await lire(chemin));
 const json = valeur => JSON.stringify(valeur).replaceAll("<", "\\u003c");
-const base = JSON.parse(await lire("tests/fixtures/evaluations/base.json"));
+const reference = ({ id, version }) => ({ id, version });
+const base = await lireJson("tests/fixtures/evaluations/base.json");
 const id = "recette-s7", version = "0.0.1";
 const fiche = { id, version, titre: "Recette synthétique S7", sujet: "mathematiques/calcul", date: "2026-11-24" };
 const qcm = { ...base.prepared, experienceId: base.experience.id, legacyEventId: "app-1", indices: ["Compte les unités.", "Ajoute une unité."] };
@@ -59,6 +61,41 @@ function insererUneFois(html, marqueur, remplacement) {
 }
 
 export async function preparerRecetteGabaritS7(origine) {
+  return preparerPageRecette(origine, { fiche, contenu, liaisons });
+}
+
+export async function preparerRecetteFicheS7(origine, slug) {
+  assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const [fiche, contenu, inventaire] = await Promise.all([
+    lire(`catalogue/${slug}/fiche.md`).then(lireFrontMatter),
+    lireJson(`catalogue/${slug}/contenu.json`),
+    lireJson("docs/experiences/inventaire-pilote-json-s6.json")
+  ]);
+  assert.equal(fiche.id, slug);
+  const exercices = [...contenu.application.exercices, ...contenu.situation.etapes];
+  const unites = inventaire.units.filter(unite => unite.slug === slug &&
+    ["application.exercice", "situation.etape"].includes(unite.part));
+  assert.equal(exercices.length, unites.length, "couverture du contenu de la fiche du pilote");
+  const parId = new Map(unites.map(unite => [unite.experience.id, unite]));
+  assert.equal(parId.size, unites.length, "identités d’expérience uniques dans le pilote");
+  const liaisons = await Promise.all(exercices.map(async ({ experienceId, legacyEventId }) => {
+    const unite = parId.get(experienceId);
+    assert.ok(unite, "expérience présente dans le relevé du pilote : " + experienceId);
+    assert.equal(unite.legacyEventId, legacyEventId);
+    assert.match(experienceId, /^experience\.[a-z][a-z0-9-]*\.[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    const experience = await lireJson(`experiences/objets/pilote/${experienceId}.json`);
+    assert.deepEqual(reference(experience), unite.experience);
+    if (unite.s7TargetGap) return null;
+    const evaluationId = experienceId.replace(/^experience\./, "evaluation.");
+    const definition = await lireJson(`evaluations/objets/pilote-gabarit/${evaluationId}.json`);
+    assert.equal(definition.id, evaluationId);
+    assert.deepEqual(definition.experience, unite.experience);
+    return { legacyEventId, definition, experience };
+  }));
+  return preparerPageRecette(origine, { fiche, contenu, liaisons: liaisons.filter(Boolean) });
+}
+
+async function preparerPageRecette(origine, { fiche, contenu, liaisons }) {
   const html = await genererPage({ fiche, contenu });
   assert.doesNotMatch(html, /recetteS7|evaluation-recette/);
   const publicV0 = appliquerCsp(html.replace(/(<script type="application\/json" id="kermiclab-meta">)([\s\S]*?)(<\/script>)/,
@@ -70,7 +107,7 @@ export async function preparerRecetteGabaritS7(origine) {
     ['const lu = lireNombre(champ.value);', 'globalThis.recetteS7.reponse(id, champ.value);']
   ];
   for (const [marqueur, raccord] of points) recette = insererUneFois(recette, marqueur, `${raccord}\n        ${marqueur}`);
-  const parametres = { versionPage: { id, version, langue: "fr" }, liaisons, jour: fiche.date };
+  const parametres = { versionPage: { ...reference(fiche), langue: "fr" }, liaisons, jour: fiche.date };
   recette = insererUneFois(recette, "</body>", `<script type="module">
 import { creerPontRecetteGabarit } from "/gabarit/evaluation-recette.js";
 import { validerDefinition, validerJournal } from "/__s7-validateur.js";
@@ -80,5 +117,5 @@ window.recetteS7 = creerPontRecetteGabarit({ ...${json(parametres)}, page: lire(
 </script></body>`);
   // Les trois modules statiques et le validateur sont servis uniquement pendant la recette de test.
   recette = appliquerCsp(recette).replace("script-src ", "script-src 'self' ");
-  return { recette, publicV0, validateur: await validateursNavigateur(), liaisons };
+  return { recette, publicV0, validateur: await validateursNavigateur(), liaisons, contenu };
 }

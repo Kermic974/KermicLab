@@ -25,13 +25,14 @@ Les cinq exercices ouverts portent sur Périclès, les protections pour manipule
 
 Les 51 premières versions sont `draft` selon S7-01. Leurs expériences et cibles conservent leurs statuts S6 et S4. Une évaluation compte un critère et exige une réponse complète par soumission. Le modèle autorise des soumissions successives jusqu'à la borne technique de 99 déjà prévue par S7. Une aide préparée autorise l'observation `help`. Le feedback reste une référence S6 et aucun barème n'est déclaré.
 
-Le branchement du renderer et du journal, la qualification des réessais, des aides et du pont historique restent à livrer avec leurs preuves d'exécution. La revue humaine de ces définitions et l'ensemble des conditions S6/S7 de publication restent applicables. Les cas du cercle, des jeux et des labs sont hors de ce premier lot de données JSON.
+La recette locale charge les dix exercices de Fractions depuis leur contenu et leurs révisions S6/S7 exactes. Le test Chromium vérifie les réponses et réessais, les aides, le déblocage des quatre étapes de défi et l'attribution des dix étoiles V0. Il vérifie aussi que la saisie brute reste absente du journal, des messages et du stockage. Le branchement de recette ne publie aucune définition. La qualification du corpus, le déploiement privé et la revue humaine restent à faire. Les cas du cercle, des jeux et des labs suivent leurs propres parcours de recette.
 
 ## Vérification
 
 ```sh
 node scripts/preparer-evaluations-pilote-s7.mjs --check
 npm run check:evaluations
+node --test tests/e2e/gabarit-recette-s7.test.mjs
 ```
 
 Le script de préparation lit les révisions S4 du commit courant et les unités du relevé JSON. Il vérifie les ancres, les méthodes, les références et les cinq affectations ouvertes. `--write` peut créer les fichiers initiaux manquants et refuse tout écrasement. Une évolution d'une définition ou de sa source suit ensuite le cycle et le versionnement S7.

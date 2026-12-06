@@ -1,7 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { navigateur, ouvrir, racine, servir } from "./outils.mjs";
-import { preparerRecetteGabaritS7 } from "../s7-recette.mjs";
+import { preparerRecetteFicheS7, preparerRecetteGabaritS7 } from "../s7-recette.mjs";
 import { schemasEvaluation } from "../evaluation-fixtures.mjs";
 
 let nav, serveur, sources;
@@ -15,16 +15,16 @@ after(async () => { await nav?.close(); await serveur?.fermer(); });
 const id = "recette-s7";
 const cle = `kermiclab:${id}:etoiles`;
 const saisie = "SAISIE_PRIVEE_SYNTHETIQUE";
-const parent = `<!doctype html><meta charset="utf-8"><script>
+const htmlParent = idModule => `<!doctype html><meta charset="utf-8"><script>
 window.messages = [];
 window.addEventListener("message", e => {
   if (e.origin !== location.origin || e.source !== document.querySelector("iframe")?.contentWindow) return;
   window.messages.push(e.data);
   if (e.data.type === "kermiclab:evenements:pret") {
-    e.source.postMessage({ type: "kermiclab:evenements:ecouter", v: 1, notion: "recette-s7" }, location.origin);
+    e.source.postMessage({ type: "kermiclab:evenements:ecouter", v: 1, notion: ${JSON.stringify(idModule)} }, location.origin);
   }
   if (e.data.type === "kermiclab:trophees:pret") {
-    e.source.postMessage({ type: "kermiclab:trophees:charger", module: "recette-s7", etat: null }, location.origin);
+    e.source.postMessage({ type: "kermiclab:trophees:charger", module: ${JSON.stringify(idModule)}, etat: null }, location.origin);
   }
 });
 </script><iframe title="Exercices" src="/__s7-exercices" style="width:100%;height:800px"></iframe>`;
@@ -37,7 +37,7 @@ async function exercerGabarit(avecPont) {
     await contexte.addInitScript(cle => {
       if (localStorage.getItem(cle) === null) localStorage.setItem(cle, '["app-3"]');
     }, cle);
-    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: parent }));
+    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent(id) }));
     await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: avecPont ? sources.recette : sources.publicV0 }));
     await page.route("**/__s7-validateur.js", r => r.fulfill({ contentType: "application/javascript", body: sources.validateur }));
     await page.goto(`${serveur.url}/__s7-parent`);
@@ -127,4 +127,69 @@ test("recette S7 : QCM et nombre du vrai gabarit, traces exactes et parité V0",
   assert.deepEqual(a[3].diagnostic.matches, ["choice-0"]);
   assert.equal(nombre.events[2].reason, "ambiguous-evidence");
   assert.deepEqual(nombre.events[5].diagnostic.matches, ["fraction-not-reduced"]);
+});
+
+test("recette S7 : les dix exercices de Fractions résolvent leurs révisions et conservent le parcours V0", async () => {
+  const { recette, validateur, liaisons } = await preparerRecetteFicheS7(serveur.url, "fractions");
+  assert.equal(liaisons.length, 10);
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null });
+  try {
+    const requetes = [];
+    page.on("request", r => requetes.push([r.method(), r.url()]));
+    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent("fractions") }));
+    await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: recette }));
+    await page.route("**/__s7-validateur.js", r => r.fulfill({ contentType: "application/javascript", body: validateur }));
+    await page.goto(`${serveur.url}/__s7-parent`);
+    const cadre = page.frameLocator("iframe");
+    const pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
+    await pageExercice.waitForFunction(() => Boolean(window.recetteS7));
+    const carte = idExercice => cadre.locator(`[data-exercice="${idExercice}"]`);
+    const nombre = async (idExercice, reponse) => {
+      const champ = carte(idExercice).getByRole("textbox");
+      await champ.fill(reponse);
+      await champ.press("Enter");
+    };
+    const choix = (idExercice, reponse) => carte(idExercice).getByRole("button", { name: reponse, exact: true }).click();
+    await cadre.locator("#onglet-application").click();
+    await carte("app-1").getByRole("button", { name: "Un indice ?" }).click();
+    await nombre("app-1", saisie);
+    await nombre("app-1", "6/8");
+    assert.match(await carte("app-1").locator(".retour").textContent(), /encore simplifiée/);
+    await nombre("app-1", "3/4");
+    await nombre("app-2", "0,75");
+    await choix("app-3", "3/5");
+    await choix("app-3", "2/3");
+    await nombre("app-4", "15");
+    await nombre("app-5", "3/2");
+    await choix("app-6", "Non");
+    await cadre.locator("#onglet-mise-en-situation").click();
+    assert.equal(await carte("defi-2").isVisible(), false);
+    await nombre("defi-1", "5/8");
+    await nombre("defi-2", "3/8");
+    await nombre("defi-3", "3");
+    await nombre("defi-4", "4,5");
+    assert.equal(await cadre.locator("#etoiles").textContent(), "★ 10 / 10");
+    await page.waitForFunction(() => window.messages.some(m => m.evenement === "termine"));
+
+    const journaux = await pageExercice.evaluate(() => window.recetteS7.relever());
+    assert.equal(journaux.length, 10);
+    assert.deepEqual(journaux.map(journal => journal.attempt.definition), liaisons.map(({ definition: { id, version } }) => ({ id, version })));
+    assert.deepEqual(journaux.map(journal => journal.attempt.experience), liaisons.map(({ definition }) => definition.experience));
+    for (const [i, journal] of journaux.entries()) {
+      assert.equal(schemasEvaluation.get("journal")(journal), true);
+      const decisions = journal.events.filter(e => e.recordType === "decision");
+      assert.deepEqual(decisions.map(e => e.outcome), i === 0 ? ["indeterminate", "failure", "success"] :
+        i === 2 ? ["failure", "success"] : ["success"]);
+      assert.ok(decisions.every(e => e.state === "confirmed" && e.replayability === "input-not-retained"));
+      assert.equal(journal.events.at(-1).reason, "completed");
+    }
+    assert.ok(journaux[0].events.some(e => e.kind === "help" && e.helpRank === 1));
+    assert.ok(journaux[0].events.some(e => e.diagnostic?.matches.includes("fraction-not-reduced")));
+    const etatV0 = await page.evaluate(() => ({ messages: window.messages, local: Object.entries(localStorage) }));
+    assert.deepEqual(etatV0.messages.filter(m => m.evenement === "reponse" && m.correct).map(m => m.exercice),
+      liaisons.map(liaison => liaison.legacyEventId));
+    assert.ok(!JSON.stringify({ journaux, etatV0 }).includes(saisie));
+    assert.ok(requetes.every(([methode, url]) => methode === "GET" && new URL(url).origin === serveur.url));
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
 });
