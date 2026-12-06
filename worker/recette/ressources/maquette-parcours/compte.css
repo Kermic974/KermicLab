@@ -1,0 +1,68 @@
+.account-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+.account-nav a{min-height:44px}
+.account-panel{scroll-margin-top:7rem}
+.account-panel:target{outline:2px solid #30608e;outline-offset:3px}
+.account-prefs{border-top:1px solid #d5e0ef;margin-top:.85rem;padding-top:.85rem;display:grid;gap:.52rem}
+.account-prefs label{font-weight:750;color:#25496f}
+.account-prefs select{font:inherit;width:min(100%,17rem);min-height:44px;padding:.43rem .62rem;color:#203956;background:#f4f8fc;border:1px solid #849fbb;border-radius:.5rem}
+.account-prefs p,.account-data dd{margin:0}
+.account-data{display:grid;gap:.55rem;margin:.75rem 0}
+.account-data div{display:grid;gap:.15rem;padding:.57rem .72rem;border-radius:.6rem;background:#eef5fc;color:#243f59}
+.account-data dt{font-weight:780}.account-data dd{color:#405a6b}
+.account-panel :focus-visible,.account-nav :focus-visible{outline:3px solid #215e82;outline-offset:3px}
+/* Dashboard Mon compte */
+body[data-module=compte] .account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.8rem}
+body[data-module=compte] :is(.account-grid,.account-panel,.account-lia){min-width:0;max-width:100%}
+body[data-module=compte] .account-panel{border-color:#c5d8e9;box-shadow:none;padding:clamp(.65rem,2.1vw,1.05rem);overflow-wrap:anywhere}
+body[data-module=compte] .account-panel p{margin-block:.35rem .65rem}
+.account-card-head,.account-lia-heading{display:flex;align-items:center;gap:.65rem}
+.account-card-head{margin-bottom:.55rem}
+.account-card-icon{display:grid;place-items:center;flex:none;width:2.55rem;height:2.55rem;border-radius:.72rem;background:#e6f2fd;color:#1c5481}
+#preferences .account-card-icon{background:#e8f4e3;color:#305d2e}
+#offre-compte .account-card-icon{background:#f9edda;color:#6b461c}
+#donnees-compte .account-card-icon{background:#f1eafb;color:#5a387d}
+.account-card-head h2,.account-lia h2{margin:.05rem 0;font-size:clamp(1.25rem,2.5vw,1.65rem);line-height:1.13}
+body[data-module=compte] .account-tag{margin:0;color:#315b7e;letter-spacing:.085em;text-transform:uppercase;font-size:.74rem;font-weight:840}
+.account-id{border:1px solid #d5e4ef;border-radius:.7rem;background:#f3f8fe;padding:.6rem .75rem;margin:.5rem 0}
+.account-id p:last-child{margin-bottom:0}
+.account-id strong,.account-id span{display:block}
+.account-pill,.account-offer-label{display:inline-block;padding:.22rem .5rem;border-radius:.5rem;background:#e4effa;color:#173c60;font-weight:750}
+.account-quotas{margin:.55rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.35rem}
+.account-quotas div{display:flex;flex-direction:column-reverse;justify-content:center;min-height:4rem;padding:.38rem .5rem;border:1px solid #ccddeb;background:#f4f9fe;border-radius:.56rem}
+.account-quotas dt{font-size:.87em;color:#274d6b;font-weight:720}
+.account-quotas dt span{display:block;color:#35546d;font-weight:550}
+.account-quotas dd{margin:0;color:#123652;font-weight:850;font-size:1.21em;font-variant-numeric:tabular-nums}
+.account-offer-detail{margin:.6rem 0}.account-offer-detail summary{cursor:pointer;font-weight:720}
+.account-lia{padding:clamp(.7rem,2.5vw,1.22rem);border:1px solid #aac9e0;background:linear-gradient(125deg,#ddebfb,#f2faff 63%);border-radius:1rem;margin:0 0 .85rem;color:#153752;scroll-margin-top:6rem}
+.account-lia-heading img{flex:none;display:block;max-width:72px;width:clamp(46px,8vw,72px);height:auto;padding:.22rem;border-radius:.9rem;background:#f6fcff;border:1px solid #b2d1e5}
+.account-lia-heading p:last-child{margin:.3rem 0 .45rem}
+.account-lia-topics{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+.account-lia-topics .secondary{min-height:44px;white-space:normal;text-align:left}
+.account-lia-topics .secondary[aria-pressed=true]{background:#184e7b;color:#fff;border-color:#184e7b}
+.account-lia-answer{margin-top:.62rem;padding:.65rem .75rem;border-radius:.65rem;background:white;border:1px solid #bed4e6}
+.account-lia-answer p{margin:.22rem 0 .5rem}
+.account-lia-answer .mini{margin:.46rem 0 0;color:#284f6d}
+body[data-module=compte] :is(.account-panel,.account-lia,.account-nav) :is(button,a,select,summary):focus-visible{outline:3px solid #185686;outline-offset:3px}
+body[data-module=compte] :is(.account-panel,.account-lia) .actions{gap:.42rem;flex-wrap:wrap}
+body[data-module=compte] :is(.account-panel,.account-lia) :is(.primary,.secondary){white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){body[data-module=compte] .account-grid{grid-template-columns:minmax(0,1fr)}}
+.account-mix{margin:.65rem 0;border:1px solid #b7d0e7;border-radius:.72rem;background:#edf6ff;padding:.65rem .75rem;color:#153a58}
+.account-mix-meters{padding:0;list-style:none;margin:.45rem 0;display:grid;gap:.32rem}
+.account-mix-meters li{display:flex;align-items:center;justify-content:space-between;gap:.4rem;border:1px solid #c9daea;background:#fff;border-radius:.52rem;padding:.38rem .48rem}
+.account-mix-meters small{display:block;color:#365772}
+
+/* Mon Compte : pile droite, compteurs connectés sous la confidentialité. */
+.account-detail-stack{min-width:0;display:grid;gap:.8rem}
+#consommation-compte .account-card-icon{background:#dff3ee;color:#17614f}
+.quota-usage-period{display:grid;gap:.12rem;color:#284a5c}
+.quota-usage-period strong{text-transform:capitalize}
+.quota-usage-period span,.quota-usage-item small{font-size:.875em;color:#3a596b}
+.quota-usage-list{list-style:none;padding:0;margin:.65rem 0;display:grid;gap:.5rem}
+.quota-usage-item{padding:.68rem .75rem;border-radius:.72rem;background:#f0f8f6;border:1px solid #c3ded5}
+.quota-usage-item.quota-usage-empty{background:#fff5ee;border-color:#e9c9b5}
+.quota-usage-label,.quota-usage-numbers{display:flex;justify-content:space-between;align-items:flex-start;gap:.36rem .7rem;flex-wrap:wrap}
+.quota-usage-label small{display:block}
+.quota-usage-state{font-size:.8rem;color:#185845;background:#e1f1eb;border-radius:999px;padding:.18rem .55rem;font-weight:750}
+.quota-usage-empty .quota-usage-state{color:#7b361f;background:#fae3d5}
+.quota-usage-item progress{width:100%;height:.65rem;margin:.5rem 0;display:block;accent-color:#147b65}
+.quota-usage-numbers{font-size:.9em;font-variant-numeric:tabular-nums}

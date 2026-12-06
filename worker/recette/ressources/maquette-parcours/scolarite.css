@@ -1,0 +1,14 @@
+.school-panel{padding:clamp(.85rem,2.4vw,1.35rem);min-width:0;margin:0 0 .85rem;color:#203a56;scroll-margin-top:6rem}
+.school-panel h2{margin:.16rem 0 .38rem;letter-spacing:-.03em}.school-panel h4{margin:.55rem 0 .12rem}
+.school-panel p{color:#405a6b;margin:.35rem 0 .65rem}
+.school-person,.school-detail{border:1px solid #cedbeb;background:#f7fbff;border-radius:.68rem;margin:.5rem 0;padding:.6rem .7rem}
+.school-person>summary,.school-detail>summary{cursor:pointer;min-height:44px;padding:.4rem;line-height:1.55;color:#26496b}
+.school-person summary span{margin-left:.5rem;color:#405c75}
+.school-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .85rem}
+.school-stats,.school-rows{padding:0;list-style:none;overflow-wrap:anywhere}
+.school-stats{display:flex;flex-wrap:wrap;gap:.45rem}
+.school-stats li{padding:.37rem .62rem;background:#e8f3fa;color:#21496b;border-radius:.45rem}
+.school-rows li{display:flex;flex-direction:column;border-top:1px solid #dfe7ef;padding:.42rem .25rem}
+.school-rows span{color:#40566c}
+.school-panel :focus-visible{outline:3px solid #1d5e83;outline-offset:3px}
+@media(max-width:680px){.school-grid{grid-template-columns:1fr}.school-person summary span{display:block;margin-left:1rem}}

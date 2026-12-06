@@ -1,0 +1,6 @@
+/* The demo controls are utility controls, not part of the title or its layout. */
+.module-preview-options{box-sizing:border-box;max-width:min(100%,29rem);margin:.35rem 0 .65rem;color:#39566e;min-width:0}
+.module-preview-options summary{display:list-item;cursor:pointer;width:max-content;max-width:100%;padding:.46rem .38rem;min-height:44px;font-size:.81rem;font-weight:650}
+.module-preview-options .module-context{margin:.12rem 0 .36rem;border:1px solid #d5e0ed;background:#f8fbff;padding:.65rem;overflow-wrap:anywhere;max-width:100%}
+.module-preview-options:has(.module-context[hidden]),.module-preview-options:has(#module-role:disabled),.discussion-session .module-context:has(#module-role:disabled){display:none}
+.module-preview-options summary:focus-visible,.discussion-session summary:focus-visible{outline:2px solid #2658a8;outline-offset:3px}

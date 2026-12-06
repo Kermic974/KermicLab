@@ -1,0 +1,55 @@
+.finance-preview{margin:1rem 0;scroll-margin-top:6rem}
+.finance-preview h2,.finance-preview h3{margin:.35rem 0}
+.finance-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.6rem;list-style:none;padding:0}
+.finance-offers li{border:1px solid #b5cce0;border-radius:.75rem;background:#eff7fd;color:#183852;padding:.75rem;min-width:0}
+.finance-offers p{margin:.25rem 0;color:#183852}
+.finance-price{font-size:clamp(1.2rem,2.4vw,1.8rem);font-weight:850;font-variant-numeric:tabular-nums}
+.finance-preview summary{width:fit-content;cursor:pointer;font-weight:750}
+.finance-preview summary:focus-visible{outline:3px solid #175286;outline-offset:3px}
+.finance-preview .demo-badge{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+body[data-module=compte] .personal-next,
+body[data-module=compte] .personal-next :is(ul,li,a){min-inline-size:0;max-inline-size:100%}
+body[data-module=compte] .personal-next a{white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+body[data-module=compte] .personal-next a svg{position:static;width:2.55rem;height:2.55rem;max-width:100%;display:block}
+body[data-module=compte] .personal-next{display:block}
+.finance-preview [hidden]{display:none!important}
+.finance-head p{margin-block:.35rem .85rem}
+.finance-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.45rem 1rem;margin-block:.6rem 1rem}
+.finance-preview fieldset{margin:0;padding:.6rem;min-width:0;border:1px solid #b5cce0;border-radius:.75rem}
+.finance-preview legend{padding-inline:.25rem;font-weight:800}
+.finance-cycle{display:flex;flex-wrap:wrap;gap:.4rem}
+.finance-cycle label{display:flex;align-items:center;gap:.42rem;padding:.47rem;min-height:44px;background:#eff7fd;border:1px solid #b5cce0;border-radius:.6rem;cursor:pointer}
+.finance-cycle label:has(input:checked){outline:2px solid #2c5e87;outline-offset:-2px;background:#e2f0fb}
+.finance-cycle small{display:block;color:#264c6d}
+.finance-tax,.finance-desc,.finance-saving{font-size:.87em;color:#385874}
+.finance-choice{border:0!important;padding:0!important}
+.finance-choice .finance-offers{margin:.5rem 0 1rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.finance-plan{display:flex;align-items:start;gap:.36rem;border:1px solid #afc8dd;border-radius:.8rem;background:#f3f9ff;padding:.7rem;cursor:pointer;color:#153a58;overflow-wrap:anywhere;min-width:0}
+.finance-plan input{flex:none;margin:.27rem 0;accent-color:#1e5c92}
+.finance-plan:has(input:checked){outline:2px solid #1e5c92;outline-offset:-2px;background:#e3f2ff}
+.finance-plan:focus-within{box-shadow:0 0 0 3px #82abc8}
+.finance-plan-name,.finance-feature,.finance-desc,.finance-saving{display:block}
+.finance-plan-name{font-size:1.04em}
+.finance-feature{font-size:.87em;font-weight:800;margin-top:.25rem}
+.finance-saving{margin-top:.25rem;font-weight:720}
+.finance-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem}
+.finance-summary,.finance-school,.finance-gate{border:1px solid #b5cce0;border-radius:.8rem;background:#f4f9fd;color:#183852;padding:clamp(.65rem,2vw,1.05rem)}
+.finance-preview dl{margin:.35rem 0}.finance-preview dl div{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem;padding:.3rem 0}.finance-preview dd{margin:0;white-space:nowrap;font-weight:750}
+.finance-grand-total{border-top:1px solid #91afc3;font-size:1.1em;font-weight:850}
+.finance-counter{display:flex;align-items:end;gap:.52rem;flex-wrap:wrap;margin:.45rem 0}
+.finance-counter label{min-width:0}.finance-counter input,.finance-school textarea{display:block;max-width:100%;margin-top:.22rem;padding:.5rem;border:1px solid #759ab6;border-radius:.45rem;background:white;color:#183852;min-height:44px;font:inherit}
+.finance-counter input{width:7rem}
+.finance-preview button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.finance-school{margin:1rem 0}.finance-school textarea{width:100%;margin-bottom:.55rem}.finance-school details{margin-top:.4rem}
+.finance-gate{background:#e8f7ed;color:#153e2e;border-color:#85b397;scroll-margin-top:6rem}
+.finance-gate header{display:flex;align-items:center;gap:.55rem}.finance-gate header p{margin:.2rem 0}
+.finance-marker{align-self:start;display:grid;place-items:center;flex:none;width:2.1rem;height:2.1rem;border-radius:.65rem;background:#1f603f;color:#fff;font-weight:850}
+.finance-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+@media(max-width:710px){.finance-choice .finance-offers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:490px){.finance-choice .finance-offers{grid-template-columns:1fr}}
+.finance-current{padding:.75rem 1rem;margin:.5rem 0 1rem;border:1px solid #afc8dd;border-radius:.75rem;background:#edf6ff;color:#173850}
+.finance-current p,.finance-gate [data-finance-delta] p{margin-block:.3rem}
+.finance-plan-quota{display:block;color:#194e7b;font-weight:800;margin-top:.3rem}
+.finance-quotas{margin:.45rem 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.32rem}
+.finance-quotas li,.finance-no-ia{margin:0;border:1px solid #afc8dd;border-radius:.5rem;padding:.28rem .48rem;color:#153a58;background:#f4f9fe}
+.finance-gate [data-finance-change]{margin-top:.7rem;border-top:1px solid #97c5ad;padding-top:.45rem}

@@ -1,0 +1,2789 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-wJtFz5B7MlVNnnBFeXfk1fTtTYfMdi/Fz19SublDQMg=' 'sha256-M6D3UFKVfphNWyGjVYrzXoSnzag6hPYyDi4M2c+ohH8=' 'sha256-bhQRtKFzC0LK0BqAa12Mtnlz2q69f8Ofj3LlGK6tn9U=' 'sha256-bI6ylqdcNCDrNR8ObZcQmXk34T/s6nt4z08OXTgygAU=' 'sha256-A6JCZManjxtAnAM/+w40pGpnLlvguEsVSBQ1XkYOoQw=' 'sha256-pJL1XPUhoHnRSazFlVlUSqJVNT5nGXPiqpYL10ZP0i8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Échecs – Kermiclab</title>
+<script type="application/json" id="kermiclab-meta">{"id":"echecs","titre":"Échecs","sujet":"jeux/echecs","version":"1.1.1","date":"2026-11-18","langue":"fr","onglets":["explication","application","academie","mise-en-situation","self-test"],"allowedParentOrigins":["https://__HOTE_RECETTE__"]}</script>
+<script type="application/json" id="enigmes-echecs">
+[
+  { "titre": "Le mat du couloir", "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+    "indice": "Le roi noir est enfermé derrière ses propres pions. Quelle pièce blanche peut l'attaquer sur sa rangée ?",
+    "explication": "Ta8 : la tour attaque toute la 8e rangée. Le roi ne peut ni avancer (ses pions le bloquent) ni glisser sur le côté. Échec et mat !" },
+  { "titre": "Le coup du berger", "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "indice": "Regarde le pion f7 : il n'est défendu que par le roi. Qui l'attaque déjà deux fois ?",
+    "explication": "Dxf7 : la dame prend le pion f7, protégée par le fou c4. Le roi ne peut pas la reprendre et n'a aucune case libre. Échec et mat !" },
+  { "titre": "Le roi et la dame", "fen": "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
+    "indice": "Le roi blanc surveille déjà g7 et h7. Il ne manque qu'une attaque sur la 8e rangée.",
+    "explication": "Db8 : la dame attaque toute la 8e rangée, et le roi blanc garde g7 et h7. Le roi noir n'a plus aucune case. Échec et mat !" },
+  { "titre": "Le mat étouffé", "fen": "6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1",
+    "indice": "Le roi noir est entouré de ses propres pièces. Quelle pièce peut sauter par-dessus les autres ?",
+    "explication": "Cf7 : le cavalier saute et donne échec. Le roi est « étouffé » par sa tour et ses pions : il ne peut pas bouger. Échec et mat !" }
+]
+</script>
+<script type="application/json" id="parcours-echecs">
+{
+ "themes": {
+  "bases": "Les bases",
+  "mats": "Les mats",
+  "tactique": "La tactique",
+  "ouverture": "L'ouverture",
+  "milieu": "Le milieu de partie",
+  "finales": "Les finales"
+ },
+ "grades": [
+  {
+   "id": "pion",
+   "nom": "Pion",
+   "embleme": "p",
+   "sousTitre": "Je découvre le jeu",
+   "lecons": [
+    {
+     "id": "valeurs",
+     "titre": "La valeur des pièces",
+     "theme": "bases",
+     "texte": "Toutes les pièces ne se valent pas. Pour savoir si un échange est bon, on compte des points : on ne donne pas une tour pour un pion !",
+     "retenir": "Pion 1, cavalier 3, fou 3, tour 5, dame 9. Le roi n'a pas de prix : le perdre, c'est perdre la partie.",
+     "exercices": [
+      {
+       "type": "qcm",
+       "question": "Combien de points vaut une tour ?",
+       "choix": [
+        "1",
+        "3",
+        "5",
+        "9"
+       ],
+       "bonne": 2,
+       "explication": "Une tour vaut 5 points : presque deux cavaliers."
+      },
+      {
+       "type": "coup",
+       "fen": "3q2k1/8/8/8/3R3n/8/8/6K1 w - - 0 1",
+       "consigne": "Ta tour peut prendre deux pièces. Prends celle qui vaut le plus de points.",
+       "etapes": [
+        {
+         "accepte": [
+          "d4d8"
+         ]
+        }
+       ],
+       "indice": "La dame vaut 9 points, le cavalier seulement 3.",
+       "explication": "Txd8+ : tu gagnes la dame (9 points) au lieu du cavalier (3 points).",
+       "pieges": {
+        "d4h4": "Txh4 gagne un cavalier (3 points)… mais la dame en vaut 9 !"
+       }
+      }
+     ]
+    },
+    {
+     "id": "parer-echec",
+     "titre": "Parer un échec",
+     "theme": "bases",
+     "texte": "Quand ton roi est attaqué, tu dois réagir tout de suite. Il existe trois façons de s'en sortir.",
+     "retenir": "Contre un échec : déplace le roi, prends la pièce qui attaque, ou mets une pièce entre les deux.",
+     "exercices": [
+      {
+       "type": "qcm",
+       "question": "Laquelle de ces réponses NE pare PAS un échec ?",
+       "choix": [
+        "Déplacer le roi",
+        "Prendre la pièce qui attaque",
+        "Attaquer la dame adverse",
+        "Placer une pièce entre l'attaquant et le roi"
+       ],
+       "bonne": 2,
+       "explication": "Attaquer ailleurs ne protège pas le roi : il faut d'abord régler l'échec."
+      },
+      {
+       "type": "coup",
+       "fen": "4k3/8/8/8/8/8/4q3/4K3 w - - 0 1",
+       "consigne": "Ton roi est en échec. La dame noire n'est pas protégée : sauve ton roi !",
+       "etapes": [
+        {
+         "accepte": [
+          "e1e2"
+         ]
+        }
+       ],
+       "indice": "Toutes les cases autour de ton roi sont attaquées… sauf celle de la dame elle-même.",
+       "explication": "Rxe2 : le roi prend la dame, qui n'était défendue par personne."
+      },
+      {
+       "type": "coup",
+       "fen": "6k1/8/8/8/8/8/4BPPP/r5K1 w - - 0 1",
+       "consigne": "La tour noire fait échec sur la première rangée et ton roi ne peut pas bouger. Place une pièce entre les deux, sur une case protégée.",
+       "etapes": [
+        {
+         "accepte": [
+          "e2f1"
+         ]
+        }
+       ],
+       "indice": "Ton fou e2 peut reculer d'une case, sur une case que ton roi protège.",
+       "explication": "Ff1 : le fou bloque la ligne, et ton roi le protège. Si la tour le prend, ton roi reprend la tour !",
+       "pieges": {
+        "e2d1": "Fd1 bloque bien la ligne… mais rien ne le protège : Txd1 serait échec et mat ! Choisis une case que ton roi défend."
+       }
+      }
+     ]
+    },
+    {
+     "id": "roque",
+     "titre": "Le roque",
+     "theme": "bases",
+     "texte": "Au milieu, le roi est en danger. Le roque le met à l'abri derrière ses pions et fait entrer la tour dans le jeu, en un seul coup.",
+     "retenir": "Roque tôt, en général du petit côté : roi en sécurité, tour activée.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "r3k2r/ppppqppp/2n1bn2/4p3/4P3/2N1BN2/PPPPQPPP/R3K2R w KQkq - 0 1",
+       "consigne": "Fais le petit roque : touche ton roi, puis la case g1.",
+       "etapes": [
+        {
+         "accepte": [
+          "e1g1"
+         ]
+        }
+       ],
+       "indice": "Le roi va de deux cases vers la tour h1.",
+       "explication": "O-O : le roi est caché derrière les pions f2, g2, h2 et la tour arrive en f1."
+      },
+      {
+       "type": "qcm",
+       "question": "Dans quel cas le roque est-il interdit ?",
+       "choix": [
+        "Quand le roi est en échec",
+        "Quand une tour adverse est sur l'échiquier",
+        "Après le dixième coup",
+        "Quand la dame a déjà bougé"
+       ],
+       "bonne": 0,
+       "explication": "On ne roque pas pour sortir d'un échec. Il faut aussi que le roi et la tour n'aient jamais bougé."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cavalier",
+   "nom": "Cavalier",
+   "embleme": "n",
+   "sousTitre": "Je sais faire mat",
+   "lecons": [
+    {
+     "id": "mat-couloir",
+     "titre": "Le mat du couloir",
+     "theme": "mats",
+     "texte": "Un roi bien abrité derrière ses pions peut se retrouver… enfermé ! Une tour ou une dame sur sa rangée suffit alors à le mater.",
+     "retenir": "Un roi bloqué par ses propres pions craint le mat du couloir. Pense à lui ouvrir une fenêtre (un pion avancé).",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1",
+       "consigne": "Les Blancs font mat en un coup.",
+       "etapes": [
+        {
+         "but": "mat"
+        }
+       ],
+       "indice": "Le roi noir ne peut pas avancer : attaque toute sa rangée.",
+       "explication": "Td8# : la tour attaque la 8e rangée, les pions empêchent le roi de fuir."
+      },
+      {
+       "type": "qcm",
+       "question": "Comment éviter de subir un mat du couloir ?",
+       "choix": [
+        "Garder tous ses pions devant le roi",
+        "Avancer un pion devant le roi pour lui ouvrir une case",
+        "Mettre le roi au centre",
+        "Échanger sa dame"
+       ],
+       "bonne": 1,
+       "explication": "Un pion avancé (h3 ou g3 par exemple) donne au roi une case de fuite : on l'appelle une « fenêtre »."
+      }
+     ]
+    },
+    {
+     "id": "mat-dame",
+     "titre": "Mater avec la dame",
+     "theme": "mats",
+     "texte": "Avec une dame et ton roi, tu peux toujours mater le roi seul. On repousse le roi adverse sur un bord, puis le roi vient aider la dame.",
+     "retenir": "Dame + roi contre roi : pousse le roi adverse au bord, approche ton roi, puis mate. Attention au pat !",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "k7/8/1K6/8/8/8/7Q/8 w - - 0 1",
+       "consigne": "Ton roi est tout près. Trouve un mat en un coup.",
+       "etapes": [
+        {
+         "but": "mat"
+        }
+       ],
+       "indice": "Le roi blanc garde déjà a7 et b7.",
+       "explication": "Bravo ! La dame attaque le roi, ton roi garde les cases de fuite : échec et mat."
+      },
+      {
+       "type": "qcm",
+       "question": "Le roi noir n'est pas en échec mais ne peut plus bouger, et les Noirs n'ont aucun autre coup. C'est…",
+       "choix": [
+        "Échec et mat : les Blancs gagnent",
+        "Pat : la partie est nulle",
+        "Les Noirs passent leur tour",
+        "Les Blancs rejouent"
+       ],
+       "bonne": 1,
+       "explication": "C'est le pat : partie nulle. Avec une dame, laisse toujours une case au roi adverse tant que tu ne fais pas mat."
+      }
+     ]
+    },
+    {
+     "id": "mat-escalier",
+     "titre": "L'escalier des deux tours",
+     "theme": "mats",
+     "texte": "Deux tours se relaient comme sur un escalier : l'une coupe une rangée, l'autre donne échec sur la suivante. Le roi recule jusqu'au bord.",
+     "retenir": "Deux tours : une tour barre la rangée, l'autre donne échec juste devant. Recommence jusqu'au bord.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "6k1/R7/8/8/8/8/8/1R4K1 w - - 0 1",
+       "consigne": "La tour a7 coupe déjà la 7e rangée. Mate en un coup.",
+       "etapes": [
+        {
+         "but": "mat"
+        }
+       ],
+       "indice": "L'autre tour peut monter jusqu'en haut.",
+       "explication": "Tb8# : la tour b8 donne échec, la tour a7 empêche le roi de reculer."
+      },
+      {
+       "type": "coup",
+       "fen": "6k1/8/8/8/8/8/R7/1R4K1 w - - 0 1",
+       "consigne": "Mat en deux coups ! D'abord, coupe la 7e rangée avec une tour.",
+       "etapes": [
+        {
+         "accepte": [
+          "a2a7",
+          "b1b7"
+         ],
+         "reponse": "g8h8"
+        },
+        {
+         "but": "mat"
+        }
+       ],
+       "indice": "Une tour monte sur la 7e rangée, l'autre finira le travail sur la 8e.",
+       "explication": "La première tour barre la 7e rangée, la seconde donne mat sur la 8e : c'est l'escalier !"
+      }
+     ]
+    },
+    {
+     "id": "berger",
+     "titre": "Se défendre du coup du berger",
+     "theme": "mats",
+     "texte": "Le coup du berger vise le pion f7 (ou f2), défendu seulement par le roi au début. Dame et fou l'attaquent ensemble.",
+     "retenir": "Au début, f7 et f2 sont les points faibles. Défends-les, et ne laisse pas la dame et le fou adverses viser le même pion.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+       "consigne": "Les Blancs menacent Dxf7#. Tu joues les Noirs : protège-toi !",
+       "etapes": [
+        {
+         "accepte": [
+          "g7g6",
+          "d8e7",
+          "d8f6"
+         ]
+        }
+       ],
+       "indice": "Défends f7 avec la dame, ou chasse la dame blanche avec un pion.",
+       "explication": "Bien joué ! g6 chasse la dame, De7 ou Df6 défend f7. Attention : Cf6 perdrait tout de suite sur Dxf7#.",
+       "pieges": {
+        "g8f6": "Cf6 ?? semble naturel, mais il ne défend pas f7 : Dxf7 serait échec et mat !"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fou",
+   "nom": "Fou",
+   "embleme": "b",
+   "sousTitre": "Je vois la tactique",
+   "lecons": [
+    {
+     "id": "fourchette",
+     "titre": "La fourchette",
+     "theme": "tactique",
+     "texte": "Une fourchette, c'est une pièce qui attaque deux pièces adverses en même temps. L'adversaire ne peut en sauver qu'une.",
+     "retenir": "Fourchette : une pièce attaque deux cibles à la fois. Le cavalier et le pion sont les champions de la fourchette.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+       "consigne": "Ton cavalier peut attaquer le roi et la tour en même temps. Trouve la fourchette !",
+       "etapes": [
+        {
+         "accepte": [
+          "d5c7"
+         ],
+         "reponse": "e8d7"
+        },
+        {
+         "accepte": [
+          "c7a8"
+         ]
+        }
+       ],
+       "indice": "Cherche une case d'où le cavalier touche e8 et a8.",
+       "explication": "Cc7+ attaque le roi et la tour. Le roi doit bouger, et le cavalier prend la tour."
+      },
+      {
+       "type": "coup",
+       "fen": "4k3/8/8/2n1b3/8/2PP4/8/4K3 w - - 0 1",
+       "consigne": "Un simple pion peut faire une fourchette. Attaque le cavalier et le fou en même temps.",
+       "etapes": [
+        {
+         "accepte": [
+          "d3d4"
+         ]
+        }
+       ],
+       "indice": "Un pion prend en diagonale : place-le entre les deux pièces noires.",
+       "explication": "d4 attaque c5 et e5, et le pion c3 le protège. Les Noirs vont perdre une pièce contre un pion."
+      }
+     ]
+    },
+    {
+     "id": "clouage",
+     "titre": "Le clouage",
+     "theme": "tactique",
+     "texte": "Une pièce est clouée quand elle ne peut pas bouger sans exposer une pièce plus importante derrière elle. Clouée devant le roi, elle n'a même pas le droit de bouger.",
+     "retenir": "Une pièce clouée ne défend plus vraiment : attaque ce qu'elle semble protéger.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "4k3/3n4/8/1B2b3/8/8/8/4R1K1 w - - 0 1",
+       "consigne": "Le cavalier d7 semble défendre le fou e5… mais il est cloué par ton fou b5. Profites-en !",
+       "etapes": [
+        {
+         "accepte": [
+          "e1e5"
+         ]
+        }
+       ],
+       "indice": "Ta tour peut prendre le fou : le cavalier pourra-t-il la reprendre ?",
+       "explication": "Txe5+ : le cavalier ne peut pas reprendre, il laisserait son roi en échec. Une pièce gagnée !"
+      },
+      {
+       "type": "qcm",
+       "question": "Une pièce noire est clouée contre son roi par un fou blanc. Que peut-elle faire ?",
+       "choix": [
+        "Bouger librement",
+        "Bouger seulement en restant sur la ligne du fou",
+        "Sauter par-dessus le fou",
+        "Rien : elle est prise"
+       ],
+       "bonne": 1,
+       "explication": "Elle peut seulement glisser le long de la ligne de clouage (ou prendre le fou si elle le peut), sans jamais découvrir son roi."
+      }
+     ]
+    },
+    {
+     "id": "enfilade",
+     "titre": "L'enfilade",
+     "theme": "tactique",
+     "texte": "L'enfilade, c'est un clouage à l'envers : on attaque la pièce la plus précieuse, elle s'écarte, et on prend celle qui était cachée derrière.",
+     "retenir": "Enfilade : attaque le roi ou la dame quand une autre pièce se trouve derrière, sur la même ligne.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1",
+       "consigne": "Le roi et la dame noirs sont sur la même colonne. Donne échec, puis gagne la dame.",
+       "etapes": [
+        {
+         "accepte": [
+          "a1e1"
+         ],
+         "reponse": "e5d4"
+        },
+        {
+         "accepte": [
+          "e1e8"
+         ]
+        }
+       ],
+       "indice": "Ta tour peut attaquer la colonne e.",
+       "explication": "Te1+ : le roi doit quitter la colonne, et la tour prend la dame cachée derrière lui."
+      }
+     ]
+    },
+    {
+     "id": "decouverte",
+     "titre": "L'attaque à la découverte",
+     "theme": "tactique",
+     "texte": "Quand une pièce s'écarte, elle peut découvrir l'attaque d'une autre pièce placée derrière elle. Deux attaques d'un coup !",
+     "retenir": "Attaque à la découverte : la pièce qui bouge attaque une cible, celle qu'elle démasque en attaque une autre.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "q3k3/8/8/8/4B3/8/8/4R1K1 w - - 0 1",
+       "consigne": "Ton fou cache ta tour. Fais-le bouger pour donner échec avec la tour… et gagner gros.",
+       "etapes": [
+        {
+         "accepte": [
+          "e4a8"
+         ]
+        }
+       ],
+       "indice": "Le fou peut prendre quelque chose sur sa diagonale.",
+       "explication": "Fxa8+ : le fou prend la dame et la tour e1 donne échec. Les Noirs ne peuvent pas reprendre."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tour",
+   "nom": "Tour",
+   "embleme": "r",
+   "sousTitre": "Je commence bien mes parties",
+   "lecons": [
+    {
+     "id": "centre",
+     "titre": "Prendre le centre",
+     "theme": "ouverture",
+     "texte": "Les quatre cases du centre (d4, e4, d5, e5) sont les plus importantes : les pièces y contrôlent le plus de cases.",
+     "retenir": "Ouverture, règle n° 1 : occupe ou contrôle le centre avec tes pions (e4, d4).",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+       "consigne": "Premier coup de la partie : avance un pion de deux cases vers le centre.",
+       "etapes": [
+        {
+         "accepte": [
+          "e2e4",
+          "d2d4"
+         ]
+        }
+       ],
+       "indice": "Les pions du centre sont ceux des colonnes d et e.",
+       "explication": "Parfait : ce pion occupe le centre et ouvre le chemin à ta dame et à un fou."
+      },
+      {
+       "type": "qcm",
+       "question": "Quelles sont les cases du centre ?",
+       "choix": [
+        "a1, h1, a8, h8",
+        "d4, e4, d5, e5",
+        "e1, e8, d1, d8",
+        "c3, f3, c6, f6"
+       ],
+       "bonne": 1,
+       "explication": "d4, e4, d5 et e5 : une pièce placée au centre rayonne dans toutes les directions."
+      }
+     ]
+    },
+    {
+     "id": "developper",
+     "titre": "Développer ses pièces",
+     "theme": "ouverture",
+     "texte": "Développer, c'est sortir ses cavaliers et ses fous de la première rangée pour qu'ils participent à la bataille.",
+     "retenir": "Sors les cavaliers avant les fous, vers le centre (Cf3, Cc3). Évite de jouer deux fois la même pièce au début.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+       "consigne": "Développe un cavalier vers le centre.",
+       "etapes": [
+        {
+         "accepte": [
+          "g1f3",
+          "b1c3"
+         ]
+        }
+       ],
+       "indice": "Un cavalier au bord (Ch3, Ca3) est mal placé : vise f3 ou c3.",
+       "explication": "Bien : ton cavalier vise le centre. Cf3 attaque même le pion e5 !"
+      },
+      {
+       "type": "qcm",
+       "question": "Pourquoi éviter de sortir sa dame trop tôt ?",
+       "choix": [
+        "Elle n'a pas le droit de bouger avant le 5e coup",
+        "L'adversaire la chasse en développant ses pièces avec gain de temps",
+        "Elle devient plus faible",
+        "Elle ne peut plus revenir"
+       ],
+       "bonne": 1,
+       "explication": "Chaque pièce adverse qui attaque ta dame se développe, pendant que toi tu perds du temps à la déplacer."
+      }
+     ]
+    },
+    {
+     "id": "roi-abri",
+     "titre": "Mettre son roi à l'abri",
+     "theme": "ouverture",
+     "texte": "Une fois les pièces sorties, le roque met le roi à l'abri. Un roi resté au centre devient une cible quand les colonnes s'ouvrent.",
+     "retenir": "Les trois règles de l'ouverture : centre, développement, roque.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+       "consigne": "Tes pièces du côté roi sont sorties. Quel est le meilleur moyen de mettre ton roi en sécurité ?",
+       "etapes": [
+        {
+         "accepte": [
+          "e1g1"
+         ]
+        }
+       ],
+       "indice": "Un coup spécial déplace le roi ET une tour.",
+       "explication": "O-O : ton roi est à l'abri et ta tour rejoint le centre."
+      },
+      {
+       "type": "qcm",
+       "question": "Quel est le bon ordre de priorités dans l'ouverture ?",
+       "choix": [
+        "Attaquer tout de suite avec la dame",
+        "Centre, développement, roque",
+        "Avancer tous les pions",
+        "Garder toutes ses pièces à la maison"
+       ],
+       "bonne": 1,
+       "explication": "Centre, développement, roque : avec ces trois idées, tu commences bien presque toutes tes parties."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dame",
+   "nom": "Dame",
+   "embleme": "q",
+   "sousTitre": "J'ai un plan",
+   "lecons": [
+    {
+     "id": "compter",
+     "titre": "Compter avant de prendre",
+     "theme": "milieu",
+     "texte": "Avant de prendre une pièce, demande-toi : est-elle défendue ? Si oui, compte qui gagne l'échange.",
+     "retenir": "Avant chaque prise : qui attaque, qui défend ? Prends les pièces non défendues, méfie-toi des cadeaux.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "4k3/8/2p5/3p4/6n1/8/8/3QK3 w - - 0 1",
+       "consigne": "Ta dame peut prendre le pion d5 ou le cavalier g4. Une seule prise est bonne.",
+       "etapes": [
+        {
+         "accepte": [
+          "d1g4"
+         ]
+        }
+       ],
+       "indice": "Le pion d5 est protégé par le pion c6. Et le cavalier ?",
+       "explication": "Dxg4 : le cavalier n'était pas défendu. Dxd5 aurait perdu la dame après cxd5 !",
+       "pieges": {
+        "d1d5": "Dxd5 ?? Le pion c6 reprendrait ta dame : tu donnerais 9 points pour en gagner 1."
+       }
+      },
+      {
+       "type": "qcm",
+       "question": "Ton fou peut prendre un pion défendu par un autre pion. Bonne idée ?",
+       "choix": [
+        "Oui, un pion c'est toujours bon à prendre",
+        "Non : tu donnes 3 points pour 1",
+        "Oui, si c'est le premier coup",
+        "Ça ne change rien"
+       ],
+       "bonne": 1,
+       "explication": "Le pion te reprend le fou : tu perds 3 points pour en gagner 1."
+      }
+     ]
+    },
+    {
+     "id": "colonne-ouverte",
+     "titre": "La tour sur la colonne ouverte",
+     "theme": "milieu",
+     "texte": "Une colonne ouverte n'a plus aucun pion. C'est l'autoroute des tours : de là, elles peuvent pénétrer chez l'adversaire.",
+     "retenir": "Place tes tours sur les colonnes ouvertes : elles y sont actives et visent la 7e rangée adverse.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "r4rk1/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1",
+       "consigne": "Les colonnes d et e sont ouvertes. Place une de tes tours sur l'une d'elles.",
+       "etapes": [
+        {
+         "accepte": [
+          "a1d1",
+          "a1e1",
+          "f1d1",
+          "f1e1"
+         ]
+        }
+       ],
+       "indice": "Une tour glisse sur la première rangée jusqu'en d1 ou e1.",
+       "explication": "Bravo : ta tour contrôle la colonne ouverte avant celle de l'adversaire."
+      },
+      {
+       "type": "qcm",
+       "question": "Qu'est-ce qu'une pièce « active » ?",
+       "choix": [
+        "Une pièce qui a déjà bougé",
+        "Une pièce qui contrôle beaucoup de cases utiles",
+        "Une pièce protégée",
+        "Une pièce sur sa case de départ"
+       ],
+       "bonne": 1,
+       "explication": "Une pièce active touche beaucoup de cases importantes. Améliore toujours ta pièce la moins active."
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "titre": "Faire un plan",
+     "theme": "milieu",
+     "texte": "Quand il n'y a rien à prendre ni à attaquer, on cherche un plan : améliorer sa plus mauvaise pièce, attaquer un point faible, avancer là où on est plus fort.",
+     "retenir": "À chaque coup : 1) Que menace l'adversaire ? 2) Puis-je gagner quelque chose ? 3) Sinon, améliore ta plus mauvaise pièce.",
+     "exercices": [
+      {
+       "type": "qcm",
+       "question": "Ton adversaire vient de jouer. Quelle est la première question à te poser ?",
+       "choix": [
+        "Quelle pièce vais-je déplacer ?",
+        "Que menace son dernier coup ?",
+        "Combien de temps me reste-t-il ?",
+        "Puis-je roquer ?"
+       ],
+       "bonne": 1,
+       "explication": "Toujours regarder d'abord la menace adverse : c'est comme ça qu'on évite les mauvaises surprises."
+      },
+      {
+       "type": "qcm",
+       "question": "Il n'y a ni prise ni menace. Que faire ?",
+       "choix": [
+        "Avancer un pion au hasard",
+        "Améliorer ta pièce la moins active",
+        "Déplacer le roi",
+        "Proposer nulle"
+       ],
+       "bonne": 1,
+       "explication": "Un cavalier au bord, un fou bloqué par ses pions, une tour enfermée : améliore-les, une à une."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roi",
+   "nom": "Roi",
+   "embleme": "k",
+   "sousTitre": "Je gagne les finales",
+   "lecons": [
+    {
+     "id": "roi-actif",
+     "titre": "Le roi actif",
+     "theme": "finales",
+     "texte": "En finale, il reste peu de pièces et le roi ne craint plus les mats : il devient une pièce forte qui doit aller au centre.",
+     "retenir": "En finale, active ton roi : centralise-le pour soutenir tes pions et bloquer ceux de l'adversaire.",
+     "exercices": [
+      {
+       "type": "qcm",
+       "question": "En finale, où doit aller le roi ?",
+       "choix": [
+        "Rester caché dans un coin",
+        "Au centre, pour participer",
+        "Toujours sur sa case de départ",
+        "Le plus loin possible des pions"
+       ],
+       "bonne": 1,
+       "explication": "Un roi centralisé soutient ses pions et freine ceux de l'adversaire."
+      }
+     ]
+    },
+    {
+     "id": "promotion",
+     "titre": "Le pion passé",
+     "theme": "finales",
+     "texte": "Un pion passé n'a plus aucun pion adverse devant lui ni sur les colonnes voisines. Il rêve de devenir dame !",
+     "retenir": "Les pions passés doivent être poussés. La règle du carré dit si le roi adverse peut encore le rattraper.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "8/1P6/8/8/8/5k2/8/6K1 w - - 0 1",
+       "consigne": "Ton pion est à un pas de la dame. Fais-le passer… en dame !",
+       "etapes": [
+        {
+         "accepte": [
+          "b7b8q"
+         ]
+        }
+       ],
+       "indice": "Avance le pion en b8 et choisis la dame.",
+       "explication": "b8=D : une nouvelle dame ! Avec elle, le mat ne sera plus qu'une question de temps."
+      },
+      {
+       "type": "qcm",
+       "question": "Pion blanc en a5, roi noir en e5, aux Noirs de jouer. Le roi peut-il rattraper le pion ?",
+       "choix": [
+        "Oui : il entre dans le carré du pion",
+        "Non : il est trop loin",
+        "Seulement si le pion recule",
+        "Les rois ne prennent pas les pions"
+       ],
+       "bonne": 0,
+       "explication": "Le carré du pion a5 va de a5 à d8 (4 cases de côté). En jouant Rd5 ou Rd6, le roi y entre : il arrivera à temps."
+      }
+     ]
+    },
+    {
+     "id": "mat-tour",
+     "titre": "Mater avec la tour",
+     "theme": "finales",
+     "texte": "Tour et roi contre roi seul : c'est gagné ! Le roi adverse est repoussé au bord, puis la tour donne échec sur la dernière rangée.",
+     "retenir": "Tour + roi : ton roi fait face au roi adverse, la tour donne échec sur le bord.",
+     "exercices": [
+      {
+       "type": "coup",
+       "fen": "k7/8/1K6/8/8/8/8/7R w - - 0 1",
+       "consigne": "Le roi noir est coincé dans le coin. Mate en un coup avec la tour.",
+       "etapes": [
+        {
+         "but": "mat"
+        }
+       ],
+       "indice": "Ton roi garde a7 et b7. Il reste la 8e rangée à fermer.",
+       "explication": "Th8# : la tour ferme la 8e rangée, ton roi garde la 7e. Échec et mat !"
+      },
+      {
+       "type": "qcm",
+       "question": "Pour mater avec tour et roi, où doit être le roi adverse ?",
+       "choix": [
+        "Au centre",
+        "Sur un bord de l'échiquier",
+        "À côté de ta tour",
+        "N'importe où"
+       ],
+       "bonne": 1,
+       "explication": "La tour seule ne peut pas mater au centre : il faut d'abord repousser le roi sur un bord."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "parties": {
+  "niveaux": {
+   "facile": {
+    "nom": "Facile",
+    "xp": {
+     "victoire": 50,
+     "nulle": 20,
+     "defaite": 5
+    }
+   },
+   "moyen": {
+    "nom": "Moyen",
+    "xp": {
+     "victoire": 100,
+     "nulle": 20,
+     "defaite": 5
+    }
+   }
+  }
+ },
+ "conseilFinal": "Tu as tout appris ! Mets tes stratégies en pratique contre l'ordinateur au niveau Moyen.",
+ "badges": [
+  {
+   "id": "premier-mat",
+   "icone": "♚",
+   "nom": "Premier mat",
+   "description": "Termine une leçon de mats.",
+   "condition": {
+    "type": "themes",
+    "themes": [
+     "mats"
+    ],
+    "toutes": false
+   }
+  },
+  {
+   "id": "tacticien",
+   "icone": "🗡️",
+   "nom": "Tacticien",
+   "description": "Termine toutes les leçons de tactique.",
+   "condition": {
+    "type": "themes",
+    "themes": [
+     "tactique"
+    ]
+   }
+  },
+  {
+   "id": "stratege",
+   "icone": "🧭",
+   "nom": "Stratège",
+   "description": "Termine les leçons d'ouverture et de milieu de partie.",
+   "condition": {
+    "type": "themes",
+    "themes": [
+     "ouverture",
+     "milieu"
+    ]
+   }
+  },
+  {
+   "id": "finaliste",
+   "icone": "👑",
+   "nom": "As des finales",
+   "description": "Termine toutes les leçons de finales.",
+   "condition": {
+    "type": "themes",
+    "themes": [
+     "finales"
+    ]
+   }
+  },
+  {
+   "id": "robot-facile",
+   "icone": "🤖",
+   "nom": "Premier robot battu",
+   "description": "Bats l'ordinateur au niveau Facile.",
+   "condition": {
+    "type": "victoires",
+    "niveau": "facile",
+    "min": 1
+   }
+  },
+  {
+   "id": "robot-moyen",
+   "icone": "🦾",
+   "nom": "Robot moyen battu",
+   "description": "Bats l'ordinateur au niveau Moyen.",
+   "condition": {
+    "type": "victoires",
+    "niveau": "moyen",
+    "min": 1
+   }
+  },
+  {
+   "id": "champion",
+   "icone": "🥇",
+   "nom": "Champion",
+   "description": "Gagne 10 parties contre l'ordinateur.",
+   "condition": {
+    "type": "victoires",
+    "min": 10
+   }
+  }
+ ]
+}
+</script>
+<style>
+  :root {
+    --fond: #fbfaf7; --surface: #ffffff; --texte: #1d2330; --doux: #5a6272;
+    --accent: #1f5fbf; --accent-texte: #ffffff; --bord: #d9dce3;
+    --succes: #15803d; --alerte: #b91c1c;
+    --claire: #e9edf5; --foncee: #8ea3c4; --cadre: #4a5873;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fond: #14171d; --surface: #1d2129; --texte: #e8eaef; --doux: #a3aab8;
+      --accent: #7fb0ff; --accent-texte: #0b1220; --bord: #343a46;
+      --succes: #4ade80; --alerte: #f87171;
+      --cadre: #0b0e13;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); }
+  header { padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 980px; margin: 0 auto; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  .meta { color: var(--doux); font-size: .8rem; }
+  #connexion[hidden] { display: none; }
+  [role="tablist"] { display: flex; gap: 4px; overflow-x: auto; padding: 0 16px; max-width: 980px; margin: 0 auto; border-bottom: 1px solid var(--bord); }
+  [role="tab"] { flex: 0 0 auto; padding: 10px 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--doux); font: inherit; cursor: pointer; }
+  [role="tab"][aria-selected="true"] { color: var(--texte); border-bottom-color: var(--accent); font-weight: 600; }
+  [role="tab"]:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  [role="tabpanel"][hidden] { display: none; }
+  [role="tabpanel"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+  .carte { background: var(--surface); border: 1px solid var(--bord); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .carte > h2:first-child { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--bord); vertical-align: top; }
+  th { font-weight: 600; }
+  .symbole { font-size: 1.5rem; line-height: 1; }
+  kbd { font: inherit; font-size: .85em; border: 1px solid var(--bord); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--fond); }
+  button.action, button.secondaire { border-radius: 8px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.action { background: var(--accent); color: var(--accent-texte); border: 2px solid var(--accent); }
+  button.secondaire { background: var(--surface); color: var(--texte); border: 2px solid var(--bord); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ---------- Réglages ---------- */
+  .reglages { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
+  .choix { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .choix[hidden] { display: none; }
+  .choix legend { padding: 0; margin-bottom: 4px; font-weight: 600; width: 100%; font-size: .9rem; }
+  .choix label { position: relative; padding: 5px 12px; border: 2px solid var(--bord); border-radius: 8px; background: var(--surface); cursor: pointer; }
+  .choix input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choix label:has(input:checked) { border-color: var(--accent); font-weight: 600; }
+  .choix label:has(input:checked)::before { content: "✓ "; color: var(--accent); }
+  .choix label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Jeu ---------- */
+  .jeu { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .colonne-plateau { flex: 1 1 320px; max-width: 560px; min-width: 0; }
+  .colonne-infos { flex: 1 1 220px; min-width: 0; }
+  .prises { min-height: 1.6em; margin: 2px 0; font-size: 1.2rem; line-height: 1.3; letter-spacing: 1px; }
+  .prises small { font-size: .8rem; color: var(--doux); letter-spacing: 0; }
+  .statut { font-weight: 700; margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--bord); background: var(--surface); }
+  .statut[data-etat="echec"] { border-color: var(--alerte); color: var(--alerte); }
+  .statut[data-etat="victoire"] { border-color: var(--succes); color: var(--succes); }
+  .statut[data-etat="defaite"], .statut[data-etat="mat"] { border-color: var(--alerte); }
+  .commandes-jeu { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .coups { margin: 0; padding: 8px 8px 8px 40px; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--bord); border-radius: 8px; font-variant-numeric: tabular-nums; min-height: 3em; }
+  .coups li { padding: 1px 0; }
+  .coups:empty::before { content: "Aucun coup pour l'instant."; color: var(--doux); margin-left: -32px; }
+
+  /* ---------- Échiquier ---------- */
+  .echiquier { width: 100%; aspect-ratio: 1; display: grid; grid-template-rows: repeat(8, 1fr); border: 4px solid var(--cadre); border-radius: 6px; container-type: inline-size; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
+  .rangee { display: grid; grid-template-columns: repeat(8, 1fr); }
+  .case { position: relative; border: 0; padding: 0; margin: 0; min-width: 0; display: grid; place-items: center; font-size: 10cqw; line-height: 1; cursor: pointer;
+    background-color: var(--claire); touch-action: manipulation; -webkit-tap-highlight-color: transparent; color: inherit; }
+  .case.foncee { background-color: var(--foncee); }
+  .case:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; z-index: 1; }
+  .case[data-dernier] { background-image: linear-gradient(rgba(250, 204, 21, .5), rgba(250, 204, 21, .5)); }
+  .case[data-selection] { box-shadow: inset 0 0 0 4px var(--accent); background-image: linear-gradient(rgba(31, 95, 191, .25), rgba(31, 95, 191, .25)); }
+  .case[data-echec] { background-image: radial-gradient(circle, rgba(220, 38, 38, .95) 0, rgba(220, 38, 38, .55) 45%, transparent 72%); }
+  .case[data-destination]::after { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(15, 23, 42, .4); pointer-events: none; }
+  .case[data-destination="prise"]::after { width: 88%; height: 88%; background: transparent; border: .9cqw solid rgba(15, 23, 42, .5); }
+  .piece { pointer-events: none; position: relative; z-index: 1; }
+  .piece.blanc { color: #ffffff; -webkit-text-stroke: .35cqw #1d2330; paint-order: stroke fill; }
+  .piece.noir { color: #111827; -webkit-text-stroke: .15cqw #f8fafc; paint-order: stroke fill; }
+  .coord { position: absolute; font: 700 2.3cqw/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; pointer-events: none; color: var(--foncee); }
+  .case.foncee .coord { color: var(--claire); }
+  .coord.colonne { right: 6%; bottom: 5%; }
+  .coord.rang { left: 6%; top: 5%; }
+
+  /* ---------- Promotion ---------- */
+  dialog { border: 1px solid var(--bord); border-radius: 12px; background: var(--surface); color: var(--texte); padding: 16px; max-width: min(92vw, 420px); }
+  dialog::backdrop { background: rgba(0, 0, 0, .45); }
+  .choix-promotion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+  .choix-promotion button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 2px solid var(--bord); border-radius: 8px; background: var(--claire); color: #1d2330; font: inherit; font-size: .85rem; cursor: pointer; }
+  .choix-promotion .piece { font-size: 2.2rem; -webkit-text-stroke-width: 1px; }
+
+  /* ---------- Énigmes ---------- */
+  .enigme-entete { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+  .enigme-entete h2 { margin: 0; }
+  .progression { color: var(--doux); font-size: .9rem; }
+  .enigme-plateau { max-width: 420px; margin: 10px 0; }
+  .message { min-height: 1.6em; font-weight: 600; margin: 8px 0; }
+  .message.ok { color: var(--succes); } .message.ko { color: var(--alerte); }
+
+  footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--doux); font-size: .8rem; }
+  @media (max-width: 480px) {
+    main { padding: 12px 10px; }
+    th, td { padding: 5px 4px; }
+  }
+</style>
+<style data-inclure="gabarit/jeux/academie.css">
+/* Styles communs de l'Académie des jeux (ADR 0015). Utilise les variables de couleur de chaque page :
+   --fond, --surface, --texte, --doux, --accent, --accent-texte, --bord, --succes, --alerte. */
+.doux { color: var(--doux); }
+/* « hidden » l'emporte toujours sur les règles d'affichage (grilles, listes) de l'Académie. */
+.toast[hidden], [data-vue][hidden], [data-vue] [hidden] { display: none !important; }
+.toast { margin: 0 0 10px; font-weight: 700; color: var(--succes); }
+.toast:empty { display: none; }
+.toast:not(:empty) { padding: 8px 12px; border: 2px solid var(--succes); border-radius: 8px; background: var(--surface); }
+.boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+button.lien { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+button.danger { border-color: var(--alerte); color: var(--alerte); }
+.barre { height: 12px; border-radius: 6px; background: var(--bord); overflow: hidden; margin: 4px 0; }
+.barre span { display: block; height: 100%; background: var(--accent); border-radius: 6px; transition: width .4s; }
+/* Synthèse */
+.synthese-tete { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; align-items: center; }
+.synthese-embleme { font-size: 2.6rem; line-height: 1; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: var(--fond); border: 2px solid var(--bord); }
+.synthese-identite h2 { margin: 0; }
+.synthese-identite p { margin: 0; font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 10px 0 0; }
+.chips li { border: 1px solid var(--bord); border-radius: 999px; padding: 3px 10px; font-size: .9rem; background: var(--fond); }
+.conseil { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--fond); border: 1px solid var(--bord); }
+.conseil-titre { margin: 0; font-weight: 700; }
+.conseil-texte { margin: 4px 0 0; }
+.prochain-badge { margin: 10px 0 0; font-size: .9rem; }
+@media (max-width: 560px) { .synthese-tete { grid-template-columns: auto 1fr; } .synthese-tete button.lien { grid-column: 1 / -1; justify-self: start; } }
+/* Parcours */
+.parcours { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.grade { background: var(--surface); border: 1px solid var(--bord); border-radius: 10px; padding: 10px 12px; }
+.grade.verrouille { opacity: .7; }
+.grade-entete { display: flex; align-items: center; gap: 10px; }
+.grade-embleme { font-size: 1.8rem; line-height: 1; }
+.grade-entete h3 { margin: 0; font-size: 1rem; }
+.grade-entete p { margin: 0; font-size: .85rem; }
+.grade-etat { margin-left: auto; font-size: .85rem; font-weight: 600; text-align: right; }
+.lecons { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
+.lecon { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; padding: 8px 10px; border: 2px solid var(--bord); border-radius: 8px; background: var(--fond); color: var(--texte); font: inherit; cursor: pointer; }
+.lecon:disabled { cursor: not-allowed; opacity: .6; }
+.lecon.faite { border-color: var(--succes); }
+.lecon-titre { font-weight: 600; }
+.lecon-theme { grid-row: 2; font-size: .8rem; color: var(--doux); }
+.lecon-etoiles { grid-row: 1 / 3; grid-column: 2; align-self: center; color: #b45309; font-size: .95rem; letter-spacing: 1px; }
+/* Page détaillée */
+.detail-section h3 { margin: 0 0 6px; font-size: 1rem; }
+.detail-section details summary { cursor: pointer; font-weight: 600; margin-top: 6px; }
+.regles-xp { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 6px; }
+.regles-xp td { padding: 4px 6px; border-top: 1px solid var(--bord); }
+.regles-xp td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+.grades-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.grades-liste li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bord); }
+.grades-liste li.obtenu { border-color: var(--succes); }
+.grades-liste li.en-cours { border-color: var(--accent); }
+.grades-liste li.verrouille { opacity: .65; }
+.carnet, .badges, .forces, .parties { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.carnet p { margin: 2px 0 0; }
+.badges { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.badges li { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-content: start; padding: 8px; border-radius: 8px; border: 1px solid var(--bord); }
+.badges li.obtenu { border-color: var(--succes); }
+.badges li.verrouille { opacity: .75; }
+.badges li .barre { grid-column: 2; height: 8px; }
+.badge-icone { grid-row: 1 / 4; font-size: 1.6rem; }
+.badges .doux { font-size: .85rem; }
+.activite { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; }
+.activite li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 8px; border: 1px solid var(--bord); font-size: .8rem; }
+.activite li.actif { border-color: var(--accent); }
+.activite li.atteint { border-color: var(--succes); background: var(--surface); font-weight: 700; }
+.activite .compte { font-size: 1rem; }
+.forces li { display: grid; grid-template-columns: 10em 1fr; gap: 8px; align-items: center; }
+.jauge { position: relative; height: 18px; border-radius: 9px; background: var(--bord); overflow: hidden; }
+.jauge span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.jauge b { position: relative; font-size: .8rem; padding-left: 6px; color: var(--texte); }
+.emblemes { display: flex; flex-wrap: wrap; gap: 6px; }
+.emblemes label { font-size: 1.5rem; line-height: 1.2; }
+.emblemes label.verrouille { opacity: .45; cursor: not-allowed; }
+.emblemes label.verrouille::after { content: "🔒"; font-size: .8rem; vertical-align: top; }
+.case-a-cocher { display: flex; gap: 8px; align-items: center; cursor: pointer; margin: 8px 0; }
+/* Séance */
+.fil { margin: 10px 0 0; font-size: .85rem; }
+.a-retenir { border-left: 4px solid var(--accent); background: var(--surface); padding: 8px 12px; border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+.a-retenir p { margin: 4px 0 0; }
+.consigne { font-weight: 600; }
+.zone-exercice { max-width: 420px; margin: 8px 0; }
+.qcm { list-style: none; padding: 0; display: grid; gap: 6px; }
+.choix-qcm { width: 100%; text-align: left; padding: 10px 12px; border: 2px solid var(--bord); border-radius: 8px; background: var(--fond); color: var(--texte); font: inherit; cursor: pointer; }
+.choix-qcm[data-etat="juste"] { border-color: var(--succes); color: var(--succes); font-weight: 700; opacity: 1; }
+.choix-qcm[data-etat="faux"] { border-color: var(--alerte); color: var(--alerte); text-decoration: line-through; }
+.bilan h2 { font-size: 1.3rem; }
+@media (max-width: 480px) { .forces li { grid-template-columns: 7em 1fr; } }
+/* Choix en boutons (réglages), autonomes : chaque page n'a pas forcément ces styles. */
+.detail-section .choix { border: 0; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-section .choix legend { padding: 0; margin-bottom: 4px; font-weight: 600; width: 100%; font-size: .9rem; }
+.detail-section .choix label { position: relative; padding: 5px 12px; border: 2px solid var(--bord); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.detail-section .choix input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.detail-section .choix label:has(input:checked) { border-color: var(--accent); font-weight: 600; }
+.detail-section .choix label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.message { min-height: 1.6em; font-weight: 600; margin: 8px 0; }
+.message.ok { color: var(--succes); } .message.ko { color: var(--alerte); }
+</style>
+<script id="trophees" data-inclure="gabarit/jeux/trophees.js">
+// Pont local des pages autonomes : aucun réseau, et aucun accès au stockage du parent.
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && window.parent !== window) {
+    window.parent.postMessage({ type: "kermiclab:chat:fermer" }, "*");
+  }
+});
+
+const Trophees = (() => {
+  function monter({ restaurer, resumer }) {
+    if (window.parent === window) return () => {};
+    const meta = JSON.parse(document.getElementById("kermiclab-meta").textContent);
+    const module = meta.id;
+    const originesAutorisees = Array.isArray(meta.allowedParentOrigins) ? meta.allowedParentOrigins : null;
+    let origineParent = null;
+    let pret = false;
+    const publier = () => {
+      if (pret) window.parent.postMessage({ type: "kermiclab:trophees:progres", module, ...resumer() }, origineParent);
+    };
+    window.addEventListener("message", (e) => {
+      if (e.source !== window.parent || e.data?.type !== "kermiclab:trophees:charger" || e.data.module !== module || pret) return;
+      let origine;
+      try { origine = new URL(e.origin); } catch { return; }
+      if (!["https:", "http:"].includes(origine.protocol) || origine.origin !== e.origin ||
+          (meta.parentOrigin && meta.parentOrigin !== e.origin) ||
+          (originesAutorisees && !originesAutorisees.includes(e.origin))) return;
+      // L'identité du parent et son origine viennent du message, même sans Referer.
+      origineParent = e.origin;
+      if (e.data.etat !== null) restaurer(e.data.etat);
+      pret = true;
+      publier();
+    });
+    // Seul l'identifiant du module est annoncé avant de connaître l'origine du parent.
+    window.parent.postMessage({ type: "kermiclab:trophees:pret", module }, meta.parentOrigin || "*");
+    return publier;
+  }
+  return Object.freeze({ monter });
+})();
+</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Échecs</h1>
+    <div class="meta">echecs · v1.1.1</div>
+  </div>
+  <button id="connexion" class="action" type="button" hidden>Se connecter</button>
+</header>
+<nav role="tablist" aria-label="Onglets de la page" id="onglets"></nav>
+<main id="panneaux"></main>
+<footer>Kermiclab · page autonome, lisible hors ligne. Aucune donnée n'est envoyée : tes réglages restent sur ton appareil. Ne partage jamais ton nom, ton adresse, ton école ou ta photo.</footer>
+
+<dialog id="promotion" aria-labelledby="promotion-titre">
+  <p id="promotion-titre"><strong>Ton pion arrive au bout !</strong> Choisis ce qu'il devient :</p>
+  <div class="choix-promotion">
+    <button type="button" data-promotion="q"><span class="piece" data-glyphe="q"></span>Dame</button>
+    <button type="button" data-promotion="r"><span class="piece" data-glyphe="r"></span>Tour</button>
+    <button type="button" data-promotion="b"><span class="piece" data-glyphe="b"></span>Fou</button>
+    <button type="button" data-promotion="n"><span class="piece" data-glyphe="n"></span>Cavalier</button>
+  </div>
+  <button type="button" class="secondaire" data-promotion="">Annuler</button>
+</dialog>
+
+<template id="tpl-explication">
+  <p>Deux armées s'affrontent sur un plateau de 64 cases. Les Blancs commencent, puis chacun joue à son tour. <strong>Le but : attaquer le roi adverse sans qu'il puisse s'échapper</strong> — c'est l'<strong>échec et mat</strong>.</p>
+  <div class="carte">
+    <h2>Comment bougent les pièces</h2>
+    <table>
+      <thead><tr><th scope="col">Pièce</th><th scope="col">Déplacement</th><th scope="col">Valeur</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="symbole" aria-hidden="true">♚&#xFE0E;</span> Roi</th><td>Une seule case, dans n'importe quelle direction. Il ne doit jamais rester attaqué.</td><td>—</td></tr>
+        <tr><th scope="row"><span class="symbole" aria-hidden="true">♛&#xFE0E;</span> Dame</th><td>Aussi loin qu'elle veut, en ligne droite ou en diagonale.</td><td>9</td></tr>
+        <tr><th scope="row"><span class="symbole" aria-hidden="true">♜&#xFE0E;</span> Tour</th><td>Aussi loin qu'elle veut, en ligne droite (horizontale ou verticale).</td><td>5</td></tr>
+        <tr><th scope="row"><span class="symbole" aria-hidden="true">♝&#xFE0E;</span> Fou</th><td>Aussi loin qu'il veut, en diagonale : il reste toujours sur sa couleur.</td><td>3</td></tr>
+        <tr><th scope="row"><span class="symbole" aria-hidden="true">♞&#xFE0E;</span> Cavalier</th><td>En « L » : deux cases tout droit puis une sur le côté. C'est la seule pièce qui saute par-dessus les autres.</td><td>3</td></tr>
+        <tr><th scope="row"><span class="symbole" aria-hidden="true">♟&#xFE0E;</span> Pion</th><td>Avance d'une case (de deux à son premier coup), sans jamais reculer. Il prend en diagonale, une case devant lui.</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p>Une pièce <strong>prend</strong> une pièce adverse en se posant sur sa case. Seules les pièces adverses peuvent être prises.</p>
+  </div>
+  <div class="carte">
+    <h2>Trois coups spéciaux</h2>
+    <p><strong>Le roque</strong> : le roi va de deux cases vers une tour, et la tour saute de l'autre côté du roi. Possible seulement si le roi et cette tour n'ont jamais bougé, si aucune pièce n'est entre eux, et si le roi n'est pas en échec, ne traverse pas et n'arrive pas sur une case attaquée.</p>
+    <p><strong>La promotion</strong> : un pion qui atteint la dernière rangée se transforme en dame, tour, fou ou cavalier (souvent une dame !).</p>
+    <p><strong>La prise en passant</strong> : quand un pion avance de deux cases et s'arrête juste à côté d'un pion adverse, ce dernier peut le prendre comme s'il n'avait avancé que d'une case — mais seulement au coup suivant.</p>
+  </div>
+  <div class="carte">
+    <h2>Échec, mat, pat et nulle</h2>
+    <p><strong>Échec</strong> : le roi est attaqué. Il faut aussitôt le protéger (le déplacer, prendre l'attaquant ou s'interposer).</p>
+    <p><strong>Échec et mat</strong> : le roi est attaqué et rien ne peut le sauver. La partie est gagnée !</p>
+    <p><strong>Pat</strong> : le joueur au trait n'est pas en échec mais ne peut jouer aucun coup. La partie est nulle. La partie est aussi nulle quand la même position revient trois fois, après 50 coups sans prise ni mouvement de pion, ou quand il ne reste pas assez de pièces pour faire mat.</p>
+  </div>
+  <div class="carte">
+    <h2>Les commandes</h2>
+    <p>Touche (ou clique) une de tes pièces : les cases où elle peut aller sont marquées d'un <strong>point</strong>, les prises d'un <strong>cercle</strong>. Touche ensuite la case d'arrivée. Touche à nouveau la pièce pour changer d'avis.</p>
+    <p>Au clavier : <kbd>Tab</kbd> jusqu'à l'échiquier, les <strong>flèches</strong> pour te déplacer, <kbd>Entrée</kbd> ou <kbd>Espace</kbd> pour choisir la pièce puis la case, <kbd>Échap</kbd> pour annuler.</p>
+  </div>
+</template>
+
+<template id="tpl-application">
+  <div class="reglages">
+    <fieldset class="choix">
+      <legend>Adversaire</legend>
+      <label><input type="radio" name="mode" value="ordinateur">Ordinateur</label>
+      <label><input type="radio" name="mode" value="deux">À deux</label>
+    </fieldset>
+    <fieldset class="choix" data-zone="niveau">
+      <legend>Niveau</legend>
+      <label><input type="radio" name="niveau" value="facile">Facile</label>
+      <label><input type="radio" name="niveau" value="moyen">Moyen</label>
+    </fieldset>
+    <fieldset class="choix" data-zone="couleur">
+      <legend>Tes pièces</legend>
+      <label><input type="radio" name="couleur" value="w">Blancs</label>
+      <label><input type="radio" name="couleur" value="b">Noirs</label>
+    </fieldset>
+  </div>
+  <div class="jeu">
+    <div class="colonne-plateau">
+      <p class="prises" data-sortie="prises-haut"></p>
+      <div data-zone="plateau"></div>
+      <p class="prises" data-sortie="prises-bas"></p>
+    </div>
+    <div class="colonne-infos">
+      <p class="statut" data-sortie="statut" role="status" aria-live="polite"></p>
+      <div class="commandes-jeu">
+        <button class="action" type="button" data-action="nouvelle-partie">Nouvelle partie</button>
+        <button class="secondaire" type="button" data-action="annuler">↶ Annuler le coup</button>
+        <button class="secondaire" type="button" data-action="tourner">⇅ Tourner l'échiquier</button>
+      </div>
+      <h2 id="titre-coups">Coups joués</h2>
+      <ol class="coups" data-sortie="coups" aria-labelledby="titre-coups"></ol>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-mise-en-situation">
+  <p><strong>Mat en un coup !</strong> Les Blancs jouent et gagnent tout de suite. Trouve le coup qui fait échec et mat.</p>
+  <div class="carte">
+    <div class="enigme-entete">
+      <h2 data-sortie="titre"></h2>
+      <span class="progression" data-sortie="progression"></span>
+    </div>
+    <div class="enigme-plateau" data-zone="enigme"></div>
+    <p class="message" data-sortie="retour" role="status" aria-live="polite"></p>
+    <button class="action" type="button" data-action="suivante" hidden>Énigme suivante</button>
+  </div>
+</template>
+
+<script id="moteur-echecs">
+/* Moteur des échecs : position, coups légaux, fin de partie, notation et ordinateur, sans DOM (tests/unit/echecs.test.mjs). */
+const MoteurEchecs = (() => {
+  "use strict";
+  // Cases : 0 = a8, 7 = h8, 56 = a1, 63 = h1. Pièces en lettres FEN : majuscule = Blancs, minuscule = Noirs.
+  const COLONNES = "abcdefgh";
+  const FEN_INITIALE = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const CAVALIER = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+  const DIAGONALES = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  const DROITES = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const TOUTES = [...DIAGONALES, ...DROITES];
+  const LETTRES = { k: "R", q: "D", r: "T", b: "F", n: "C" };
+  const NOMS = { k: "roi", q: "dame", r: "tour", b: "fou", n: "cavalier", p: "pion" };
+  const VALEURS = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  const MAT = 100000;
+
+  const couleurDe = (piece) => (piece === piece.toUpperCase() ? "w" : "b");
+  const adversaire = (couleur) => (couleur === "w" ? "b" : "w");
+  const typeDe = (piece) => piece.toLowerCase();
+  const dans = (l, c) => l >= 0 && l < 8 && c >= 0 && c < 8;
+  const nomCase = (i) => `${COLONNES[i & 7]}${8 - (i >> 3)}`;
+  const indexCase = (nom) => {
+    const c = COLONNES.indexOf(nom[0]), r = Number(nom[1]);
+    if (c < 0 || !(r >= 1 && r <= 8) || nom.length !== 2) throw new Error(`case invalide : ${nom}`);
+    return (8 - r) * 8 + c;
+  };
+  const enCouleur = (type, couleur) => (couleur === "w" ? type.toUpperCase() : type);
+
+  /* ---------- Position (FEN) ---------- */
+  function depuisFEN(fen) {
+    const [placement, trait, roques, ep, demi = "0", numero = "1"] = String(fen).trim().split(/\s+/);
+    const rangees = placement?.split("/") ?? [];
+    if (rangees.length !== 8 || !/^[wb]$/.test(trait) || !/^(-|K?Q?k?q?)$/.test(roques ?? "") || !/^(-|[a-h][36])$/.test(ep ?? "")) throw new Error(`FEN invalide : ${fen}`);
+    const plateau = [];
+    for (const rangee of rangees) {
+      let largeur = 0;
+      for (const signe of rangee) {
+        if (/[1-8]/.test(signe)) { for (let k = 0; k < Number(signe); k++) plateau.push(null); largeur += Number(signe); }
+        else if (/[prnbqkPRNBQK]/.test(signe)) { plateau.push(signe); largeur += 1; }
+        else throw new Error(`FEN invalide : ${fen}`);
+      }
+      if (largeur !== 8) throw new Error(`FEN invalide : ${fen}`);
+    }
+    if (plateau.filter((p) => p === "K").length !== 1 || plateau.filter((p) => p === "k").length !== 1) throw new Error(`FEN invalide (rois) : ${fen}`);
+    const position = {
+      plateau, trait, roques: roques === "-" ? "" : roques, enPassant: ep === "-" ? null : indexCase(ep),
+      demiCoups: Number(demi) || 0, numero: Number(numero) || 1, historique: []
+    };
+    // Position impossible : le roi du joueur qui vient de jouer ne peut pas être en échec.
+    if (enEchec(position, adversaire(trait))) throw new Error(`FEN invalide (roi en prise) : ${fen}`);
+    if (plateau.some((piece, i) => piece && typeDe(piece) === "p" && (i < 8 || i >= 56))) throw new Error(`FEN invalide (pion sur la première ou la dernière rangée) : ${fen}`);
+    position.historique = [cle(position)];
+    return position;
+  }
+
+  function versFEN(p) {
+    const rangees = [];
+    for (let l = 0; l < 8; l++) {
+      let s = "", vides = 0;
+      for (let c = 0; c < 8; c++) {
+        const piece = p.plateau[l * 8 + c];
+        if (!piece) { vides += 1; continue; }
+        if (vides) { s += vides; vides = 0; }
+        s += piece;
+      }
+      rangees.push(s + (vides || ""));
+    }
+    return `${rangees.join("/")} ${p.trait} ${p.roques || "-"} ${p.enPassant === null ? "-" : nomCase(p.enPassant)} ${p.demiCoups} ${p.numero}`;
+  }
+
+  /** Clé de répétition : placement, trait, roques et prise en passant (sans les compteurs). */
+  const cle = (p) => versFEN(p).split(" ").slice(0, 4).join(" ");
+  const positionInitiale = () => depuisFEN(FEN_INITIALE);
+
+  /* ---------- Attaques ---------- */
+  /** La case `i` est-elle attaquée par une pièce de la couleur `par` ? */
+  function caseAttaquee(plateau, i, par) {
+    const l = i >> 3, c = i & 7;
+    const est = (ll, cc, types) => {
+      if (!dans(ll, cc)) return false;
+      const piece = plateau[ll * 8 + cc];
+      return !!piece && couleurDe(piece) === par && types.includes(typeDe(piece));
+    };
+    const dirPion = par === "w" ? 1 : -1; // un pion blanc attaque vers le haut : il se trouve une rangée plus bas
+    if (est(l + dirPion, c - 1, "p") || est(l + dirPion, c + 1, "p")) return true;
+    for (const [dl, dc] of CAVALIER) if (est(l + dl, c + dc, "n")) return true;
+    for (const [dl, dc] of TOUTES) if (est(l + dl, c + dc, "k")) return true;
+    const glisser = (directions, types) => directions.some(([dl, dc]) => {
+      for (let ll = l + dl, cc = c + dc; dans(ll, cc); ll += dl, cc += dc) {
+        const piece = plateau[ll * 8 + cc];
+        if (piece) return couleurDe(piece) === par && types.includes(typeDe(piece));
+      }
+      return false;
+    });
+    return glisser(DIAGONALES, "bq") || glisser(DROITES, "rq");
+  }
+
+  const caseDuRoi = (plateau, couleur) => plateau.indexOf(couleur === "w" ? "K" : "k");
+  const enEchec = (p, couleur = p.trait) => caseAttaquee(p.plateau, caseDuRoi(p.plateau, couleur), adversaire(couleur));
+
+  /* ---------- Génération des coups ---------- */
+  function coupsPseudoLegaux(p) {
+    const { plateau, trait } = p, coups = [];
+    for (let i = 0; i < 64; i++) {
+      const piece = plateau[i];
+      if (!piece || couleurDe(piece) !== trait) continue;
+      const type = typeDe(piece), l = i >> 3, c = i & 7;
+      const ajouter = (j, extra = {}) => coups.push({ de: i, vers: j, piece, prise: plateau[j] ?? null, ...extra });
+      if (type === "p") {
+        const dir = trait === "w" ? -1 : 1, depart = trait === "w" ? 6 : 1, derniere = trait === "w" ? 0 : 7;
+        const pion = (j, extra = {}) => {
+          if ((j >> 3) === derniere) for (const t of "qrbn") ajouter(j, { ...extra, promotion: enCouleur(t, trait) });
+          else ajouter(j, extra);
+        };
+        const un = (l + dir) * 8 + c;
+        if (dans(l + dir, c) && !plateau[un]) {
+          pion(un);
+          const deux = (l + 2 * dir) * 8 + c;
+          if (l === depart && !plateau[deux]) ajouter(deux, { double: true });
+        }
+        for (const dc of [-1, 1]) {
+          if (!dans(l + dir, c + dc)) continue;
+          const j = (l + dir) * 8 + c + dc, cible = plateau[j];
+          if (cible && couleurDe(cible) !== trait) pion(j);
+          else if (j === p.enPassant) ajouter(j, { prise: enCouleur("p", adversaire(trait)), enPassant: true });
+        }
+        continue;
+      }
+      const pas = type === "n" ? CAVALIER : type === "b" ? DIAGONALES : type === "r" ? DROITES : TOUTES;
+      const glisse = type === "b" || type === "r" || type === "q";
+      for (const [dl, dc] of pas) {
+        for (let ll = l + dl, cc = c + dc; dans(ll, cc); ll += dl, cc += dc) {
+          const j = ll * 8 + cc, cible = plateau[j];
+          if (cible && couleurDe(cible) === trait) break;
+          ajouter(j);
+          if (cible || !glisse) break;
+        }
+      }
+      if (type === "k") {
+        const base = trait === "w" ? 56 : 0, [petit, grand] = trait === "w" ? ["K", "Q"] : ["k", "q"];
+        if (i === base + 4 && p.roques.includes(petit) && !plateau[base + 5] && !plateau[base + 6]) ajouter(base + 6, { roque: "petit" });
+        if (i === base + 4 && p.roques.includes(grand) && !plateau[base + 3] && !plateau[base + 2] && !plateau[base + 1]) ajouter(base + 2, { roque: "grand" });
+      }
+    }
+    return coups;
+  }
+
+  /** Applique un coup (supposé pseudo-légal) et renvoie une nouvelle position, sans historique de répétition. */
+  function appliquer(p, coup) {
+    const plateau = p.plateau.slice();
+    const { de, vers, piece } = coup, couleur = couleurDe(piece);
+    plateau[vers] = coup.promotion ?? piece;
+    plateau[de] = null;
+    if (coup.enPassant) plateau[(de & ~7) | (vers & 7)] = null;
+    if (coup.roque) {
+      const base = couleur === "w" ? 56 : 0;
+      const [tourDe, tourVers] = coup.roque === "petit" ? [base + 7, base + 5] : [base, base + 3];
+      plateau[tourVers] = plateau[tourDe]; plateau[tourDe] = null;
+    }
+    let roques = p.roques;
+    if (typeDe(piece) === "k") roques = roques.replace(couleur === "w" ? /[KQ]/g : /[kq]/g, "");
+    const coins = { 63: "K", 56: "Q", 7: "k", 0: "q" };
+    for (const k of [de, vers]) if (coins[k]) roques = roques.replace(coins[k], "");
+    return {
+      plateau, trait: adversaire(p.trait), roques,
+      enPassant: coup.double ? (de + vers) / 2 : null,
+      demiCoups: typeDe(piece) === "p" || coup.prise ? 0 : p.demiCoups + 1,
+      numero: p.numero + (p.trait === "b" ? 1 : 0),
+      historique: p.historique
+    };
+  }
+
+  /** Coups légaux du joueur au trait (option : seulement ceux partant de la case `depuis`). */
+  function coupsLegaux(p, depuis = null) {
+    return coupsPseudoLegaux(p).filter((coup) => {
+      if (depuis !== null && coup.de !== depuis) return false;
+      if (coup.roque) {
+        const passage = coup.roque === "petit" ? coup.de + 1 : coup.de - 1;
+        const adv = adversaire(p.trait);
+        if (caseAttaquee(p.plateau, coup.de, adv) || caseAttaquee(p.plateau, passage, adv)) return false;
+      }
+      const suivante = appliquer(p, coup);
+      return !caseAttaquee(suivante.plateau, caseDuRoi(suivante.plateau, p.trait), suivante.trait);
+    });
+  }
+
+  /** Joue un coup légal et renvoie la nouvelle position (avec l'historique pour la règle de répétition). */
+  function jouer(p, coup) {
+    const legal = coupsLegaux(p, coup.de).find((c) => c.vers === coup.vers && (c.promotion ?? null) === (coup.promotion ?? null));
+    if (!legal) throw new Error(`coup illégal : ${nomCase(coup.de)}-${nomCase(coup.vers)}`);
+    const suivante = appliquer(p, legal);
+    suivante.historique = [...p.historique, cle(suivante)];
+    return suivante;
+  }
+
+  /* ---------- Fin de partie ---------- */
+  function materielInsuffisant(plateau) {
+    const pieces = plateau.map((piece, i) => piece && { type: typeDe(piece), i }).filter((x) => x && x.type !== "k");
+    if (pieces.length === 0) return true;
+    if (pieces.length === 1) return pieces[0].type === "b" || pieces[0].type === "n";
+    // Seulement des fous, tous sur des cases de même couleur.
+    if (pieces.every((x) => x.type === "b")) return new Set(pieces.map(({ i }) => ((i >> 3) + (i & 7)) % 2)).size === 1;
+    return false;
+  }
+
+  /** État de la position : en cours (avec ou sans échec), mat, pat ou nulle (et sa raison). */
+  function statut(p) {
+    const echec = enEchec(p);
+    if (coupsLegaux(p).length === 0) {
+      return echec
+        ? { fin: true, etat: "mat", gagnant: adversaire(p.trait), echec: true }
+        : { fin: true, etat: "pat", gagnant: null, echec: false };
+    }
+    const actuelle = p.historique.at(-1) ?? cle(p);
+    if (p.historique.filter((k) => k === actuelle).length >= 3) return { fin: true, etat: "nulle", raison: "repetition", gagnant: null, echec };
+    if (p.demiCoups >= 100) return { fin: true, etat: "nulle", raison: "cinquante-coups", gagnant: null, echec };
+    if (materielInsuffisant(p.plateau)) return { fin: true, etat: "nulle", raison: "materiel", gagnant: null, echec };
+    return { fin: false, etat: echec ? "echec" : "en-cours", gagnant: null, echec };
+  }
+
+  /* ---------- Notation algébrique (lettres françaises : R, D, T, F, C) ---------- */
+  function notation(p, coup) {
+    let texte;
+    const type = typeDe(coup.piece);
+    if (coup.roque) texte = coup.roque === "petit" ? "O-O" : "O-O-O";
+    else if (type === "p") {
+      texte = `${coup.prise ? `${COLONNES[coup.de & 7]}x` : ""}${nomCase(coup.vers)}${coup.promotion ? `=${LETTRES[typeDe(coup.promotion)]}` : ""}`;
+    } else {
+      const rivaux = coupsLegaux(p).filter((c) => c.piece === coup.piece && c.vers === coup.vers && c.de !== coup.de);
+      let precision = "";
+      if (rivaux.length) {
+        if (!rivaux.some((c) => (c.de & 7) === (coup.de & 7))) precision = COLONNES[coup.de & 7];
+        else if (!rivaux.some((c) => (c.de >> 3) === (coup.de >> 3))) precision = String(8 - (coup.de >> 3));
+        else precision = nomCase(coup.de);
+      }
+      texte = `${LETTRES[type]}${precision}${coup.prise ? "x" : ""}${nomCase(coup.vers)}`;
+    }
+    const suivante = appliquer(p, coup);
+    if (enEchec(suivante)) texte += coupsLegaux(suivante).length ? "+" : "#";
+    return texte;
+  }
+
+  /* ---------- Ordinateur : recherche negamax avec élagage alpha-bêta ---------- */
+  const centre = (i) => 7 - (Math.abs((i >> 3) - 3.5) + Math.abs((i & 7) - 3.5));
+  /** Évaluation du point de vue des Blancs : matériel, centralisation, avance des pions. */
+  function evaluer(p) {
+    let score = 0;
+    p.plateau.forEach((piece, i) => {
+      if (!piece) return;
+      const type = typeDe(piece), blanc = couleurDe(piece) === "w";
+      let v = VALEURS[type];
+      if (type === "n" || type === "b") v += centre(i) * 4;
+      if (type === "p") v += (blanc ? 6 - (i >> 3) : (i >> 3) - 1) * 6 + ((i & 7) === 3 || (i & 7) === 4 ? 8 : 0);
+      score += blanc ? v : -v;
+    });
+    return score;
+  }
+  const ordonner = (coups) => coups.sort((a, b) => (b.prise ? VALEURS[typeDe(b.prise)] * 10 - VALEURS[typeDe(b.piece)] : 0) + (b.promotion ? 800 : 0)
+    - (a.prise ? VALEURS[typeDe(a.prise)] * 10 - VALEURS[typeDe(a.piece)] : 0) - (a.promotion ? 800 : 0));
+
+  function negamax(p, profondeur, alpha, beta, distance) {
+    const coups = coupsLegaux(p);
+    if (!coups.length) return enEchec(p) ? -MAT + distance : 0;
+    if (profondeur === 0) return (p.trait === "w" ? 1 : -1) * evaluer(p);
+    let meilleur = -Infinity;
+    for (const coup of ordonner(coups)) {
+      const score = -negamax(appliquer(p, coup), profondeur - 1, -beta, -alpha, distance + 1);
+      if (score > meilleur) meilleur = score;
+      if (score > alpha) alpha = score;
+      if (alpha >= beta) break;
+    }
+    return meilleur;
+  }
+
+  const NIVEAUX = Object.freeze({
+    facile: Object.freeze({ id: "facile", nom: "Facile", profondeur: 1, bruit: 250 }),
+    moyen: Object.freeze({ id: "moyen", nom: "Moyen", profondeur: 2, bruit: 8 })
+  });
+
+  /** Coup choisi par l'ordinateur. Le bruit rend le niveau facile plus humain (il se trompe parfois). */
+  function choisirCoup(p, { niveau = "moyen", hasard = Math.random } = {}) {
+    const { profondeur, bruit } = NIVEAUX[niveau] ?? NIVEAUX.moyen;
+    const coups = coupsLegaux(p);
+    if (!coups.length) return null;
+    let choix = null, meilleur = -Infinity;
+    for (const coup of ordonner(coups)) {
+      const exact = -negamax(appliquer(p, coup), profondeur - 1, -Infinity, Infinity, 1);
+      // Un mat trouvé n'est jamais brouillé par le bruit.
+      const score = Math.abs(exact) > MAT / 2 ? exact : exact + (hasard() - 0.5) * 2 * bruit;
+      if (score > meilleur) { meilleur = score; choix = coup; }
+    }
+    return choix;
+  }
+
+  /** Score exact (sans bruit) de chaque coup légal, du meilleur au moins bon, pour le joueur au trait. */
+  function analyser(p, profondeur = 2) {
+    return coupsLegaux(p)
+      .map((coup) => ({ coup, score: -negamax(appliquer(p, coup), profondeur - 1, -Infinity, Infinity, 1) }))
+      .sort((a, b) => b.score - a.score);
+  }
+
+  /** Nombre de positions atteignables en `profondeur` demi-coups (test de référence des générateurs de coups). */
+  function perft(p, profondeur) {
+    if (profondeur === 0) return 1;
+    const coups = coupsLegaux(p);
+    if (profondeur === 1) return coups.length;
+    let total = 0;
+    for (const coup of coups) total += perft(appliquer(p, coup), profondeur - 1);
+    return total;
+  }
+
+  return Object.freeze({
+    FEN_INITIALE, NIVEAUX, NOMS, LETTRES, VALEURS,
+    positionInitiale, depuisFEN, versFEN, nomCase, indexCase, couleurDe, typeDe,
+    coupsLegaux, jouer, appliquer, enEchec, caseAttaquee, statut, notation, evaluer, choisirCoup, analyser, perft, MAT
+  });
+})();
+</script>
+<script id="progression-jeux" data-inclure="gabarit/jeux/progression.js">
+/* Progression commune des jeux (ADR 0014, 0015) : XP, niveaux, grades, étoiles, badges, série, objectif du jour,
+   révisions espacées, défi du jour, forces et conseil personnalisé. Pur, sans DOM : la date est passée en paramètre.
+   Module partagé, recopié dans chaque page par `npm run build` : modifier ce fichier, jamais sa copie dans une page. */
+const ProgressionJeux = (() => {
+  "use strict";
+  const XP = Object.freeze({ parfait: 20, reussi: 10, avecIndice: 5, revision: 5, revisionRatee: 1, lecon: 30, objectif: 20, defi: 15 });
+  // Révision espacée (boîtes de Leitner) : une carte réussie passe dans la boîte suivante, revue de plus en plus tard.
+  const INTERVALLES = Object.freeze([1, 2, 4, 8, 16]);
+  const OBJECTIFS = Object.freeze([1, 3, 5]);
+  const MAX_JOURS = 31;
+  const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+  const RESULTATS = Object.freeze({ victoire: "victoires", nulle: "nulles", defaite: "defaites" });
+
+  /* ---------- Dates (AAAA-MM-JJ, calendrier de l'utilisateur fourni par l'appelant) ---------- */
+  function ajouterJours(jour, n) {
+    const [a, m, j] = jour.split("-").map(Number);
+    return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10);
+  }
+  const estJour = (v) => typeof v === "string" && JOUR.test(v);
+  const entier = (v, max = 1e9) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0);
+  const copie = (e) => JSON.parse(JSON.stringify(e));
+  const exoId = (lecon, k) => `${lecon.id}/${k}`;
+  const etoiles = ({ erreurs, indices }) => { const p = erreurs + 2 * indices; return p === 0 ? 3 : p <= 2 ? 2 : 1; };
+  /* ---------- Boîtes de Leitner, partagées par les jeux et par les exercices des notions (issue #187) ---------- */
+  /** Carte suivante : première réussite → boîte 1 ; réussite parfaite → boîte suivante ; sinon retour en boîte 1. */
+  function planifierCarte(carte, parfait, jour) {
+    const boite = !carte ? 1 : parfait ? Math.min(INTERVALLES.length, carte.boite + 1) : 1;
+    return { boite, prochaine: ajouterJours(jour, INTERVALLES[boite - 1]) };
+  }
+  /** Identifiants des cartes dues à `jour`, de la plus en retard à la plus récente (puis la boîte la plus basse). */
+  function cartesDues(cartes, jour) {
+    return Object.entries(cartes)
+      .filter(([, c]) => c.prochaine <= jour)
+      .sort(([, a], [, b]) => a.prochaine.localeCompare(b.prochaine) || a.boite - b.boite)
+      .map(([id]) => id);
+  }
+  /** Petit hachage déterministe : le même défi pour tout le monde le même jour, sans hasard ni réseau. */
+  const hacher = (texte) => [...texte].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+
+  /** Crée l'API de progression d'un jeu à partir de son parcours (grades, leçons, thèmes, badges, niveaux de partie). */
+  function creer(parcours) {
+    const lecons = new Map(), exercices = new Map();
+    parcours.grades.forEach((grade, gi) => grade.lecons.forEach((lecon) => {
+      lecons.set(lecon.id, { lecon, grade, gi });
+      lecon.exercices.forEach((exo, k) => exercices.set(exoId(lecon, k), { exo, lecon, grade, gi }));
+    }));
+    const EMBLEMES = Object.freeze(parcours.grades.map((g) => g.embleme));
+    const NIVEAUX_PARTIE = parcours.parties?.niveaux ?? {};
+    // Compteurs d'événements propres au jeu (capots, belotes…), déclarés par les badges de type « compteur ».
+    const COMPTEURS = [...new Set((parcours.badges ?? []).filter((b) => b.condition.type === "compteur").map((b) => b.condition.nom))];
+    const toutesLecons = parcours.grades.flatMap((g) => g.lecons);
+
+    function etatInitial() {
+      return {
+        version: 1, xp: 0, lecons: {}, cartes: {}, themes: {}, serie: 0, serieMax: 0, dernierJour: null, jours: {},
+        badges: [], objectif: 3, embleme: EMBLEMES[0], libre: false, revisions: 0, objectifsAtteints: 0, objectifsJours: [], defis: [],
+        parties: Object.fromEntries(Object.keys(NIVEAUX_PARTIE).map((n) => [n, { victoires: 0, nulles: 0, defaites: 0, meilleur: null }])),
+        compteurs: Object.fromEntries(COMPTEURS.map((n) => [n, 0]))
+      };
+    }
+
+    /* ---------- Grades et niveaux ---------- */
+    const gradeTermine = (e, grade) => grade.lecons.every((l) => e.lecons[l.id]);
+    function gradesObtenus(e) {
+      let n = 0;
+      while (n < parcours.grades.length && gradeTermine(e, parcours.grades[n])) n += 1;
+      return n;
+    }
+    function titre(e) {
+      const n = gradesObtenus(e);
+      return n === 0 ? "Débutant" : n === parcours.grades.length ? `${parcours.grades[n - 1].nom} : tu es un pro !` : parcours.grades[n - 1].nom;
+    }
+    function leconDebloquee(e, id) {
+      const info = lecons.get(id);
+      return !!info && (e.libre || info.gi === 0 || gradeTermine(e, parcours.grades[info.gi - 1]));
+    }
+    const emblemesDisponibles = (e) => EMBLEMES.slice(0, Math.max(1, gradesObtenus(e) + 1));
+
+    /* ---------- Badges : communs à tous les jeux, puis propres au jeu (décrits dans le parcours) ---------- */
+    const victoiresTotal = (e) => Object.values(e.parties).reduce((s, p) => s + p.victoires, 0);
+    const lecDuTheme = (themes) => toutesLecons.filter((l) => themes.includes(l.theme));
+    const COMMUNS = [
+      { id: "premiers-pas", icone: "👣", nom: "Premiers pas", description: "Termine ta première leçon.", avance: (e) => [Object.keys(e.lecons).length, 1] },
+      { id: "sans-faute", icone: "⭐", nom: "Sans faute", description: "Termine une leçon avec 3 étoiles.", avance: (e) => [Object.values(e.lecons).some((l) => l.etoiles === 3) ? 1 : 0, 1] },
+      { id: "perfectionniste", icone: "🌟", nom: "Perfectionniste", description: "Obtiens 3 étoiles sur toutes les leçons d'un grade.",
+        avance: (e) => [Math.max(...parcours.grades.map((g) => g.lecons.filter((l) => e.lecons[l.id]?.etoiles === 3).length / g.lecons.length)) >= 1 ? 1 : 0, 1] },
+      { id: "pro", icone: "🏆", nom: "Du débutant au pro", description: `Obtiens les ${parcours.grades.length} grades.`, avance: (e) => [gradesObtenus(e), parcours.grades.length] },
+      { id: "serie-3", icone: "🔥", nom: "Ça chauffe", description: "Entraîne-toi 3 jours de suite.", avance: (e) => [e.serieMax, 3] },
+      { id: "serie-7", icone: "📅", nom: "Une semaine sans pause", description: "Entraîne-toi 7 jours de suite.", avance: (e) => [e.serieMax, 7] },
+      { id: "regulier", icone: "🎯", nom: "Régulier", description: "Atteins 5 fois ton objectif du jour.", avance: (e) => [e.objectifsAtteints, 5] },
+      { id: "memoire", icone: "🧠", nom: "Mémoire d'éléphant", description: "Fais 10 révisions.", avance: (e) => [e.revisions, 10] },
+      { id: "bibliotheque", icone: "📚", nom: "Bibliothèque", description: "Maîtrise 10 stratégies (révisées plusieurs fois avec succès).",
+        avance: (e) => [Object.values(e.cartes).filter((c) => c.boite >= 4).length, 10] },
+      { id: "defis", icone: "⚡", nom: "Défis relevés", description: "Réussis 3 défis de l'Académie.", avance: (e) => [e.defis.length, 3] }
+    ];
+    function versBadge({ id, icone, nom, description, condition: c }) {
+      let avance;
+      if (c.type === "themes") {
+        avance = (e) => { const l = lecDuTheme(c.themes), faites = l.filter((x) => e.lecons[x.id]).length; return c.toutes === false ? [Math.min(1, faites), 1] : [faites, l.length]; };
+      } else if (c.type === "victoires") {
+        avance = (e) => [c.niveau ? e.parties[c.niveau]?.victoires ?? 0 : victoiresTotal(e), c.min];
+      } else if (c.type === "compteur") {
+        avance = (e) => [e.compteurs[c.nom] ?? 0, c.min];
+      } else if (c.type === "record") {
+        avance = (e) => { const m = e.parties[c.niveau]?.meilleur; return [m !== null && m !== undefined && m <= c.max ? 1 : 0, 1]; };
+      } else throw new Error(`badge ${id} : condition « ${c.type} » inconnue`);
+      return { id, icone, nom, description, avance };
+    }
+    const BADGES = [...COMMUNS, ...(parcours.badges ?? []).map(versBadge)];
+    const ids = BADGES.map((b) => b.id);
+    if (new Set(ids).size !== ids.length) throw new Error("badges en double");
+
+    function badges(e) {
+      return BADGES.map(({ avance, ...b }) => { const [actuel, cible] = avance(e); return { ...b, actuel: Math.min(actuel, cible), cible, obtenu: actuel >= cible }; });
+    }
+
+    /* ---------- Relecture d'un état stocké ---------- */
+    const objet = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+    function normaliser(brut) {
+      const base = etatInitial();
+      if (!brut || typeof brut !== "object") return base;
+      const e = { ...base, xp: entier(brut.xp), serie: entier(brut.serie), serieMax: entier(brut.serieMax), revisions: entier(brut.revisions),
+        objectifsAtteints: entier(brut.objectifsAtteints), libre: brut.libre === true,
+        objectif: OBJECTIFS.includes(brut.objectif) ? brut.objectif : base.objectif,
+        embleme: EMBLEMES.includes(brut.embleme) ? brut.embleme : base.embleme,
+        dernierJour: estJour(brut.dernierJour) ? brut.dernierJour : null };
+      for (const [id, v] of Object.entries(objet(brut.lecons))) {
+        if (lecons.has(id) && [1, 2, 3].includes(v?.etoiles)) e.lecons[id] = { etoiles: v.etoiles, jour: estJour(v.jour) ? v.jour : null };
+      }
+      for (const [id, v] of Object.entries(objet(brut.cartes))) {
+        if (exercices.has(id) && Number.isInteger(v?.boite) && v.boite >= 1 && v.boite <= INTERVALLES.length && estJour(v.prochaine)) e.cartes[id] = { boite: v.boite, prochaine: v.prochaine };
+      }
+      for (const [t, v] of Object.entries(objet(brut.themes))) {
+        if (parcours.themes[t]) { const essais = entier(v?.essais); e.themes[t] = { essais, premiers: Math.min(essais, entier(v?.premiers)) }; }
+      }
+      for (const [j, n] of Object.entries(objet(brut.jours))) if (estJour(j)) e.jours[j] = entier(n, 1000);
+      e.badges = Array.isArray(brut.badges) ? [...new Set(brut.badges.filter((b) => ids.includes(b)))] : [];
+      e.defis = Array.isArray(brut.defis) ? [...new Set(brut.defis.filter(estJour))].slice(-MAX_JOURS) : [];
+      e.objectifsJours = Array.isArray(brut.objectifsJours) ? [...new Set(brut.objectifsJours.filter(estJour))].slice(-MAX_JOURS) : [];
+      for (const n of Object.keys(NIVEAUX_PARTIE)) {
+        const p = objet(objet(brut.parties)[n]);
+        e.parties[n] = { victoires: entier(p.victoires), nulles: entier(p.nulles), defaites: entier(p.defaites), meilleur: Number.isInteger(p.meilleur) && p.meilleur >= 0 ? p.meilleur : null };
+      }
+      for (const n of COMPTEURS) e.compteurs[n] = entier(objet(brut.compteurs)[n]);
+      return e;
+    }
+
+    /* ---------- Enregistrements : chaque fonction renvoie un nouvel état et ce qui a été gagné ---------- */
+    function cloturer(e, avant, gains) {
+      const obtenus = badges(e).filter((b) => b.obtenu).map((b) => b.id);
+      gains.badges = obtenus.filter((id) => !avant.badges.includes(id)).map((id) => { const { avance, ...b } = BADGES.find((x) => x.id === id); return b; });
+      e.badges = [...new Set([...avant.badges.filter((id) => ids.includes(id)), ...obtenus])];
+      gains.niveauAvant = niveau(avant.xp).niveau;
+      gains.niveauApres = niveau(e.xp).niveau;
+      gains.gradesAvant = gradesObtenus(avant);
+      gains.gradesApres = gradesObtenus(e);
+      return { etat: e, gains };
+    }
+    /** Activité du jour : série de jours consécutifs, compteur du jour, bonus quand l'objectif est atteint. */
+    function compterActivite(e, jour, gains) {
+      if (e.dernierJour !== jour) {
+        e.serie = e.dernierJour && ajouterJours(e.dernierJour, 1) === jour ? e.serie + 1 : 1;
+        e.serieMax = Math.max(e.serieMax, e.serie);
+        e.dernierJour = jour;
+      }
+      e.jours[jour] = (e.jours[jour] ?? 0) + 1;
+      for (const j of Object.keys(e.jours).sort().slice(0, -MAX_JOURS)) delete e.jours[j];
+      // Une seule récompense par date, même si le joueur change son objectif dans la journée.
+      if (e.jours[jour] >= e.objectif && !e.objectifsJours.includes(jour)) {
+        e.objectifsJours = [...e.objectifsJours, jour].slice(-MAX_JOURS);
+        e.xp += XP.objectif; gains.xp += XP.objectif; gains.objectif = true; e.objectifsAtteints += 1;
+      }
+    }
+
+    function enregistrerExercice(etat, { id, erreurs = 0, indice = false, jour, revision = false }) {
+      const info = exercices.get(id);
+      if (!info) throw new Error(`exercice inconnu : ${id}`);
+      const e = copie(etat), gains = { xp: 0, objectif: false };
+      const parfait = erreurs === 0 && !indice;
+      const gain = revision ? (parfait ? XP.revision : XP.revisionRatee) : parfait ? XP.parfait : indice ? XP.avecIndice : XP.reussi;
+      e.xp += gain; gains.xp += gain;
+      const t = e.themes[info.lecon.theme] ?? { essais: 0, premiers: 0 };
+      e.themes[info.lecon.theme] = { essais: t.essais + 1, premiers: t.premiers + (parfait ? 1 : 0) };
+      e.cartes[id] = planifierCarte(e.cartes[id], parfait, jour);
+      if (revision) e.revisions += 1;
+      compterActivite(e, jour, gains);
+      return cloturer(e, etat, gains);
+    }
+
+    function terminerLecon(etat, { id, etoiles: n, jour }) {
+      if (!lecons.has(id)) throw new Error(`leçon inconnue : ${id}`);
+      const e = copie(etat), gains = { xp: 0, objectif: false, premiereFois: !etat.lecons[id] };
+      if (gains.premiereFois) { e.xp += XP.lecon; gains.xp += XP.lecon; }
+      e.lecons[id] = { etoiles: Math.max(n, e.lecons[id]?.etoiles ?? 0), jour };
+      return cloturer(e, etat, gains);
+    }
+
+    /** Partie terminée (contre l'ordinateur, ou partie de démineur). `temps` en secondes, pour les records. */
+    function enregistrerPartie(etat, { resultat, niveau: n, jour, temps = null }) {
+      const regle = NIVEAUX_PARTIE[n];
+      if (!RESULTATS[resultat] || !regle || regle.xp[resultat] === undefined) throw new Error("partie invalide");
+      const e = copie(etat), gains = { xp: 0, objectif: false, record: false };
+      const gain = regle.xp[resultat];
+      e.xp += gain; gains.xp += gain;
+      const p = e.parties[n];
+      p[RESULTATS[resultat]] += 1;
+      if (resultat === "victoire" && Number.isInteger(temps) && temps >= 0 && (p.meilleur === null || temps < p.meilleur)) { p.meilleur = temps; gains.record = true; }
+      compterActivite(e, jour, gains);
+      return cloturer(e, etat, gains);
+    }
+
+    /** Événements de jeu (ex. un capot) : seulement les compteurs déclarés par les badges, sans XP ni activité. */
+    function compter(etat, { compteurs = {} }) {
+      const e = copie(etat), gains = { xp: 0, objectif: false };
+      for (const [n, k] of Object.entries(compteurs)) if (COMPTEURS.includes(n) && Number.isInteger(k) && k > 0) e.compteurs[n] += k;
+      return cloturer(e, etat, gains);
+    }
+
+    function enregistrerDefi(etat, { jour }) {
+      const e = copie(etat), gains = { xp: 0, objectif: false };
+      if (!e.defis.includes(jour)) { e.defis = [...e.defis, jour].slice(-MAX_JOURS); e.xp += XP.defi; gains.xp += XP.defi; }
+      return cloturer(e, etat, gains);
+    }
+
+    function regler(etat, { objectif, embleme, libre }) {
+      const e = copie(etat);
+      if (OBJECTIFS.includes(objectif)) e.objectif = objectif;
+      if (emblemesDisponibles(etat).includes(embleme)) e.embleme = embleme;
+      if (typeof libre === "boolean") e.libre = libre;
+      return e;
+    }
+
+    /* ---------- Lectures ---------- */
+    const revisionsDues = (etat, jour) => cartesDues(etat.cartes, jour);
+    function forces(etat) {
+      return Object.entries(parcours.themes).map(([id, nom]) => {
+        const t = etat.themes[id] ?? { essais: 0, premiers: 0 };
+        return { id, nom, essais: t.essais, taux: t.essais >= 3 ? t.premiers / t.essais : null };
+      });
+    }
+    /** Série encore valable aujourd'hui (elle est cassée si le dernier jour actif est avant-hier ou plus ancien). */
+    const serieActuelle = (e, jour) => (e.dernierJour === jour || e.dernierJour === ajouterJours(jour, -1) ? e.serie : 0);
+    /** Activité des `n` derniers jours, du plus ancien au plus récent. */
+    const activite = (e, jour, n = 7) => Array.from({ length: n }, (_, k) => { const j = ajouterJours(jour, k - n + 1); return { jour: j, exercices: e.jours[j] ?? 0 }; });
+
+    function defiDuJour(etat, jour) {
+      // Liste commune, indépendante de la progression : vraiment le même défi pour tout le monde le même jour.
+      const candidats = [...exercices.entries()].filter(([, x]) => x.exo.type !== "qcm").map(([id]) => id);
+      if (!candidats.length) return null;
+      return { id: candidats[hacher(jour) % candidats.length], fait: etat.defis.includes(jour) };
+    }
+
+    /** Conseil personnalisé : réviser, retravailler un point faible, avancer, se perfectionner, ou jouer. */
+    function recommandation(etat, jour) {
+      const dues = revisionsDues(etat, jour);
+      const ouvertes = toutesLecons.filter((l) => leconDebloquee(etat, l.id));
+      if (dues.length >= 3) return { type: "revision", nombre: dues.length, texte: `${dues.length} stratégies t'attendent pour une révision : c'est le meilleur moyen de les retenir pour toujours.` };
+      const faibles = forces(etat).filter((f) => f.taux !== null && f.taux < 0.6).sort((a, b) => a.taux - b.taux);
+      for (const f of faibles) {
+        const lecon = ouvertes.filter((l) => l.theme === f.id).sort((a, b) => (etat.lecons[a.id]?.etoiles ?? 0) - (etat.lecons[b.id]?.etoiles ?? 0))[0];
+        if (lecon && (etat.lecons[lecon.id]?.etoiles ?? 0) < 3) return { type: "faiblesse", lecon: lecon.id, theme: f.id, texte: `Ton point à travailler : ${f.nom.toLowerCase()} (${Math.round(f.taux * 100)} % réussi du premier coup). Refais « ${lecon.titre} ».` };
+      }
+      const suivante = ouvertes.find((l) => !etat.lecons[l.id]);
+      if (suivante) return { type: "suite", lecon: suivante.id, texte: Object.keys(etat.lecons).length ? `Prochaine étape : « ${suivante.titre} ».` : `Bienvenue ! Commence par « ${suivante.titre} ».` };
+      if (dues.length) return { type: "revision", nombre: dues.length, texte: `${dues.length} révision${dues.length > 1 ? "s" : ""} pour garder tes stratégies en tête.` };
+      const aPerfectionner = ouvertes.find((l) => etat.lecons[l.id].etoiles < 3);
+      if (aPerfectionner) return { type: "perfection", lecon: aPerfectionner.id, texte: `Vise les 3 étoiles sur « ${aPerfectionner.titre} ».` };
+      if (gradesObtenus(etat) < parcours.grades.length) {
+        const g = parcours.grades[gradesObtenus(etat)];
+        return { type: "suite", lecon: g.lecons.find((l) => !etat.lecons[l.id])?.id ?? g.lecons[0].id, texte: `Termine le grade ${g.nom} pour progresser.` };
+      }
+      return { type: "jouer", texte: parcours.conseilFinal ?? "Tu as tout appris ! Mets tes stratégies en pratique en jouant." };
+    }
+
+    /** Règles de gain d'XP, pour les expliquer au joueur (transparence de la gamification). */
+    function reglesXP() {
+      const regles = [
+        ["Exercice réussi du premier coup", XP.parfait], ["Exercice réussi après une erreur", XP.reussi], ["Exercice réussi avec un indice", XP.avecIndice],
+        ["Leçon terminée (la première fois)", XP.lecon], ["Révision réussie du premier coup", XP.revision], ["Objectif du jour atteint", XP.objectif], ["Défi de l'Académie réussi", XP.defi]
+      ];
+      for (const [, n] of Object.entries(NIVEAUX_PARTIE)) {
+        for (const [r, xp] of Object.entries(n.xp)) regles.push([`Partie ${n.nom} : ${{ victoire: "victoire", nulle: "nulle", defaite: "défaite" }[r]}`, xp]);
+      }
+      return regles.map(([texte, xp]) => ({ texte, xp }));
+    }
+
+    return Object.freeze({
+      parcours, EMBLEMES, BADGES: BADGES.map(({ avance, ...b }) => b), NIVEAUX_PARTIE, lecons, exercices,
+      etatInitial, normaliser, niveau, gradesObtenus, titre, leconDebloquee, emblemesDisponibles, badges,
+      enregistrerExercice, terminerLecon, enregistrerPartie, enregistrerDefi, compter, regler,
+      revisionsDues, forces, serieActuelle, activite, defiDuJour, recommandation, reglesXP
+    });
+  }
+
+  /** Niveau n atteint à 50 × n × (n − 1) XP : 0, 100, 300, 600, 1000… (chaque niveau demande un peu plus). */
+  function niveau(xp) {
+    let n = 1;
+    while (50 * (n + 1) * n <= xp) n += 1;
+    const debut = 50 * n * (n - 1), fin = 50 * (n + 1) * n;
+    return { niveau: n, xpDansNiveau: xp - debut, xpPourNiveau: fin - debut };
+  }
+
+  return Object.freeze({ XP, INTERVALLES, OBJECTIFS, ajouterJours, exoId, etoiles, niveau, creer, planifierCarte, cartesDues });
+})();
+</script>
+<script id="academie-jeux" data-inclure="gabarit/jeux/academie.js">
+/* Interface commune de l'Académie des jeux (ADR 0014, 0015) : synthèse, parcours, séances d'exercices et page
+   « Ma progression ». Les exercices propres à un jeu (échiquier, grille…) sont fournis par des adaptateurs.
+   Module partagé, recopié dans chaque page par `npm run build` : modifier ce fichier, jamais sa copie dans une page.
+   Contenu affiché uniquement par textContent et createElement (jamais innerHTML). */
+const VueAcademie = (() => {
+  "use strict";
+
+  function el(balise, attributs = {}, ...enfants) {
+    const n = document.createElement(balise);
+    for (const [k, v] of Object.entries(attributs)) {
+      if (v === false || v === null || v === undefined) continue;
+      if (k === "texte") n.textContent = v; else if (k === "classe") n.className = v; else n.setAttribute(k, v === true ? "" : v);
+    }
+    n.append(...enfants.filter((x) => x !== null && x !== undefined && x !== false));
+    return n;
+  }
+  const etoilesTexte = (n) => `${"★".repeat(n)}${"☆".repeat(3 - n)}`;
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  const jourLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dateCourte = (jour) => `${jour.slice(8, 10)}/${jour.slice(5, 7)}`;
+  const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const nomJour = (jour) => { const [a, m, j] = jour.split("-").map(Number); return JOURS[new Date(a, m - 1, j).getDay()]; };
+  const formaterTemps = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  function barre(actuel, cible, libelle) {
+    const b = el("div", { classe: "barre", role: "progressbar", "aria-label": libelle, "aria-valuemin": 0, "aria-valuemax": cible, "aria-valuenow": actuel }, el("span"));
+    b.firstChild.style.width = `${cible ? Math.round((100 * actuel) / cible) : 0}%`;
+    return b;
+  }
+
+  /**
+   * Monte l'Académie dans un panneau d'onglet.
+   * - progression : API créée par ProgressionJeux.creer(parcours)
+   * - embleme(id) : nœud affichant un emblème (pièce d'échecs, symbole…)
+   * - adaptateurs : { type: (outils) => ({ element, demarrer(exo), consigne?(exo), indice(exo), arreter?() }) }
+   *   où outils = { reussir(), erreur(message?), retour(texte, classe) }
+   */
+  function monter({ panneau, progression: P, stockage, cle = "academie", embleme, adaptateurs = {}, ouvrirOnglet, stockageDisponible = true, jour = jourLocal, apresRestauration = () => {} }) {
+    const parcours = P.parcours;
+    let etat = P.normaliser(stockage.lire(cle));
+    let session = null, ex = null, confirmationEffacement = false;
+    const sauver = () => { stockage.ecrire(cle, etat); publier(); };
+    const publier = typeof Trophees === "undefined" ? () => {} : Trophees.monter({
+      restaurer(brut) { etat = P.normaliser(brut); afficherAccueil(); apresRestauration(); },
+      resumer() {
+        z.stockage.hidden = true;
+        const lecons = parcours.grades.flatMap((g) => g.lecons);
+        return {
+          genre: "jeux", etat,
+          xp: etat.xp, niveau: P.niveau(etat.xp).niveau,
+          etoiles: Object.values(etat.lecons).reduce((s, l) => s + l.etoiles, 0), etoilesTotal: lecons.length * 3,
+          lecons: Object.keys(etat.lecons).length, leconsTotal: lecons.length,
+          grades: P.gradesObtenus(etat), gradesTotal: parcours.grades.length,
+          serie: P.serieActuelle(etat, jour()), dernierJour: etat.dernierJour, revisions: etat.revisions,
+          victoires: Object.values(etat.parties).reduce((s, p) => s + p.victoires, 0),
+          badges: P.badges(etat)
+        };
+      }
+    });
+
+    /* ---------- Squelette ---------- */
+    const toast = el("p", { classe: "toast", "data-sortie": "toast", role: "status", "aria-live": "polite" });
+    const vues = { accueil: el("div", { "data-vue": "accueil" }), detail: el("div", { "data-vue": "detail", hidden: true }), session: el("div", { "data-vue": "session", hidden: true }) };
+    panneau.append(toast, vues.accueil, vues.detail, vues.session);
+
+    // Synthèse
+    const synthese = el("section", { classe: "carte synthese", "aria-labelledby": "academie-titre" });
+    const z = {}; // zones mises à jour
+    z.embleme = el("div", { classe: "synthese-embleme", "aria-hidden": "true" });
+    z.titre = el("h2", { id: "academie-titre", tabindex: "-1", "data-sortie": "titre" });
+    z.niveau = el("p", { classe: "doux", "data-sortie": "niveau" });
+    z.barre = el("div");
+    z.chips = el("ul", { classe: "chips", "aria-label": "En bref", "data-sortie": "stats" });
+    z.conseil = el("p", { classe: "conseil-texte", "data-sortie": "conseil" });
+    z.actionConseil = el("button", { type: "button", classe: "action", "data-action": "conseil" });
+    z.reviser = el("button", { type: "button", classe: "secondaire", "data-action": "reviser" });
+    z.defi = el("button", { type: "button", classe: "secondaire", "data-action": "defi" });
+    z.prochainBadge = el("p", { classe: "prochain-badge", "data-sortie": "prochain-badge" });
+    const boutonDetail = el("button", { type: "button", classe: "lien", "data-action": "detail", texte: "📊 Ma progression détaillée →" });
+    synthese.append(
+      el("div", { classe: "synthese-tete" }, z.embleme, el("div", { classe: "synthese-identite" }, z.titre, z.niveau, z.barre), boutonDetail),
+      z.chips,
+      el("div", { classe: "conseil" }, el("p", { classe: "conseil-titre", texte: "✨ Pour toi aujourd'hui" }), z.conseil,
+        el("div", { classe: "boutons" }, z.actionConseil, z.reviser, z.defi)),
+      z.prochainBadge);
+    z.parcours = el("ol", { classe: "parcours", "aria-label": "Parcours" });
+    z.stockage = el("p", { classe: "doux", hidden: stockageDisponible, texte: "Ici, ta progression ne peut pas être gardée : ouvre la page en plein écran pour la conserver sur ton appareil." });
+    vues.accueil.append(synthese, el("h2", { texte: "🗺️ Ton parcours, du débutant au pro" }), z.parcours, z.stockage);
+
+    // Page détaillée
+    const retourDetail = el("button", { type: "button", classe: "secondaire", "data-action": "retour", texte: "← Retour à l'Académie" });
+    z.detailTitre = el("h2", { tabindex: "-1", texte: "📊 Ma progression", "data-sortie": "detail-titre" });
+    const section = (titre, ...contenu) => el("section", { classe: "carte detail-section" }, el("h3", { texte: titre }), ...contenu);
+    z.dNiveau = el("div", { "data-sortie": "detail-niveau" }); z.dRegles = el("table", { classe: "regles-xp" });
+    z.dGrades = el("ol", { classe: "grades-liste" });
+    z.dBadges = el("ul", { classe: "badges", "data-sortie": "badges" });
+    z.dRegularite = el("div", { "data-sortie": "regularite" }); z.dActivite = el("ol", { classe: "activite", "aria-label": "Activité des 7 derniers jours", "data-sortie": "activite" });
+    z.dCarnet = el("ul", { classe: "carnet", "data-sortie": "carnet" });
+    z.dForces = el("ul", { classe: "forces" }); z.dParties = el("ul", { classe: "parties", "data-sortie": "parties" });
+    z.dReglages = el("div");
+    vues.detail.append(retourDetail, z.detailTitre,
+      section("⬆️ Niveau et points de jeu", z.dNiveau, el("details", {}, el("summary", { texte: "Comment gagner des points de jeu ?" }), z.dRegles)),
+      section("🎖️ Grades", el("p", { classe: "doux", texte: "Chaque grade obtenu ouvre le suivant et un nouvel emblème." }), z.dGrades),
+      section("🏅 Badges", z.dBadges),
+      section("🔥 Régularité", z.dRegularite, z.dActivite),
+      section("📒 Carnet de stratégies", el("p", { classe: "doux", texte: "Chaque stratégie apprise revient en révision, de plus en plus espacée quand tu la réussis." }), z.dCarnet),
+      section("📈 Points forts et points faibles", z.dForces, z.dParties),
+      section("⚙️ Réglages", z.dReglages));
+
+    // Séance
+    z.fil = el("p", { classe: "doux fil", "data-sortie": "fil" });
+    z.sTitre = el("h2", { tabindex: "-1", "data-sortie": "session-titre" });
+    z.sTexte = el("p");
+    z.retenir = el("p", { "data-sortie": "retenir" });
+    z.zoneRetenir = el("div", { classe: "a-retenir" }, el("strong", { texte: "📌 À retenir" }), z.retenir);
+    z.progression = el("p", { classe: "progression", "data-sortie": "progression" });
+    z.consigne = el("p", { classe: "consigne", "data-sortie": "consigne" });
+    z.qcm = el("ul", { classe: "qcm", hidden: true });
+    z.zoneJeu = el("div", { classe: "zone-exercice" });
+    z.retour = el("p", { classe: "message", role: "status", "aria-live": "polite", "data-sortie": "retour" });
+    z.indice = el("button", { type: "button", classe: "secondaire", "data-action": "indice", texte: "💡 Indice" });
+    z.suivant = el("button", { type: "button", classe: "action", "data-action": "suivant", hidden: true });
+    z.exercice = el("div", { classe: "carte" }, z.progression, z.consigne, z.zoneJeu, z.qcm, z.retour, el("div", { classe: "boutons" }, z.indice, z.suivant));
+    z.bTitre = el("h2", { tabindex: "-1", "data-sortie": "bilan-titre" }); z.bTexte = el("p", { "data-sortie": "bilan-texte" });
+    z.bSuite = el("button", { type: "button", classe: "action", "data-action": "bilan-suite", hidden: true });
+    const bRetour = el("button", { type: "button", classe: "secondaire", "data-action": "bilan-retour", texte: "Retour à l'Académie" });
+    z.bilan = el("div", { classe: "carte bilan", hidden: true }, z.bTitre, z.bTexte, el("div", { classe: "boutons" }, z.bSuite, bRetour));
+    const retourSession = el("button", { type: "button", classe: "secondaire", "data-action": "retour", texte: "← Retour à l'Académie" });
+    vues.session.append(retourSession, z.fil, z.sTitre, z.sTexte, z.zoneRetenir, z.exercice, z.bilan);
+
+    /* ---------- Gains ---------- */
+    function appliquer({ etat: nouvel, gains }) {
+      etat = nouvel; sauver();
+      const morceaux = [];
+      if (gains.xp) morceaux.push(`+${gains.xp} points de jeu`);
+      if (gains.record) morceaux.push("⏱️ Nouveau record");
+      if (gains.objectif) morceaux.push("🎯 Objectif du jour atteint");
+      if (gains.niveauApres > gains.niveauAvant) morceaux.push(`⬆️ Niveau ${gains.niveauApres} !`);
+      if (gains.gradesApres > gains.gradesAvant) morceaux.push(`🎖️ Grade ${parcours.grades[gains.gradesApres - 1].nom} obtenu : nouvel emblème disponible`);
+      for (const b of gains.badges) morceaux.push(`${b.icone} Badge « ${b.nom} »`);
+      if (morceaux.length) toast.textContent = morceaux.join(" · ");
+      return gains;
+    }
+
+    function montrer(nom) {
+      for (const [k, v] of Object.entries(vues)) v.hidden = k !== nom;
+      if (nom !== "session") { session?.adaptateur?.arreter?.(); session = null; ex = null; }
+      if (nom === "accueil") afficherAccueil();
+      if (nom === "detail") afficherDetail();
+      ({ accueil: z.titre, detail: z.detailTitre, session: z.sTitre })[nom].focus();
+    }
+
+    /* ---------- Synthèse et parcours ---------- */
+    function afficherAccueil() {
+      const j = jour(), niv = P.niveau(etat.xp), grades = P.gradesObtenus(etat), tous = P.badges(etat);
+      z.embleme.replaceChildren(embleme(etat.embleme));
+      z.titre.textContent = P.titre(etat);
+      z.niveau.textContent = `Niveau ${niv.niveau} · ${etat.xp} points de jeu · encore ${niv.xpPourNiveau - niv.xpDansNiveau} pour le niveau ${niv.niveau + 1}`;
+      z.barre.replaceChildren(barre(niv.xpDansNiveau, niv.xpPourNiveau, "Progression vers le niveau suivant"));
+      const aujourdhui = etat.jours[j] ?? 0, serie = P.serieActuelle(etat, j);
+      z.chips.replaceChildren(...[
+        `🔥 ${pluriel(serie, "jour")} de suite`,
+        `🎯 Aujourd'hui : ${Math.min(aujourdhui, etat.objectif)} / ${etat.objectif}${aujourdhui >= etat.objectif ? " ✓" : ""}`,
+        `🎖️ Grades : ${grades} / ${parcours.grades.length}`,
+        `🏅 Badges : ${tous.filter((b) => b.obtenu).length} / ${tous.length}`
+      ].map((t) => el("li", { texte: t })));
+      const conseil = P.recommandation(etat, j);
+      z.conseil.textContent = conseil.texte;
+      z.actionConseil.textContent = { revision: "Réviser maintenant", jouer: "Jouer une partie" }[conseil.type] ?? "C'est parti !";
+      z.actionConseil.onclick = () => (conseil.type === "revision" ? reviser() : conseil.type === "jouer" ? ouvrirOnglet?.("application") : ouvrirLecon(conseil.lecon));
+      const dues = P.revisionsDues(etat, j);
+      z.reviser.textContent = `🧠 Révisions (${dues.length})`; z.reviser.disabled = dues.length === 0;
+      const defi = P.defiDuJour(etat, j);
+      z.defi.textContent = defi?.fait ? "⚡ Défi de l'Académie relevé ✓" : `⚡ Défi de l'Académie (+${ProgressionJeux.XP.defi} points de jeu)`;
+      z.defi.disabled = !defi || defi.fait;
+      // Prochain badge : celui qui est le plus près d'être gagné.
+      const prochain = tous.filter((b) => !b.obtenu).sort((a, b) => b.actuel / b.cible - a.actuel / a.cible)[0];
+      z.prochainBadge.replaceChildren(...(prochain ? [el("span", { classe: "doux", texte: "Prochain badge : " }),
+        el("strong", { texte: `${prochain.icone} ${prochain.nom}` }), el("span", { texte: ` — ${prochain.description} (${prochain.actuel} / ${prochain.cible})` })]
+        : [el("strong", { texte: "🏆 Tous les badges sont gagnés. Bravo !" })]));
+      // Parcours
+      z.parcours.replaceChildren(...parcours.grades.map((g, gi) => {
+        const faites = g.lecons.filter((l) => etat.lecons[l.id]).length, ouvert = P.leconDebloquee(etat, g.lecons[0].id);
+        const etatGrade = faites === g.lecons.length ? "✓ obtenu" : ouvert ? `${faites} / ${g.lecons.length}` : `🔒 termine le grade ${parcours.grades[gi - 1].nom}`;
+        return el("li", { classe: `grade${ouvert ? "" : " verrouille"}`, "data-grade": g.id },
+          el("div", { classe: "grade-entete" }, el("span", { classe: "grade-embleme", "aria-hidden": "true" }, embleme(g.embleme)),
+            el("div", {}, el("h3", { texte: `${gi + 1}. ${g.nom}` }), el("p", { classe: "doux", texte: g.sousTitre })),
+            el("span", { classe: "grade-etat", texte: etatGrade })),
+          el("ul", { classe: "lecons" }, ...g.lecons.map((l) => {
+            const fait = etat.lecons[l.id], libre = P.leconDebloquee(etat, l.id);
+            const b = el("button", { type: "button", classe: `lecon${fait ? " faite" : ""}`, "data-lecon": l.id, disabled: !libre,
+              "aria-label": `${l.titre}, ${parcours.themes[l.theme]}, ${fait ? `${pluriel(fait.etoiles, "étoile")} sur 3` : libre ? "à faire" : "verrouillée"}` },
+              el("span", { classe: "lecon-titre", texte: l.titre }), el("span", { classe: "lecon-theme", texte: parcours.themes[l.theme] }),
+              el("span", { classe: "lecon-etoiles", "aria-hidden": "true", texte: fait ? etoilesTexte(fait.etoiles) : libre ? "Nouveau" : "🔒" }));
+            b.addEventListener("click", () => ouvrirLecon(l.id));
+            return el("li", {}, b);
+          })));
+      }));
+    }
+
+    /* ---------- Page détaillée « Ma progression » ---------- */
+    function afficherDetail() {
+      const j = jour(), niv = P.niveau(etat.xp), obtenus = P.gradesObtenus(etat);
+      z.dNiveau.replaceChildren(
+        el("p", {}, el("strong", { texte: `Niveau ${niv.niveau}` }), el("span", { texte: ` · ${etat.xp} points de jeu au total · ${P.titre(etat)}` })),
+        barre(niv.xpDansNiveau, niv.xpPourNiveau, "Progression vers le niveau suivant"),
+        el("p", { classe: "doux", texte: `${niv.xpDansNiveau} / ${niv.xpPourNiveau} points de jeu : encore ${niv.xpPourNiveau - niv.xpDansNiveau} pour le niveau ${niv.niveau + 1}.` }));
+      z.dRegles.replaceChildren(el("tbody", {}, ...P.reglesXP().map((r) => el("tr", {}, el("td", { texte: r.texte }), el("td", { texte: `+${r.xp}` })))));
+      z.dGrades.replaceChildren(...parcours.grades.map((g, gi) => {
+        const faites = g.lecons.filter((l) => etat.lecons[l.id]).length;
+        const statut = gi < obtenus ? "✓ obtenu" : gi === obtenus ? `en cours : ${faites} / ${g.lecons.length} leçons` : "🔒 à venir";
+        return el("li", { classe: gi < obtenus ? "obtenu" : gi === obtenus ? "en-cours" : "verrouille" },
+          el("span", { classe: "grade-embleme", "aria-hidden": "true" }, embleme(g.embleme)),
+          el("strong", { texte: g.nom }), el("span", { classe: "doux", texte: ` — ${g.sousTitre} · ${statut}` }));
+      }));
+      const tous = P.badges(etat);
+      z.dBadges.replaceChildren(...[...tous.filter((b) => b.obtenu), ...tous.filter((b) => !b.obtenu)].map((b) => el("li", { classe: b.obtenu ? "obtenu" : "verrouille" },
+        el("span", { classe: "badge-icone", "aria-hidden": "true", texte: b.obtenu ? b.icone : "🔒" }),
+        el("strong", { texte: b.nom }),
+        el("span", { classe: "doux", texte: `${b.obtenu ? "✓ Gagné : " : "À gagner : "}${b.description}` }),
+        b.obtenu || b.cible <= 1 ? null : barre(b.actuel, b.cible, `${b.nom} : ${b.actuel} sur ${b.cible}`))));
+      const serie = P.serieActuelle(etat, j);
+      z.dRegularite.replaceChildren(el("p", { texte: `Série actuelle : ${pluriel(serie, "jour")} · record : ${pluriel(etat.serieMax, "jour")} · objectif du jour : ${pluriel(etat.objectif, "exercice")} (atteint ${etat.objectifsAtteints} fois).` }));
+      z.dActivite.replaceChildren(...P.activite(etat, j).map((a) => {
+        const atteint = a.exercices >= etat.objectif;
+        return el("li", { classe: atteint ? "atteint" : a.exercices ? "actif" : "", "aria-label": `${nomJour(a.jour)} ${dateCourte(a.jour)} : ${pluriel(a.exercices, "activité")}${atteint ? ", objectif atteint" : ""}` },
+          el("span", { classe: "jour", texte: nomJour(a.jour) }), el("span", { classe: "compte", texte: atteint ? "✓" : String(a.exercices) }));
+      }));
+      const apprises = parcours.grades.flatMap((g) => g.lecons).filter((l) => etat.lecons[l.id]);
+      z.dCarnet.replaceChildren(...(apprises.length ? apprises.map((l) => {
+        const cartes = l.exercices.map((_, k) => etat.cartes[ProgressionJeux.exoId(l, k)]).filter(Boolean);
+        const maitrise = cartes.length && cartes.every((c) => c.boite >= 4);
+        const prochaine = cartes.map((c) => c.prochaine).sort()[0];
+        const quand = maitrise ? "✓ maîtrisée" : !prochaine ? "à revoir demain" : prochaine <= j ? "à réviser aujourd'hui" : `à revoir le ${dateCourte(prochaine)}`;
+        return el("li", {}, el("strong", { texte: `${etoilesTexte(etat.lecons[l.id].etoiles)} ${l.titre}` }), el("span", { classe: "doux", texte: quand ? ` · ${quand}` : "" }), el("p", { texte: l.retenir }));
+      }) : [el("li", { classe: "doux", texte: "Termine une leçon : sa stratégie s'ajoute ici, pour la relire et la réviser." })]));
+      z.dForces.replaceChildren(...P.forces(etat).map((f) => el("li", {}, el("span", { texte: f.nom }),
+        f.taux === null
+          ? el("span", { classe: "doux", texte: f.essais ? `${pluriel(f.essais, "essai")} : encore un peu de pratique` : "pas encore travaillé" })
+          : el("span", { classe: "jauge", role: "img", "aria-label": `${Math.round(f.taux * 100)} % réussi du premier coup sur ${f.essais} essais` },
+            Object.assign(el("span"), { style: `width:${Math.round(f.taux * 100)}%` }), el("b", { texte: `${Math.round(f.taux * 100)} %` })))));
+      z.dParties.replaceChildren(...Object.entries(P.NIVEAUX_PARTIE).map(([id, n]) => {
+        const p = etat.parties[id], nulles = n.xp.nulle !== undefined ? ` · ${pluriel(p.nulles, "nulle")}` : "";
+        return el("li", { texte: `${n.nom} : ${pluriel(p.victoires, "victoire")}${nulles} · ${pluriel(p.defaites, "défaite")}${p.meilleur !== null ? ` · record ${formaterTemps(p.meilleur)}` : ""}` });
+      }));
+      afficherReglages();
+    }
+
+    function afficherReglages() {
+      const objectif = el("fieldset", { classe: "choix" }, el("legend", { texte: "Mon objectif du jour" }), ...ProgressionJeux.OBJECTIFS.map((n) => {
+        const r = el("input", { type: "radio", name: "objectif", value: n, checked: etat.objectif === n });
+        r.addEventListener("change", () => { etat = P.regler(etat, { objectif: n }); sauver(); afficherDetail(); });
+        return el("label", {}, r, pluriel(n, "exercice"));
+      }));
+      const dispo = P.emblemesDisponibles(etat);
+      const emblemes = el("fieldset", { classe: "choix emblemes" }, el("legend", { texte: "Mon emblème (un nouveau à chaque grade)" }), ...P.EMBLEMES.map((id, i) => {
+        const ouvert = dispo.includes(id), g = parcours.grades[i];
+        const r = el("input", { type: "radio", name: "embleme", value: id, disabled: !ouvert, checked: etat.embleme === id, "aria-label": ouvert ? `Emblème ${g.nom}` : `Emblème ${g.nom}, verrouillé` });
+        r.addEventListener("change", () => { etat = P.regler(etat, { embleme: id }); sauver(); afficherDetail(); });
+        return el("label", { classe: ouvert ? "" : "verrouille", title: ouvert ? g.nom : `Grade ${parcours.grades[i - 1]?.nom} à obtenir` }, r, embleme(id));
+      }));
+      const libre = el("input", { type: "checkbox", name: "libre", checked: etat.libre });
+      libre.addEventListener("change", () => { etat = P.regler(etat, { libre: libre.checked }); sauver(); afficherDetail(); });
+      const effacer = el("button", { type: "button", classe: "secondaire danger", "data-action": "effacer", texte: confirmationEffacement ? "Confirmer : tout effacer" : "🗑️ Effacer ma progression" });
+      effacer.addEventListener("click", () => {
+        if (!confirmationEffacement) { confirmationEffacement = true; afficherReglages(); z.dReglages.querySelector('[data-action="effacer"]').focus(); return; }
+        confirmationEffacement = false; etat = P.etatInitial(); sauver(); toast.textContent = "Progression effacée : nouveau départ !"; afficherDetail();
+      });
+      z.dReglages.replaceChildren(objectif, emblemes,
+        el("label", { classe: "case-a-cocher" }, libre, "Je connais déjà les bases : ouvrir toutes les leçons"),
+        el("p", { classe: "doux", texte: "Ta progression reste sur cet appareil. Elle ne contient aucune donnée personnelle." }), effacer);
+    }
+
+    /* ---------- Séances : leçon, révisions, défi du jour ---------- */
+    const instances = {};
+    const outils = {
+      reussir: () => terminerExercice(),
+      erreur: (message) => {
+        ex.erreurs += 1;
+        retour(message ?? (ex.erreurs >= 2 ? `Pas tout à fait. Indice : ${ex.exo.indice ?? "relis bien la question."}` : "Pas tout à fait : essaie encore !"), "ko");
+      },
+      retour: (texte, classe = "") => retour(texte, classe)
+    };
+    function adaptateur(type) {
+      if (!adaptateurs[type]) throw new Error(`type d'exercice inconnu : ${type}`);
+      if (!instances[type]) { instances[type] = adaptateurs[type](outils); z.zoneJeu.appendChild(instances[type].element); }
+      return instances[type];
+    }
+    function retour(texte, classe) { z.retour.textContent = texte; z.retour.className = `message ${classe}`; }
+
+    function ouvrirLecon(id) {
+      const info = P.lecons.get(id);
+      if (!info || !P.leconDebloquee(etat, id)) return;
+      demarrerSession("lecon", info.lecon.exercices.map((_, k) => ProgressionJeux.exoId(info.lecon, k)), info.lecon);
+    }
+    function reviser() {
+      const dues = P.revisionsDues(etat, jour()).slice(0, 8);
+      if (dues.length) demarrerSession("revision", dues);
+    }
+    function demarrerSession(mode, file, lecon = null) {
+      session = { mode, file, lecon, rang: 0, erreurs: 0, indices: 0 };
+      const grade = lecon && P.lecons.get(lecon.id).grade;
+      z.fil.textContent = mode === "lecon" ? `Grade ${grade.nom} · ${parcours.themes[lecon.theme]}` : mode === "defi" ? "Défi de l'Académie" : "Révisions espacées";
+      z.sTitre.textContent = mode === "lecon" ? lecon.titre : mode === "defi" ? "⚡ Le défi de l'Académie" : "🧠 Tes révisions";
+      z.sTexte.textContent = mode === "lecon" ? lecon.texte
+        : mode === "defi" ? `Un exercice tiré du parcours, le même pour tout le monde aujourd'hui. Réussis-le pour gagner ${ProgressionJeux.XP.defi} points de jeu de plus !`
+        : "Retrouve la bonne réponse sans aide. Chaque réussite repousse la prochaine révision : c'est comme ça qu'on retient pour toujours.";
+      z.zoneRetenir.hidden = mode !== "lecon";
+      z.retenir.textContent = lecon?.retenir ?? "";
+      z.exercice.hidden = false; z.bilan.hidden = true;
+      toast.textContent = "";
+      montrer("session");
+      demarrerExercice();
+    }
+
+    function demarrerExercice() {
+      const id = session.file[session.rang], { exo, lecon } = P.exercices.get(id);
+      session.adaptateur?.arreter?.();
+      ex = { id, exo, lecon, erreurs: 0, indice: false, fini: false };
+      z.progression.textContent = `${session.mode === "lecon" ? "Exercice" : `${lecon.titre} ·`} ${session.rang + 1} / ${session.file.length}`;
+      retour("", "");
+      z.suivant.hidden = true; z.indice.hidden = false; z.indice.disabled = false;
+      const qcm = exo.type === "qcm";
+      for (const [type, inst] of Object.entries(instances)) inst.element.hidden = qcm || type !== exo.type;
+      z.qcm.hidden = !qcm;
+      if (qcm) {
+        session.adaptateur = null;
+        z.consigne.textContent = exo.question;
+        z.indice.textContent = "💡 Retirer une mauvaise réponse";
+        z.qcm.replaceChildren(...exo.choix.map((texte, i) => {
+          const b = el("button", { type: "button", classe: "choix-qcm", "data-choix": i, texte });
+          b.addEventListener("click", () => repondreQcm(i));
+          return el("li", {}, b);
+        }));
+      } else {
+        const a = adaptateur(exo.type);
+        a.element.hidden = false;
+        session.adaptateur = a;
+        z.consigne.textContent = a.consigne ? a.consigne(exo) : exo.consigne;
+        z.indice.textContent = "💡 Indice";
+        a.demarrer(exo);
+      }
+    }
+
+    function repondreQcm(i) {
+      if (ex.fini) return;
+      const b = z.qcm.querySelector(`[data-choix="${i}"]`);
+      if (i !== ex.exo.bonne) { b.disabled = true; b.dataset.etat = "faux"; b.textContent = `✗ ${ex.exo.choix[i]}`; outils.erreur(); return; }
+      b.dataset.etat = "juste"; b.textContent = `✓ ${ex.exo.choix[i]}`;
+      for (const autre of z.qcm.querySelectorAll("button")) autre.disabled = true;
+      terminerExercice();
+    }
+
+    z.indice.addEventListener("click", () => {
+      if (!ex || ex.fini) return;
+      ex.indice = true; z.indice.disabled = true;
+      if (ex.exo.type === "qcm") {
+        const faux = [...z.qcm.querySelectorAll("button:not(:disabled)")].find((b) => Number(b.dataset.choix) !== ex.exo.bonne);
+        if (faux) { faux.disabled = true; faux.dataset.etat = "retire"; faux.textContent = `— ${faux.textContent}`; }
+        retour("Une mauvaise réponse a été retirée.", "");
+        return;
+      }
+      retour(`Indice : ${ex.exo.indice}`, "");
+      session.adaptateur.indice(ex.exo);
+    });
+
+    function terminerExercice() {
+      if (ex.fini) return;
+      ex.fini = true;
+      const j = jour();
+      session.erreurs += ex.erreurs; session.indices += ex.indice ? 1 : 0;
+      appliquer(P.enregistrerExercice(etat, { id: ex.id, erreurs: ex.erreurs, indice: ex.indice, jour: j, revision: session.mode === "revision" }));
+      if (session.mode === "defi") appliquer(P.enregistrerDefi(etat, { jour: j }));
+      const rappel = session.mode !== "lecon" ? ` À retenir : ${ex.lecon.retenir}` : "";
+      retour(`${ex.erreurs === 0 && !ex.indice ? "Parfait ! " : "Réussi ! "}${ex.exo.explication}${rappel}`, "ok");
+      z.indice.hidden = true;
+      const fin = session.rang === session.file.length - 1;
+      z.suivant.textContent = fin ? "Voir le bilan" : "Exercice suivant";
+      z.suivant.hidden = false;
+      z.suivant.focus();
+    }
+    z.suivant.addEventListener("click", () => {
+      if (session.rang < session.file.length - 1) { session.rang += 1; demarrerExercice(); return; }
+      afficherBilan();
+    });
+
+    function afficherBilan() {
+      session.adaptateur?.arreter?.();
+      z.exercice.hidden = true; z.bilan.hidden = false;
+      const j = jour();
+      if (session.mode === "lecon") {
+        const n = ProgressionJeux.etoiles(session);
+        appliquer(P.terminerLecon(etat, { id: session.lecon.id, etoiles: n, jour: j }));
+        z.bTitre.textContent = `${etoilesTexte(n)} Leçon terminée !`;
+        z.bTexte.textContent = `${n === 3 ? "Sans faute : bravo !" : n === 2 ? "Très bien ! Refais-la plus tard pour viser les 3 étoiles." : "Leçon réussie. Refais-la pour gagner des étoiles."} La stratégie « ${session.lecon.titre} » rejoint ton carnet : elle reviendra en révision demain.`;
+      } else if (session.mode === "defi") {
+        z.bTitre.textContent = "⚡ Défi relevé !"; z.bTexte.textContent = "Reviens demain pour un nouveau défi.";
+      } else {
+        z.bTitre.textContent = "🧠 Révisions terminées";
+        z.bTexte.textContent = `${pluriel(session.file.length, "stratégie")} révisée${session.file.length > 1 ? "s" : ""}. Les bonnes réponses reviendront plus tard, les autres dès demain.`;
+      }
+      const ordre = parcours.grades.flatMap((g) => g.lecons);
+      const prochaine = session.mode === "lecon" ? ordre.slice(ordre.findIndex((l) => l.id === session.lecon.id) + 1).find((l) => P.leconDebloquee(etat, l.id) && !etat.lecons[l.id]) : null;
+      z.bSuite.hidden = !prochaine;
+      if (prochaine) { z.bSuite.textContent = `Leçon suivante : ${prochaine.titre}`; z.bSuite.onclick = () => ouvrirLecon(prochaine.id); }
+      z.bTitre.focus();
+    }
+
+    /* ---------- Commandes ---------- */
+    z.reviser.addEventListener("click", reviser);
+    z.defi.addEventListener("click", () => { const d = P.defiDuJour(etat, jour()); if (d && !d.fait) demarrerSession("defi", [d.id]); });
+    boutonDetail.addEventListener("click", () => { confirmationEffacement = false; montrer("detail"); });
+    for (const b of [retourDetail, retourSession, bRetour]) b.addEventListener("click", () => montrer("accueil"));
+
+    afficherAccueil();
+    return {
+      etat: () => etat,
+      /** Partie terminée dans l'onglet « Jouer » : enregistrée ici, et les gains sont renvoyés pour être affichés. */
+      enregistrerPartie(partie) {
+        const g = appliquer(P.enregistrerPartie(etat, { ...partie, jour: jour() }));
+        if (!session) { if (vues.detail.hidden) afficherAccueil(); else afficherDetail(); }
+        return g;
+      },
+      /** Événements de jeu (capot, belote…) comptés pour les badges. */
+      compter(compteurs) {
+        const g = appliquer(P.compter(etat, { compteurs }));
+        if (!session) { if (vues.detail.hidden) afficherAccueil(); else afficherDetail(); }
+        return g;
+      }
+    };
+  }
+
+  return Object.freeze({ monter, jourLocal });
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const META = JSON.parse(document.getElementById("kermiclab-meta").textContent);
+  const ENIGMES = JSON.parse(document.getElementById("enigmes-echecs").textContent);
+  const CONFIG = { connexionActive: false, stockage: "local" };
+  const M = MoteurEchecs;
+
+  /* ---------- Stockage abstrait : local (actif) / distant (stub) ---------- */
+  const Stockage = {
+    local: {
+      lire(cle) { try { return JSON.parse(localStorage.getItem(`kermiclab:${META.id}:${cle}`)); } catch { return null; } },
+      ecrire(cle, valeur) { try { localStorage.setItem(`kermiclab:${META.id}:${cle}`, JSON.stringify(valeur)); } catch { /* stockage indisponible */ } }
+    },
+    distant: {
+      // Phase 4 : appellera le service web avec META.id et l'identifiant utilisateur.
+      lire() { return null; },
+      ecrire() { /* non activé dans le MVP */ }
+    }
+  };
+  const stockage = Stockage[CONFIG.stockage];
+
+  /* ---------- Registre des onglets ---------- */
+  const registre = [];
+  function enregistrerOnglet(def) { registre.push({ actif: true, ...def }); }
+
+  /* ---------- Pièces ---------- */
+  // Mêmes symboles pleins pour les deux camps (U+FE0E : jamais d'émoji) ; la couleur est donnée par le style et par le nom lu.
+  const GLYPHES = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  const COULEURS = { w: "Blancs", b: "Noirs" };
+  function elementPiece(piece) {
+    const span = document.createElement("span");
+    span.className = `piece ${M.couleurDe(piece) === "w" ? "blanc" : "noir"}`;
+    span.textContent = `${GLYPHES[M.typeDe(piece)]}︎`;
+    return span;
+  }
+  const nomPiece = (piece) => `${M.NOMS[M.typeDe(piece)]} ${M.couleurDe(piece) === "w" ? "blanc" : "noir"}`;
+  for (const s of document.querySelectorAll("[data-glyphe]")) { s.textContent = `${GLYPHES[s.dataset.glyphe]}︎`; s.classList.add("blanc"); }
+
+  /* ---------- Promotion : boîte de dialogue partagée ---------- */
+  const dialogue = document.getElementById("promotion");
+  let repondrePromotion = null;
+  function demanderPromotion() {
+    return new Promise((resoudre) => {
+      repondrePromotion = resoudre;
+      dialogue.showModal();
+      dialogue.querySelector("[data-promotion]").focus();
+    });
+  }
+  function fermerPromotion(type) {
+    const r = repondrePromotion; repondrePromotion = null;
+    if (dialogue.open) dialogue.close();
+    if (r) r(type || null);
+  }
+  dialogue.addEventListener("click", (e) => { const b = e.target.closest("[data-promotion]"); if (b) fermerPromotion(b.dataset.promotion); });
+  dialogue.addEventListener("cancel", (e) => { e.preventDefault(); fermerPromotion(null); });
+
+  /* ---------- Vue de l'échiquier : rendu et entrées (souris, tactile, clavier), sans règle du jeu ---------- */
+  function creerVueEchiquier({ libelle, surCase, surEchap }) {
+    const grille = document.createElement("div");
+    grille.className = "echiquier";
+    grille.setAttribute("role", "grid");
+    grille.setAttribute("aria-label", libelle);
+    let orientation = "w", boutons = [], courant = 0;
+    // Case affichée (ligne, colonne) → case du moteur, selon le camp placé en bas.
+    const indexDe = (l, c) => (orientation === "w" ? l * 8 + c : (7 - l) * 8 + (7 - c));
+
+    function construire() {
+      grille.replaceChildren(); boutons = new Array(64);
+      for (let l = 0; l < 8; l++) {
+        const rangee = document.createElement("div");
+        rangee.className = "rangee"; rangee.setAttribute("role", "row");
+        for (let c = 0; c < 8; c++) {
+          const i = indexDe(l, c), b = document.createElement("button");
+          b.type = "button"; b.setAttribute("role", "gridcell"); b.tabIndex = -1;
+          b.className = `case ${((i >> 3) + (i & 7)) % 2 ? "foncee" : "claire"}`;
+          b.dataset.index = i; b.dataset.case = M.nomCase(i); b.dataset.ligne = l; b.dataset.colonne = c;
+          boutons[i] = b; rangee.appendChild(b);
+        }
+        grille.appendChild(rangee);
+      }
+      boutons[courant].tabIndex = 0;
+    }
+
+    function rendre(position, { selection = null, destinations = [], dernier = null } = {}) {
+      const echec = M.enEchec(position) ? position.plateau.indexOf(position.trait === "w" ? "K" : "k") : -1;
+      const cibles = new Map(destinations.map((c) => [c.vers, c]));
+      boutons.forEach((b, i) => {
+        const piece = position.plateau[i], l = Number(b.dataset.ligne), c = Number(b.dataset.colonne);
+        const enfants = piece ? [elementPiece(piece)] : [];
+        if (l === 7) enfants.push(Object.assign(document.createElement("span"), { className: "coord colonne", textContent: b.dataset.case[0] }));
+        if (c === 0) enfants.push(Object.assign(document.createElement("span"), { className: "coord rang", textContent: b.dataset.case[1] }));
+        for (const e of enfants) e.setAttribute("aria-hidden", "true"); // le bouton porte déjà la description complète
+        b.replaceChildren(...enfants);
+        const dest = cibles.get(i);
+        const marques = { selection: i === selection, dernier: !!dernier && (i === dernier.de || i === dernier.vers), echec: i === echec };
+        for (const [k, v] of Object.entries(marques)) { if (v) b.dataset[k] = ""; else delete b.dataset[k]; }
+        if (dest) b.dataset.destination = dest.prise ? "prise" : "deplacement"; else delete b.dataset.destination;
+        const details = [
+          piece ? nomPiece(piece) : "vide",
+          marques.selection && "sélectionnée",
+          dest && (dest.prise ? `prise possible de ${nomPiece(dest.prise)}` : "destination possible"),
+          marques.echec && "roi en échec",
+          marques.dernier && "dernier coup"
+        ].filter(Boolean);
+        b.setAttribute("aria-label", `${b.dataset.case} : ${details.join(", ")}`);
+      });
+    }
+
+    function focaliser(i) { boutons[courant].tabIndex = -1; courant = i; boutons[i].tabIndex = 0; boutons[i].focus(); }
+    grille.addEventListener("click", (e) => {
+      const b = e.target.closest("button.case");
+      if (!b) return;
+      const i = Number(b.dataset.index);
+      boutons[courant].tabIndex = -1; courant = i; b.tabIndex = 0;
+      surCase(i);
+    });
+    grille.addEventListener("keydown", (e) => {
+      const b = e.target.closest?.("button.case");
+      if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Escape") { e.preventDefault(); surEchap(); return; }
+      const l = Number(b.dataset.ligne), c = Number(b.dataset.colonne);
+      const cible = { ArrowUp: [l - 1, c], ArrowDown: [l + 1, c], ArrowLeft: [l, c - 1], ArrowRight: [l, c + 1], Home: [l, 0], End: [l, 7] }[e.key];
+      if (!cible) return;
+      e.preventDefault();
+      focaliser(indexDe(Math.max(0, Math.min(7, cible[0])), Math.max(0, Math.min(7, cible[1]))));
+    });
+    construire();
+    return {
+      element: grille, rendre,
+      orienter(couleur) { if (couleur !== orientation) { orientation = couleur; construire(); } },
+      get orientation() { return orientation; }
+    };
+  }
+
+  /** Saisie d'un coup en deux touchers (pièce puis case), commune au jeu et aux énigmes. */
+  function creerSaisie({ libelle, position, peutJouer, surCoup, rafraichir }) {
+    let selection = null, destinations = [];
+    const effacer = () => { selection = null; destinations = []; };
+    async function surCase(i) {
+      const p = position();
+      if (!peutJouer()) { effacer(); rafraichir(); return; }
+      const vers = destinations.filter((c) => c.vers === i);
+      if (selection !== null && vers.length) {
+        effacer();
+        let coup = vers[0];
+        if (vers.length > 1) {
+          rafraichir();
+          const type = await demanderPromotion();
+          if (!type) { rafraichir(); return; }
+          coup = vers.find((c) => M.typeDe(c.promotion) === type);
+        }
+        surCoup(coup);
+        return;
+      }
+      const piece = p.plateau[i];
+      if (piece && M.couleurDe(piece) === p.trait && i !== selection) { selection = i; destinations = M.coupsLegaux(p, i); }
+      else effacer();
+      rafraichir();
+    }
+    const vue = creerVueEchiquier({ libelle, surCase, surEchap: () => { effacer(); rafraichir(); } });
+    /** Sélectionne une pièce comme si le joueur l'avait touchée (indice). */
+    const selectionner = (i) => { selection = i; destinations = M.coupsLegaux(position(), i); };
+    return { vue, effacer, selectionner, get selection() { return selection; }, get destinations() { return destinations; } };
+  }
+
+  /* ---------- Onglet explication ---------- */
+  enregistrerOnglet({ id: "explication", type: "explication", titre: "Règles",
+    rendu(panneau) { panneau.appendChild(document.getElementById("tpl-explication").content.cloneNode(true)); } });
+
+  /* ---------- Onglet application : la partie ---------- */
+  const RAISONS = {
+    repetition: "la même position est revenue trois fois",
+    "cinquante-coups": "50 coups sans prise ni mouvement de pion",
+    materiel: "il ne reste pas assez de pièces pour faire mat"
+  };
+  const DEPART = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+  const jeu = {};
+  // Services offerts par d'autres onglets (l'Académie enregistre les parties terminées contre l'ordinateur).
+  const services = {};
+  enregistrerOnglet({ id: "application", type: "application", titre: "Jouer",
+    rendu(panneau) {
+      panneau.appendChild(document.getElementById("tpl-application").content.cloneNode(true));
+      const sortie = (n) => panneau.querySelector(`[data-sortie="${n}"]`);
+      const bouton = (n) => panneau.querySelector(`[data-action="${n}"]`);
+      const lire = (cle, valeurs, defaut) => { const v = stockage.lire(cle); return valeurs.includes(v) ? v : defaut; };
+      let mode = lire("mode", ["ordinateur", "deux"], "ordinateur");
+      let niveau = lire("niveau", Object.keys(M.NIVEAUX), "facile");
+      let couleur = lire("couleur", ["w", "b"], "w");
+      let positions = [], coups = [], notations = [], attente = null, partieComptee = false, gainPartie = "";
+      const position = () => positions.at(-1);
+      const tourOrdinateur = () => mode === "ordinateur" && position().trait !== couleur;
+
+      const saisie = creerSaisie({
+        libelle: "Échiquier",
+        position,
+        peutJouer: () => !M.statut(position()).fin && attente === null && !tourOrdinateur(),
+        surCoup: jouerCoup,
+        rafraichir: afficher
+      });
+      panneau.querySelector('[data-zone="plateau"]').replaceWith(saisie.vue.element);
+
+      function jouerCoup(coup) {
+        const p = position();
+        notations.push(M.notation(p, coup));
+        positions.push(M.jouer(p, coup));
+        coups.push(coup);
+        saisie.effacer();
+        afficher();
+        if (tourOrdinateur() && !M.statut(position()).fin) planifierOrdinateur();
+      }
+
+      function planifierOrdinateur() {
+        attente = setTimeout(() => {
+          attente = null;
+          const coup = M.choisirCoup(position(), { niveau });
+          if (coup) jouerCoup(coup);
+        }, 400);
+        afficher();
+      }
+      function arreterOrdinateur() { clearTimeout(attente); attente = null; }
+
+      function nouvellePartie() {
+        arreterOrdinateur();
+        positions = [M.positionInitiale()]; coups = []; notations = []; partieComptee = false; gainPartie = "";
+        saisie.effacer();
+        saisie.vue.orienter(mode === "ordinateur" ? couleur : "w");
+        afficher();
+        if (tourOrdinateur()) planifierOrdinateur();
+      }
+
+      function annuler() {
+        arreterOrdinateur();
+        const retirer = () => { positions.pop(); coups.pop(); notations.pop(); };
+        if (positions.length > 1) retirer();
+        // Contre l'ordinateur, on revient jusqu'à un coup du joueur.
+        while (mode === "ordinateur" && positions.length > 1 && tourOrdinateur()) retirer();
+        saisie.effacer();
+        afficher();
+        if (tourOrdinateur()) planifierOrdinateur();
+      }
+
+      function texteStatut(s, p) {
+        const contre = mode === "ordinateur";
+        if (s.etat === "mat") {
+          if (!contre) return { texte: `Échec et mat ! Les ${COULEURS[s.gagnant]} gagnent.`, etat: "mat" };
+          return s.gagnant === couleur
+            ? { texte: "Échec et mat : bravo, tu as gagné ! 🏆", etat: "victoire" }
+            : { texte: "Échec et mat : l'ordinateur a gagné. Retente ta chance !", etat: "defaite" };
+        }
+        if (s.etat === "pat") return { texte: "Pat : le joueur au trait ne peut plus bouger sans mettre son roi en échec. Partie nulle.", etat: "nulle" };
+        if (s.etat === "nulle") return { texte: `Partie nulle : ${RAISONS[s.raison]}.`, etat: "nulle" };
+        const qui = contre ? (p.trait === couleur ? `À toi de jouer (${COULEURS[couleur]})` : "L'ordinateur réfléchit…") : `Au tour des ${COULEURS[p.trait]}`;
+        return { texte: s.echec ? `${qui} — Échec au roi !` : qui, etat: s.echec ? "echec" : "en-cours" };
+      }
+
+      function afficherPrises() {
+        const restants = { w: {}, b: {} };
+        for (const piece of position().plateau) if (piece) { const c = M.couleurDe(piece), t = M.typeDe(piece); restants[c][t] = (restants[c][t] ?? 0) + 1; }
+        // Pièces prises PAR une couleur = pièces adverses manquantes (une promotion peut en rajouter : jamais négatif).
+        const prises = (par) => {
+          const adv = par === "w" ? "b" : "w";
+          return Object.entries(DEPART).flatMap(([t, n]) => Array(Math.max(0, n - (restants[adv][t] ?? 0))).fill(t));
+        };
+        const ecrire = (zone, par) => {
+          const liste = prises(par), adv = par === "w" ? "b" : "w";
+          zone.replaceChildren();
+          zone.setAttribute("aria-label", `Pièces prises par les ${COULEURS[par]} : ${liste.length ? liste.map((t) => M.NOMS[t]).join(", ") : "aucune"}`);
+          const legende = document.createElement("small"); legende.textContent = `Prises des ${COULEURS[par]} : ${liste.length ? "" : "aucune"}`;
+          zone.append(legende, ...liste.map((t) => elementPiece(adv === "w" ? t.toUpperCase() : t)));
+          for (const enfant of zone.children) enfant.setAttribute("aria-hidden", "true");
+        };
+        const bas = saisie.vue.orientation;
+        ecrire(sortie("prises-bas"), bas);
+        ecrire(sortie("prises-haut"), bas === "w" ? "b" : "w");
+      }
+
+      function afficherCoups() {
+        const liste = sortie("coups");
+        liste.replaceChildren();
+        for (let k = 0; k < notations.length; k += 2) {
+          const li = document.createElement("li");
+          li.textContent = `${notations[k]}${notations[k + 1] ? `   ${notations[k + 1]}` : ""}`;
+          liste.appendChild(li);
+        }
+        liste.scrollTop = liste.scrollHeight;
+      }
+
+      function afficher() {
+        const p = position(), s = M.statut(p);
+        saisie.vue.rendre(p, { selection: saisie.selection, destinations: saisie.destinations, dernier: coups.at(-1) ?? null });
+        const { texte, etat } = texteStatut(s, p);
+        // Une partie terminée contre l'ordinateur compte une seule fois pour l'Académie (même après « Annuler »).
+        if (s.fin && mode === "ordinateur" && !partieComptee && services.enregistrerPartie) {
+          partieComptee = true;
+          const resultat = s.gagnant === couleur ? "victoire" : s.gagnant ? "defaite" : "nulle";
+          const gains = services.enregistrerPartie({ resultat, niveau });
+          gainPartie = gains?.xp ? ` (+${gains.xp} points de jeu à l'Académie)` : "";
+        }
+        sortie("statut").textContent = s.fin ? texte + gainPartie : texte;
+        sortie("statut").dataset.etat = etat;
+        panneau.dataset.etat = s.etat;
+        afficherCoups();
+        afficherPrises();
+        // Contre l'ordinateur, il faut au moins un coup du joueur à annuler.
+        bouton("annuler").disabled = mode === "ordinateur" ? !coups.some((c) => M.couleurDe(c.piece) === couleur) : coups.length === 0;
+        panneau.querySelector('[data-zone="niveau"]').hidden = mode !== "ordinateur";
+        panneau.querySelector('[data-zone="couleur"]').hidden = mode !== "ordinateur";
+        for (const [nom, valeur] of [["mode", mode], ["niveau", niveau], ["couleur", couleur]]) {
+          for (const r of panneau.querySelectorAll(`input[name="${nom}"]`)) r.checked = r.value === valeur;
+        }
+      }
+
+      for (const r of panneau.querySelectorAll('input[name="mode"]')) r.addEventListener("change", () => { mode = r.value; stockage.ecrire("mode", mode); nouvellePartie(); });
+      for (const r of panneau.querySelectorAll('input[name="couleur"]')) r.addEventListener("change", () => { couleur = r.value; stockage.ecrire("couleur", couleur); nouvellePartie(); });
+      for (const r of panneau.querySelectorAll('input[name="niveau"]')) r.addEventListener("change", () => { niveau = r.value; stockage.ecrire("niveau", niveau); afficher(); });
+      bouton("nouvelle-partie").addEventListener("click", nouvellePartie);
+      bouton("annuler").addEventListener("click", annuler);
+      bouton("tourner").addEventListener("click", () => { saisie.effacer(); saisie.vue.orienter(saisie.vue.orientation === "w" ? "b" : "w"); afficher(); });
+
+      nouvellePartie();
+      Object.assign(jeu, {
+        etat: () => ({ fen: M.versFEN(position()), coups: [...notations], statut: M.statut(position()), reflechit: attente !== null })
+      });
+    } });
+
+  /* ---------- Onglet Académie : du débutant au pro (interface commune, gabarit/jeux/academie.js) ---------- */
+  const PROGRESSION = ProgressionJeux.creer(JSON.parse(document.getElementById("parcours-echecs").textContent));
+  const stockageDisponible = (() => { try { localStorage.setItem("kermiclab:test", "1"); localStorage.removeItem("kermiclab:test"); return true; } catch { return false; } })();
+  const uci = (c) => `${M.nomCase(c.de)}${M.nomCase(c.vers)}${c.promotion ? M.typeDe(c.promotion) : ""}`;
+  const academie = {};
+
+  /** Exercice « coup » : trouver un ou plusieurs coups sur l'échiquier ; l'adversaire peut répondre entre deux étapes. */
+  function adaptateurCoup(outils) {
+    let ex = null;
+    const element = document.createElement("div");
+    const saisie = creerSaisie({
+      libelle: "Échiquier de l'exercice",
+      position: () => ex.position,
+      peutJouer: () => !!ex && !ex.fini && !ex.attente,
+      surCoup: jouer,
+      rafraichir: afficher
+    });
+    element.appendChild(saisie.vue.element);
+    function afficher() { if (ex) saisie.vue.rendre(ex.position, { selection: saisie.selection, destinations: saisie.destinations, dernier: ex.dernier }); }
+    const etapeReussie = (etape, suite, coup) => (etape.but === "mat" ? M.statut(suite).etat === "mat" : etape.accepte.includes(uci(coup)));
+    function jouer(coup) {
+      const etape = ex.exo.etapes[ex.etape], suite = M.jouer(ex.position, coup);
+      saisie.effacer();
+      if (!etapeReussie(etape, suite, coup)) {
+        // Piège connu : une explication sur mesure plutôt qu'un simple « essaie encore ».
+        outils.erreur(ex.exo.pieges?.[uci(coup)]);
+        afficher(); return;
+      }
+      ex.position = suite; ex.dernier = coup; ex.etape += 1;
+      afficher();
+      if (ex.etape >= ex.exo.etapes.length) { ex.fini = true; outils.reussir(); return; }
+      const reponse = typeof etape.reponse === "string" ? etape.reponse : etape.reponse?.[uci(coup)];
+      if (!reponse) { outils.retour("Bien ! Continue.", "ok"); return; }
+      ex.attente = true;
+      outils.retour("Bien joué ! L'adversaire répond…", "ok");
+      const courant = ex;
+      setTimeout(() => {
+        if (ex !== courant) return;
+        const r = M.coupsLegaux(ex.position).find((c) => uci(c) === reponse);
+        const texte = M.notation(ex.position, r);
+        ex.position = M.jouer(ex.position, r); ex.dernier = r; ex.attente = false;
+        outils.retour(`L'adversaire a joué ${texte}. À toi de finir !`, "");
+        afficher();
+      }, 600);
+    }
+    return {
+      element,
+      consigne: (exo) => `${exo.consigne} (${M.depuisFEN(exo.fen).trait === "w" ? "Tu as les Blancs" : "Tu as les Noirs"}.)`,
+      demarrer(exo) {
+        ex = { exo, position: M.depuisFEN(exo.fen), etape: 0, dernier: null, attente: false, fini: false };
+        saisie.effacer();
+        saisie.vue.orienter(ex.position.trait);
+        afficher();
+      },
+      indice() {
+        if (!ex || ex.attente) return;
+        const etape = ex.exo.etapes[ex.etape];
+        const coup = M.coupsLegaux(ex.position).find((c) => etapeReussie(etape, M.jouer(ex.position, c), c));
+        if (coup) { saisie.selectionner(coup.de); afficher(); }
+      },
+      arreter() { ex = null; }
+    };
+  }
+
+  enregistrerOnglet({ id: "academie", type: "parcours", titre: "Académie",
+    rendu(panneau) {
+      const vue = VueAcademie.monter({
+        panneau, progression: PROGRESSION, stockage, stockageDisponible, ouvrirOnglet,
+        embleme: (t) => elementPiece(t.toUpperCase()),
+        adaptateurs: { coup: adaptateurCoup }
+      });
+      services.enregistrerPartie = vue.enregistrerPartie;
+      Object.assign(academie, { etat: vue.etat });
+    } });
+
+  /* ---------- Onglet mise en situation : mats en un coup ---------- */
+  enregistrerOnglet({ id: "mise-en-situation", type: "mise-en-situation", titre: "Énigmes",
+    rendu(panneau) {
+      panneau.appendChild(document.getElementById("tpl-mise-en-situation").content.cloneNode(true));
+      const sortie = (n) => panneau.querySelector(`[data-sortie="${n}"]`);
+      const suivante = panneau.querySelector('[data-action="suivante"]');
+      let rang = 0, position = null, dernier = null, resolue = false;
+      const saisie = creerSaisie({
+        libelle: "Échiquier de l'énigme",
+        position: () => position,
+        peutJouer: () => !resolue,
+        surCoup: essayer,
+        rafraichir: afficher
+      });
+      panneau.querySelector('[data-zone="enigme"]').appendChild(saisie.vue.element);
+
+      function afficher() { saisie.vue.rendre(position, { selection: saisie.selection, destinations: saisie.destinations, dernier }); }
+      function retour(texte, classe) { sortie("retour").textContent = texte; sortie("retour").className = `message ${classe}`; }
+
+      function charger(i) {
+        rang = i; resolue = false; dernier = null;
+        const e = ENIGMES[rang];
+        position = M.depuisFEN(e.fen);
+        saisie.effacer();
+        saisie.vue.orienter(position.trait);
+        sortie("titre").textContent = e.titre;
+        sortie("progression").textContent = `Énigme ${rang + 1} / ${ENIGMES.length}`;
+        retour("", "");
+        suivante.hidden = true;
+        afficher();
+      }
+
+      function essayer(coup) {
+        const e = ENIGMES[rang], texte = M.notation(position, coup), suite = M.jouer(position, coup);
+        if (M.statut(suite).etat !== "mat") { retour(`${texte} ne fait pas mat. ${e.indice}`, "ko"); afficher(); return; }
+        position = suite; dernier = coup; resolue = true;
+        afficher();
+        const derniere = rang === ENIGMES.length - 1;
+        retour(`${e.explication}${derniere ? " Tu as résolu toutes les énigmes : à toi de jouer dans l'onglet « Jouer » !" : ""}`, "ok");
+        suivante.textContent = derniere ? "Recommencer les énigmes" : "Énigme suivante";
+        suivante.hidden = false;
+      }
+
+      suivante.addEventListener("click", () => charger((rang + 1) % ENIGMES.length));
+      charger(0);
+    } });
+
+  /* ---------- Onglet self-test (prévu phase 2, désactivé) ---------- */
+  enregistrerOnglet({ id: "self-test", type: "self-test", titre: "Auto-évaluation", actif: false,
+    questions: [], rendu() {} });
+
+  /* ---------- Socle : construction des onglets ---------- */
+  const liste = document.getElementById("onglets"), panneaux = document.getElementById("panneaux");
+  const actifs = registre.filter((o) => o.actif);
+  const boutons = actifs.map((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab"); b.id = `onglet-${o.id}`; b.textContent = o.titre;
+    b.setAttribute("aria-controls", `panneau-${o.id}`); b.dataset.onglet = o.id;
+    const p = document.createElement("section");
+    p.setAttribute("role", "tabpanel"); p.id = `panneau-${o.id}`; p.setAttribute("aria-labelledby", b.id); p.tabIndex = 0;
+    o.rendu(p); panneaux.appendChild(p); liste.appendChild(b);
+    b.addEventListener("click", () => choisir(i));
+    return b;
+  });
+  function choisir(i) {
+    boutons.forEach((b, j) => {
+      const sel = i === j; b.setAttribute("aria-selected", String(sel)); b.tabIndex = sel ? 0 : -1;
+      document.getElementById(b.getAttribute("aria-controls")).hidden = !sel;
+    });
+    stockage.ecrire("onglet", actifs[i].id);
+  }
+  function ouvrirOnglet(id) { const i = actifs.findIndex((o) => o.id === id); if (i >= 0) { choisir(i); boutons[i].focus(); } }
+  liste.addEventListener("keydown", (e) => {
+    const i = boutons.indexOf(document.activeElement); if (i < 0) return;
+    const n = e.key === "ArrowRight" ? (i + 1) % boutons.length : e.key === "ArrowLeft" ? (i - 1 + boutons.length) % boutons.length : -1;
+    if (n >= 0) { choisir(n); boutons[n].focus(); e.preventDefault(); }
+  });
+  // Un jeu s'ouvre directement sur l'onglet « Jouer » (sauf si un autre onglet a été mémorisé), comme le Démineur.
+  const memo = actifs.findIndex((o) => o.id === stockage.lire("onglet"));
+  choisir(memo >= 0 ? memo : Math.max(0, actifs.findIndex((o) => o.id === "application")));
+
+  document.getElementById("connexion").hidden = !CONFIG.connexionActive;
+  window.kermiclab = { META, registre, CONFIG, echecs: jeu, academie };
+})();
+</script>
+
+</body>
+</html>

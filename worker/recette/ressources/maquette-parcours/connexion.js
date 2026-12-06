@@ -1,0 +1,854 @@
+/* Options de présentation de la préprod : aucun quota ni droit n’est modifié ici. */
+globalThis.maquetteAccount=(()=>{
+ "use strict";
+ const views=Object.freeze({kanban:"Kanban",jour:"Jour",semaine:"Semaine",mois:"Mois",liste:"Liste"});
+ const root="/maquette-parcours", escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function key(scope){
+  return /^(demo|recette):[-a-z0-9]{1,60}$/.test(scope||"")?"kermiclab:maquette:affichage:v1:"+scope:null;
+ }
+ function view(scope){
+  try{const k=key(scope), v=k&&sessionStorage.getItem(k);return Object.hasOwn(views,v)?v:"kanban";}catch{return "kanban";}
+ }
+ function save(scope,value){
+  try{const k=key(scope);if(!k||!Object.hasOwn(views,value))return false;
+   sessionStorage.setItem(k,value);return sessionStorage.getItem(k)===value;
+  }catch{return false;}
+ }
+ const jump=(href,label)=>'<a class="secondary" href="'+escape(href)+'">'+escape(label)+'</a>';
+ const panel=(name,title,content)=>'<section id="'+name+'" class="card connected-card account-panel" tabindex="-1" aria-labelledby="titre-'+name+'"><h2 id="titre-'+name+'">'+escape(title)+'</h2>'+content+'</section>';
+ function nav(){
+  return '<nav class="account-nav" aria-label="Rubriques de Mon compte">'+
+   [["session-compte","Session"],["preferences","Préférences"],["offre-compte","Offre et quotas"],["donnees-compte","Données"]].map(([id,label])=>jump("#"+id,label)).join("")+'</nav>';
+ }
+ function pref(scope,details){
+  return panel("preferences","Profil et préférences",details+
+   '<form class="account-prefs" data-account-prefs><label for="account-agenda-view">Vue par défaut de Mon Agenda</label>'+
+   '<select id="account-agenda-view">'+Object.entries(views).map(([v,n])=>'<option value="'+v+'"'+(v===view(scope)?" selected":"")+'>'+n+'</option>').join("")+'</select>'+
+   '<div class="actions"><button type="submit" class="primary">Enregistrer la préférence</button>'+jump(root+"/agenda","Ouvrir Mon Agenda")+'</div>'+
+   '<p class="mini">Dans cet onglet seulement, pour ce profil. Un lien vers une journée ou une vue précise garde la priorité.</p><p data-account-pref-status role="status"></p></form>');
+ }
+ function bind(out,scope){
+  const form=out.querySelector("[data-account-prefs]");
+  if(!form)return;
+  form.addEventListener("submit",e=>{
+   e.preventDefault();
+   const v=form.querySelector("select").value;
+   form.querySelector("[data-account-pref-status]").textContent=save(scope,v)?"Vue enregistrée : "+views[v]+".":"Impossible d’enregistrer la préférence dans cet onglet.";
+  });
+ }
+ function focus(){
+  const target=location.hash.slice(1);
+  if(["session-compte","preferences","offre-compte","donnees-compte"].includes(target))document.getElementById(target)?.focus();
+ }
+ return Object.freeze({view,save,nav,pref,panel,bind,focus});
+})();
+globalThis.schoolDashboard=(()=>{
+ "use strict";
+ const root="/maquette-parcours", list=a=>Array.isArray(a)?a:[];
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const labels={"a-decouvrir":"À découvrir","a-consolider":"À consolider","en-cours":"En cours","acquis":"Acquis","a-faire":"À faire","remis":"Remis","archive":"Archivé"};
+ const sujets={mathematiques:"Mathématiques",francais:"Français",histoire:"Histoire",geographie:"Géographie",emc:"EMC",svt:"SVT","physique-chimie":"Physique-chimie",anglais:"Anglais",technologie:"Technologie","arts-plastiques":"Arts plastiques",musique:"Musique",eps:"EPS",ses:"SES",philosophie:"Philosophie"};
+ const isId=s=>typeof s==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(s);
+ const click=(url,l)=>'<a class="secondary" href="'+esc(url)+'">'+esc(l)+'</a>';
+ const date=day=>{
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(day||"")?new Date(day+"T12:00:00Z"):null;
+  return d&&Number.isFinite(+d)?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeZone:"UTC"}).format(d):"Sans échéance";
+ };
+ function workblock(profile,origin,title){
+  const travaux=list(profile.travaux).filter(x=>x.origine===origin);
+  const items=travaux.map(x=>'<li><strong>'+esc(x.titre)+'</strong><span>'+esc([x.nomProfesseur,date(x.echeance),labels[x.etat],x.score?x.score.reussis+"/"+x.score.total:"",x.relu?"Relu":""].filter(Boolean).join(" · "))+'</span></li>').join("");
+  return '<section><h4>'+title+'</h4>'+(items?'<ul class="school-rows">'+items+'</ul>':'<p>Aucun travail dans cette catégorie.</p>')+'</section>';
+ }
+ function knowledge(p){
+  if(!p.avancement)return '<p>Aucun programme de recette pour ce compte.</p>';
+  const entries=list(p.notions);
+  const stats='<ul class="school-stats">'+["a-decouvrir","a-consolider","en-cours","acquis"].map(k=>'<li><strong>'+esc(p.avancement[k]??0)+'</strong> '+esc(labels[k])+'</li>').join("")+'</ul>';
+  const groups=new Map();
+  entries.forEach(n=>{if(!groups.has(n.matiere))groups.set(n.matiere,[]);groups.get(n.matiere).push(n);});
+  const contents=[...groups].sort(([a],[b])=>(sujets[a]||a).localeCompare(sujets[b]||b,"fr")).map(([s,rows])=>'<section><h4>'+esc(sujets[s]||s)+'</h4><ul class="school-rows">'+rows.map(n=>'<li><strong>'+(isId(n.id)?'<a href="'+root+'/parcours?notion='+encodeURIComponent(n.id)+'">'+esc(n.titre)+'</a>':esc(n.titre))+'</strong><span>'+esc(labels[n.etat]||"")+(Number.isInteger(n.score)?" · "+esc(n.score)+" / 100":"")+'</span></li>').join("")+'</ul></section>').join("");
+  return '<p><span class="demo-badge">Progression simulée</span> '+entries.length+' notions dans ce suivi, sur '+esc(p.total)+' publiées pour ce niveau.</p>'+stats+
+   '<details class="school-detail"><summary>Progression par matière ('+groups.size+')</summary><div class="school-grid">'+contents+'</div></details>';
+ }
+ function programme(p,mayOpen){
+  const how=p.programme;
+  if(!how)return "";
+  if(how.dedie)return '<section><h4>Parcours de validation 3e</h4><p>'+esc(how.prepares)+' notions préparées · '+esc(how.essais)+' essais enregistrés · '+esc(how.valides)+' notions validées.</p>'+(mayOpen?click(root+"/programme-3e","Ouvrir le programme 3e"):"")+'</section>';
+  const steps=list(how.etapes).map(row=>'<li><strong>'+esc(row.titre)+'</strong><span>'+esc([date(row.jour),row.minutes+" min",labels[row.etat]].filter(Boolean).join(" · "))+'</span>'+
+   (isId(row.notions?.[0])?'<a href="'+root+'/parcours?notion='+encodeURIComponent(row.notions[0])+'">Lire la notion</a>':"")+'</li>').join("");
+  return '<section><h4>Programme proposé</h4><p>Créneaux suggérés pour cette recette. Rien n’est ajouté à l’agenda sans action.</p><details class="school-detail"><summary>Voir les '+list(how.etapes).length+' étapes</summary><ol class="school-rows">'+steps+'</ol></details></section>';
+ }
+ function profile(p,mode,i){
+  const work=list(p.travaux), active=work.filter(x=>x.etat!=="archive"), done=active.filter(x=>x.etat==="remis").length;
+  return '<details class="school-person"'+(mode==="parent"&&i===0?" open":"")+'><summary><strong>'+esc(p.nom)+'</strong><span>'+esc([p.niveau,done+" remis sur "+active.length+" travaux actifs"].filter(Boolean).join(" · "))+'</span></summary>'+
+    '<div class="school-inside">'+knowledge(p)+programme(p,mode==="parent")+
+    '<div class="school-grid">'+(mode==="parent"?workblock(p,"famille","Travail donné par la famille"):"")+workblock(p,"classe",mode==="soutien"?"Travail attribué par le soutien":"Travail de classe partagé")+'</div></div></details>';
+ }
+ function adult(data,mode){
+  const title=mode==="parent"?"Travail et avancement de mes enfants":"Avancement des élèves accompagnés";
+  const subtitle=mode==="parent"?"Chaque fiche distingue le travail en famille, le travail de classe et la progression par matière. Les discussions et notes privées des enfants ne sont pas incluses.":"Le suivi est limité aux élèves rattachés au soutien. Seuls les travaux attribués par ce compte apparaissent ici.";
+  if(data?.vue!==mode)return '<section class="card school-panel" aria-label="'+title+'"><h2>'+title+'</h2><p role="status">Le suivi n’a pas pu être chargé.</p></section>';
+  return '<section class="card school-panel" id="scolarite" aria-labelledby="titre-scolarite"><h2 id="titre-scolarite">'+title+'</h2><p>'+subtitle+'</p>'+
+   (list(data.profils).map((p,i)=>profile(p,mode,i)).join("")||"<p>Aucun élève rattaché.</p>")+'</section>';
+ }
+ function child(data){
+  const p=data?.vue==="eleve"?list(data.profils)[0]:null;
+  if(!p)return '<section class="card school-panel"><h2>Mon programme et mon suivi</h2><p role="status">Le programme n’a pas pu être chargé.</p>'+click(root+"/parcours#notions","Ouvrir les notions")+'</section>';
+  return '<section class="card school-panel" id="programme-scolaire" tabindex="-1" aria-labelledby="titre-scolarite"><h2 id="titre-scolarite">Mon programme · '+esc(p.niveau)+'</h2><p>'+esc(p.nom)+' · '+esc(p.classe||p.tranche)+'</p>'+
+   knowledge(p)+programme(p,true)+'<div class="actions">'+click(root+"/parcours#notions","Ouvrir les notions")+click(root+"/bureau#bureau-travaux","Faire mes travaux")+(data.rattachementFamille?click(root+"/famille","Voir l’espace famille"):"")+'</div></section>'+
+   '<section class="card school-panel"><h2>Mes travaux et mes retours</h2><p>'+ (data.rattachementFamille?"Le parent rattaché peut suivre les travaux et l’avancement partagés. Son agenda personnel ne fait pas partie de mon planning.":"Mon suivi correspond à ma classe.")+'</p><div class="school-grid">'+
+   (data.rattachementFamille?workblock(p,"famille","Travail donné par la famille"):"")+workblock(p,"classe","Travail de classe")+'</div></section>';
+ }
+ function familyRelation(data){
+  if(data?.vue!=="eleve"||!data.rattachementFamille)return "";
+  const p=list(data.profils)[0];
+  return '<aside class="card school-panel"><h2>Mon suivi avec ma famille</h2><p>'+esc(p?.niveau||"")+' · Ton parent voit l’avancement que tu partages et les résultats des travaux. Tes discussions et notes restent privées.</p>'+click(root+"/suivi#programme-scolaire","Voir mon programme et ma progression")+'</aside>';
+ }
+ return Object.freeze({adult,child,familyRelation});
+})();
+/* Catalogue public embarqué dans la recette. Aucun contenu de compte n'entre ici. */
+const connectedCatalogueSubject = {
+ mathematiques:"Mathématiques", francais:"Français", histoire:"Histoire", geographie:"Géographie", emc:"EMC", svt:"SVT",
+ "physique-chimie":"Physique-chimie", philosophie:"Philosophie", anglais:"Anglais", technologie:"Technologie",
+ "arts-plastiques":"Arts plastiques", musique:"Musique", eps:"EPS", ses:"SES", sciences:"Sciences", economie:"Économie"
+};
+const connectedCatalogueLevel = {primaire:"Primaire",college:"Collège",seconde:"Seconde",premiere:"Première",terminale:"Terminale","cycle-2":"Cycle 2","cycle-3":"Cycle 3","cycle-4":"Cycle 4"};
+function connectedCatalogueRows(data) {
+ if(!data || !Array.isArray(data.notions) || !Array.isArray(data.labs) || !data.examples || typeof data.examples!=="object") {
+  throw new Error("Catalogue de recette incomplet");
+ }
+ return {notions:data.notions.filter(row=>row.type==="notion"), games:data.notions.filter(row=>row.type==="jeu"), labs:data.labs};
+}
+function renderConnectedCatalogue({out,data,esc,card,button}) {
+ const {notions}=connectedCatalogueRows(data);
+ const titles=new Map(notions.map(n=>[n.id,n.titre]));
+ const subjects=[...new Set(notions.map(n=>n.matiere))].sort((a,b)=>(connectedCatalogueSubject[a]||a).localeCompare(connectedCatalogueSubject[b]||b,"fr"));
+ const levels=Object.keys(connectedCatalogueLevel).filter(level=>notions.some(n=>n.niveau===level));
+ const pageSize=20;
+ let page=1,selected="";
+ const option=(value,label)=>'<option value="'+esc(value)+'">'+esc(label)+'</option>';
+ const normalize=value=>String(value??"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const nice=(key,labels)=>labels[key]||key;
+ const p=t=>'<p>'+esc(t)+'</p>';
+ const pList=list=>list.map(p).join("");
+ out.innerHTML=card("Apprendre · Catalogue de référence",
+  '<p>Le Worker sert un instantané de '+notions.length+' notions publiées. Deux notions disposent d’un aperçu de leçon et d’exercices : Fractions et Pythagore. Les autres fiches affichent leurs métadonnées.</p>'+
+  '<form class="connected-filters" aria-label="Filtrer les notions">'+
+  '<label class="module-control">Rechercher une notion <input type="search" data-cat-search placeholder="Ex. Pythagore, fractions"></label>'+
+  '<label class="module-control">Matière <select data-cat-subject><option value="">Toutes les matières</option>'+
+  subjects.map(x=>option(x,nice(x,connectedCatalogueSubject))).join("")+'</select></label>'+
+  '<label class="module-control">Niveau <select data-cat-level><option value="">Tous les niveaux</option>'+
+  levels.map(x=>option(x,nice(x,connectedCatalogueLevel))).join("")+'</select></label>'+
+  '<button type="reset" class="secondary">Réinitialiser les filtres</button></form>'+
+  '<p class="mini" aria-live="polite" data-cat-count></p><div data-cat-detail></div><div data-cat-results></div><div data-cat-pages></div>');
+ const get=selector=>out.querySelector(selector);
+ const form=get(".connected-filters"),search=get("[data-cat-search]"),subject=get("[data-cat-subject]"),level=get("[data-cat-level]");
+ const detail=get("[data-cat-detail]"),results=get("[data-cat-results]"),pages=get("[data-cat-pages]"),count=get("[data-cat-count]");
+ function show(focus=false){
+  const words=normalize(search.value).trim().split(/\s+/).filter(Boolean);
+  const hits=notions.filter(n=>(!subject.value||subject.value===n.matiere)&&(!level.value||level.value===n.niveau)&&
+   words.every(w=>normalize([n.titre,n.id,nice(n.matiere,connectedCatalogueSubject),nice(n.niveau,connectedCatalogueLevel),...(n.classes||[])].join(" ")).includes(w)));
+  const last=Math.max(1,Math.ceil(hits.length/pageSize));page=Math.max(1,Math.min(last,page));
+  count.textContent=hits.length+" notion"+(hits.length===1?"":"s")+" sur "+notions.length+(hits.length>0&&last>1?" · Page "+page+"/"+last:"");
+  results.innerHTML=hits.length?'<ul class="connected-results">'+hits.slice((page-1)*pageSize,page*pageSize).map(row=>
+   '<li><button type="button" class="secondary" data-cat-id="'+esc(row.id)+'" aria-expanded="'+(row.id===selected)+'">'+esc(row.titre)+'</button>'+
+   '<p class="mini">'+esc([nice(row.matiere,connectedCatalogueSubject),nice(row.niveau,connectedCatalogueLevel),data.examples[row.id]?"Aperçu de recette":""].filter(Boolean).join(" · "))+'</p></li>').join("")+'</ul>':
+   '<p>Aucune notion ne correspond. Essaie un terme plus court ou enlève un filtre.</p>';
+  pages.innerHTML=hits.length>pageSize?'<button type="button" class="secondary" data-cat-page="prev"'+(page===1?' disabled':'')+'>Page précédente</button> <button type="button" class="secondary" data-cat-page="next"'+(page===last?' disabled':'')+'>Page suivante</button>':"";
+  if(focus)results.querySelector("button")?.focus();
+ }
+ function display(row){
+  const ex=Object.hasOwn(data.examples,row.id)?data.examples[row.id]:null;
+  const meta=[nice(row.matiere,connectedCatalogueSubject),nice(row.niveau,connectedCatalogueLevel),...(row.classes||[])].filter(Boolean).join(" · ");
+  const prereq=(row.prerequis||[]).map(id=>titles.get(id)||id);
+  let sample="";
+  if(ex){
+   sample='<p class="tag">Instantané éditorial · sans validation de devoir</p><h3>Leçon · '+esc(ex.lesson.titre)+'</h3>'+pList(ex.lesson.paragraphes)+
+    '<h3>Exercices</h3>'+ex.exercises.map(x=>'<section><h4>'+esc(x.titre)+'</h4>'+p(x.question)+
+     (x.choix.length?'<ul>'+x.choix.map(y=>'<li>'+esc(y)+'</li>').join("")+'</ul>':"")+
+     (x.correction?'<details><summary>Voir la correction</summary>'+p(x.correction)+'</details>':"")+'</section>').join("")+
+    '<h3>Défi · '+esc(ex.challenge.titre)+'</h3>'+pList(ex.challenge.histoire)+
+    '<p>'+button("/maquette-parcours/parcours?notion="+encodeURIComponent(row.id),"Ouvrir la notion complète")+'</p>';
+  } else sample='<p>Le contenu de la leçon et les exercices ne sont pas embarqués dans cette recette. Cette fiche présente uniquement les métadonnées publiques.</p>';
+  detail.innerHTML='<section class="card" tabindex="-1" aria-label="'+esc(row.titre)+'"><h3>'+esc(row.titre)+'</h3>'+p(meta)+
+   (row.niveaux?.length?p("Niveaux repères : "+row.niveaux.map(n=>nice(n,connectedCatalogueLevel)).join(", ")):"")+
+   (prereq.length?p("Prérequis : "+prereq.join(", ")):"")+sample+
+   '<button type="button" class="secondary" data-cat-close>Fermer la fiche</button></section>';
+  detail.firstElementChild?.focus();
+ }
+ function resetResults() { page=1;selected="";detail.innerHTML="";show(); }
+ form.addEventListener("submit",e=>e.preventDefault());
+ form.addEventListener("reset",()=>setTimeout(resetResults,0));
+ search.addEventListener("input",resetResults);
+ subject.addEventListener("change",resetResults);
+ level.addEventListener("change",resetResults);
+ pages.addEventListener("click",e=>{
+  const direction=e.target.closest("[data-cat-page]")?.dataset.catPage;if(!direction)return;
+  page+=direction==="next"?1:-1;selected="";detail.innerHTML="";show(true);
+ });
+ results.addEventListener("click",e=>{
+  const id=e.target.closest("[data-cat-id]")?.dataset.catId;
+  const row=notions.find(n=>n.id===id);if(!row)return;
+  selected=id;show();display(row);
+ });
+ detail.addEventListener("click",e=>{
+  if(!e.target.closest("[data-cat-close]"))return;
+  const id=selected;selected="";detail.innerHTML="";show();
+  [...results.querySelectorAll("[data-cat-id]")].find(b=>b.dataset.catId===id)?.focus();
+ });
+ const notionDemandee=typeof URLSearchParams==="function"?new URLSearchParams(location.search||"").get("notion"):null;
+ const arrivee=typeof notionDemandee==="string"&&/^[a-z0-9-]{1,100}$/.test(notionDemandee)?notions.find(n=>n.id===notionDemandee):null;
+ if(arrivee){search.value=arrivee.titre;selected=arrivee.id;show();display(arrivee);}
+ else show();
+}
+function renderConnectedAtelier({out,data,esc,card,button}) {
+ const {games,labs}=connectedCatalogueRows(data);
+ out.innerHTML=card("Atelier · Catalogue de préproduction",
+  '<p>'+labs.length+' labos et '+games.length+' jeux disponibles dans la maquette.</p>'+
+  button("/maquette-parcours/atelier#labs","Ouvrir les labos")+button("/maquette-parcours/atelier#jeux","Ouvrir les jeux"));
+}
+/* Le brouillon ne contient que les index des choix, et ne quitte jamais l’onglet. */
+function renderStudentWork({host,activities,request,esc,refresh,explain,known,reviewsAvailable=true,account="enfant"}){
+ const safeId=x=>typeof x==="string"&&/^[a-z0-9-]{1,70}$/i.test(x);
+ const both=["famille","professeur"], origins={famille:"Famille",professeur:"Professeur"};
+ const statusNames={pending:"À faire",done:"Terminés",all:"Tous"};
+ const root="/maquette-parcours";
+ const scope="kermiclab:maquette:"+account+":travaux:v2:";
+ const sessionGet=k=>{try{return JSON.parse(sessionStorage.getItem(scope+k));}catch{return null;}};
+ const sessionSet=(k,v)=>{try{sessionStorage.setItem(scope+k,JSON.stringify(v));return true;}catch{return false;}};
+ const sessionRemove=k=>{try{sessionStorage.removeItem(scope+k);}catch{}};
+ const idOf=x=>x.origine+":"+x.id;
+ const dateHuman=day=>{
+  if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day))return "";
+  const d=new Date(day+"T12:00:00Z");
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===day?new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(d):"";
+ };
+ const deadline=x=>dateHuman(x.date)?'<time datetime="'+esc(x.date)+'">'+esc(dateHuman(x.date))+'</time>':"Sans échéance";
+ const grade=x=>{
+  const r=x.result, n=r?.reussis??r?.meilleur;
+  return Number.isInteger(n)&&Number.isInteger(r?.total)&&r.total>0&&n>=0&&n<=r.total?n+" / "+r.total:"";
+ };
+ const state=x=>x.done?"Terminé":x.late?"Échéance passée":!x.questions.length?"À consulter":"À faire";
+ const klass=x=>x.done?"done":x.late?"late":"todo";
+ const items=activities.filter(x=>safeId(x.id)&&both.includes(x.origine)).sort((a,b)=>{
+  const rank=x=>x.done?3:x.late?2:x.questions.length?0:1;
+  return rank(a)-rank(b)||(a.date||"9999").localeCompare(b.date||"9999")||a.title.localeCompare(b.title,"fr");
+ });
+ const label=(title,id,classes="secondary",attrs="")=>'<button type="button" class="'+classes+'" data-student-action="'+id+'" '+attrs+'>'+esc(title)+'</button>';
+ const drafts=new Map();
+ function getDraft(x){
+  const k=idOf(x);
+  if(drafts.has(k))return drafts.get(k);
+  let d=sessionGet("brouillon:"+k);
+  // A change to the set of questions invalidates the old answer indices.
+  const source=JSON.stringify(x.questions.map(q=>q.slice(0,2)));
+  const signature=Array.from(source).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
+  if(!d||d.signature!==signature||!Array.isArray(d.answers)||d.answers.length!==x.questions.length||
+    d.answers.some((v,i)=>v!==null&&(!Number.isInteger(v)||v<0||v>=x.questions[i][1].length))){
+   d={signature,answers:x.questions.map(()=>null),index:0,seconds:0,opened:false};
+  }
+  if(!Number.isInteger(d.index)||d.index<0||d.index>=x.questions.length)d.index=0;
+  if(!Number.isFinite(d.seconds)||d.seconds<0||d.seconds>7200)d.seconds=0;
+  drafts.set(k,d);
+  return d;
+ }
+ function persist(x,d){
+  // The key is unique to the staged account/assignment; preserve answer choices only in this tab.
+  if(!sessionSet("brouillon:"+idOf(x),d))storageAvailable=false;
+ }
+ let status="pending",origin="all",choice=null,view="overview",busy=false,feedback="",startedAt=0,storageAvailable=true;
+ const handoff=sessionGet("remise");
+ if(typeof handoff==="string"&&items.some(x=>idOf(x)===handoff&&x.done)){
+  status="done";choice=handoff;feedback="Travail remis.";sessionRemove("remise");
+ }
+ if(!items.some(x=>!x.done)&&items.length)status="done";
+ const search=typeof URLSearchParams==="function"?new URLSearchParams(location.search):null;
+ const requested=search?.get("travail"), requestedOrigin=search?.get("origine");
+ const fromAgenda=safeId(requested)&&both.includes(requestedOrigin)
+   ?items.find(x=>x.id===requested&&x.origine===requestedOrigin):null;
+ if(fromAgenda&&!choice){
+  choice=idOf(fromAgenda);status=fromAgenda.done?"done":"pending";origin=fromAgenda.origine;
+ }
+
+ const filt=()=>items.filter(x=>(origin==="all"||origin===x.origine)&&(status==="all"||((status==="done")===x.done)));
+ const picked=()=>filt().find(x=>idOf(x)===choice)||null;
+ const icon='<svg viewBox="0 0 124 78" aria-hidden="true" focusable="false"><path d="M17 56C1 28 25 6 55 10c26 4 33-5 51 9 15 13 14 35-5 46-19 10-66 16-84-9Z" fill="#c6d9fc"/><g transform="rotate(-8 60 41)"><rect x="37" y="12" width="47" height="58" rx="8" fill="#fff"/><rect x="47" y="8" width="28" height="13" rx="5" fill="#3158ae"/><path d="M47 36h27M47 46h24m-24 10h13" stroke="#6888c5" stroke-width="2.4" stroke-linecap="round"/><circle cx="79" cy="58" r="13" fill="#276e60"/><path d="m73 58 4 4 8-8" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M19 30v10m-5-5h10M102 39v9m-4-4h9" stroke="#3b5fa6" stroke-width="1.8" stroke-linecap="round"/></svg>';
+ function renderRow(x){
+  const d=!x.done&&x.questions.length?getDraft(x):null;
+  const n=d?.answers.filter(a=>a!==null).length||0;
+  return '<li><button type="button" class="work-v2-pick" data-student-action="select" data-student-id="'+esc(idOf(x))+'"'+(idOf(x)===choice?' aria-current="true"':'')+'><span class="work-v2-pick-meta"><span class="work-v2-origin work-v2-origin--'+x.origine+'">'+origins[x.origine]+'</span><span class="work-v2-state work-v2-state--'+klass(x)+'">'+esc(state(x))+'</span></span><strong>'+esc(x.title)+'</strong><span class="work-v2-pick-date">'+(x.date?(x.late?'Échéance passée : ':'À rendre : '):"")+deadline(x)+(n?' · Brouillon '+n+'/'+x.questions.length:'')+'</span></button></li>';
+ }
+ function overview(x){
+  if(x.done)return '<div class="work-v2-result"><h4>Travail remis</h4>'+(grade(x)?'<p><strong class="work-v2-score">'+esc(grade(x))+'</strong> bonnes réponses</p>':'<p>Score non communiqué.</p>')+
+   (x.reviewed?'<p>'+esc(x.origine==="famille"?"Relu par la famille":"Relu par le professeur")+'</p>':reviewsAvailable?'<p>Pas encore de relecture signalée.</p>':'<p>La relecture n’a pas pu être vérifiée.</p>')+'</div>';
+  if(x.late)return '<p class="work-v2-message">L’échéance est passée. Ce travail reste consultable ici, mais il n’est plus possible de le remettre dans la maquette.</p>';
+  if(!x.questions.length)return '<p>Cette activité est consultable ici. Son évaluation n’est pas encore intégrée à la préproduction : aucune remise ou note n’est enregistrée.</p>'+
+   (x.consigne?'<p><strong>Consigne :</strong> '+esc(x.consigne)+'</p>':'')+
+   '<a class="secondary" href="'+root+'/parcours'+(x.notions?.length?'?notion='+encodeURIComponent(x.notions[0]):'#notions')+'">'+(x.notions?.length?'Revoir la première notion':'Ouvrir le catalogue des notions')+'</a>';
+  const d=getDraft(x), n=d.answers.filter(v=>v!==null).length;
+  return '<div class="work-v2-brief"><dl><div><dt>Questions</dt><dd>'+x.questions.length+'</dd></div><div><dt>Remise</dt><dd>Une seule</dd></div><div><dt>Réponses sauvegardées</dt><dd>'+n+' / '+x.questions.length+'</dd></div></dl><p>Tu peux revenir sur tes réponses avant la remise. Seuls le résultat et les compteurs seront transmis.</p></div>'+
+   label(d.opened?"Reprendre l’évaluation":"Commencer l’évaluation","start","primary");
+ }
+ function journey(x,d){
+  const q=x.questions[d.index], total=x.questions.length, answered=d.answers.filter(v=>v!==null).length;
+  const status='<p class="work-v2-feedback" id="work-v2-feedback" role="'+(feedback.startsWith("Choisis")||feedback.startsWith("La remise n")?"alert":"status")+'">'+esc(feedback)+'</p>';
+  const meter='<div class="work-v2-progress"><p>'+answered+' réponse'+(answered!==1?"s":"")+' sur '+total+'</p><progress max="'+total+'" value="'+answered+'" aria-label="Réponses renseignées"></progress></div>';
+  if(view==="review")return meter+'<h4 id="work-v2-step" tabindex="-1">Relire avant de remettre</h4><p>Vérifie tes choix. Après la remise, tu ne pourras plus modifier cette évaluation.</p>'+
+    '<ol class="work-v2-review">'+x.questions.map(([prompt,options],i)=>'<li><div><strong>'+esc(prompt)+'</strong><p>'+esc(options[d.answers[i]]||"Sans réponse")+'</p></div>'+label("Modifier la réponse "+(i+1),"edit","secondary",'data-index="'+i+'"'+(busy?" disabled":""))+'</li>').join("")+'</ol>'+
+    '<form data-travaux-quiz="'+esc(x.id)+'" data-origine="'+x.origine+'" novalidate><div class="work-v2-step-actions">'+label("Retour aux questions","back","secondary",busy?"disabled":"")+
+    '<button type="submit" class="primary"'+(busy?" disabled":"")+'>Remettre mes réponses</button></div>'+status+'</form>';
+  return meter+'<form data-travaux-quiz="'+esc(x.id)+'" data-origine="'+x.origine+'" novalidate><fieldset class="work-v2-options"><legend id="work-v2-step" tabindex="-1"><span>Question '+(d.index+1)+' sur '+total+'</span>'+esc(q[0])+'</legend>'+
+   q[1].map((opt,k)=>'<label><input type="radio" name="work-v2-answer" value="'+k+'"'+(d.answers[d.index]===k?" checked":"")+'><span>'+esc(opt)+'</span></label>').join("")+'</fieldset>'+status+'<div class="work-v2-step-actions">'+
+   (d.index>0?label("Question précédente","previous"):"")+label("Faire une pause","pause")+
+   '<button type="submit" class="primary">'+(d.index+1<total?"Question suivante":"Relire mes réponses")+'</button></div></form>';
+ }
+ function render(){
+  const visible=filt(), shown=picked(), list=visible.map(renderRow).join(""), doneCount=items.filter(x=>x.done).length;
+  const statusOpts=Object.entries(statusNames).map(([v,n])=>'<option value="'+v+'"'+(v===status?" selected":"")+'>'+esc(n)+'</option>').join("");
+  const buckets=[["all","Tous les émetteurs"],...Object.entries(origins)].map(([v,n])=>'<option value="'+v+'"'+(v===origin?" selected":"")+'>'+esc(n)+'</option>').join("");
+  host.innerHTML='<div class="work-v2"><div class="work-v2-intro"><div><p class="kicker">MON ESPACE DE TRAVAIL</p><p><strong>Choisis un travail, avance à ton rythme.</strong></p><p>'+items.filter(x=>!x.done&&x.questions.length).length+' à faire dans la maquette · '+doneCount+' terminé'+(doneCount!==1?"s":"")+'</p></div>'+icon+'</div>'+
+   '<div class="work-v2-layout"><aside class="work-v2-queue" aria-labelledby="work-v2-list"><h3 id="work-v2-list">Mes travaux</h3><div class="work-v2-filters"><label>État <select id="work-v2-status"'+(busy?" disabled":"")+'>'+statusOpts+'</select></label><label>Origine <select id="work-v2-origin"'+(busy?" disabled":"")+'>'+buckets+'</select></label></div><p class="mini" id="work-v2-count" role="status">'+visible.length+(visible.length===1?" travail affiché":" travaux affichés")+'</p>'+(list?'<ul class="work-v2-list">'+list+'</ul>':'<p class="work-v2-empty">Aucun travail pour ces filtres.</p>')+'</aside>'+
+   '<div class="work-v2-stage">'+(shown?'<header class="work-v2-stage-head"><p class="work-v2-origin work-v2-origin--'+shown.origine+'">'+origins[shown.origine]+'</p><h3 id="work-v2-title" tabindex="-1">'+esc(shown.title)+'</h3><p class="mini">'+deadline(shown)+' · '+esc(state(shown))+'</p></header>'+
+   (view==="overview"||shown.done?overview(shown)+(feedback?'<p role="status" class="work-v2-feedback">'+esc(feedback)+'</p>':""):journey(shown,getDraft(shown))):'<p class="work-v2-empty">Choisis un travail dans la liste pour l’ouvrir.</p>')+
+   '<p class="mini work-v2-local">'+(storageAvailable?"Ton brouillon reste dans cet onglet. Aucun résultat n’est transmis avant la remise.":"Le navigateur ne permet pas de garder le brouillon après un rechargement. Aucun résultat n’est transmis avant la remise.")+'</p></div></div></div>';
+ }
+ function focus(id){host.querySelector(id)?.focus();}
+ function tick(d){
+  if(!startedAt)return;
+  d.seconds=Math.min(7200,d.seconds+Math.max(0,Math.floor((Date.now()-startedAt)/1000)));startedAt=0;
+ }
+ function switchTo(x){
+  const old=picked();
+  if(old&&!old.done&&old.questions.length){const prior=getDraft(old);tick(prior);persist(old,prior);}
+  choice=x?idOf(x):null;view="overview";feedback="";startedAt=0;
+ }
+ function change(ev){
+  const el=ev.target;if(busy)return;
+  if(el.id==="work-v2-status"||el.id==="work-v2-origin"){
+   const old=picked();if(old&&!old.done&&old.questions.length){const d=getDraft(old);tick(d);persist(old,d);}
+   if(el.id==="work-v2-status"&&Object.hasOwn(statusNames,el.value))status=el.value;
+   if(el.id==="work-v2-origin"&&(el.value==="all"||both.includes(el.value)))origin=el.value;
+   switchTo(filt()[0]);render();focus("#"+el.id);return;
+  }
+  const x=picked();
+  if(el.name==="work-v2-answer"&&x&&!x.done&&view==="question"){
+   const d=getDraft(x), value=Number(el.value);
+   if(Number.isInteger(value)&&value>=0&&value<x.questions[d.index][1].length){
+    d.answers[d.index]=value;tick(d);startedAt=Date.now();persist(x,d);
+    host.querySelector("progress").value=d.answers.filter(v=>v!==null).length;
+    host.querySelector(".work-v2-progress p").textContent=host.querySelector("progress").value+" réponse(s) sur "+x.questions.length;
+    const message=host.querySelector("#work-v2-feedback");if(message)message.textContent="";feedback="";
+   }
+  }
+ }
+ function click(ev){
+  const b=ev.target.closest("button[data-student-action]");if(!b||busy)return;
+  const a=b.dataset.studentAction;
+  if(a==="select"){
+   const x=filt().find(t=>idOf(t)===b.dataset.studentId);if(!x)return;
+   switchTo(x);render();focus("#work-v2-title");return;
+  }
+  const x=picked();if(!x||x.done||!x.questions.length)return;
+  const d=getDraft(x);feedback="";
+  if(a==="start"){startedAt=Date.now();view="question";d.opened=true;persist(x,d);}
+  else if(a==="previous"){d.index=Math.max(0,d.index-1);persist(x,d);}
+  else if(a==="edit"){const i=Number(b.dataset.index);if(!Number.isInteger(i)||i<0||i>=x.questions.length)return;view="question";d.index=i;persist(x,d);}
+  else if(a==="back"){view="question";persist(x,d);}
+  else if(a==="pause"){tick(d);persist(x,d);view="overview";feedback="Brouillon gardé dans cet onglet. Rien n’a été remis.";}
+  else return;
+  render();focus(view==="overview"?"#work-v2-title":"#work-v2-step");
+ }
+ async function submit(ev){
+  if(!ev.target.matches("form[data-travaux-quiz]"))return;
+  ev.preventDefault();if(busy)return;
+  const x=picked();if(!x||x.done||!x.questions.length)return;
+  const d=getDraft(x);feedback="";
+  if(view==="question"){
+   if(d.answers[d.index]===null){
+    feedback="Choisis une réponse pour continuer.";
+    const live=host.querySelector("#work-v2-feedback");live.setAttribute("role","alert");live.textContent=feedback;focus('input[name="work-v2-answer"]');return;
+   }
+   if(d.index+1<x.questions.length)d.index++;
+   else view="review";
+   persist(x,d);render();focus("#work-v2-step");return;
+  }
+  if(view!=="review")return;
+  const invalid=d.answers.indexOf(null);
+  if(invalid>=0){d.index=invalid;view="question";feedback="Choisis une réponse à cette question avant de remettre.";render();focus("#work-v2-step");return;}
+  tick(d);persist(x,d);
+  const reussis=d.answers.reduce((n,value,i)=>n+(value===x.questions[i][2]?1:0),0);
+  busy=true;feedback="Enregistrement sur la préproduction…";render();focus("#work-v2-step");
+  try{
+   const res=await request("/api/"+x.origine+"/resultats","PUT",{resultats:[{activite:x.id,reussis,total:x.questions.length,termine:true,dureeS:d.seconds}]});
+   if(res?.enregistres!==1||(Array.isArray(res.refuses)&&res.refuses.length))throw Object.assign(new Error("confirmation-invalide"),{code:res?.refuses?.[0]?.raison||"confirmation-invalide",status:409});
+  }catch(err){
+   busy=false;feedback="La remise n’a pas été confirmée. "+(known[err.code]||explain(err)||"Réessaie.");render();focus("#work-v2-step");return;
+  }
+  busy=false;x.done=true;x.result={reussis,total:x.questions.length,termine:true};view="overview";status="done";choice=idOf(x);
+  drafts.delete(choice);sessionRemove("brouillon:"+choice);sessionSet("remise",choice);
+  feedback="Travail remis.";render();focus("#work-v2-title");
+  if(refresh)try{await refresh();document.getElementById("work-v2-title")?.focus();}catch{}
+ }
+ host.addEventListener("change",change);host.addEventListener("click",click);host.addEventListener("submit",submit);
+ choice=choice|| (filt()[0]?idOf(filt()[0]):null);
+ render();
+ if(fromAgenda&&document.getElementById("bureau-travaux"))focus("#work-v2-title");
+}
+/* Activités attribuées et relectures liées aux comptes fictifs du Worker de recette. */
+"use strict";
+globalThis.renderConnectedWork = async function renderConnectedWork({host,who,raw,request,esc,card,refresh,explain}) {
+ const list=v=>Array.isArray(v)?v:[];
+ const notices={famille:"Famille",professeur:"Professeur"};
+ const sujets={fractions:"Fractions",pythagore:"Théorème de Pythagore"};
+ const bank={
+  fractions:[
+   ["Combien valent 1/4 + 2/4 ?",["3/8","3/4","2/16"],1],
+   ["Quelle fraction est égale à 1/2 ?",["2/4","1/4","2/3"],0],
+   ["Quelle fraction est la plus grande ?",["1/8","3/8","5/8"],2],
+   ["Combien valent les trois quarts de 12 ?",["3","8","9"],2],
+   ["Comment simplifier 6/9 ?",["2/3","3/4","6/3"],0]
+  ],
+  pythagore:[
+   ["Dans un triangle rectangle, comment appelle-t-on le côté opposé à l’angle droit ?",["La hauteur","L’hypoténuse","La médiane"],1],
+   ["Un triangle est rectangle en A. Quelle égalité est vraie ?",["AB² = AC² + BC²","BC = AB + AC","BC² = AB² + AC²"],2],
+   ["Les deux côtés de l’angle droit font 6 cm et 8 cm. Quelle est la longueur de l’hypoténuse ?",["10 cm","14 cm","100 cm"],0],
+   ["L’hypoténuse mesure 13 cm et un côté de l’angle droit 5 cm. Quelle est la longueur de l’autre côté ?",["8 cm","12 cm","18 cm"],1],
+   ["Un triangle a des côtés de 5, 12 et 13 cm. Que permet de conclure la réciproque du théorème ?",["Il est isocèle","Il est rectangle","Il est équilatéral"],1]
+  ]
+ };
+ const kinds={defi:"Défi",cahier:"Cahier",objectif:"Objectif",evaluation:"Évaluation"};
+ const dateDuJour=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion"}).format(new Date());
+ const echeancePassee=a=>Boolean(a.echeance&&a.echeance<dateDuJour);
+ const end=a=>a.echeance?' · avant le '+esc(a.echeance):"";
+ const title=a=>a.parametres?.libelle||kinds[a.type]||"Travail";
+ const score=r=>Number.isSafeInteger(r?.reussis)&&Number.isSafeInteger(r.total)&&r.total>0?esc(r.reussis)+"/"+esc(r.total):"Score non communiqué";
+ const supported=a=>{
+  if (a.type!=="evaluation"||a.statut!=="active"||echeancePassee(a))return [];
+  const n=a.parametres?.nbQuestions, keys=[...new Set(list(a.parametres?.notions))];
+  if (!Number.isSafeInteger(n)||n<5||!keys.length||keys.some(k=>!Object.hasOwn(bank,k))||n>keys.length*5)return [];
+  return Array.from({length:n},(_,i)=>bank[keys[i%keys.length]][Math.floor(i/keys.length)]);
+ };
+ const family=globalThis.familyDashboard;
+ const isChild=who.role==="eleve", adultOrigin={parent:"famille",prof:"professeur"}[who.role];
+ if(!isChild&&!adultOrigin)return;
+ let relectures=null, reviewError="";
+ try{
+  const data=await request("/maquette/relectures");
+  if(!Array.isArray(data?.relectures))throw new Error("relectures-invalides");
+  relectures=data.relectures;
+ }catch(e){reviewError=explain(e);}
+ const ack=(origine,activite,eleve)=>relectures?.find(r=>r.origine===origine&&r.activite===activite&&r.eleve===eleve&&r.revuLe);
+ const reviewLabel=r=>'<span class="tag">Relu par '+(r.origine==="famille"?"la famille":"le professeur")+'</span>';
+ const reviewWarning=relectures===null?'<p role="status">Relectures non chargées. '+esc(reviewError)+'</p>':"";
+ const pending='<p data-travaux-status role="status" aria-live="polite"></p>';
+ const backendError=code=>Object.assign(new Error(code),{code,status:409});
+ const known={
+  "quota-activites":"Le quota de travaux actifs est atteint.",
+  "introuvable":"Le lien avec ce travail ou ce compte n’est plus disponible.",
+  "deja-terminee":"Cette évaluation est déjà terminée sur le Worker. Actualise la page pour voir le résultat.",
+  "echeance-invalide":"Choisis une échéance valide.",
+  "notion-hors-profil":"Cette notion n’est pas comprise dans les matières autorisées pour ce compte.",
+  "profil-requis":"Configure d’abord le profil professeur dans l’interface de recette actuelle.",
+  "cible-invalide":"Choisis un destinataire et une notion.",
+  "libelle-caracteres":"Utilise des lettres, des chiffres, des espaces ou un signe simple : apostrophe, point, tiret ou parenthèses.",
+  "libelle-chiffres":"Évite les longues suites de chiffres dans l’intitulé.",
+  "reponses-incompletes":"Réponds aux questions avant de remettre ton travail.",
+  "travail-non-remis-ou-hors-perimetre":"Ce résultat n’est plus disponible pour la relecture.",
+  "confirmation-invalide":"Le Worker n’a pas confirmé le changement."
+ };
+ function run(form,button,action,success,after){
+  let busy=false;
+  form.addEventListener("submit",async e=>{
+   e.preventDefault();
+   if(busy)return;
+   busy=true;button.disabled=true;
+   const box=form.querySelector("[data-travaux-status]");
+   box.textContent="Enregistrement sur la préproduction…";
+   try{
+    await action(new FormData(form));
+   }catch(error){
+    box.textContent=known[error.code]||explain(error)||"Enregistrement non confirmé.";
+    busy=false;button.disabled=false;
+    return;
+   }
+   box.textContent=success;
+   if(after){
+    try{await after();}
+    catch{box.textContent=success+" Actualise la page pour relire les données.";}
+   }
+  });
+ }
+ if(isChild){
+  const activities=["famille","professeur"].flatMap(origine=>list(raw?.[origine]?.activites).map(a=>{
+   const result=a.resultat||null;
+   return {id:a.id,origine,title:title(a),date:a.echeance||"",done:result?.termine===true,late:echeancePassee(a),result,archived:a.statut==="archivee",reviewed:!!ack(origine,a.id,result?.eleve),questions:supported(a),notions:[...new Set(list(a.parametres?.notions))].filter(k=>typeof k==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(k)).slice(0,8),consigne:typeof a.parametres?.consigne==="string"?a.parametres.consigne.slice(0,500):""};
+  }));
+  if(family){
+   host.innerHTML=family.overview({parent:false,connected:true,entries:activities.map(a=>({title:a.title,end:a.date,done:a.done,archived:a.archived,origin:notices[a.origine]}))})+
+    (globalThis.schoolDashboard?.familyRelation(who.scolarite)||"")+
+    family.panel("famille-devoirs","Mes travaux de la famille et de la classe",'<div id="famille-moteur-eleve"></div>');
+   host=host.querySelector("#famille-moteur-eleve");
+  }
+  await renderStudentWork({host,activities,request,esc,refresh,explain,known,account:who.account,reviewsAvailable:relectures!==null});
+  family?.focusAnchor();
+  return;
+ }
+ const source=raw?.[adultOrigin];
+ const people=adultOrigin==="famille"?list(who.enfants):list(who.eleves);
+ const classes=adultOrigin==="professeur"?list(who.classes):[];
+ const name=e=>e.prenom||e.pseudo||e.nom||"Élève rattaché";
+ const targets=[...people.map(e=>({label:name(e),cible:{[adultOrigin==="famille"?"enfantId":"eleveId"]:e.id}})),
+  ...classes.map(c=>({label:"Classe : "+c.nom,cible:{classeId:c.id}}))];
+ const enrol=targets.length?'<form data-travaux-attribuer><p>L’évaluation de recette contient cinq questions et s’enregistre dans les travaux du compte fictif concerné.</p>'+
+  '<label class="list-search">Destinataire <select name="cible" required><option value="">Choisir…</option>'+targets.map((t,i)=>'<option value="'+i+'">'+esc(t.label)+'</option>').join("")+'</select></label>'+
+  '<label class="list-search">Notion <select name="notion" required><option value="">Choisir…</option>'+Object.entries(sujets).map(([v,n])=>'<option value="'+v+'">'+esc(n)+'</option>').join("")+'</select></label>'+
+  '<label class="list-search">Intitulé (facultatif) <input name="libelle" maxlength="60"></label>'+
+  '<label class="list-search">Échéance (facultative) <input name="echeance" type="date" min="'+dateDuJour+'"></label>'+
+  '<button class="primary" type="submit">Attribuer l’évaluation</button>'+pending+'</form>':'<p>Aucun enfant, élève ou classe rattaché : aucune attribution possible.</p>';
+ const activities=list(source?.activites);
+ const results=list(source?.resultats);
+ const personMap=new Map(people.map(e=>[e.id,name(e)]));
+ const actions=[], reviewRows=[];
+ const ordered=family?activities.filter(a=>a.enfantId?personMap.has(a.enfantId):a.famille===true||a.famille===1).sort((a,b)=>(a.statut==="archivee")-(b.statut==="archivee")||(a.echeance||"9999").localeCompare(b.echeance||"9999")):activities;
+ const rows=ordered.map(a=>{
+  const peopleResults=results.filter(r=>r.activite===a.id&&(!family||personMap.has(r.eleve)));
+  const target=a.eleveId||a.enfantId?personMap.get(a.eleveId||a.enfantId):classes.find(c=>c.id===a.classeId)?.nom||(a.famille?"Famille rattachée":"");
+  return '<li><strong>'+esc(title(a))+'</strong> <span class="mini">'+esc([kinds[a.type],target,a.statut==="archivee"?"Archivé":""].filter(Boolean).join(" · "))+end(a)+'</span>'+
+   (family&&echeancePassee(a)&&a.statut==="active"&&(!peopleResults.length||peopleResults.some(r=>r.termine!==true))?'<span class="tag">Échéance passée</span>':"")+
+   (peopleResults.length?'<ul class="connected-rows">'+peopleResults.map(r=>{
+    const revis=ack(adultOrigin,a.id,r.eleve);
+    const canReview=a.statut==="active"&&r.termine===true&&!revis&&relectures!==null&&Boolean(r.eleve);
+    const i=canReview?actions.push({origine:adultOrigin,activite:a.id,eleve:r.eleve})-1:-1;
+    const form=canReview?'<form data-travaux-relecture="'+i+'"><button type="submit" class="primary">Marquer comme relu</button>'+pending+'</form>':"";
+    if(family&&canReview)reviewRows.push('<li><strong>'+esc(title(a))+'</strong><p>'+esc(personMap.get(r.eleve)||"Élève rattaché")+' · '+score(r)+'</p>'+form+'</li>');
+    return '<li>'+esc(personMap.get(r.eleve)||"Élève rattaché")+' · '+(r.termine?'Terminé':'En cours')+' · '+score(r)+
+     (revis?' '+reviewLabel(revis):canReview?(family?'<a href="#famille-relecture">À relire</a>':form):"")+'</li>';
+   }).join("")+'</ul>':'<p class="mini">Aucun résultat remonté.</p>')+'</li>';
+ }).join("");
+ const shared=adultOrigin==="famille"?people.flatMap(e=>list(e.activitesProfesseurs).map(a=>
+  '<li><strong>'+esc(title(a))+'</strong> · '+esc(name(e))+' · '+(a.resultat?.termine?'Terminé · '+score(a.resultat):'Attribué, non terminé')+'</li>')).join(""):"";
+ host.innerHTML=card("Attribuer une évaluation",enrol)+
+  card("Suivre les résultats",reviewWarning+(rows?'<ul class="connected-rows">'+rows+'</ul>':'<p>Aucun travail attribué.</p>'))+
+  (shared?card("Travaux de classe partagés",'<p>Consultation uniquement. La relecture est réservée au professeur qui a attribué le travail.</p><ul>'+shared+'</ul>'):"");
+ if(family&&adultOrigin==="famille"){
+  const entries=family.parentEntries({activities,results,people,ack,title});
+  const children=people.map(e=>{
+   const current=entries.filter(a=>a.child===e.id&&!a.archived);
+   const pending=current.filter(a=>!a.done).length;
+   const done=current.length-pending;
+   return {label:name(e),detail:pending+" à faire · "+done+" terminé"+(done>1?"s":"")};
+  });
+  host.innerHTML=family.overview({parent:true,connected:true,people:children,entries,canAssign:targets.length>0,reviewKnown:relectures!==null})+
+   (Object.hasOwn(who,"scolarite")&&globalThis.schoolDashboard?schoolDashboard.adult(who.scolarite,"parent"):"")+
+   family.parentAgenda(who.agendaPersonnel)+
+   '<div class="family-work-grid">'+
+   family.panel("famille-relecture","À relire",reviewWarning+(reviewRows.length?'<ul class="connected-rows">'+reviewRows.join("")+'</ul>':relectures===null?"":"<p>Aucune remise à relire pour le moment.</p>"))+
+   family.panel("famille-attribuer","Attribuer une évaluation",enrol)+
+   family.panel("famille-autorisations","Réglages et aide",'<p>Consulte ton compte et ton offre, ou ouvre le parcours 3e pour gérer l’accord IA d’une activité.</p><div class="family-actions">'+family.link("/maquette-parcours/compte","Ouvrir Mon compte")+family.link("/maquette-parcours/programme-3e","Voir le parcours 3e")+'</div>')+
+   family.panel("famille-travaux","Travaux donnés par la famille",rows?'<ul class="connected-rows">'+rows+'</ul>':'<p>Aucun travail attribué.</p>')+
+   family.panel("famille-classe","Travaux de classe partagés",'<p>En consultation uniquement. La relecture d’un travail de classe reste réservée au professeur qui l’a attribué.</p>'+(shared?'<ul class="connected-rows">'+shared+'</ul>':'<p>Aucun travail de classe partagé.</p>'))+'</div>';
+  family.focusAnchor();
+ }
+ const assign=host.querySelector("[data-travaux-attribuer]");
+ if(assign)run(assign,assign.querySelector("button"),async data=>{
+  const notion=data.get("notion"), cible=data.get("cible")!==""?targets[Number(data.get("cible"))]?.cible:null;
+  if(!Object.hasOwn(sujets,notion)||!cible)throw backendError("cible-invalide");
+  const libelle=String(data.get("libelle")||"").normalize("NFC").trim().replace(/\s+/g," ")||"Évaluation - "+sujets[notion], echeance=data.get("echeance");
+  if(!/^[\p{L}\p{N} .'’()-]+$/u.test(libelle)||!/[\p{L}\p{N}]/u.test(libelle))throw backendError("libelle-caracteres");
+  if(/\d{6,}/.test(libelle.replace(/\s/g,"")))throw backendError("libelle-chiffres");
+  const response=await request("/api/"+adultOrigin+"/activites","POST",{type:"evaluation",cible,notions:[notion],libelle,nbQuestions:5,...(echeance?{echeance}:{})});
+  if(typeof response?.id!=="string"||!response.id)throw backendError("confirmation-invalide");
+ },"Évaluation attribuée.",refresh);
+ for(const form of host.querySelectorAll("[data-travaux-relecture]"))run(form,form.querySelector("button"),async()=>{
+  const action=actions[Number(form.dataset.travauxRelecture)];
+  const res=await request("/maquette/relectures","PUT",action);
+  if(res?.origine!==action.origine||res?.activite!==action.activite||res?.eleve!==action.eleve||!res?.revuLe)
+   throw backendError("confirmation-invalide");
+ },"Relecture enregistrée.",refresh);
+};
+/* Same-origin connection to the already protected recipe personas. No production endpoint. */
+const recetteConnexion=(()=>{
+ "use strict";
+ const marker="kermiclab:maquette:recette", path="/maquette-parcours";
+ const personas={...{"fe-maya-p":{"role":"parent","label":"Maya Rivemer · Parent","dual":true},"fe-maya-t":{"role":"prof","label":"Maya Rivemer · Enseignant","dual":true},"fe-salome-p":{"role":"parent","label":"Salomé Passebois · Parent","dual":true},"fe-salome-t":{"role":"prof","label":"Salomé Passebois · Enseignant","dual":true},"fe-yanis-p":{"role":"parent","label":"Yanis Passebois · Parent","dual":true},"fe-yanis-t":{"role":"prof","label":"Yanis Passebois · Enseignant","dual":true},"fe-zoe-p":{"role":"parent","label":"Zoé Clairorme · Parent","dual":true},"fe-zoe-t":{"role":"prof","label":"Zoé Clairorme · Enseignant","dual":true},"fe-amir":{"role":"parent","label":"Amir Clairorme"},"fe-ilona":{"role":"prof","label":"Ilona Ormebrume"},"fe-nino":{"role":"eleve","label":"Nino Rivemer · 5e","niveau":"5e"},"fe-celia":{"role":"eleve","label":"Célia Vanelune · 5e","niveau":"5e","classOnly":true},"fe-ilan":{"role":"eleve","label":"Ilan Passebois · 5e","niveau":"5e"},"fe-eliott":{"role":"eleve","label":"Eliott Sablive · 4e","niveau":"4e","classOnly":true},"fe-lina":{"role":"eleve","label":"Lina Clairorme · 4e","niveau":"4e"},"fe-ambre":{"role":"eleve","label":"Ambre Nérivage · 4e","niveau":"4e","classOnly":true}},...{"mix-camille-p":{"role":"parent","label":"Camille Rochesaule · Parent","dual":true},"mix-camille-t":{"role":"prof","label":"Camille Rochesaule · Enseignant","dual":true},"mix-morgan-p":{"role":"parent","label":"Morgan Auberive · Parent","dual":true},"mix-morgan-t":{"role":"prof","label":"Morgan Auberive · Enseignant","dual":true},"mix-sacha":{"role":"parent","label":"Sacha Boisambre"},"mix-dorian":{"role":"prof","label":"Dorian Nacreval"},"mix-ana":{"label":"Ana Rochesaule · 5e","role":"eleve","niveau":"5e"},"mix-noa":{"label":"Noa Auberive · 5e","role":"eleve","niveau":"5e"},"mix-eden":{"label":"Éden Boisambre · 5e","role":"eleve","niveau":"5e"},"mix-milo":{"label":"Milo Rochesaule · 5e","role":"eleve","niveau":"5e"}},...{"solo-gratuit":{"role":"solo","label":"Solo témoin Gratuit"}},...{"parent-foyer-a":{"role":"parent","label":"Nadia Pollenrive","foyer":true},"parent-foyer-b":{"role":"parent","label":"Thomas Pollenrive","foyer":true,"coparent":true},"enfant-foyer-elo":{"role":"eleve","label":"Éloi Pollenrive · 5e","niveau":"5e"},"eleve-effectif-2c9060d2-3":{"role":"eleve","label":"Aliya · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-4":{"role":"eleve","label":"Roxane · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-5":{"role":"eleve","label":"Victor · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-6":{"role":"eleve","label":"Énora · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-7":{"role":"eleve","label":"Kayden · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-8":{"role":"eleve","label":"Amandine · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-16b8127c-2":{"role":"eleve","label":"Marius · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-3":{"role":"eleve","label":"Liyana · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-4":{"role":"eleve","label":"Tiago · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-5":{"role":"eleve","label":"Océane · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-6":{"role":"eleve","label":"Rayan · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-7":{"role":"eleve","label":"Zélie · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-8":{"role":"eleve","label":"Bastien · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-4":{"role":"eleve","label":"Ilona · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-5":{"role":"eleve","label":"Yara · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-6":{"role":"eleve","label":"Liam · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-7":{"role":"eleve","label":"Dahlia · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-8":{"role":"eleve","label":"Antonin · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-5544553d-2":{"role":"eleve","label":"Sélène · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-3":{"role":"eleve","label":"Aurore · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-4":{"role":"eleve","label":"Dorian · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-5":{"role":"eleve","label":"Léonie · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-6":{"role":"eleve","label":"Milan · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-7":{"role":"eleve","label":"Éva · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-8":{"role":"eleve","label":"Sami · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-3":{"role":"eleve","label":"Manel · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-4":{"role":"eleve","label":"Ayden · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-5":{"role":"eleve","label":"Alix · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-6":{"role":"eleve","label":"Saël · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-7":{"role":"eleve","label":"Élina · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-8":{"role":"eleve","label":"Lyana · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-d4bf2f33-3":{"role":"eleve","label":"Corentin · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-4":{"role":"eleve","label":"Elsa · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-5":{"role":"eleve","label":"Anis · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-6":{"role":"eleve","label":"Iris · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-7":{"role":"eleve","label":"Léo · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-8":{"role":"eleve","label":"Jeanne · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-12c91f4c-3":{"role":"eleve","label":"Alana · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-4":{"role":"eleve","label":"Younes · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-5":{"role":"eleve","label":"Aya · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-6":{"role":"eleve","label":"Clara · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-7":{"role":"eleve","label":"Liv · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-8":{"role":"eleve","label":"Naël · Première B","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-6":{"role":"eleve","label":"Élise · Première A","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-7":{"role":"eleve","label":"Noémie · Première A","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-8":{"role":"eleve","label":"Paco · Première A","niveau":"Première","classOnly":true},"eleve-effectif-606045e5-3":{"role":"eleve","label":"Elisa · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-4":{"role":"eleve","label":"Zayn · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-5":{"role":"eleve","label":"Maya · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-6":{"role":"eleve","label":"Charlie · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-7":{"role":"eleve","label":"Elsaïm · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-8":{"role":"eleve","label":"Cassandre · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-6":{"role":"eleve","label":"Maélys · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-7":{"role":"eleve","label":"Chloé · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-8":{"role":"eleve","label":"Lino · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-ba67845c-3":{"role":"eleve","label":"Flora · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-4":{"role":"eleve","label":"Anaya · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-5":{"role":"eleve","label":"Séraphin · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-6":{"role":"eleve","label":"Iona · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-7":{"role":"eleve","label":"Sevan · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-8":{"role":"eleve","label":"Elya · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-5":{"role":"eleve","label":"Lison · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-6":{"role":"eleve","label":"Maé · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-7":{"role":"eleve","label":"Malo · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-8":{"role":"eleve","label":"Lena · Terminale A","niveau":"Terminale","classOnly":true}},...{"eleve-extension-6e-a-1":{"role":"eleve","label":"Mina · 6e A","niveau":"6e","classOnly":true},"eleve-extension-6e-a-2":{"role":"eleve","label":"Jules · 6e A","niveau":"6e","classOnly":true},"eleve-extension-5e-a-1":{"role":"eleve","label":"Inès · 5e A","niveau":"5e","classOnly":true},"eleve-extension-5e-b-1":{"role":"eleve","label":"Sacha · 5e B","niveau":"5e","classOnly":true},"eleve-extension-4e-b-1":{"role":"eleve","label":"Yasmine · 4e B","niveau":"4e","classOnly":true},"eleve-extension-4e-b-2":{"role":"eleve","label":"Eden · 4e B","niveau":"4e","classOnly":true},"eleve-extension-3e-a-1":{"role":"eleve","label":"Milo · 3e A","niveau":"3e","classOnly":true},"eleve-extension-seconde-a-1":{"role":"eleve","label":"Nora · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-a-2":{"role":"eleve","label":"Ilyan · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-a-3":{"role":"eleve","label":"Salomé · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-b-1":{"role":"eleve","label":"Isaac · Seconde B","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-b-2":{"role":"eleve","label":"Zoé · Seconde B","niveau":"Seconde","classOnly":true},"eleve-extension-premiere-a-1":{"role":"eleve","label":"Livia · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-a-2":{"role":"eleve","label":"Adem · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-a-3":{"role":"eleve","label":"Axelle · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-b-1":{"role":"eleve","label":"Elias · Première B","niveau":"Première","classOnly":true},"eleve-extension-premiere-b-2":{"role":"eleve","label":"Tess · Première B","niveau":"Première","classOnly":true},"eleve-extension-terminale-a-1":{"role":"eleve","label":"Maëlle · Terminale A","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-a-2":{"role":"eleve","label":"Gabriel · Terminale A","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-b-1":{"role":"eleve","label":"Sara · Terminale B","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-b-2":{"role":"eleve","label":"Nils · Terminale B","niveau":"Terminale","classOnly":true}},...{"parent-prof-p":{"role":"parent","label":"Parent et Professeur · Famille","dual":true},"parent-prof-t":{"role":"prof","label":"Parent et Professeur · Enseigner","dual":true},"solo-base":{"role":"solo","label":"Solo sans IA · Robin"},"solo-ia":{"role":"solo","label":"Solo avec IA · Alex"},"enfant-mix-famille":{"role":"eleve","label":"Maë · Foyer Parent + Enseignant","niveau":"5e"},"eleve-mix-classe":{"role":"eleve","label":"Lou · Classe du double profil","niveau":"4e","classOnly":true}},enfant:{role:"eleve",label:"Enfant-élève"},parent:{role:"parent",label:"Parent"},professeur:{role:"prof",label:"Professeur"},solo:{role:"solo",label:"Solo"},"enfant-lina":{role:"eleve",label:"Lina · 5e",niveau:"5e"},"enfant-noe":{role:"eleve",label:"Noé · 4e",niveau:"4e"},"prof-soutien":{role:"prof",label:"Professeur de soutien"},...{"eleve-cp-1":{"role":"eleve","label":"Anouk · CP","classOnly":true,"niveau":"CP"},"eleve-cp-2":{"role":"eleve","label":"Samy · CP","classOnly":true,"niveau":"CP"},"eleve-ce1-1":{"role":"eleve","label":"Iris · CE1","classOnly":true,"niveau":"CE1"},"eleve-ce1-2":{"role":"eleve","label":"Nino · CE1","classOnly":true,"niveau":"CE1"},"eleve-ce2-1":{"role":"eleve","label":"Maya · CE2","classOnly":true,"niveau":"CE2"},"eleve-ce2-2":{"role":"eleve","label":"Elio · CE2","classOnly":true,"niveau":"CE2"},"eleve-cm1-1":{"role":"eleve","label":"Nina · CM1","classOnly":true,"niveau":"CM1"},"eleve-cm1-2":{"role":"eleve","label":"Téo · CM1","classOnly":true,"niveau":"CM1"},"eleve-cm2-1":{"role":"eleve","label":"Lola · CM2","classOnly":true,"niveau":"CM2"},"eleve-cm2-2":{"role":"eleve","label":"Yanis · CM2","classOnly":true,"niveau":"CM2"},"prof-cp":{"role":"prof","label":"Professeur de CP · Primaire"},"prof-ce1":{"role":"prof","label":"Professeur de CE1 · Primaire"},"prof-ce2":{"role":"prof","label":"Professeur de CE2 · Primaire"},"prof-cm1":{"role":"prof","label":"Professeur de CM1 · Primaire"},"prof-cm2":{"role":"prof","label":"Professeur de CM2 · Primaire"},"prof-college-francais":{"role":"prof","label":"Français · Collège"},"prof-college-histoire-geo":{"role":"prof","label":"Histoire-géo · Collège"},"prof-college-anglais":{"role":"prof","label":"Anglais · Collège"},"prof-college-svt":{"role":"prof","label":"SVT · Collège"},"prof-college-physique-chimie":{"role":"prof","label":"Physique-chimie · Collège"},"prof-college-technologie":{"role":"prof","label":"Technologie · Collège"},"prof-college-arts":{"role":"prof","label":"Arts plastiques · Collège"},"prof-college-eps":{"role":"prof","label":"EPS · Collège"},"eleve-seconde-1":{"role":"eleve","label":"Aïna · Seconde","classOnly":true,"niveau":"Seconde"},"eleve-seconde-2":{"role":"eleve","label":"Malik · Seconde","classOnly":true,"niveau":"Seconde"},"eleve-premiere-1":{"role":"eleve","label":"Sofia · Première","classOnly":true,"niveau":"Première"},"eleve-premiere-2":{"role":"eleve","label":"Noam · Première","classOnly":true,"niveau":"Première"},"eleve-terminale-1":{"role":"eleve","label":"Léa · Terminale","classOnly":true,"niveau":"Terminale"},"eleve-terminale-2":{"role":"eleve","label":"Ismaël · Terminale","classOnly":true,"niveau":"Terminale"},"prof-lycee-maths":{"role":"prof","label":"Maths · Lycée"},"prof-lycee-francais":{"role":"prof","label":"Français · Lycée"},"prof-lycee-histoire-geo":{"role":"prof","label":"Histoire-géo · Lycée"},"prof-lycee-anglais":{"role":"prof","label":"Anglais · Lycée"},"prof-lycee-svt":{"role":"prof","label":"SVT · Lycée"},"prof-lycee-physique-chimie":{"role":"prof","label":"Physique-chimie · Lycée"},"prof-lycee-ses":{"role":"prof","label":"SES · Lycée"},"prof-lycee-philosophie":{"role":"prof","label":"Philosophie · Lycée"}}};
+ const routes=new Set(["accueil","agenda","parcours","programme-3e","bureau","discuter","famille","enseigner","apprendre","suivi","espaces","atelier","metiers","nouveautes","profil","aide","compte","jouer-2048","labo-cercle","labo-atomes","labo-titrage","jouer-sudoku","jouer-belote","jouer-demineur","jouer-echecs","jouer-mots-croises","jouer-mots-fleches","jouer-pendu","jouer-poker-texas-holdem","labo-business-plan","labo-quantique","labo-marche-ses","labo-systeme-solaire","labo-remediation-tdah","feuille-de-route","confidentialite","mentions-legales","boite-a-idees"]);
+ const live=new Set(["programme-3e","parcours","agenda","bureau","discuter","famille","enseigner","apprendre","compte","atelier","jouer-2048","labo-cercle"]);
+ const view=document.body.dataset.module||document.body.dataset.view||"accueil";
+ const get=k=>{try{return sessionStorage.getItem(k);}catch{return null;}};
+ const write=(k,v)=>{try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch{}};
+ const selectedId=get(marker), dualPairs={...{"fe-maya-p":["fe-maya-p","fe-maya-t"],"fe-maya-t":["fe-maya-p","fe-maya-t"],"fe-salome-p":["fe-salome-p","fe-salome-t"],"fe-salome-t":["fe-salome-p","fe-salome-t"],"fe-yanis-p":["fe-yanis-p","fe-yanis-t"],"fe-yanis-t":["fe-yanis-p","fe-yanis-t"],"fe-zoe-p":["fe-zoe-p","fe-zoe-t"],"fe-zoe-t":["fe-zoe-p","fe-zoe-t"]},...{"mix-camille-p":["mix-camille-p","mix-camille-t"],"mix-camille-t":["mix-camille-p","mix-camille-t"],"mix-morgan-p":["mix-morgan-p","mix-morgan-t"],"mix-morgan-t":["mix-morgan-p","mix-morgan-t"]},"parent-prof-p":["parent-prof-p","parent-prof-t"],"parent-prof-t":["parent-prof-p","parent-prof-t"]}, pair=Object.hasOwn(dualPairs,selectedId)?dualPairs[selectedId]:null, dual=!!pair;
+ const id=dual&&view==="famille"?pair[0]:dual&&view==="enseigner"?pair[1]:selectedId;
+ const current=Object.hasOwn(personas,id)?personas[id]:null;
+
+ const active=!!current&&location.protocol!=="file:";
+ const hasProgramme=["enfant","parent","professeur"].includes(id);
+ const scoreFixture=id==="enfant";
+ if(current?.role==="eleve")live.add("suivi");
+ const viewPath=path+(routes.has(view)&&view!=="accueil"?"/"+view:"");
+ const chooser="/maquette-parcours/comptes-recette?maquette="+(routes.has(view)?view:"accueil");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function session(){
+  try{
+   if(!active)return null;
+   const obj=JSON.parse(get("kermiclab/personas/"+id+"/kermiclab:compte-local:session")||(dual?get("kermiclab/personas/"+selectedId+"/kermiclab:compte-local:session"):null));
+   const s=obj?.serveur;
+   return s&&/^[-_A-Za-z0-9]{43}$/.test(s.jeton)&&Number.isFinite(s.expire)&&s.expire>Date.now()/1000?s:null;
+  }catch{return null;}
+ }
+ const allow=new Set(["GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+  "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
+  "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
+  "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
+ const err=(status,code)=>Object.assign(new Error(code||"worker-indisponible"),{status,code:code||"worker-indisponible"});
+ async function request(endpoint,method="GET",body){
+  const s=session();
+  if(!s)throw err(401,"session-expiree");
+  if(!allow.has(method+" "+endpoint))throw err(403,"route-non-autorisee");
+  let r;
+  try{
+   r=await fetch("/recette/personas-api/"+id+endpoint,{method,credentials:"same-origin",redirect:"error",cache:"no-store",...(method==="PUT"&&endpoint==="/maquette/experiences"?{keepalive:true}:{}),
+    headers:{authorization:"Bearer "+s.jeton,...(body===undefined?{}:{"content-type":"application/json"})},
+    ...(body===undefined?{}:{body:JSON.stringify(body)})});
+  }catch{throw err(0,"connexion-worker");}
+  if(endpoint==="/api/compte-local/deconnexion"&&method==="POST"){
+   if(r.status===204)return null;
+   throw err(r.status,"deconnexion-non-confirmee");
+  }
+  let data;
+  try{data=await r.json();}catch{throw err(r.status,"reponse-worker-invalide");}
+  if(!r.ok||data?.erreur)throw err(r.status,data?.erreur);
+  return data;
+ }
+ let identityPromise;
+ function identity(){
+  identityPromise??=(async()=>{
+   const famille=await request("/api/famille/moi");
+   const prof=current.role==="prof"||dual?await request("/api/professeur/moi"):null;
+   const school=current.classOnly?await request("/api/professeur/mes-professeurs"):null;
+   const student=current.classOnly?Array.isArray(school?.professeurs)&&school.professeurs.length>0&&!famille.enfant:!!famille.enfant;
+   const matches=current.role==="eleve"?student&&!famille.parent:current.role==="parent"?famille.parent===true&&!famille.enfant:
+    current.role==="prof"?prof?.professeur===true:!famille.enfant&&!famille.parent&&famille.enfants===0;
+   if(!matches||dual&&(famille.parent!==true||prof?.professeur!==true))throw err(403,"profil-inattendu");
+   return {famille,prof,schoolOnly:current.classOnly===true,role:current.role,label:current.label,account:id};
+  })();
+  return identityPromise;
+ }
+ const list=x=>Array.isArray(x)?x:[];
+ const activation=["active","actif","assigne","en-cours","assignée"];
+ const task=(a,origin,resultat=null)=>({
+  id:String(a.id??""),origin,title:a.parametres?.libelle||a.libelle||a.titre||({objectif:"Objectif",evaluation:"Évaluation",defi:"Défi",cahier:"Cahier"}[a.type]||"Travail"),
+  end:a.echeance||"",status:resultat?.termine||a.resultat?.termine?"done":activation.includes(a.statut)||!a.statut?"todo":"archive",
+  kind:({objectif:"Objectif",evaluation:"Évaluation",defi:"Défi",cahier:"Cahier"}[a.type]||"Travail"),
+  ...(Number.isInteger((resultat||a.resultat)?.meilleur)&&Number((resultat||a.resultat)?.total)>0?{score:(resultat||a.resultat).meilleur,total:(resultat||a.resultat).total}:{})
+ });
+ function joinTasks(payload,origin){
+  const found=new Map(list(payload?.resultats).map(r=>[r.activite||r.activiteId,r]));
+  return list(payload?.activites).map(a=>task(a,origin,found.get(a.id)));
+ }
+ let portfolioPromise;
+ function portfolio(){
+  portfolioPromise??=(async()=>{
+   const who=await identity();
+   if(who.role==="eleve"){
+    const [famille,prof]=await Promise.all([who.schoolOnly?Promise.resolve({activites:[]}):request("/api/famille/mes-activites"),request("/api/professeur/mes-activites")]);
+    return {...who,raw:{famille,professeur:prof},missions:[...joinTasks(famille,"famille"),...joinTasks(prof,"enseigner")]};
+   }
+   if(current.role==="parent"){
+    const data=await request("/api/famille/tableau");
+    const enfants=list(data.enfants);
+    return {...who,coparent:data.coparent===true,raw:{famille:data},enfants,missions:joinTasks(data,"famille"),travauxClasses:enfants.flatMap(e=>list(e.activitesProfesseurs).map(a=>task(a,"enseigner")))};
+   }
+   if(who.role==="prof"){
+    const [classes,eleves,activites]=await Promise.all([request("/api/professeur/classes"),request("/api/professeur/eleves"),request("/api/professeur/activites")]);
+    return {...who,raw:{professeur:activites},classes:list(classes.classes),eleves:list(eleves.eleves),missions:joinTasks(activites,"enseigner")};
+   }
+   return {...who,missions:[]};
+  })();
+  return portfolioPromise;
+ }
+ const errors={
+  "offre-ia-quota":"Le plafond mensuel d’échanges IA est atteint dans ce périmètre.",
+  "offre-ia-indisponible":"Le forfait de recette n’inclut pas d’échanges IA pour ce périmètre.",
+  "famille-ia-non-autorisee":"L’offre ou les autorisations parentales ne permettent pas cet échange. Les guides de notion restent disponibles.",
+  "session-expiree":"Session de recette expirée. Rouvre un compte de recette.","non-connecte":"Session de recette expirée ou fermée.",
+  "profil-inattendu":"Le rôle renvoyé par le Worker ne correspond pas au compte choisi.",
+  "connexion-worker":"Le Worker n’a pas pu être joint. Vérifie que Cloudflare Access est encore ouvert.",
+  "conflit-agenda":"L’agenda a été modifié dans un autre onglet. Recharge la page avant de réessayer.",
+  "abonnement-requis":"L’offre actuelle de ce compte ne permet pas Lia en recette.",
+  "lia-indisponible":"Le Worker indique que Lia n’est pas disponible.",
+  "lia-quota":"Le quota de Lia pour ce compte est atteint.","quota-atteint":"Le quota de Lia pour ce compte est atteint.",
+  "donnees-invalides":"Le Worker a refusé la séance : vérifie la date, le créneau ou les durées."
+ };
+ function explain(e){
+  if(Object.hasOwn(errors,e?.code))return errors[e.code];
+  if(e?.code==="lia-sonnet-indisponible")return "Sonnet n’est pas disponible en préprod. Le récapitulatif local de l’onglet Résumé reste accessible.";
+  if(e?.code==="reponse-worker-invalide")return "Le Worker a répondu, mais les données reçues ne sont pas celles attendues.";
+  if(Number.isInteger(e?.status)&&e.status>=400)return "La requête de recette a échoué (HTTP "+e.status+").";
+  return "L’écran de recette n’a pas pu se charger. Recharge la page pour réessayer.";
+ }
+ const badge='<span class="demo-badge">Démo</span>';
+ const button=(href,label)=>'<a class="secondary" href="'+href+'">'+esc(label)+'</a>';
+ const card=(title,body)=>'<article class="card connected-card"><h2>'+esc(title)+'</h2>'+body+'</article>';
+ const line=(title,note="")=>'<li><strong>'+esc(title)+'</strong>'+(note?' <span class="mini">'+esc(note)+'</span>':'')+'</li>';
+ const lines=(values,build,empty)=>values.length?'<ul class="connected-rows">'+values.slice(0,100).map(build).join("")+'</ul>':"<p>"+esc(empty)+"</p>";
+ const activities=items=>lines(items.filter(m=>m.status!=="archive"),m=>line(m.title,[m.origin==="famille"?"Famille":"Classe",m.kind,m.end?"échéance "+m.end:"",m.status==="done"?"Terminé":"À faire",m.total?m.score+"/"+m.total:""].filter(Boolean).join(" · ")),"Aucun travail actif dans ce compte.");
+ function showFailure(out,error){
+  out.innerHTML=card("Connexion à la recette",'<p role="alert">'+esc(explain(error))+'</p>'+button(chooser,"Rouvrir un compte de recette"));
+  note(explain(error),true);
+ }
+ function mountNotice(){
+  const target=document.getElementById("recette-connexion");if(!target)return;
+  target.hidden=false;
+  if(!active){
+   target.innerHTML='<div>'+badge+' <strong>Mode démo</strong><span> Les exemples fictifs restent dans cet onglet. Utilise-les pour la prise en main ou la documentation.</span></div>'+button(chooser,"Connecter un compte de recette");
+   return;
+  }
+  target.innerHTML='<div><strong>Mode connecté à la préprod · '+esc(current.label)+'</strong><span id="recette-status" role="status">'+(live.has(view)?" Vérification du compte…":" "+badge+" Les exemples de cette page restent locaux ; le compte sert uniquement aux pages connectées.")+'</span></div><div class="actions">'+button(chooser,"Changer de compte")+'<button type="button" class="secondary" id="quitter-recette">Revenir à la démo</button></div>';
+  document.getElementById("quitter-recette").addEventListener("click",()=>{write(marker,null);location.assign(viewPath);});
+  if(live.has(view))for(const name of ["module-role","demo-profile"]){const el=document.getElementById(name);if(el){el.disabled=true;el.value=current.role;if(view==="compte"||view==="suivi"||view==="bureau"||view==="agenda"||view==="programme-3e"||view==="famille")el.closest(".module-context")?.setAttribute("hidden","");}}
+  if(!session())note("Session expirée. Rouvre un compte de recette.",true);
+  const footer=document.getElementById("mode-recette-pied");
+  if(footer)footer.textContent="Le Worker utilise uniquement les comptes et données de recette. La recherche Web est désactivée.";
+ }
+ function note(text,isError=false){
+  const el=document.getElementById("recette-status");if(!el)return;
+  el.textContent=" "+text;
+  if(isError)el.setAttribute("data-error","true");else el.removeAttribute("data-error");
+ }
+ async function showChat(out){
+  const cap=await request("/maquette/lia-mode").catch(()=>null);
+  mountRecipeDiscussion(out,{id,role:current.role,schoolOnly:current.classOnly,request,explain,real:cap?.reel===true,authorized:cap?.autorise===true,sonnet:cap?.sonnet===true,blockedIA:cap?.accessible===false||current.role==="eleve"&&cap?.parental!==true});
+ }
+ async function showRoles(out,who){
+  if(view==="famille"&&(!["eleve","parent"].includes(who.role)||who.schoolOnly)||view==="enseigner"&&who.role!=="prof"){
+   out.innerHTML=card("Cet espace ne correspond pas au compte actif","<p>Le Worker applique les droits du compte de recette.</p>"+button(chooser,"Ouvrir un autre compte"));
+   return;
+  }
+  const rel=who.schoolOnly?card("Élève rattaché à une classe",'<p>'+esc(who.label)+'</p>'):who.role==="eleve"?card("Rattachement vérifié",'<p>'+esc(who.famille.enfant.prenom)+' · tranche '+esc(who.famille.enfant.trancheAge)+'</p>'):who.role==="parent"?card("Enfants rattachés",lines(who.enfants,e=>line(e.prenom,e.trancheAge),"Aucun enfant rattaché.")):who.role==="prof"?
+   card("Classes et élèves",lines(who.classes,c=>line(c.nom,c.niveau+" · "+c.eleves+" élève(s)"),"Aucune classe.")+lines(who.eleves,e=>line(e.pseudo),"Aucun élève.")):card("Compte Solo","<p>Aucun rattachement famille. Aucun devoir attribué.</p>");
+  const editable=view==="famille"||view==="enseigner"||view==="bureau"&&who.role==="eleve";
+  if(view==="bureau"){
+   const [agenda,progres]=await Promise.all([
+    request("/maquette/agenda").then(x=>Array.isArray(x?.seances)?x.seances:null).catch(()=>null),
+    scoreFixture?request("/maquette/progression").catch(()=>null):Promise.resolve(null)
+   ]);
+   const extras=rel;
+   const work=who.travauxClasses?.length?'<details class="desk-agent-shared"><summary>Travaux de classe partagés</summary>'+activities(who.travauxClasses)+'</details>':"";
+   const liaison=(()=>{
+    try{
+     const threads=JSON.parse(get("kermiclab:maquette:discussions-recette:v1:"+id));
+     const last=Array.isArray(threads)?threads[0]:null;
+     if(!last||typeof last.id!=="string"||!/^[-a-z0-9]{1,65}$/.test(last.id)||typeof last.title!=="string")return "";
+     return '<div class="desk-agent-recap"><h4>Dernière discussion de cet onglet</h4><p>'+esc(last.title.slice(0,70))+'</p>'+button(path+"/discuter#fil="+encodeURIComponent(last.id),"Ouvrir le fil")+'</div>';
+    }catch{return "";}
+   })();
+ out.innerHTML=bureauUi.render({role:who.role,label:who.label,connected:true,schoolOnly:who.schoolOnly,missions:who.missions,appointments:agenda||[],agendaUnavailable:agenda===null,progress:progres,workAnchor:editable,extras,supports:{lia:liaison,work}})+
+    (editable?'<section class="desk-work" id="bureau-travaux" tabindex="-1" aria-labelledby="titre-bureau-travaux"><h2 id="titre-bureau-travaux">Faire mes travaux</h2><p>Retrouve les activités de la famille et des professeurs. Tu peux reprendre ton brouillon et relire tes réponses avant la remise.</p><div id="recette-travaux" class="module-grid" aria-label="Travaux de recette connectés"><p role="status">Chargement des travaux…</p></div></section>':"");
+  }else if(view==="enseigner"&&(id==="prof-soutien"||dual)){
+   const school=await request("/maquette/scolarite").catch(()=>null);
+   const subjects=list(who.prof?.profil?.matieres);
+   const disciplines=subjects.map(m=>connectedCatalogueSubject[m]||m);
+   out.innerHTML='<div class="module-grid">'+
+    card(dual?"Parent et Professeur · Vue Enseigner":"Soutien individuel · Toutes les matières",(dual?'<p>Les travaux de cette classe restent séparés de l’espace Famille du même compte.</p>':'<p>Compte fictif pour vérifier le suivi des élèves rattachés. Le professeur de soutien IA est un projet complémentaire à Lia, pas un interlocuteur actif.</p>')+
+      (disciplines.length?'<p>'+disciplines.length+' matières : '+esc(disciplines.join(", "))+'.</p>':'<p role="status">Le profil de matières n’a pas été confirmé par le Worker.</p>')+
+      '<div class="actions">'+button(path+"/parcours#notions","Choisir une notion de soutien")+button(path+"/agenda","Ouvrir Mon Agenda")+button(path+"/aide#projet-soutien","Voir le projet de soutien IA")+'</div>')+
+    card("Élèves accompagnés",lines(who.eleves,e=>line(e.pseudo),"Aucun élève."))+
+    '</div>'+schoolDashboard.adult(school,"soutien")+'<div id="recette-travaux" class="module-grid" aria-label="Travaux de soutien"><p role="status">Chargement des travaux…</p></div>';
+  }else if(view==="famille"&&globalThis.familyDashboard){
+   out.innerHTML='<div id="recette-travaux" aria-label="Tableau de bord famille connecté"><p role="status">Chargement des travaux…</p></div>';
+   const [agenda,scolarite]=await Promise.all([
+    who.role==="parent"?request("/maquette/agenda").then(x=>Array.isArray(x?.seances)?x.seances:null).catch(()=>null):null,
+    request("/maquette/scolarite").catch(()=>null)
+   ]);
+   who={...who,agendaPersonnel:agenda,scolarite};
+  }else out.innerHTML='<div class="module-grid">'+rel+
+   (editable?"":card("Travaux du compte · Worker",activities(who.missions)))+
+   (!editable&&who.travauxClasses?.length?card("Travaux de classe partagés",activities(who.travauxClasses)):"")+
+   card("Outils du compte",button(path+"/agenda","Ouvrir Mon Agenda")+button(path+"/discuter","Discuter avec Lia")+(who.role==="eleve"?button(path+"/suivi","Consulter Mon suivi"):"")+
+    (who.role==="parent"?button(path+"/famille","Ouvrir Famille"):who.role==="prof"?button(path+"/enseigner","Ouvrir Espace prof"):"")+
+    button(path+"/compte","Gérer Mon compte"))+'</div>'+
+    (editable?'<div id="recette-travaux" class="module-grid" aria-label="Travaux de recette connectés"><p role="status">Chargement des travaux…</p></div>':"");
+  if(editable) await globalThis.renderConnectedWork({host:document.getElementById("recette-travaux"),who,raw:who.raw||{},request,esc,card,explain,
+   async refresh(){portfolioPromise=null;try{await showRoles(out,await portfolio());}catch(error){showFailure(out,error);throw error;}}});
+  if(view==="enseigner"&&who.role==="prof")globalThis.familyTeacherChat?.mount(out,request);
+ }
+ const offreLimits={tokensSession:"Jetons par session",tokensAppel:"Jetons par appel",defisJour:"Générations de défis par jour",cahiersJour:"Générations de cahiers par jour",equipeJour:"Échanges équipe professorale par jour"};
+ async function showAccount(out,who){
+  const nature=who.schoolOnly?"Compte élève rattaché à une classe":who.role==="eleve"?"Compte rattaché à une famille":who.role==="parent"?
+   Number(who.famille.enfants||0)+" enfant(s) rattaché(s)":who.role==="prof"?"Accès professeur vérifié":"Aucun rattachement famille";
+  const ui=globalThis.maquetteAccount, scope="recette:"+id;
+  const sessionPanel=ui.panel("session-compte","Session et accès","<p><strong>"+esc(who.label)+"</strong></p><p>"+esc(nature)+"</p><p>Ce compte fictif est ouvert via le sélecteur privé. Il n’a pas de mot de passe à modifier dans la maquette.</p>"+
+   '<div class="actions">'+button(chooser,"Changer de compte")+'<button type="button" class="secondary" data-account-logout>Fermer cette session</button></div><p data-account-logout-status role="status"></p>');
+  const privacy=ui.panel("donnees-compte","Compte et données",
+   '<dl class="account-data"><div><dt>Agenda et travaux</dt><dd>Enregistrés pour le compte de recette en préprod.</dd></div><div><dt>Discussions avec Lia et préférence d’affichage</dt><dd>Conservées dans cet onglet.</dd></div><div><dt>Messagerie pédagogique de recette</dt><dd>Enregistrée en préprod et accessible seulement aux comptes Parent et Professeur rattachés au fil.</dd></div><div><dt>Recherche Web et paiement</dt><dd>Indisponibles en recette.</dd></div></dl>'+
+   '<div class="actions">'+button(path+"/agenda","Consulter les séances enregistrées")+button(path+"/discuter","Ouvrir mes discussions")+'</div>');
+  let offerPanel;
+  try{
+   const status=await request("/api/compte-local/souscription");
+   const offer=status.actuelle;
+   if(!offer||typeof offer.libelle!=="string")throw err(200,"offre-non-retournee");
+   const limits=Object.entries(offreLimits).filter(([id])=>Number.isInteger(offer.limites?.[id])&&offer.limites[id]>=0);
+   const roles=list(status.roles).map(r=>r.libelle||r.id).filter(Boolean);
+   const caps=lines(limits,([id,label])=>line(label,new Intl.NumberFormat("fr-FR").format(offer.limites[id])),"Le Worker n’a pas retourné de plafond pour cette offre.");
+   offerPanel=ui.panel("offre-compte","Offre et plafonds","<p><strong>"+esc(offer.libelle)+"</strong></p>"+(offer.description?"<p>"+esc(offer.description)+"</p>":"")+
+    (roles.length?"<p><strong>Rôles effectifs :</strong> "+esc(roles.join(", "))+"</p>":"")+caps+
+    '<p class="mini">Plafonds de l’offre, pas solde restant. Les règles propres à chaque service continuent de s’appliquer.</p>');
+  }catch(e){offerPanel=ui.panel("offre-compte","Offre et plafonds",'<p role="status">L’offre n’a pas pu être lue pour ce compte.</p>');}
+  const profile=ui.pref(scope,"<p><strong>"+esc(who.label)+"</strong> · "+esc(nature)+"</p><p>Le nom, le rôle et le rattachement sont définis par le compte de recette. Tu peux choisir ici la présentation de ton agenda.</p>");
+  out.innerHTML=ui.nav()+'<div class="module-grid account-grid">'+sessionPanel+profile+offerPanel+privacy+'</div>';
+  ui.bind(out,scope);
+  const logout=out.querySelector("[data-account-logout]");
+  logout?.addEventListener("click",async()=>{
+   logout.disabled=true;
+   const box=out.querySelector("[data-account-logout-status]");
+   box.textContent="Fermeture de la session en cours…";
+   try{
+    await request("/api/compte-local/deconnexion","POST");
+   }catch(error){
+    if(error.status!==401){logout.disabled=false;box.textContent="La session n’a pas pu être fermée. "+explain(error);return;}
+   }
+   write("kermiclab/personas/"+id+"/kermiclab:compte-local:session",null);
+   if(dual)for(const alias of pair)write("kermiclab/personas/"+alias+"/kermiclab:compte-local:session",null);
+   write(marker,null);
+
+   location.assign(path+"/compte");
+  });
+ }
+ function atelierMount(out,data){
+  out.dispatchEvent(new CustomEvent("recette-atelier-ready",{detail:data}));
+ }
+ async function start(out,{agenda}){
+  if(!active||!live.has(view))return false;
+  out.innerHTML='<p role="status">Connexion au Worker de préproduction…</p>';
+  try{
+   const who=await identity();
+   note("Compte vérifié par le Worker.");
+   if(view==="compte")await showAccount(out,who);
+   else if(view==="suivi"){
+    const school=await request("/maquette/scolarite").catch(()=>null);
+    out.innerHTML=schoolDashboard.child(school);
+    if(location.hash==="#programme-scolaire")document.getElementById("programme-scolaire")?.focus();
+   }
+   else if(view==="discuter")await showChat(out);
+   else if(view==="apprendre")renderConnectedCatalogue({out,data:await request("/maquette/catalogue"),esc,card,button});
+   else if(view==="atelier"){
+    const data=await request("/maquette/catalogue");
+    out.textContent="";
+    atelierMount(out,data);
+   }
+   else if(view==="agenda"){
+    const [model,agendaDoc,programmeData]=await Promise.all([portfolio(),request("/maquette/agenda"),
+     hasProgramme?request("/maquette/programme-3e").catch(()=>null):Promise.resolve(null)]);
+    agenda(model,agendaDoc,programmeData);
+   }else await showRoles(out,await portfolio());
+  }catch(error){showFailure(out,error);}
+  return true;
+ }
+ async function parcoursData(){
+  const who=await identity();
+  note("Compte vérifié par le Worker.");
+  const progress=scoreFixture?request("/maquette/progression").catch(()=>null):Promise.resolve(null);
+  const [data,progres]=await Promise.all([request("/maquette/catalogue"),progress]);
+  return {data,progress:progres,role:who.role};
+ }
+ return {active,verifierDoubleRole:active&&dual&&view==="espaces"?()=>identity().then(()=>true):null,role:current?.role,schoolOnly:current?.classOnly===true,account:id,niveau:current?.niveau,programme:hasProgramme,scoreFixture,parcoursData,liveHere:active&&live.has(view),request,explain,mountNotice,start,note};
+})();

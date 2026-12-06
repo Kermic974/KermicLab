@@ -1,0 +1,1612 @@
+{
+ "source": {
+  "version": "3a0d9f68-c65c-437a-a60e-370a9c55abb5",
+  "empreinte": "f2058ab97bfc7a3d98c1b317e4b23034a82e1f77345f1d39a4bccf7a2f4b1d1d",
+  "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
+  "importeLe": "2026-12-06"
+ },
+ "marqueurs": {
+  "hote": "__HOTE_RECETTE__",
+  "proprietaire": "__PROPRIETAIRE_RECETTE__"
+ },
+ "parties": {
+  "application": {
+   "fichier": "generated/application.js.fragment",
+   "sha256": "894113c93d57df0d29207cf7af7f15446d87df3fbf2b9d9cd39770ea13798151"
+  },
+  "colle": {
+   "fichier": "generated/colle.js.fragment",
+   "sha256": "6000a5459bf68f925341648cbd142053793805429d42fd4ea7f5801fc9ff04b0"
+  },
+  "recette": {
+   "fichier": "recette.js",
+   "sha256": "75d66f45ec56eb4a5d2b7e0256736965ab7f0c7a4e6504af77124379eb23150a"
+  }
+ },
+ "ressources": [
+  {
+   "chemin": "/agents.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/agents.js",
+   "sha256": "ffccb5e4ed126c4d5683ea935a0039d7a2dbbe0aadaf5a6fbb8d079531209235"
+  },
+  {
+   "chemin": "/agents.json",
+   "type": "application/json",
+   "depot": "dist/agents.json",
+   "sha256": "2237dfe092c31f141d5be8dc17cab7b5e3c2de1919b8062340559a541bd6677d"
+  },
+  {
+   "chemin": "/app.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/app.js",
+   "sha256": "9f1f252c89f2932b636bce5773ea82ebeb6044387a4f30c2c3eab86d970fc4f5"
+  },
+  {
+   "chemin": "/audience.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/audience.js",
+   "sha256": "6b9dec5388821b6acf1888cbe486ec7604e1f2cfaf32ec7d8dbbedbda293ab4f"
+  },
+  {
+   "chemin": "/boite-idees.css",
+   "type": "text/css; charset=utf-8",
+   "depot": "dist/boite-idees.css",
+   "sha256": "e5768adb75044c605703a021dc05ff6e78d7baf7aeef08e88ddb01f4c70dda08"
+  },
+  {
+   "chemin": "/boite-idees.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/boite-idees.js",
+   "sha256": "03a24264c6a78f1b409c033ffb0e34a46a672e5be0b84b154814355e460ea10c"
+  },
+  {
+   "chemin": "/cahier-vacances.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/cahier-vacances.js",
+   "sha256": "cedc6b0f8fc3cd9ae402c4387177064556e2fb27754a10bf27355f0c500d2dd2"
+  },
+  {
+   "chemin": "/carnet.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/carnet.js",
+   "sha256": "63a1fb4ffd74a7f1e7677f6b3da607d9c11d1e95a3b81699a8c4f16d725d8e0e"
+  },
+  {
+   "chemin": "/cercle.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/cercle.js",
+   "sha256": "d93a85f1fb1f65ddeb137a36e0adca1048957c3b2a84a0c58be00b1016b02b98"
+  },
+  {
+   "chemin": "/compte-local.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/compte-local.js",
+   "sha256": "ac49ec820dcbe4adb4d7c086034e9806755075d17011c13942c20c5b19409501"
+  },
+  {
+   "chemin": "/comptes.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/comptes.js",
+   "sha256": "6239a4bf1078a86c5141b1aa7f52f0547b5b7a0821dd2d65c6f5aaacd8c5c713"
+  },
+  {
+   "chemin": "/config.json",
+   "type": "application/json",
+   "fichier": "ressources/config.json",
+   "sha256": "4fc04f9e7c767463ee878934d37f2515e458057c37177a4745afec85620b681f"
+  },
+  {
+   "chemin": "/continuite-lia.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/continuite-lia.js",
+   "sha256": "fd0603214b9ef2286a74674801802265299af3fb6d65b0d58e92d819acfdc79b"
+  },
+  {
+   "chemin": "/contributions.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/contributions.js",
+   "sha256": "d6b5fd6bd49f78bc92b458993779a8a8407cded3cd2e8f71404bd3b482022a46"
+  },
+  {
+   "chemin": "/conversations.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/conversations.js",
+   "sha256": "31501d3f6a3e48f4554ed692976977e91629a80d250f7b85a4f6b8b0bc39044d"
+  },
+  {
+   "chemin": "/demo-contributions.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/demo-contributions.js",
+   "sha256": "23945ebf9b5098a29aca38ba092f7c823947c51fd1befd767b72d66218b1620a"
+  },
+  {
+   "chemin": "/demo-famille.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/demo-famille.js",
+   "sha256": "05cd7c051dc92a52c6acd5099456b9bd017a45baf0ca82addb1a97dec0da86ba"
+  },
+  {
+   "chemin": "/demo-professeur.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/demo-professeur.js",
+   "sha256": "ee39c40db21f30fc79339f9feace13bf2d90ccfd802142b64073206babfac6ff"
+  },
+  {
+   "chemin": "/entretien-orientation.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/entretien-orientation.js",
+   "sha256": "1704da9d749009207ef9cc3f7900ffe755a71d1ed67c94e43c3dc509b17f15d7"
+  },
+  {
+   "chemin": "/equipe-professorale.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/equipe-professorale.js",
+   "sha256": "cf8b52a697412e27151d831404c06d7da06a98f6eb784814192cf30ac20e1b35"
+  },
+  {
+   "chemin": "/equipe-professorale.json",
+   "type": "application/json",
+   "depot": "dist/equipe-professorale.json",
+   "sha256": "81a057629014a8fb0804483ec7d43dee230272489b08ff80b8bcfbe2d19dc6cb"
+  },
+  {
+   "chemin": "/evaluation-correction-v1.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/evaluation-correction-v1.js",
+   "sha256": "d134b500426d8faf8b8814e44ad8a07a858f03da11f72243ed9a3e84b7558aef"
+  },
+  {
+   "chemin": "/evaluation-journal.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/evaluation-journal.js",
+   "sha256": "fc8233073283830a79678ad432d69e28174981d2e445a7eae3c31828da050e7c"
+  },
+  {
+   "chemin": "/evenements.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/evenements.js",
+   "sha256": "4ef672b918e8de638155fdfd49da1d47b057b846f0af1c45e95d5396915a3e11"
+  },
+  {
+   "chemin": "/experiences.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/experiences.js",
+   "sha256": "fc9d6b2aac2e078df78b78697bc64efa414770f73aea2b860c5487ac8c7a789f"
+  },
+  {
+   "chemin": "/famille.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/famille.js",
+   "sha256": "198663c88c09c5892e1181d605c4a8829852b7f38f73c33aa068deba1d616f83"
+  },
+  {
+   "chemin": "/fichier-progression.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/fichier-progression.js",
+   "sha256": "d8470928e483eb5c9bff6287c8c8cffda72c1847254266f1d9cfcea429ab9677"
+  },
+  {
+   "chemin": "/graphe-referentiel.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/graphe-referentiel.js",
+   "sha256": "c2939bbce4484f5a4c518e2bba4657e5941b916f350196fa5f0ec9db5c1aaa95"
+  },
+  {
+   "chemin": "/graphe-type.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/graphe-type.js",
+   "sha256": "763fbb18686cf8e89be0d62b00dd9040a954e320996ea07601b898242bb7ebdb"
+  },
+  {
+   "chemin": "/graphe-vue.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/graphe-vue.js",
+   "sha256": "1c73ac659afde2237a3481ba7cdc54db1059c282ee84793c71fd000ad78b949a"
+  },
+  {
+   "chemin": "/labs.json",
+   "type": "application/json; charset=utf-8",
+   "depot": "dist/labs.json",
+   "sha256": "f7a02e7b66b53b922c02d5eea41d525464e39ee333c86d46997c99c260138b9e"
+  },
+  {
+   "chemin": "/lia.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/lia.js",
+   "sha256": "02ab25365b9449db4fba37d53c48d1524db0b152897f005ed153739dacd8d6b1"
+  },
+  {
+   "chemin": "/mentions-ui.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/mentions-ui.js",
+   "sha256": "b9165ff37fc0cac7e21975ce0d1bfc41f92f33b5633fdfeaa20d4960f1d3b4d2"
+  },
+  {
+   "chemin": "/metiers.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/metiers.js",
+   "sha256": "8dc7c1c43b9cd30606872e026691702456662f4f22005dd4475257b2fb086100"
+  },
+  {
+   "chemin": "/navigation.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/navigation.js",
+   "sha256": "afaf49dc4f33e19f8a9ce753daaf6ff815a9e92900efc94abf15b11563e09366"
+  },
+  {
+   "chemin": "/parcours.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/parcours.js",
+   "sha256": "06dd5e6bee5ed65a335e201f52cf9462820a2613f75035f4b72cb30f83ebeed9"
+  },
+  {
+   "chemin": "/positionnement.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/positionnement.js",
+   "sha256": "21519fa7492723086a22edb8eef1bcb822b413e7e13433d0e33ba1c54690b619"
+  },
+  {
+   "chemin": "/professeur.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/professeur.js",
+   "sha256": "8f27ad7fe081cc9d6cb035194fda9364172f979bb3dd303ba446fb9254fbd773"
+  },
+  {
+   "chemin": "/profil.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/profil.js",
+   "sha256": "01fac8985cf33b2554438214d0109ef05922c342553d467d98a5665b9ab9161f"
+  },
+  {
+   "chemin": "/progression-agents.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/progression-agents.js",
+   "sha256": "8514c17985ad3f0e9584acb1913d7309ae3502aa177bae4dd97c2918e5946d0a"
+  },
+  {
+   "chemin": "/progression-jeux.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/progression-jeux.js",
+   "sha256": "4e15050137ad079ca30d15ed708bad4ac72d3ae595f285cd3e7886b3b402a66f"
+  },
+  {
+   "chemin": "/progression.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/progression.js",
+   "sha256": "1208e0fdeffba1294c5cb2aba0439f393b9577b535f0ff1eee0feeb33f2724ac"
+  },
+  {
+   "chemin": "/recommandation.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/recommandation.js",
+   "sha256": "c9b68777ac2039e5be2922c34a35698b0424a0902846ac4906c35609a20b1c75"
+  },
+  {
+   "chemin": "/relectures.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/relectures.js",
+   "sha256": "f7af0dceeae5c986763c59799a813c4b40241d53616f70d1e4e8819c1938715b"
+  },
+  {
+   "chemin": "/retention.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/retention.js",
+   "sha256": "789feea2b8a2e3a21250529e79aa17fcb6f89224fdb3e8b1e6927596b3967182"
+  },
+  {
+   "chemin": "/signal-activite.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/signal-activite.js",
+   "sha256": "a492f55cf521a079d149acc59559544aa255353e671973e2aa960bd7464fd22f"
+  },
+  {
+   "chemin": "/sobriete.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/sobriete.js",
+   "sha256": "35a4f941e49213857ded9461b7485236bb105203961dc1edd79cbf197f717ce0"
+  },
+  {
+   "chemin": "/spheres.json",
+   "type": "application/json",
+   "depot": "dist/spheres.json",
+   "sha256": "cb674be2f73fb28d2f65903083ba56550a1162fdf6569c47e8b5afa0716ad8d7"
+  },
+  {
+   "chemin": "/style.css",
+   "type": "text/css; charset=utf-8",
+   "depot": "dist/style.css",
+   "sha256": "f79b57fae83f9e05fb65e9826a74ee054d6137ea05609cbbbabf482ad1b23028"
+  },
+  {
+   "chemin": "/suivi.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/suivi.js",
+   "sha256": "fe2ab82d84f081a056477a6813a5e4844dd51276cd06675d4cd99f909fad8e00"
+  },
+  {
+   "chemin": "/temps-actif.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/temps-actif.js",
+   "sha256": "c59abbb8f6e594c3cc85e3425abd2e5bc96a7bc28fdef008b58f415352382d12"
+  },
+  {
+   "chemin": "/theme.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/theme.js",
+   "sha256": "9f8897aca445b6f25ef73807a74d482ecc54c94d0be2505e4953c024e4ba121c"
+  },
+  {
+   "chemin": "/trophees.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/trophees.js",
+   "sha256": "a93b93bac3050a07690de96a03511a943a250cfcda14420a7dd74df088f2349d"
+  },
+  {
+   "chemin": "/trophees.json",
+   "type": "application/json",
+   "depot": "dist/trophees.json",
+   "sha256": "f37c1021d02ae3f60084a0b8aaa67a056aac0362ecb4c1d0822e744cf0a00f93"
+  },
+  {
+   "chemin": "/univers.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/univers.js",
+   "sha256": "19ca7422a3b1b86c26240be0035182e734717c14873e6ac7c0acc84265452ee1"
+  },
+  {
+   "chemin": "/visuel-prof.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/visuel-prof.js",
+   "sha256": "a5a8680139c0d69cea72bbe6dc2585dead0064c2bd6044646c0463907d80c889"
+  },
+  {
+   "chemin": "/agents/ai-gateway.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/ai-gateway.svg",
+   "sha256": "a8fdf5196a1c5857e8094384c732cd9b5a6f29f848ccde00dd1e4c9b0ade9041"
+  },
+  {
+   "chemin": "/agents/auditeur-qualite.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/auditeur-qualite.svg",
+   "sha256": "9d519e8f521ca70bf32556c8ca7350015626c98b770bcdb8df3b989d93ac96db"
+  },
+  {
+   "chemin": "/agents/banc-tests.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/banc-tests.svg",
+   "sha256": "d843792db3658fb521c6d37e7bdc22d8ea55d621df085a965ef532382045eb51"
+  },
+  {
+   "chemin": "/agents/boussole.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/boussole.svg",
+   "sha256": "35b5cd2a25f4e7987e59dfe3ff00b4b4f5a1b0ed593c7d088687b82ee078b9f7"
+  },
+  {
+   "chemin": "/agents/cahiers-dys.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/cahiers-dys.svg",
+   "sha256": "31d1e02997819695523a2c8b0ee3bb6e718f9eafe51998c1710246681a8f21f7"
+  },
+  {
+   "chemin": "/agents/catalogue.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/catalogue.svg",
+   "sha256": "6e8f231b3a4621b743b673ef0bbf7dbfab06e5ee6fafc78ffff01d60428adfe4"
+  },
+  {
+   "chemin": "/agents/coach-jalons.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/coach-jalons.svg",
+   "sha256": "6ac7473e013ca5003f1e1b0e7da9ee9441c5944b8ef5e6c9c1b689643d5a17b5"
+  },
+  {
+   "chemin": "/agents/compagnon.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/compagnon.svg",
+   "sha256": "ee1e749d1500d04adce110baea638f7ae7e31caf0205f95e0c05f6e8565ab340"
+  },
+  {
+   "chemin": "/agents/conseiller-dys.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/conseiller-dys.svg",
+   "sha256": "6efd3dcf1449cc13392f9d9eb6601b3f238b5aa09ba09f2461d4aef9258a21d1"
+  },
+  {
+   "chemin": "/agents/constructeur-cahiers.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/constructeur-cahiers.svg",
+   "sha256": "15372da1cbaeeba5cd08539b93176a8851fe97b56e720fabe488f1a706677eea"
+  },
+  {
+   "chemin": "/agents/coordination-equipe.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/coordination-equipe.svg",
+   "sha256": "d8db6a6070b29e7eff446c6edfff86481a87be748174fdcc8e157e6a4f6b0bc3"
+  },
+  {
+   "chemin": "/agents/copilote-enseignant.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/copilote-enseignant.svg",
+   "sha256": "3d3cb824b155344d479510206058c89644135ce4dbd1f8b96f08dd1d35dd6758"
+  },
+  {
+   "chemin": "/agents/copilote-famille.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/copilote-famille.svg",
+   "sha256": "d2d92b8403d482545349cef8302d6e8944bd7f493f5a011b7cd158a2183b8088"
+  },
+  {
+   "chemin": "/agents/curateur-prerequis.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/curateur-prerequis.svg",
+   "sha256": "f21221ebb26c1c7c901adb3f47e0b5e41c7b748eb2908c97bd5c8dd368a4bb8f"
+  },
+  {
+   "chemin": "/agents/defi-express.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/defi-express.svg",
+   "sha256": "55b5cf5d21e36e686b5eb9d7bc8276c3ae4720a3b4475c660a49aca1915cdefa"
+  },
+  {
+   "chemin": "/agents/eco-sobriete.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/eco-sobriete.svg",
+   "sha256": "7016fc0eb0c7f8ed22e9ad74377488c01166881d278004b1d779c5d3922e93e0"
+  },
+  {
+   "chemin": "/agents/epi.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/epi.svg",
+   "sha256": "592cbee5e410b51dfc187c9b4bcee3f98157ae34a97741cdaafc68b05c03de20"
+  },
+  {
+   "chemin": "/agents/export-bilan.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/export-bilan.svg",
+   "sha256": "51cf2bf59e26b4ae6ae246a944318b14c9dae6303054507a79c297c36b229ad0"
+  },
+  {
+   "chemin": "/agents/gardien-rgpd.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/gardien-rgpd.svg",
+   "sha256": "8e6c08ac1574783e5c5ef5d51321ebe5ead8965a3e3cb7fe2ae7cb95d89f6a8f"
+  },
+  {
+   "chemin": "/agents/groupes-besoin.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/groupes-besoin.svg",
+   "sha256": "e13d7aa6bc6bf5f46cb8964fc565a5b887f48659a2e858d6718c532b8ffb1c39"
+  },
+  {
+   "chemin": "/agents/harness.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/harness.svg",
+   "sha256": "115c991e936fef98abd691d9af29e7c58c3233e3be62a6885a96642a02d9e329"
+  },
+  {
+   "chemin": "/agents/jeux.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/jeux.svg",
+   "sha256": "4d7c8bb71d03acbd925788192598f93e231c4edaf99f68219acc9a6a68010bfb"
+  },
+  {
+   "chemin": "/agents/jour-metier.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/jour-metier.svg",
+   "sha256": "06ce5d6a4779e89c95b53a8b5efdba48a86c6d61f55ee514dc96308898181992"
+  },
+  {
+   "chemin": "/agents/lecteur-vocal.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/lecteur-vocal.svg",
+   "sha256": "18b749ba99e88ae3212d18692dc008c7cc43d2ebb01f9b498a49cd2a7a189309"
+  },
+  {
+   "chemin": "/agents/lia.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/lia.svg",
+   "sha256": "2ab0759638745b5c914b09de11a250966aa7d77e27d6a585d540b5be807d9d01"
+  },
+  {
+   "chemin": "/agents/liaison.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/liaison.svg",
+   "sha256": "0a701c137930261fbdaa11fb42bab6d8320382bd7350549b79cf4d8481c59d5e"
+  },
+  {
+   "chemin": "/agents/methodologie.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/methodologie.svg",
+   "sha256": "153422498d29c380eae050d965d1da5abb58b07466e56bf91de4f9e18ee32f54"
+  },
+  {
+   "chemin": "/agents/metiers.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/metiers.svg",
+   "sha256": "bde20d2bedde95c74e2b4511a6abb59121f5ab1e93a1e4f951024e6d46babb91"
+  },
+  {
+   "chemin": "/agents/micro-quiz.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/micro-quiz.svg",
+   "sha256": "c57b4745d281a48d062b73ceb1f0cae62f1aba7b98630eab881480f4a08449d5"
+  },
+  {
+   "chemin": "/agents/missions-labs.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/missions-labs.svg",
+   "sha256": "66e6d30f6965526abeda1d719e6689c54374f996f897697d2a6a69b91c6c74be"
+  },
+  {
+   "chemin": "/agents/moderateur.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/moderateur.svg",
+   "sha256": "8e598dad13b920834bb8877b3e4b69bdba341e784a5b5dccf447fe55de790acf"
+  },
+  {
+   "chemin": "/agents/orientation.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/orientation.svg",
+   "sha256": "c5ffe98d46ccb39104cd0a1c10ad9e25320c7e71b485065da5845de96aac7004"
+  },
+  {
+   "chemin": "/agents/passeport.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/passeport.svg",
+   "sha256": "0cabd812f8c08343942d48ab3609c2888cd22424ce86e8d22efea1d521cd7f57"
+  },
+  {
+   "chemin": "/agents/portabilite.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/portabilite.svg",
+   "sha256": "80f60608c1bf39183979465d4c7bef11e54fb70866a1a9e3a2ffb86b8bbe5399"
+  },
+  {
+   "chemin": "/agents/positionnement.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/positionnement.svg",
+   "sha256": "aba33505ac29259b16ca0df39e019f89fb66f917579759ba89ece251b63eb302"
+  },
+  {
+   "chemin": "/agents/quetes-tournois.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/quetes-tournois.svg",
+   "sha256": "cebef5375f9bf553240f7cafee42c8f95aa32d5db014297d8d916dffa719a2b8"
+  },
+  {
+   "chemin": "/agents/quotas.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/quotas.svg",
+   "sha256": "baa84626d97de46a39cf48f558e59ceeb5f3058caa06790d265b51ad8a66e488"
+  },
+  {
+   "chemin": "/agents/radar.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/radar.svg",
+   "sha256": "184ad45597ddc2ddd2da22088cbc295db75c77db41a81707b52e2b60698f672b"
+  },
+  {
+   "chemin": "/agents/tuteur-labs.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/tuteur-labs.svg",
+   "sha256": "2211239a9e45068d95e74871b45e5b67b7f8eff11fc974746e8a1105b8846f82"
+  },
+  {
+   "chemin": "/agents/xp-series.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/xp-series.svg",
+   "sha256": "ee16ba677cd2cd157e4da643b3b203fd0e87b736bee63aa25a206755c2759d73"
+  },
+  {
+   "chemin": "/i18n/en.json",
+   "type": "application/json; charset=utf-8",
+   "depot": "dist/i18n/en.json",
+   "sha256": "f1b32f13a0bd4302f108631fdb287fa84220ad232fda765f04f477754af6ffbc"
+  },
+  {
+   "chemin": "/i18n/fr.json",
+   "type": "application/json; charset=utf-8",
+   "depot": "dist/i18n/fr.json",
+   "sha256": "14f35299f0776d4dc2a15c34a1f62bb910cc7f5afd431f7038234d7e75fe2fa6"
+  },
+  {
+   "chemin": "/index.html",
+   "type": "text/html; charset=utf-8",
+   "depot": "dist/index.html",
+   "sha256": "be33991cc2076e8056648c29a4d0aefac9c1cdfad2afc0eb665f2431167382b6"
+  },
+  {
+   "chemin": "/recette.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/recette.js",
+   "sha256": "2cabe5704bd38e844f12fad8a7b432f5446d8d9331b9c4a67701c3b7082518b8"
+  },
+  {
+   "chemin": "/calendrier-scolaire.json",
+   "type": "application/json; charset=utf-8",
+   "depot": "dist/calendrier-scolaire.json",
+   "sha256": "1e4c7d1d62e8de1250f661f43328991432b5fea2103b634a4c777b63fab3a1e3"
+  },
+  {
+   "chemin": "/labos.js",
+   "type": "text/javascript; charset=utf-8",
+   "depot": "dist/labos.js",
+   "sha256": "a30749ded4dee756160327cf9c0cc0e703630cac322628e7a579b79b0bfdfc3b"
+  },
+  {
+   "chemin": "/maquette-parcours",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/index.html",
+   "sha256": "9892d8eb6ca8e184fbabedb592a45fd959d335491ed57878eb611712bac46825"
+  },
+  {
+   "chemin": "/maquette-parcours.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours.css",
+   "sha256": "6dec73a4984c91a7e0cf42e6e74c9452364288bcf51e92a66a4e6d2eca6c1347"
+  },
+  {
+   "chemin": "/maquette-parcours.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours.js",
+   "sha256": "fca3f134f5337cf6f13246ae922a5bcfc4b2669a587d4c2033235e8c182d2cea"
+  },
+  {
+   "chemin": "/recette-personas-index.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/recette-personas-index.html",
+   "sha256": "5c4acdfcec33fc9e02664617b84deaf3812850d76813fc7c2c1c2806132d0820"
+  },
+  {
+   "chemin": "/recette-personas-app.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/recette-personas-app.js",
+   "sha256": "e8143e1011a8fa11cee9203c724f1f251d45e46ec4b575427f74feeff10e2f3a"
+  },
+  {
+   "chemin": "/recette-personas-contenus/fractions.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/recette-personas-contenus/fractions.json",
+   "sha256": "89b282af56ebd5c85ba99ea3c7b7c6bfe509f73219c67a6e426fc9af083ffc93"
+  },
+  {
+   "chemin": "/recette-personas-contenus/fractions-cm.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/recette-personas-contenus/fractions-cm.json",
+   "sha256": "bb0d85891c40cf5c8ed7c4144836cda2810ec4a2073b5287f87a2306d47fa41c"
+  },
+  {
+   "chemin": "/recette-personas-contenus/pythagore.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/recette-personas-contenus/pythagore.json",
+   "sha256": "a1d55d3ef95442cf3691ae8dc23a5fee4e3369d4d8878c50b3694d174892cf46"
+  },
+  {
+   "chemin": "/maquette-parcours/apprendre",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/apprendre/index.html",
+   "sha256": "1678949ac746641e211f291ba5e222fda394cb3b4c6e758638eb1920d6f74505"
+  },
+  {
+   "chemin": "/maquette-parcours/suivi",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/suivi/index.html",
+   "sha256": "1cf9ebcc2e0762658b126949bdd557ea3df878bc117121888dc5497683944246"
+  },
+  {
+   "chemin": "/maquette-parcours/discuter",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/discuter/index.html",
+   "sha256": "2a1193f9dcd54b7c7bbc0ffc9d156b42a4d49c5947382779d7669dc7c1d2b9bb"
+  },
+  {
+   "chemin": "/maquette-parcours/famille",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille/index.html",
+   "sha256": "66edec1fa10772ba2e4e5f39b5e0b93e8b23eff08429c88729f0497ec594a9e8"
+  },
+  {
+   "chemin": "/maquette-parcours/enseigner",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/enseigner/index.html",
+   "sha256": "64726a6d3176235ab13b106146aabe95c4a287ef77d010ee00c9ca11fd495fe2"
+  },
+  {
+   "chemin": "/maquette-parcours/modules.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/modules.js",
+   "sha256": "c673e0ee7d46da2cb65d648b6156fad0b0bb11f2da33982ba997dd480fa24331"
+  },
+  {
+   "chemin": "/maquette-parcours/modules.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/modules.css",
+   "sha256": "2a3bc9b390e53669af7ffd86875564799ad4be17daac50f6655e1596708e79b4"
+  },
+  {
+   "chemin": "/maquette-parcours/nouveautes",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/nouveautes/index.html",
+   "sha256": "570061431e5fbc682b2e6add6929c7f5aed0bbfb0fdde7c59737679f21f29898"
+  },
+  {
+   "chemin": "/maquette-parcours/nouveautes.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/nouveautes.js",
+   "sha256": "ea00d7197bc6709380817538d555f0a83b161c7380955f7a483cbc9bfcf0d68a"
+  },
+  {
+   "chemin": "/maquette-parcours/metiers",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/metiers/index.html",
+   "sha256": "c3093c845db960cbc8742818e39456acb7447e7385b07d6c5e5fa48dcdb3ca25"
+  },
+  {
+   "chemin": "/maquette-parcours/parcours",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/parcours/index.html",
+   "sha256": "55f4752909d77bb846977c0894e2a023b0f5a131c6aca0e37b69cc0061758c4d"
+  },
+  {
+   "chemin": "/maquette-parcours/espaces",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/espaces/index.html",
+   "sha256": "579d69eda24ed2d6b10e04259dc47955191e74d6982d6afc274647280691733a"
+  },
+  {
+   "chemin": "/maquette-parcours/profil",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/profil/index.html",
+   "sha256": "b13dc1ac74d862641fd8daca8531899df138cc35405075f49bbf1720975dc59c"
+  },
+  {
+   "chemin": "/maquette-parcours/aide",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/aide/index.html",
+   "sha256": "c12544d4072a1cf43cb961c546b625f118084476febabafa835560f7cd7fafcf"
+  },
+  {
+   "chemin": "/maquette-parcours/agenda",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/agenda/index.html",
+   "sha256": "f38773e95eed9fef3956337bdaedfb9736fec3a893914648f1fba6a8cf634e1d"
+  },
+  {
+   "chemin": "/maquette-parcours/bureau",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/bureau/index.html",
+   "sha256": "ccc7cf7aa89c035f0737c30fe53203f101d5b22025f16accc182f44d6c2469c9"
+  },
+  {
+   "chemin": "/maquette-parcours/atelier",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/atelier/index.html",
+   "sha256": "d7ac0ade262cf690cf6065dc20707821c63c532d81fa2c1e2f75be57410aa4cc"
+  },
+  {
+   "chemin": "/maquette-parcours/metiers-data.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/metiers-data.js",
+   "sha256": "6f7b982312346124275258e84554f7a4b6f1592ea643c639833321a0dd602074"
+  },
+  {
+   "chemin": "/maquette-parcours/metiers-view.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/metiers-view.js",
+   "sha256": "0a1700d62ad2fba233083ef6b6f651a1b5a5049aedb51c80faeeb0e12b254a09"
+  },
+  {
+   "chemin": "/maquette-parcours/metiers-view.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/metiers-view.css",
+   "sha256": "98a70edec1b73d28dc5c69adefb6897a64bcd87b12787d2bcbe866688d9404b5"
+  },
+  {
+   "chemin": "/maquette-parcours/connexion.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/connexion.js",
+   "sha256": "e8bc6cfa8cb46d6af5cba589190b6b4e55bb531a11cb147b3a5554805261839b"
+  },
+  {
+   "chemin": "/maquette-parcours/compte",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/compte/index.html",
+   "sha256": "ca521a93998a2956f862e9739625967a22d9dcbd76cbc63a824118c62b1cdf5b"
+  },
+  {
+   "chemin": "/maquette-parcours/catalogue-recette.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/catalogue-recette.json",
+   "sha256": "212d08b4d09efc7aa7a36c124f5f0b07ebb31bbd277feb8fa03f1d17fa9f7ceb"
+  },
+  {
+   "chemin": "/maquette-parcours/ancien-profil.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/ancien-profil.js",
+   "sha256": "d257de78bb9a13bd2c4c40c89a1bc52fd02f5955803146e5c662f0724e16be57"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-2048",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-2048/index.html",
+   "sha256": "fbfc53eb8b485e1695a9cfac7e11a8e8a30ee5904cee3d163c5ef206c034aaf6"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-2048.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-2048.html",
+   "sha256": "dbab075a69be54a279547c6ab27ad5989ff5538fd7a17c807afc1538e20764c6"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-cercle",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-cercle/index.html",
+   "sha256": "0aa174c38026cf994e2a26f1afe388cb4b2287dbdfa95d215fc105197a3191a1"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-cercle.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-cercle.html",
+   "sha256": "47dd94fccdc5746750871badfce00917ebd2264223455f42f71b254a0c1c69a0"
+  },
+  {
+   "chemin": "/maquette-parcours/experiences.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/experiences.js",
+   "sha256": "dc77fb7f01edafed14c5d349e79508e86f7929c519a43bf9aabec7c7b4042831"
+  },
+  {
+   "chemin": "/maquette-parcours/experiences.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/experiences.css",
+   "sha256": "2c19989310b3b45911eeb5abe9bd05272ae68b67bc66dfc4bfa43ff7b735bc66"
+  },
+  {
+   "chemin": "/maquette-parcours/accueil.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/accueil.css",
+   "sha256": "67af771412e8d013697585f02ced1c002b535122a39d0e5bc3a9952065c1fd61"
+  },
+  {
+   "chemin": "/maquette-parcours/discussions.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/discussions.css",
+   "sha256": "2ec9e6fd35f45e33845fa98ad554c632aa9d6ed68209c2419662482d294bb024"
+  },
+  {
+   "chemin": "/maquette-parcours/bureau.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/bureau.css",
+   "sha256": "595dfd6081ab383c3af151ddbb599df641c91d4df955125ce17ff793d7ff2095"
+  },
+  {
+   "chemin": "/maquette-parcours/travaux.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/travaux.css",
+   "sha256": "8900db3cc54a2d4b442b249b10c6b41e6d3d7c3b24bbb035c150313c16745f80"
+  },
+  {
+   "chemin": "/maquette-parcours/parcours.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/parcours.css",
+   "sha256": "3c9827f5066d960cc3c96c1affaf4cb59e8e40c23251aadb5514c0275b0d7236"
+  },
+  {
+   "chemin": "/maquette-parcours/parcours.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/parcours.js",
+   "sha256": "2a133e65aa583d754d55f5d53df5d9ad1228263124871590c83dc8731ed7c531"
+  },
+  {
+   "chemin": "/maquette-parcours/notions-college.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notions-college.json",
+   "sha256": "41ed69d7f42b772ffd013afc2ab2b9579167adfe364cd58f9eef74719672bd3e"
+  },
+  {
+   "chemin": "/maquette-parcours/notions-premiere.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notions-premiere.json",
+   "sha256": "d5c8cbd6461004b86bfba35fdfdfd3004327ee88855f908205217f41cbed8055"
+  },
+  {
+   "chemin": "/maquette-parcours/notions-primaire.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notions-primaire.json",
+   "sha256": "7baabb7a93111dc918d6e670d67a1a7a366541e56e5f2ffe0635b911c5e6943e"
+  },
+  {
+   "chemin": "/maquette-parcours/notions-seconde.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notions-seconde.json",
+   "sha256": "6a231f571421a04636ad76f5998a199d0ebeee778e32a78d6fbc3582b0c5a850"
+  },
+  {
+   "chemin": "/maquette-parcours/notions-terminale.json",
+   "type": "application/json; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notions-terminale.json",
+   "sha256": "2db48254550443434f9e8ab0945662d3fab7e335bef540368735d1a5f1a28772"
+  },
+  {
+   "chemin": "/maquette-parcours/agenda.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/agenda.css",
+   "sha256": "b4f990883731aa9640a1fda1fa748fdb0c4f551a246c7ad1030d640347f79aea"
+  },
+  {
+   "chemin": "/maquette-parcours/programme-3e",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/programme-3e/index.html",
+   "sha256": "d0a777f569508fb2baac47c8ef9702089e8ba8470157214cc6f4593d87b459e5"
+  },
+  {
+   "chemin": "/maquette-parcours/programme-3e.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/programme-3e.js",
+   "sha256": "61eb92da16cb209753584015209c6e2b9fbe6da1e143fde5cb92a86841ceec58"
+  },
+  {
+   "chemin": "/maquette-parcours/programme-3e.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/programme-3e.css",
+   "sha256": "66c071207ccd8d4ebbf7254632d537d8856e6006ecaff7d9d1318f8a10c8d2e7"
+  },
+  {
+   "chemin": "/maquette-parcours/contenus-liens.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenus-liens.js",
+   "sha256": "0dccd17f092303ed19c5254d4c84556cc7b8986e0c3f145a9699fb58f1fb214a"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-atomes",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-atomes/index.html",
+   "sha256": "e578669783306c163c329e92d36d346450ade7de96dae98afc7c0fac305a3731"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-titrage",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-titrage/index.html",
+   "sha256": "0b37531aaa335ebd7a0d27c7da3af72e79014f12114c72e96a304f2a7671a866"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-sudoku",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-sudoku/index.html",
+   "sha256": "a8c7bcc96babcf7b8e6969caee172a1a3664f634f390d8706a43a4ce7c65f79f"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-atomes.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-atomes.html",
+   "sha256": "c4c2031e4a85124518e6928c740b64846a1d41156eb54b77c6d35bf6c0c7c018"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-titrage.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-titrage.html",
+   "sha256": "0dba2a5aa00520db9bdf9cea6c874b053a5479f0f7ee032a6413172ecef39b1d"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-sudoku.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-sudoku.html",
+   "sha256": "f76748e5530f9af95bb765aef092795d1de7f67c4618aab44f6a3dbc24f41a72"
+  },
+  {
+   "chemin": "/maquette-parcours/lecture.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/lecture.js",
+   "sha256": "0f79298bbdca55cac93df748b9b46e57ae5bef483aa02b81e21fc713859789a0"
+  },
+  {
+   "chemin": "/maquette-parcours/discuter-metiers.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/discuter-metiers.js",
+   "sha256": "e476885e0c28fe36e5ad9952dbefa5b16efb1986e48be1326680e09a59313b98"
+  },
+  {
+   "chemin": "/maquette-parcours/professeurs-notions.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/professeurs-notions.js",
+   "sha256": "81d26e963fbddf5f949d1d0425fbc1288034ebab00908022b7b7331a5d91547a"
+  },
+  {
+   "chemin": "/maquette-parcours/espaces.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/espaces.js",
+   "sha256": "b291edd2e7575be00c5ac3cbf9f949fcfdd787f7e93c45058206e274bf4756f1"
+  },
+  {
+   "chemin": "/maquette-parcours/espaces.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/espaces.css",
+   "sha256": "856e262b5d9bbc214724f35290a8a56a9345750acce039325f51202a68d21603"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-module.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-module.js",
+   "sha256": "e15f8afa96eb885e8bc698dec496570f611da25dde379a3374995c8f6ee665cf"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-connexion.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-connexion.js",
+   "sha256": "4d139dacda1213f6914d48939a0dddb16fa856b91dcde64dee51bb93a8e829d8"
+  },
+  {
+   "chemin": "/maquette-parcours/famille.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille.js",
+   "sha256": "f599f746f11b0d0c2be832053bd297061e5122677579a9fead0b4f83f41bdbc0"
+  },
+  {
+   "chemin": "/maquette-parcours/famille.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille.css",
+   "sha256": "0a0873df77bbaa5cb63c79dd2909a0bf13975a5b56db410b0ef6b6219818847b"
+  },
+  {
+   "chemin": "/maquette-parcours/personal-wayfinding.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/personal-wayfinding.css",
+   "sha256": "bb645ff07bb35fd94b336169144f1ac1025f009045c9685b9f796229508a037b"
+  },
+  {
+   "chemin": "/maquette-parcours/compte.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/compte.css",
+   "sha256": "4e91875796b5e35fe6469fa2693f64f0ce60c856e928e88c90cb07a6a7efdcf3"
+  },
+  {
+   "chemin": "/maquette-parcours/scolarite.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/scolarite.css",
+   "sha256": "3a77806bc97798c93e50bf1334484b7d58a37f28d83295593fde15fbc2724ee8"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-belote",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-belote/index.html",
+   "sha256": "a9f2667bc80f256b683bcca3c40324906d4e59ee10f3ef8ca99a915c4d11773b"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-belote.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-belote.html",
+   "sha256": "d13cbac24b50d9ff5aafb4e811e9652739abf5d8ffe14d58f29e75c3713fe11b"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-demineur",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-demineur/index.html",
+   "sha256": "8e7c41c97da24aa3bfc1e095781676083631c9ae9472a64ae05792b8a2c01bd6"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-demineur.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-demineur.html",
+   "sha256": "5521bb9d37435bdc0eb0bf167ce36c5d3fb392aa92bad565bfd6e649356c8bea"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-echecs",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-echecs/index.html",
+   "sha256": "174082ffa0e28cede666f51edaf38309ef82523967cdf3883f18a32ea1e5b1ae"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-echecs.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-echecs.html",
+   "sha256": "5d7a73c04705b933b54709269f6713abed905b269c973b5d82c97246090c218f"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-mots-croises",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-mots-croises/index.html",
+   "sha256": "9c13e466a1569b201bec6db2439282e997283073c3222919c81d46f5931004cf"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-mots-croises.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-mots-croises.html",
+   "sha256": "423e47143bfe38bf67b6a971aefc68857bb390e461082b7ba2d5b50c92a88eb9"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-mots-fleches",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-mots-fleches/index.html",
+   "sha256": "875bce72c353839945f495b75583a9c7bc41669fbaeb5e28908547b82333de54"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-mots-fleches.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-mots-fleches.html",
+   "sha256": "86f1a1c48b669a32963f44b9d5db4b3e6d1cc17f722000e041414ab68cfcd1e8"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-pendu",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-pendu/index.html",
+   "sha256": "07cb2f58555b258338f638dde5f6b1f7a4128eeb2cf933fe929ca112da3ffc00"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-pendu.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-pendu.html",
+   "sha256": "7e5e7833e61aa4b639191f7204462816aed7582fe7fa014c626b759cbf1543bb"
+  },
+  {
+   "chemin": "/maquette-parcours/jouer-poker-texas-holdem",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/jouer-poker-texas-holdem/index.html",
+   "sha256": "db82c11273bf7d0d728af025bada5e9f9195d2c36e490f742d5141aad4a411ae"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-poker-texas-holdem.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-poker-texas-holdem.html",
+   "sha256": "f510ada0683e1ec626cf8f2c2f40f9b86e0ba9f7c24b5eab99ce3495b92bd2fe"
+  },
+  {
+   "chemin": "/maquette-parcours/aide-agents.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/aide-agents.css",
+   "sha256": "e85aa2a8e906df8ae7685bdb031d50225b45d5be3b5151c9438d270e46b80f00"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-lia.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/lia.svg",
+   "sha256": "2ab0759638745b5c914b09de11a250966aa7d77e27d6a585d540b5be807d9d01"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-metiers.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/metiers.svg",
+   "sha256": "bde20d2bedde95c74e2b4511a6abb59121f5ab1e93a1e4f951024e6d46babb91"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-orientation.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/orientation.svg",
+   "sha256": "c5ffe98d46ccb39104cd0a1c10ad9e25320c7e71b485065da5845de96aac7004"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-moderateur.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/moderateur.svg",
+   "sha256": "8e598dad13b920834bb8877b3e4b69bdba341e784a5b5dccf447fe55de790acf"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-conseiller-dys.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/conseiller-dys.svg",
+   "sha256": "6efd3dcf1449cc13392f9d9eb6601b3f238b5aa09ba09f2461d4aef9258a21d1"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-epi.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/epi.svg",
+   "sha256": "592cbee5e410b51dfc187c9b4bcee3f98157ae34a97741cdaafc68b05c03de20"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-tuteur-labs.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/agents/tuteur-labs.svg",
+   "sha256": "2211239a9e45068d95e74871b45e5b67b7f8eff11fc974746e8a1105b8846f82"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-cp.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-cp.svg",
+   "sha256": "20e073119dd5e6e1139e96ed614e0627549806de43ca19bca5c59842719ffe34"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-ce1.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-ce1.svg",
+   "sha256": "bc9dda595d8f3bc14bebc870a38150a5728ba005e4c4289f01bcd21d3c551c39"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-ce2.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-ce2.svg",
+   "sha256": "e20d634dd373e688dae66302fb470cee0e2ea2875b671e1a328a86793d3a571d"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-cm1.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-cm1.svg",
+   "sha256": "9d5da67c975ce3c1ff55c2b4a7415149e5874525c81ac5cc618f8ef8623e10d6"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-cm2.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-cm2.svg",
+   "sha256": "147143257344e7358cd3ef94c3841be2637c73ba369197d8ec18da02b48f14db"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-maths.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-maths.svg",
+   "sha256": "36890e27a81c10c03f52323ec04e4ab69a1235eec21538d3bfff4708c0f02074"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-francais.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-francais.svg",
+   "sha256": "cf4b95836e6fb4b8fdf8109365dc703a5387180de9b0c547adb46a75ca4d5657"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-histoire-geo.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-histoire-geo.svg",
+   "sha256": "7204f11341dd084e360f93ad9fe3800b23c499750f59cc8350e519d43fe8726e"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-svt.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-svt.svg",
+   "sha256": "4b5aca0228f8b3278e2a54169cb97a7cd871a64db0498301a7d6a856273ff70a"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-physique-chimie.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-physique-chimie.svg",
+   "sha256": "4826bf9405f1671a0e7923bdb5b6eee4bb7d24589f67021fde85f4aeb0eae819"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-technologie.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-technologie.svg",
+   "sha256": "618b5c017f63a4d4a908b70e132ef5522d4413a8a7d09710006a7ec287e8704f"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-anglais.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-anglais.svg",
+   "sha256": "8993b8bf163182b232120ba6aeca3742642384e4837dba4fb2074fa4f8b4b085"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-arts.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-arts.svg",
+   "sha256": "d2b055b147a1d1c6dcd6b6f390d04c8ea018ce4e05894dbc02aa991994adfc3f"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-college-eps.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-college-eps.svg",
+   "sha256": "fa1b5a7a32c8a321d466c14aae8ab7ff44e36bb25df3f8aff674ee656513a357"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-maths.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-maths.svg",
+   "sha256": "aaa032aed22e83dd983975826b4124f6dcb302b6b96754b1442ec0b2b9948d30"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-francais.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-francais.svg",
+   "sha256": "9be4599759c1b00eb124c2bd774e6b434345ef5d39803b122bdd52133397abe1"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-histoire-geo.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-histoire-geo.svg",
+   "sha256": "91c97e4da6bebbdb592abd452fc5cfaf20e86310bda8d0c501ed89ac9e5b790c"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-philosophie.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-philosophie.svg",
+   "sha256": "b103c1d7bcfbf2b018d401720024c499c36ceaf96bd4374e207ddaf546b5beb6"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-ses.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-ses.svg",
+   "sha256": "6c34cd1b3bd851f025a5b6e4ff23d9d1be8d0afb42dd938807c3b126d61c52f3"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-svt.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-svt.svg",
+   "sha256": "a8051fa4c1b26f2ef58278d551f98eac5bbef97fc3efd869dc0d318ce8162c86"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-physique-chimie.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-physique-chimie.svg",
+   "sha256": "3b1ce20ab9dec05c647ea8bca7b95390d685aca13090ef4c06c84b0dbc2af5e7"
+  },
+  {
+   "chemin": "/maquette-parcours/identite-prof-lycee-anglais.svg",
+   "type": "image/svg+xml",
+   "depot": "dist/equipe/prof-lycee-anglais.svg",
+   "sha256": "bb6c072c2744e666375658601490fe51810ec6e866de419d4d1e00402be4609a"
+  },
+  {
+   "chemin": "/maquette-parcours/feuille-de-route",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/feuille-de-route/index.html",
+   "sha256": "f6bf77e9156e0415efe67d974058e7fbe2afe53c22f85920991fcfa24f4ec60b"
+  },
+  {
+   "chemin": "/maquette-parcours/confidentialite",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/confidentialite/index.html",
+   "sha256": "36b4c50058a09a3aaf9252a3be9ab418072d71269f72e9e3f2ff3c1207e1362e"
+  },
+  {
+   "chemin": "/maquette-parcours/mentions-legales",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/mentions-legales/index.html",
+   "sha256": "54c3257fdac980cd93cc6c32b0ae27f8bf507366f26dc50535105043dfbfdb57"
+  },
+  {
+   "chemin": "/maquette-parcours/boite-a-idees",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/boite-a-idees/index.html",
+   "sha256": "62c2f928d7648da32fcc10bae3bd4e795a65e61d04d6bdeb6cc606e306f5117d"
+  },
+  {
+   "chemin": "/maquette-parcours/articles.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/articles.css",
+   "sha256": "087b44b6e0bea795fe771f2d3a5b60e48b7f9de38ecfe8d2654027b0102473ba"
+  },
+  {
+   "chemin": "/maquette-parcours/idees.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/idees.js",
+   "sha256": "7f2c5c4b4b9328b784b296fd440a5287d0541e54bdc5175d7237ace9b8ce0920"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-business-plan",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-business-plan/index.html",
+   "sha256": "96fe5def29fae7817b4b482c3c0bffb4748a6714143342c955f6b6c9bb820c0c"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-business-plan.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-business-plan.html",
+   "sha256": "041f2d064b77fdcbea72122adab5619bc76bfdcc555bd92a4eb33ff63c46d78c"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-quantique",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-quantique/index.html",
+   "sha256": "01280ec16575ff860be2c60f168ca7325d5e5b3a067a5a711bb24411c4d33f14"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-quantique.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-quantique.html",
+   "sha256": "1812a9ffc0727fe08dd868e4c43ebfeba56acc0d9e1feb592ff5615b08a5a913"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-marche-ses",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-marche-ses/index.html",
+   "sha256": "cb812a876837f81f3bcc575249b9e0ce7f10eddc2742da808f88d1bd2efed1c9"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-marche-ses.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-marche-ses.html",
+   "sha256": "1cb3f62056d7fd1dec12548569789d5b555aa35b56fa2f4b1d2fd7d3b6da9adf"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-systeme-solaire",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-systeme-solaire/index.html",
+   "sha256": "54c7a836110637437be1860097b6c34fe525f4f01014581755bcb6f8d90bbf44"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-systeme-solaire.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-systeme-solaire.html",
+   "sha256": "a73f76f54da11410c10e8b009b29a67c103dab8242245f8be9bd82b377f949ee"
+  },
+  {
+   "chemin": "/maquette-parcours/labo-remediation-tdah",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/labo-remediation-tdah/index.html",
+   "sha256": "500873ca7ef1aa795b7cf2f1a1bb76f4042c6dba612bd5dcdcb7d6ce5bcdf226"
+  },
+  {
+   "chemin": "/maquette-parcours/contenu-remediation-tdah.html",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/contenu-remediation-tdah.html",
+   "sha256": "472d7650eadf82b1f55a50fecce8d37cfd79a5f4c34c48db02dd51a5c60d5283"
+  },
+  {
+   "chemin": "/maquette-parcours/discussions-module.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/discussions-module.js",
+   "sha256": "3aca38fc2c24264b363f5f6c2f85babaac02ff822cb243c68ab833dd0cb3c328"
+  },
+  {
+   "chemin": "/maquette-parcours/recette-integrale",
+   "type": "text/html; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/recette-integrale/index.html",
+   "sha256": "08479a0fbb827644c25f607ec1678011a69a01d75685e7ed770bfa8fdffca335"
+  },
+  {
+   "chemin": "/maquette-parcours/carnet-index.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/carnet-index.js",
+   "sha256": "48af8acdd11058d1fee0a36da8bdea0868a2ca8e00b9b9f52716ee958b967ca1"
+  },
+  {
+   "chemin": "/maquette-parcours/carnet-metiers.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/carnet-metiers.js",
+   "sha256": "ef74c94605a6814e1b17ee0010581d90be4c9071369b268c8d35273e2226876c"
+  },
+  {
+   "chemin": "/maquette-parcours/carnet-metiers.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/carnet-metiers.css",
+   "sha256": "972b514855153bef3ab9c50e00656a7a7765b2d463106329ba82a4abc16b3490"
+  },
+  {
+   "chemin": "/maquette-parcours/notion-cartes.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notion-cartes.js",
+   "sha256": "f54484cb04b423032f6657984f2003625cdfac9eaf0e2f5aabb1b354377540a6"
+  },
+  {
+   "chemin": "/maquette-parcours/notion-dialogue.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notion-dialogue.js",
+   "sha256": "aaf553e54afcabe7f86d0d46519fcc5f8d92bc44215a26bcd29153dea9f20842"
+  },
+  {
+   "chemin": "/maquette-parcours/notion-cartes.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notion-cartes.css",
+   "sha256": "e17c21101d37f5eb548e901214d06350420e4e2c968b1fbb37f49ecf88aa5a4d"
+  },
+  {
+   "chemin": "/maquette-parcours/notion-dialogue.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/notion-dialogue.css",
+   "sha256": "24f4af9cec6fce70886390966f2ee1a59247ec80e546cfb527bdaa592d872732"
+  },
+  {
+   "chemin": "/maquette-parcours/boussole-carnet.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/boussole-carnet.css",
+   "sha256": "75d0bde7b7f9d903a560f4f021599b70266356c2568ea7eb5d667382063f7637"
+  },
+  {
+   "chemin": "/maquette-parcours/bureau-connexion.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/bureau-connexion.js",
+   "sha256": "9a81b7004ba46862e6172fd97e100d46c7b60acd6145a6056551f4b6f95cae91"
+  },
+  {
+   "chemin": "/maquette-parcours/bureau-module.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/bureau-module.js",
+   "sha256": "c93ba503753d9ef3b54729a0dfd8bb2eb8ee8151e0c3066c6228f1a4d24685a6"
+  },
+  {
+   "chemin": "/maquette-parcours/bureau-tuteur.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/bureau-tuteur.js",
+   "sha256": "c6b1c7cbe55f9ceb3f3a6b872e969b843a96d314bdfcc110ce7c544b636a5dc6"
+  },
+  {
+   "chemin": "/maquette-parcours/agenda-accompagnement.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/agenda-accompagnement.js",
+   "sha256": "4bb7237064ad475f543e648286b0961488246991a6f16e7a44a2c8ba37af0708"
+  },
+  {
+   "chemin": "/maquette-parcours/agenda-module.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/agenda-module.js",
+   "sha256": "75a533b84b1d2973427cc99b4efac7ae424f3f30c3e6d6c430de8fdf17e02073"
+  },
+  {
+   "chemin": "/maquette-parcours/coach-agenda.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/coach-agenda.js",
+   "sha256": "42a09b2b24a6e041588dc529a3638b847e6e36b54c42038bd282edce8e5d939e"
+  },
+  {
+   "chemin": "/maquette-parcours/profile-options.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/profile-options.css",
+   "sha256": "9a06f8038aa93c8e37ef60c889cb95503ea06921b9794a8f56f057dec06352a3"
+  },
+  {
+   "chemin": "/maquette-parcours/aide-infos.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/aide-infos.css",
+   "sha256": "90beca9375dd3ece17c2b4389989e18e71e18f7e49840fa6b5eecf80a300e04e"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-gestion.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-gestion.js",
+   "sha256": "425bf3fc97f51a46d68535c348688c3083670face7eeffcaa85d330ac18a4647"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-controles.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-controles.js",
+   "sha256": "376d970f35720633239998df9446181a04354e2b46fa46117a126a1c5f6533cc"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-suivi.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-suivi.js",
+   "sha256": "968ebf0f85c4e3d6f0b90ed71038c0522a68db1f6de3e927fdf55a8aea429c62"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-echanges.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-echanges.js",
+   "sha256": "dbf174fa4907e3e9c46d5382f3fa8752dd7738aad00271518191007063dca1cc"
+  },
+  {
+   "chemin": "/maquette-parcours/famille-echanges.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/famille-echanges.css",
+   "sha256": "f1550fc7faca8884086b81ab6d6460cbef8fec77a6b2e934ff41c6006d8c4a3c"
+  },
+  {
+   "chemin": "/maquette-parcours/lecture-enfant.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/lecture-enfant.js",
+   "sha256": "19bb4f11d6905700d66b94c6e2b5ca4c94a3158613c800edb21ddbaa17b2f8d1"
+  },
+  {
+   "chemin": "/maquette-parcours/lecture-enfant.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/lecture-enfant.css",
+   "sha256": "16683aca5069b0ecd351037c05988bd55d81bf5ba7fdb668de20a310e2c5549d"
+  },
+  {
+   "chemin": "/maquette-parcours/offres-cible.css",
+   "type": "text/css; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/offres-cible.css",
+   "sha256": "23724dd3dfd9d50b85dde8d89079ff6fbc60489cf3565cea5e32e465fa48f772"
+  },
+  {
+   "chemin": "/maquette-parcours/offres-choix.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/offres-choix.js",
+   "sha256": "7c68d3c4f7b9f3318f81a3c24cbe9d56ebbc5227f81a0cf8d6542045bb584b96"
+  },
+  {
+   "chemin": "/maquette-parcours/compte-connexion.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/compte-connexion.js",
+   "sha256": "75ec4df5e125b6ed32b7e732ddc74ddc6165ed20491939060cedceafa5d1b465"
+  },
+  {
+   "chemin": "/maquette-parcours/compte-module.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/compte-module.js",
+   "sha256": "78939fcfae5883b517dffd17dbda56be5680d690b785298f47cad47880fd32fe"
+  },
+  {
+   "chemin": "/maquette-parcours/compte-mix.js",
+   "type": "text/javascript; charset=utf-8",
+   "fichier": "ressources/maquette-parcours/compte-mix.js",
+   "sha256": "5d9723171db943c94fc4f1b4913b3c4a1e5e98dceb7ef4e0b6416901a9264af5"
+  }
+ ]
+}

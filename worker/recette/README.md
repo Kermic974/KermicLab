@@ -1,0 +1,61 @@
+# Recette de référence
+
+Source versionnée du Worker de recette `kermiclab-lia-recette-claude` : la référence testée et validée avant la mise en production.
+
+| Étape | Worker | Responsable | Rôle |
+|---|---|---|---|
+| Préproduction | `kermiclab-lia-recette` | Dot | Prototypes et itérations libres, sans attente. |
+| **Recette** | `kermiclab-lia-recette-claude` | Claude | Construite depuis ce dossier, rejoue la campagne de recette, sert de référence. |
+| Production | `kermiclab-api` et site | Claude, sur validation du propriétaire | Mise en ligne depuis la recette validée. |
+
+La recette lit les versions de la préproduction en lecture seule. Elle n'écrit jamais dans la préproduction ni dans sa D1.
+
+## Contenu
+
+| Fichier | Nature |
+|---|---|
+| `manifeste.json` | Version importée, empreinte du module d'origine, commit de base, empreinte de chaque partie et de chaque ressource. |
+| `recette.js` | Code de recette lisible : comptes fictifs, API de recette (agenda, relectures, programme, vue scolaire, offres), raccordement de Lia. |
+| `ressources/` | Ressources propres à la recette : maquette `/maquette-parcours`, pages des comptes fictifs, `config.json`. Un chemin servi sans extension est rangé sous `<chemin>/index.html`. |
+| `generated/application.js.fragment` | Application groupée et minifiée, construite depuis le dépôt (commit de base du manifeste). Fichier généré, à ne pas modifier. |
+| `generated/colle.js.fragment` | Colle minifiée : métadonnées, hôte attendu, IA simulée, point d'entrée et contrôle de l'identité Access. Fichier généré. |
+| `importer.mjs`, `construire.mjs` | Import d'une version de la préproduction et construction du module déployable. |
+
+Les ressources identiques au site construit (`dist/`, `npm run build`) ne sont pas recopiées : le manifeste les désigne par leur chemin et leur empreinte.
+
+L'hôte de la préproduction et l'adresse du propriétaire ne sont pas versionnés. Ils sont remplacés par les marqueurs `__HOTE_RECETTE__` et `__PROPRIETAIRE_RECETTE__`, que la construction réinjecte.
+
+## Importer une version de la préproduction
+
+Quand Dot signale une version prête pour la recette (version Cloudflare et empreinte), télécharge le module en lecture seule puis importe-le après `npm run build` :
+
+```sh
+curl -s -H "Authorization: Bearer $JETON" \
+  "https://api.cloudflare.com/client/v4/accounts/$COMPTE/workers/scripts/kermiclab-lia-recette/content/v2" -o version.multipart
+node worker/recette/importer.mjs version.multipart --version <id> --empreinte <sha256 annoncée>
+```
+
+L'import refuse un module dont l'empreinte diffère de celle annoncée. Il réécrit `ressources/`, les fragments, `recette.js` et le manifeste : les corrections faites en recette sont à reporter dans la préproduction, ou à réappliquer après l'import.
+
+## Construire, vérifier, déployer
+
+```sh
+npm run build
+PROPRIETAIRE_RECETTE=<adresse Access> node worker/recette/construire.mjs \
+  --hote <hôte workers.dev de la recette> --sortie recette.mjs
+```
+
+- Les fichiers modifiés depuis l'import sont listés (`modifiesDepuisImport`).
+- Une ressource du dépôt modifiée depuis l'import arrête la construction, sauf avec `--accepter-depot`.
+- `--verifier <module>` compare le résultat à un module de référence. Les parties de code et les ressources décompressées doivent être identiques. Seul l'encodage gzip peut différer, donc l'empreinte du module aussi.
+
+Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab-lia-recette-claude` (API Cloudflare, script multipart). Il porte les liaisons `DB` (D1 `kermiclab-lia-recette-claude`) et `LIA_REAL_AI`, garde les secrets (`keep_bindings: ["secret_text"]`) et active les journaux. Le message de déploiement cite le commit, la version importée et l'empreinte construite.
+
+## Version importée
+
+`3a0d9f68-c65c-437a-a60e-370a9c55abb5`, empreinte `f2058ab9…4b1d1d`, importée le 2026-12-06. Reconstruite pour l'hôte de la préproduction, elle est équivalente à l'original : aucun écart dans les parties de code ni dans les 264 ressources décompressées.
+
+## Limites
+
+- Les deux fragments minifiés sont générés hors du dépôt. Le commit de base (`dae56c17`, branche `feat/web-knowledge-v2-v3`) ne contient ni le code de recette ni le script d'assemblage. Les reconstruire depuis `worker/src` est une étape à venir.
+- Les données fictives (comptes, classes, cohortes) vivent dans la D1 de recette. Les scripts SQL rejouables qui les créeraient restent à écrire.

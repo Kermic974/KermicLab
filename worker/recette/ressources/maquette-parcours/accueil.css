@@ -1,0 +1,59 @@
+/* Accueil uniquement. Les illustrations décoratives n’interceptent jamais les actions. */
+.landing.home-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:clamp(1rem,3.8vw,3rem);background:linear-gradient(110deg,#f9fbff 12%,#eef3ff 79%,#e9f0ff);border:1px solid #dfe7fc;border-radius:26px;padding:clamp(1.05rem,3.5vw,3rem);margin:clamp(.65rem,2vw,1.35rem) 0 1.15rem;overflow:hidden}
+.home-hero .home-intro{min-width:0}
+.home-hero h1{font-size:clamp(2.35rem,5vw,4.35rem);line-height:1.04;letter-spacing:-.061em;margin:.32em 0;max-width:13ch;overflow-wrap:normal}
+.home-hero h1 em{color:#2548b6;font-style:normal}
+.home-intro>p:not(.eyebrow){color:#3f5375;font-size:clamp(.98rem,1.35vw,1.13rem);max-width:42ch}
+.home-actions{margin-top:1.15rem;gap:.55rem;align-items:stretch}
+.home-actions .primary,.home-actions .secondary{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;white-space:normal;text-align:center;padding:.68rem .95rem}
+.home-actions .primary{background:#244fc6;color:#fff;box-shadow:0 6px 13px #1f44a82e;text-decoration:none}
+.home-actions .primary:hover{background:#173891}
+.home-hero .primary:focus-visible,.home-hero .secondary:focus-visible,.home-card a:focus-visible,.home-shortcut a:focus-visible{outline:2px solid #1e3fa5;outline-offset:3px}
+.home-preview{position:relative;min-width:0;display:grid;justify-items:end;align-items:end;min-height:318px;isolation:isolate}
+.home-hero-art{position:absolute;inset:auto 54px 58px auto;width:min(100%,410px);height:auto;max-height:300px;z-index:-1;pointer-events:none}
+.home-preview .landing-resume{width:min(100%,310px);margin-top:165px;border-radius:16px;padding:.95rem 1.05rem;border:1px solid #d9e3f7;background:#fdfefe;box-shadow:0 12px 30px #21336e14}
+.home-preview .landing-resume h2{font-size:1.22rem;margin:.28rem 0;color:#172d50}
+.home-preview .landing-resume .kicker{margin:0;font-size:.67rem}
+.home-preview .landing-resume .badge{margin:.26rem 0}
+.home-preview .landing-resume p:last-child{margin-bottom:0}
+.home-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin:1.07rem 0 1.55rem}
+.home-card{min-width:0;box-shadow:0 5px 16px #132f6510}
+.home-card-art{display:grid;place-items:center;align-self:stretch;border-radius:11px;margin:0 0 .75rem;min-height:96px;isolation:isolate;background:var(--home-tint,#eef3ff)}
+.home-card-art svg{display:block;width:min(100%,155px);height:92px;pointer-events:none}
+.home-card--agenda{--home-tint:#edf2ff}
+.home-card--discuter{--home-tint:#e6f8f2}
+.home-card--parcours{--home-tint:#f1edfc}
+.home-card--atelier{--home-tint:#fff2df}
+.home-card .secondary,.home-shortcut .secondary{white-space:normal;max-width:100%;text-align:left;gap:.28rem;min-height:44px}
+.home-card .kicker{letter-spacing:.065em}
+.home-shortcuts h2{font-size:1.16rem;margin:0 0 .45rem}
+.home-shortcut-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:.7rem 0 2rem}
+.home-shortcut{background:#fdfefe;box-shadow:none}
+@media(max-width:890px){.home-feature-grid,.home-shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+.landing.home-hero{grid-template-columns:1fr;gap:.85rem;padding:1.05rem;border-radius:19px;margin:.55rem 0 1.4rem}
+.home-hero h1{font-size:clamp(2.13rem,9vw,3rem)}
+.home-actions{margin-top:.92rem}
+.home-preview{min-height:144px;align-items:end}
+.home-hero-art{width:min(62%,218px);max-height:155px;left:-.28rem;right:auto;top:.15rem;bottom:auto}
+.home-preview .landing-resume{width:min(67%,310px);margin-top:.5rem;padding:.68rem .72rem}
+.home-preview .landing-resume h2{font-size:1.02rem}
+.home-preview .landing-resume p{font-size:.84rem;margin:.35rem 0}
+.home-preview .landing-resume a{font-size:.82rem}
+.home-card-art{min-height:76px;margin-bottom:.6rem}
+.home-card-art svg{height:74px}
+}
+@media(max-width:440px){
+.home-feature-grid,.home-shortcut-grid{gap:.65rem}
+.home-card,.home-shortcut{padding:.68rem}
+.home-card h3,.home-shortcut h3{font-size:1rem}
+.home-card p:not(.kicker),.home-shortcut p:not(.kicker){font-size:.86rem}
+.home-card .secondary,.home-shortcut .secondary{font-size:.82rem;padding:.34rem .45rem}
+}
+@media(max-width:355px){
+.home-actions{display:grid;grid-template-columns:1fr}
+.home-feature-grid,.home-shortcut-grid{grid-template-columns:1fr}
+}
+.home-preview .landing-resume .badge{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+
+.home-workshop-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto}
