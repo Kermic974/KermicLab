@@ -95,7 +95,9 @@ La [proposition](evolution-annexe-pilote-s6.proposition.json) lie les six fichie
 | Système solaire | 38 | 8 |
 | **Total** | **72** | **12** |
 
-`node scripts/preparer-evolution-annexe-pilote-s6.mjs --check` relit les fichiers Git réguliers, contrôle l'ascendance et recalcule les signatures. La comparaison conserve les sources du nouveau point de référence dans le pilote et vérifie que les sources courantes correspondent à ce relevé. La provenance de migration continue de désigner l'annexe historique. Le verdict de publication reste inchangé pour ces 84 unités tant que l'évolution n'a pas été adoptée et raccordée au contrôle.
+`node scripts/preparer-evolution-annexe-pilote-s6.mjs --check` relit les fichiers Git réguliers, contrôle l'ascendance et recalcule les signatures. La comparaison conserve les sources du nouveau point de référence dans le pilote et vérifie que les sources courantes correspondent à ce relevé. La provenance de migration continue de désigner l'annexe historique.
+
+Le manifeste peut désigner ce complément par le champ `sourceEvolutionRevision`. Le SHA doit figurer dans la proposition archivée adoptée. Le contrôle relit le complément et les sources de sa preuve dans l'ascendance Git, recalcule le rapprochement et compare les 84 révisions et signatures au corpus. Le changement de référence s'applique aux chemins de l'annexe des trois entrées choisies. Le manifeste du pilote reste proposé.
 
 Le manifeste adopté et sa qualification restent à livrer. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles, les invariants de composition ou de variante et les correspondances liées aux références publiées.
 

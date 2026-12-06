@@ -85,7 +85,7 @@ export function verifierPropositionPublication({ manifeste, perimetre, experienc
  * L'absence d'un vérificateur interdit l'export ; aucun fallback n'est ajouté.
  */
 export async function controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures,
-  rapportCorpus, lirePropositionAdoptee, verifierDocument, verifierCompatibilite, verifierCouverture }) {
+  rapportCorpus, lirePropositionAdoptee, verifierDocument, verifierCompatibilite, verifierCouverture, verifierEvolution }) {
   verifierContexte(manifeste, perimetre, experiences, rapportCorpus);
   exiger([cibles, fermetures].every(m => m instanceof Map), "snapshot canonique incomplet.");
   exiger([lirePropositionAdoptee, verifierDocument, verifierCompatibilite, verifierCouverture].every(f => typeof f === "function"), "vérificateurs de preuves requis.");
@@ -95,7 +95,16 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
   exiger(revisionExacte(revisionProposition) && revisionProposition !== manifeste.adoption.revision &&
     schema(proposition) && proposition.adoption.status === "proposed", "proposition archivée non vérifiée.");
   exiger(proposition.formatVersion === manifeste.formatVersion && proposition.sourceRevision === manifeste.sourceRevision &&
+    proposition.sourceEvolutionRevision === manifeste.sourceEvolutionRevision &&
     isDeepStrictEqual(proposition.entries, manifeste.entries), "sélection différente de la proposition archivée adoptée.");
+  let evolutions = new Map();
+  if (proposition.sourceEvolutionRevision !== undefined) {
+    exiger(typeof verifierEvolution === "function", "vérification de l'évolution des sources requise.");
+    evolutions = await verifierEvolution(proposition.sourceEvolutionRevision, revisionProposition);
+    exiger(evolutions instanceof Map && evolutions.size > 0, "évolution des sources non vérifiée.");
+    const entrees = new Set(proposition.entries.map(cle));
+    exiger([...evolutions.keys()].every(k => entrees.has(k)), "évolution de sources hors sélection.");
+  }
   const autorisations = new Map(), references = [];
   for (const { entree: e, historique, selections } of resoudreSelection(proposition, perimetre, experiences)) {
     for (const { unite: u, objet: o, reference: r } of selections) {
@@ -104,7 +113,9 @@ export async function controlerPublicationExperiences({ manifeste, perimetre, ex
         const f = o.sourceClosure ? fermetures.get(reference(o.sourceClosure)) : null;
         // La fermeture adoptée ne suffit pas : le rapprochement avec la source
         // historique et toute extension explicitement adoptée restent obligatoires.
-        exiger(await verifierCompatibilite({ objet: o, entreeHistorique: historique, fermeture: f }) === true, "conservation historique non démontrée : " + r);
+        const revisionReference = evolutions.get(cle(e));
+        exiger(await verifierCompatibilite({ objet: o, entreeHistorique: historique, fermeture: f,
+          ...(revisionReference === undefined ? {} : { revisionReference }) }) === true, "conservation historique non démontrée : " + r);
         autorisations.set(r, { kind: "legacy-review", definitionSha256: u.definitionSha256, sourceSignature: u.sourceSignature,
           sourceRevision: perimetre.sourceRevision, entry: { kind: e.kind, id: e.id }, allowedTargets: historique.allowedTargets,
           sourcePaths: [...new Set([...historique.sources.map(s => s.path), ...(f?.adoption?.status === "adopted" ? f.paths || [] : [])])] });

@@ -46,16 +46,18 @@ export function creerVerificateurConservationPublication({ revisionHistorique, l
   const lireProgression = () => modulesProgression ||= Promise.all([
     lecteur.lireSourceArchive(progression, revisionHistorique), lecteur.lireSourceCourante(progression)
   ]).then(([avant, apres]) => ({ avant, apres }));
-  async function conserver(path) {
-    if (!conservations.has(path)) conservations.set(path, (async () => {
-      const ancien = await lecteur.lireSourceArchive(path, revisionHistorique), courant = await lecteur.lireSourceCourante(path);
+  async function conserver(path, revision) {
+    const cle = revision + ":" + path;
+    if (!conservations.has(cle)) conservations.set(cle, (async () => {
+      const ancien = await lecteur.lireSourceArchive(path, revision), courant = await lecteur.lireSourceCourante(path);
       exiger(await conserverSourcePublication(path, ancien, courant, lireProgression), "contenu ou règle modifiés : " + path);
     })());
-    await conservations.get(path);
+    await conservations.get(cle);
   }
-  return async ({ objet: o, entreeHistorique: e, fermeture: f }) => {
+  return async ({ objet: o, entreeHistorique: e, fermeture: f, revisionReference = revisionHistorique }) => {
     const m = o?.provenance?.migration;
     exiger(o?.provenance?.type === "legacy-v0" && m?.revision === revisionHistorique && m.slug === e?.id && Array.isArray(e.sources), "périmètre de migration incompatible.");
+    exiger(typeof revisionReference === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(revisionReference), "révision de référence exacte requise.");
     const cle = JSON.stringify(e.sources);
     if (!archivesEntrees.has(cle)) archivesEntrees.set(cle, (async () => {
       for (const s of e.sources) exiger(sha(await lecteur.lireSourceArchive(s.path, revisionHistorique)) === s.sha256LF, "archive différente de l'annexe : " + s.path);
@@ -73,7 +75,8 @@ export function creerVerificateurConservationPublication({ revisionHistorique, l
     exiger(Array.isArray(m.sourcePaths) && m.sourcePaths.length > 0 && chemins.size > 0, "sources de migration absentes.");
     for (const path of chemins) {
       exiger(autorises.has(path), "source hors périmètre adopté : " + path);
-      await conserver(path);
+      const revision = e.sources.some(s => s.path === path) ? revisionReference : revisionHistorique;
+      await conserver(path, revision);
     }
     return true;
   };

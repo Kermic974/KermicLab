@@ -5,6 +5,8 @@ import { cheminsPublication, creerLecteurPreuvesPublication } from "./experience
 import { creerVerificateurConservationPublication } from "./experiences-publication-conservation.mjs";
 import { creerVerificateurCouverturePilote } from "./experiences-publication-couverture.mjs";
 import { construireCorrespondancesPilote } from "./experiences-correspondances-pilote.mjs";
+import { empreinteDefinitionExperience } from "./experiences-export.mjs";
+import { releverEvolutionAnnexePilote, verifierPropositionEvolutionAnnexe } from "../preparer-evolution-annexe-pilote-s6.mjs";
 
 export { cheminsPublication };
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -39,6 +41,22 @@ export async function controlerPublicationDepot(cwd, { manifeste, experiences, c
       const preuve = await lecteur.lirePropositionAdoptee(...args);
       revisionInventaires = preuve.revisionProposition;
       return preuve;
+    },
+    async verifierEvolution(revisionEvolution, revisionProposition) {
+      const evolution = await lecteur.lireEvolutionAnnexe(revisionEvolution, revisionProposition);
+      const releve = await releverEvolutionAnnexePilote(cwd, { annexeFigee: perimetre, lecteurCourant: lecteur });
+      verifierPropositionEvolutionAnnexe(evolution, releve);
+      const resultat = new Map();
+      for (const { kind, id, impact } of releve.entries) {
+        for (const unite of impact) {
+          const entree = experiences.get(unite.id);
+          if (entree?.objet.version !== unite.apres.version || entree.signature !== unite.apres.source ||
+              empreinteDefinitionExperience(entree.objet) !== unite.apres.definition)
+            throw new Error("Compatibilité S6 : unité différente de l'évolution proposée " + unite.id + ".");
+        }
+        resultat.set(kind + ":" + id, releve.revisions.reference);
+      }
+      return resultat;
     },
     verifierDocument: lecteur.verifierDocument,
     verifierCompatibilite: creerVerificateurConservationPublication({ revisionHistorique: perimetre?.sourceRevision, lecteur }),

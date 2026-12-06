@@ -78,6 +78,22 @@ test("preuves publication : chemins privés, traversées, document absent et arb
     await assert.rejects(lecteur.verifierDocument({ path, anchor: "adoption" }, revision));
 });
 
+test("preuves publication : le relevé d'évolution est archivé avant la proposition qui le désigne", async t => {
+  const { root, git, revision } = await depot(t);
+  const fichier = "docs/experiences/evolution-annexe-pilote-s6.proposition.json";
+  await mkdir(join(root, "docs/experiences"));
+  const preuve = { revisions: { annexe: revision, reference: revision, piloteAvant: revision, piloteApres: revision } };
+  await writeFile(join(root, fichier), JSON.stringify(preuve));
+  git("add", fichier); git("commit", "-qm", "évolution synthétique");
+  const evolution = git("rev-parse", "HEAD");
+  git("commit", "--allow-empty", "-qm", "proposition synthétique");
+  const proposition = git("rev-parse", "HEAD"), lecteur = creerLecteurPreuvesPublication(root);
+  await writeFile(join(root, fichier), "{}");
+  assert.deepEqual(await lecteur.lireEvolutionAnnexe(evolution, proposition), preuve);
+  await assert.rejects(lecteur.lireEvolutionAnnexe(evolution, revision), /merge-base --is-ancestor/);
+  await assert.rejects(lecteur.lireEvolutionAnnexe("HEAD", proposition), /Révision documentaire exacte/);
+});
+
 test("preuves publication : blob de lien, contenu non UTF-8 et ancre ambiguë refusés", async t => {
   const { root, git } = await depot(t);
   await writeFile(join(root, "docs/cible.txt"), "preuve.md");

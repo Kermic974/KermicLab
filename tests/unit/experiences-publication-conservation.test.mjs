@@ -58,6 +58,7 @@ test("conservation publication : l'annexe historique refuse les trois sources r√
     ["systeme-solaire", "Sample/lab/systeme-solaire.html"]
   ]);
   const refus = new Map();
+  const revisionReference = "fe32052bb5c3c8d8a164c3c4f42f71b377e93150";
   let compatibles = 0;
   for (const nom of noms.filter(n => n.endsWith(".json"))) {
     const objet = JSON.parse(await readFile(new URL("experiences/objets/pilote/" + nom, root), "utf8"));
@@ -67,6 +68,7 @@ test("conservation publication : l'annexe historique refuse les trois sources r√
     const revue = sourcesRevisees.get(entree.id);
     if (revue) {
       await assert.rejects(resultat, { message: "Compatibilit√© S6 : contenu ou r√®gle modifi√©s : " + revue }, objet.id);
+      assert.equal(await verifier({ objet, entreeHistorique: entree, fermeture: null, revisionReference }), true, objet.id);
       refus.set(entree.id, (refus.get(entree.id) ?? 0) + 1);
     } else {
       assert.equal(await resultat, true, objet.id);

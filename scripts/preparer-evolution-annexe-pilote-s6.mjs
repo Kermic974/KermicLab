@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { lireFrontMatter, lireMetaHtml } from "./lib/catalogue.mjs";
 import { conserverSourcePublication } from "./lib/experiences-publication-conservation.mjs";
 import { empreinteDefinitionExperience } from "./lib/experiences-export.mjs";
-import { creerLecteurPreuvesPublication } from "./lib/experiences-publication-preuves.mjs";
+import { creerLecteurPreuvesPublication, fichierEvolutionAnnexePilote } from "./lib/experiences-publication-preuves.mjs";
 import { creerLecteurSources, preparerSources } from "./lib/experiences-sources.mjs";
 import { lireCorpusRevision } from "./lib/referentiel-historique.mjs";
 
@@ -21,7 +21,6 @@ const ENTREES = [
   { kind: "fiche", id: "pythagore", pullRequest: 461, unites: 23 },
   { kind: "lab", id: "systeme-solaire", pullRequest: 495, unites: 46 }
 ];
-const FICHIER = "docs/experiences/evolution-annexe-pilote-s6.proposition.json";
 const parTexte = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const sha256LF = texte => createHash("sha256").update(texte.replace(/\r\n/g, "\n")).digest("hex");
 
@@ -40,8 +39,8 @@ function choisirUnites(corpus, id) {
     .sort((a, b) => parTexte(a.id, b.id));
 }
 
-export async function releverEvolutionAnnexePilote(cwd) {
-  const annexe = JSON.parse(await readFile(resolve(cwd, "experiences/perimetre-migration-v1.json"), "utf8"));
+export async function releverEvolutionAnnexePilote(cwd, { annexeFigee, lecteurCourant } = {}) {
+  const annexe = annexeFigee ?? JSON.parse(await readFile(resolve(cwd, "experiences/perimetre-migration-v1.json"), "utf8"));
   assert.equal(annexe.sourceRevision, REVISIONS.annexe);
   const preuves = creerLecteurPreuvesPublication(cwd, REVISIONS.piloteApres);
   const anciennesPreuves = creerLecteurPreuvesPublication(cwd, REVISIONS.piloteAvant);
@@ -65,7 +64,7 @@ export async function releverEvolutionAnnexePilote(cwd) {
         anciennesPreuves.lireSourceArchive(path, REVISIONS.annexe),
         preuves.lireSourceArchive(path, REVISIONS.reference),
         preuves.lireSourceArchive(path, REVISIONS.piloteApres),
-        preuves.lireSourceCourante(path)
+        (lecteurCourant ?? preuves).lireSourceCourante(path)
       ]);
       assert.equal(sha256LF(archive), archiveSha256LF, "Archive différente de l’annexe : " + path);
       assert.ok(await conserverSourcePublication(path, reference, pilote), "Écart hors rapprochement : " + path);
@@ -114,8 +113,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   assert.ok(["--write", "--check"].includes(commande) && !surplus.length,
     "Usage : node scripts/preparer-evolution-annexe-pilote-s6.mjs --check|--write");
   const releve = await releverEvolutionAnnexePilote(process.cwd());
-  if (commande === "--write") await writeFile(FICHIER, JSON.stringify(releve, null, 2) + "\n", { flag: "wx" });
-  else verifierPropositionEvolutionAnnexe(JSON.parse(await readFile(FICHIER, "utf8")), releve);
+  if (commande === "--write") await writeFile(fichierEvolutionAnnexePilote, JSON.stringify(releve, null, 2) + "\n", { flag: "wx" });
+  else verifierPropositionEvolutionAnnexe(JSON.parse(await readFile(fichierEvolutionAnnexePilote, "utf8")), releve);
   const impact = releve.entries.flatMap(e => e.impact);
   const stables = impact.filter(e => e.etat === "inchangee").length;
   console.log(`Évolution proposée : ${releve.entries.length} entrées, ${stables} unités inchangées et ${impact.length - stables} révisées.`);

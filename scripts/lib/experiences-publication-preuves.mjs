@@ -14,6 +14,7 @@ export const cheminsPublication = Object.freeze({
   manifeste: "experiences/publication.json",
   perimetre: "experiences/perimetre-migration-v1.json"
 });
+export const fichierEvolutionAnnexePilote = "docs/experiences/evolution-annexe-pilote-s6.proposition.json";
 
 /** Lecteur de preuves archivées, figé sur un commit du dépôt ; aucune écriture. */
 export function creerLecteurPreuvesPublication(cwd, revision = null, { archive = false } = {}) {
@@ -120,6 +121,17 @@ export function creerLecteurPreuvesPublication(cwd, revision = null, { archive =
     async verifierDocument(ref, r) {
       await lireSection(ref, r);
       return true;
+    },
+    async lireEvolutionAnnexe(revisionEvolution, revisionProposition) {
+      await Promise.all([verifierCommit(revisionEvolution), verifierCommit(revisionProposition)]);
+      await git(["merge-base", "--is-ancestor", revisionEvolution, revisionProposition]);
+      const proposition = JSON.parse(await lireArchive(fichierEvolutionAnnexePilote, revisionEvolution));
+      for (const cle of ["annexe", "reference", "piloteAvant", "piloteApres"]) {
+        const revisionSource = proposition.revisions?.[cle];
+        await verifierCommit(revisionSource);
+        await git(["merge-base", "--is-ancestor", revisionSource, revisionEvolution]);
+      }
+      return proposition;
     },
     async lirePropositionAdoptee(ref, r) {
       const section = await lireSection(ref, r);

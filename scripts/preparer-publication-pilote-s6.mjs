@@ -6,6 +6,7 @@ import { cheminsPublication } from "./lib/experiences-publication-depot.mjs";
 import { creerLecteurPreuvesPublication } from "./lib/experiences-publication-preuves.mjs";
 import { creerVerificateurCouverturePilote } from "./lib/experiences-publication-couverture.mjs";
 import { verifierPropositionPublication } from "./lib/experiences-publication.mjs";
+import { releverEvolutionAnnexePilote, verifierPropositionEvolutionAnnexe } from "./preparer-evolution-annexe-pilote-s6.mjs";
 
 const [, , commande, ...surplus] = process.argv;
 if (!["--check", "--write"].includes(commande) || surplus.length) {
@@ -35,9 +36,13 @@ for (const { objet, location, signature } of experiences.values()) {
 }
 const entrees = [...parEntree].sort(([a], [b]) => comparer(a, b)).map(([, e]) => e);
 for (const e of entrees) e.units.sort((a, b) => comparer(a.experience.id, b.experience.id));
-const manifeste = { formatVersion: 1, sourceRevision: perimetre.sourceRevision, adoption: { status: "proposed", source }, entries: entrees };
+const sourceEvolutionRevision = "65b50b51f742ca9355c33c3109a364ff1e9e0f95";
+const manifeste = { formatVersion: 1, sourceRevision: perimetre.sourceRevision, sourceEvolutionRevision,
+  adoption: { status: "proposed", source }, entries: entrees };
 verifierPropositionPublication({ manifeste, perimetre, experiences, rapportCorpus });
 const lecteur = creerLecteurPreuvesPublication(cwd), revisionInventaires = await lecteur.instantane();
+const evolution = await lecteur.lireEvolutionAnnexe(sourceEvolutionRevision, revisionInventaires);
+verifierPropositionEvolutionAnnexe(evolution, await releverEvolutionAnnexePilote(cwd, { annexeFigee: perimetre, lecteurCourant: lecteur }));
 await creerVerificateurCouverturePilote({ lecteur })({ entrees, perimetre, experiences, fermetures, revisionInventaires });
 const json = JSON.stringify(manifeste, null, 2) + "\n";
 if (commande === "--write") await writeFile(fichier, json, { flag: "wx" });

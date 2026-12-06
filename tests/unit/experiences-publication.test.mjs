@@ -57,6 +57,27 @@ test("publication S6 : un manifeste vide reste soumis au contrôle de couverture
   await assert.rejects(controlerPublicationExperiences(x), /couverture réelle/);
 });
 
+test("publication S6 : une évolution de source doit figurer dans la proposition adoptée et dans la sélection", async () => {
+  const x = contexte(), evolution = "d".repeat(40), reference = "e".repeat(40);
+  x.manifeste.sourceEvolutionRevision = evolution;
+  await assert.rejects(controlerPublicationExperiences(x), /sélection différente/);
+  archiverProposition(x);
+  await assert.rejects(controlerPublicationExperiences(x), /vérification de l'évolution/);
+  x.verifierEvolution = async () => new Map([["lab:autre", reference]]);
+  await assert.rejects(controlerPublicationExperiences(x), /hors sélection/);
+  x.verifierEvolution = async (sha, proposition) => {
+    assert.equal(sha, evolution);
+    assert.equal(proposition, revisionProposition);
+    return new Map([["fiche:test", reference]]);
+  };
+  x.verifierCompatibilite = async ({ revisionReference, objet }) => {
+    assert.equal(objet.provenance.migration.revision, revision);
+    assert.equal(revisionReference, reference);
+    return true;
+  };
+  assert.equal((await controlerPublicationExperiences(x)).experiences.length, 1);
+});
+
 test("publication S6 : aucun contrôle de preuve absent ou non concluant n'est un PASS", async () => {
   for (const nom of ["lirePropositionAdoptee", "verifierDocument", "verifierCompatibilite", "verifierCouverture"]) {
     for (const valeur of [undefined, async () => undefined, async () => false]) {
