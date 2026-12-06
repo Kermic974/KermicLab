@@ -79,6 +79,8 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `eb7d33f6` | `4394b8d3…` (calculée, non annoncée) | Lot 8 : calques de Mon Agenda et journal privé, avec leur migration additive | `52348c4b` |
 | `f73c5431` | `41272486…` | Lot 9 : historique fictif synchronisé | `967e4e75` |
 | `31513fbc` | `986f0387…` | Lot 10 : suivi parental en semaines et vacances, suivi du temps dans Famille et Bureau | `0d63f4b3` |
+| `3939994c` | `2ffc60f3…` | Lot 11 : notions évaluables fournies par le serveur, validation de l'intitulé, accès direct au travail depuis le planning | `0bb1e8b0` |
+| `37dde3c5` | `1a6f495f…` | Lot 12 : affichage mobile et texte à 200 % de l'agenda | `32658685` |
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
