@@ -20,12 +20,13 @@ const lieuPilote = "experiences/objets/pilote/";
 const revisionExacte = s => typeof s === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(s);
 function exiger(v, message) { if (!v) throw new Error("Couverture S6 du pilote : " + message); }
 export const estInventairePilote = path => chemins.has(path);
+export const estDefinitionPilote = entree => entree?.location?.startsWith(lieuPilote) === true;
 
 function verifierUniteInventoriee(unite, { slug, sourceRevision, sourceClosure }, experiences) {
   const { id, version } = unite.experience ?? unite;
   exiger(typeof id === "string" && Number.isSafeInteger(version) && version > 0, "référence d'inventaire invalide.");
   const entree = experiences.get(id), o = entree?.objet;
-  exiger(entree?.location?.startsWith(lieuPilote) && o?.id === id && o.version === version,
+  exiger(estDefinitionPilote(entree) && o?.id === id && o.version === version,
     "définition du pilote absente ou obsolète : " + id + "@" + version);
   const m = o.provenance?.migration;
   exiger(o.provenance?.type === "legacy-v0" && m?.slug === slug && m.revision === sourceRevision &&
@@ -76,7 +77,7 @@ export function creerVerificateurCouverturePilote({ lecteur }) {
     }
 
     for (const [id, e] of experiences)
-      exiger(!e.location?.startsWith(lieuPilote) || affectations.has(id), "définition canonique hors inventaire : " + id);
+      exiger(!estDefinitionPilote(e) || affectations.has(id), "définition canonique hors inventaire : " + id);
     const presentes = new Set();
     for (const entree of entrees) {
       const k = cleEntree(entree), inventoriees = attendus.get(k);

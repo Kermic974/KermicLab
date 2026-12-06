@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { controlerPublicationExperiences, verifierPropositionPublication } from "./experiences-publication.mjs";
 import { cheminsPublication, creerLecteurPreuvesPublication } from "./experiences-publication-preuves.mjs";
 import { creerVerificateurConservationPublication } from "./experiences-publication-conservation.mjs";
-import { creerVerificateurCouverturePilote } from "./experiences-publication-couverture.mjs";
+import { creerVerificateurCouverturePilote, estDefinitionPilote } from "./experiences-publication-couverture.mjs";
 import { construireCorrespondancesPilote } from "./experiences-correspondances-pilote.mjs";
 import { empreinteDefinitionExperience } from "./experiences-export.mjs";
 import { releverEvolutionAnnexePilote, verifierPropositionEvolutionAnnexe } from "../preparer-evolution-annexe-pilote-s6.mjs";
@@ -30,11 +30,16 @@ export function lireManifestePublication(cwd, lecteurArchive = null) {
 export async function controlerPublicationDepot(cwd, { manifeste, experiences, cibles, fermetures, rapportCorpus, lecteurArchive = null }) {
   const perimetre = lecteurArchive ? await lecteurArchive.lireFichierPublication(cheminsPublication.perimetre)
     : await lireJsonRegulier(cwd, cheminsPublication.perimetre);
+  const lecteur = lecteurArchive ?? creerLecteurPreuvesPublication(cwd);
+  const verifierCouverture = creerVerificateurCouverturePilote({ lecteur });
   if (manifeste?.adoption?.status === "proposed") {
     verifierPropositionPublication({ manifeste, perimetre, experiences, rapportCorpus });
+    if ([...experiences.values()].some(estDefinitionPilote)) {
+      const revisionInventaires = await lecteur.instantane();
+      await verifierCouverture({ entrees: manifeste.entries, perimetre, experiences, fermetures, revisionInventaires });
+    }
     return null;
   }
-  const lecteur = lecteurArchive ?? creerLecteurPreuvesPublication(cwd);
   let revisionInventaires;
   const index = await controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures, rapportCorpus,
     async lirePropositionAdoptee(...args) {
@@ -60,7 +65,7 @@ export async function controlerPublicationDepot(cwd, { manifeste, experiences, c
     },
     verifierDocument: lecteur.verifierDocument,
     verifierCompatibilite: creerVerificateurConservationPublication({ revisionHistorique: perimetre?.sourceRevision, lecteur }),
-    verifierCouverture: creerVerificateurCouverturePilote({ lecteur })
+    verifierCouverture
   });
   const correspondances = await construireCorrespondancesPilote({ lecteur, experiences, revisionInventaires });
   const publiees = new Map(index.experiences.map(e => [e.id, e.version]));

@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { creerVerificateurCouverturePilote } from "../../scripts/lib/experiences-publication-couverture.mjs";
+import { cheminsPublication, controlerPublicationDepot } from "../../scripts/lib/experiences-publication-depot.mjs";
 import { creerLecteurPreuvesPublication } from "../../scripts/lib/experiences-publication-preuves.mjs";
 import { creerFermeturesDepot } from "../../scripts/lib/experiences-fermetures-depot.mjs";
-import { creerLecteurSources } from "../../scripts/lib/experiences-sources.mjs";
+import { creerLecteurSources, preparerSources } from "../../scripts/lib/experiences-sources.mjs";
 
 const racine = new URL("../../", import.meta.url), cwd = fileURLToPath(racine);
 const lire = async path => JSON.parse(await readFile(new URL(path, racine), "utf8"));
@@ -45,6 +46,27 @@ test("couverture S6 : les six inventaires recoupent 314 unités, dix fiches et l
   assert.equal(x.entrees.reduce((n, e) => n + e.units.length, 0), 314);
   assert.equal(await verifier(x), true);
   assert.equal(await verifier({ ...x, entrees: x.entrees.reverse().map(e => ({ ...e, units: [...e.units].reverse() })) }), true);
+});
+
+test("publication S6 : le vrai manifeste proposé couvre le pilote avant tout export", async () => {
+  const manifeste = await lire(cheminsPublication.manifeste);
+  const proposition = { ...manifeste, adoption: { status: "proposed", source: manifeste.adoption.source } };
+  const corpus = new Map([...experiences].map(([id, entree]) => [id, { ...entree }]));
+  const lecteur = creerLecteurSources(cwd);
+  const issues = [];
+  for (const entree of corpus.values()) {
+    await preparerSources(entree, lecteur, ({ location }, rule, message, severity = "ERROR") =>
+      issues.push({ location, rule, message, severity }));
+  }
+  assert.deepEqual(issues.filter(i => i.severity === "ERROR"), []);
+  const rapportCorpus = { verdict: issues.length ? "WARNING" : "PASS", errors: 0, objects: corpus.size, issues };
+  const controler = manifeste => controlerPublicationDepot(cwd, { manifeste, experiences: corpus, fermetures, rapportCorpus });
+  assert.equal(await controler(proposition), null);
+  const sansLabo = { ...proposition, entries: proposition.entries.filter(e => e.id !== "systeme-solaire") };
+  await assert.rejects(controler(sansLabo), /entrée inventoriée absente du manifeste : lab:systeme-solaire/);
+  const sansUnite = structuredClone(proposition);
+  sansUnite.entries.find(e => e.id === "systeme-solaire").units.pop();
+  await assert.rejects(controler(sansUnite), /unité inventoriée absente du manifeste/);
 });
 
 test("couverture S6 : unité manquante, fiche entière manquante et manifeste vide refusés", async () => {
