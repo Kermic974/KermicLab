@@ -41,6 +41,10 @@ Le site est embarqué dans le Worker (`preprod/generated/site.js`, ignoré par G
 - **Comptes (mode application de production)** : l'application de production n'a pas le sélecteur de comptes fictifs de la maquette. On y crée un compte.
 - **Recherche Web** : le mode `pilote-lumni` est actif, mais sans compte pilote ni jeton Brave. Aucune recherche n'aboutit.
 
+### Recette connectée
+
+Le cahier des 38 tests connectés de la PR 507 y a été joué le 2026-12-06 : 21 tests P0 réussis sur 21, deux échecs et quatre parcours bloqués en P1 et P2. Voir le [rapport](../recette/pr-507/tests-connectes-claude-2026-12-06.md).
+
 ### Retrait
 
 Supprimer le Worker `kermiclab-lia-recette-claude`, l'application Access « KermicLab Lia — préprod Claude », la base D1 `kermiclab-lia-recette-claude` et le bucket `kermiclab-preprod-claude`. Révoquer ensuite le jeton d'API `kermiclab-preprod-claude`.

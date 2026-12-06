@@ -2,6 +2,15 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Recette connectée de la PR 507 et préproduction Claude
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Arbitrer le stockage du texte des messages parent–professeur | PR 507 ; [plan du schéma](chantiers/preprod-claude-et-schema-production.md) §5 | AGENTS.md interdit le texte des messages en D1 ; la table `maquette_echanges_pedagogiques` le stocke (PC30) | Décision consignée dans un ADR avant toute migration | à faire |
+| Décider des parcours absents de la préproduction : échanges élève ↔ professeur et enfant ↔ parent, groupes, archivage | PR 507 ; [rapport des tests connectés](recette/pr-507/tests-connectes-claude-2026-12-06.md) | Quatre tests bloqués (PC28, PC29, PC32, PC38) | Tests rejoués, ou retirés du périmètre S00–S04 | à faire |
+| Jouer PC35 sur Edge et avec un lecteur d'écran | Préproduction, comptes élève de 5e et coparent | Impossible à automatiser dans une session cloud | Verdict ajouté au rapport des tests connectés | à faire |
+| Révoquer le jeton d'API `kermiclab-preprod-claude` et retirer les hôtes de la préproduction Claude de l'environnement cloud, quand elle n'est plus utile | Cloudflare › Profil › API Tokens ; réglages de l'environnement cloud KermicLab | Le jeton peut modifier les Workers, la D1 et R2 du compte | Jeton absent de la liste ; hôtes retirés | à faire |
+
 ## Laboratoires intégrés
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
