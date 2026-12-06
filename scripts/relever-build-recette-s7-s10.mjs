@@ -5,6 +5,7 @@ import { createReadStream } from "node:fs";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { pathToFileURL } from "node:url";
 import { lireMetaHtml } from "./lib/catalogue.mjs";
 import { jourValide } from "../web/evaluation-journal.js";
 
@@ -52,7 +53,7 @@ async function empreinteSite(dossier) {
   return { fichiers, octets, sha256Arbre: hash.digest("hex") };
 }
 
-async function releverBuildRecette({ cwd, origine, jour, worker }) {
+export async function releverBuildRecette({ cwd, origine, jour, worker }) {
   const url = new URL(origine);
   assert.ok(url.protocol === "https:" && url.origin === origine && jourValide(jour), "Origine HTTPS et jour de recette exacts requis.");
   const depot = await realpath(cwd), dossier = join(depot, "dist");
@@ -101,14 +102,16 @@ async function releverBuildRecette({ cwd, origine, jour, worker }) {
   ]);
   assert.equal(await revisionPropre(depot), application, "Le SHA a changé pendant le relevé.");
   if (cataloguePrive) assert.equal(await revisionPropre(catalogue), cataloguePrive, "Le catalogue privé a changé pendant le relevé.");
-  return { formatVersion: 1, checkout: { application, cataloguePrive }, recette: { origine, jour, fiches: fiches.length },
+  const releve = { formatVersion: 1, checkout: { application, cataloguePrive }, recette: { origine, jour, fiches: fiches.length },
     outils: { node: versionNode, verrouNode: verrouNode.sha256, verrouWorker: verrouWorker.sha256 },
     artefactsLocaux: { site, worker: programmeWorker } };
+  const empreinte = createHash("sha256").update(JSON.stringify(releve)).digest("hex");
+  return { ...releve, messageDeploiement: `Recette S7 ${empreinte}` };
 }
 
-const { values } = parseArgs({ options: {
-  origine: { type: "string" }, jour: { type: "string" }, worker: { type: "string" }
-} });
-assert.ok(values.origine && values.jour && values.worker,
-  "Usage : node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=AAAA-MM-JJ --worker=<fichier>");
-console.log(JSON.stringify(await releverBuildRecette({ cwd: process.cwd(), ...values }), null, 2));
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { values } = parseArgs({ options: { origine: { type: "string" }, jour: { type: "string" }, worker: { type: "string" } } });
+  assert.ok(values.origine && values.jour && values.worker,
+    "Usage : node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=AAAA-MM-JJ --worker=<fichier>");
+  console.log(JSON.stringify(await releverBuildRecette({ cwd: process.cwd(), ...values }), null, 2));
+}

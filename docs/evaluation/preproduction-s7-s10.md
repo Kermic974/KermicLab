@@ -49,7 +49,21 @@ npx wrangler deploy --dry-run --config worker/wrangler.recette-s7.toml --outdir 
 node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=2026-12-06 --worker=../worker-recette/recette-s7.js
 ```
 
-Le relevé décrit les octets observés et la révision du checkout local. La qualification distante doit encore relier ces entrées aux identifiants de déploiement et vérifier l'accès à la cible protégée.
+Le relevé décrit les octets observés et la révision du checkout local. Le champ `messageDeploiement` contient une empreinte de ce relevé. Conserver le JSON, le lot d'assets et le bundle ensemble.
+
+## Contrôle distant du déploiement S7
+
+Sur la cible privée dédiée, téléverser le bundle relevé avec `wrangler versions upload <bundle> --no-bundle --config worker/wrangler.recette-s7.toml` depuis le checkout contenant le `dist` relevé. Déployer l'identifiant de version obtenu à 100 % avec `wrangler versions deploy <version>@100% --message "$message" --config worker/wrangler.recette-s7.toml`, où `message` est le `messageDeploiement` du JSON. Consigner la sortie Wrangler avec le relevé pour tracer le bundle téléversé. [Commandes versions](https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions)
+
+Le contrôle suivant utilise un jeton API Cloudflare en lecture dans `CLOUDFLARE_API_TOKEN` et le JWT d'une session autorisée de l'application de recette dans `KERMICLAB_RECETTE_ACCESS_JWT`. Fournir ces valeurs par l'environnement du processus. Le vérificateur refait le relevé local et ne transmet la session qu'au domaine dédié. [Cookie de session Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/)
+
+```sh
+node scripts/verifier-recette-s7-distante.mjs --origine=https://recette.example.invalid \
+  --jour=2026-12-06 --worker=../worker-recette/recette-s7.js \
+  --issuer=https://equipe-exemple.cloudflareaccess.com --compte="$CLOUDFLARE_ACCOUNT_ID"
+```
+
+Le résultat associe les refus hors session et les réponses autorisées au domaine, au déploiement actif, à sa version et au relevé. Il compare l'accueil, les ressources principales et les copies S7 aux octets locaux. L'annotation Cloudflare atteste l'association déclarée au téléversement. Les scénarios pédagogiques et la relecture restent à vérifier sur la même version.
 
 ## Contrôle local de l'ordre des mises en service
 
