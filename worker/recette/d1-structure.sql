@@ -161,6 +161,8 @@ CREATE TABLE maquette_progres_notions (
  PRIMARY KEY (compte_id, notion_id)
 );
 
+CREATE TABLE maquette_recette_accords_professeurs (enfant_id TEXT NOT NULL, prof_id TEXT NOT NULL, parent_id TEXT NOT NULL, decision TEXT NOT NULL CHECK(decision IN ('accepte','refuse')), decision_le TEXT NOT NULL, origine TEXT NOT NULL CHECK(origine IN ('demo-amorcage','parent-recette')), PRIMARY KEY(enfant_id,prof_id,parent_id));
+
 CREATE TABLE maquette_recette_agenda_complements (
  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
  id TEXT NOT NULL,
@@ -205,7 +207,141 @@ CREATE TABLE maquette_recette_agenda_prive (
  generation TEXT NOT NULL, depuis INTEGER
 );
 
+CREATE TABLE maquette_recette_carnet_traces (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ metier_id TEXT NOT NULL,
+ notion_id TEXT NOT NULL,
+ scene TEXT NOT NULL CHECK(scene IN ('metier','prerequis')),
+ origine TEXT NOT NULL CHECK(origine='demo-amorcage'),
+ consulte_le TEXT NOT NULL,
+ entraine_le TEXT,
+ PRIMARY KEY(compte_id,metier_id,notion_id),
+ CHECK(entraine_le IS NULL OR entraine_le>=consulte_le)
+);
+
+CREATE TABLE maquette_recette_claire_examens (
+ id TEXT PRIMARY KEY,
+ jour TEXT NOT NULL,
+ document TEXT NOT NULL CHECK(json_valid(document))
+);
+
+CREATE TABLE maquette_recette_claire_fiche (
+ compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ document TEXT NOT NULL CHECK(json_valid(document))
+);
+
+CREATE VIEW maquette_recette_classes_etablissements AS
+ SELECT c.id AS classe_id,c.prof_id,n.etablissement_id
+ FROM professeurs_classes c
+ JOIN maquette_recette_etablissements_niveaux n ON n.niveau=lower(trim(c.niveau));
+
+CREATE TABLE maquette_recette_coupons (ref TEXT PRIMARY KEY, code_hash TEXT NOT NULL UNIQUE, plan TEXT NOT NULL CHECK(plan IN ('solo-base','solo-ia','parent','enseignant','parent-prof')), compte TEXT NOT NULL, cree INTEGER NOT NULL, expire INTEGER NOT NULL CHECK(expire>cree), utilise INTEGER CHECK(utilise IS NULL OR (utilise>=cree AND utilise<expire)), stripe_etat TEXT NOT NULL DEFAULT 'a-connecter', stripe_id TEXT, UNIQUE(compte,plan));
+
+CREATE TABLE maquette_recette_decisions_ia_demo (
+ enfant_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ jour_decision TEXT NOT NULL,
+ auteur_parent_a TEXT NOT NULL,
+ auteur_parent_b TEXT NOT NULL,
+ formule TEXT NOT NULL,
+ enregistre_le TEXT NOT NULL DEFAULT(datetime('now'))
+);
+
+CREATE TABLE maquette_recette_enfants_hors_plateforme (prof_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, age INTEGER NOT NULL CHECK(age BETWEEN 7 AND 25));
+
+CREATE TABLE maquette_recette_essais_enseignants (
+  compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  ref TEXT NOT NULL UNIQUE,
+  cycle TEXT NOT NULL CHECK(cycle IN ('annual','monthly','gratuit')),
+  etat TEXT NOT NULL DEFAULT 'a-confirmer' CHECK(etat IN ('a-confirmer','en-cours','confirme')),
+  operation INTEGER NOT NULL DEFAULT 0,
+  stripe_ref TEXT UNIQUE,
+  debut INTEGER, fin INTEGER,
+  CHECK(etat<>'confirme' OR (stripe_ref IS NOT NULL AND fin-debut=604800))
+);
+
+CREATE TABLE maquette_recette_etablissements (
+ id TEXT PRIMARY KEY NOT NULL,
+ nom TEXT NOT NULL UNIQUE,
+ type TEXT NOT NULL UNIQUE CHECK(type IN ('primaire','college','lycee')),
+ statut TEXT NOT NULL CHECK(statut='prive'),
+ territoire TEXT NOT NULL CHECK(territoire='La Réunion'),
+ fictif INTEGER NOT NULL CHECK(fictif=1),
+ agrement_simule INTEGER NOT NULL CHECK(agrement_simule=1)
+);
+
+CREATE TABLE maquette_recette_etablissements_niveaux (
+ niveau TEXT PRIMARY KEY NOT NULL CHECK(niveau=lower(niveau)),
+ etablissement_id TEXT NOT NULL REFERENCES maquette_recette_etablissements(id)
+);
+
 CREATE TABLE maquette_recette_execution (id TEXT PRIMARY KEY,etat TEXT NOT NULL,rapport TEXT NOT NULL,modifie_le TEXT NOT NULL DEFAULT (datetime('now')));
+
+CREATE TABLE maquette_recette_foyer_parent_essai(parent_a TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,parent_b TEXT NOT NULL REFERENCES comptes_locaux(id),debut TEXT NOT NULL,fin TEXT NOT NULL,stripe_ref TEXT,statut TEXT NOT NULL CHECK(statut IN ('simulation','trialing')), CHECK(parent_a<>parent_b));
+
+CREATE TABLE maquette_recette_foyer_parent_fiches(compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, document TEXT NOT NULL CHECK(json_valid(document)));
+
+CREATE TABLE maquette_recette_foyer_parent_notions(compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, notion_id TEXT NOT NULL, niveau TEXT NOT NULL CHECK(niveau IN ('3e','4e','5e','6e')), score INTEGER CHECK(score BETWEEN 0 AND 100), ouvert_le TEXT NOT NULL, valide_le TEXT, PRIMARY KEY(compte_id,notion_id));
+
+CREATE TABLE maquette_recette_foyers_demographiques (parent_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, foyer_ref TEXT NOT NULL, composition TEXT NOT NULL);
+
+CREATE TABLE maquette_recette_identites_familles (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, nom_famille TEXT NOT NULL, nom_affiche TEXT NOT NULL, type TEXT NOT NULL CHECK(type IN ('eleve','parent')));
+
+CREATE TABLE maquette_recette_orientation_personnelle (compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, document TEXT NOT NULL CHECK(json_valid(document)), origine TEXT NOT NULL CHECK(origine='demo-amorcage'));
+
+CREATE TABLE maquette_recette_positionnements_metiers (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ metier_id TEXT NOT NULL,
+ origine TEXT NOT NULL CHECK(origine='demo-amorcage'),
+ document TEXT NOT NULL CHECK(json_valid(document) AND json_array_length(document,'$.axes')=6),
+ PRIMARY KEY(compte_id,metier_id)
+);
+
+CREATE TABLE maquette_recette_privacy_events (
+ id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL
+);
+
+CREATE INDEX maquette_recette_privacy_events_time ON maquette_recette_privacy_events(created_at,kind);
+
+CREATE TABLE maquette_recette_privacy_fixtures (
+ actor TEXT PRIMARY KEY NOT NULL,
+ fixture_payload TEXT NOT NULL,
+ CHECK(actor='00000000-0000-4000-a000-00000000d017')
+);
+
+CREATE TABLE maquette_recette_privacy_guard (
+ id INTEGER PRIMARY KEY CHECK(id=1),
+ locked INTEGER NOT NULL CHECK(locked IN (0,1)),
+ checked_at INTEGER NOT NULL,
+ accounts INTEGER NOT NULL,
+ roles INTEGER NOT NULL,
+ family INTEGER NOT NULL,
+ progress INTEGER NOT NULL
+);
+
+CREATE TABLE maquette_recette_privacy_requests (
+ actor TEXT PRIMARY KEY NOT NULL,
+ state TEXT NOT NULL CHECK(state IN ('pending','priority','cancelled','prechecked','completed','blocked')),
+ mode TEXT NOT NULL CHECK(mode IN ('standard','priority')),
+ created_at INTEGER NOT NULL,
+ due_at INTEGER NOT NULL,
+ changed_at INTEGER NOT NULL,
+ reason TEXT,
+ run_id TEXT,
+ CHECK(due_at>=created_at)
+);
+
+CREATE TABLE maquette_recette_professeurs_ia (
+ enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ agent TEXT NOT NULL,
+ ajoute_par TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ origine TEXT NOT NULL CHECK(origine IN ('parent','enfant')),
+ motif TEXT NOT NULL CHECK(motif IN ('soutien','interet','choix')),
+ date_ajout TEXT NOT NULL DEFAULT (datetime('now')),
+ simulation INTEGER NOT NULL DEFAULT 0 CHECK(simulation IN (0,1)),
+ PRIMARY KEY(enfant_id,agent)
+);
+
+CREATE TABLE maquette_recette_programmes_parents (parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,revision INTEGER NOT NULL CHECK(revision>0),regles TEXT NOT NULL CHECK(json_valid(regles) AND json_type(regles)='array'),PRIMARY KEY(parent_id,enfant_id));
 
 CREATE TABLE maquette_recette_progression_defis (
  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
@@ -229,6 +365,10 @@ CREATE TABLE maquette_recette_progression_evenements (
 );
 
 CREATE INDEX maquette_recette_progression_evenements_index ON maquette_recette_progression_evenements(compte_id,jour,debut_ms);
+
+CREATE TABLE maquette_recette_prospects (requete TEXT PRIMARY KEY,reference TEXT NOT NULL UNIQUE,choix TEXT NOT NULL CHECK(json_valid(choix)),cree_le TEXT NOT NULL);
+
+CREATE TABLE maquette_recette_souscriptions_foyer (enfant_id TEXT PRIMARY KEY, parent_a TEXT NOT NULL, parent_b TEXT NOT NULL, jour_souscription TEXT NOT NULL, jour_fin_essai TEXT NOT NULL, formule TEXT NOT NULL, source TEXT NOT NULL CHECK(source='stripe-sandbox'), CHECK(parent_a<>parent_b));
 
 CREATE TABLE maquette_relectures (
   origine TEXT NOT NULL CHECK (origine IN ('famille','professeur')),

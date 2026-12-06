@@ -66,7 +66,7 @@ Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab
 
 ## Versions importées
 
-Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les ressources décompressées (280 à la version `2c095c99`).
+Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les ressources décompressées (282 à la version `9dc9516f`).
 
 | Version de préproduction | Empreinte | Contenu | Commit d'import |
 |---|---|---|---|
@@ -95,6 +95,18 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `227da110` | `f3682fcb…` | Suivi de l'effort raccordé aux séances personnelles de l'historique Démo | `f56b763b` |
 | `f6d189d6` | `8e4424d4…` | Nouveau Mon suivi | `e4681b08` |
 | `2c095c99` | `600fbf86…` | Planning commun à Mon Agenda et Mon Bureau | `dd496528` |
+| `2bbd0fbe` | `02609fc3…` | Suivi scolaire et établissements fictifs | `95eff13d` |
+| `68d2a8f0` | `24bed613…` | Suivi du foyer dans Ma progression (coparent en lecture seule) | `2c4cfbd4` |
+| `6d21b7e1` | `792a0f43…` | Mes actions d'accompagnement | `a33d499a` |
+| `a28f5e7b` | `26a7e758…` | Objectifs personnels, rythme parental et Lia | `0283133e` |
+| `9b8e793d` | `856f6b79…` | Positionnements métiers simulés | `b1240c20` |
+| `ffc043b1` | `44c5e0b6…` | Traces des parcours métiers | `c3d9c678` |
+| `e4cf521a` | `8160fa3a…` | Temps des parcours métiers dans Mon Agenda | `79cde8bf` |
+| `635dc770` | `12683e36…` | Espace Famille : historique, Discuter, professeurs IA | `c016cd3f` |
+| `d4d7b5db` | `aa783210…` (calculée, non annoncée) | Plus aucune lecture ni écriture de message en clair ; modération et signalement en démonstration | `50f844d2` |
+| `dee5d7dd` | `d8977417…` (calculée, non annoncée) | Validation parentale avant l'activation d'un rattachement professeur | `1126b950` |
+| `1280e468` | `7582f6e8…` (calculée, non annoncée) | Orientation : reconversion et exploration par persona | `d104fa77` |
+| `9dc9516f` | `8f389db0…` (calculée, non annoncée) | Parcours prospect sans compte, sans paiement | `5d83da43` |
 
 Les tables ajoutées par `b67a3bf3` et `502f9ea8` n'apparaissent dans `d1-structure.sql` qu'au relevé suivant l'import de `2c095c99` : la structure de la D1 n'est relevée qu'au présent.
 
