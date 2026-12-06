@@ -265,6 +265,25 @@ const careerNotionExplore=(()=>{
  const connected=!!conn?.active, owns=connected&&conn.role==="eleve";
  const position={mode:connected&&!owns?"private":"public",connected:owns,pending:owns,source:owns?"real":"sim",filter:"all",page:0,job:null,
   real:null,sim:connected?null:careerPosition.example(careerPositionFixture)};
+ let positionDemo=null;
+function afficherPositionnementMetierDemo(data){
+ if(data?.source!=="simulation"||data.reference!==100||!Array.isArray(data.axes)||data.axes.length!==6)return "";
+ const axes=data.axes;
+ if(axes.some(x=>!Number.isInteger(x?.indice)||x.indice<0||x.indice>125))return "";
+ const h=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const moyenne=axes.reduce((a,x)=>a+x.indice,0)/axes.length, f=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1});
+ const pt=(i,v)=>{const a=i*Math.PI/3-Math.PI/2,r=v*.74;return [120+r*Math.cos(a),116+r*Math.sin(a)].map(x=>x.toFixed(1));};
+ const shape=v=>axes.map((_,i)=>pt(i,typeof v==="number"?v:v[i]).join(",")).join(" ");
+ const lines=axes.map((_,i)=>{const [x,y]=pt(i,125),[tx,ty]=pt(i,143);return '<path d="M120 116 L'+x+' '+y+'"/><text x="'+tx+'" y="'+ty+'" dy=".35em" text-anchor="middle">'+(i+1)+'</text>';}).join("");
+ const graph='<svg class="pos-demo-graph" viewBox="0 0 240 232" aria-hidden="true"><g class="pos-demo-axes">'+lines+'</g>'+[50,75,125].map(v=>'<polygon class="pos-demo-grid" points="'+shape(v)+'"/>').join("")+'<polygon class="pos-demo-target" points="'+shape(100)+'"/><polygon class="pos-demo-score" points="'+shape(axes.map(x=>x.indice))+'"/>'+axes.map((x,i)=>{const [a,b]=pt(i,x.indice);return '<circle cx="'+a+'" cy="'+b+'" r="3.3" class="pos-demo-dot"/>';}).join("")+'</svg>';
+ const verdict=i=>i>100?"Au-dessus de l’attendu":i===100?"À l’attendu":"À consolider";
+ const rows=axes.map((x,i)=>'<tr><th scope="row"><span class="pos-demo-number">'+(i+1)+'</span>'+h(x.label)+'</th><td><strong>'+h(x.indice)+' %</strong><small>'+h(verdict(x.indice))+'</small></td></tr>').join("");
+ const diag=axes.map((x,i)=>'<li><strong>'+h(x.label)+' · '+h(x.indice)+' %</strong><p><b>Mise en situation :</b> '+h(x.scenario)+'</p><p><b>Retour simulé :</b> '+h(x.retour)+'</p></li>').join("");
+ return '<section class="pos-demo-card" id="positionnement-metier-demo" aria-labelledby="titre-pos-demo"><header><p class="kicker">TEST SIMULÉ · BASE 100</p><h3 id="titre-pos-demo">Mon positionnement métier</h3><p>'+h(data.profession)+' · Trois disciplines et trois gestes métier, pondérés à parts égales.</p></header>'+
+ '<div class="pos-demo-kpi"><div><strong>'+h(f.format(moyenne))+' %</strong><span>Indice moyen</span></div><div><strong>'+Math.min(...axes.map(x=>x.indice))+'–'+Math.max(...axes.map(x=>x.indice))+' %</strong><span>Étendue des axes</span></div><div><strong>'+axes.filter(x=>x.indice>=100).length+' / 6</strong><span>Axes à l’attendu ou au-dessus</span></div></div>'+
+ '<div class="pos-demo-body"><figure>'+graph+'<figcaption><span>Indice simulé</span> <span>Attendu : 100 %</span></figcaption></figure><table><caption class="sr">Résultats simulés par axe</caption><thead><tr><th scope="col">Axe</th><th scope="col">Indice</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+ '<details><summary>Voir les six mises en situation et les pistes de travail</summary><ol class="pos-demo-scenarios">'+diag+'</ol></details><p class="mini">100 % représente l’attendu du scénario. Au-delà, la performance simulée le dépasse. Ces indices ne sont ni des notes d’examen ni une validation professionnelle.</p></section>';
+}
  function positionMarkup(m){
   if(position.job!==m.id){position.job=m.id;position.filter="all";position.page=0;}
   return careerPosition.render(radarData(m).flat(),position,esc);
@@ -273,6 +292,10 @@ const careerNotionExplore=(()=>{
   const place=$("positionnement-metier"),job=jobsBy.get(selected);
   if(job&&place)place.outerHTML=positionMarkup(job);
  }
+ if(connected&&conn.role==="parent")void conn.request("/maquette/positionnement-metier-demo").then(data=>{
+  positionDemo=data?.positionnement||null;if(positionDemo?.metier!==selected)return;renderDetail();
+  if(location.hash==="#positionnement-metier-demo")document.getElementById("positionnement-metier-demo")?.scrollIntoView();
+ }).catch(()=>{});
  if(owns)void careerPosition.load(conn).then(data=>{
   position.pending=false;Object.assign(position,data);refreshPosition();
  });
@@ -413,7 +436,7 @@ const careerNotionExplore=(()=>{
    '<div class="actions">'+(carnet()?'<a class="primary" href="'+esc(carnet().url(m.id))+'">Voir le parcours associé</a>'+carnet().action(m.id)+'<a class="secondary" href="'+esc(carnet().url(m.id,"carnet-metiers"))+'">Ouvrir mon carnet</a>':button("carnet",m.id,isFavorite?"Retirer du carnet":"Garder dans mon carnet"))+(guide.some(item=>item.job===m.id)?'<a class="secondary" href="'+esc(boussoleLink(guide.find(item=>item.job===m.id)))+'">Explorer la piste dans la Boussole</a>':'')+'</div>'+
    chips("Disciplines mobilisées",disc.map(d=>button("discipline",d.id,d.nom)))+
    chips("Gestes métier",(m.gestes||[]).map(g=>button("geste",g,g)))+
-   positionMarkup(m)+
+   positionMarkup(m)+(positionDemo?.metier===m.id?afficherPositionnementMetierDemo(positionDemo):"")+
    careerRadar.render(radarData(m),radarRange,(slug,title,group)=>withTeacher(m,slug,title,group),esc,careerTeaching.teacher)+
    exploreMarkup(m)+
    (descriptions?'<details class="career-block"><summary>Conditions de travail</summary>'+descriptions+'</details>':'')+

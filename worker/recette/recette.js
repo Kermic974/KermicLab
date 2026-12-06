@@ -2206,6 +2206,16 @@ async function programmeParentApi(request,db,key){
  const enfants=(r.results||[]).map(({id,prenom,revision,regles})=>({id,prenom,revision,regles:regles?JSON.parse(regles):[]}));
  return personaJson({jour,enfants,evenements:enfants.flatMap(e=>m.projet(e,jour))});
 }
+async function positionnementMetierDemo(env,key){
+ const profil=personas[key], jobs={"parent-foyer-a":"infirmier","parent-foyer-b":"ingenieur-logiciel"};
+ if(!profil?.id||!Object.hasOwn(jobs,key)||!mixParentRole(key))return personaJson({positionnement:null});
+ const job=jobs[key];
+ const row=await env.DB.prepare("SELECT document FROM maquette_recette_positionnements_metiers WHERE compte_id=? AND metier_id=? AND origine='demo-amorcage'").bind(profil.id,job).first();
+ if(!row)return personaJson({positionnement:null});
+ const x=JSON.parse(row.document);
+ if(x.source!=="simulation"||x.reference!==100||x.axes?.length!==6||!x.axes.every(a=>typeof a.label==="string"&&typeof a.scenario==="string"&&typeof a.retour==="string"&&Number.isInteger(a.indice)&&a.indice>=0&&a.indice<=125))return personaJson({positionnement:null});
+ return personaJson({positionnement:{...x,metier:job}});
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -2213,6 +2223,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const agenda=["GET /maquette/agenda","PUT /maquette/agenda"].includes(pair);
   const parentProgramme=["GET /maquette/programme-parent","PUT /maquette/programme-parent"].includes(pair);
   const carnet=["GET /maquette/carnet-metiers","PUT /maquette/carnet-metiers"].includes(pair);
+  const posDemo=pair==="GET /maquette/positionnement-metier-demo";
   const gestionFamille=["GET /maquette/famille-gestion","PUT /maquette/famille-gestion"].includes(pair);
   const familleCtrl=["GET /maquette/famille-controles","PUT /maquette/famille-controles"].includes(pair);
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
@@ -2231,7 +2242,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!gestionFamille&&!familleCtrl&&!familleChat&&!feSharedThread&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -2277,6 +2288,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(agenda)return agendaRecette(request,env.DB,personas[key].id);
   if(parentProgramme)return programmeParentApi(request,env.DB,key).catch(()=>personaJson({erreur:"programme-parent-indisponible"},503));
   if(carnet)return carnetRecette(request,env.DB,personas[key].id);
+  if(posDemo)return positionnementMetierDemo(env,key).catch(()=>personaJson({erreur:"positionnement-indisponible"},503));
   if(gestionFamille)return mixParentRole(key)?gestionFamilleRecette(request,env.DB,personas[key].id):personaJson({erreur:"famille-hors-perimetre"},403);
   if(programme)return programmeHandle(request,env,key);
   if(review)return relecturesMaquette(request,env.DB,key);
