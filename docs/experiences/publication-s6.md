@@ -82,6 +82,19 @@ Sans manifeste, le build conserve son fonctionnement et le contrôle S6 continue
 
 Après synchronisation avec `fe32052b`, le rapprochement avec l'annexe historique accepte 78 candidats JSON sans fermeture et refuse les 84 rattachés aux trois sources révisées (Pythagore, ADN et lab solaire). Ce refus protège la preuve figée. L'évolution approuvée des sources sur `main` doit faire l'objet d'un nouveau rapprochement documenté avant leur export.
 
+### Évolution proposée de trois entrées de l'annexe
+
+La [proposition](evolution-annexe-pilote-s6.proposition.json) lie les six fichiers aux archives de l'annexe, à la révision `fe32052b` et au pilote préparé. Les empreintes des définitions et les signatures de source distinguent les unités conservées des unités révisées. Pythagore et ADN intègrent les corrections de [#461](https://github.com/Kermic974/KermicLab/pull/461). Le lab solaire intègre les jalons de [#495](https://github.com/Kermic974/KermicLab/pull/495).
+
+| Entrée | Inchangées | Révisées |
+| --- | ---: | ---: |
+| Pythagore | 21 | 2 |
+| ADN et division cellulaire | 13 | 2 |
+| Système solaire | 38 | 8 |
+| **Total** | **72** | **12** |
+
+`node scripts/preparer-evolution-annexe-pilote-s6.mjs --check` relit les fichiers Git réguliers, contrôle l'ascendance et recalcule les signatures. La comparaison conserve les sources du nouveau point de référence dans le pilote et vérifie que les sources courantes correspondent à ce relevé. La provenance de migration continue de désigner l'annexe historique. Le verdict de publication reste inchangé pour ces 84 unités tant que l'évolution n'a pas été adoptée et raccordée au contrôle.
+
 Le manifeste adopté et sa qualification restent à livrer. Le corpus adopté devra passer les contrôles structurels, sémantiques et historiques, dont les cycles, les invariants de composition ou de variante et les correspondances liées aux références publiées.
 
 L'export public reste soumis aux adoptions et justifications applicables. La portée du contrôle de couverture s'arrête aux six inventaires du pilote sur cette révision. Deux builds identiques, les consommateurs réels, les revues et la preuve de production restent des conditions distinctes. La couverture publique complète et les arrivées ultérieures sur main restent dans le périmètre de S7-C/D.
