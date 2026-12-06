@@ -56,3 +56,5 @@
 .suivi-ex-buttons{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:850px){.suivi-ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:570px){.suivi-ex-grid{grid-template-columns:1fr}}
+
+.fs-charge-forecast{padding:.55rem .65rem;background:#fff8e6;border-radius:8px}.fs-charge-history{margin-top:1rem}.fs-charge-history h5,.fs-load>h5{font-size:1rem;margin:.5rem 0}.fs-charge-history ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}.fs-charge-history li{min-width:0;background:#fff;padding:.7rem;border:1px solid #d5e4fa;border-radius:10px}.fs-charge-week{display:grid;gap:.12rem}.fs-charge-week span{font-size:.77rem;color:#425879}.fs-charge-readings p{display:grid;gap:.12rem;margin:.45rem 0;font-size:.84rem}.fs-charge-readings meter{width:100%;height:.65rem}

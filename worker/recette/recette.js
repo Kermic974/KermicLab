@@ -538,7 +538,7 @@ async function schoolView(env,key){
   };
   const labels=["a-decouvrir","a-consolider","en-cours","acquis"];
   const avancement=Object.fromEntries(labels.map(e=>[e,notions.filter(r=>r.etat===e).length]));
-  const guide=parent?await familleGuide(db,r.id):null;
+  const guide=parent?await familleGuideHistorique(db,r.id,account):null;
  const classe=await schoolClasseActive(db,r.id,cfg);
  return {nom:r.nom,niveau:schoolFormat[cfg.grade],tranche:cfg.age,notions,programme,avancement,travaux,classe,
     ...(parent?{guide,contactEnfant:r.id}:{}),
@@ -805,6 +805,51 @@ async function familleControls(request,db,key){
  if(result.meta.changes!==1)return personaJson({erreur:"famille-conflit"},409);
  return personaJson(await familleControlsOne(db,account,p.id,{revision:p.revision+1,ia:Number(p.ia)}));
 }
+async function familleGuideHistorique(db,child,parent,now=new Date()){
+ const today=programmeDay(now);
+ const from=new Date(today+"T12:00:00Z");
+ const move=(d,n)=>new Date(+d+n*86400000).toISOString().slice(0,10);
+ const monday=new Date(+from-((from.getUTCDay()+6)%7)*86400000);
+ const semaines=[0,-7,-14].map((n,i)=>({debut:move(monday,n),fin:move(monday,n+6),encours:i===0,prevu:null,termine:null,demo:null}));
+ const sum=(slot,key,minutes)=>{
+  if(!Number.isSafeInteger(minutes)||minutes<1||minutes>720)return;
+  const x=slot[key]??={minutes:0,seances:0};x.minutes+=minutes;x.seances++;
+ };
+ const guard="EXISTS(SELECT 1 FROM maquette_foyers_liens l WHERE l.enfant_id=? AND l.parent_id=? AND length(l.consentement_version)>0)";
+ const authority=await db.prepare("SELECT 1 AS ok WHERE "+guard).bind(child,parent).first();
+ if(!authority?.ok)return {jour:today,chargeConnue:false,jours:[]};
+ const [r,a,forecast]=await Promise.all([
+  db.prepare("SELECT document FROM maquette_agendas WHERE compte_id=? AND "+guard).bind(child,child,parent).first(),
+  db.prepare(`SELECT CASE WHEN e.jour>=? THEN 0 WHEN e.jour>=? THEN 1 ELSE 2 END AS semaine,
+   COUNT(*) AS seances,ROUND(SUM(e.fin_ms-e.debut_ms)/60000.0) AS minutes
+   FROM maquette_recette_progression_evenements e WHERE e.compte_id=? AND e.origine='demo-amorcage' AND e.categorie='personnel'
+   AND e.jour BETWEEN ? AND ? AND e.fin_ms<=? AND (e.fin_ms-e.debut_ms) BETWEEN 60000 AND 43200000 AND `+guard+" GROUP BY semaine")
+   .bind(semaines[0].debut,semaines[1].debut,child,semaines[2].debut,today,+now,child,parent).all().catch(()=>null),
+  db.prepare("SELECT COUNT(*) seances,COALESCE(SUM(minutes),0) minutes FROM maquette_recette_agenda_complements WHERE compte_id=? AND origine='demo-amorcage' AND categorie='personnel' AND jour BETWEEN ? AND ? AND "+guard)
+   .bind(child,today,move(from,6),child,parent).first().catch(()=>null)
+ ]);
+ let items=null;
+ try{const x=JSON.parse(r?.document)?.seances;if(Array.isArray(x))items=x;}catch{}
+ const slots=new Map(Array.from({length:7},(_,i)=>[move(from,i),{seances:0,minutes:0}]));
+ let chargeConnue=!!items;
+ for(const s of items||[]){
+  const day=typeof s?.slot==="string"?s.slot.slice(0,10):"";
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))continue;
+  const w=semaines.find(w=>day>=w.debut&&day<=w.fin&&day<=today);
+  if(w){sum(w,"prevu",s.duration);if(s.done===true)sum(w,"termine",s.actual);}
+  const f=slots.get(day);
+  if(f&&s.done!==true){
+   if(!Number.isInteger(s.duration)||s.duration<1||s.duration>360){chargeConnue=false;continue;}
+   f.seances++;f.minutes+=s.duration;
+  }
+ }
+ for(const d of a?.results||[]){
+  if(semaines[d.semaine]&&Number.isSafeInteger(d.seances)&&d.seances>0&&Number.isSafeInteger(d.minutes)&&d.minutes>0)semaines[d.semaine].demo={minutes:d.minutes,seances:d.seances};
+ }
+ return {jour:today,chargeConnue,jours:chargeConnue?[...slots].map(([date,x])=>({date,...x})):[],
+  historiqueCharge:{semaines,demoDisponible:a!==null},previsionDemo:forecast?.seances>0?forecast:null};
+}
+
 async function familleGuide(db,child,now=new Date()){
  const today=programmeDay(now);
  const horizon=new Date(today+"T12:00:00Z");
@@ -825,44 +870,18 @@ async function familleGuide(db,child,now=new Date()){
 
 const familleContactRelation=`FROM familles_liens l JOIN professeurs_eleves e ON e.eleve_id=l.enfant_id
  JOIN professeurs_profils pf ON pf.compte_id=e.prof_id
+ LEFT JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id
  WHERE length(l.consentement_version)>0 AND length(e.accord_version)>0`;
 async function familleEchanges(request,db,key){
  const account=personas[key].id, parent=mixParentRole(key), role=parent?"parent":"professeur";
  if(!parent&&personas[key].role!=="prof")return personaJson({erreur:"echanges-hors-perimetre"},403);
  const actor=parent?"l.parent_id":"e.prof_id", valid=id=>typeof id==="string"&&/^[a-f0-9-]{36}$/.test(id);
- if(request.method==="GET"){
-  const r=await db.prepare(`SELECT l.parent_id AS parent,l.enfant_id AS enfant,e.prof_id AS prof,l.prenom,pf.nom_affiche AS nomProf ${familleContactRelation}
+ if(request.method!=="GET")return personaJson({erreur:"messagerie-privee-indisponible"},405);
+ {
+  const r=await db.prepare(`SELECT l.parent_id AS parent,l.enfant_id AS enfant,e.prof_id AS prof,l.prenom,pf.nom_affiche AS nomProf,c.nom AS classe ${familleContactRelation}
    AND ${actor}=? ORDER BY l.prenom,pf.nom_affiche,e.prof_id LIMIT 60`).bind(account).all();
-  return personaJson({role,contacts:r.results.map(x=>({enfant:x.enfant,prof:x.prof,prenom:x.prenom,nomProf:x.nomProf}))});
+  return personaJson({role,contacts:r.results.map(x=>({enfant:x.enfant,prof:x.prof,prenom:x.prenom,nomProf:x.nomProf,classe:x.classe||null}))});
  }
- const p=await programmePayload(request);
- if(!p||!valid(p.enfant)||!valid(p.prof)||(!parent&&p.prof!==account)||![2,4].includes(Object.keys(p).length))
-  return personaJson({erreur:"echanges-invalides"},400);
- const rows=await db.prepare(`SELECT l.parent_id AS parent,l.enfant_id AS enfant,e.prof_id AS prof ${familleContactRelation}
-  AND ${actor}=? AND l.enfant_id=? AND e.prof_id=? LIMIT 2`).bind(account,p.enfant,p.prof).all();
- // Do not guess which parent a teacher should see. The recipe currently has one linked parent per child.
- if(rows.results.length!==1)return personaJson({erreur:"echanges-hors-perimetre"},404);
- const [scope]=rows.results;
- const relation=`${familleContactRelation} AND l.parent_id=? AND l.enfant_id=? AND e.prof_id=?`;
- const args=[scope.parent,scope.enfant,scope.prof];
- if(Object.keys(p).length===4){
-  const msg=typeof p.message==="string"?p.message.normalize("NFC").trim():"";
-  if(!valid(p.requete)||!msg||msg.length>500||/[\u0000-\u0008\u000b-\u001f\u007f]/.test(msg)||/@|https?:|www\.|(?:\d[ .-]*){7}/i.test(msg))
-   return personaJson({erreur:"echanges-message-invalide"},400);
-  const ts=Math.floor(Date.now()/1000), owner=parent?"parent_id":"prof_id";
-  const created=await db.prepare(`INSERT INTO maquette_echanges_pedagogiques(parent_id,enfant_id,prof_id,auteur,contenu,cree_le,requete)
-    SELECT l.parent_id,l.enfant_id,e.prof_id,?,?,?,? ${relation}
-    AND (SELECT COUNT(*) FROM maquette_echanges_pedagogiques WHERE ${owner}=? AND auteur=? AND cree_le>=?)<30
-    AND (SELECT COUNT(*) FROM maquette_echanges_pedagogiques WHERE parent_id=? AND enfant_id=? AND prof_id=?)<200
-    ON CONFLICT(parent_id,enfant_id,prof_id,auteur,requete) DO NOTHING`).bind(role,msg,ts,p.requete,...args,account,role,ts-86400,...args).run();
-  if(!created.meta.changes){
-   const old=await db.prepare(`SELECT 1 AS ok FROM maquette_echanges_pedagogiques WHERE parent_id=? AND enfant_id=? AND prof_id=? AND auteur=? AND requete=? AND EXISTS(SELECT 1 ${relation})`).bind(...args,role,p.requete,...args).first();
-   if(!old)return personaJson({erreur:"echanges-limite"},429);
-  }
- }
- const r=await db.prepare(`SELECT auteur,contenu,cree_le AS date FROM maquette_echanges_pedagogiques
-  WHERE parent_id=? AND enfant_id=? AND prof_id=? AND EXISTS(SELECT 1 ${relation}) ORDER BY id DESC LIMIT 40`).bind(...args,...args).all();
- return personaJson({messages:r.results.reverse()});
 }
 
 /* Catalogue de recette, partagé avec le Worker. Les plafonds ne sont pas des droits consommables. */
@@ -1176,32 +1195,17 @@ async function feThreadsHandle(request,db,key){
  const contacts=await feThreadContacts(db,actor,role);
  if(request.method==="GET")return personaJson({fils:contacts.map(({fil,contexte,titre,classe})=>({fil,contexte,titre,classe}))});
  const body=await lirePetitJson(request,6000).catch(()=>null);
- if(!body||typeof body.fil!=="string"||!/^([a-f0-9]{64})$/.test(body.fil)||!["lire","envoyer","partager"].includes(body.action)||Object.keys(body).length!==(body.action==="lire"?2:body.action==="partager"?3:4))return personaJson({erreur:"fil-invalide"},400);
+ if(!body||typeof body.fil!=="string"||!/^([a-f0-9]{64})$/.test(body.fil)||!["lire","partager"].includes(body.action)||Object.keys(body).length!==(body.action==="lire"?2:3))return personaJson({erreur:"fil-invalide"},400);
  const thread=contacts.find(r=>r.fil===body.fil);
  if(!thread)return personaJson({erreur:"fil-indisponible"},404);
  const args=[thread.contexte,thread.enfant_id,thread.professeur_id,actor,role];
  const now=Math.floor(Date.now()/1000);
  const cte="WITH thread(contexte,enfant_id,professeur_id) AS (VALUES(?,?,?)), actor(id,role) AS (VALUES(?,?)) ";
- if(body.action==="envoyer"){
-  const msg=typeof body.message==="string"?body.message.normalize("NFC").trim():"";
-  if(!msg||msg.length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f@]|https?:|www\.|(?:\d[ .-]*){7}/i.test(msg)||typeof body.requete!=="string"||!/^[a-f0-9-]{36}$/.test(body.requete))
-   return personaJson({erreur:"fil-message-invalide"},400);
-  const a=await db.prepare(cte+"INSERT INTO maquette_fils_fe_messages(contexte,enfant_id,professeur_id,auteur_id,role_auteur,message,cree_a,cle_requete) "+
-   "SELECT thread.contexte,thread.enfant_id,thread.professeur_id,actor.id,actor.role,?,?,? FROM thread CROSS JOIN actor WHERE "+feThreadGuard+
-   " AND (SELECT count(*) FROM maquette_fils_fe_messages m WHERE m.auteur_id=actor.id AND m.cree_a>?)<30"+
-   " AND (SELECT count(*) FROM maquette_fils_fe_messages m WHERE m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id AND m.cree_a>?)<200"+
-   " ON CONFLICT(contexte,enfant_id,professeur_id,auteur_id,cle_requete) DO NOTHING").bind(...args,msg,now,body.requete,now-86400,now-feThreadRecent).run();
-  if(!a.meta.changes){
-   const old=await db.prepare(cte+"SELECT 1 AS ok FROM thread CROSS JOIN actor JOIN maquette_fils_fe_messages m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id AND m.auteur_id=actor.id WHERE "+feThreadGuard+" AND m.cle_requete=?").bind(...args,body.requete).first();
-   if(!old)return personaJson({erreur:"fil-envoi-indisponible"},409);
-  }
- }
- const list=await db.prepare(cte+"SELECT m.role_auteur AS role,m.auteur_id=actor.id AS moi,m.message,m.cree_a AS date FROM thread CROSS JOIN actor JOIN maquette_fils_fe_messages m ON m.contexte=thread.contexte AND m.enfant_id=thread.enfant_id AND m.professeur_id=thread.professeur_id WHERE "+feThreadGuard+" AND m.cree_a>=? ORDER BY m.id DESC LIMIT 50").bind(...args,now-feThreadRecent).all();
  let ressources;
  try{ressources=await feThreadResources(db,cte,args,now,body);}
  catch{if(body.action==="partager")return personaJson({erreur:"fil-catalogue-indisponible"},503);ressources=[];}
  if(ressources instanceof Response)return ressources;
- return personaJson({fil:thread.fil,messages:(list.results||[]).reverse(),ressources});
+ return personaJson({fil:thread.fil,ressources});
 }
 
 /* One server-authorized read model for the stage class card. No writes or account identifiers. */

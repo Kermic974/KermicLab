@@ -47,24 +47,46 @@ globalThis.familySchoolBoard=(()=>{
    return '<p>Créneaux suggérés pour cette recette. Rien n’est ajouté à l’agenda sans action.</p>'+
     (steps.length?'<ol class="fs-items fs-timeline">'+steps.slice(0,page*8).map(v=>'<li><div><strong>'+esc(v.titre)+'</strong><p>'+esc([date(v.jour),v.minutes+" min",label[v.etat]].filter(Boolean).join(" · "))+'</p></div>'+(link(v.notions?.[0])?'<a class="secondary" href="'+link(v.notions[0])+'">Lire la notion</a>':"")+'</li>').join("")+'</ol>':'<p class="fs-empty">Aucune étape proposée.</p>')+more(steps.length);
   }
-  function guide(p){
+  function fmtCharge(min){
+  if(!Number.isSafeInteger(min)||min<0)return "—";
+  return min<60?min+" min":Math.floor(min/60)+" h"+(min%60?" "+String(min%60).padStart(2,"0"):"");
+ }
+ function chargeFuture(g,steps,max){
+  const has=g?.chargeConnue&&steps.length===7, n=has&&steps.reduce((s,x)=>s+x.seances,0);
+  const p=g?.previsionDemo, canDemo=Number.isSafeInteger(p?.seances)&&p.seances>0&&Number.isSafeInteger(p.minutes)&&p.minutes>0;
+  const label='<h5>Prochains 7 jours · charge déclarée</h5>';
+  const declaration=has&&n?'<ul class="fs-load-days">'+steps.map(x=>'<li><span>'+esc(date(x.date).split(" ").slice(0,2).join(" "))+'</span><meter min="0" max="'+max+'" value="'+x.minutes+'" aria-hidden="true"></meter><strong>'+esc(fmtCharge(x.minutes))+'</strong></li>').join("")+'</ul><p class="mini">Durées déclarées des séances prévues et non terminées.</p>':
+   has?'<p>Aucune séance prévue n’a été déclarée dans l’agenda. Cela ne veut pas dire que l’enfant est libre.</p>':'<p>La charge déclarée de l’enfant n’est pas renseignée. Choisis un créneau avec lui.</p>';
+  return label+declaration+(canDemo?'<p class="fs-charge-forecast"><strong>Prévision Démo (à part)</strong> · '+esc(fmtCharge(p.minutes))+' à la maison sur '+esc(p.seances)+' séances. Non déclarées, non réalisées.</p>':'');
+ }
+ function historiqueCharge(g){
+  const h=g?.historiqueCharge;
+  if(!Array.isArray(h?.semaines))return '<p>Les semaines précédentes n’ont pas pu être lues.</p>';
+  const rows=h.semaines.filter(w=>/^\d{4}-\d{2}-\d{2}$/.test(w?.debut||"")&&/^\d{4}-\d{2}-\d{2}$/.test(w?.fin||"")).slice(0,3);
+  const max=Math.max(60,...rows.map(w=>w.demo?.minutes||0));
+  const ok=r=>Number.isSafeInteger(r?.minutes)&&r.minutes>0&&Number.isSafeInteger(r.seances)&&r.seances>0;
+  return '<section class="fs-charge-history" aria-labelledby="titre-charge-history"><h5 id="titre-charge-history">Travail à la maison · semaines récentes</h5><p>Le temps saisi et le temps de démo sont distincts et ne s’additionnent pas.</p><ol>'+rows.map(w=>{
+   const range=date(w.debut).split(" ").slice(0,2).join(" ")+" – "+date(w.fin).split(" ").slice(0,2).join(" ");
+   return '<li><div class="fs-charge-week"><strong>'+esc(range)+'</strong><span>'+(w.encours?"Semaine en cours":"Semaine passée")+'</span></div><div class="fs-charge-readings"><p><b>Temps saisi</b><span>'+(ok(w.termine)?esc(fmtCharge(w.termine.minutes))+" · "+esc(w.termine.seances)+" séance"+(w.termine.seances>1?"s":""):"Non renseigné")+'</span></p><p><b>Réalisé · Démo</b><span>'+(ok(w.demo)?esc(fmtCharge(w.demo.minutes))+" · "+esc(w.demo.seances)+" séances":h.demoDisponible?"Non renseigné":"Indisponible")+'</span>'+(ok(w.demo)?'<meter value="'+w.demo.minutes+'" min="0" max="'+max+'" aria-hidden="true"></meter>':'')+'</p></div></li>';
+  }).join("")+'</ol><p class="mini">Les titres, heures exactes, notes et le journal privé de l’enfant ne sont pas affichés.</p></section>';
+ }
+
+ function guide(p){
    const g=p.guide, steps=lists(g?.jours).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(x.minutes)&&Number.isInteger(x.seances)).slice(0,7);
    const pending=lists(p.travaux).filter(x=>x.etat==="a-faire");
    const next=pending.find(x=>x.echeance&&x.echeance>=g?.jour)||pending[0];
    const notions=lists(p.notions), consolidate=notions.find(n=>n.etat==="a-consolider"&&link(n.id)), prepare=consolidate||notions.find(n=>n.etat==="en-cours"&&link(n.id));
    const review=lists(p.travaux).find(x=>x.etat==="remis"&&!x.relu&&x.origine==="famille");
-   const nearest=steps.find(x=>x.minutes<=30&&(!next?.echeance||x.date<=next.echeance));
+   const nearest=steps.find(x=>x.seances>0&&x.minutes>0&&x.minutes<=30&&(!next?.echeance||x.date<=next.echeance));
    const max=Math.max(60,...steps.map(x=>x.minutes));
    const nextCopy=next?"Commence par reformuler la consigne de « "+next.titre+" »"+(next.echeance?" (échéance : "+date(next.echeance)+")":"")+".":"Propose à l’enfant de choisir une notion et un objectif de séance.";
    const plan=root+"/agenda?"+new URLSearchParams({duree:"15",accompagnement:"coach",...(nearest?{date:nearest.date}:{})})+"#ag-form";
    const tile=(type,title,copy,actions)=>'<section><span class="fs-guide-icon">'+glyph(type)+'</span><h4>'+title+'</h4><p>'+esc(copy)+'</p><div class="fs-guide-actions">'+actions+'</div></section>';
-   return '<div class="fs-load"><h4>Charge déclarée · 7 prochains jours</h4>'+(g?.chargeConnue&&steps.length===7?
-      '<ul class="fs-load-days">'+steps.map(x=>'<li><span>'+esc(date(x.date).split(" ").slice(0,2).join(" "))+'</span><meter min="0" max="'+max+'" value="'+x.minutes+'" aria-hidden="true"></meter><strong>'+x.minutes+' min</strong></li>').join("")+'</ul><p>Durées des séances prévues et non terminées, hors créneaux suggérés. Les titres, heures et notes de l’enfant restent privés.</p>':
-      '<p>La charge de l’enfant n’est pas renseignée. Choisis un créneau avec lui plutôt que de présumer qu’il est libre.</p>')+'</div><div class="fs-guide">'+
+   return '<div class="fs-load"><h4>Charge de travail et repères des semaines passées</h4>'+chargeFuture(g,steps,max)+historiqueCharge(g)+'</div><div class="fs-guide">'+
     tile("travaux","En autonomie",nextCopy,(prepare?'<a class="secondary" href="'+link(prepare.id)+'">Ouvrir une notion à revoir</a>':'<button type="button" class="secondary" data-fs-tab="travaux">Voir les travaux</button>'))+
     tile("notions","Avec un professeur IA ou Lia",prepare?"Quand une méthode bloque, essaie d’abord une question ciblée sur « "+prepare.titre+" ». Le guide de la notion fonctionne sans IA.":"Pour une question de méthode, choisis une notion ou demande à Lia de proposer une approche.",
       (prepare?'<a class="secondary" href="'+link(prepare.id)+'#discussion-notion">Ouvrir le guide du professeur</a>':'<button type="button" class="secondary" data-fs-tab="notions">Choisir une notion</button>')+
-      '<a class="secondary" href="'+root+'/discuter?depuis=famille&amp;objectif=accompagner">Préparer une question à Lia</a>'+(p.contactEnfant?'<a class="secondary" data-family-prof-contact="'+esc(p.contactEnfant)+'" href="#famille-professeurs">Écrire au professeur rattaché</a>':""))+
+      '<a class="secondary" href="'+root+'/discuter?depuis=famille&amp;objectif=accompagner">Préparer une question à Lia</a>'+(p.contactEnfant?'<a class="secondary" data-family-prof-contact="'+esc(p.contactEnfant)+'" href="#famille-professeurs">Voir les professeurs rattachés</a>':""))+
     tile("programme","Avec un parent",review?"Relis « "+review.titre+" » avec l’enfant : demande-lui ce qu’il referait différemment.":
       nearest?"Le "+date(nearest.date)+" présente une charge déclarée plutôt légère. Propose un point de 15 minutes et vérifiez ensemble qu’il est disponible.":"Propose un point de 15 minutes pour identifier un blocage et convenir de la prochaine étape.",
       (review?'<a class="secondary" href="#famille-relecture">Relire une remise</a>':"")+'<a class="secondary" href="'+esc(plan)+'">Préparer un point dans mon agenda</a>')+

@@ -1,70 +1,86 @@
+/* Garde UX, non une garantie de sécurité : aucune sortie réseau ni persistance. */
+const KermicMessageGuard=(()=>{
+ const normalized=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+ const rules=[
+  {id:"menace",pattern:/\b(?:je (?:vais|veux) (?:te |t['’])(?:tuer|frapper|tabasser|crever|agresser)|je te (?:tue|tabasse)|tu vas (?:crever|mourir)|on va (?:te |t['’])(?:tuer|frapper|tabasser|agresser))\b/u,level:"bloque",note:"Cette formulation ressemble à une menace. Ne l’envoie pas. Si tu te sens en danger, parle à un adulte de confiance."},
+  {id:"coordonnees",pattern:/(?:\b[\w.%+-]+@[\w.-]+\.[a-z]{2,}\b|\b(?:\+262[ .-]*|0)(?:[0-9][ .-]*){9,10}\b)/u,level:"bloque",note:"Ce brouillon semble contenir une adresse e-mail ou un numéro. Retire les coordonnées personnelles avant de continuer."},
+  {id:"attaque",pattern:/\b(?:(?:t['’]es|tu es|vous etes) (?:vraiment |trop |qu['’])?(?:un |une )?(?:idiot[e]?|debile|imbecile|abruti[e]?|nul(?:le)?)|va te faire foutre|ferme ta gueule)\b/u,level:"a-revoir",note:"Cette phrase peut être reçue comme une attaque personnelle. Décris plutôt ce qui s’est passé et ce dont tu as besoin."}
+ ];
+ function examine(draft){
+  if(typeof draft!=="string"||!draft.trim())return {niveau:"vide",conseil:"Écris un brouillon avant de le vérifier."};
+  if(draft.length>500)return {niveau:"bloque",code:"longueur",conseil:"Raccourcis ton brouillon à 500 caractères maximum."};
+  const text=normalized(draft),found=rules.find(rule=>rule.pattern.test(text));
+  return found?{niveau:found.level,code:found.id,conseil:found.note}:{niveau:"ok",conseil:"Aucune alerte repérée par ce contrôle. Relis quand même ton message avant de l’envoyer."};
+ }
+ return Object.freeze({examine});
+})();
+if(typeof module!=="undefined")module.exports=KermicMessageGuard;
+
+function kermicModerationPreview(make){
+ const box=make("details","");box.className="fa-moderation";
+ const label=make("label","Brouillon de test");
+ const field=make("textarea","");field.rows=3;field.maxLength=500;field.autocomplete="off";
+ label.append(field);
+ const button=make("button","Vérifier mon brouillon");button.type="button";button.className="secondary";
+ const result=make("p","");result.setAttribute("role","status");
+ const clear=()=>{result.textContent="";delete result.dataset.niveau;};
+ field.addEventListener("input",clear);
+ box.addEventListener("toggle",()=>{if(!box.open){field.value="";clear();}});
+ button.addEventListener("click",()=>{
+  const verdict=KermicMessageGuard.examine(field.value);
+  result.dataset.niveau=verdict.niveau;result.textContent=verdict.conseil;
+ });
+ box.append(make("summary","Essayer la modération locale · Démo"),
+  make("p","Rien n’est envoyé ni enregistré. Cet aperçu ne détecte pas toutes les situations. En cas de problème, parle à un adulte de confiance."),label,button,result);
+ return box;
+}
+
 globalThis.familyTeacherChat=(()=>{
- "use strict";
- const api="/maquette/famille-echanges";
- function mount(host,request,{simulation=false}={}){
+ const api="/maquette/famille-echanges",route="/maquette-parcours/discuter?depuis=famille&conversation=professeurs";
+ const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+ const ref=c=>[c.enfant,c.prof].map(encodeURIComponent).join(".");
+ function mount(host,request){
   if(!host||host.querySelector("#famille-professeurs"))return;
-  const node=document.createElement("section");node.id="famille-professeurs";node.className="card fs-board fs-chat";node.tabIndex=-1;
-  node.innerHTML='<h2>Échanger avec un professeur rattaché</h2><p>Messagerie de recette entre comptes Parent et Professeur. Ce fil n’est pas lu par Lia et ne déclenche aucun appel IA. N’y saisis que des informations fictives.</p><div data-chat-content><p role="status">Chargement des interlocuteurs…</p></div>';
-  if(document.body.dataset.module==="enseigner")host.prepend(node);else {
-   const school=host.querySelector("#scolarite");if(school)school.after(node);else host.append(node);
+  const detail=new URLSearchParams(location.search).get("conversation")==="professeurs";
+  const selected=new URLSearchParams(location.hash.slice(1)).get("contact");
+  const box=make("section","");box.id="famille-professeurs";box.className="card fs-board fs-chat";box.tabIndex=-1;
+  const status=make("p","Chargement des rattachements…");status.setAttribute("role","status");
+  box.append(make("h2","Professeurs rattachés"),make("p","Retrouve les professeurs humains autorisés. La messagerie privée n’est pas disponible dans cette vue."),status);
+  if(document.body.dataset.module==="enseigner")host.prepend(box);else {
+   const school=host.querySelector("#scolarite");if(school)school.after(box);else host.append(box);
   }
-  const main=node.querySelector("[data-chat-content]");
-  let contacts=[],index=0,role,busy=false,pending,epoch=0;
-  const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
-  const contactSelect=()=>main.querySelector("select");
-  const selection=()=>contacts[index]||null;
-  const setup=async()=>{
+  void (async()=>{
    try{
-    const r=await request(api);
-    contacts=Array.isArray(r?.contacts)?r.contacts:[];role=r.role;
-    if(!contacts.length){main.replaceChildren(make("p","Aucun interlocuteur rattaché et autorisé."));return;}
-    const field=make("label",role==="parent"?"Enfant et professeur":"Élève rattaché"), select=document.createElement("select");
-    contacts.forEach((c,i)=>select.append(Object.assign(make("option",role==="parent"?c.prenom+" · "+c.nomProf:c.prenom+" · Parent"),{value:i})));
-    field.append(select);
-    main.innerHTML='<div class="fs-chat-read"><button type="button" class="secondary" data-chat-refresh>Actualiser la discussion</button></div><p role="status" data-chat-status></p><ol class="fs-items" aria-label="Messages"></ol><form><label>Ton message<textarea maxlength="500" required rows="3" placeholder="Ex. Quel premier exercice conseillez-vous pour reprendre la notion ?"></textarea></label><button class="primary" type="submit">Envoyer le message</button></form>';
-    main.querySelector(".fs-chat-read").prepend(field);
-    void load();
-   }catch{main.replaceChildren(make("p","La messagerie n’est pas disponible pour ce compte."));}
-  };
-  async function load(message=null){
-   main.querySelector('[data-fd-simulation]')?.remove();
-   const c=selection(), n=++epoch;if(!c)return;
-   const status=main.querySelector("[data-chat-status]"), form=main.querySelector("form"), send=form.querySelector("button");
-   status.textContent=message!==null?"Envoi…":"Lecture du fil…";
-   const old=main.querySelector("ol");if(message===null)old.replaceChildren();
-   busy=true;contactSelect().disabled=send.disabled=true;
-   try{
-    if(message!==null&&(!pending||pending.contact!==index||pending.message!==message))pending={contact:index,message,requete:crypto.randomUUID()};
-    const out=await request(api,"POST",{enfant:c.enfant,prof:c.prof,...(message!==null?{message,requete:pending.requete}:{})});
-    if(n!==epoch)return;
-    if(!Array.isArray(out?.messages))throw Error();
-    if(simulation&&role==='parent'&&c.prenom==='Éloi'&&c.nomProf==='Julien Virelande'){
-     const scene=make('details','');scene.dataset.fdSimulation='';scene.className='ft-story';scene.open=out.messages.length===0;
-     const summary=make('summary','Conversation simulée · Nadia et Julien'),info=make('p','Scène fictive, distincte du fil enregistré ci-dessous. Aucun message envoyé.'),list=make('ol','');
-     for(const [qui,texte] of [["Nadia · 6 décembre","Bonjour Julien. Éloi a terminé ses deux exercices sur les fractions et je les ai relus. Il trouve le bon résultat, mais il récite surtout les étapes. Que puis-je lui demander pour vérifier qu’il a compris ?"],["Julien · 6 décembre","Demandez-lui de représenter trois quarts, puis de montrer pourquoi c’est aussi six huitièmes. Le dessin compte plus que la rapidité."],["Nadia · 6 décembre","On essaiera avec des bandes de papier pour le travail du 15. Pour le défi de cuisine du 29, on gardera le même dessin si ça l’aide."],["Julien · 6 décembre","Bonne idée. Avant le défi, demandez-lui de comparer des parts de même taille. S’il bloque, laissez-lui un temps de recherche. Pour le 16, on fera la même chose avec les diviseurs : expliquer un exemple plutôt que réciter une règle."]]){const li=make('li','');li.append(make('strong',qui),make('p',texte));list.append(li);}
-     scene.append(summary,info,list);old.before(scene);
+    const response=await request(api);
+    const contacts=Array.isArray(response?.contacts)?response.contacts:[];
+    if(!contacts.length){status.textContent="Aucun rattachement autorisé pour ce compte.";return;}
+    const buckets=new Map();
+    for(const c of contacts){
+     const rows=buckets.get(c.enfant)||[];
+     if(!rows.some(x=>x.prof===c.prof))rows.push(c);
+     buckets.set(c.enfant,rows);
     }
-    old.replaceChildren(...out.messages.map(row=>{
-     const li=document.createElement("li"), item=document.createElement("div");
-     item.append(make("strong",row.auteur===role?"Moi":row.auteur==="parent"?"Parent":"Professeur"),make("p",row.contenu));
-     li.append(item);return li;
-    }));
-    status.textContent=message!==null?"Message envoyé.":out.messages.length?"Discussion à jour.":"Aucun message dans ce fil.";
-    if(message!==null){form.querySelector("textarea").value="";pending=null;}
-   }catch(err){
-    status.textContent=err?.code==="echanges-message-invalide"?"Enlève les liens ou coordonnées et vérifie que le message ne dépasse pas 500 caractères.":err?.status===429?"Ce fil ou le quota de messages a atteint sa limite.":"Le fil n’a pas pu être confirmé. Le brouillon n’a pas été effacé.";
-   }finally{if(n===epoch){busy=false;contactSelect().disabled=send.disabled=false;}}
-  }
-  main.addEventListener("change",e=>{if(e.target.tagName!=="SELECT"||busy)return;index=Number(e.target.value);main.querySelector("textarea").value="";pending=null;void load();});
-  main.addEventListener("submit",e=>{e.preventDefault();const text=e.target.querySelector("textarea")?.value.trim();if(!busy&&text)void load(text);});
-  main.addEventListener("click",e=>{if(e.target.matches("[data-chat-refresh]")&&!busy)void load();});
-  host.addEventListener("click",e=>{
-   const a=e.target.closest("[data-family-prof-contact]"), select=contactSelect();if(!a||!select||busy)return;
-   const j=contacts.findIndex(c=>c.enfant===a.dataset.familyProfContact);
-   if(j<0)return;
-   select.value=String(j);select.dispatchEvent(new Event("change",{bubbles:true}));node.focus({preventScroll:true});
-  });
-  void setup();
+    const grid=make("div","");grid.className="fa-directory";
+    for(const rows of buckets.values()){
+     const section=make("section",""),list=make("ul","");
+     section.append(make("h3",rows[0].prenom),list);
+     for(const c of rows){
+      const li=make("li",""),name=response.role==="parent"?c.nomProf:"Lien scolaire";
+      const current=detail&&ref(c)===selected;
+      if(!detail&&response.role==="parent"){
+       const link=make("a",name);link.href=route+"#contact="+ref(c);li.append(link);
+      }else li.append(make("strong",name));
+      if(c.classe)li.append(make("span",c.classe));
+      if(current){li.dataset.selected="true";li.tabIndex=-1;queueMicrotask(()=>li.focus());}
+      list.append(li);
+     }
+     grid.append(section);
+    }
+    status.textContent=contacts.length===1?"1 rattachement autorisé.":contacts.length+" rattachements autorisés.";
+    box.append(grid);
+    if(detail&&selected&&contacts.some(c=>ref(c)===selected)){box.append(kermicModerationPreview(make)); const signaler=make("a","Signaler un comportement");signaler.className="secondary";signaler.href="#signaler";box.append(signaler);}
+   }catch{status.textContent="Impossible de charger les rattachements pour le moment.";}
+  })();
  }
  return Object.freeze({mount});
 })();

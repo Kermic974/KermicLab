@@ -1252,13 +1252,12 @@ async function mountFEThreads(out,{id,request}){
  const box=document.createElement("section");
  box.className="module-card fe-threads";box.dataset.feThreads="";
  box.setAttribute("aria-label","Discussions partagées");
- box.innerHTML='<h2>Discussions partagées</h2><p>Fils de recette enregistrés sur le Worker. En classe, chaque fil relie un professeur à un élève. Sans Lia ni recherche Web. Saisis uniquement des textes fictifs.</p><p class="fe-threads-status" role="status">Recherche des fils autorisés…</p><div class="fe-threads-body"></div>';
+ box.innerHTML='<h2>Discussions partagées</h2><p>Retrouve les liens internes de tes espaces autorisés. La messagerie privée n’est pas disponible dans cette vue.</p><p class="fe-threads-status" role="status">Recherche des fils autorisés…</p><div class="fe-threads-body"></div>';
  out.before(box);
  const status=box.querySelector(".fe-threads-status"),root=box.querySelector(".fe-threads-body");
  const elm=(tag,text)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;return a;};
- const saved=new Map();
  let locked=false, current="", revision=0, contacts=[];
- const error=()=>{status.textContent="Impossible de charger ou d’envoyer. Vérifie ton accès, puis actualise le fil.";};
+ const error=()=>{status.textContent="Impossible de charger les ressources. Vérifie ton accès, puis actualise.";};
  try{const response=await request("/maquette/fils-recette"); contacts=Array.isArray(response?.fils)?response.fils:[];}catch{return error();}
  status.textContent="";
  if(!contacts.length){status.textContent="Aucun fil partagé dans l’espace actif.";return;}
@@ -1274,36 +1273,23 @@ async function mountFEThreads(out,{id,request}){
  const lbl=elm("label","Fil partagé");lbl.htmlFor=picker.id;
  const refresh=elm("button","Actualiser le fil");refresh.type="button";refresh.disabled=true;
  const heading=elm("h3");heading.hidden=true;
- const messages=elm("ol");messages.hidden=true;messages.setAttribute("aria-label","Messages partagés");
- const form=elm("form");form.hidden=true;
- const field=elm("textarea");field.id="fe-thread-msg";field.required=true;field.maxLength=500;field.rows=3;
- const messageLabel=elm("label","Message fictif");messageLabel.htmlFor=field.id;
- const send=elm("button","Envoyer dans ce fil");send.type="submit";
- form.append(messageLabel,field,send);
  const head=elm("div");head.className="fe-threads-controls";head.append(lbl,picker,refresh);
  const resources=createFEThreadResources({elm,status,request,busy:()=>locked,visible:()=>current,deliver:result=>render(result)});
- root.append(head,heading,messages,form,resources.panel);
+ root.append(head,heading,resources.panel);
  const requestThread=(fil,action,extra={})=>request("/maquette/fils-recette","POST",{fil,action,...extra});
  function render(result){
-  messages.replaceChildren();
-  const parties={parent:"Parent",professeur:"Professeur",eleve:"Élève"};
-  for(const m of result.messages||[]){
-   const li=elm("li"), who=elm("strong",(m.moi?"Moi · ":"")+(parties[m.role]||"Participant")),msg=elm("p",m.message);
-   li.append(who,msg);messages.append(li);
-  }
-  status.textContent=messages.children.length?messages.children.length+" message(s) dans ce fil.":"Aucun message. Écris le premier pour commencer.";
+  status.textContent="";
   resources.display(result);
  }
  async function load(){
   const rev=++revision, fil=current;
   resources.hide();
-  messages.replaceChildren();
-  if(!fil){form.hidden=heading.hidden=messages.hidden=true;refresh.disabled=true;return;}
-  refresh.disabled=false;form.hidden=true;heading.hidden=false;messages.hidden=false;
+  if(!fil){heading.hidden=true;refresh.disabled=true;return;}
+  refresh.disabled=false;heading.hidden=false;
   const f=contacts.find(x=>x.fil===fil);
   heading.textContent=labels[f.contexte]+" · "+f.titre+(f.classe?" · "+f.classe:"");
   status.textContent="Lecture du fil…";
-  try{const result=await requestThread(fil,"lire");if(rev!==revision)return;render(result);form.hidden=false;field.value=saved.get(fil)?.msg||"";}
+  try{const result=await requestThread(fil,"lire");if(rev!==revision)return;render(result);}
   catch{if(rev===revision)error();}
  }
  picker.addEventListener("change",()=>{current=picker.value;load();});
@@ -1312,24 +1298,9 @@ async function mountFEThreads(out,{id,request}){
  if(target&&contacts.some(f=>f.contexte==="classe"&&f.fil===target)){
   current=picker.value=target;
   await load();
-  if(current===target&&!form.hidden){
-   if(!field.value){field.value="Bonjour, j’ai une question sur [le cours ou le devoir]. J’ai essayé [ma démarche] et je bloque à [l’étape]. Pourriez-vous m’indiquer comment continuer ?";field.setAttribute("data-suivi-template",field.value);}
-   field.focus();
-  }
  }
  refresh.addEventListener("click",load);
- form.addEventListener("submit",async ev=>{
-  ev.preventDefault();if(!current||locked)return;
-  const fil=current, msg=field.value.trim(), prev=saved.get(fil);
-  if(!msg)return;
-  if(msg===field.getAttribute("data-suivi-template")){status.textContent="Remplace les exemples entre crochets par ta question avant d’envoyer.";return;}
-  const requete=prev?.msg===msg?prev.requete:crypto.randomUUID();
-  saved.set(fil,{msg,requete});locked=true;picker.disabled=refresh.disabled=send.disabled=field.disabled=true;
-  status.textContent="Envoi…";
-  try{const response=await requestThread(fil,"envoyer",{message:msg,requete});saved.delete(fil);field.value="";render(response);}
-  catch(e){if(e?.status===400)status.textContent="Utilise un texte fictif sans coordonnées ni lien, de 500 caractères au plus.";else error();}
-  finally{locked=false;picker.disabled=refresh.disabled=send.disabled=field.disabled=false;}
- });
+
 }
 
 
@@ -1518,3 +1489,85 @@ function agendaPrivateTracker(request,view,who){
   async done(duree){if(!state)return null;return post({action:"seance-faite",id:crypto.randomUUID(),generation:state.generation,zone:"agenda",duree});}};
 }
 
+
+/* Recette UI uniquement. Pas de transmission ni de stockage de contenu. */
+const KermicSignalement=(()=>{
+ const motifs=Object.freeze({
+  harcelement:"Harcèlement ou insultes", menace:"Menace ou intimidation",
+  discrimination:"Discrimination", donnees:"Partage de données personnelles",
+  autre:"Autre comportement préoccupant"
+ });
+ function preparer(x){
+  if(!Object.hasOwn(motifs,x?.motif??""))return {erreur:"Choisis un motif pour continuer."};
+  const description=typeof x.description==="string"?x.description.trim():"";
+  const extrait=x.inclure&&typeof x.extrait==="string"?x.extrait.trim():"";
+  if(description.length>500||extrait.length>1500)return {erreur:"Raccourcis le texte avant de continuer."};
+  if(x.inclure&&!extrait)return {erreur:"Ajoute l’extrait choisi, ou décoche son partage."};
+  if((description||extrait)&&x.consentement!==true)return {erreur:"Confirme la lecture par un modérateur humain habilité pour continuer."};
+  return {motif:motifs[x.motif],description,extrait};
+ }
+ function ui(){
+  if(!["discuter","compte"].includes(document.body.dataset.module??document.body.dataset.view))return;
+  const host=document.getElementById("contenu-module")||document.querySelector("main");
+  if(!host||document.getElementById("signaler"))return;
+  const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
+  const node=el("section");node.id="signaler";node.className="card fs-board k-report";node.setAttribute("aria-labelledby","k-report-title");
+  const title=el("h2","Signaler un comportement");title.id="k-report-title";
+  const intro=el("p","Recette locale. Aucun dossier n’est transmis : la revue humaine de préproduction n’est pas encore raccordée.");
+  const pane=el("details"), sum=el("summary","Préparer un signalement");
+  const form=el("form");form.noValidate=true;
+  const wrap=(text,field)=>{const l=el("label",text);l.append(field);return l;};
+  const select=el("select");select.append(Object.assign(el("option","Choisir un motif"),{value:""}));
+  for(const [k,v] of Object.entries(motifs))select.append(Object.assign(el("option",v),{value:k}));
+  const context=el("textarea");context.rows=3;context.maxLength=500;context.autocomplete="off";
+  const include=el("input");include.type="checkbox";
+  const excerpt=el("textarea");excerpt.rows=3;excerpt.maxLength=1500;excerpt.autocomplete="off";
+  const excerptField=wrap("Extrait choisi · masque les informations non nécessaires",excerpt);excerptField.hidden=true;excerpt.disabled=true;
+  const consent=el("input");consent.type="checkbox";
+  const consentField=wrap(" J’accepte que le modérateur humain habilité lise en clair la description et l’extrait que j’ai choisis. Le reste de l’échange n’est pas partagé.",consent);
+  consentField.className="k-report-choice";consentField.prepend(consent);
+  const includeField=wrap(" Ajouter un extrait de l’échange (facultatif)",include);includeField.className="k-report-choice";includeField.prepend(include);
+  const show=el("button","Vérifier ce que je partagerais");show.type="submit";show.className="primary";
+  const feedback=el("p");feedback.setAttribute("role","status");
+  const preview=el("section");preview.hidden=true;preview.tabIndex=-1;preview.setAttribute("aria-label","Aperçu du signalement");
+  const clear=()=>{preview.replaceChildren();preview.hidden=true;feedback.textContent="";};
+  const reset=()=>{form.reset();excerptField.hidden=true;excerpt.disabled=true;clear();};
+  for(const field of [select,context,excerpt])field.addEventListener("input",()=>{consent.checked=false;clear();});
+  include.addEventListener("change",()=>{excerptField.hidden=!include.checked;excerpt.disabled=!include.checked;if(!include.checked)excerpt.value="";consent.checked=false;clear();});
+  consent.addEventListener("change",()=>{feedback.textContent="";});
+  pane.addEventListener("toggle",()=>{if(!pane.open)reset();});
+  form.addEventListener("submit",e=>{
+   e.preventDefault();clear();consent.checked=false;
+   const entry={motif:select.value,description:context.value,inclure:include.checked,extrait:excerpt.value};
+   const r=preparer({...entry,consentement:true});
+   if(r.erreur){feedback.textContent=r.erreur;return;}
+   preview.hidden=false;
+   preview.append(el("h3","Aperçu · rien n’a été envoyé"),el("p","Motif : "+r.motif));
+   if(r.description)preview.append(el("h4","Description"),el("p",r.description));
+   if(r.extrait)preview.append(el("h4","Seul extrait partagé"),el("p",r.extrait));
+   if(!r.description&&!r.extrait)preview.append(el("p","Aucun texte de l’échange n’est joint."));
+   else preview.append(consentField);
+   const confirm=el("button","Simuler la confirmation");confirm.type="button";confirm.className="primary";
+   const outcome=el("p");outcome.setAttribute("role","status");
+   consent.onchange=()=>{outcome.textContent="";};
+   confirm.addEventListener("click",()=>{
+    const verified=preparer({...entry,consentement:consent.checked});
+    outcome.textContent=verified.erreur||"Consentement vérifié pour la simulation. Aucun signalement transmis.";
+   });
+   preview.append(confirm,outcome);
+   preview.append(el("p","L’envoi réel reste indisponible tant qu’un espace de revue humaine habilité n’est pas raccordé."));
+   const discard=el("button","Effacer le brouillon");discard.type="button";discard.className="secondary";
+   discard.addEventListener("click",()=>{reset();select.focus();});
+   preview.append(discard);preview.focus();
+  });
+  form.append(wrap("Motif",select),wrap("Décris ce qui s’est passé (facultatif)",context),includeField,excerptField,show,feedback);
+  pane.append(sum,form,preview);node.append(title,intro,pane);host.append(node);
+  function open(){if(location.hash==="#signaler"){pane.open=true;node.scrollIntoView({block:"start"});}}
+  addEventListener("hashchange",open);open();
+ }
+ return Object.freeze({ui,preparer});
+})();
+if(typeof window!=="undefined"){
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",KermicSignalement.ui,{once:true});else KermicSignalement.ui();
+}
+if(typeof module!=="undefined")module.exports=KermicSignalement;
