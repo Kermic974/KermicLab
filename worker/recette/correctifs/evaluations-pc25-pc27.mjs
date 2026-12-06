@@ -84,7 +84,8 @@ function remplacerBloc(texte, debut, fin, nouveau, nom) {
 
 export function corrigerScript(js) {
   if (js.includes("const nomsNotions=") || js.includes("const bankFamille=")) throw new Error("script déjà corrigé");
-  let s = remplacerUneFois(js, " const kinds=", BANQUE_FAMILLE + " const kinds=", "banque familiale");
+  // Ancre en début de ligne : la page Mon compte déclare aussi un « kinds » (établissements), indenté de deux espaces.
+  let s = remplacerUneFois(js, "\n const kinds=", "\n" + BANQUE_FAMILLE + " const kinds=", "banque familiale");
   s = remplacerBloc(s, " const supported=a=>{", " const family=globalThis.familyDashboard;", SUPPORTED, "supported");
   s = remplacerUneFois(s, "questions:supported(a)", "questions:supported(a,origine)", "appel de supported");
   s = remplacerUneFois(s, " function overview(x){", SUITE + " function overview(x){", "fonction suite");
