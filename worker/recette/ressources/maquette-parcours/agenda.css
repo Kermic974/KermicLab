@@ -293,3 +293,5 @@ body[data-module=agenda] .ag-hero-actions .ag-cta-light{color:#fff}
  .ag-event-time{padding-block:.15rem}
  .ag-date-tools{inline-size:100%}
 }
+
+.ag-account-tag{margin:.45rem 0 .75rem;color:#405675;font-size:.88rem}.ag-account-tag .ag-demo-chip{margin-inline-end:.28rem}

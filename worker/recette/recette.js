@@ -1542,6 +1542,12 @@ async function overlayJournal(request,db,account,settingsOnly=false){
  await db.prepare("DELETE FROM maquette_recette_agenda_journal WHERE compte_id=? AND fin<?").bind(account,cutoff).run();
  return reply({enregistre:!!saved});
 }
+async function relirePrevisionsEloi(db,account,type,classe=null){
+ const elo="e378f0b4-9681-4808-aabf-bd0e9d7b73ce", maths="5544553d-f992-481a-a2e9-ffdc50becb15";
+ if(account!==elo||type!=="famille"&&(type!=="ecole"||classe!==maths))return [];
+ const q=await db.prepare("SELECT document FROM maquette_recette_agenda_previsions WHERE compte_id=? AND origine='demo-amorcage' AND categorie=? AND classe_id IS ? ORDER BY jour,heure,id LIMIT 180").bind(account,type,classe).all();
+ return (q.results||[]).map(r=>JSON.parse(r.document));
+}
 async function overlaySchool(env,key){
  const reply=(value,status=200)=>Response.json(value,{status,headers:{...EE,"cache-control":"private, no-store"}});
  const account=personas[key].id,teacher=mixProfRole(key)&&!mixParentRole(key);
@@ -1560,7 +1566,15 @@ async function overlaySchool(env,key){
    return buildPlanningClasses({rows:full,catalogue,calendar:CALENDRIER_REUNION_2026_2027,schoolDays:classPlanningSchoolDays,support:curriculumSupport}).classes
     .filter(c=>allowed.has(c.id)).map(c=>({id:c.id,nom:c.nom,matiere:c.matiereLibelle,events:c.events.map(e=>({id:e.id,date:e.date,heure:e.heure,duree:e.duree,titre:e.titre,type:e.type,notion:e.notions?.[0]?.id||""}))}));
   }));
-  return reply({classes:all.flat()});
+  const plans=all.flat();
+  if(key==="enfant-foyer-elo"){
+   const selected=plans.find(x=>x.id==="5544553d-f992-481a-a2e9-ffdc50becb15");
+   if(selected){
+    const events=await relirePrevisionsEloi(env.DB,account,"ecole",selected.id);
+    if(events.length)selected.events=events;
+   }
+  }
+  return reply({classes:plans});
  }catch{return reply({erreur:"planning-classes-indisponible"},503);}
 }
 async function overlayCatalogue(){
@@ -1760,7 +1774,7 @@ async function overlayEloiDemo(env,key){
   const local=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const fin=local<"2026-12-06"?local:"2026-12-06";
   const scenario={debut:"2026-08-18",fin,events:await relireHistoriqueRecette(env.DB,known[child],fin)};
-  const parentWork=planningsFamilleDemo({scenario,days:classPlanningSchoolDays,calendar:CALENDRIER_REUNION_2026_2027}).filter(e=>e.actors.includes(who));
+  const parentWork=(await relirePrevisionsEloi(env.DB,known[child],"famille")).filter(e=>e.actors.includes(who));
   const events=scenario.events.filter(e=>e.actors.includes(who));
   const stats=Object.fromEntries(["ecole","personnel","famille"].map(layer=>{const entries=events.filter(e=>e.group===layer);return [layer,{n:entries.length,minutes:entries.reduce((a,e)=>a+e.duration,0)}];}));
   return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,parentWork,last:events.at(-1)?.day});
