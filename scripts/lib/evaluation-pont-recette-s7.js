@@ -41,11 +41,18 @@ function lireLiaisons(page, contenu, liaisons, validerDefinition) {
 
 /** Pont local de recette. Les liaisons sont préparées hors du navigateur, puis résolues dans la page exacte. */
 export function creerPontRecetteGabarit({ page, versionPage, contenu, liaisons, validerDefinition, validerJournal, jour,
-  creerId = type => type + "." + crypto.randomUUID().replaceAll("-", "") }) {
+  creerId }) {
   exiger(page && versionPage && page.id === versionPage.id && page.version === versionPage.version && page.langue === versionPage.langue,
     "page, version ou langue différente de la recette.");
-  exiger(jourValide(jour) && [validerDefinition, validerJournal, creerId].every(f => typeof f === "function"), "jour et validateurs requis.");
+  exiger(typeof validerDefinition === "function", "validateur de définition requis.");
   const index = lireLiaisons(page, structuredClone(contenu), structuredClone(liaisons), validerDefinition);
+  return creerPontRecette({ index, jour, validerJournal, creerId });
+}
+
+/** Journal de recette en mémoire. L'adaptateur doit valider ses liaisons avant de les fournir. */
+export function creerPontRecette({ index, jour, validerJournal,
+  creerId = type => type + "." + crypto.randomUUID().replaceAll("-", "") }) {
+  exiger(jourValide(jour) && [validerJournal, creerId].every(f => typeof f === "function"), "jour, validateur et identités requis.");
   const journals = new Map();
   const contexteDe = ({ definition, experience, prepare }) => ({
     validateJournal: validerJournal,

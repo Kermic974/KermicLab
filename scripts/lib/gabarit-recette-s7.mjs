@@ -62,16 +62,10 @@ async function validerDansNavigateur() {
   return `const auxiliaires = { ${fonctions.join(",\n")} };\nconst require = nom => auxiliaires[nom];\n${code}`;
 }
 
-let scriptPont;
-async function preparerScriptPont() {
+export async function compilerPontRecetteS7(entree) {
   const validateurs = await validerDansNavigateur();
   const { outputFiles } = await build({
-    stdin: { resolveDir: fileURLToPath(racine), contents: `
-import { creerPontRecetteGabarit } from "./scripts/lib/evaluation-pont-recette-s7.js";
-${validateurs}
-const lire = id => JSON.parse(document.getElementById(id).textContent);
-window.recetteS7 = creerPontRecetteGabarit({ ...lire("kermiclab-recette-s7"), page: lire("kermiclab-meta"),
-  contenu: lire("kermiclab-contenu"), validerDefinition, validerJournal });` },
+    stdin: { resolveDir: fileURLToPath(racine), contents: `${validateurs}\n${entree}` },
     bundle: true, format: "iife", platform: "browser", target: "es2022", legalComments: "none", write: false
   });
   assert.equal(outputFiles.length, 1);
@@ -80,11 +74,17 @@ window.recetteS7 = creerPontRecetteGabarit({ ...lire("kermiclab-recette-s7"), pa
   return code;
 }
 
-function insererUneFois(html, marqueur, remplacement) {
+export function insererUneFois(html, marqueur, remplacement) {
   assert.equal(html.split(marqueur).length, 2, "point unique de raccordement au moteur V0");
   return html.replace(marqueur, () => remplacement);
 }
 
+export async function assemblerRecetteS7(html, parametres, script) {
+  return appliquerCsp(insererUneFois(html, "</body>", `<script type="application/json" id="kermiclab-recette-s7">${jsonDansScript(parametres)}</script>
+<script id="kermiclab-pont-s7">${await script}</script></body>`));
+}
+
+let scriptPont;
 export async function genererPageRecetteS7(origine, { fiche, contenu, liaisons }, jour = fiche.date) {
   const html = await genererPage({ fiche, contenu });
   assert.doesNotMatch(html, /recetteS7|evaluation-recette/);
@@ -98,10 +98,12 @@ export async function genererPageRecetteS7(origine, { fiche, contenu, liaisons }
   ];
   for (const [marqueur, raccord] of points) recette = insererUneFois(recette, marqueur, `${raccord}\n        ${marqueur}`);
   const parametres = { versionPage: { ...reference(fiche), langue: "fr" }, liaisons, jour };
-  scriptPont ??= preparerScriptPont();
-  recette = insererUneFois(recette, "</body>", `<script type="application/json" id="kermiclab-recette-s7">${jsonDansScript(parametres)}</script>
-<script id="kermiclab-pont-s7">${await scriptPont}</script></body>`);
-  return { recette: appliquerCsp(recette), publicV0, liaisons };
+  scriptPont ??= compilerPontRecetteS7(`
+import { creerPontRecetteGabarit } from "./scripts/lib/evaluation-pont-recette-s7.js";
+const lire = id => JSON.parse(document.getElementById(id).textContent);
+window.recetteS7 = creerPontRecetteGabarit({ ...lire("kermiclab-recette-s7"), page: lire("kermiclab-meta"),
+  contenu: lire("kermiclab-contenu"), validerDefinition, validerJournal });`);
+  return { recette: await assemblerRecetteS7(recette, parametres, scriptPont), publicV0, liaisons };
 }
 
 export async function preparerRecetteFicheS7(origine, slug) {
