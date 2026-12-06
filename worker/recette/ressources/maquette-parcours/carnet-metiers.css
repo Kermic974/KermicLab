@@ -36,3 +36,5 @@ main.wrap nav.personal-next a{white-space:normal;width:100%;min-width:0}
 .career-position-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.34rem .6rem;padding-left:1.55rem}
 .career-position-list li{padding:.37rem .42rem;border-bottom:1px solid #e0e9f4;min-width:0}
 .career-position-list span{display:block;color:#42617b;font-size:.81rem}
+
+.career-demo-traces{background:#edf4ff;border:1px solid #d5e4fa;border-radius:10px;padding:.65rem .8rem;font-size:.88rem;color:#243f69}.career-traces-marks div{min-width:0}.career-traces-marks dd{display:grid;gap:.22rem}.career-traces-marks dd strong{font-size:clamp(1.3rem,3vw,2rem);line-height:1.04}.career-traces-marks dd span{font-size:.77rem;font-weight:600;overflow-wrap:anywhere}

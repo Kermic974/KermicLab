@@ -44,7 +44,7 @@ const klCareerPath=(()=>{
  function clean(entries){
   return Array.isArray(entries)?entries.slice(0,40).filter(x=>job(x?.id)).map(x=>{
    const linked=new Set(ids(x.id)), filter=v=>Array.isArray(v)?[...new Set(v.filter(n=>linked.has(n)))].slice(0,300):[];
-   return {id:x.id,notion:linked.has(x.notion)?x.notion:"",seen:filter(x.seen),practiced:filter(x.practiced)};
+   return {id:x.id,notion:linked.has(x.notion)?x.notion:"",seen:filter(x.seen),practiced:filter(x.practiced),historiqueDemo:x.historiqueDemo===true};
   }):[];
  }
  const api="/maquette/carnet-metiers";
@@ -162,6 +162,15 @@ const klCareerPath=(()=>{
  let schoolState="none", schoolKey=null;
  function progress(id){
   const g=graph(id), n=g.all, item=read().find(x=>x.id===id), seen=item?.seen?.length||0, practiced=item?.practiced?.length||0;
+  if(item?.historiqueDemo){
+   const open=item.seen, set=new Set(open), m=open.filter(i=>g.directly.has(i)).length, pr=g.prereqs.filter(i=>set.has(i)).length;
+   const train=item.practiced.filter(i=>set.has(i)).length;
+   const fmt=new Intl.NumberFormat("fr-FR",{style:"percent",maximumFractionDigits:1});
+   const card=(l,v,max,meaning)=>'<div><dt>'+esc(l)+'</dt><dd><strong>'+(max?fmt.format(v/max):"—")+'</strong><span>'+v+' / '+max+' · '+esc(meaning)+'</span></dd></div>';
+   return '<p class="career-demo-traces"><strong>Historique Démo</strong> · traces simulées et actions enregistrées, sans note ni acquis validé.</p><dl class="career-progress-marks career-traces-marks">'+
+    card("Notions métier consultées",m,g.direct.length,"hors prérequis")+card("Prérequis consultés",pr,g.prereqs.length,"prérequis du parcours")+
+    card("Notions entraînées avec succès",train,open.length,"parmi les notions consultées")+'</dl>';
+  }
   const matching=n.filter(i=>school.has(i)), acquired=matching.filter(i=>school.get(i).etat==="acquis").length;
   return '<dl class="career-progress-marks"><div><dt>Notions consultées</dt><dd>'+seen+' / '+n.length+'</dd></div><div><dt>Prérequis consultés</dt><dd>'+(item?.seen?.filter(n=>g.prereqs.includes(n)).length||0)+' / '+g.prereqs.length+'</dd></div><div><dt>Notions entraînées avec succès</dt><dd>'+practiced+'</dd></div>'+
    (matching.length?'<div><dt>Notions au statut acquis</dt><dd>'+acquired+' / '+matching.length+'</dd></div>':"")+'</dl>'+

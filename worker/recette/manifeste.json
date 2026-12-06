@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "9b8e793d-c071-4b45-8888-3159ad9cd5ef",
-  "empreinte": "856f6b79ffd224b8a82b6a103933f95d998b3dd36d1b529301bf682a52be0b98",
+  "version": "ffc043b1-e0d9-4d4a-b792-7405f74daa2b",
+  "empreinte": "44c5e0b62856564add70e9bb5813a3c71702ad56e4cb90e6e82a10103ffedf71",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -694,7 +694,7 @@
    "chemin": "/maquette-parcours/suivi",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/suivi/index.html",
-   "sha256": "fc67d6f109486ec61dc498f4beb520143ea80027f2458592d0a1a4ae0c26568c"
+   "sha256": "6e6597db1ead5ffa38f307f071e5f94e1de1448614a4b00526c492a5b9409be7"
   },
   {
    "chemin": "/maquette-parcours/discuter",
@@ -742,13 +742,13 @@
    "chemin": "/maquette-parcours/metiers",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/metiers/index.html",
-   "sha256": "5f61bef0a99d6d1b47033a6c75549281c0c961ad9ac67d54fbb4b625787cc61c"
+   "sha256": "2e677914cdf31e1dd47c8136106cfb0e1d02fc43c135394b7c19529001454c61"
   },
   {
    "chemin": "/maquette-parcours/parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/parcours/index.html",
-   "sha256": "0ff3867ef3720f9d683d05e8d0f0e2899a874cddcde988c0808126a6bfca61a6"
+   "sha256": "8f9594ebad034f8aba548efc5346f67aa607c3feb5bc339223533a7b4dfb6d1a"
   },
   {
    "chemin": "/maquette-parcours/espaces",
@@ -772,19 +772,19 @@
    "chemin": "/maquette-parcours/agenda",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda/index.html",
-   "sha256": "b2cad12bdbce65b06dd21d93c9e74b234ddfd394558b51ae28653c559690b59e"
+   "sha256": "d4c4fa55ec6650429e1144ad29696123aea419b2e0218f8791fc01b01e261b4b"
   },
   {
    "chemin": "/maquette-parcours/bureau",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/bureau/index.html",
-   "sha256": "3208f3c8db1abc5c881eeb4161132773d4232f28d8d9a092337cfb1bf5c9799c"
+   "sha256": "e5d14020df3ff338f84552d11e826a0c5810fd69411393a13b5c9d8165580487"
   },
   {
    "chemin": "/maquette-parcours/atelier",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/atelier/index.html",
-   "sha256": "f52e4e85b4b2d9af6fcb40538c22fb46a2fd9f1e4c87da9fd419452cc0632262"
+   "sha256": "97290ac0cbaceb77ce232e456c69167502c5941a3be51d3ba43620c816e5431a"
   },
   {
    "chemin": "/maquette-parcours/metiers-data.js",
@@ -1450,13 +1450,13 @@
    "chemin": "/maquette-parcours/carnet-metiers.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/carnet-metiers.js",
-   "sha256": "ef74c94605a6814e1b17ee0010581d90be4c9071369b268c8d35273e2226876c"
+   "sha256": "7cfd9e2b9907a05517dd86e5942cecfab975493c94f5e9559a243bfaf7ce838f"
   },
   {
    "chemin": "/maquette-parcours/carnet-metiers.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/carnet-metiers.css",
-   "sha256": "972b514855153bef3ab9c50e00656a7a7765b2d463106329ba82a4abc16b3490"
+   "sha256": "625e8bcb58f234f0380df89fcbfeb12ea71ce4ac165dc8c74a1980a9c014ee43"
   },
   {
    "chemin": "/maquette-parcours/notion-cartes.js",
@@ -1630,13 +1630,13 @@
    "chemin": "/maquette-parcours/progression",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/progression/index.html",
-   "sha256": "c2ec14f790544f6bff6d70afd5e37970ac112f496c24867aec77e66593422f3b"
+   "sha256": "af6e9891418628248f1ae016092b5ae383b3daa5d2d3f6707c9866ced45939a1"
   },
   {
    "chemin": "/maquette-parcours/guide-parcours",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/guide-parcours/index.html",
-   "sha256": "36e418068622166f9b13862e3fce765716ffea2259d4b7e9073c0e1861fe17ee"
+   "sha256": "9bfd8475c661956b3809be2e821a130a9fc4295e407e974ceb09c94bc4d4083d"
   },
   {
    "chemin": "/maquette-parcours/guide-eloi-semaine.jpg",
