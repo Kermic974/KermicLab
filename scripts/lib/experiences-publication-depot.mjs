@@ -1,15 +1,12 @@
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { controlerPublicationExperiences, verifierPropositionPublication } from "./experiences-publication.mjs";
-import { creerLecteurPreuvesPublication } from "./experiences-publication-preuves.mjs";
+import { cheminsPublication, creerLecteurPreuvesPublication } from "./experiences-publication-preuves.mjs";
 import { creerVerificateurConservationPublication } from "./experiences-publication-conservation.mjs";
 import { creerVerificateurCouverturePilote } from "./experiences-publication-couverture.mjs";
 import { construireCorrespondancesPilote } from "./experiences-correspondances-pilote.mjs";
 
-export const cheminsPublication = {
-  manifeste: "experiences/publication.json",
-  perimetre: "experiences/perimetre-migration-v1.json"
-};
+export { cheminsPublication };
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 async function lireJsonRegulier(cwd, chemin, facultatif = false) {
@@ -22,18 +19,20 @@ async function lireJsonRegulier(cwd, chemin, facultatif = false) {
   return JSON.parse(decoder.decode(await readFile(absolu)));
 }
 
-export function lireManifestePublication(cwd) {
-  return lireJsonRegulier(cwd, cheminsPublication.manifeste, true);
+export function lireManifestePublication(cwd, lecteurArchive = null) {
+  return lecteurArchive ? lecteurArchive.lireFichierPublication(cheminsPublication.manifeste, true)
+    : lireJsonRegulier(cwd, cheminsPublication.manifeste, true);
 }
 
 /** Raccorde les preuves au corpus déjà analysé par check:experiences. */
-export async function controlerPublicationDepot(cwd, { manifeste, experiences, cibles, fermetures, rapportCorpus }) {
-  const perimetre = await lireJsonRegulier(cwd, cheminsPublication.perimetre);
+export async function controlerPublicationDepot(cwd, { manifeste, experiences, cibles, fermetures, rapportCorpus, lecteurArchive = null }) {
+  const perimetre = lecteurArchive ? await lecteurArchive.lireFichierPublication(cheminsPublication.perimetre)
+    : await lireJsonRegulier(cwd, cheminsPublication.perimetre);
   if (manifeste?.adoption?.status === "proposed") {
     verifierPropositionPublication({ manifeste, perimetre, experiences, rapportCorpus });
     return null;
   }
-  const lecteur = creerLecteurPreuvesPublication(cwd);
+  const lecteur = lecteurArchive ?? creerLecteurPreuvesPublication(cwd);
   let revisionInventaires;
   const index = await controlerPublicationExperiences({ manifeste, perimetre, experiences, cibles, fermetures, rapportCorpus,
     async lirePropositionAdoptee(...args) {

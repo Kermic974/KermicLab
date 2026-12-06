@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname, basename } from "node:path";
 import { execFileSync } from "node:child_process";
-import { creerLecteurPreuvesPublication } from "../../scripts/lib/experiences-publication-preuves.mjs";
+import { cheminsPublication, creerLecteurPreuvesPublication } from "../../scripts/lib/experiences-publication-preuves.mjs";
 
 async function depot(t) {
   const parent = await realpath(tmpdir()), root = await mkdtemp(join(parent, "kermiclab-publication-"));
@@ -39,6 +39,34 @@ test("preuves publication : snapshot figé, commit étranger, blob et référenc
   for (const r of ["HEAD", blob, etranger, suivant]) await assert.rejects(lecteur.verifierDocument(doc, r));
   assert.equal(await lecteur.verifierDocument(doc, revision), true);
   assert.equal(await creerLecteurPreuvesPublication(root).verifierDocument({ path: "docs/nouveau.md", anchor: "adoption" }, suivant), true);
+});
+
+test("preuves publication : l'instantané historique fournit aussi les sources effectives et les inventaires", async t => {
+  const { root, git, revision } = await depot(t);
+  const source = "catalogue/test/contenu.json";
+  const inventaire = "docs/experiences/inventaire-pilote-json-s6.json";
+  const traduction = "web/i18n/fr.json";
+  const ecrire = (chemin, texte) => writeFile(join(root, chemin), texte);
+  for (const chemin of [source, inventaire, traduction, cheminsPublication.manifeste])
+    await mkdir(dirname(join(root, chemin)), { recursive: true });
+  for (const chemin of [source, inventaire, traduction, cheminsPublication.manifeste])
+    await ecrire(chemin, '{"etat":"archive"}');
+  git("add", "."); git("commit", "-qm", "archives du pilote");
+  const cible = git("rev-parse", "HEAD");
+  for (const chemin of [source, inventaire, traduction, cheminsPublication.manifeste, "web/i18n/en.json"])
+    await ecrire(chemin, '{"etat":"travail"}');
+  git("add", "."); git("commit", "-qm", "evolution du pilote");
+  const lecteur = creerLecteurPreuvesPublication(root, cible, { archive: true });
+  const absent = creerLecteurPreuvesPublication(root, revision, { archive: true });
+  assert.equal(await lecteur.instantane(), cible);
+  assert.deepEqual(await lecteur.lireFichierPublication(cheminsPublication.manifeste), { etat: "archive" });
+  assert.equal(await absent.lireFichierPublication(cheminsPublication.manifeste, true), undefined);
+  await assert.rejects(absent.lireFichierPublication(cheminsPublication.manifeste), /Document archivé absent/);
+  assert.deepEqual(await lecteur.listerTraductionsCercle(), [traduction]);
+  assert.equal(await lecteur.lireFichierAssemblageCercle(traduction), '{"etat":"archive"}');
+  assert.equal(await lecteur.lireSourceCourante(source), '{"etat":"archive"}');
+  assert.equal(await lecteur.lireInventairePilote(inventaire), '{"etat":"archive"}');
+  await assert.rejects(lecteur.lireInventairePilote(inventaire, git("rev-parse", "HEAD")), /merge-base --is-ancestor/);
 });
 
 test("preuves publication : chemins privés, traversées, document absent et arbre Git refusés", async t => {

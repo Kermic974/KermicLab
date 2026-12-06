@@ -10,10 +10,13 @@ const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal
 const revisionExacte = r => typeof r === "string" && /^[a-f0-9]{40}(?![\s\S])/.test(r);
 const cheminDocument = p => typeof p === "string" && /^(?:docs|catalogue|Sample\/lab)\/[A-Za-z0-9._/-]+\.md(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
 const cheminSource = p => typeof p === "string" && /^(?:catalogue|Sample\/lab|src|gabarit)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(p) && !/(^|\/)\.{1,2}(\/|$)|\/\//.test(p);
-const manifestePath = "experiences/publication.json";
+export const cheminsPublication = Object.freeze({
+  manifeste: "experiences/publication.json",
+  perimetre: "experiences/perimetre-migration-v1.json"
+});
 
 /** Lecteur de preuves archivées, figé sur un commit du dépôt ; aucune écriture. */
-export function creerLecteurPreuvesPublication(cwd, revision = null) {
+export function creerLecteurPreuvesPublication(cwd, revision = null, { archive = false } = {}) {
   const root = resolve(cwd), commits = new Map(), documents = new Map();
   async function git(args) {
     return (await executer("git", ["-c", "core.longpaths=true", ...args], { cwd: root, windowsHide: true, encoding: "buffer", maxBuffer: 16 * 1024 * 1024 })).stdout;
@@ -21,6 +24,7 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
   let initialisation;
   async function instantane() {
     initialisation ||= (async () => {
+      if (archive && !revisionExacte(revision)) throw new Error("Commit exact de publication requis.");
       const sommet = decoder.decode(await git(["rev-parse", "--show-toplevel"])).trim();
       if (await realpath(sommet) !== await realpath(root)) throw new Error("Racine Git exacte requise pour la publication.");
       if (decoder.decode(await git(["rev-parse", "--is-shallow-repository"])).trim() !== "false") throw new Error("Historique de publication incomplet.");
@@ -40,20 +44,24 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
     })());
     await commits.get(r);
   }
-  async function lireArchive(path, r) {
+  async function lireArchive(path, r, facultatif = false) {
     await verifierCommit(r);
     const cle = r + ":" + path;
     if (!documents.has(cle)) documents.set(cle, (async () => {
       const lignes = decoder.decode(await git(["ls-tree", "-z", r, "--", path])).split("\0").filter(Boolean);
-      if (lignes.length !== 1) throw new Error("Document archivé absent.");
+      if (!lignes.length) return undefined;
+      if (lignes.length !== 1) throw new Error("Document archivé ambigu.");
       const tab = lignes[0].indexOf("\t"), [mode, type, blob] = lignes[0].slice(0, tab).split(" ");
       if (lignes[0].slice(tab + 1) !== path || !["100644", "100755"].includes(mode) || type !== "blob") throw new Error("Document Git régulier requis.");
       return decoder.decode(await git(["cat-file", "blob", blob]));
     })());
-    return documents.get(cle);
+    const contenu = await documents.get(cle);
+    if (contenu === undefined && !facultatif) throw new Error("Document archivé absent.");
+    return contenu;
   }
   async function lireCourant(path) {
-    await instantane();
+    const cible = await instantane();
+    if (archive) return lireArchive(path, cible);
     const cle = "courant:" + path;
     if (!documents.has(cle)) documents.set(cle, (async () => {
       const absolu = resolve(await realpath(root), path), fichier = await lstat(absolu);
@@ -65,6 +73,7 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
   }
   async function listerTraductionsCercle(r = null) {
     const dossier = "web/i18n";
+    if (archive && r === null) r = await instantane();
     let noms;
     if (r !== null) {
       await verifierCommit(r);
@@ -87,6 +96,11 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
   return {
     instantane,
     listerTraductionsCercle,
+    async lireFichierPublication(path, facultatif = false) {
+      if (!archive || !Object.values(cheminsPublication).includes(path)) throw new Error("Archive de publication hors périmètre.");
+      const contenu = await lireArchive(path, await instantane(), facultatif);
+      return contenu === undefined ? undefined : JSON.parse(contenu);
+    },
     async lireFichierAssemblageCercle(path, r = null) {
       if (!estFichierAssemblageCercle(path)) throw new Error("Fichier hors de l'assemblage du cercle.");
       return r === null ? lireCourant(path) : lireArchive(path, r);
@@ -115,7 +129,7 @@ export function creerLecteurPreuvesPublication(cwd, revision = null) {
       const revisionProposition = citation[1];
       await verifierCommit(revisionProposition);
       await git(["merge-base", "--is-ancestor", revisionProposition, r]);
-      return { proposition: JSON.parse(await lireArchive(manifestePath, revisionProposition)), revisionProposition };
+      return { proposition: JSON.parse(await lireArchive(cheminsPublication.manifeste, revisionProposition)), revisionProposition };
     }
   };
 }

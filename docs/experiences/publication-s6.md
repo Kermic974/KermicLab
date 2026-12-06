@@ -78,6 +78,8 @@ Le contrôle `node scripts/preparer-publication-pilote-s6.mjs --check` reproduit
 
 Sans manifeste, le build conserve son fonctionnement et le contrôle S6 continue d'analyser le corpus. Une proposition conforme passe les contrôles de forme, de sélection et d'empreintes et ne produit aucun index. Le statut adopté impose en plus la proposition Git citée, les preuves documentaires, la conservation et le contrôle de couverture du lot. L'index `dist/experiences/index.json` est alors généré par la projection déterministe du même corpus.
 
+Un consommateur peut appeler `lireCorpusExperiencesControle(cwd, { revision: sha })` pour contrôler la publication à un commit Git exact de l'ascendance de HEAD. Le résultat indique le SHA effectivement relu. Le manifeste, l'annexe, les objets S4/S6, les registres et leurs preuves, les inventaires et les sources sont tirés de ce commit et de ses ancêtres. Le contrôle utilise les validateurs chargés dans l'outil. Un manifeste absent ou proposé rend `publication: null`. Une preuve postérieure au commit contrôlé est refusée.
+
 ## Reste à livrer
 
 Après synchronisation avec `fe32052b`, le rapprochement avec l'annexe historique accepte 78 candidats JSON sans fermeture et refuse les 84 rattachés aux trois sources révisées (Pythagore, ADN et lab solaire). Ce refus protège la preuve figée. L'évolution approuvée des sources sur `main` doit faire l'objet d'un nouveau rapprochement documenté avant leur export.
