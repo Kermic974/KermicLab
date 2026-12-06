@@ -45,11 +45,12 @@ globalThis.familyTeacherChat=(()=>{
   const selected=new URLSearchParams(location.hash.slice(1)).get("contact");
   const box=make("section","");box.id="famille-professeurs";box.className="card fs-board fs-chat";box.tabIndex=-1;
   const status=make("p","Chargement des rattachements…");status.setAttribute("role","status");
-  box.append(make("h2","Professeurs rattachés"),make("p","Retrouve les professeurs humains autorisés. La messagerie privée n’est pas disponible dans cette vue."),status);
+  box.append(make("h2","Professeurs rattachés"),make("p","Le rattachement d’un professeur humain nécessite l’accord de chaque parent habilité. L’inscription en classe et les professeurs IA restent distincts."),status);
   if(document.body.dataset.module==="enseigner")host.prepend(box);else {
    const school=host.querySelector("#scolarite");if(school)school.after(box);else host.append(box);
   }
-  void (async()=>{
+  const setup=async()=>{
+   box.querySelector(".fa-directory")?.remove();
    try{
     const response=await request(api);
     const contacts=Array.isArray(response?.contacts)?response.contacts:[];
@@ -66,21 +67,48 @@ globalThis.familyTeacherChat=(()=>{
      section.append(make("h3",rows[0].prenom),list);
      for(const c of rows){
       const li=make("li",""),name=response.role==="parent"?c.nomProf:"Lien scolaire";
-      const current=detail&&ref(c)===selected;
-      if(!detail&&response.role==="parent"){
+      const current=detail&&c.actif&&ref(c)===selected;
+      if(!detail&&response.role==="parent"&&c.actif){
        const link=make("a",name);link.href=route+"#contact="+ref(c);li.append(link);
       }else li.append(make("strong",name));
       if(c.classe)li.append(make("span",c.classe));
+      if(response.role==="parent"){
+       const state=make("span",c.actif?"Rattaché · "+c.approuves+"/"+c.requis+" accords":"Non actif · "+c.approuves+"/"+c.requis+" accords");state.className="fa-consent-state";
+       li.append(state);
+       if(c.maDate&&c.maDecision){
+        const date=/^\d{4}-\d{2}-\d{2}$/.test(c.maDate)?c.maDate.split("-").reverse().join("/"):"";
+        li.append(make("span",(c.maDecision==="accepte"?"Mon accord":"Mon refus")+(date?" · "+date:"")+(c.origine==="demo-amorcage"?" · Démo":"")));
+       }
+       if(!detail){
+        const change=make("details",""),button=make("button",c.maDecision==="accepte"?"Retirer mon accord":"Donner mon accord");
+        change.append(make("summary",c.maDecision==="accepte"?"Gérer mon accord":"Valider le rattachement"));
+        change.append(make("p","Le rattachement ne devient actif qu’avec l’accord de chaque parent habilité. Retirer un accord le suspend."));
+        button.type="button";button.className="secondary";change.append(button);
+        button.addEventListener("click",async()=>{
+         button.disabled=true;
+         try{
+          const answer=await request(api,"POST",{enfant:c.enfant,prof:c.prof,decision:c.maDecision==="accepte"?"refuse":"accepte"});
+          if(!answer?.enregistre)throw Error();
+          await setup();
+          box.focus({preventScroll:true});
+         }catch{status.textContent="La décision n’a pas été enregistrée. Réessaie.";}
+         finally{button.disabled=false;}
+        });
+        li.append(change);
+       }
+      }
+
       if(current){li.dataset.selected="true";li.tabIndex=-1;queueMicrotask(()=>li.focus());}
       list.append(li);
      }
      grid.append(section);
     }
-    status.textContent=contacts.length===1?"1 rattachement autorisé.":contacts.length+" rattachements autorisés.";
+    status.textContent=contacts.filter(c=>c.actif).length+" rattachement(s) actif(s)" + (contacts.some(c=>!c.actif)?" · décisions en attente ou retirées.":".");
     box.append(grid);
-    if(detail&&selected&&contacts.some(c=>ref(c)===selected)){box.append(kermicModerationPreview(make)); const signaler=make("a","Signaler un comportement");signaler.className="secondary";signaler.href="#signaler";box.append(signaler);}
+    if(detail&&selected&&contacts.some(c=>c.actif&&ref(c)===selected)){box.append(kermicModerationPreview(make)); const signaler=make("a","Signaler un comportement");signaler.className="secondary";signaler.href="#signaler";box.append(signaler);}
    }catch{status.textContent="Impossible de charger les rattachements pour le moment.";}
-  })();
+  };
+  void setup();
  }
  return Object.freeze({mount});
 })();

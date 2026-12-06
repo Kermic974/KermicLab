@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "d4d7b5db-3771-4854-b859-0d9c10f35ac1",
-  "empreinte": "aa783210f3c852a7bebb05c696b38122b50e61b34b4cc4c47f97cec1a794854f",
+  "version": "dee5d7dd-2e8a-4341-a527-48f2665589d2",
+  "empreinte": "d897741757befcb9af11ac16e74baa62e9b648a3953d2c44781fbc6e5d14a3c1",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-06"
  },
@@ -20,7 +20,7 @@
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "5bda020356dbfc525d207b0f4bdb3530655a9eeeb1ee982ecd68a8d796683028"
+   "sha256": "e3de923189dc4db4c8d25afa5d9ab705f794e4d31a532b7b3b6a132371d99e79"
   }
  },
  "ressources": [
@@ -700,19 +700,19 @@
    "chemin": "/maquette-parcours/discuter",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/discuter/index.html",
-   "sha256": "519702a9c523bf8aa8da56f415bd9bc9720559129171656f36d068ffc10eea51"
+   "sha256": "e4124eba4eb0ac4d3331e29a835cdf9bab84f4ec363a456985d80c6a3dceb242"
   },
   {
    "chemin": "/maquette-parcours/famille",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/famille/index.html",
-   "sha256": "ec514cf79054c9f9d95de5b5735a21acb9c4577b144676d27418de4d70603faf"
+   "sha256": "6f06cd36da1f654750e15f05f715120923575f9d70da3e669b85e1db49abd215"
   },
   {
    "chemin": "/maquette-parcours/enseigner",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/enseigner/index.html",
-   "sha256": "554a40e7ed7fc22a10b3e2329332cd6c0d89bbe491ef2827596e4aa37c54dd32"
+   "sha256": "62f7c979b1beddc861d2874a5cc821b4075cebf5035ebe06c1f4fb5a84ab45d3"
   },
   {
    "chemin": "/maquette-parcours/modules.js",
@@ -1558,13 +1558,13 @@
    "chemin": "/maquette-parcours/famille-echanges.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/famille-echanges.js",
-   "sha256": "a3601970bd30f23ad436268cb562585f89d608449f79ae03d2b11ec3649294ce"
+   "sha256": "5fd1b0db07e056fa9cd48d5cecc2ece602d6ceecfd9d281136cc51646583c23b"
   },
   {
    "chemin": "/maquette-parcours/famille-echanges.css",
    "type": "text/css; charset=utf-8",
    "fichier": "ressources/maquette-parcours/famille-echanges.css",
-   "sha256": "5776a22fedca90c0a25a580de634ee2df78f3f3ee25bdcdf226e0618d31ae64b"
+   "sha256": "07709cad50997ea19a83934abc5ad3c7b27be9a88ac1982803d3b7833c11293e"
   },
   {
    "chemin": "/maquette-parcours/lecture-enfant.js",

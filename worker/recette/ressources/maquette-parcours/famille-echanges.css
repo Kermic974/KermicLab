@@ -17,3 +17,4 @@
 .fs-chat .fa-directory a:focus-visible,.fs-chat .fa-directory li[data-selected]{outline:2px solid #3055a3;outline-offset:3px}
 
 .fs-chat .fa-moderation{margin-top:1rem;padding:1rem;border:1px solid #d5e0ef;border-radius:1rem}.fs-chat .fa-moderation summary{cursor:pointer;font-weight:700}.fs-chat .fa-moderation textarea{display:block;width:100%;margin:.5rem 0}.fs-chat .fa-moderation [data-niveau]{margin-top:.65rem;font-weight:650}
+.fs-chat .fa-directory details{flex-basis:100%}.fs-chat .fa-consent-state{font-weight:700}

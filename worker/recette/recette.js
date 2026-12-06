@@ -868,20 +868,29 @@ async function familleGuide(db,child,now=new Date()){
  }catch{return {jour:today,chargeConnue:false,jours:[]};}
 }
 
-const familleContactRelation=`FROM familles_liens l JOIN professeurs_eleves e ON e.eleve_id=l.enfant_id
- JOIN professeurs_profils pf ON pf.compte_id=e.prof_id
- LEFT JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id
- WHERE length(l.consentement_version)>0 AND length(e.accord_version)>0`;
 async function familleEchanges(request,db,key){
  const account=personas[key].id, parent=mixParentRole(key), role=parent?"parent":"professeur";
- if(!parent&&personas[key].role!=="prof")return personaJson({erreur:"echanges-hors-perimetre"},403);
- const actor=parent?"l.parent_id":"e.prof_id", valid=id=>typeof id==="string"&&/^[a-f0-9-]{36}$/.test(id);
- if(request.method!=="GET")return personaJson({erreur:"messagerie-privee-indisponible"},405);
- {
-  const r=await db.prepare(`SELECT l.parent_id AS parent,l.enfant_id AS enfant,e.prof_id AS prof,l.prenom,pf.nom_affiche AS nomProf,c.nom AS classe ${familleContactRelation}
-   AND ${actor}=? ORDER BY l.prenom,pf.nom_affiche,e.prof_id LIMIT 60`).bind(account).all();
-  return personaJson({role,contacts:r.results.map(x=>({enfant:x.enfant,prof:x.prof,prenom:x.prenom,nomProf:x.nomProf,classe:x.classe||null}))});
+ if(!parent&&!mixProfRole(key))return personaJson({erreur:"echanges-hors-perimetre"},403);
+ const from=" FROM professeurs_eleves e JOIN professeurs_profils pf ON pf.compte_id=e.prof_id LEFT JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id ";
+ const valid=id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
+ if(request.method!=="GET"){
+  if(!parent||request.method!=="POST")return personaJson({erreur:"validation-hors-perimetre"},403);
+  const x=await lirePetitJson(request,512).catch(()=>null);
+  if(!x||Object.keys(x).sort().join()!=="decision,enfant,prof"||!valid(x.enfant)||!valid(x.prof)||!["accepte","refuse"].includes(x.decision))return personaJson({erreur:"decision-invalide"},400);
+  const r=await db.prepare("INSERT INTO maquette_recette_accords_professeurs(enfant_id,prof_id,parent_id,decision,decision_le,origine) SELECT e.eleve_id,e.prof_id,?,?,date('now','+4 hours'),'parent-recette' FROM professeurs_eleves e WHERE e.eleve_id=? AND e.prof_id=? AND length(e.accord_version)>0 AND ? IN ("+parentagesProfSQL+") ON CONFLICT(enfant_id,prof_id,parent_id) DO UPDATE SET decision=excluded.decision,decision_le=excluded.decision_le,origine=excluded.origine WHERE maquette_recette_accords_professeurs.decision<>excluded.decision").bind(account,x.decision,x.enfant,x.prof,account).run();
+  if(!r.meta.changes){
+   const same=await db.prepare("SELECT 1 AS ok FROM professeurs_eleves e WHERE e.eleve_id=? AND e.prof_id=? AND length(e.accord_version)>0 AND ? IN ("+parentagesProfSQL+") AND EXISTS(SELECT 1 FROM maquette_recette_accords_professeurs a WHERE a.enfant_id=e.eleve_id AND a.prof_id=e.prof_id AND a.parent_id=? AND a.decision=?)").bind(x.enfant,x.prof,account,account,x.decision).first();
+   if(!same?.ok)return personaJson({erreur:"validation-hors-perimetre"},403);
+  }
+  return personaJson({enregistre:true});
  }
+ if(!parent){
+  const r=await db.prepare("SELECT e.eleve_id AS enfant,e.prof_id AS prof,e.pseudo AS prenom,c.nom AS classe "+from+" WHERE e.prof_id=? AND length(e.accord_version)>0 AND "+accordProfCompletSQL+" ORDER BY e.pseudo LIMIT 120").bind(account).all();
+  return personaJson({role,contacts:r.results.map(x=>({...x,actif:true}))});
+ }
+ const r=await db.prepare("SELECT DISTINCT e.eleve_id AS enfant,e.prof_id AS prof,e.pseudo AS prenom,pf.nom_affiche AS nomProf,c.nom AS classe, (SELECT COUNT(*) FROM ("+parentagesProfSQL+")) AS requis,(SELECT COUNT(*) "+votesProfSQL+") AS approuves,n.decision AS maDecision,n.decision_le AS maDate,n.origine AS origine"+from+
+ " JOIN maquette_foyers_liens l ON l.enfant_id=e.eleve_id AND l.parent_id=? AND length(l.consentement_version)>0 LEFT JOIN maquette_recette_accords_professeurs n ON n.enfant_id=e.eleve_id AND n.prof_id=e.prof_id AND n.parent_id=l.parent_id WHERE length(e.accord_version)>0 ORDER BY e.pseudo,pf.nom_affiche LIMIT 120").bind(account).all();
+ return personaJson({role,contacts:r.results.map(x=>({...x,actif:x.requis>0&&x.approuves===x.requis}))});
 }
 
 /* Catalogue de recette, partagé avec le Worker. Les plafonds ne sont pas des droits consommables. */
@@ -1139,7 +1148,11 @@ const feThreadsPrefix=/^fe-(?:maya-[pt]|salome-[pt]|yanis-[pt]|zoe-[pt]|amir|ilo
 const feThreadsKey=async r=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([r.contexte,r.enfant_id,r.professeur_id]))))].map(x=>x.toString(16).padStart(2,"0")).join("");
 const feThreadRecent=30*24*3600;
 const feThreadFamilyGuard="SELECT 1 FROM maquette_foyers_liens l WHERE l.enfant_id=thread.enfant_id AND length(l.consentement_version)>0 AND (actor.role='eleve' OR l.parent_id=actor.id)";
-const feThreadClassGuard="SELECT 1 FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id=thread.enfant_id AND e.prof_id=thread.professeur_id AND length(e.accord_version)>0 AND (actor.role='eleve' OR e.prof_id=actor.id)";
+const parentagesProfSQL="SELECT DISTINCT parent_id FROM maquette_foyers_liens WHERE enfant_id=e.eleve_id AND length(consentement_version)>0";
+const votesProfSQL="FROM maquette_recette_accords_professeurs a WHERE a.enfant_id=e.eleve_id AND a.prof_id=e.prof_id AND a.parent_id IN ("+parentagesProfSQL+") AND a.decision='accepte'";
+const accordProfCompletSQL="EXISTS("+parentagesProfSQL+") AND (SELECT COUNT(*) "+votesProfSQL+")=(SELECT COUNT(*) FROM ("+parentagesProfSQL+"))";
+
+const feThreadClassGuard="SELECT 1 FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id WHERE e.eleve_id=thread.enfant_id AND e.prof_id=thread.professeur_id AND length(e.accord_version)>0 AND (actor.role='eleve' OR e.prof_id=actor.id) AND "+accordProfCompletSQL;
 const feThreadGuard="((thread.contexte='famille' AND actor.role IN('eleve','parent') AND EXISTS("+feThreadFamilyGuard+")) OR (thread.contexte='classe' AND actor.role IN('eleve','professeur') AND EXISTS("+feThreadClassGuard+"))) AND (actor.role<>'eleve' OR thread.enfant_id=actor.id)";
 async function feThreadContacts(db,actor,role){
  const ids=new Map(Object.entries(personas).filter(([alias])=>feThreadsPrefix.test(alias)).map(([,p])=>[p.id,p]));
@@ -1151,7 +1164,7 @@ async function feThreadContacts(db,actor,role){
   for(const r of res.results||[])if(ids.has(r.enfant_id)&&!out.some(x=>x.enfant_id===r.enfant_id&&x.contexte==="famille"))out.push({contexte:"famille",enfant_id:r.enfant_id,professeur_id:"",titre:isChild?"Mon foyer":r.prenom});
  }
  if(role==="professeur"||isChild){
-  const res=await db.prepare("SELECT e.eleve_id AS enfant_id,e.prof_id AS professeur_id,e.pseudo,c.nom,p.nom_affiche FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id LEFT JOIN professeurs_profils p ON p.compte_id=e.prof_id WHERE "+(isChild?"e.eleve_id=?":"e.prof_id=?")+" AND length(e.accord_version)>0 ORDER BY c.nom,e.pseudo LIMIT 30").bind(actor).all();
+  const res=await db.prepare("SELECT e.eleve_id AS enfant_id,e.prof_id AS professeur_id,e.pseudo,c.nom,p.nom_affiche FROM professeurs_eleves e JOIN professeurs_classes c ON c.id=e.classe_id AND c.prof_id=e.prof_id LEFT JOIN professeurs_profils p ON p.compte_id=e.prof_id WHERE "+(isChild?"e.eleve_id=?":"e.prof_id=?")+" AND length(e.accord_version)>0 AND "+accordProfCompletSQL+" ORDER BY c.nom,e.pseudo LIMIT 30").bind(actor).all();
   for(const r of res.results||[])if((ids.has(r.enfant_id)&&ids.has(r.professeur_id))||(r.enfant_id===eloi&&r.professeur_id===julien))out.push({contexte:"classe",enfant_id:r.enfant_id,professeur_id:r.professeur_id,titre:isChild?r.nom_affiche:r.pseudo,classe:r.nom});
  }
  return await Promise.all(out.map(async r=>({...r,fil:await feThreadsKey(r)})));
