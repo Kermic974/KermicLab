@@ -74,6 +74,11 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `d175a2ac` | `69bbd3ad…` | Lot 3 : index serveur des deux notions de recette | `9a12b9bb` |
 | `0cea0977` | `0e3f3de9…` | Lot 4 : contrôle de la fiche de classe, routes et schéma additif du partage de ressources | `df75324b` |
 | `8d541d26` | `ce4a6764…` | Lot 5 : interface et validations connectées de la fiche de classe et du partage | `54db13af` |
+| `96bb40da` | `773a077f…` | Lot 6 : agendas des classes 2026–2027, calendrier officiel de La Réunion | `cf9a390c` |
+| `226a5a38` | `5c4a2945…` | Lot 7 : libellés de matière et décompte des évaluations | `98e8a46a` |
+| `eb7d33f6` | `4394b8d3…` (calculée, non annoncée) | Lot 8 : calques de Mon Agenda et journal privé, avec leur migration additive | `52348c4b` |
+| `f73c5431` | `41272486…` | Lot 9 : historique fictif synchronisé | `967e4e75` |
+| `31513fbc` | `986f0387…` | Lot 10 : suivi parental en semaines et vacances, suivi du temps dans Famille et Bureau | `0d63f4b3` |
 
 Le correctif de recette `correctifs/evaluations-pc25-pc27.mjs` est réappliqué après chaque import, tant que la préproduction ne l'a pas intégré.
 
