@@ -48,6 +48,8 @@ Avec `--structure preproduction` (ou `recette`), le script écrit `d1-structure.
 
 `aligner-d1.mjs` lit la D1 de préproduction par des `SELECT`. Il recrée ensuite la D1 de recette à l'identique, sans les sessions, et la remet au niveau des migrations du dépôt avec le suivi `d1_migrations`. La base de production est refusée en cible comme en source. L'alignement efface les données créées pendant une campagne de recette.
 
+L'alignement copie l'état courant de la préproduction, qui peut avoir de l'avance sur la version importée : une table ajoutée par une version pas encore annoncée arrive dans la D1 de recette avant son code. C'est sans effet tant que les ajouts restent additifs. `d1-structure.sql`, lui, est relevé au moment de l'import.
+
 ## Construire, vérifier, déployer
 
 ```sh
@@ -82,6 +84,9 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `3939994c` | `2ffc60f3…` | Lot 11 : notions évaluables fournies par le serveur, validation de l'intitulé, accès direct au travail depuis le planning | `0bb1e8b0` |
 | `37dde3c5` | `1a6f495f…` | Lot 12 : affichage mobile et texte à 200 % de l'agenda | `32658685` |
 | `7773d4cf` | `c73be2ca…` | Lot 13 : Ma progression, Défi express du jour, guide de parcours illustré (dix captures), table additive `maquette_recette_progression_defis` | `35f516bf` |
+| `059f2ecb` | `f41c1612…` | Ma progression dans la navigation commune, repères de l'historique Démo par rôle | `de4995ac` |
+| `c9899972` | `c9d42ec8…` | Activité sur 7 et 30 jours, apprentissages et badges de l'historique Démo, en-tête commun (avec les versions intermédiaires `31f64cac` et `397b62f2`) | `b849131f` |
+| `c13bd31b` | `5f8cd8fd…` | Historique Démo relu depuis la D1, table additive `maquette_recette_progression_evenements` | `c63bb750` |
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
@@ -90,4 +95,4 @@ Les correctifs de recette sont réappliqués après chaque import, tant que la p
 ## Limites
 
 - Les deux fragments minifiés sont générés hors du dépôt. Le commit de base (`dae56c17`, branche `feat/web-knowledge-v2-v3`) ne contient ni le code de recette ni le script d'assemblage. Le fragment d'application contient aussi du code serveur propre à la préproduction : le lot 3 y modifie l'index des notions de recette. Reconstruire ce fragment depuis `worker/src` perdrait ces ajouts. Il faudra d'abord les reporter dans le dépôt.
-- Les données fictives (comptes, classes, cohortes) vivent dans la D1 de recette. Les scripts SQL rejouables qui les créeraient restent à écrire.
+- Les données fictives (comptes, classes, cohortes, historique Démo amorcé) vivent dans la D1 de recette. Les scripts SQL rejouables qui les créeraient restent à écrire.

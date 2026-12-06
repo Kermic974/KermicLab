@@ -14,10 +14,10 @@ La recette lit la préproduction en lecture seule et ne bloque jamais Dot.
 | Élément | Valeur |
 |---|---|
 | Worker | `kermiclab-lia-recette-claude` (sous-domaine workers.dev du compte, prévisualisations désactivées) |
-| Contenu servi | La source versionnée de [`worker/recette/`](../../worker/recette/README.md) : import de la version de préproduction `3a0d9f68`, avec le correctif des évaluations (PC25, PC27) |
+| Contenu servi | La source versionnée de [`worker/recette/`](../../worker/recette/README.md) : dernière version de préproduction importée (tableau « Versions importées » du README), avec le correctif des évaluations (PC25, PC27) |
 | IA | Comme en préproduction : le vrai modèle (liaison `LIA_REAL_AI`) seulement pour les comptes pilotes autorisés, simulé pour les autres |
 | Autre mode disponible | L'application de production (`main`) : `worker/wrangler.preprod-claude.toml` et `worker/preprod/` (voir plus bas) |
-| Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la préproduction, sans les sessions |
+| Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la préproduction, sans les sessions. Le réalignement copie l'état courant de la D1 de préproduction, qui peut avoir de l'avance sur la version importée : c'est sans effet tant que les ajouts restent additifs |
 | Stockage R2 | `kermiclab-preprod-claude` |
 | Secrets | `LLM_SESSION_SECRET`, `COMPTES_LOCAUX_SECRET`, `BACKOFFICE_JETON` : valeurs aléatoires propres à la recette. Aucun secret de production n'est copié |
 | Accès | Application Cloudflare Access réservée au propriétaire. Le point d'entrée revérifie aussi l'hôte et l'identité Access sur chaque requête |
@@ -64,7 +64,7 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 
 - La production (`kermiclab-kpi`) a 56 tables et est à la migration **0018**.
 - La recette de Dot (`kermiclab-lia-recette`) a les 55 autres tables de production à l'identique, **mais il lui manque 0017 et 0018**, et elle n'a pas de table `d1_migrations` (écart signalé sur #507). La préproduction Claude a été réalignée.
-- La recette ajoute **19 tables `maquette_*`**, 5 index et 1 vue. Ce sont les besoins de données de la refonte. Aucune n'existe en production.
+- À la version `c13bd31b`, la recette ajoute **25 tables `maquette_*`**, 11 index et 1 vue ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql), régénéré à chaque import). Ce sont les besoins de données de la refonte. Aucune n'existe en production.
 
 ## 3. Classement des structures de recette
 
@@ -77,11 +77,16 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 | `maquette_foyers_coparents` + vue `maquette_foyers_liens` | Second parent rattaché, avec consentement versionné | **Lot B**, table `familles_coparents` et vue `familles_foyers_liens` |
 | `maquette_famille_preferences`, `maquette_famille_controles` | Réglages d'un enfant par le parent (alias, rythme, mode, accessibilité, IA) | **Lot B**, tables `familles_preferences` et `familles_controles` |
 | `maquette_echanges_pedagogiques` | Fil parent et professeur sur un enfant, **avec le texte du message** | **Lot C, bloqué** : contraire à AGENTS.md (« ni texte de message dans D1 »). Arbitrage requis |
+| `maquette_fils_fe_messages` | Fils famille et classe sur un enfant (lot 2), **avec le texte du message** (500 caractères au plus) | **Lot C, bloqué** : même arbitrage que les échanges pédagogiques |
+| `maquette_fils_fe_ressources` | Notion partagée dans un fil famille ou classe (lot 4), sans texte | **Lot C**, avec les fils : table `fils_ressources`, clés étrangères vers `comptes_locaux` à ajouter |
 | `maquette_relectures` | Accusé de relecture d'une activité par le parent ou le professeur | **Lot C**, table `relectures_activites` |
 | `maquette_agendas`, `maquette_carnets_metiers` | Documents JSON versionnés par compte | **Lot D**, tables `agendas` et `carnets_metiers` |
 | `maquette_progres_notions` | Progression par notion. La contrainte limite `niveau` à « 3e » (maquette) | **Lot D**, table `progres_notions` avec la liste des niveaux du référentiel |
 | `maquette_programme_activites`, `maquette_programme_accords`, `maquette_programme_resultats`, `maquette_programme_ia_usage` | Programme d'activités proposé par le parent ou le professeur, accords et résultats | **Lot D**, préfixe `programme_` |
 | `maquette_experiences` | Records des jeux (2048, cercle) | **Lot D**, à confirmer : la progression des jeux est aujourd'hui locale |
+| `maquette_recette_progression_defis` | Résultat du Défi express (lot 13) : un par compte et par jour de La Réunion, score sur 5, 5 XP par bonne réponse, calculé par le Worker | **Lot D**, table `progression_defis`, après une ADR : en production, l'XP et le défi du jour restent aujourd'hui dans le navigateur (ADR 0012 et 0018). Garder l'identifiant de notion seul (le thème s'en déduit). Un résultat ponctuel ne devient pas une maîtrise, et les records de jeu ne deviennent pas de l'XP |
+| `maquette_recette_progression_evenements` | Historique Démo amorcé par la préproduction (623 entrées, provenance `demo-amorcage`), relu par Mon Agenda et Ma progression | **Ne pas migrer** : données de démonstration de la recette |
+| `maquette_recette_agenda_prive`, `maquette_recette_agenda_journal` | Journal privé du temps d'utilisation, facultatif (lot 8) : réglage, puis périodes mesurées dans l'onglet actif, 90 jours visibles par le compte seul. Ma progression (lot 13) en affiche le cumul | **Lot E, bloqué** : décision du propriétaire sur le suivi du temps des mineurs côté serveur |
 
 ## 4. Plan des migrations de production
 
@@ -94,11 +99,13 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 | 3 | `0021_familles_reglages.sql` | `familles_preferences`, `familles_controles` et leurs index | S03 | Parcours Famille validé |
 | 4 | `0022_relectures_activites.sql` | `relectures_activites` | S03 | Parcours Prof validé |
 | 5 | `0023_suivi_eleve.sql` | `agendas`, `carnets_metiers`, `progres_notions`, `programme_*` | S03 et suivants | Périmètre confirmé lot par lot ; aucune donnée de jeu non validée |
-| — | Échanges pédagogiques | Aucune migration tant que le stockage du texte n'est pas arbitré | — | ADR : stockage local et chiffré, ou conservation courte, ou contenu hors D1 |
+| 6 | `0024_progression_defis.sql` | `progression_defis` et son index | S03 et suivants | Nouvelle ADR : XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés, alors que les ADR 0012 et 0018 les gardent dans le navigateur. Règles de [`docs/gamification.md`](../gamification.md) inchangées |
+| — | Échanges pédagogiques et fils famille ou classe | Aucune migration tant que le stockage du texte n'est pas arbitré (`fils_ressources` suit les fils) | — | ADR : stockage local et chiffré, ou conservation courte, ou contenu hors D1 |
+| — | Journal du temps d'utilisation | Aucune migration avant la décision du propriétaire | — | Principe, consentement, durée de conservation et effacement décidés pour les mineurs |
 
 ### Corrections obligatoires par rapport aux tables de recette
 
-1. **Suppression des comptes.** Plusieurs tables de recette n'ont pas de clé étrangère vers `comptes_locaux` (`offres_*`, `familles_*`, `carnets_metiers`, coparents). En production, chaque colonne d'identifiant de compte doit avoir `REFERENCES comptes_locaux(id) ON DELETE CASCADE`. La suppression de compte côté Worker doit être étendue et testée pour chaque nouvelle table (droit à l'effacement des mineurs).
+1. **Suppression des comptes.** Plusieurs tables de recette n'ont pas de clé étrangère vers `comptes_locaux` (`offres_*`, `familles_*`, `carnets_metiers`, coparents, `fils_fe_*`). En production, chaque colonne d'identifiant de compte doit avoir `REFERENCES comptes_locaux(id) ON DELETE CASCADE`. La suppression de compte côté Worker doit être étendue et testée pour chaque nouvelle table (droit à l'effacement des mineurs).
 2. **Contraintes de maquette** : remplacer `niveau = '3e'` par la liste des niveaux et revoir les bornes fixées pour la recette (`nb BETWEEN 1 AND 3`, `quota BETWEEN 1 AND 5000`) avec les valeurs du plan d'offres.
 3. **Données sensibles** : ne garder que l'empreinte des jetons de devis (déjà le cas), sans IP ni texte libre. L'alias d'enfant (`alias`) relève des mêmes règles que `familles_liens.prenom`.
 4. **Pas de migration de données au moment du déploiement.** Les tables naissent vides. Le passage des souscriptions et rôles actuels vers `offres_comptes` se fait par un import idempotent et rejouable, comparé sur fixtures en préproduction (S01), puis basculé par un réglage. L'ancien chemin reste lisible jusqu'à la validation.
@@ -106,7 +113,7 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 ### Procédure pour chaque migration
 
 1. Écrire la migration et la reporter dans le schéma de référence. Faire passer `npm run ci`.
-2. L'appliquer sur la préproduction Claude (`wrangler d1 migrations apply kermiclab-lia-recette-claude --remote -c wrangler.preprod-claude.toml`), déployer, puis rejouer la recette du jalon.
+2. L'appliquer sur la D1 de recette (`wrangler d1 migrations apply kermiclab-lia-recette-claude --remote -c wrangler.preprod-claude.toml`), déployer, puis rejouer la recette du jalon.
 3. Tester le retour arrière : redéployer la version précédente du Worker sur le schéma migré, puis vérifier les parcours existants.
 4. Avant la production : noter le signet D1 Time Travel de `kermiclab-kpi` (`wrangler d1 time-travel info kermiclab-kpi`), puis laisser le job « Déploiement Cloudflare » appliquer la migration après la fusion validée par le propriétaire.
 5. Après le déploiement : vérifier le schéma (structure seule) et la présence de la migration dans `d1_migrations`.
@@ -117,4 +124,6 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 - [ ] Unité, période et remise à zéro des quotas d'offres (S02), avant la migration 0019.
 - [ ] Version du consentement du second parent, avant la migration 0020.
 - [ ] Les records de jeux (`maquette_experiences`) restent-ils locaux ?
+- [ ] Suivi du temps d'utilisation des mineurs côté serveur (journal privé du lot 8, cumul affiché par Ma progression au lot 13) : principe, consentement et durée de conservation, avant toute migration du journal.
+- [ ] XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés (aujourd'hui locaux, ADR 0012 et 0018) : nouvelle ADR avant la migration 0024.
 - [ ] Jeton AI Gateway de la préproduction : dédié (recommandé) ou celui de production.
