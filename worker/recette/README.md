@@ -66,12 +66,14 @@ Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab
 
 Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les 264 ressources décompressées.
 
-| Version | Empreinte | Contenu | Importée |
+| Version de préproduction | Empreinte | Contenu | Commit d'import |
 |---|---|---|---|
-| `3a0d9f68` | `f2058ab9…` | Référence N du rejeu FE01–FE03 | 2026-12-06 |
-| `29b33d2e` | `fd3306ef…` | Lot 1 : contexte de rôle dans Discuter | 2026-12-06 |
-| `202a51ad` | `3bea8fb8…` | Lot 2 : lecture du coparent, évaluations par matière, fils partagés FE | 2026-12-06 |
-| `d175a2ac` | `69bbd3ad…` | Lot 3 : index serveur des deux notions de recette | 2026-12-06 |
+| `3a0d9f68` | `f2058ab9…` | Référence N du rejeu FE01–FE03 | `140396a0` |
+| `29b33d2e` | `fd3306ef…` | Lot 1 : contexte de rôle dans Discuter | `5e10f7b9` |
+| `202a51ad` | `3bea8fb8…` | Lot 2 : lecture du coparent, évaluations par matière, fils partagés FE | `4459c32b` |
+| `d175a2ac` | `69bbd3ad…` | Lot 3 : index serveur des deux notions de recette | `9a12b9bb` |
+| `0cea0977` | `0e3f3de9…` | Lot 4 : contrôle de la fiche de classe, routes et schéma additif du partage de ressources | `df75324b` |
+| `8d541d26` | `ce4a6764…` | Lot 5 : interface et validations connectées de la fiche de classe et du partage | `54db13af` |
 
 Le correctif de recette `correctifs/evaluations-pc25-pc27.mjs` est réappliqué après chaque import, tant que la préproduction ne l'a pas intégré.
 
