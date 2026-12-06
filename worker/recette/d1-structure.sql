@@ -161,6 +161,20 @@ CREATE TABLE maquette_progres_notions (
  PRIMARY KEY (compte_id, notion_id)
 );
 
+CREATE TABLE maquette_recette_agenda_complements (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ id TEXT NOT NULL,
+ origine TEXT NOT NULL CHECK(origine='demo-amorcage'),
+ categorie TEXT NOT NULL CHECK(categorie IN ('ecole','personnel','famille')),
+ jour TEXT NOT NULL,
+ heure TEXT NOT NULL,
+ minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 120),
+ document TEXT NOT NULL CHECK(json_valid(document)),
+ PRIMARY KEY (compte_id,id)
+);
+
+CREATE INDEX maquette_recette_agenda_complements_index ON maquette_recette_agenda_complements(compte_id,jour,heure);
+
 CREATE TABLE maquette_recette_agenda_journal (
  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
  cle TEXT NOT NULL, generation TEXT NOT NULL, categorie TEXT NOT NULL,
@@ -169,6 +183,22 @@ CREATE TABLE maquette_recette_agenda_journal (
 );
 
 CREATE INDEX maquette_recette_agenda_journal_fin ON maquette_recette_agenda_journal(compte_id,fin);
+
+CREATE TABLE maquette_recette_agenda_previsions (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ id TEXT NOT NULL,
+ origine TEXT NOT NULL CHECK(origine='demo-amorcage'),
+ categorie TEXT NOT NULL CHECK(categorie IN ('ecole','famille')),
+ classe_id TEXT,
+ jour TEXT NOT NULL,
+ heure TEXT NOT NULL,
+ minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 120),
+ document TEXT NOT NULL CHECK(json_valid(document)),
+ PRIMARY KEY (compte_id,id),
+ CHECK((categorie='ecole' AND classe_id IS NOT NULL) OR (categorie='famille' AND classe_id IS NULL))
+);
+
+CREATE INDEX maquette_recette_agenda_previsions_index ON maquette_recette_agenda_previsions(compte_id,categorie,classe_id,jour,heure);
 
 CREATE TABLE maquette_recette_agenda_prive (
  compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,

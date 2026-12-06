@@ -66,7 +66,7 @@ Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab
 
 ## Versions importées
 
-Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les ressources décompressées (279 au lot 13).
+Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les ressources décompressées (280 à la version `2c095c99`).
 
 | Version de préproduction | Empreinte | Contenu | Commit d'import |
 |---|---|---|---|
@@ -87,6 +87,16 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `059f2ecb` | `f41c1612…` | Ma progression dans la navigation commune, repères de l'historique Démo par rôle | `de4995ac` |
 | `c9899972` | `c9d42ec8…` | Activité sur 7 et 30 jours, apprentissages et badges de l'historique Démo, en-tête commun (avec les versions intermédiaires `31f64cac` et `397b62f2`) | `b849131f` |
 | `c13bd31b` | `5f8cd8fd…` | Historique Démo relu depuis la D1, table additive `maquette_recette_progression_evenements` | `c63bb750` |
+| `187822bd` | `f24253c8…` | KPI visuels et micro-compétences (repères éditoriaux, pas des acquis validés) | `d4d48d9d` |
+| `b2b6392f` | `12dc4cd1…` | Mon compte Élève et Enfant d'après les rattachements vérifiés ; radars de positionnement | `dc7fa5c2` |
+| `b67a3bf3` | `32fe4589…` | Agenda Démo intégré, table additive `maquette_recette_agenda_previsions` | `4ca16299` |
+| `502f9ea8` | `bb1065a4…` | Complément de l'agenda annuel d'Éloi, table additive `maquette_recette_agenda_complements` | `3e32591d` |
+| `e78459fc` | `376e70ac…` | Mon Agenda ouvre la semaine du prochain cours | `3d554137` |
+| `227da110` | `f3682fcb…` | Suivi de l'effort raccordé aux séances personnelles de l'historique Démo | `f56b763b` |
+| `f6d189d6` | `8e4424d4…` | Nouveau Mon suivi | `e4681b08` |
+| `2c095c99` | `600fbf86…` | Planning commun à Mon Agenda et Mon Bureau | `dd496528` |
+
+Les tables ajoutées par `b67a3bf3` et `502f9ea8` n'apparaissent dans `d1-structure.sql` qu'au relevé suivant l'import de `2c095c99` : la structure de la D1 n'est relevée qu'au présent.
 
 Les correctifs de recette sont réappliqués après chaque import, tant que la préproduction ne les a pas intégrés :
 - `correctifs/evaluations-pc25-pc27.mjs` : banque de consolidation familiale distincte (PC25), et indication de quoi revoir après la remise (PC27) ;
