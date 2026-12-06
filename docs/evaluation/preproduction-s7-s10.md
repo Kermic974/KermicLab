@@ -32,6 +32,8 @@ Configurer une application Access auto-hébergée pour l'hôte de recette. Rense
 
 Le premier palier autorise les ressources statiques et les lectures du Worker existant pour la santé, le catalogue, les suggestions, le thème, le statut IA, les parcours et les maquettes. Le journal S7 reste en mémoire dans la page. La recette de ce palier se fait sans comptes applicatifs et sans liaisons D1, R2 ou IA. Les labos importés en D1 restent hors de ce périmètre. La configuration de l'application Access, le domaine dédié et la vérification avec une session autorisée et une session absente restent des étapes de qualification distante.
 
+Le build privé inscrit les routes des sept maquettes françaises et du Système solaire dans sa configuration. Le Worker sert leurs copies S7 aux adresses d'ouverture habituelles, après validation d'Access. Elles conservent les ponts V0 utilisés par le tableau de bord. Les autres pages suivent leur desserte normale.
+
 ## Relevé local des artefacts
 
 Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé produit le SHA du checkout, celui du catalogue privé s'il est présent, les empreintes des verrous de dépendances, l'empreinte de l'arbre statique et celle du fichier Worker indiqué. Il vérifie l'origine, la date et les métadonnées des fiches de recette observées.

@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 //    le tableau de bord élève (avec le chat) à la racine et l'application autonome du cercle trigonométrique sous /cercle/.
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelecture } from "./lib/catalogue.mjs";
+import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelecture, lireMetaHtml } from "./lib/catalogue.mjs";
 import { collectionTrophees } from "./lib/trophees.mjs";
-import { ajouterBoiteIdees } from "./lib/idees.mjs";
+import { ajouterBoiteIdees, preparerPageServie } from "./lib/idees.mjs";
 import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
 import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 
@@ -336,11 +336,20 @@ if (recetteS7S10) {
     preparerRecetteSolaireS7(origineRecette.origin, jourBlog)
   ]);
   pages.set("systeme-solaire", solaire.recette);
+  const routesRecetteS7 = {};
   for (const [slug, html] of pages) {
+    const meta = lireMetaHtml(html);
+    if (meta.id !== slug || meta.langue !== "fr") throw new Error("Page de recette incompatible : " + slug);
+    const labo = slug === "systeme-solaire" ? labos.find(l => l.id === slug) : null;
+    if (slug === "systeme-solaire" && !labo) throw new Error("Le laboratoire solaire du catalogue est requis pour la recette.");
+    const route = labo ? "/" + labo.chemin : "/maquettes/" + slug;
+    const servie = labo ? publierHtmlLabo(html) : appliquerCsp(preparerPageServie(html, { page: slug, version: meta.version }));
+    routesRecetteS7[route] = { id: slug, version: meta.version };
     const dossier = `${racine}dist/recette-s7/${slug}`;
     await mkdir(dossier, { recursive: true });
-    await writeFile(`${dossier}/index.html`, html);
+    await writeFile(`${dossier}/index.html`, servie);
   }
+  await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ ...config, routesRecetteS7 }, null, 2)}\n`);
   console.log(`Recette S7 : ${pages.size} fiches isolées sous /recette-s7/.`);
 }
 

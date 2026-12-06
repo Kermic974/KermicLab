@@ -115,3 +115,27 @@ test("le jeton valide ouvre la lecture réelle et les assets demandés sur la m�
   assert.equal((await appeler("/api/chat", { methode: "POST" })).status, 405);
   assert.equal(assets.length, 1, "aucune route hors liste ne bascule vers les assets");
 });
+
+test("les ouvertures usuelles du catalogue et du labo chargent les copies de recette exactes", async () => {
+  const configuration = { ...configurationStatique, routesRecetteS7: {
+    "/maquettes/fractions": { id: "fractions", version: "1.1.0" },
+    "/labs/systeme-solaire/": { id: "systeme-solaire", version: "1.1.0" }
+  } };
+  const { appeler, assets } = banc({ configuration });
+  assert.equal((await appeler("/maquettes/fractions?lang=fr", { jeton: null })).status, 403);
+  assert.equal(assets.length, 0);
+
+  const fr = await appeler("/maquettes/fractions?lang=fr");
+  assert.equal(fr.status, 200);
+  assert.equal(fr.headers.get("x-kermiclab-maquette"), "fractions@1.1.0");
+  assert.equal(fr.headers.get("content-security-policy"), "frame-ancestors 'self'");
+  assert.equal(await fr.text(), "Asset de test");
+  const labo = await appeler("/labs/systeme-solaire/?mode=explore");
+  assert.equal(labo.headers.get("content-security-policy"), "frame-ancestors 'self'");
+  assert.equal(await labo.text(), "Asset de test");
+  assert.deepEqual(assets.map(r => new URL(r.url).pathname), ["/recette-s7/fractions/", "/recette-s7/systeme-solaire/"]);
+
+  const autreLangue = await appeler("/maquettes/fractions?lang=en");
+  assert.doesNotMatch(await autreLangue.text(), /kermiclab-recette-s7/);
+  assert.equal(assets.length, 2);
+});

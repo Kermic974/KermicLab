@@ -67,6 +67,7 @@ async function releverBuildRecette({ cwd, origine, jour, worker }) {
   }
   const config = await lireJson(join(dossier, "config.json"));
   assert.equal(config.apiUrl, "", "API de même origine requise.");
+  assert.equal(config.origineRecette, origine);
   assert.equal(config.mesureGoogle, "", "Mesure désactivée en recette.");
   assert.equal(config.testRolesTemporaire, false, "Sélecteur de rôles désactivé en recette.");
   const headers = await readFile(join(dossier, "_headers"), "utf8");
@@ -74,6 +75,8 @@ async function releverBuildRecette({ cwd, origine, jour, worker }) {
   const pilotage = join(dossier, "recette-s7");
   const fiches = await readdir(pilotage, { withFileTypes: true });
   assert.ok(fiches.length > 0, "Fiches de recette absentes.");
+  const routes = Object.entries(config.routesRecetteS7);
+  assert.equal(routes.length, fiches.length, "Une route par copie de recette est requise.");
   for (const f of fiches.sort(parNom)) {
     assert.ok(f.isDirectory() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.name), "Répertoire de fiche inattendu.");
     const fichier = join(pilotage, f.name, "index.html");
@@ -84,6 +87,12 @@ async function releverBuildRecette({ cwd, origine, jour, worker }) {
     assert.equal(meta.id, f.name);
     assert.equal(donnees?.jour, jour);
     assert.deepEqual(donnees.versionPage, { id: meta.id, version: meta.version, langue: meta.langue });
+    const correspondances = routes.filter(([, entree]) => entree.id === meta.id);
+    assert.equal(correspondances.length, 1, "Route de recette absente ou ambiguë : " + meta.id);
+    const [[route, entree]] = correspondances;
+    assert.equal(entree.version, meta.version);
+    assert.ok(["/maquettes/" + meta.id, "/labs/" + meta.id + "/", "/labs/experiences/" + meta.id + "/"].includes(route),
+      "Route inattendue : " + route);
   }
   const versionNode = process.version;
   const [site, programmeWorker, verrouNode, verrouWorker] = await Promise.all([
