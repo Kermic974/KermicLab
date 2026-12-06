@@ -2,7 +2,10 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { navigateur, ouvrir, racine, servir } from "./outils.mjs";
-import { construirePagesRecetteGabaritS7, preparerRecetteFicheS7 } from "../../scripts/lib/gabarit-recette-s7.mjs";
+import { appliquerCsp, lireFrontMatter } from "../../scripts/lib/catalogue.mjs";
+import { genererPage } from "../../scripts/lib/gabarit.mjs";
+import { construirePagesRecetteGabaritS7, construirePagesRelectureMathematiquesS7, lierOrigineRecetteS7,
+  preparerRecetteFicheS7 } from "../../scripts/lib/gabarit-recette-s7.mjs";
 import { preparerRecetteGabaritS7 } from "../s7-recette.mjs";
 import { schemasEvaluation } from "../evaluation-fixtures.mjs";
 
@@ -199,6 +202,67 @@ test("recette S7 : les dix exercices de Fractions dans l’iframe isolée sans a
   } finally { await contexte.close(); }
 });
 
+async function rejouerActivites(slug, html, contenu, avecPont) {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null });
+  try {
+    const requetes = [];
+    page.on("request", r => requetes.push([r.method(), r.url()]));
+    await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent(slug, { isole: true }) }));
+    await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: html }));
+    await page.goto(`${serveur.url}/__s7-parent`);
+    await page.waitForFunction(() => window.messages.some(m => m.evenement === "demarre"));
+    const cadre = page.frameLocator("iframe");
+    const pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
+    assert.equal(await pageExercice.evaluate(() => window.origin), "null");
+    if (avecPont) await pageExercice.waitForFunction(() => Boolean(window.recetteS7));
+    else assert.equal(await pageExercice.evaluate(() => typeof window.recetteS7), "undefined", slug);
+    const parcours = [["application", "app", contenu.application.exercices], ["mise-en-situation", "defi", contenu.situation.etapes]];
+    const reponses = [];
+    for (const [onglet, prefixe, exercices] of parcours) {
+      await cadre.locator(`#onglet-${onglet}`).click();
+      for (const [position, ex] of exercices.entries()) {
+        const cleV0 = ex.legacyEventId ?? `${prefixe}-${position + 1}`;
+        const carte = cadre.locator(`[data-exercice="${cleV0}"]`);
+        if (ex.type === "qcm") {
+          await carte.getByRole("group", { name: "Réponses possibles" }).getByRole("button").nth(ex.bonne).click();
+        } else {
+          assert.ok(!ex.fractionIrreductible, "rejouer une fraction canonique explicite");
+          const champ = carte.getByRole("textbox");
+          await champ.fill(String(ex.reponse));
+          await champ.press("Enter");
+        }
+        assert.match(await carte.locator(".retour").getAttribute("class"), /\bok\b/, `${slug} : ${cleV0}`);
+        reponses.push(cleV0);
+      }
+    }
+    await page.waitForFunction(n => window.messages.filter(m => m.evenement === "reponse").length === n &&
+      window.messages.some(m => m.evenement === "termine"), reponses.length);
+    const messages = await page.evaluate(() => window.messages);
+    assert.deepEqual(messages.filter(m => m.evenement === "reponse" && m.correct).map(m => m.exercice), reponses, slug);
+    assert.deepEqual(await page.evaluate(() => Object.entries(localStorage)), [], slug);
+    assert.equal(await cadre.locator("#etoiles").textContent(), `★ ${reponses.length} / ${reponses.length}`, slug);
+    assert.deepEqual(requetes, [["GET", `${serveur.url}/__s7-parent`], ["GET", `${serveur.url}/__s7-exercices`]], slug);
+    assert.deepEqual(erreurs, [], slug);
+    const journaux = avecPont ? await pageExercice.evaluate(() => window.recetteS7.relever()) : [];
+    return { messages, reponses, journaux };
+  } finally { await contexte.close(); }
+}
+
+function verifierJournaux(journaux, liaisons, slug) {
+  assert.deepEqual(journaux.map(j => j.attempt.definition), liaisons.map(({ definition: { id, version } }) => ({ id, version })), slug);
+  assert.deepEqual(journaux.map(j => j.attempt.experience), liaisons.map(({ definition }) => definition.experience), slug);
+  for (const [i, journal] of journaux.entries()) {
+    assert.equal(schemasEvaluation.get("journal")(journal), true, slug);
+    const decisions = journal.events.filter(e => e.recordType === "decision");
+    assert.deepEqual(decisions.map(e => e.outcome), ["success"], slug);
+    assert.equal(decisions[0].replayability, "input-not-retained", slug);
+    assert.deepEqual(decisions[0].method, liaisons[i].definition.criteria[0].method, slug);
+    assert.equal(journal.events.at(-1).reason, "completed", slug);
+  }
+}
+
+const liaisonsDe = html => JSON.parse(html.match(/id="kermiclab-recette-s7">([\s\S]*?)<\/script>/)[1]).liaisons;
+
 test("recette S7 : les autres fiches du build privé conservent leurs activités et leurs cibles ouvertes", async () => {
   const pages = await construirePagesRecetteGabaritS7(serveur.url, "2026-12-06");
   assert.deepEqual([...pages.keys()], [
@@ -208,49 +272,35 @@ test("recette S7 : les autres fiches du build privé conservent leurs activités
   let totalActivites = 0, totalJournaux = 0;
   for (const [slug, html] of pages) {
     const contenu = JSON.parse(await readFile(`${racine}catalogue/${slug}/contenu.json`, "utf8"));
-    const parametres = JSON.parse(html.match(/id="kermiclab-recette-s7">([\s\S]*?)<\/script>/)[1]);
-    const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { audience: null });
-    try {
-      const requetes = [];
-      page.on("request", r => requetes.push([r.method(), r.url()]));
-      await page.route("**/__s7-parent", r => r.fulfill({ contentType: "text/html", body: htmlParent(slug, { isole: true }) }));
-      await page.route("**/__s7-exercices", r => r.fulfill({ contentType: "text/html", body: html }));
-      await page.goto(`${serveur.url}/__s7-parent`);
-      await page.waitForFunction(() => window.messages.some(m => m.evenement === "demarre"));
-      const cadre = page.frameLocator("iframe");
-      const pageExercice = page.frames().find(f => f.url().endsWith("/__s7-exercices"));
-      await pageExercice.waitForFunction(() => Boolean(window.recetteS7));
-      const parcours = [["application", contenu.application.exercices], ["mise-en-situation", contenu.situation.etapes]];
-      for (const [onglet, exercices] of parcours) {
-        await cadre.locator(`#onglet-${onglet}`).click();
-        for (const ex of exercices) {
-          const carte = cadre.locator(`[data-exercice="${ex.legacyEventId}"]`);
-          if (ex.type === "qcm") {
-            await carte.getByRole("group", { name: "Réponses possibles" }).getByRole("button").nth(ex.bonne).click();
-          } else {
-            assert.ok(!ex.fractionIrreductible, "rejouer une fraction canonique explicite");
-            const champ = carte.getByRole("textbox");
-            await champ.fill(String(ex.reponse));
-            await champ.press("Enter");
-          }
-          assert.match(await carte.locator(".retour").getAttribute("class"), /\bok\b/, `${slug} : ${ex.legacyEventId}`);
-          totalActivites++;
-        }
-      }
-      const journaux = await pageExercice.evaluate(() => window.recetteS7.relever());
-      const liaisons = parametres.liaisons;
-      assert.deepEqual(journaux.map(j => j.attempt.definition), liaisons.map(({ definition: { id, version } }) => ({ id, version })), slug);
-      assert.deepEqual(journaux.map(j => j.attempt.experience), liaisons.map(({ definition }) => definition.experience), slug);
-      for (const journal of journaux) {
-        assert.equal(schemasEvaluation.get("journal")(journal), true, slug);
-        assert.deepEqual(journal.events.filter(e => e.recordType === "decision").map(e => e.outcome), ["success"], slug);
-        assert.equal(journal.events.at(-1).reason, "completed", slug);
-      }
-      assert.deepEqual(requetes, [["GET", `${serveur.url}/__s7-parent`], ["GET", `${serveur.url}/__s7-exercices`]], slug);
-      assert.deepEqual(erreurs, [], slug);
-      totalJournaux += journaux.length;
-    } finally { await contexte.close(); }
+    const { reponses, journaux } = await rejouerActivites(slug, html, contenu, true);
+    verifierJournaux(journaux, liaisonsDe(html), slug);
+    totalActivites += reponses.length;
+    totalJournaux += journaux.length;
   }
   assert.equal(totalActivites, 46);
   assert.equal(totalJournaux, 41);
+});
+
+test("relecture mathématiques S7 : 20 exercices V0, 14 journaux et six rapprochements ouverts", async () => {
+  const pages = await construirePagesRelectureMathematiquesS7(serveur.url, "2026-12-06");
+  const attendus = { "equations": [10, 6], "perimetre-aire-cm": [5, 4], "pourcentages-et-evolutions-c4": [5, 4] };
+  assert.deepEqual([...pages.keys()].sort(), Object.keys(attendus));
+  const proposition = JSON.parse(await readFile(`${racine}docs/experiences/rapprochement-lot-mathematiques.proposition.json`, "utf8"));
+  for (const [slug, html] of pages) {
+    const [fiche, contenu] = await Promise.all([
+      readFile(`${racine}catalogue/${slug}/fiche.md`, "utf8").then(lireFrontMatter),
+      readFile(`${racine}catalogue/${slug}/contenu.json`, "utf8").then(JSON.parse)
+    ]);
+    const v0 = appliquerCsp(lierOrigineRecetteS7(await genererPage({ fiche, contenu }), serveur.url));
+    const avant = await rejouerActivites(slug, v0, contenu, false);
+    const { journaux, ...recette } = await rejouerActivites(slug, html, contenu, true);
+    assert.deepEqual(recette, { messages: avant.messages, reponses: avant.reponses }, slug);
+    assert.deepEqual([recette.reponses.length, journaux.length], attendus[slug]);
+    const liaisons = liaisonsDe(html);
+    const { unites } = proposition.fiches.find(f => f.id === slug);
+    assert.deepEqual(liaisons.map(l => [l.legacyEventId, l.definition.criteria[0].bindings[0].target]),
+      unites.filter(u => u.statut === "direct-propose").map(u => [u.evenementV0, u.cibles[0]]), slug);
+    assert.ok(liaisons.every(l => l.definition.status === "draft" && l.experience.status === "draft"), slug);
+    verifierJournaux(journaux, liaisons, slug);
+  }
 });

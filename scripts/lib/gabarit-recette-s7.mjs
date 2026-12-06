@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import compiler from "ajv/dist/standalone/index.js";
 import { build } from "esbuild";
+import { preparerRapprochementMathematiques } from "../planifier-rapprochement-lot-mathematiques.mjs";
 import { appliquerCsp, lireFrontMatter } from "./catalogue.mjs";
 import { genererPage } from "./gabarit.mjs";
 
@@ -120,4 +121,17 @@ export async function construirePagesRecetteGabaritS7(origine, jour) {
   const fiches = await Promise.all(slugs.map(slug => chargerFiche(slug, inventaire)));
   const pages = await Promise.all(fiches.map(fiche => genererPageRecetteS7(origine, fiche, jour)));
   return new Map(slugs.map((slug, i) => [slug, pages[i].recette]));
+}
+
+export async function construirePagesRelectureMathematiquesS7(origine, jour) {
+  const { plan, contenus } = await preparerRapprochementMathematiques(fileURLToPath(racine));
+  return new Map(await Promise.all(plan.fiches.map(async ({ id, version, unites }) => {
+    const fiche = lireFrontMatter(await lire(`catalogue/${id}/fiche.md`));
+    assert.deepEqual(reference(fiche), { id, version });
+    const liaisons = unites.filter(u => u.s7).map(({ evenementV0, s6, s7 }) => ({
+      legacyEventId: evenementV0, experience: s6.objet, definition: s7.objet
+    }));
+    const { recette } = await genererPageRecetteS7(origine, { fiche, contenu: contenus.get(id), liaisons }, jour);
+    return [id, recette];
+  })));
 }

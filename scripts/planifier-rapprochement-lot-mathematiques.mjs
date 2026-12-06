@@ -43,15 +43,15 @@ function proposerExercice({ id, fiche, unite, notion, cibleDirecte, sourceRevisi
   };
 }
 
-/** Reprend les preuves du lot et projette les changements uniquement en mémoire. */
-export async function planifierRapprochementMathematiques(racine = process.cwd()) {
+/** Produit le plan et les copies de relecture à partir des mêmes sources vérifiées. */
+export async function preparerRapprochementMathematiques(racine = process.cwd()) {
   const [rapport, schemasS6, schemasS7] = await Promise.all([
     lireRapprochementMathematiques(racine), chargerSchemasExperiences(), chargerSchemasEvaluations()
   ]);
   const validerS6 = schemasS6.get("exercise"), validerS7 = schemasS7.get("definition");
   const { sourceRevision, compteurs, fiches } = rapport;
   const ids = new Set();
-  const plans = [];
+  const plans = [], contenus = new Map();
   for (const fiche of fiches) {
     const notionId = "notion.mathematiques." + fiche.id;
     const { id, version, status, type } = JSON.parse(await readFile(resolve(racine,
@@ -91,8 +91,14 @@ export async function planifierRapprochementMathematiques(racine = process.cwd()
     }
     plans.push({ id: fiche.id, version: fiche.version, route: fiche.route, sources: fiche.sourcesAnnexees,
       modifications: { path: fiche.source.path, operations }, unites });
+    contenus.set(fiche.id, apres);
   }
-  return { formatVersion: 1, status: "proposed", proposition: PROPOSITION_RAPPROCHEMENT, sourceRevision, compteurs, fiches: plans };
+  const plan = { formatVersion: 1, status: "proposed", proposition: PROPOSITION_RAPPROCHEMENT, sourceRevision, compteurs, fiches: plans };
+  return { plan, contenus };
+}
+
+export async function planifierRapprochementMathematiques(racine = process.cwd()) {
+  return (await preparerRapprochementMathematiques(racine)).plan;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -31,13 +31,18 @@ import { FICHIER_RELEVE_PUBLIC, releverPerimetrePublic } from "./lib/releve-peri
 import { construirePublicationExperiences } from "./check-experiences.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
-const optionRecette = process.argv.slice(2).find(arg => arg === "--recette-s7-s10" || arg.startsWith("--recette-s7-s10="));
+const options = process.argv.slice(2);
+const optionRecette = options.find(arg => arg === "--recette-s7-s10" || arg.startsWith("--recette-s7-s10="));
 const origineRecette = optionRecette ? URL.parse(optionRecette.slice("--recette-s7-s10=".length)) : null;
 if (optionRecette && (!origineRecette || origineRecette.protocol !== "https:" || origineRecette.href !== `${origineRecette.origin}/` ||
     ["kermiclab.online", "www.kermiclab.online", "kermiclab.pages.dev", "kermiclab-api.kermic.workers.dev"].includes(origineRecette.hostname))) {
   throw new Error("Une origine HTTPS de recette distincte est requise pour --recette-s7-s10.");
 }
 const recetteS7S10 = origineRecette !== null;
+const relectureMathematiques = options.includes("--relecture-lot-mathematiques");
+if (relectureMathematiques && !recetteS7S10) {
+  throw new Error("--relecture-lot-mathematiques exige une origine de recette privée --recette-s7-s10.");
+}
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
 const labos = await lireLabosPublies(racine);
 for (const fiche of await synchroniserProjectionV0(racine, { ecrire: true })) console.log("Projection S4 mise à jour : " + fiche);
@@ -328,14 +333,24 @@ for (const lab of labos) {
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
 
+const relevePerimetre = await releverPerimetrePublic({ racine, catalogue, sources, labos });
+await writeFile(`${racine}${FICHIER_RELEVE_PUBLIC}`, `${JSON.stringify(relevePerimetre, null, 2)}\n`);
+
 if (recetteS7S10) {
-  const { construirePagesRecetteGabaritS7 } = await import("./lib/gabarit-recette-s7.mjs");
+  const { construirePagesRecetteGabaritS7, construirePagesRelectureMathematiquesS7 } = await import("./lib/gabarit-recette-s7.mjs");
   const { preparerRecetteSolaireS7 } = await import("./lib/solaire-recette-s7.mjs");
   const [pages, solaire] = await Promise.all([
     construirePagesRecetteGabaritS7(origineRecette.origin, jourBlog),
     preparerRecetteSolaireS7(origineRecette.origin, jourBlog)
   ]);
   pages.set("systeme-solaire", solaire.recette);
+  if (relectureMathematiques) {
+    const apercus = await construirePagesRelectureMathematiquesS7(origineRecette.origin, jourBlog);
+    for (const [slug, html] of apercus) {
+      if (pages.has(slug)) throw new Error("Fiche déjà présente en recette : " + slug);
+      pages.set(slug, html);
+    }
+  }
   const routesRecetteS7 = {};
   for (const [slug, html] of pages) {
     const meta = lireMetaHtml(html);
@@ -352,9 +367,6 @@ if (recetteS7S10) {
   await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ ...config, routesRecetteS7 }, null, 2)}\n`);
   console.log(`Recette S7 : ${pages.size} fiches isolées sous /recette-s7/.`);
 }
-
-const relevePerimetre = await releverPerimetrePublic({ racine, catalogue, sources, labos });
-await writeFile(`${racine}${FICHIER_RELEVE_PUBLIC}`, `${JSON.stringify(relevePerimetre, null, 2)}\n`);
 
 console.log(`Catalogue : ${catalogue.index.maquettes.map((m) => `${m.id}@${m.version}`).join(", ")}`);
 const referentiel = indicateurReferentiel(catalogue.index.maquettes);

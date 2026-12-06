@@ -34,6 +34,8 @@ Le premier palier autorise les ressources statiques et les lectures du Worker ex
 
 Le build privé inscrit les routes des sept maquettes françaises et du Système solaire dans sa configuration. Le Worker sert leurs copies S7 aux adresses d'ouverture habituelles, après validation d'Access. Elles conservent les ponts V0 utilisés par le tableau de bord. Les autres pages suivent leur desserte normale.
 
+L'option privée `--relecture-lot-mathematiques` ajoute Équations, Périmètre et aire CM et Pourcentages et évolutions C4 à ces routes. Le [relevé du lot](../experiences/releve-unites-gabarit.md#aperçus-pour-la-relecture) détaille les 14 liaisons proposées et les six exercices à laisser sans journal S7 pendant la relecture.
+
 Le contrôle local utilise `node --test tests/unit/worker-recette-s7.test.mjs` après le build. Les tests emploient des jetons et clés synthétiques. Le bundle et les assets ont aussi été chargés dans `workerd` avec un serveur de clés simulé. L'accueil, la CSS, le lab solaire et l'API de santé refusent l'accès sans jeton. Avec un jeton valide, le lab, la CSS et l'API de santé répondent et la route d'écriture du chat reste fermée.
 
 ## Relevé local des artefacts

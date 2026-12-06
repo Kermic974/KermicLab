@@ -66,4 +66,15 @@ Le plan JSON reprend les preuves de la proposition et de l'annexe. Il contient l
 
 Les identifiants S6 proposés reposent sur la fiche, l'onglet et une empreinte de l'exercice. Les ajouts conservent les clés V0 `app-N` et `defi-N` observées. Une collision entre deux exercices identiques d'un même onglet demande un arbitrage sur leur identité. Les preuves lient le plan au contenu et à l'ordre exacts, et le script refuse une modification ou un réordonnancement de la source. Il imprime le plan sur la sortie standard. La revue s'appuie sur ces identifiants et empreintes avant tout ajout au catalogue ou aux objets canoniques.
 
+### Aperçus pour la relecture
+
+```bash
+npm run build -- --recette-s7-s10=https://recette.example.invalid --relecture-lot-mathematiques
+node --test tests/e2e/gabarit-recette-s7.test.mjs
+```
+
+L'option ajoute les trois copies françaises sous `/recette-s7/`. Le Worker de recette protégé les sert aux adresses habituelles des maquettes. Les copies reprennent le relevé du build courant et les ancres préparées en mémoire. Les 14 liaisons directes restent en `draft` dans ces copies et les six exercices ouverts suivent leur correction V0. La revue pédagogique et les trois arbitrages précèdent l'enregistrement des objets canoniques.
+
+Le test Chromium compare chaque copie au rendu des sources V0 d'origine. Il vérifie les 20 identifiants, les étoiles, les événements transmis, les 14 journaux à révision exacte et la fermeture du réseau dans l'iframe.
+
 English summary: reproduce the unit-level survey of 476 built template pages and trace exact pilot candidates and draft S7 criteria. Source positions remain distinct from stable experience identities.
