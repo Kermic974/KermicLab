@@ -60,11 +60,20 @@ PROPRIETAIRE_RECETTE=<adresse Access> node worker/recette/construire.mjs \
 
 Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab-lia-recette-claude` (API Cloudflare, script multipart). Il porte les liaisons `DB` (D1 `kermiclab-lia-recette-claude`) et `LIA_REAL_AI`, garde les secrets (`keep_bindings: ["secret_text"]`) et active les journaux. Le message de déploiement cite le commit, la version importée et l'empreinte construite.
 
-## Version importée
+## Versions importées
 
-`3a0d9f68-c65c-437a-a60e-370a9c55abb5`, empreinte `f2058ab9…4b1d1d`, importée le 2026-12-06. Reconstruite pour l'hôte de la préproduction, elle est équivalente à l'original : aucun écart dans les parties de code ni dans les 264 ressources décompressées.
+Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les 264 ressources décompressées.
+
+| Version | Empreinte | Contenu | Importée |
+|---|---|---|---|
+| `3a0d9f68` | `f2058ab9…` | Référence N du rejeu FE01–FE03 | 2026-12-06 |
+| `29b33d2e` | `fd3306ef…` | Lot 1 : contexte de rôle dans Discuter | 2026-12-06 |
+| `202a51ad` | `3bea8fb8…` | Lot 2 : lecture du coparent, évaluations par matière, fils partagés FE | 2026-12-06 |
+| `d175a2ac` | `69bbd3ad…` | Lot 3 : index serveur des deux notions de recette | 2026-12-06 |
+
+Le correctif de recette `correctifs/evaluations-pc25-pc27.mjs` est réappliqué après chaque import, tant que la préproduction ne l'a pas intégré.
 
 ## Limites
 
-- Les deux fragments minifiés sont générés hors du dépôt. Le commit de base (`dae56c17`, branche `feat/web-knowledge-v2-v3`) ne contient ni le code de recette ni le script d'assemblage. Les reconstruire depuis `worker/src` est une étape à venir.
+- Les deux fragments minifiés sont générés hors du dépôt. Le commit de base (`dae56c17`, branche `feat/web-knowledge-v2-v3`) ne contient ni le code de recette ni le script d'assemblage. Le fragment d'application contient aussi du code serveur propre à la préproduction : le lot 3 y modifie l'index des notions de recette. Reconstruire ce fragment depuis `worker/src` perdrait ces ajouts. Il faudra d'abord les reporter dans le dépôt.
 - Les données fictives (comptes, classes, cohortes) vivent dans la D1 de recette. Les scripts SQL rejouables qui les créeraient restent à écrire.
