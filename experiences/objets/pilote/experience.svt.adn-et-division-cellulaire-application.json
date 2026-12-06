@@ -1,0 +1,69 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-application",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Entraînement — L'ADN, sa réplication et la mitose",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'ADN, sa réplication et la mitose ».",
+  "targets": [
+    "microskill.svt.decrire-la-structure-de-la-molecule-d-adn",
+    "microskill.svt.deduire-le-brin-complementaire-d-une-sequence-d-adn",
+    "microskill.svt.expliquer-le-caractere-semi-conservatif-de-la-replication",
+    "microskill.svt.prevoir-le-nombre-de-cellules-obtenues-apres-des-mitoses-successives",
+    "notion.svt.adn-et-division-cellulaire"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-application:intro",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-app-un-adn-contient-30-de-a-quel-pourcentage-de-g-contient-2f2e7968",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-app-quel-est-le-brin-complementaire-de-la-sequence-a-t-g-c-b995c3d6",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-app-la-replication-de-l-adn-est-dite-semi-conservative-car-14355ad2",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-app-une-cellule-humaine-46-chromosomes-se-divise-par-mitose-f24942df",
+      "version": 1
+    }
+  ]
+}

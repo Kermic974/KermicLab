@@ -1,0 +1,67 @@
+{
+  "id": "experience.mathematiques.fractions-entrainement",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Exercices — Les fractions",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Les fractions ».",
+  "targets": [
+    "microskill.mathematiques.additionner-des-fractions",
+    "microskill.mathematiques.comparer-des-fractions",
+    "microskill.mathematiques.comprendre-une-fraction",
+    "microskill.mathematiques.multiplier-des-fractions",
+    "microskill.mathematiques.simplifier-une-fraction",
+    "notion.mathematiques.fractions"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.fractions-app-simplifie-6-8-au-maximum-ecris-une-fraction-par-exemple-922f3cd0",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-app-calcule-1-2-1-4-reponds-avec-une-fraction-ou-un-nombre-467951ce",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-app-quelle-est-la-plus-grande-de-ces-fractions-49002cf9",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-app-combien-font-les-3-4-de-20-bonbons-8f9403e4",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-app-calcule-2-3-9-4-et-simplifie-au-maximum-f0cff0d9",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-app-la-fraction-1-3-est-elle-un-nombre-decimal-8ff0fe95",
+      "version": 1
+    }
+  ]
+}

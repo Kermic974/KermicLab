@@ -8,7 +8,7 @@ import { verifierIntegriteEvaluations, verifierHistoriqueEvaluations } from "./l
 import { verifierRegistreMethodes } from "./lib/evaluations-methodes.mjs";
 import { lireCorpusRevision, lireHistorique } from "./lib/referentiel-historique.mjs";
 import { creerLecteurSources, preparerSources } from "./lib/experiences-sources.mjs";
-import { verifierExperiences } from "./check-experiences.mjs";
+import { lireCorpusExperiencesControle } from "./check-experiences.mjs";
 
 const executer = promisify(execFile), decoder = new TextDecoder("utf-8", { fatal: true });
 const cle = r => r.id + "@" + r.version;
@@ -46,8 +46,8 @@ export async function verifierEvaluations(cwd = process.cwd(), options = {}) {
   } catch { signaler({ location: "evaluations/objets" }, "S7-01", "Corpus de définitions illisible ou JSON invalide."); }
 
   if (entrees.length) {
-    const r6 = await verifierExperiences(cwd, options.experiences || {});
-    if (r6.errors) signaler({ location: "experiences/objets" }, "S7-02", "Sources S6 non conformes ; corriger leur rapport avant évaluation.");
+    const controleS6 = await lireCorpusExperiencesControle(cwd, { ...options.experiences, revision: null });
+    if (controleS6.rapport.errors) signaler({ location: "experiences/objets" }, "S7-02", "Sources S6 non conformes ; corriger leur rapport avant évaluation.");
     const contextes = new Map();
     const fichierGit = async (revision, chemin) => decoder.decode((await executer("git", ["show", revision + ":" + chemin], { cwd, encoding: "buffer", maxBuffer: 16 * 1024 * 1024 })).stdout);
     async function contexteDe(revision, definitions) {
@@ -69,6 +69,19 @@ export async function verifierEvaluations(cwd = process.cwd(), options = {}) {
       if (ciblesRequises.some(r => !cibles.has(cle(r)))) {
         for (const etat of await lireHistorique(cwd, "referentiel/objets", revision)) for (const o of etat.values()) if (!cibles.has(cle(o))) cibles.set(cle(o), o);
       }
+      let controlePublication = controleS6;
+      if (revision) {
+        controlePublication = null;
+        const preuveRequise = definitions.some(d => (d.status === "validated" && experiences.get(cle(d.experience))?.status === "review") ||
+          d.criteria.some(c => c.remediation));
+        if (preuveRequise) {
+          controlePublication = await lireCorpusExperiencesControle(cwd, { revision });
+          if (controlePublication.revision !== revision || controlePublication.rapport.errors)
+            throw new Error("Preuves de publication S6 historiques non vérifiées.");
+        }
+      }
+      const indexPublie = controlePublication && !controlePublication.rapport.errors ? controlePublication.publication?.index : null;
+      const disponibles = indexPublie ? new Set(indexPublie.experiences.map(cle)) : undefined;
       const lecteurs = new Map();
       const lecteurDe = rev => {
         const key = rev || "courant";
@@ -93,7 +106,8 @@ export async function verifierEvaluations(cwd = process.cwd(), options = {}) {
         methodes = new Map(ancien.methods.map(m => [m.id + "@" + m.version, m]));
       }
       const contexte = { cibles, experiences, relations: [...cibles.values()].filter(o => o.type === "contributesTo"), signatures,
-        currentTargets: new Map(s4.map(o => [o.id, o])), currentExperiences: new Map(s6.map(o => [o.id, o])), registre: methodes, lecteur: lecteurDe(revision) };
+        currentTargets: new Map(s4.map(o => [o.id, o])), currentExperiences: new Map(s6.map(o => [o.id, o])),
+        registre: methodes, lecteur: lecteurDe(revision), disponibles };
       contextes.set(k, contexte); return contexte;
     }
     try {

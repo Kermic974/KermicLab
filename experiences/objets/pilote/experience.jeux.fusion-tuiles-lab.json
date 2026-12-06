@@ -1,0 +1,144 @@
+{
+  "id": "experience.jeux.fusion-tuiles-lab",
+  "type": "lab",
+  "version": 1,
+  "status": "review",
+  "label": "2048 — jeu et ressources",
+  "description": "Définition préparée du jeu 2048 existant ; aucune sauvegarde individuelle lue ni maîtrise déduite.",
+  "objective": "Comprendre les fusions, manipuler la grille et explorer les objectifs existants.",
+  "targets": [
+    "notion.jeux.fusion-de-tuiles",
+    "notion.jeux.planification-sur-grille"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "jeu-2048"
+      }
+    ],
+    "migration": {
+      "slug": "2048",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/2048/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "tpl-jeu",
+      "format": "html"
+    },
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "tpl-academie",
+      "format": "html"
+    },
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "tpl-defis",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "game-2048-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.fusion-tuiles-regles",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-deplacements",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-noob",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-debutant",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-intermediaire",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-avance",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-pro",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-16",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-32",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-64",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-128",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-2048",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-2",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-3",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-4",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-5",
+      "version": 1
+    }
+  ],
+  "parameters": {
+    "path": "catalogue/2048/page.html",
+    "anchor": "moteur-2048",
+    "format": "html"
+  },
+  "interactions": {
+    "path": "catalogue/2048/page.html",
+    "anchor": "jeu-2048-controle-application:rendu",
+    "format": "html"
+  },
+  "limits": {
+    "path": "catalogue/2048/page.html",
+    "anchor": "script:moteur-2048:function:peutBouger",
+    "format": "html"
+  }
+}

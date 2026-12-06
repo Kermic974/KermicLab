@@ -1,0 +1,65 @@
+{
+  "id": "evaluation.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Situer les repères chronologiques de la Grèce et de Rome — entraînement",
+  "experience": {
+    "id": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.histoire.situer-les-reperes-chronologiques-de-la-grece-et-de-rome",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.histoire.antiquite",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/antiquite/contenu.json",
+          "anchor": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "antiquite"
+    }
+  ]
+}

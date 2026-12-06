@@ -1,0 +1,81 @@
+{
+  "id": "experience.philosophie.liberte-philosophie-mission",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "Défi : un débat où chacun peut parler",
+  "description": "Unité préparée de la fiche La liberté en philosophie, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « La liberté en philosophie ».",
+  "targets": [
+    "microskill.philosophie.analyser-une-situation-de-liberte-politique-et-ses-limites",
+    "microskill.philosophie.distinguer-liberte-autonomie-et-libre-arbitre",
+    "notion.philosophie.liberte-philosophie"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "liberte-philosophie"
+      }
+    ],
+    "migration": {
+      "slug": "liberte-philosophie",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/liberte-philosophie/fiche.md",
+        "catalogue/liberte-philosophie/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.philosophie.liberte-philosophie-defi-quelle-regle-soutient-une-liberte-commune-de-discussion-8e20cfda",
+      "version": 1
+    },
+    {
+      "id": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+      "version": 1
+    },
+    {
+      "id": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-regle-soutient-une-liberte-commune-de-discussion-8e20cfda",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+      "format": "catalogue-json"
+    }
+  ]
+}

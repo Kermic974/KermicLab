@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-pg93Ed/fysp7CZ6q9lAUTo5Y3fOYQ/nGZ2fUTfgvAK8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-wEExqnhBTWHHA3gdPKNLAPjIm1hp3RYZ5s0wa5JX8nk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>La liberté en philosophie – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -20,7 +20,7 @@
     "mise-en-situation",
     "self-test"
   ],
-  "gabarit": "1.2.0"
+  "gabarit": "1.2.1"
 }
 </script>
 <script type="application/json" id="kermiclab-contenu">
@@ -45,9 +45,11 @@
           "Tu peux choisir entre deux jeux.",
           "Un groupe menace de t'exclure si tu choisis le second.",
           "Le choix reste matériellement possible, mais la pression en modifie les conditions."
-        ]
+        ],
+        "experienceId": "experience.philosophie.liberte-philosophie-exemple-le-choix-du-jeu-be4b2b8a"
       },
-      "aRetenir": "Distingue la permission, les moyens réels et la capacité de décider sans contrainte."
+      "aRetenir": "Distingue la permission, les moyens réels et la capacité de décider sans contrainte.",
+      "experienceId": "experience.philosophie.liberte-philosophie-niveau-intuition-pouvoir-choisir-mais-dans-quelles-conditions-ecf02552"
     },
     {
       "titre": "Distinguer : autonomie morale et déterminisme",
@@ -63,9 +65,11 @@
           "Tu veux vérifier une notification immédiatement.",
           "Cherche les habitudes et les dispositifs qui suscitent cette envie.",
           "Pour Spinoza, mieux comprendre ces causes peut contribuer à devenir plus actif, non à sortir des lois de la nature."
-        ]
+        ],
+        "experienceId": "experience.philosophie.liberte-philosophie-exemple-enquete-sur-une-envie-51a7a1a0"
       },
-      "aRetenir": "La liberté morale ne se réduit ni au caprice ni à l'ignorance des causes."
+      "aRetenir": "La liberté morale ne se réduit ni au caprice ni à l'ignorance des causes.",
+      "experienceId": "experience.philosophie.liberte-philosophie-niveau-distinguer-autonomie-morale-et-determinisme-ce9b0986"
     },
     {
       "titre": "Formaliser : la liberté politique et ses limites",
@@ -81,9 +85,11 @@
           "Un débat accueille des opinions opposées.",
           "Interdire une opinion uniquement parce qu'elle déplaît diffère d'empêcher une menace.",
           "Demande quel droit est limité, quel tort est prévenu et si la mesure est proportionnée."
-        ]
+        ],
+        "experienceId": "experience.philosophie.liberte-philosophie-exemple-tester-une-limite-a4a151a4"
       },
-      "aRetenir": "Liberté morale : comment se déterminer ? Liberté politique : quelles garanties et quelles limites pour vivre ensemble ?"
+      "aRetenir": "Liberté morale : comment se déterminer ? Liberté politique : quelles garanties et quelles limites pour vivre ensemble ?",
+      "experienceId": "experience.philosophie.liberte-philosophie-niveau-formaliser-la-liberte-politique-et-ses-limites-f39daa41"
     }
   ],
   "application": {
@@ -99,7 +105,9 @@
         ],
         "bonne": 1,
         "indice": "Autonomie ne signifie pas caprice.",
-        "explication": "La volonté autonome se détermine par une loi rationnelle qu'elle se donne, et non par le seul désir ou un avantage."
+        "explication": "La volonté autonome se détermine par une loi rationnelle qu'elle se donne, et non par le seul désir ou un avantage.",
+        "experienceId": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113",
+        "legacyEventId": "app-1"
       },
       {
         "type": "qcm",
@@ -111,7 +119,9 @@
         ],
         "bonne": 2,
         "indice": "Être conscient d'un désir n'est pas connaître son origine.",
-        "explication": "Spinoza critique l'illusion d'un libre arbitre sans causes ; comprendre celles-ci peut accroître notre activité rationnelle."
+        "explication": "Spinoza critique l'illusion d'un libre arbitre sans causes ; comprendre celles-ci peut accroître notre activité rationnelle.",
+        "experienceId": "experience.philosophie.liberte-philosophie-app-quelle-affirmation-correspond-a-spinoza-b54ee19c",
+        "legacyEventId": "app-2"
       },
       {
         "type": "qcm",
@@ -123,9 +133,12 @@
         ],
         "bonne": 0,
         "indice": "Cherche une garantie commune portée par des institutions.",
-        "explication": "Le droit d'expression est une liberté politique. Une envie et une thèse sur les causes sont d'un autre ordre."
+        "explication": "Le droit d'expression est une liberté politique. Une envie et une thèse sur les causes sont d'un autre ordre.",
+        "experienceId": "experience.philosophie.liberte-philosophie-app-laquelle-releve-directement-d-une-liberte-politique-204b49d7",
+        "legacyEventId": "app-3"
       }
-    ]
+    ],
+    "experienceId": "experience.philosophie.liberte-philosophie-application"
   },
   "situation": {
     "titre": "Défi : un débat où chacun peut parler",
@@ -144,7 +157,9 @@
         ],
         "bonne": 1,
         "indice": "Une règle peut garantir l'accès de tous à la parole.",
-        "explication": "Le tour de parole et l'absence de menace protègent la participation. Toute règle n'est donc pas l'ennemie de la liberté."
+        "explication": "Le tour de parole et l'absence de menace protègent la participation. Toute règle n'est donc pas l'ennemie de la liberté.",
+        "experienceId": "experience.philosophie.liberte-philosophie-defi-quelle-regle-soutient-une-liberte-commune-de-discussion-8e20cfda",
+        "legacyEventId": "defi-1"
       },
       {
         "type": "qcm",
@@ -156,7 +171,9 @@
         ],
         "bonne": 2,
         "indice": "Distingue désapprobation et tort.",
-        "explication": "Mill refuse de faire de la simple désapprobation une raison suffisante de contraindre. Cela ne supprime pas les protections adaptées aux mineurs."
+        "explication": "Mill refuse de faire de la simple désapprobation une raison suffisante de contraindre. Cela ne supprime pas les protections adaptées aux mineurs.",
+        "experienceId": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+        "legacyEventId": "defi-2"
       },
       {
         "type": "qcm",
@@ -168,10 +185,13 @@
         ],
         "bonne": 0,
         "indice": "Rends visibles les raisons et les influences.",
-        "explication": "Examiner raisons et influences aide à décider de façon plus réfléchie. Cela ne prouve pas à lui seul une théorie du libre arbitre."
+        "explication": "Examiner raisons et influences aide à décider de façon plus réfléchie. Cela ne prouve pas à lui seul une théorie du libre arbitre.",
+        "experienceId": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+        "legacyEventId": "defi-3"
       }
     ],
-    "conclusion": "Mission accomplie ! Défends une règle de débat et teste-la du point de vue d'une personne en désaccord. La liberté demande des capacités, des droits et des raisons."
+    "conclusion": "Mission accomplie ! Défends une règle de débat et teste-la du point de vue d'une personne en désaccord. La liberté demande des capacités, des droits et des raisons.",
+    "experienceId": "experience.philosophie.liberte-philosophie-mission"
   }
 }
 </script>
@@ -448,6 +468,8 @@ const Evenements = (() => {
   const META = JSON.parse(document.getElementById("kermiclab-meta").textContent);
   const C = JSON.parse(document.getElementById("kermiclab-contenu").textContent);
   const CONFIG = { connexionActive: false, stockage: "local" };
+  // La migration persiste l'ancien identifiant : réordonner une unité ne déplace pas ses étoiles/événements.
+  const idExercice = (ex, prefixe, i) => ex.legacyEventId ?? `${prefixe}-${i + 1}`;
 
   /* ---------- Stockage abstrait : local (actif) / distant (stub) ---------- */
   const Stockage = {
@@ -537,8 +559,8 @@ const Evenements = (() => {
   const signaler = typeof Evenements === "undefined" ? () => {} : Evenements.emettre;
   signaler("demarre");
   const idsExercices = new Set([
-    ...(C.application?.exercices ?? []).map((_, i) => `app-${i + 1}`),
-    ...(C.situation?.etapes ?? []).map((_, i) => `defi-${i + 1}`)
+    ...(C.application?.exercices ?? []).map((ex, i) => idExercice(ex, "app", i)),
+    ...(C.situation?.etapes ?? []).map((ex, i) => idExercice(ex, "defi", i))
   ]);
   function majEtoiles() {
     compteur.textContent = `★ ${etoiles.size} / ${totalExercices}`;
@@ -721,7 +743,7 @@ const Evenements = (() => {
       if (a.intro) panneau.append(paragraphe(a.intro, "intro"));
       if (a.figure) panneau.append(FIGURES[a.figure.type](a.figure));
       panneau.append(h("h2", null, "Entraîne-toi"));
-      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, `app-${i + 1}`, i + 1)));
+      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, idExercice(ex, "app", i), i + 1)));
     } });
 
   /* ---------- Onglet mise en situation : une histoire, des étapes qui se débloquent ---------- */
@@ -733,7 +755,7 @@ const Evenements = (() => {
       const progression = h("progress", { max: sit.etapes.length, value: 0, "aria-label": "Étapes réussies" });
       const fin = h("div", { classe: "bravo", hidden: true, role: "status" }, h("strong", null, "Mission accomplie !"), paragraphe(sit.conclusion));
       panneau.append(progression);
-      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, `defi-${i + 1}`, i + 1, () => debloquer(i + 1)));
+      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, idExercice(ex, "defi", i), i + 1, () => debloquer(i + 1)));
       function debloquer(suivante) {
         const reussies = cartes.filter((c) => c.classList.contains("deja")).length;
         progression.value = reussies;

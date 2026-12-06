@@ -5,11 +5,16 @@ import { lireFrontMatter } from "../../scripts/lib/catalogue.mjs";
 import { validerContenu } from "../../scripts/lib/gabarit.mjs";
 import { routerLocal } from "../../worker/src/router.js";
 import { CATALOGUE } from "../../worker/src/generated/catalogue.js";
+import { valeurAncreValide } from "../../scripts/lib/ancres-json.mjs";
 
 const NOTIONS = ["devoir", "etat", "justice-philosophie", "liberte-philosophie", "langage", "raison", "science", "technique", "verite"];
 const racine = new URL("../../catalogue/", import.meta.url);
 const texteNonVide = (texte) => assert.ok(typeof texte === "string" && texte.trim().length > 0);
-const cles = (objet, attendues) => assert.deepEqual(Object.keys(objet).sort(), [...attendues].sort());
+const cles = (objet, attendues, metadonnees = []) => {
+  const presentes = metadonnees.filter(cle => Object.hasOwn(objet, cle));
+  for (const cle of presentes) assert.equal(valeurAncreValide(cle, objet[cle]), true, `${cle} technique valide`);
+  assert.deepEqual(Object.keys(objet).sort(), [...attendues, ...presentes].sort());
+};
 
 for (const id of NOTIONS) {
   test(`philosophie : ${id} respecte le contrat et propose une progression corrigée`, async () => {
@@ -33,19 +38,19 @@ for (const id of NOTIONS) {
     assert.match(contenu.niveaux.at(-1).titre, /^Formaliser/);
     assert.match(contenu.niveaux.at(-1).niveau, /terminale/);
     for (const niveau of contenu.niveaux) {
-      cles(niveau, ["titre", "niveau", "paragraphes", "exemple", "aRetenir"]);
+      cles(niveau, ["titre", "niveau", "paragraphes", "exemple", "aRetenir"], ["experienceId"]);
       texteNonVide(niveau.aRetenir);
-      cles(niveau.exemple, ["titre", "etapes"]);
+      cles(niveau.exemple, ["titre", "etapes"], ["experienceId"]);
       texteNonVide(niveau.exemple.titre);
       assert.ok(niveau.exemple.etapes.length >= 2);
       niveau.exemple.etapes.forEach(texteNonVide);
     }
-    cles(contenu.application, ["intro", "exercices"]);
+    cles(contenu.application, ["intro", "exercices"], ["experienceId"]);
     texteNonVide(contenu.application.intro);
-    cles(contenu.situation, ["titre", "histoire", "etapes", "conclusion"]);
+    cles(contenu.situation, ["titre", "histoire", "etapes", "conclusion"], ["experienceId"]);
     contenu.situation.histoire.forEach(texteNonVide);
     for (const ex of [...contenu.application.exercices, ...contenu.situation.etapes]) {
-      cles(ex, ["type", "question", "choix", "bonne", "indice", "explication"]);
+      cles(ex, ["type", "question", "choix", "bonne", "indice", "explication"], ["experienceId", "legacyEventId"]);
       assert.equal(ex.type, "qcm");
       assert.equal(new Set(ex.choix).size, ex.choix.length, "choix distincts");
       texteNonVide(ex.indice);

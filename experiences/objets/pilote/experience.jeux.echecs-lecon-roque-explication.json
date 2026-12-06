@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-roque-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Le roque",
+  "description": "Au milieu, le roi est en danger. Le roque le met à l'abri derrière ses pions et fait entrer la tour dans le jeu, en un seul coup.",
+  "objective": "Au milieu, le roi est en danger. Le roque le met à l'abri derrière ses pions et fait entrer la tour dans le jeu, en un seul coup.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-roque:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-roque:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

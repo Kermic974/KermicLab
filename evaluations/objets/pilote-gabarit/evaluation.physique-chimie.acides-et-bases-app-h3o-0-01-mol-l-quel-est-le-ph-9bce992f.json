@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.physique-chimie.acides-et-bases-app-h3o-0-01-mol-l-quel-est-le-ph-9bce992f",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Calculer le pH à partir de la concentration en ions oxonium — entraînement",
+  "experience": {
+    "id": "experience.physique-chimie.acides-et-bases-app-h3o-0-01-mol-l-quel-est-le-ph-9bce992f",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.physique-chimie.acides-et-bases-app-h3o-0-01-mol-l-quel-est-le-ph-9bce992f",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.physique-chimie.calculer-le-ph-depuis-la-concentration-en-ions-h3o",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.physique-chimie.acides-et-bases",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/acides-et-bases/contenu.json",
+          "anchor": "experience.physique-chimie.acides-et-bases-app-h3o-0-01-mol-l-quel-est-le-ph-9bce992f:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "acides-et-bases"
+    }
+  ]
+}

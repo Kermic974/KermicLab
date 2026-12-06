@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 //    le tableau de bord élève (avec le chat) à la racine et l'application autonome du cercle trigonométrique sous /cercle/.
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelecture } from "./lib/catalogue.mjs";
+import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelecture, lireMetaHtml } from "./lib/catalogue.mjs";
 import { collectionTrophees } from "./lib/trophees.mjs";
-import { ajouterBoiteIdees } from "./lib/idees.mjs";
+import { ajouterBoiteIdees, preparerPageServie } from "./lib/idees.mjs";
 import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
 import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 
@@ -27,8 +27,22 @@ import { contenuDePage } from "../worker/src/contexte-llm.js";
 import { libellesMicroskills } from "./lib/libelles-microskills.mjs";
 import { reperesNationaux } from "./lib/sources-ouvertes.mjs";
 import { versionnerModules } from "./lib/versions-modules.mjs";
+import { FICHIER_RELEVE_PUBLIC, releverPerimetrePublic } from "./lib/releve-perimetre-public.mjs";
+import { construirePublicationExperiences } from "./check-experiences.mjs";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
+const options = process.argv.slice(2);
+const optionRecette = options.find(arg => arg === "--recette-s7-s10" || arg.startsWith("--recette-s7-s10="));
+const origineRecette = optionRecette ? URL.parse(optionRecette.slice("--recette-s7-s10=".length)) : null;
+if (optionRecette && (!origineRecette || origineRecette.protocol !== "https:" || origineRecette.href !== `${origineRecette.origin}/` ||
+    ["kermiclab.online", "www.kermiclab.online", "kermiclab.pages.dev", "kermiclab-api.kermic.workers.dev"].includes(origineRecette.hostname))) {
+  throw new Error("Une origine HTTPS de recette distincte est requise pour --recette-s7-s10.");
+}
+const recetteS7S10 = origineRecette !== null;
+const relectureMathematiques = options.includes("--relecture-lot-mathematiques");
+if (relectureMathematiques && !recetteS7S10) {
+  throw new Error("--relecture-lot-mathematiques exige une origine de recette privée --recette-s7-s10.");
+}
 const { version } = JSON.parse(await readFile(`${racine}package.json`, "utf8"));
 const labos = await lireLabosPublies(racine);
 for (const fiche of await synchroniserProjectionV0(racine, { ecrire: true })) console.log("Projection S4 mise à jour : " + fiche);
@@ -40,6 +54,7 @@ const fichierIndex = `${racine}index.html`;
 const sourceIndex = await readFile(fichierIndex, "utf8");
 const index = appliquerCsp(sourceIndex, { styles: true });
 if (sourceIndex !== index) { await writeFile(fichierIndex, index); console.log(`CSP mise à jour : ${fichierIndex}`); }
+const publicationExperiences = await construirePublicationExperiences(racine);
 
 await mkdir(`${racine}worker/src/generated`, { recursive: true });
 await writeFile(
@@ -50,16 +65,24 @@ await writeFile(`${racine}worker/src/generated/catalogue-index.json`, `${JSON.st
 
 await rm(`${racine}dist`, { recursive: true, force: true });
 await cp(`${racine}web`, `${racine}dist`, { recursive: true });
+if (publicationExperiences !== null) {
+  await mkdir(`${racine}dist/experiences`, { recursive: true });
+  await writeFile(`${racine}dist/experiences/index.json`, publicationExperiences.index);
+  await writeFile(`${racine}dist/experiences/correspondances-v1.json`, publicationExperiences.correspondances);
+}
 // Module partagé des jeux (révisions de Leitner, ADR 0015) servi aussi au tableau de bord comme module ES (issue #187) :
 // une seule source, gabarit/jeux/progression.js, pas de second moteur.
 await writeFile(`${racine}dist/progression-jeux.js`,
   `${await readFile(`${racine}gabarit/jeux/progression.js`, "utf8")}\nexport { ProgressionJeux };\n`);
 for (const fichier of (await readdir(`${racine}dist`)).filter((f) => f.endsWith(".html"))) {
   const chemin = `${racine}dist/${fichier}`;
-  const html = (await readFile(chemin, "utf8")).replace(
+  let html = (await readFile(chemin, "utf8")).replace(
     '<span class="pied-version" id="version-site"></span>',
     `<span class="pied-version" id="version-site">v${version}</span>`
   );
+  if (recetteS7S10) {
+    html = html.replace(/<script\b[^>]*\bsrc="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"[^>]*>\s*<\/script>/g, "");
+  }
   await writeFile(chemin, ajouterBoiteIdees(html, { page: fichier, version, externe: true }));
 }
 await ecrireContenus(`${racine}dist/contenus`, [`${racine}catalogue`, `${racine}catalogue-prive`], catalogue.index);
@@ -233,20 +256,25 @@ await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
 }
 // Le chat (Pages) appelle l'API du Worker kermiclab-api ; KERMICLAB_API_URL permet de pointer ailleurs (CI, local).
 const API_PAR_DEFAUT = "https://kermiclab-api.kermic.workers.dev";
-const apiUrl = (process.env.KERMICLAB_API_URL ?? API_PAR_DEFAUT).replace(/\/$/, "");
+const apiUrl = recetteS7S10 ? "" : (process.env.KERMICLAB_API_URL ?? API_PAR_DEFAUT).replace(/\/$/, "");
 const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", "")).sort();
 // Google Analytics 4, soumis au consentement (ADR 0027, web/audience.js). L'identifiant de mesure est public.
 // KERMICLAB_GA_ID permet d'en changer ; vide, la mesure est désactivée (ni bandeau, ni origine Google dans la CSP).
 const GA_PAR_DEFAUT = "G-7ZGW294NN8";
-const mesureGoogle = (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
+const mesureGoogle = recetteS7S10 ? "" : (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
 if (mesureGoogle && !/^G-[A-Z0-9]{6,12}$/.test(mesureGoogle)) throw new Error(`KERMICLAB_GA_ID invalide : « ${mesureGoogle} » (attendu : G-XXXXXXXXXX)`);
-await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: true, mesureGoogle }, null, 2)}\n`);
+const config = { apiUrl, langues, connexionActive: false, testRolesTemporaire: !recetteS7S10, mesureGoogle };
+if (recetteS7S10) config.origineRecette = origineRecette.origin;
+await writeFile(`${racine}dist/config.json`, `${JSON.stringify(config, null, 2)}\n`);
 const apiOrigine = apiUrl ? ` ${new URL(apiUrl).origin}` : "";
+const insights = recetteS7S10 ? { script: "", connect: "" } : {
+  script: " https://static.cloudflareinsights.com", connect: " https://cloudflareinsights.com"
+};
 const ga = mesureGoogle
   ? { script: " https://*.googletagmanager.com", img: " https://*.google-analytics.com https://*.googletagmanager.com", connect: " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" }
   : { script: "", img: "", connect: "" };
 await writeFile(`${racine}dist/_headers`, `/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com${ga.script}; style-src 'self'; img-src 'self' data:${ga.img}; connect-src 'self'${apiOrigine} https://cloudflareinsights.com${ga.connect}; frame-src 'self'${apiOrigine}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'${insights.script}${ga.script}; style-src 'self'; img-src 'self' data:${ga.img}; connect-src 'self'${apiOrigine}${insights.connect}${ga.connect}; frame-src 'self'${apiOrigine}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -256,7 +284,13 @@ await writeFile(`${racine}dist/_headers`, `/*
 
 /labs/*
   ! Content-Security-Policy
-`);
+${recetteS7S10 ? `
+/recette-s7/*
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self'
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+` : ""}`);
 // L'ancienne maquette /dashboard/ est devenue l'accueil : les liens existants y mènent.
 // Ne pas réécrire /equipe vers equipe.html : Pages sert déjà chaque page.html à l'adresse sans
 // extension et renvoie l'adresse avec extension vers elle. Une réécriture 200 boucle (308).
@@ -273,8 +307,8 @@ await writeFile(`${racine}dist/_redirects`, ["/dashboard/* / 301", "/dashboard /
 // Écrits avant la génération SEO pour recevoir l'adresse canonique et figurer dans le sitemap.
 const sourceRemediation = `${racine}Sample/lab/remediation-tdah.html`;
 const avantRemediation = await readFile(sourceRemediation, "utf8");
-const apresRemediation = await lierReferencesRemediation(avantRemediation, racine, apiUrl);
-if (avantRemediation !== apresRemediation) await writeFile(sourceRemediation, apresRemediation);
+const apresRemediation = await lierReferencesRemediation(avantRemediation, racine, origineRecette?.origin ?? apiUrl);
+if (!recetteS7S10 && avantRemediation !== apresRemediation) await writeFile(sourceRemediation, apresRemediation);
 // Repères éditoriaux publics, embarqués au build pour rester lisibles hors ligne.
 const reperesPetitsPas = await Promise.all(["problemes-a-etapes-cm", "algorithmes-programmation-cm"].map(async id => {
   const notion = catalogue.index.maquettes.find(notion => notion.id === id);
@@ -287,9 +321,9 @@ for (const lab of labos) {
   const dossier = `${racine}dist/${lab.chemin}`;
   await mkdir(dossier, { recursive: true });
   const fichier = `${racine}${lab.source}`;
-  const source = lab.id === "cercle" ? index : await readFile(fichier, "utf8");
+  const source = lab.id === "cercle" ? index : lab.id === "remediation-tdah" ? apresRemediation : await readFile(fichier, "utf8");
   const autonome = appliquerCsp(source, { styles: lab.id === "cercle" });
-  if (source !== autonome) await writeFile(fichier, autonome);
+  if (source !== autonome && !(recetteS7S10 && lab.id === "remediation-tdah")) await writeFile(fichier, autonome);
   const page = lab.id === "remediation-tdah"
     ? autonome.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
     : autonome;
@@ -298,6 +332,41 @@ for (const lab of labos) {
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
+
+const relevePerimetre = await releverPerimetrePublic({ racine, catalogue, sources, labos });
+await writeFile(`${racine}${FICHIER_RELEVE_PUBLIC}`, `${JSON.stringify(relevePerimetre, null, 2)}\n`);
+
+if (recetteS7S10) {
+  const { construirePagesRecetteGabaritS7, construirePagesRelectureMathematiquesS7 } = await import("./lib/gabarit-recette-s7.mjs");
+  const { preparerRecetteSolaireS7 } = await import("./lib/solaire-recette-s7.mjs");
+  const [pages, solaire] = await Promise.all([
+    construirePagesRecetteGabaritS7(origineRecette.origin, jourBlog),
+    preparerRecetteSolaireS7(origineRecette.origin, jourBlog)
+  ]);
+  pages.set("systeme-solaire", solaire.recette);
+  if (relectureMathematiques) {
+    const apercus = await construirePagesRelectureMathematiquesS7(origineRecette.origin, jourBlog);
+    for (const [slug, html] of apercus) {
+      if (pages.has(slug)) throw new Error("Fiche déjà présente en recette : " + slug);
+      pages.set(slug, html);
+    }
+  }
+  const routesRecetteS7 = {};
+  for (const [slug, html] of pages) {
+    const meta = lireMetaHtml(html);
+    if (meta.id !== slug || meta.langue !== "fr") throw new Error("Page de recette incompatible : " + slug);
+    const labo = slug === "systeme-solaire" ? labos.find(l => l.id === slug) : null;
+    if (slug === "systeme-solaire" && !labo) throw new Error("Le laboratoire solaire du catalogue est requis pour la recette.");
+    const route = labo ? "/" + labo.chemin : "/maquettes/" + slug;
+    const servie = labo ? publierHtmlLabo(html) : appliquerCsp(preparerPageServie(html, { page: slug, version: meta.version }));
+    routesRecetteS7[route] = { id: slug, version: meta.version };
+    const dossier = `${racine}dist/recette-s7/${slug}`;
+    await mkdir(dossier, { recursive: true });
+    await writeFile(`${dossier}/index.html`, servie);
+  }
+  await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ ...config, routesRecetteS7 }, null, 2)}\n`);
+  console.log(`Recette S7 : ${pages.size} fiches isolées sous /recette-s7/.`);
+}
 
 console.log(`Catalogue : ${catalogue.index.maquettes.map((m) => `${m.id}@${m.version}`).join(", ")}`);
 const referentiel = indicateurReferentiel(catalogue.index.maquettes);

@@ -1,0 +1,71 @@
+{
+  "id": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "multiplier des fractions — défi",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "multiplier des fractions",
+  "targets": [
+    "notion.mathematiques.fractions",
+    "microskill.mathematiques.multiplier-des-fractions"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-defi-chacun-paie-ce-qu-il-a-mange-combien-lea-doit-elle-paye-9460b44b:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

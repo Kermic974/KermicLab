@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "calculer un cote de l angle droit — défi",
+  "experience": {
+    "id": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
+    "version": 2
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942",
+        "version": 2
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.mathematiques.calculer-un-cote-de-l-angle-droit",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.mathematiques.pythagore",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/pythagore/contenu.json",
+          "anchor": "experience.mathematiques.pythagore-defi-par-securite-le-chef-demande-d-ecarter-le-pied-de-l-ech-ef127942:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "pythagore"
+    }
+  ]
+}

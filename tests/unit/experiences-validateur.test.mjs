@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { verifierExperiences } from "../../scripts/check-experiences.mjs";
+import { verifierExperiences, construirePublicationExperiences, lireCorpusExperiencesControle } from "../../scripts/check-experiences.mjs";
+import { empreinteDefinitionExperience } from "../../scripts/lib/experiences-export.mjs";
+import { creerLecteurSources, preparerSources } from "../../scripts/lib/experiences-sources.mjs";
 import { verifierCouverture } from "../preuves-referentiel.mjs";
 
 const couverture = verifierCouverture("tests/unit/experiences-validateur.test.mjs");
@@ -35,6 +37,124 @@ async function espace(t, objet = base, unites = [unite]) {
   return { cwd, ecrire, rapport };
 }
 const contient = (r, regle) => assert.ok(r.issues.some(i => i.rule === regle), JSON.stringify(r));
+
+const cheminManifeste = "experiences/publication.json";
+const revisionPublique = "a".repeat(40);
+const proposition = () => ({ formatVersion: 1, sourceRevision: revisionPublique,
+  adoption: { status: "proposed", source: document("Source") }, entries: [] });
+const annexe = () => ({ formatVersion: 1, specificationVersion: "1.0.1", sourceRevision: revisionPublique,
+  entries: [{ kind: "fiche", id: "test", discipline: "maths", version: "1.0.0",
+    sources: [{ path: source.path, sha256LF: "b".repeat(64) }], allowedTargets: base.targets }] });
+
+const gitFixture = (cwd, ...args) => execFileSync("git", ["-c", "core.autocrlf=false", "-c", "user.name=Fixture",
+  "-c", "user.email=fixture@example.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+function initialiserHistorique(cwd) {
+  const git = (...args) => gitFixture(cwd, ...args);
+  git("init", "-b", "main");
+  git("add", "."); git("commit", "-m", "Fixture");
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  return git("rev-parse", "HEAD");
+}
+
+test("F-PUBLICATION-ERROR", async t => {
+  const { cwd, ecrire, rapport } = await espace(t);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  for (const m of ["{", null, { ...proposition(), allowDraft: true }]) {
+    await ecrire(cheminManifeste, m);
+    const r = await rapport();
+    assert.equal(r.verdict, "ERROR");
+    contient(r, "S6-PUBLICATION");
+    assert.ok(r.issues.some(i => i.location === cheminManifeste && i.severity === "ERROR"));
+    await assert.rejects(construirePublicationExperiences(cwd), /S6-PUBLICATION/);
+  }
+});
+
+test("F-PUBLICATION-PREUVE-ERROR", async t => {
+  const { cwd, ecrire, rapport } = await espace(t);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  const revision = initialiserHistorique(cwd), m = proposition();
+  m.adoption = { ...m.adoption, status: "adopted", revision };
+  await ecrire(cheminManifeste, m);
+  const r = await rapport();
+  assert.equal(r.verdict, "ERROR");
+  contient(r, "S6-PUBLICATION");
+  await assert.rejects(construirePublicationExperiences(cwd), /S6-PUBLICATION/);
+});
+
+test("publication S6 : absence et proposition conforme ne produisent aucun index", async t => {
+  const objet = { ...base, status: "review", provenance: { ...base.provenance, type: "legacy-v0",
+    migration: { slug: "test", revision: revisionPublique, sourcePaths: [source.path] } } };
+  const { cwd, ecrire, rapport } = await espace(t, objet);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  initialiserHistorique(cwd);
+  assert.equal(await construirePublicationExperiences(cwd), null);
+  const entree = { objet };
+  await preparerSources(entree, creerLecteurSources(cwd), () => assert.fail("Source de fixture invalide"));
+  const m = proposition();
+  m.entries.push({ kind: "fiche", id: "test", exclusions: [], units: [{ experience: { id: objet.id, version: objet.version },
+    mode: "legacy-review", definitionSha256: empreinteDefinitionExperience(objet), sourceSignature: entree.signature, justification: document("Source") }] });
+  await ecrire(cheminManifeste, m);
+  const r = await rapport();
+  assert.equal(r.errors, 0, JSON.stringify(r));
+  assert.equal(await construirePublicationExperiences(cwd), null);
+  m.entries[0].units[0].experience.version++;
+  await ecrire(cheminManifeste, m);
+  contient(await rapport(), "S6-PUBLICATION");
+  await assert.rejects(construirePublicationExperiences(cwd), /unité absente ou obsolète/);
+});
+
+test("publication S6 historique : absence et proposition relues au SHA, preuve postérieure refusée", async t => {
+  const objet = { ...base, status: "review", provenance: { ...base.provenance, type: "legacy-v0",
+    migration: { slug: "test", revision: revisionPublique, sourcePaths: [source.path] } } };
+  const { cwd, ecrire } = await espace(t, objet);
+  const git = (...args) => gitFixture(cwd, ...args);
+  const initiale = initialiserHistorique(cwd);
+  await ecrire("experiences/perimetre-migration-v1.json", annexe());
+  const entree = { objet };
+  await preparerSources(entree, creerLecteurSources(cwd, initiale), () => assert.fail("Source de fixture invalide"));
+  const propose = proposition();
+  propose.entries.push({ kind: "fiche", id: "test", exclusions: [], units: [{ experience: { id: objet.id, version: objet.version },
+    mode: "legacy-review", definitionSha256: empreinteDefinitionExperience(objet), sourceSignature: entree.signature, justification: document("Source") }] });
+  await ecrire(cheminManifeste, propose);
+  git("add", "."); git("commit", "-qm", "proposition archivée");
+  const revisionProposition = git("rev-parse", "HEAD");
+
+  await ecrire("docs/fixture.md", "# Source\n\nManifeste S6 adopté : `" + revisionProposition + "`.\n");
+  git("add", "docs/fixture.md");
+  const revisionPreuve = git("commit-tree", git("write-tree"), "-p", revisionProposition, "-m", "preuve postérieure au snapshot contrôlé");
+  await ecrire("docs/fixture.md", git("show", revisionProposition + ":docs/fixture.md") + "\n");
+  await ecrire(cheminManifeste, { ...propose, adoption: { ...propose.adoption, status: "adopted", revision: revisionPreuve } });
+  git("add", "."); git("commit", "-qm", "prétention d'adoption trop précoce");
+  const revisionPretention = git("rev-parse", "HEAD");
+  const fusion = git("commit-tree", git("rev-parse", "HEAD^{tree}"), "-p", revisionPretention, "-p", revisionPreuve, "-m", "preuve devenue accessible depuis HEAD");
+  git("update-ref", "HEAD", fusion);
+
+  await ecrire(cheminManifeste, "{");
+  await ecrire("experiences/perimetre-migration-v1.json", "{");
+  await ecrire("experiences/objets/a.json", "{");
+  await ecrire("referentiel/objets/a.json", "{");
+  await ecrire(source.path, "{");
+  for (const revision of [initiale, revisionProposition]) {
+    const resultat = await lireCorpusExperiencesControle(cwd, { revision });
+    assert.equal(resultat.revision, revision);
+    assert.equal(resultat.rapport.errors, 0, JSON.stringify(resultat.rapport));
+    assert.equal(resultat.publication, null);
+    assert.equal(resultat.experiences.get(objet.id).location, "experiences/objets/a.json");
+    assert.equal(resultat.cibles.get(objet.targets[0]).version, 1);
+  }
+  const futur = await lireCorpusExperiencesControle(cwd, { revision: revisionPretention });
+  assert.equal(futur.revision, revisionPretention);
+  assert.equal(futur.rapport.errors, 1);
+  contient(futur.rapport, "S6-PUBLICATION");
+  assert.equal(futur.publication, null);
+  const etranger = git("commit-tree", git("rev-parse", "HEAD^{tree}"), "-m", "autre historique");
+  for (const revision of ["HEAD", etranger]) {
+    const resultat = await lireCorpusExperiencesControle(cwd, { revision });
+    assert.equal(resultat.revision, null);
+    assert.equal(resultat.publication, null);
+    contient(resultat.rapport, "S6-HISTORY");
+  }
+});
 
 test("F-CORE-VALID", async t => {
   const { rapport } = await espace(t);

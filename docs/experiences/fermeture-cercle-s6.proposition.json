@@ -1,0 +1,299 @@
+{
+  "status": "proposed",
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "formatVersion": 1,
+  "roots": [
+    "src/ui/main.js"
+  ],
+  "modules": [
+    {
+      "path": "src/api.js",
+      "sha256LF": "35ef8ca243f375c3f49639a9bf43bec7b44805af40d8a387cdac517c078b0834",
+      "astSha256": "408fb3c5b8e8f66543ab58c2c066a53f5f95a71eb816d7326edc51f4c2b93617",
+      "imports": [
+        "src/core/angle.js",
+        "src/core/engine.js",
+        "src/core/exact-values.js",
+        "src/core/format.js",
+        "src/core/store.js",
+        "src/pedagogy/challenges.js",
+        "src/pedagogy/lessons.js",
+        "src/selfcheck.js",
+        "src/solutions/catalog.js",
+        "src/solutions/compare.js",
+        "src/solutions/registry.js"
+      ]
+    },
+    {
+      "path": "src/core/angle.js",
+      "sha256LF": "d0e29066c94b7a585ab27534ebb0ac2071ce140d63fedff8bdea698d2a78f3ff",
+      "astSha256": "cb6be6ff5bca3e8da273b8bf0494bc187b27fca6600c17c27c3f514121e95faf",
+      "imports": []
+    },
+    {
+      "path": "src/core/engine.js",
+      "sha256LF": "346cedbffdf5d806f95eefb725addda6f4acd970cf66c530a938cc7f10e69cc5",
+      "astSha256": "f9a565b74710d1f8d52dc4bbab296e70056997f1cb116c141453195accf03d88",
+      "imports": [
+        "src/core/angle.js",
+        "src/core/exact-values.js"
+      ]
+    },
+    {
+      "path": "src/core/exact-values.js",
+      "sha256LF": "11bda0b2fe7cf44352c637383d85385d5a925522dcfb64078a73dd9405053aca",
+      "astSha256": "79d804d57af7d07d0ab6f1fc3b95a7ea214052531accd6a2bab862c3caa93b59",
+      "imports": [
+        "src/core/angle.js"
+      ]
+    },
+    {
+      "path": "src/core/format.js",
+      "sha256LF": "886dd982aecd9ac81758c2d973e1b664dcc4b9038205cd10b81f5160667fd826",
+      "astSha256": "d0e2b6d386dabb2202c08b6728f60f7f1b28fa83bb47c3d913974a718c4fc607",
+      "imports": [
+        "src/core/angle.js"
+      ]
+    },
+    {
+      "path": "src/core/store.js",
+      "sha256LF": "58c8866df01d01edff05601b1a3d3beeef79a8bb4c8c91003dc6704d25c29ca7",
+      "astSha256": "13e414feb7ebc9a4db3377c8c2e97ca44ea79cf4a6d982fbeec572c50cb16ece",
+      "imports": [
+        "src/core/engine.js"
+      ]
+    },
+    {
+      "path": "src/pedagogy/challenges.js",
+      "sha256LF": "f932efc6ba37227a12d7ee71dd5fa3a1860814339ef00ab8bab122555f86098a",
+      "astSha256": "4fd1c3098eaeaf48834ed1578c39bd3f7278714280a94a74e6a3b809f665cc05",
+      "imports": [
+        "src/core/angle.js",
+        "src/core/engine.js",
+        "src/core/exact-values.js",
+        "src/core/format.js"
+      ]
+    },
+    {
+      "path": "src/pedagogy/lessons.js",
+      "sha256LF": "1faffb09cd845131665c17f0046b71683fbb52d2ea4b8cb539612f8a1f0fc288",
+      "astSha256": "8ceb3b77f3a3a76598d085969cd511037513128dd24d914f01435698e5ba5520",
+      "imports": [
+        "src/core/angle.js"
+      ]
+    },
+    {
+      "path": "src/selfcheck.js",
+      "sha256LF": "7b901b0b316f82b4c74df57e16f8f17710ad50e9f1312b1cd0d8a0ac89935eac",
+      "astSha256": "e8e1809ef567f589feb30d693c7a6b88c24c44534a2d584266b7f04361e7e56b",
+      "imports": [
+        "src/core/angle.js",
+        "src/core/engine.js",
+        "src/core/exact-values.js",
+        "src/core/format.js",
+        "src/pedagogy/challenges.js",
+        "src/pedagogy/lessons.js",
+        "src/solutions/catalog.js",
+        "src/solutions/compare.js",
+        "src/solutions/registry.js"
+      ]
+    },
+    {
+      "path": "src/solutions/algebraic.js",
+      "sha256LF": "d1b7414005307f819c81de64de798000c0fdf2d83443919ca8bba385d6ec0825",
+      "astSha256": "cb1908fc2cc81f2118fc1baad7a8b51e03fef59dd8510d45a726c1050c8e352d",
+      "imports": [
+        "src/core/format.js"
+      ]
+    },
+    {
+      "path": "src/solutions/catalog.js",
+      "sha256LF": "441a23567eba4990e2406f9d48c809eaa7f2ee14ded2447c25e84765712392ed",
+      "astSha256": "1d07e40733507f3f5244474803820b641dab6ac32ccdd7609a424e2c53711a99",
+      "imports": [
+        "src/solutions/algebraic.js",
+        "src/solutions/geometric.js",
+        "src/solutions/registry.js",
+        "src/solutions/tabular.js"
+      ]
+    },
+    {
+      "path": "src/solutions/compare.js",
+      "sha256LF": "2b3baa03d07fdf2a015fd67659fdf8810ada60b7ce707aa6f82de06cc5ebb3b2",
+      "astSha256": "7c01019cec5babe9e7a6e2b4deb0b1ee996bfeb47197ee5773e07c800240b2c9",
+      "imports": [
+        "src/core/exact-values.js",
+        "src/core/format.js"
+      ]
+    },
+    {
+      "path": "src/solutions/geometric.js",
+      "sha256LF": "aa063e3dd24bc2120e8a0c11c821071fc58c291f19c39b9b0659c3c48b8547b4",
+      "astSha256": "045dc0628affdfde4806c5a630cddb06d43f03bf51471d8a71e9ffe1d2cd6b1a",
+      "imports": [
+        "src/core/format.js"
+      ]
+    },
+    {
+      "path": "src/solutions/registry.js",
+      "sha256LF": "574cd5e1da0aeb25077529d3f1bab6b6c987c54893338d99855c4ebdcd29904c",
+      "astSha256": "f0056b1e0d8187eca94353d1257e6435b832dd2b9f9c54642950cf17dbfe3e03",
+      "imports": []
+    },
+    {
+      "path": "src/solutions/tabular.js",
+      "sha256LF": "a3954d46171d2e08a2662bad5d78623ec738a08a27c5585cb5d34f56a804495b",
+      "astSha256": "43102d4d53cd8e63d97ec965827d588279511c348fb6faad4361e9b2ff0da35a",
+      "imports": [
+        "src/core/exact-values.js",
+        "src/core/format.js"
+      ]
+    },
+    {
+      "path": "src/ui/circle.js",
+      "sha256LF": "541cb8c508a109414bd2a8660da2c8c4221e0c6d0b98d7a49f514a83cb3b51d1",
+      "astSha256": "54d8a9415af014aff79cf7198e13e7e20beb302b04ea859a1b974e138b896eb5",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/geometry.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/dom.js",
+      "sha256LF": "093da6bfcb5a60800eb01c1ab3aeb7e55e8e1f3daa9d6c2853f7e8573e007c5d",
+      "astSha256": "3e5b2de76d2aef78a52602c3055f186fb5b126a286c91e5fc9a96dadd8238e81",
+      "imports": []
+    },
+    {
+      "path": "src/ui/geometry.js",
+      "sha256LF": "f2d23ab647203eddde2f61856353deb8e4dbc0e3f5163773701044570c4c6175",
+      "astSha256": "07e67f16760e855508307229cd8ee7c4961939bd4306d40d9c88632f1c40c265",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js"
+      ]
+    },
+    {
+      "path": "src/ui/input.js",
+      "sha256LF": "347f1942c2ca7134a421b24462d450b12fc4a0451c77f4e50dd5122a0e4bdb9b",
+      "astSha256": "c28634d58297461bb8bf3840b8bb3ac636f7f6cb2f009065e7646b4cfdf7e7b1",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/geometry.js",
+        "src/ui/learn.js",
+        "src/ui/method.js",
+        "src/ui/modes.js",
+        "src/ui/options.js",
+        "src/ui/play.js",
+        "src/ui/render.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/learn.js",
+      "sha256LF": "ebc1665fd1f8c9c2f3eda07f7ea1fdc84a3a2842019cb5468933ad7c06413f2b",
+      "astSha256": "05b369cbaaef7f98bfa6048b6c89d7fd920553f3cd9d4792b07458dccf3805e1",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/options.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/main.js",
+      "sha256LF": "11cc86df9e12de2ca62445194870e69288cba70ed07942520859bf0b5d80fe96",
+      "astSha256": "bd9d9f77b9234d306ff9a03ad6953a4eb3adabc0143cc9677d50568b0555b3eb",
+      "imports": [
+        "src/api.js",
+        "src/ui/circle.js",
+        "src/ui/dom.js",
+        "src/ui/input.js",
+        "src/ui/learn.js",
+        "src/ui/modes.js",
+        "src/ui/render.js",
+        "src/ui/selftest.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/method.js",
+      "sha256LF": "947cd7895399143006fb63d54e45935ecf99c57fb908378cc7acd59e14e2e4c2",
+      "astSha256": "c65fdbd43ef0a616c8dc6304f48166d94e176245f0cdc3ffc89595b0ffe63a6f",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/modes.js",
+      "sha256LF": "af6cccc56899782bbdb8842eff3de3db3cc683b7c48eb41fbfffb427ba451c56",
+      "astSha256": "dbdd3d84717bad5c6330efbfa5631e6ce6eb8278fb3296f567c73362ca42cf36",
+      "imports": [
+        "src/ui/dom.js",
+        "src/ui/learn.js",
+        "src/ui/play.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/options.js",
+      "sha256LF": "0ff6c1243c9c3ac0458eadeb3abccdb1036b4035dc4a3acfb9683e2a79a34e3d",
+      "astSha256": "a756332f6222dc536eb4a0494cf5b80ae03b7bc93f6bda1d3ade2e124299266f",
+      "imports": [
+        "src/ui/circle.js",
+        "src/ui/dom.js"
+      ]
+    },
+    {
+      "path": "src/ui/play.js",
+      "sha256LF": "b43e2d8c7e2187cdf38f80fab93ec0d156b6363351a58dae26ba3cfbb98496ec",
+      "astSha256": "9b02d39405d4fec408e5b3c957f9eaf95b507ab627321d2fe98755c11e1cdd6f",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/geometry.js",
+        "src/ui/options.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/render.js",
+      "sha256LF": "ac4ae3141d496d155f3e6a94b28ba065f2775f98e9125f9a31f826eea0401c8e",
+      "astSha256": "408d885a757e1b38898e31b49b9ad87ce13bdd36cc5ff1556fdab30cc54edf4f",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/geometry.js",
+        "src/ui/method.js"
+      ]
+    },
+    {
+      "path": "src/ui/selftest.js",
+      "sha256LF": "0fa2a2d6d17558b789b2928ba0e0d74731312fd5015aa0287b834340c59347b7",
+      "astSha256": "57f6ec5350290091e36184b2d70d44ac1241133070fdf42c15eac77d0c60acf1",
+      "imports": [
+        "src/api.js",
+        "src/ui/dom.js",
+        "src/ui/geometry.js",
+        "src/ui/method.js",
+        "src/ui/modes.js",
+        "src/ui/options.js",
+        "src/ui/state.js"
+      ]
+    },
+    {
+      "path": "src/ui/state.js",
+      "sha256LF": "34afb4857ed62d81677c3f3ea95e00061dcc056154180faa95b45302b320424d",
+      "astSha256": "a05d5b5ae1708d4c498a9026f249eb46e9c419c49301be1cc03f2e56b3aff6a2",
+      "imports": [
+        "src/api.js"
+      ]
+    }
+  ],
+  "closureSha256": "dada77b7db67817ec3be243a53d064e04fdcc7bce5f6519a1c34bf6421e74627"
+}

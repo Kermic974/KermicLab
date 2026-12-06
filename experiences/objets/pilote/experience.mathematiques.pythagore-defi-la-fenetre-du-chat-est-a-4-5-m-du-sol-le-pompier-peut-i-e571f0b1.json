@@ -1,0 +1,71 @@
+{
+  "id": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "calculer un cote de l angle droit — défi",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "calculer un cote de l angle droit",
+  "targets": [
+    "notion.mathematiques.pythagore",
+    "microskill.mathematiques.calculer-un-cote-de-l-angle-droit"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/pythagore/contenu.json",
+        "anchor": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/pythagore/contenu.json",
+        "anchor": "experience.mathematiques.pythagore-defi-la-fenetre-du-chat-est-a-4-5-m-du-sol-le-pompier-peut-i-e571f0b1:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

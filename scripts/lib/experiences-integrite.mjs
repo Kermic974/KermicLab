@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 const activites = ["explanation", "example", "exercise", "quiz", "visualization", "manipulation", "deepening-resource"];
 const compositions = new Map([
   ["explanation", ["example", "visualization", "manipulation", "deepening-resource"]],
-  ["quiz", ["exercise"]], ["guided-activity", activites], ["lab", [...activites, "mission"]],
+  ["quiz", ["exercise"]], ["guided-activity", activites], ["lab", [...activites, "guided-activity", "mission"]],
   ["mission", activites], ["manipulation", ["visualization"]], ["remediation", activites]
 ]);
 const transitions = new Set(["draft:review", "review:draft", "review:validated", "validated:deprecated"]);

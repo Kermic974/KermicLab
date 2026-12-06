@@ -1,0 +1,16 @@
+name = "kermiclab-recette-s7"
+main = "src/recette-s7.js"
+compatibility_date = "2026-11-30"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+# Le domaine, l'application Access et ses paramètres exacts restent à configurer pour la recette.
+# RECETTE_ORIGINE, RECETTE_ACCESS_ISSUER et RECETTE_ACCESS_AUD sont requis par le Worker.
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+run_worker_first = true
+
+[observability]
+enabled = false

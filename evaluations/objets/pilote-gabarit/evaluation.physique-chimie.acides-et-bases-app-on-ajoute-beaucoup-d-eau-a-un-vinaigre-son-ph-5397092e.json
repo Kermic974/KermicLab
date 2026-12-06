@@ -1,0 +1,65 @@
+{
+  "id": "evaluation.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Interpréter l’effet d’une dilution sur le pH d’une solution — entraînement",
+  "experience": {
+    "id": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.physique-chimie.interpreter-l-effet-d-une-dilution-sur-le-ph",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.physique-chimie.acides-et-bases",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/acides-et-bases/contenu.json",
+          "anchor": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "acides-et-bases"
+    }
+  ]
+}

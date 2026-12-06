@@ -1,0 +1,48 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-niveau-le-cycle-cellulaire-et-la-mitose-023b24c4",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Le cycle cellulaire et la mitose",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'ADN, sa réplication et la mitose ».",
+  "targets": [
+    "notion.svt.adn-et-division-cellulaire"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-niveau-le-cycle-cellulaire-et-la-mitose-023b24c4:paragraphes",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-niveau-le-cycle-cellulaire-et-la-mitose-023b24c4:aRetenir",
+      "format": "catalogue-json"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "experience.physique-chimie.acides-et-bases-application",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Entraînement — Acides, bases et pH",
+  "description": "Unité préparée de la fiche Acides, bases et pH, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Acides, bases et pH ».",
+  "targets": [
+    "microskill.physique-chimie.calculer-le-ph-depuis-la-concentration-en-ions-h3o",
+    "microskill.physique-chimie.classer-une-solution-sur-l-echelle-de-ph",
+    "microskill.physique-chimie.interpreter-l-effet-d-une-dilution-sur-le-ph",
+    "notion.physique-chimie.acides-et-bases"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "acides-et-bases"
+      }
+    ],
+    "migration": {
+      "slug": "acides-et-bases",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/acides-et-bases/fiche.md",
+        "catalogue/acides-et-bases/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-application:intro",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-12-elle-est-bc79dfa0",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-4-h3o-10-n-mol-l-combien-vaut-n-7d26852b",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-app-h3o-0-01-mol-l-quel-est-le-ph-9bce992f",
+      "version": 1
+    },
+    {
+      "id": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209",
+      "version": 1
+    }
+  ]
+}

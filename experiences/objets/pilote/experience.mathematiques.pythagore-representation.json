@@ -1,0 +1,44 @@
+{
+  "id": "experience.mathematiques.pythagore-representation",
+  "type": "visualization",
+  "version": 1,
+  "status": "review",
+  "label": "Représentation — Le théorème de Pythagore",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Le théorème de Pythagore ».",
+  "targets": [
+    "notion.mathematiques.pythagore"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-representation",
+      "format": "catalogue-json"
+    }
+  ]
+}

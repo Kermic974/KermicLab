@@ -1,5 +1,9 @@
 {
-  "titresOnglets": { "explication": "Comprendre", "application": "Choix et droits", "mise-en-situation": "Débat en commun" },
+  "titresOnglets": {
+    "explication": "Comprendre",
+    "application": "Choix et droits",
+    "mise-en-situation": "Débat en commun"
+  },
   "intro": "Être libre, est-ce faire tout ce qui nous passe par la tête ? Explore les choix personnels, l'autonomie morale et les libertés politiques.",
   "niveaux": [
     {
@@ -15,9 +19,11 @@
           "Tu peux choisir entre deux jeux.",
           "Un groupe menace de t'exclure si tu choisis le second.",
           "Le choix reste matériellement possible, mais la pression en modifie les conditions."
-        ]
+        ],
+        "experienceId": "experience.philosophie.liberte-philosophie-exemple-le-choix-du-jeu-be4b2b8a"
       },
-      "aRetenir": "Distingue la permission, les moyens réels et la capacité de décider sans contrainte."
+      "aRetenir": "Distingue la permission, les moyens réels et la capacité de décider sans contrainte.",
+      "experienceId": "experience.philosophie.liberte-philosophie-niveau-intuition-pouvoir-choisir-mais-dans-quelles-conditions-ecf02552"
     },
     {
       "titre": "Distinguer : autonomie morale et déterminisme",
@@ -33,9 +39,11 @@
           "Tu veux vérifier une notification immédiatement.",
           "Cherche les habitudes et les dispositifs qui suscitent cette envie.",
           "Pour Spinoza, mieux comprendre ces causes peut contribuer à devenir plus actif, non à sortir des lois de la nature."
-        ]
+        ],
+        "experienceId": "experience.philosophie.liberte-philosophie-exemple-enquete-sur-une-envie-51a7a1a0"
       },
-      "aRetenir": "La liberté morale ne se réduit ni au caprice ni à l'ignorance des causes."
+      "aRetenir": "La liberté morale ne se réduit ni au caprice ni à l'ignorance des causes.",
+      "experienceId": "experience.philosophie.liberte-philosophie-niveau-distinguer-autonomie-morale-et-determinisme-ce9b0986"
     },
     {
       "titre": "Formaliser : la liberté politique et ses limites",
@@ -51,9 +59,11 @@
           "Un débat accueille des opinions opposées.",
           "Interdire une opinion uniquement parce qu'elle déplaît diffère d'empêcher une menace.",
           "Demande quel droit est limité, quel tort est prévenu et si la mesure est proportionnée."
-        ]
+        ],
+        "experienceId": "experience.philosophie.liberte-philosophie-exemple-tester-une-limite-a4a151a4"
       },
-      "aRetenir": "Liberté morale : comment se déterminer ? Liberté politique : quelles garanties et quelles limites pour vivre ensemble ?"
+      "aRetenir": "Liberté morale : comment se déterminer ? Liberté politique : quelles garanties et quelles limites pour vivre ensemble ?",
+      "experienceId": "experience.philosophie.liberte-philosophie-niveau-formaliser-la-liberte-politique-et-ses-limites-f39daa41"
     }
   ],
   "application": {
@@ -62,28 +72,47 @@
       {
         "type": "qcm",
         "question": "Chez Kant, l'autonomie morale consiste à…",
-        "choix": ["suivre toutes ses envies.", "se donner une loi rationnelle universalisable.", "obéir seulement pour une récompense."],
+        "choix": [
+          "suivre toutes ses envies.",
+          "se donner une loi rationnelle universalisable.",
+          "obéir seulement pour une récompense."
+        ],
         "bonne": 1,
         "indice": "Autonomie ne signifie pas caprice.",
-        "explication": "La volonté autonome se détermine par une loi rationnelle qu'elle se donne, et non par le seul désir ou un avantage."
+        "explication": "La volonté autonome se détermine par une loi rationnelle qu'elle se donne, et non par le seul désir ou un avantage.",
+        "experienceId": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113",
+        "legacyEventId": "app-1"
       },
       {
         "type": "qcm",
         "question": "Quelle affirmation correspond à Spinoza ?",
-        "choix": ["Tous nos désirs sont sans causes.", "Comprendre les causes ne sert jamais.", "Nous pouvons ignorer les causes qui déterminent nos désirs."],
+        "choix": [
+          "Tous nos désirs sont sans causes.",
+          "Comprendre les causes ne sert jamais.",
+          "Nous pouvons ignorer les causes qui déterminent nos désirs."
+        ],
         "bonne": 2,
         "indice": "Être conscient d'un désir n'est pas connaître son origine.",
-        "explication": "Spinoza critique l'illusion d'un libre arbitre sans causes ; comprendre celles-ci peut accroître notre activité rationnelle."
+        "explication": "Spinoza critique l'illusion d'un libre arbitre sans causes ; comprendre celles-ci peut accroître notre activité rationnelle.",
+        "experienceId": "experience.philosophie.liberte-philosophie-app-quelle-affirmation-correspond-a-spinoza-b54ee19c",
+        "legacyEventId": "app-2"
       },
       {
         "type": "qcm",
         "question": "Laquelle relève directement d'une liberté politique ?",
-        "choix": ["Un droit d'expression protégé contre l'arbitraire.", "L'envie de manger une pomme.", "L'absence de toute cause dans l'univers."],
+        "choix": [
+          "Un droit d'expression protégé contre l'arbitraire.",
+          "L'envie de manger une pomme.",
+          "L'absence de toute cause dans l'univers."
+        ],
         "bonne": 0,
         "indice": "Cherche une garantie commune portée par des institutions.",
-        "explication": "Le droit d'expression est une liberté politique. Une envie et une thèse sur les causes sont d'un autre ordre."
+        "explication": "Le droit d'expression est une liberté politique. Une envie et une thèse sur les causes sont d'un autre ordre.",
+        "experienceId": "experience.philosophie.liberte-philosophie-app-laquelle-releve-directement-d-une-liberte-politique-204b49d7",
+        "legacyEventId": "app-3"
       }
-    ]
+    ],
+    "experienceId": "experience.philosophie.liberte-philosophie-application"
   },
   "situation": {
     "titre": "Défi : un débat où chacun peut parler",
@@ -95,28 +124,47 @@
       {
         "type": "qcm",
         "question": "Quelle règle soutient une liberté commune de discussion ?",
-        "choix": ["Seul le plus fort peut parler.", "Chacun dispose d'un tour de parole, sans menace ni humiliation.", "Tout désaccord est interdit."],
+        "choix": [
+          "Seul le plus fort peut parler.",
+          "Chacun dispose d'un tour de parole, sans menace ni humiliation.",
+          "Tout désaccord est interdit."
+        ],
         "bonne": 1,
         "indice": "Une règle peut garantir l'accès de tous à la parole.",
-        "explication": "Le tour de parole et l'absence de menace protègent la participation. Toute règle n'est donc pas l'ennemie de la liberté."
+        "explication": "Le tour de parole et l'absence de menace protègent la participation. Toute règle n'est donc pas l'ennemie de la liberté.",
+        "experienceId": "experience.philosophie.liberte-philosophie-defi-quelle-regle-soutient-une-liberte-commune-de-discussion-8e20cfda",
+        "legacyEventId": "defi-1"
       },
       {
         "type": "qcm",
         "question": "Quelle distinction s'inspire du principe de Mill ?",
-        "choix": ["Tout ce qui me déplaît est un tort.", "Une menace est une simple opinion sans effets.", "Une opinion déplaisante n'est pas, par ce seul fait, un tort à autrui."],
+        "choix": [
+          "Tout ce qui me déplaît est un tort.",
+          "Une menace est une simple opinion sans effets.",
+          "Une opinion déplaisante n'est pas, par ce seul fait, un tort à autrui."
+        ],
         "bonne": 2,
         "indice": "Distingue désapprobation et tort.",
-        "explication": "Mill refuse de faire de la simple désapprobation une raison suffisante de contraindre. Cela ne supprime pas les protections adaptées aux mineurs."
+        "explication": "Mill refuse de faire de la simple désapprobation une raison suffisante de contraindre. Cela ne supprime pas les protections adaptées aux mineurs.",
+        "experienceId": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+        "legacyEventId": "defi-2"
       },
       {
         "type": "qcm",
         "question": "Quelle démarche rend ton choix plus réfléchi ?",
-        "choix": ["Examiner tes raisons et les pressions du groupe avant de décider.", "Répéter uniquement l'avis le plus applaudi.", "Affirmer que tes envies n'ont jamais de causes."],
+        "choix": [
+          "Examiner tes raisons et les pressions du groupe avant de décider.",
+          "Répéter uniquement l'avis le plus applaudi.",
+          "Affirmer que tes envies n'ont jamais de causes."
+        ],
         "bonne": 0,
         "indice": "Rends visibles les raisons et les influences.",
-        "explication": "Examiner raisons et influences aide à décider de façon plus réfléchie. Cela ne prouve pas à lui seul une théorie du libre arbitre."
+        "explication": "Examiner raisons et influences aide à décider de façon plus réfléchie. Cela ne prouve pas à lui seul une théorie du libre arbitre.",
+        "experienceId": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+        "legacyEventId": "defi-3"
       }
     ],
-    "conclusion": "Mission accomplie ! Défends une règle de débat et teste-la du point de vue d'une personne en désaccord. La liberté demande des capacités, des droits et des raisons."
+    "conclusion": "Mission accomplie ! Défends une règle de débat et teste-la du point de vue d'une personne en désaccord. La liberté demande des capacités, des droits et des raisons.",
+    "experienceId": "experience.philosophie.liberte-philosophie-mission"
   }
 }

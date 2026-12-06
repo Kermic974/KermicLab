@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-developper-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Développer ses pièces",
+  "description": "Développer, c'est sortir ses cavaliers et ses fous de la première rangée pour qu'ils participent à la bataille.",
+  "objective": "Développer, c'est sortir ses cavaliers et ses fous de la première rangée pour qu'ils participent à la bataille.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-developper:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-developper:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

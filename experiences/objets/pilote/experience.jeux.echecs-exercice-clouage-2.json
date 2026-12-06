@@ -1,0 +1,68 @@
+{
+  "id": "experience.jeux.echecs-exercice-clouage-2",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Le clouage — exercice 2",
+  "description": "Une pièce noire est clouée contre son roi par un fou blanc. Que peut-elle faire ?",
+  "objective": "Une pièce noire est clouée contre son roi par un fou blanc. Que peut-elle faire ?",
+  "targets": [
+    "notion.jeux.tactiques-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-clouage-2"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-clouage-2"
+    },
+    "expected": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-clouage-2"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-exercice-clouage-2:explication"
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Situer les repères chronologiques de la Grèce et de Rome — entraînement",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Situer les repères chronologiques de la Grèce et de Rome",
+  "targets": [
+    "notion.histoire.antiquite",
+    "microskill.histoire.situer-les-reperes-chronologiques-de-la-grece-et-de-rome"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/antiquite/contenu.json",
+        "anchor": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

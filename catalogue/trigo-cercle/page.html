@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-CaIlXo81brBeTNpCtHFYZn7sGvvyzg1JuJtwqVepY+w='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-fLnvJRRiXqs65USzNdLhtIGdujf0y19UMCis8j2bcU8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Le cercle trigonométrique – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "trigo-cercle",
   "titre": "Le cercle trigonométrique",
   "sujet": "mathematiques/trigonometrie",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "date": "2026-10-31",
   "langue": "fr",
   "onglets": ["explication", "application", "mise-en-situation", "self-test"]
@@ -208,20 +208,20 @@ const Evenements = (() => {
 
 <template id="tpl-explication">
   <p>Une seule page pour toute la notion : ouvre les niveaux dans l'ordre que tu veux, selon ta curiosité.</p>
-  <details open>
+  <details open data-experience-id="catalogue-cercle-explication-1">
     <summary>Intuition <span class="niveau">– pour démarrer</span></summary>
     <p>Imagine une grande roue de rayon 1. Une nacelle part tout à droite et tourne dans le sens inverse des aiguilles d'une montre. À chaque instant, on se demande : <em>de combien la nacelle est-elle à droite du centre ?</em> C'est le <strong style="color:var(--cos)">cosinus</strong>. <em>De combien est-elle au-dessus du centre ?</em> C'est le <strong style="color:var(--sin)">sinus</strong>.</p>
   </details>
-  <details>
+  <details data-experience-id="catalogue-cercle-explication-2">
     <summary>Dans le triangle rectangle <span class="niveau">– collège</span></summary>
     <p>Dans un triangle rectangle, pour un angle aigu θ : cos θ = côté adjacent ÷ hypoténuse, sin θ = côté opposé ÷ hypoténuse, tan θ = opposé ÷ adjacent. Moyen mnémotechnique : <strong>SOH CAH TOA</strong>.</p>
   </details>
-  <details>
+  <details data-experience-id="catalogue-cercle-explication-3">
     <summary>Sur le cercle unité <span class="niveau">– seconde</span></summary>
     <p>Sur un cercle de centre O et de rayon 1, le point M associé à l'angle θ a pour coordonnées <strong>(cos θ ; sin θ)</strong>. Comme M est sur le cercle, on a toujours <strong>cos² θ + sin² θ = 1</strong>, et les deux valeurs restent entre −1 et 1.</p>
     <p>Angles remarquables : sin 30° = 1/2, cos 60° = 1/2, sin 45° = cos 45° = √2/2, cos 30° = sin 60° = √3/2.</p>
   </details>
-  <details>
+  <details data-experience-id="catalogue-cercle-explication-4">
     <summary>Radians et longueur d'arc <span class="niveau">– première / terminale</span></summary>
     <p>Sur un cercle de rayon r, un angle θ (en radians) intercepte un arc de longueur <strong>s = r θ</strong>. Sur le cercle unité, l'angle en radians <em>est</em> la longueur de l'arc parcouru. Un tour complet vaut 2π rad = 360°, donc 180° = π rad.</p>
     <p>Pour tout réel x : cos(x + 2π) = cos x, sin(−x) = −sin x, cos(π − x) = −cos x.</p>
@@ -250,7 +250,7 @@ const Evenements = (() => {
   <button class="action" type="button" data-action="nouveau-defi">Nouveau défi</button>
 </template>
 
-<script>
+<script data-experience-id="catalogue-cercle-interface">
 (() => {
   "use strict";
   const META = JSON.parse(document.getElementById("kermiclab-meta").textContent);
@@ -304,11 +304,11 @@ const Evenements = (() => {
   }
 
   /* ---------- Onglet explication ---------- */
-  enregistrerOnglet({ id: "explication", type: "explication", titre: "Explication",
+  enregistrerOnglet({ experienceId: "catalogue-cercle-controle-explication", id: "explication", type: "explication", titre: "Explication",
     rendu(panneau) { panneau.appendChild(document.getElementById("tpl-explication").content.cloneNode(true)); } });
 
   /* ---------- Onglet application ---------- */
-  enregistrerOnglet({ id: "application", type: "application", titre: "Application",
+  enregistrerOnglet({ experienceId: "catalogue-cercle-controle-application", id: "application", type: "application", titre: "Application",
     rendu(panneau) {
       panneau.appendChild(document.getElementById("tpl-application").content.cloneNode(true));
       const svg = panneau.querySelector("svg"), curseur = panneau.querySelector("[data-entree=angle]");
@@ -330,12 +330,12 @@ const Evenements = (() => {
 
   /* ---------- Onglet mise en situation (gamification instantanée) ---------- */
   const DEFIS = [
-    { libelle: "30°", rad: Math.PI / 6 }, { libelle: "45°", rad: Math.PI / 4 }, { libelle: "60°", rad: Math.PI / 3 },
-    { libelle: "90°", rad: Math.PI / 2 }, { libelle: "120°", rad: 2 * Math.PI / 3 }, { libelle: "π rad", rad: Math.PI },
-    { libelle: "3π/2 rad", rad: 3 * Math.PI / 2 }, { libelle: "5π/6 rad", rad: 5 * Math.PI / 6 },
-    { libelle: "cos θ = 0,5 et sin θ > 0", rad: Math.PI / 3 }, { libelle: "sin θ = −1", rad: 3 * Math.PI / 2 }
+    { experienceId: "catalogue-cercle-defi-1", legacyEventId: "defi-1", libelle: "30°", rad: Math.PI / 6 }, { experienceId: "catalogue-cercle-defi-2", legacyEventId: "defi-2", libelle: "45°", rad: Math.PI / 4 }, { experienceId: "catalogue-cercle-defi-3", legacyEventId: "defi-3", libelle: "60°", rad: Math.PI / 3 },
+    { experienceId: "catalogue-cercle-defi-4", legacyEventId: "defi-4", libelle: "90°", rad: Math.PI / 2 }, { experienceId: "catalogue-cercle-defi-5", legacyEventId: "defi-5", libelle: "120°", rad: 2 * Math.PI / 3 }, { experienceId: "catalogue-cercle-defi-6", legacyEventId: "defi-6", libelle: "π rad", rad: Math.PI },
+    { experienceId: "catalogue-cercle-defi-7", legacyEventId: "defi-7", libelle: "3π/2 rad", rad: 3 * Math.PI / 2 }, { experienceId: "catalogue-cercle-defi-8", legacyEventId: "defi-8", libelle: "5π/6 rad", rad: 5 * Math.PI / 6 },
+    { experienceId: "catalogue-cercle-defi-9", legacyEventId: "defi-9", libelle: "cos θ = 0,5 et sin θ > 0", rad: Math.PI / 3 }, { experienceId: "catalogue-cercle-defi-10", legacyEventId: "defi-10", libelle: "sin θ = −1", rad: 3 * Math.PI / 2 }
   ];
-  enregistrerOnglet({ id: "mise-en-situation", type: "mise-en-situation", titre: "Défi",
+  enregistrerOnglet({ experienceId: "catalogue-cercle-controle-mise-en-situation", id: "mise-en-situation", type: "mise-en-situation", titre: "Défi",
     rendu(panneau) {
       panneau.appendChild(document.getElementById("tpl-mise-en-situation").content.cloneNode(true));
       const svg = panneau.querySelector("svg"), sortie = (n) => panneau.querySelector(`[data-sortie=${n}]`);
@@ -361,7 +361,7 @@ const Evenements = (() => {
         const gain = ecartDeg <= 5 ? 10 : ecartDeg <= 15 ? 5 : 0;
         serie = gain ? serie + 1 : 0; points += gain + (gain && serie >= 3 ? 5 : 0);
         sortie("points").textContent = points; sortie("serie").textContent = serie;
-        const exercice = `defi-${indice + 1}`, essai = Math.min((essais.get(exercice) ?? 0) + 1, 99);
+        const exercice = DEFIS[indice].legacyEventId ?? `defi-${indice + 1}`, essai = Math.min((essais.get(exercice) ?? 0) + 1, 99);
         essais.set(exercice, essai);
         signaler("reponse", { exercice, correct: gain > 0, essai });
         if (!gain) signaler("indice", { exercice, rang: 1 });

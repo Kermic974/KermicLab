@@ -1,0 +1,80 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-mission",
+  "type": "mission",
+  "version": 2,
+  "status": "review",
+  "label": "La cicatrisation",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'ADN, sa réplication et la mitose ».",
+  "targets": [
+    "microskill.svt.prevoir-le-nombre-de-cellules-obtenues-apres-des-mitoses-successives",
+    "notion.svt.adn-et-division-cellulaire"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
+      "version": 2
+    },
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+      "version": 1
+    },
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-defi-les-nouvelles-cellules-de-la-peau-sont-elles-genetiquem-ad274adb",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-cellules-provient-d-une-seule-cellule-au-bou-b6f6ebd6",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-defi-les-nouvelles-cellules-de-la-peau-sont-elles-genetiquem-ad274adb",
+      "format": "catalogue-json"
+    }
+  ]
+}

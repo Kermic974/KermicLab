@@ -1,0 +1,52 @@
+{
+  "id": "experience.jeux.fusion-tuiles-guide-intermediaire",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Objectif 64 — Intermédiaire",
+  "description": "Définition préparée du jeu 2048 existant ; aucune sauvegarde individuelle lue ni maîtrise déduite.",
+  "objective": "Enchaîne plusieurs fusions en protégeant ton espace.",
+  "targets": [
+    "notion.jeux.fusion-de-tuiles",
+    "notion.jeux.planification-sur-grille"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "jeu-2048"
+      }
+    ],
+    "migration": {
+      "slug": "2048",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/2048/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "jeu-2048-grade-intermediaire:description",
+      "format": "html"
+    },
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "jeu-2048-grade-intermediaire:conseil",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "game-2048-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Analyser une situation de liberté politique et ses limites — défi",
+  "description": "Unité préparée de la fiche La liberté en philosophie, référencée sans copie du contenu.",
+  "objective": "Analyser une situation de liberté politique et ses limites",
+  "targets": [
+    "notion.philosophie.liberte-philosophie",
+    "microskill.philosophie.analyser-une-situation-de-liberte-politique-et-ses-limites"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "liberte-philosophie"
+      }
+    ],
+    "migration": {
+      "slug": "liberte-philosophie",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/liberte-philosophie/fiche.md",
+        "catalogue/liberte-philosophie/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/liberte-philosophie/contenu.json",
+        "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310:indice",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/liberte-philosophie/contenu.json",
+        "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-distinction-s-inspire-du-principe-de-mill-46ed2310:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

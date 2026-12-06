@@ -1,0 +1,87 @@
+{
+  "id": "experience.svt.systeme-solaire-mission-observatoire",
+  "type": "mission",
+  "version": 2,
+  "status": "review",
+  "label": "Mission observatoire du système solaire",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Retrouver les astres demandés et observer les mouvements mentionnés dans la mission, puis répondre aux questions.",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm",
+    "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+    "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+    "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-mission-consignes",
+      "format": "html"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.svt.systeme-solaire-exploration",
+      "version": 2
+    },
+    {
+      "id": "experience.svt.systeme-solaire-cinq-questions",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-mission-consignes",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-quiz-compter-planetes",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-quiz-definir-orbite",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-quiz-jour-nuit",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-quiz-anneaux-saturne",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-quiz-soleil-etoile",
+      "format": "html"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.svt.adn-et-division-cellulaire-app-un-adn-contient-30-de-a-quel-pourcentage-de-g-contient-2f2e7968",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Décrire la structure de la molécule d’ADN — entraînement",
+  "experience": {
+    "id": "experience.svt.adn-et-division-cellulaire-app-un-adn-contient-30-de-a-quel-pourcentage-de-g-contient-2f2e7968",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.svt.adn-et-division-cellulaire-app-un-adn-contient-30-de-a-quel-pourcentage-de-g-contient-2f2e7968",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.svt.decrire-la-structure-de-la-molecule-d-adn",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.svt.adn-et-division-cellulaire",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+          "anchor": "experience.svt.adn-et-division-cellulaire-app-un-adn-contient-30-de-a-quel-pourcentage-de-g-contient-2f2e7968:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "adn-et-division-cellulaire"
+    }
+  ]
+}

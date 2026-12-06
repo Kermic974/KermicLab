@@ -1,0 +1,46 @@
+{
+  "id": "experience.jeux.fusion-tuiles-regles",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "2048 — règles",
+  "description": "Définition préparée du jeu 2048 existant ; aucune sauvegarde individuelle lue ni maîtrise déduite.",
+  "objective": "Comprendre les déplacements et les fusions de tuiles.",
+  "targets": [
+    "notion.jeux.fusion-de-tuiles"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "jeu-2048"
+      }
+    ],
+    "migration": {
+      "slug": "2048",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/2048/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "tpl-regles",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "game-2048-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-apprendre",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "Apprendre — huit étapes du cercle",
+  "description": "Candidat extrait du dispositif existant du cercle autonome ; adoption et revues encore requises.",
+  "objective": "Parcourir les huit explications et manipulations existantes dans leur ordre.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/pedagogy/lessons.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/pedagogy/lessons.js",
+      "anchor": "export:LESSONS",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/learn.js",
+      "anchor": "export:showLesson",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-unite-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-unite-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-cosinus-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-cosinus-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-sinus-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-sinus-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-identite-pythagore-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-identite-pythagore-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-quadrants-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-quadrants-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-symetries-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-symetries-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-tangente-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-tangente-exercice",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-radians-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-radians-exercice",
+      "version": 1
+    }
+  ]
+}

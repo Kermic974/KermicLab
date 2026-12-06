@@ -1,0 +1,57 @@
+{
+  "id": "evaluation.svt.systeme-solaire-quiz-jour-nuit",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Expliquer le jour et la nuit — quiz du système solaire",
+  "experience": {
+    "id": "experience.svt.systeme-solaire-quiz-jour-nuit",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 1
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.svt.systeme-solaire-quiz-jour-nuit",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": ["answer"],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "Sample/lab/systeme-solaire.html",
+          "anchor": "solaire-quiz-jour-nuit:pourquoi",
+          "format": "html"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/solaire-pilote-s7.md",
+      "anchor": "jour-et-nuit"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "systeme-solaire"
+    }
+  ]
+}

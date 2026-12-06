@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-mat-tour-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Mater avec la tour",
+  "description": "Tour et roi contre roi seul : c'est gagné ! Le roi adverse est repoussé au bord, puis la tour donne échec sur la dernière rangée.",
+  "objective": "Tour et roi contre roi seul : c'est gagné ! Le roi adverse est repoussé au bord, puis la tour donne échec sur la dernière rangée.",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-tour:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-tour:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

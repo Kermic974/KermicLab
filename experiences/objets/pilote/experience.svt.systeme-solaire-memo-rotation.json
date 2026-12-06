@@ -1,0 +1,43 @@
+{
+  "id": "experience.svt.systeme-solaire-memo-rotation",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "À retenir — Rotation de la Terre, jour et nuit",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Identifier les repères présentés dans « Rotation de la Terre, jour et nuit ».",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm",
+    "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-memo-rotation",
+      "format": "html"
+    }
+  ]
+}

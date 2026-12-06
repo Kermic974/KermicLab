@@ -43,29 +43,29 @@ async function lireBlobs(cwd, ids, json = true) {
 const gitDe = cwd => async (...args) => (await executer("git", ["-c", "core.longpaths=true", ...args],
     { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 })).stdout;
 
-async function lireEtat(cwd, revision, chemin, cache) {
+async function lireEtat(cwd, revision, chemin, cache, avecChemins = false) {
   const lignes = (await gitDe(cwd)("ls-tree", "-r", "-z", revision, "--", chemin)).split("\0").filter(Boolean);
-  const blobs = lignes.filter(ligne => ligne.endsWith(".json")).map(ligne => {
-    const entree = ligne.match(/^(100644|100755) blob ([a-f0-9]+)\t[\s\S]+$/);
+  const fichiers = lignes.filter(ligne => ligne.endsWith(".json")).map(ligne => {
+    const entree = ligne.match(/^(100644|100755) blob ([a-f0-9]+)\t([\s\S]+)$/);
     if (!entree) throw new Error("Fichier canonique historique non régulier.");
-    return entree[2];
+    return { blob: entree[2], location: entree[3] };
   });
-  const nouveaux = [...new Set(blobs.filter(id => !cache.has(id)))];
+  const nouveaux = [...new Set(fichiers.map(f => f.blob).filter(id => !cache.has(id)))];
   for (const [id, objet] of await lireBlobs(cwd, nouveaux)) cache.set(id, objet);
   const etat = new Map();
   Object.defineProperty(etat, "revision", { value: revision });
-  for (const id of blobs) {
-    const objet = structuredClone(cache.get(id));
+  for (const { blob, location } of fichiers) {
+    const objet = structuredClone(cache.get(blob));
     if (typeof objet?.id !== "string" || etat.has(objet.id)) throw new Error("Identifiant historique absent ou dupliqué.");
-    etat.set(objet.id, objet);
+    etat.set(objet.id, avecChemins ? { objet, location } : objet);
   }
   return etat;
 }
 
-export async function lireCorpusRevision(cwd, revision, chemin = "referentiel/objets") {
+export async function lireCorpusRevision(cwd, revision, chemin = "referentiel/objets", { avecChemins = false } = {}) {
   if (!/^[a-f0-9]{40,64}(?![\s\S])/.test(revision)) throw new Error("Révision Git invalide.");
   if (!["referentiel/objets", "experiences/objets", "evaluations/objets"].includes(chemin)) throw new Error("Espace canonique inconnu.");
-  return lireEtat(cwd, revision, chemin, new Map());
+  return lireEtat(cwd, revision, chemin, new Map(), avecChemins);
 }
 
 /** Sources publiques d’une révision figée, sans dépendre de l’état courant du catalogue. */
@@ -95,8 +95,8 @@ export async function lireHistorique(cwd, chemin = "referentiel/objets", revisio
   const base = revisionCible || (await git("merge-base", "HEAD", "refs/remotes/origin/main")).trim();
   // S6 versionne aussi le contenu lié : un commit source seul doit rester visible.
   const perimetre = chemin === "evaluations/objets"
-    ? [chemin, "experiences/objets", "catalogue", "Sample/lab", "src/pedagogy", "evaluations/methodes.json", "web/evaluation-correction-v*.js"]
-    : chemin === "experiences/objets" ? [chemin, "catalogue", "Sample/lab", "src/pedagogy"] : [chemin];
+    ? [chemin, "experiences/objets", "catalogue", "Sample/lab", "src", "experiences/fermetures-sources.json", "experiences/profils.json", "scripts/lib/experiences-profils-*.mjs", "evaluations/methodes.json", "web/evaluation-correction-v*.js"]
+    : chemin === "experiences/objets" ? [chemin, "catalogue", "Sample/lab", "src", "experiences/fermetures-sources.json", "experiences/profils.json", "scripts/lib/experiences-profils-*.mjs"] : [chemin];
   const revisions = (await git("rev-list", "--first-parent", "--full-history", "--reverse", base, "--", ...perimetre)).trim().split("\n").filter(Boolean);
   const historique = [];
   const cache = new Map();

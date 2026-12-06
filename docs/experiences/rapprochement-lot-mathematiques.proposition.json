@@ -1,0 +1,431 @@
+{
+  "formatVersion": 1,
+  "status": "proposed",
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "fiches": [
+    {
+      "id": "equations",
+      "version": "1.0.0",
+      "source": {
+        "path": "catalogue/equations/contenu.json",
+        "sha256LF": "190620f0ac72c96145f5b93ae67db288c071a85c927eae35d1ea93adf4f9895b"
+      },
+      "route": "/maquettes/equations?lang=fr",
+      "contexteMission": [
+        "La salle d'escalade propose deux formules. **Formule A** : 10 € la séance. **Formule B** : un abonnement de 30 € pour l'année, puis 4 € la séance.",
+        "Laquelle choisir ? Tout dépend du nombre de séances, qu'on note x."
+      ],
+      "unites": [
+        {
+          "pointeur": "/application/exercices/0",
+          "evenementV0": "app-1",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-equation-du-premier-degre",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Résous x + 7 = 15.",
+            "reponse": 8,
+            "solution": "x = 15 − 7 = 8."
+          },
+          "justification": "Donner la valeur de x dans une équation additive à une inconnue. La réponse se limite à la valeur de x."
+        },
+        {
+          "pointeur": "/application/exercices/1",
+          "evenementV0": "app-2",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-equation-du-premier-degre",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Résous 4x − 3 = 21.",
+            "reponse": 6,
+            "solution": "4x = 24, donc x = 6. Vérification : 4 × 6 − 3 = 21."
+          },
+          "justification": "Donner la solution de cette équation affine à une inconnue. Le calcul et la vérification du corrigé restent invisibles dans la réponse."
+        },
+        {
+          "pointeur": "/application/exercices/2",
+          "evenementV0": "app-3",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-equation-du-premier-degre",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Résous 7x + 2 = 3x + 18.",
+            "reponse": 4,
+            "solution": "4x + 2 = 18, 4x = 16, x = 4."
+          },
+          "justification": "Trouver le x qui satisfait cette équation avec l’inconnue dans les deux membres. Seule la valeur finale est demandée."
+        },
+        {
+          "pointeur": "/application/exercices/3",
+          "evenementV0": "app-4",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-equation-du-premier-degre",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Résous 2(x + 3) = 20.",
+            "reponse": 7,
+            "solution": "x + 3 = 10, donc x = 7."
+          },
+          "justification": "Trouver la solution de cette équation avec parenthèses. La réponse ne livre aucune étape de transformation."
+        },
+        {
+          "pointeur": "/application/exercices/4",
+          "evenementV0": "app-5",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-equation-produit-nul",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "qcm",
+            "question": "Quelles sont les solutions de (x − 4)(x + 1) = 0 ?",
+            "choix": [
+              "x = 4 ou x = −1",
+              "x = −4 ou x = 1",
+              "x = 4 seulement"
+            ],
+            "bonne": 0,
+            "explication": "x − 4 = 0 donne x = 4, et x + 1 = 0 donne x = −1."
+          },
+          "justification": "Le QCM reconnaît le bon ensemble de solutions issu des deux facteurs. Il n’observe pas la résolution de chacun."
+        },
+        {
+          "pointeur": "/application/exercices/5",
+          "evenementV0": "app-6",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-inequation",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "qcm",
+            "question": "Quelles sont les solutions de −3x > 12 ?",
+            "choix": [
+              "x < −4",
+              "x > −4",
+              "x < 4"
+            ],
+            "bonne": 0,
+            "explication": "On divise par −3, qui est négatif : le sens change. x < −4."
+          },
+          "justification": "Le QCM reconnaît le bon ensemble de solutions après la division par un nombre négatif. Il n’observe pas la justification du changement de sens."
+        },
+        {
+          "pointeur": "/situation/etapes/0",
+          "evenementV0": "defi-1",
+          "statut": "sans-cible",
+          "cibles": [],
+          "preuve": {
+            "type": "qcm",
+            "question": "Quel est le prix de la formule B pour x séances ?",
+            "choix": [
+              "34x",
+              "30 + 4x",
+              "4 + 30x"
+            ],
+            "bonne": 1,
+            "explication": "30 € une seule fois, plus 4 € par séance : 30 + 4x."
+          },
+          "justification": "L’item sélectionne une expression affine d’un coût. Les options ne comportent aucune équation."
+        },
+        {
+          "pointeur": "/situation/etapes/1",
+          "evenementV0": "defi-2",
+          "statut": "a-arbitrer",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-equation-du-premier-degre",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Pour combien de séances les deux formules coûtent-elles le même prix ?",
+            "reponse": 5,
+            "unite": "séances",
+            "solution": "10x = 30 + 4x, 6x = 30, x = 5 séances (50 € dans les deux cas)."
+          },
+          "justification": "Le corrigé résout 10x = 30 + 4x. Le résultat peut aussi être obtenu par essais. Décider si le choix porte sur la justesse du seul résultat contextualisé ou requiert une trace intermédiaire."
+        },
+        {
+          "pointeur": "/situation/etapes/2",
+          "evenementV0": "defi-3",
+          "statut": "sans-cible",
+          "cibles": [],
+          "preuve": {
+            "type": "qcm",
+            "question": "Tu comptes y aller 8 fois dans l'année. Quelle formule est la moins chère ?",
+            "choix": [
+              "La formule A",
+              "La formule B",
+              "C'est pareil"
+            ],
+            "bonne": 1,
+            "explication": "A : 10 × 8 = 80 €. B : 30 + 4 × 8 = 62 €. La formule B est moins chère au-delà de 5 séances."
+          },
+          "justification": "Les prix sont comparés pour un nombre de séances donné. La réponse observe une comparaison arithmétique."
+        },
+        {
+          "pointeur": "/situation/etapes/3",
+          "evenementV0": "defi-4",
+          "statut": "a-arbitrer",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.resoudre-une-inequation",
+              "version": 3
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Tu as 70 € et tu prends la formule B. Combien de séances peux-tu faire au maximum ?",
+            "reponse": 10,
+            "unite": "séances",
+            "solution": "30 + 4x ≤ 70, donc 4x ≤ 40, donc x ≤ 10 : 10 séances au maximum."
+          },
+          "justification": "Le corrigé résout 30 + 4x ≤ 70. Des essais ou un calcul direct peuvent aussi donner le maximum. Décider si la réponse suffit à un critère limité ou si une trace intermédiaire est nécessaire."
+        }
+      ]
+    },
+    {
+      "id": "perimetre-aire-cm",
+      "version": "1.0.0",
+      "source": {
+        "path": "catalogue/perimetre-aire-cm/contenu.json",
+        "sha256LF": "d00accf81d5fa0149e6170ee37e7a9e9510383acdd21ec3852e047da39ec5dd0"
+      },
+      "route": "/maquettes/perimetre-aire-cm?lang=fr",
+      "contexteMission": [
+        "Le potager est un rectangle de 8 m sur 5 m."
+      ],
+      "unites": [
+        {
+          "pointeur": "/application/exercices/0",
+          "evenementV0": "app-1",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-le-perimetre-d-un-rectangle-au-cycle-3-cm",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Périmètre d'un rectangle de 6 m sur 4 m ?",
+            "reponse": 20,
+            "unite": "m",
+            "solution": "2 × (6 + 4) = 20."
+          },
+          "justification": "Calculer le périmètre d’un rectangle dont les dimensions sont données. La réponse indique seulement la longueur totale."
+        },
+        {
+          "pointeur": "/application/exercices/1",
+          "evenementV0": "app-2",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-l-aire-d-un-carre-ou-d-un-rectangle",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Aire d'un carré de côté 7 cm ?",
+            "reponse": 49,
+            "unite": "cm²",
+            "solution": "7 × 7 = 49."
+          },
+          "justification": "Calculer l’aire du carré de côté donné. Le résultat ne renseigne pas sur la démarche suivie."
+        },
+        {
+          "pointeur": "/application/exercices/2",
+          "evenementV0": "app-3",
+          "statut": "a-arbitrer",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-l-aire-d-un-triangle-rectangle",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Aire d'un triangle rectangle de côtés 6 cm et 4 cm ?",
+            "reponse": 12,
+            "unite": "cm²",
+            "solution": "6 × 4 ÷ 2 = 12."
+          },
+          "justification": "Le corrigé applique la formule aux longueurs 6 et 4. Préciser dans la consigne qu’elles désignent les deux côtés de l’angle droit avant de proposer un diagnostic."
+        },
+        {
+          "pointeur": "/situation/etapes/0",
+          "evenementV0": "defi-1",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-le-perimetre-d-un-rectangle-au-cycle-3-cm",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Quelle longueur de grillage pour clôturer le potager ?",
+            "reponse": 26,
+            "unite": "m",
+            "solution": "2 × (8 + 5) = 26."
+          },
+          "justification": "Calculer la longueur du contour du potager rectangulaire à partir des dimensions données dans le scénario. La réponse expose le résultat seul."
+        },
+        {
+          "pointeur": "/situation/etapes/1",
+          "evenementV0": "defi-2",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-l-aire-d-un-carre-ou-d-un-rectangle",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Quelle est l'aire à bêcher ?",
+            "reponse": 40,
+            "unite": "m²",
+            "solution": "8 × 5 = 40."
+          },
+          "justification": "Calculer la surface du potager rectangulaire à partir du scénario. La réponse expose le résultat seul."
+        }
+      ]
+    },
+    {
+      "id": "pourcentages-et-evolutions-c4",
+      "version": "1.0.0",
+      "source": {
+        "path": "catalogue/pourcentages-et-evolutions-c4/contenu.json",
+        "sha256LF": "7ba92d01562b8b06d699e65b3bd18319462db6e13f2a8b9cfa1f53e5db8e2871"
+      },
+      "route": "/maquettes/pourcentages-et-evolutions-c4?lang=fr",
+      "contexteMission": [
+        "Un manteau coûte 120 €. Il est soldé à −30 %, puis une remise de 10 € est faite en caisse."
+      ],
+      "unites": [
+        {
+          "pointeur": "/application/exercices/0",
+          "evenementV0": "app-1",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-un-pourcentage",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Combien font 20 % de 60 ?",
+            "reponse": 12,
+            "solution": "60 × 20 ÷ 100 = 12."
+          },
+          "justification": "Le premier niveau de la fiche donne ce même exemple de calcul de la part de 20 % de 60. La réponse mesure la justesse de la valeur demandée."
+        },
+        {
+          "pointeur": "/application/exercices/1",
+          "evenementV0": "app-2",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-un-prix-apres-reduction",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Un article à 80 € est soldé à −25 %. Prix final ?",
+            "reponse": 60,
+            "unite": "€",
+            "solution": "80 × 0,75 = 60."
+          },
+          "justification": "Calculer le prix après une réduction proportionnelle de 25 %. La réponse ne renseigne pas sur le choix du coefficient."
+        },
+        {
+          "pointeur": "/application/exercices/2",
+          "evenementV0": "app-3",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.interpreter-des-evolutions-successives",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "qcm",
+            "question": "Une hausse de 10 % puis une baisse de 10 % donnent…",
+            "choix": [
+              "une valeur un peu inférieure à celle de départ",
+              "exactement la valeur de départ",
+              "une valeur supérieure à celle de départ",
+              "toujours un résultat égal à 0"
+            ],
+            "bonne": 0,
+            "explication": "1,1 × 0,9 = 0,99."
+          },
+          "justification": "Le QCM identifie le sens de la variation nette après les deux évolutions. Le produit des coefficients est présent dans le corrigé."
+        },
+        {
+          "pointeur": "/situation/etapes/0",
+          "evenementV0": "defi-1",
+          "statut": "direct-propose",
+          "cibles": [
+            {
+              "id": "microskill.mathematiques.calculer-un-prix-apres-reduction",
+              "version": 2
+            }
+          ],
+          "preuve": {
+            "type": "nombre",
+            "question": "Quel est le prix soldé ?",
+            "reponse": 84,
+            "unite": "€",
+            "solution": "120 × 0,7 = 84."
+          },
+          "justification": "Appliquer la réduction de 30 % au prix initial fourni par le scénario. Seul le prix soldé est demandé."
+        },
+        {
+          "pointeur": "/situation/etapes/1",
+          "evenementV0": "defi-2",
+          "statut": "sans-cible",
+          "cibles": [],
+          "preuve": {
+            "type": "nombre",
+            "question": "Quel est le prix final après la remise de 10 € ?",
+            "reponse": 74,
+            "unite": "€",
+            "solution": "84 − 10 = 74."
+          },
+          "justification": "L’étape prend le prix soldé obtenu à l’étape précédente et lui retranche 10 €. La réponse observe une soustraction à montant fixe."
+        }
+      ]
+    }
+  ]
+}

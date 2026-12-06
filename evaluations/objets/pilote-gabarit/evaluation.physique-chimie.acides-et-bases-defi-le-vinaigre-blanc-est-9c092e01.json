@@ -1,0 +1,65 @@
+{
+  "id": "evaluation.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Classer une solution sur l’échelle de pH — défi",
+  "experience": {
+    "id": "experience.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.physique-chimie.classer-une-solution-sur-l-echelle-de-ph",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.physique-chimie.acides-et-bases",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/acides-et-bases/contenu.json",
+          "anchor": "experience.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "acides-et-bases"
+    }
+  ]
+}

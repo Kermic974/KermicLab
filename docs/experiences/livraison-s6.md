@@ -36,6 +36,14 @@ La base `7a37bb42937053581b4e038d260fbddfa48be327` contient 486 fiches (477 noti
 
 La chaîne conserve ses repères 01–16 et ajoute cinq PR complémentaires 15a–15e, soit 21 PR prévues. La PR 04 devra qualifier les nouvelles cibles S4 et préparer une extension **explicite, sourcée et soumise à adoption** du périmètre de migration. Le simple ajout au plan ou au manifeste ne donne aucune dérogation de publication aux nouvelles sources : les conditions S6.8 restent applicables, notamment l’interdiction de publier avec des cibles draft. Le manifeste et les empreintes des nouvelles sources devront être revus avant leur export. Toute arrivée ultérieure impose le même rapprochement à la clôture.
 
+## Relevé du périmètre construit
+
+`npm run build` produit `worker/src/generated/releve-perimetre-public.json` après l’assemblage du catalogue Worker et des pages statiques. Le relevé confronte les fiches publiques et les labos construits aux 487 entrées de l’annexe figée. Pour chaque identité `fiche` ou `lab` il garde la version, les sources et leurs empreintes SHA-256 normalisées LF, ainsi que l’empreinte de chaque page construite. Un changement de version, d’empreinte ou de liste de sources classe une entrée comme évoluée. Les identités présentes dans un seul des deux inventaires sont ajoutées ou retirées. Les fiches du dépôt privé sont hors relevé.
+
+Le cercle autonome est une entrée `lab:cercle` à part entière dans le build actuel. Son rattachement à `fiche:trigo-cercle` conserve la trace des deux modules pédagogiques déjà attestés dans l’annexe. Son classement comme ajout concerne la nouvelle identité dans le relevé. Le lanceur `/#labs`, les modes du cercle et les anciennes routes redirigées restent associés à la navigation. Des pages HTML secondaires éventuellement présentes sous `/labs/` ou `/cercle/` sont relevées à part pour examen.
+
+Le build du pilote synchronisé à `45574bb8` compte 486 fiches et 8 labos. Sur les entrées comparées, 366 sont inchangées, 121 ont évolué, 7 ont été ajoutées et aucune n’a été retirée. Cette mesure donne le périmètre à couvrir pour la migration et l’évaluation. La couverture des ressources par des expériences S6 et des critères S7, l’éligibilité à la dérogation historique et la vérification en production demandent leurs preuves propres. L’annexe d’origine reste la référence normative de migration.
+
 ## Vérification par livraison
 
 Les PR techniques exécutent les tests de leurs nouveaux contrats et `npm run ci` au complet : lint, build, contrôles des pages, S4, S5, tests unitaires et Playwright 1.63.0 avec Node 22. Les preuves incluent la stabilité des identifiants après réordonnancement, le refus d’un changement source sans version, les bases périmées et conflits de variantes, les cycles et les diagnostics d’accessibilité gradués. Les rapports et la couverture sont conservés en CI. Les règles et tests évoluent ensemble, sans déclarer une règle implémentée avec une simple description.

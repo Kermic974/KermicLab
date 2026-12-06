@@ -5,11 +5,49 @@ import { fileURLToPath } from "node:url";
 import { chargerCatalogue } from "./lib/catalogue.mjs";
 import { collectionTrophees } from "./lib/trophees.mjs";
 import { normaliserSource } from "./ux-sources.mjs";
+import { parse as analyserHTML } from "parse5";
+import { parse as analyserJS } from "acorn";
 
 const racine = fileURLToPath(new URL("../", import.meta.url));
 const echapper = (texte) => String(texte).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const lire = (fichier) => readFile(path.join(racine, fichier), "utf8");
+
+/** Déclarations statiques uniquement : ordre des propriétés libre, aucun script exécuté. */
+export function ongletsDeclares(html) {
+  const resultat = [], ids = new Set(), pile = [analyserHTML(html)];
+  function visiter(n) {
+    if (!n || typeof n !== "object") return;
+    if (n.type === "CallExpression" && n.callee?.type === "Identifier" && n.callee.name === "enregistrerOnglet") {
+      const definition = n.arguments[0];
+      if (definition?.type !== "ObjectExpression") throw new Error("Déclaration d'onglet non statique.");
+      if (definition.properties.some(p => p.type !== "Property" || p.computed || p.kind !== "init")) throw new Error("Propriété dynamique d'onglet non supportée.");
+      function champ(nom, facultatif = false) {
+        const trouves = definition.properties.filter(p => p.type === "Property" && !p.computed && (p.key.name || p.key.value) === nom);
+        if (!trouves.length && facultatif) return undefined;
+        if (trouves.length !== 1 || trouves[0].value.type !== "Literal") throw new Error("Champ d'onglet absent, ambigu ou non littéral.");
+        return trouves[0].value.value;
+      }
+      const id = champ("id"), titre = champ("titre"), actif = champ("actif", true);
+      if (typeof id !== "string" || !id || typeof titre !== "string" || !titre || (actif !== undefined && typeof actif !== "boolean") || ids.has(id))
+        throw new Error("Identité ou statut d'onglet invalide.");
+      ids.add(id);
+      if (actif !== false) resultat.push({ id, titre });
+    }
+    for (const enfant of Object.values(n)) {
+      if (Array.isArray(enfant)) enfant.forEach(visiter);
+      else if (enfant && typeof enfant === "object") visiter(enfant);
+    }
+  }
+  while (pile.length) {
+    const n = pile.pop(), attrs = new Map((n.attrs || []).map(a => [a.name, a.value]));
+    if (n.tagName === "script" && !attrs.has("src") && [undefined, "module", "text/javascript", "application/javascript"].includes(attrs.get("type")))
+      visiter(analyserJS((n.childNodes || []).map(c => c.value || "").join(""), { ecmaVersion: 2022, sourceType: attrs.get("type") === "module" ? "module" : "script" }));
+    // Le contenu d'un template est inerte : ne pas parcourir n.content.
+    pile.push(...[...(n.childNodes || [])].reverse());
+  }
+  return resultat;
+}
 
 async function sources(dossier) {
   const fichiers = [];
@@ -42,8 +80,7 @@ export async function construireInventaire() {
     const c = contenu ? JSON.parse(contenu) : null;
     const jeu = notion.sujet.startsWith("jeux/");
     const onglets = c ? notion.onglets.map((id) => c.titresOnglets?.[id] ?? id) :
-      [...html.matchAll(/enregistrerOnglet\(\{\s*id:\s*"([^"]+)"[^}]*?titre:\s*"([^"]+)"([^}]*?)[,}]/g)]
-        .filter((m) => m[1] !== "self-test").map((m) => m[2]);
+      ongletsDeclares(html).map(o => o.titre);
     if (!onglets.length) throw new Error(`Inventaire UX : onglets absents pour ${notion.id}`);
     const cible = jeu ? `jeux.html#jeu-${notion.id}` : notion.id === "trigo-cercle" ? "notion.html#cercle-catalogue" : "notion.html";
     const p = modules.get(notion.id);

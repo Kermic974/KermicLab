@@ -1,0 +1,101 @@
+{
+  "id": "experience.mathematiques.cercle-catalogue-grande-roue",
+  "type": "mission",
+  "version": 2,
+  "status": "review",
+  "label": "Défi de la grande roue",
+  "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
+  "objective": "Placer la nacelle sur les dix cibles réelles du dispositif.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-catalogue"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/trigo-cercle/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/trigo-cercle/page.html",
+      "anchor": "tpl-mise-en-situation",
+      "format": "html"
+    },
+    {
+      "path": "catalogue/trigo-cercle/page.html",
+      "anchor": "catalogue-cercle-controle-mise-en-situation:rendu",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "catalogue-circle-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-1",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-2",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-3",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-4",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-5",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-6",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-7",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-8",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-9",
+      "version": 2
+    },
+    {
+      "id": "experience.mathematiques.cercle-catalogue-defi-10",
+      "version": 2
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/trigo-cercle/page.html",
+      "anchor": "catalogue-cercle-controle-mise-en-situation:rendu",
+      "format": "html"
+    }
+  ]
+}

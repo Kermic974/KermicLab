@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-fourchette-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "La fourchette",
+  "description": "Une fourchette, c'est une pièce qui attaque deux pièces adverses en même temps. L'adversaire ne peut en sauver qu'une.",
+  "objective": "Une fourchette, c'est une pièce qui attaque deux pièces adverses en même temps. L'adversaire ne peut en sauver qu'une.",
+  "targets": [
+    "notion.jeux.tactiques-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-fourchette:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-fourchette:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

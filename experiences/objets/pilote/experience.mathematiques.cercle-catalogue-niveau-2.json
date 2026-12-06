@@ -1,0 +1,46 @@
+{
+  "id": "experience.mathematiques.cercle-catalogue-niveau-2",
+  "type": "explanation",
+  "version": 2,
+  "status": "review",
+  "label": "Dans le triangle rectangle",
+  "description": "Candidat issu de la page existante du catalogue ; contrôles et barème conservés, revue et publication encore requises.",
+  "objective": "Comprendre le niveau préparé : dans le triangle rectangle.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-catalogue"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/trigo-cercle/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/trigo-cercle/page.html",
+      "anchor": "catalogue-cercle-explication-2",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "catalogue-circle-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "preparedRevision": "828ca7b628366ef38c21e45e3391c2c0d77727ef",
+  "sourceClosure": {
+    "id": "game-2048-runtime",
+    "version": 1
+  },
+  "scope": "Jeu 2048 complet : règles, modèle, manipulation, cinq guides et objectifs, cinq stratégies et lab ; aucun exercice de questionnaire inventé.",
+  "definitions": [
+    {
+      "id": "experience.jeux.fusion-tuiles-regles",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-plateau",
+      "version": 1,
+      "type": "visualization"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-deplacements",
+      "version": 1,
+      "type": "manipulation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-noob",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-16",
+      "version": 1,
+      "type": "mission"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-debutant",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-32",
+      "version": 1,
+      "type": "mission"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-intermediaire",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-64",
+      "version": 1,
+      "type": "mission"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-avance",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-128",
+      "version": 1,
+      "type": "mission"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-guide-pro",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-objectif-2048",
+      "version": 1,
+      "type": "mission"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-1",
+      "version": 1,
+      "type": "deepening-resource"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-2",
+      "version": 1,
+      "type": "deepening-resource"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-3",
+      "version": 1,
+      "type": "deepening-resource"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-4",
+      "version": 1,
+      "type": "deepening-resource"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-strategie-5",
+      "version": 1,
+      "type": "deepening-resource"
+    },
+    {
+      "id": "experience.jeux.fusion-tuiles-lab",
+      "version": 1,
+      "type": "lab"
+    }
+  ],
+  "units": [
+    {
+      "sourceAnchor": "jeu-2048-grade-noob",
+      "sourceOrder": 0,
+      "gradeId": "noob",
+      "targetTile": 16,
+      "guide": {
+        "id": "experience.jeux.fusion-tuiles-guide-noob",
+        "version": 1
+      },
+      "mission": {
+        "id": "experience.jeux.fusion-tuiles-objectif-16",
+        "version": 1
+      },
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "s7TargetGap": true,
+      "note": "Objectif du jeu, pas niveau de maîtrise scolaire. Aucun MicroSkill diagnostique adopté ; le critère est max(grille) >= cible du rang sélectionné dans le contrôleur réel."
+    },
+    {
+      "sourceAnchor": "jeu-2048-grade-debutant",
+      "sourceOrder": 1,
+      "gradeId": "debutant",
+      "targetTile": 32,
+      "guide": {
+        "id": "experience.jeux.fusion-tuiles-guide-debutant",
+        "version": 1
+      },
+      "mission": {
+        "id": "experience.jeux.fusion-tuiles-objectif-32",
+        "version": 1
+      },
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "s7TargetGap": true,
+      "note": "Objectif du jeu, pas niveau de maîtrise scolaire. Aucun MicroSkill diagnostique adopté ; le critère est max(grille) >= cible du rang sélectionné dans le contrôleur réel."
+    },
+    {
+      "sourceAnchor": "jeu-2048-grade-intermediaire",
+      "sourceOrder": 2,
+      "gradeId": "intermediaire",
+      "targetTile": 64,
+      "guide": {
+        "id": "experience.jeux.fusion-tuiles-guide-intermediaire",
+        "version": 1
+      },
+      "mission": {
+        "id": "experience.jeux.fusion-tuiles-objectif-64",
+        "version": 1
+      },
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "s7TargetGap": true,
+      "note": "Objectif du jeu, pas niveau de maîtrise scolaire. Aucun MicroSkill diagnostique adopté ; le critère est max(grille) >= cible du rang sélectionné dans le contrôleur réel."
+    },
+    {
+      "sourceAnchor": "jeu-2048-grade-avance",
+      "sourceOrder": 3,
+      "gradeId": "avance",
+      "targetTile": 128,
+      "guide": {
+        "id": "experience.jeux.fusion-tuiles-guide-avance",
+        "version": 1
+      },
+      "mission": {
+        "id": "experience.jeux.fusion-tuiles-objectif-128",
+        "version": 1
+      },
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "s7TargetGap": true,
+      "note": "Objectif du jeu, pas niveau de maîtrise scolaire. Aucun MicroSkill diagnostique adopté ; le critère est max(grille) >= cible du rang sélectionné dans le contrôleur réel."
+    },
+    {
+      "sourceAnchor": "jeu-2048-grade-pro",
+      "sourceOrder": 4,
+      "gradeId": "pro",
+      "targetTile": 2048,
+      "guide": {
+        "id": "experience.jeux.fusion-tuiles-guide-pro",
+        "version": 1
+      },
+      "mission": {
+        "id": "experience.jeux.fusion-tuiles-objectif-2048",
+        "version": 1
+      },
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "s7TargetGap": true,
+      "note": "Objectif du jeu, pas niveau de maîtrise scolaire. Aucun MicroSkill diagnostique adopté ; le critère est max(grille) >= cible du rang sélectionné dans le contrôleur réel."
+    }
+  ],
+  "excluded": [
+    {
+      "key": "kermiclab:2048",
+      "fields": [
+        "debloque",
+        "record",
+        "meilleureTuile"
+      ],
+      "kind": "aggregate",
+      "reason": "Grades et valeurs V0 restent des agrégats de jeu ; aucun événement, tentative, score S7 ou maîtrise ne peut en être reconstruit."
+    },
+    {
+      "key": "self-test",
+      "kind": "inactive-tab",
+      "reason": "actif false dans le registre réel."
+    }
+  ],
+  "remaining": [
+    "MicroSkills et méthodes S7 spécifiques à faire adopter si une évaluation diagnostique est souhaitée",
+    "Qualification globale CI, revue pédagogique et équivalence accessible",
+    "Manifeste, adoption et publication"
+  ],
+  "browserEvidence": "tests/e2e/2048-pilote-s6.test.mjs",
+  "sourceEvidence": "tests/unit/experiences-pilote-2048.test.mjs"
+}
