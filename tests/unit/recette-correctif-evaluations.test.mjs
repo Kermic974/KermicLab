@@ -36,18 +36,19 @@ const SCRIPT = [
   "};",
 ].join("\n");
 
-// Extrait la banque et la sélection d'un script de la maquette et les exécute hors navigateur.
+// Extrait les banques et la sélection d'un script de la maquette et les exécute hors navigateur.
+const debutBanques = (js) => (js.includes(" const evaluationExtras=") ? js.indexOf(" const evaluationExtras=") : js.indexOf(" const bank={"));
 function selection(js) {
-  const debut = js.indexOf(" const bank={"), fin = js.indexOf(" const family=globalThis.familyDashboard;");
-  const bloc = js.slice(debut, fin).split("\n").filter((l) => !/^ const (kinds|dateDuJour|echeancePassee|end|title|score)=/.test(l)).join("\n");
-  return new Function("list", "echeancePassee", bloc + "; return { supported, bank };")((v) => (Array.isArray(v) ? v : []), () => false);
+  const bloc = js.slice(debutBanques(js), js.indexOf(" const family=globalThis.familyDashboard;")).split("\n")
+    .filter((l) => !/^ const (kinds|dateDuJour|echeancePassee|end|title|score)=/.test(l)).join("\n");
+  return new Function("list", "echeancePassee", bloc + "; return { supported, bank, bankFamille };")((v) => (Array.isArray(v) ? v : []), () => false);
 }
 const travail = (id, notion = "fractions") => ({ id, type: "evaluation", statut: "active", parametres: { nbQuestions: 5, notions: [notion] } });
 
-test("le correctif remplace la banque, la sélection, l'écran du résultat et la remise", () => {
+test("le correctif ajoute la banque familiale sans toucher à la banque existante, et corrige la sélection, le résultat et la remise", () => {
   const s = corrigerScript(SCRIPT);
-  assert.match(s, /fractions:\{\n {3}professeur:\[/);
-  assert.match(s, /famille:\[\n {4}\["Combien valent 2\/5 \+ 1\/5 \?"/);
+  assert.ok(s.includes(" const bank={\n  fractions:[[\"Q\",[\"a\",\"b\"],0]]\n };"), "la banque existante reste intacte");
+  assert.match(s, /const bankFamille=\{\n {2}fractions:\[\n {3}\["Combien valent 2\/5 \+ 1\/5 \?"/);
   assert.match(s, /questions:supported\(a,origine\)/);
   assert.match(s, /\+suite\(x\)\+'<\/div>';/);
   assert.match(s, /sessionSet\("correction:"\+choice,/);
@@ -60,19 +61,22 @@ test("les quatre copies de la source de recette portent le correctif à l'identi
     assert.match(js, /questions:supported\(a,origine\)/, f.pathname);
     assert.match(js, /\+suite\(x\)\+'<\/div>';/, f.pathname);
     assert.match(js, /sessionSet\("correction:"\+choice,/, f.pathname);
-    return js.slice(js.indexOf(" const bank={"), js.indexOf(" const family=globalThis.familyDashboard;"));
+    return js.slice(debutBanques(js), js.indexOf(" const family=globalThis.familyDashboard;"));
   });
   for (const b of blocs) assert.equal(b, blocs[0]);
 });
 
 test("PC25 : la consolidation familiale ne reprend pas les questions du devoir du professeur", () => {
-  const { supported, bank } = selection(readFileSync(FICHIERS[0], "utf8"));
-  for (const notion of Object.keys(bank)) {
+  const { supported, bank, bankFamille } = selection(readFileSync(FICHIERS[0], "utf8"));
+  for (const notion of Object.keys(bankFamille)) {
     const prof = supported(travail("p-1", notion), "professeur").map((q) => q[0]);
     const famille = supported(travail("f-1", notion), "famille").map((q) => q[0]);
     assert.equal(prof.length, 5); assert.equal(famille.length, 5);
     assert.equal(famille.filter((q) => prof.includes(q)).length, 0, notion);
-    for (const serie of ["professeur", "famille"]) for (const [, options, bonne] of bank[notion][serie]) assert.ok(Number.isInteger(bonne) && bonne >= 0 && bonne < options.length);
+  }
+  for (const notion of Object.keys(bank)) {
+    for (const origine of ["professeur", "famille"]) assert.equal(supported(travail("x-1", notion), origine).length, 5, `${notion} reste disponible (${origine})`);
+    for (const [, options, bonne] of [...bank[notion], ...(bankFamille[notion] || [])]) assert.ok(Number.isInteger(bonne) && bonne >= 0 && bonne < options.length);
   }
   const a = supported(travail("p-1"), "professeur").map((q) => q[0]), b = supported(travail("p-2"), "professeur").map((q) => q[0]);
   assert.deepEqual(supported(travail("p-1"), "professeur").map((q) => q[0]), a, "ordre stable pour un même travail");
