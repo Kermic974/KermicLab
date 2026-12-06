@@ -24,6 +24,14 @@ Le build local explicite génère les sept pages pilotes du gabarit sous `/recet
 3. Qualifier la montée depuis l'état de référence et le retour arrière. Rejouer les migrations additives sur des données synthétiques au format antérieur. Vérifier l'historique, l'absence de doublons et la lecture par la version précédente. Le retour de version Cloudflare conserve les ressources liées. [Retour arrière Workers](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 4. Préparer les activations successives. Le workflow actuel déploie site et Worker ensemble. Vérifier chaque passage S7 → S8 → S9 → S10, le refus d'un saut et la restauration du dernier palier qualifié. Conserver les preuves d'activation avec le déploiement exact.
 
+## Worker de recette S7
+
+La configuration `worker/wrangler.recette-s7.toml` sert le site et le catalogue sur une origine dédiée. Chaque requête passe d'abord dans le Worker. Il vérifie que l'origine de la requête, la variable `RECETTE_ORIGINE` et l'origine inscrite par le build privé concordent. Les URL `workers.dev` et les URL de version sont désactivées. [Routage des assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) · [URL de version](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
+
+Configurer une application Access auto-hébergée pour l'hôte de recette. Renseigner `RECETTE_ACCESS_ISSUER` avec l'origine exacte de l'équipe `https://<equipe>.cloudflareaccess.com` et `RECETTE_ACCESS_AUD` avec le tag de cette application. Le Worker valide le jeton signé de l'en-tête `Cf-Access-Jwt-Assertion`, son audience, son émetteur et sa période de validité avant d'accéder aux assets ou à l'application. Les erreurs de configuration, de signature ou de récupération des clés entraînent un refus d'accès. [Validation des JWT Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
+
+Le premier palier autorise les ressources statiques et les lectures du Worker existant pour la santé, le catalogue, les suggestions, le thème, le statut IA, les parcours et les maquettes. Le journal S7 reste en mémoire dans la page. La recette de ce palier se fait sans comptes applicatifs et sans liaisons D1, R2 ou IA. Les labos importés en D1 restent hors de ce périmètre. La configuration de l'application Access, le domaine dédié et la vérification avec une session autorisée et une session absente restent des étapes de qualification distante.
+
 ## Relevé local des artefacts
 
 Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé produit le SHA du checkout, celui du catalogue privé s'il est présent, les empreintes des verrous de dépendances, l'empreinte de l'arbre statique et celle du fichier Worker indiqué. Il vérifie l'origine, la date et les métadonnées des fiches de recette observées.
@@ -31,8 +39,8 @@ Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé pr
 ```sh
 export KERMICLAB_BLOG_JOUR=2026-12-06
 npm run build -- --recette-s7-s10=https://recette.example.invalid
-npx wrangler deploy --dry-run --config worker/wrangler.toml --outdir ../worker-recette
-node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=2026-12-06 --worker=../worker-recette/index.js
+npx wrangler deploy --dry-run --config worker/wrangler.recette-s7.toml --outdir ../worker-recette
+node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=2026-12-06 --worker=../worker-recette/recette-s7.js
 ```
 
 Le relevé décrit les octets observés et la révision du checkout local. La qualification distante doit encore relier ces entrées aux identifiants de déploiement et vérifier l'accès à la cible protégée.

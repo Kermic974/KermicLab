@@ -258,7 +258,9 @@ const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".
 const GA_PAR_DEFAUT = "G-7ZGW294NN8";
 const mesureGoogle = recetteS7S10 ? "" : (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
 if (mesureGoogle && !/^G-[A-Z0-9]{6,12}$/.test(mesureGoogle)) throw new Error(`KERMICLAB_GA_ID invalide : « ${mesureGoogle} » (attendu : G-XXXXXXXXXX)`);
-await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: !recetteS7S10, mesureGoogle }, null, 2)}\n`);
+const config = { apiUrl, langues, connexionActive: false, testRolesTemporaire: !recetteS7S10, mesureGoogle };
+if (recetteS7S10) config.origineRecette = origineRecette.origin;
+await writeFile(`${racine}dist/config.json`, `${JSON.stringify(config, null, 2)}\n`);
 const apiOrigine = apiUrl ? ` ${new URL(apiUrl).origin}` : "";
 const insights = recetteS7S10 ? { script: "", connect: "" } : {
   script: " https://static.cloudflareinsights.com", connect: " https://cloudflareinsights.com"
