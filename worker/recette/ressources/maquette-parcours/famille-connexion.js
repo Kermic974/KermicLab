@@ -635,14 +635,28 @@ const recetteConnexion=(()=>{
  const viewPath=path+(routes.has(view)&&view!=="accueil"?"/"+view:"");
  const chooser="/maquette-parcours/comptes-recette?maquette="+(routes.has(view)?view:"accueil");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function session(){
+ const sessionKey=alias=>"kermiclab/personas/"+alias+"/kermiclab:compte-local:session";
+ function liveSession(alias){
   try{
-   if(!active)return null;
-   const obj=JSON.parse(get("kermiclab/personas/"+id+"/kermiclab:compte-local:session")||(dual?get("kermiclab/personas/"+selectedId+"/kermiclab:compte-local:session"):null));
-   const s=obj?.serveur;
-   return s&&/^[-_A-Za-z0-9]{43}$/.test(s.jeton)&&Number.isFinite(s.expire)&&s.expire>Date.now()/1000?s:null;
+   const raw=get(sessionKey(alias)),s=JSON.parse(raw)?.serveur;
+   return s&&/^[-_A-Za-z0-9]{43}$/.test(s.jeton)&&Number.isFinite(s.expire)&&s.expire>Date.now()/1000?{raw,value:s}:null;
   }catch{return null;}
  }
+ function session(){
+  if(!active)return null;
+  return (liveSession(id)||(dual?liveSession(selectedId):null))?.value||null;
+ }
+ function keepVerifiedCompartment(){
+  if(!active||!dual||id===selectedId||!["famille","enseigner"].includes(view)||get(marker)!==selectedId)return;
+  // Identity has already confirmed both roles for this account. Keep the token only in this tab,
+  // under the paired alias, and do not change another account selected while verification was pending.
+  const currentSession=liveSession(id)||liveSession(selectedId);
+  if(!currentSession)return;
+  write(sessionKey(id),currentSession.raw);
+  // Do not advance the alias if storage is unavailable or if the session could not be saved.
+  if(get(sessionKey(id))===currentSession.raw)write(marker,id);
+ }
+
  const allow=new Set(["GET /maquette/offres-mix","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau","GET /maquette/famille-gestion","PUT /maquette/famille-gestion","GET /maquette/famille-controles","PUT /maquette/famille-controles","GET /maquette/famille-echanges","POST /maquette/famille-echanges",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/scolarite","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
@@ -677,6 +691,7 @@ const recetteConnexion=(()=>{
    const matches=current.role==="eleve"?student&&!famille.parent:current.role==="parent"?famille.parent===true&&!famille.enfant:
     current.role==="prof"?prof?.professeur===true:!famille.enfant&&!famille.parent&&famille.enfants===0;
    if(!matches||dual&&(famille.parent!==true||prof?.professeur!==true))throw err(403,"profil-inattendu");
+   keepVerifiedCompartment();
    return {famille,prof,schoolOnly:current.classOnly===true,role:current.role,label:current.label,account:id};
   })();
   return identityPromise;
