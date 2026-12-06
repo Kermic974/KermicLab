@@ -64,7 +64,7 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 
 - La production (`kermiclab-kpi`) a 56 tables et est à la migration **0018**.
 - La recette de Dot (`kermiclab-lia-recette`) a les 55 autres tables de production à l'identique, **mais il lui manque 0017 et 0018**, et elle n'a pas de table `d1_migrations` (écart signalé sur #507). La préproduction Claude a été réalignée.
-- À la version `c13bd31b`, la recette ajoute **25 tables `maquette_*`**, 11 index et 1 vue ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql), régénéré à chaque import). Ce sont les besoins de données de la refonte. Aucune n'existe en production.
+- Au relevé qui suit l'import de `9dc9516f`, la D1 de préproduction compte **52 tables `maquette_*`**, 14 index et 2 vues ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql), régénéré à chaque import). Ce relevé inclut des tables de versions déployées ensuite et pas encore annoncées. Ce sont les besoins de données de la refonte. Aucune n'existe en production.
 
 ## 3. Classement des structures de recette
 
@@ -87,6 +87,13 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 | `maquette_recette_progression_defis` | Résultat du Défi express (lot 13) : un par compte et par jour de La Réunion, score sur 5, 5 XP par bonne réponse, calculé par le Worker | **Lot D**, table `progression_defis`, après une ADR : en production, l'XP et le défi du jour restent aujourd'hui dans le navigateur (ADR 0012 et 0018). Garder l'identifiant de notion seul (le thème s'en déduit). Un résultat ponctuel ne devient pas une maîtrise, et les records de jeu ne deviennent pas de l'XP |
 | `maquette_recette_progression_evenements` | Historique Démo amorcé par la préproduction (623 entrées, provenance `demo-amorcage`), relu par Mon Agenda et Ma progression | **Ne pas migrer** : données de démonstration de la recette |
 | `maquette_recette_agenda_prive`, `maquette_recette_agenda_journal` | Journal privé du temps d'utilisation, facultatif (lot 8) : réglage, puis périodes mesurées dans l'onglet actif, 90 jours visibles par le compte seul. Ma progression (lot 13) en affiche le cumul | **Lot E, bloqué** : décision du propriétaire sur le suivi du temps des mineurs côté serveur |
+| `maquette_recette_accords_professeurs` | Accord individuel d'un parent habilité avant l'activation d'un rattachement professeur humain (`dee5d7dd`) ; sans accord, le contact et le lien de classe sont désactivés | **Lot B**, table `familles_accords_professeurs`. Clés étrangères vers `comptes_locaux` à ajouter (absentes en recette) |
+| `maquette_recette_etablissements`, `maquette_recette_etablissements_niveaux`, vue `maquette_recette_classes_etablissements` | Établissements fictifs avec agrément simulé, classes rattachées par niveau (`2bbd0fbe`) | **Lot F, à arbitrer** : modèle et source des établissements en production (référentiel officiel, agrément réel) |
+| `maquette_recette_programmes_parents` | Règles de programme d'un parent pour un enfant (`a28f5e7b`) | **Lot D**, avec `programme_*` |
+| `maquette_recette_professeurs_ia` | Professeurs IA choisis pour un enfant, par le parent ou l'enfant, avec un motif (`635dc770`) | **Lot D**, table `professeurs_ia_choisis` |
+| `maquette_recette_prospects` | Choix d'un prospect sans compte (`9dc9516f`) | **À arbitrer** : conserver ou non des choix sans compte, et combien de temps |
+| `maquette_recette_carnet_traces`, `maquette_recette_positionnements_metiers`, `maquette_recette_orientation_personnelle`, `maquette_recette_decisions_ia_demo` | Données d'orientation et de décision amorcées pour la démonstration (`ffc043b1`, `9b8e793d`, `1280e468`, `635dc770`) | **Ne pas migrer** : données de démonstration. Le parcours réel définira son propre stockage |
+| Tables des versions suivantes, non encore annoncées : `coupons`, `essais_enseignants`, `souscriptions_foyer`, `foyer_parent_*`, `identites_familles`, `foyers_demographiques`, `enfants_hors_plateforme`, `claire_*`, `privacy_*` (préfixe `maquette_recette_`) | Essais et coupons Stripe en sandbox, identité et composition des foyers, âge d'enfants hors plateforme, demandes de confidentialité | **À classer à leur import**. L'identité et la composition des foyers relèvent des mêmes règles que les données des mineurs |
 
 ## 4. Plan des migrations de production
 
@@ -100,7 +107,7 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 | 4 | `0022_relectures_activites.sql` | `relectures_activites` | S03 | Parcours Prof validé |
 | 5 | `0023_suivi_eleve.sql` | `agendas`, `carnets_metiers`, `progres_notions`, `programme_*` | S03 et suivants | Périmètre confirmé lot par lot ; aucune donnée de jeu non validée |
 | 6 | `0024_progression_defis.sql` | `progression_defis` et son index | S03 et suivants | Nouvelle ADR : XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés, alors que les ADR 0012 et 0018 les gardent dans le navigateur. Règles de [`docs/gamification.md`](../gamification.md) inchangées |
-| — | Échanges pédagogiques et fils famille ou classe | Aucune migration tant que le stockage du texte n'est pas arbitré (`fils_ressources` suit les fils) | — | ADR : stockage local et chiffré, ou conservation courte, ou contenu hors D1 |
+| — | Échanges pédagogiques et fils famille ou classe | Depuis `d4d7b5db`, la préproduction ne lit ni n'écrit plus aucun texte de message ; il en reste 25 en D1 de préproduction, à purger. Aucune migration avant une messagerie conçue avec canal, espace de revue, habilitation humaine et conservation définis (`fils_ressources` suit les fils) | — | ADR : canal, revue, habilitation, durée de conservation |
 | — | Journal du temps d'utilisation | Aucune migration avant la décision du propriétaire | — | Principe, consentement, durée de conservation et effacement décidés pour les mineurs |
 
 ### Corrections obligatoires par rapport aux tables de recette
@@ -127,3 +134,6 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 - [ ] Suivi du temps d'utilisation des mineurs côté serveur (journal privé du lot 8, cumul affiché par Ma progression au lot 13) : principe, consentement et durée de conservation, avant toute migration du journal.
 - [ ] XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés (aujourd'hui locaux, ADR 0012 et 0018) : nouvelle ADR avant la migration 0024.
 - [ ] Jeton AI Gateway de la préproduction : dédié (recommandé) ou celui de production.
+- [ ] Paiement : Stripe comme fournisseur, avec des sandbox distinctes pour la préproduction et la recette (consigne du propriétaire du 6 décembre). Une ADR avant toute utilisation en production.
+- [ ] Établissements : modèle et source des données (référentiel officiel, agrément) avant toute migration du lot F.
+- [ ] Prospects sans compte : conserver ou non leurs choix, et pendant combien de temps.
