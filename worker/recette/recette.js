@@ -1953,6 +1953,39 @@ function positionProgrammeRadar(niveau,catalogue,apprentissages,remises){
  if(!axes.size)return null;
  return {classe,support:"catalogue",axes:[...axes.values()].map(a=>({...a,evaluation:scores.get(a.matiere)||null}))};
 }
+async function mesurerSuiviFoyer(db,account,jour){
+ const cte=`WITH enfants AS (
+  SELECT c.enfant_id,c.parent_reference,f.prenom
+  FROM maquette_foyers_coparents c
+  JOIN familles_liens f ON f.enfant_id=c.enfant_id AND f.parent_id=c.parent_reference
+  WHERE c.parent_id=? AND length(c.consentement_version)>0 AND length(f.consentement_version)>0
+ ), actifs AS (
+  SELECT e.enfant_id,e.prenom,a.id,a.type,a.echeance,a.parametres,
+   CASE WHEN r.termine=1 THEN 1 ELSE 0 END AS remis,
+   CASE WHEN EXISTS(SELECT 1 FROM maquette_relectures m
+     WHERE m.origine='famille' AND m.eleve_id=e.enfant_id AND m.activite_id=a.id
+       AND m.auteur_id=e.parent_reference AND m.revu_le IS NOT NULL) THEN 1 ELSE 0 END AS relu
+  FROM enfants e JOIN familles_activites a ON a.parent_id=e.parent_reference
+   AND (a.enfant_id=e.enfant_id OR a.enfant_id IS NULL) AND a.statut='active'
+  LEFT JOIN familles_resultats r ON r.activite_id=a.id AND r.enfant_id=e.enfant_id
+ )`;
+ const q=async(sql,...xs)=>(await db.prepare(cte+sql).bind(account,...xs).all()).results||[];
+ const [enfants,prochain]=await Promise.all([
+  q(` SELECT e.prenom, count(a.id) AS actifs,
+   sum(CASE WHEN a.id IS NOT NULL AND a.type='objectif' THEN 1 ELSE 0 END) AS objectifs,
+   sum(CASE WHEN a.type<>'objectif' THEN 1 ELSE 0 END) AS attendus,
+   sum(CASE WHEN a.type<>'objectif' AND a.remis=1 THEN 1 ELSE 0 END) AS remis,
+   sum(CASE WHEN a.type<>'objectif' AND a.remis=1 AND a.relu=1 THEN 1 ELSE 0 END) AS relus,
+   sum(CASE WHEN a.type<>'objectif' AND a.remis=0 AND a.echeance < ? THEN 1 ELSE 0 END) AS retard
+   FROM enfants e LEFT JOIN actifs a ON a.enfant_id=e.enfant_id GROUP BY e.enfant_id ORDER BY e.prenom`,jour),
+  q(` SELECT prenom,echeance,type,CASE WHEN json_valid(parametres) THEN json_extract(parametres,'$.libelle') END AS titre
+   FROM actifs WHERE type<>'objectif' AND remis=0 AND echeance>=? ORDER BY echeance,id LIMIT 1`,jour)]);
+ if(!enfants.length)return null;
+ const totaux=Object.fromEntries(["actifs","objectifs","attendus","remis","relus","retard"].map(k=>[k,enfants.reduce((s,e)=>s+e[k],0)]));
+ const p=prochain[0];
+ return {...totaux,enfants:enfants.length,prenom:enfants.length===1?enfants[0].prenom:null,
+  prochain:p&&/^\d{4}-\d{2}-\d{2}$/.test(p.echeance)?{echeance:p.echeance,titre:typeof p.titre==="string"&&p.titre.trim()?p.titre.slice(0,100):"Travail à remettre",prenom:p.prenom}:null};
+}
 async function progressionProfilStage(request,env,key){
  const api=(v,status=200)=>Response.json(v,{status,headers:{...EE,"cache-control":"private, no-store"}});
  const account=personas[key].id,db=env.DB;
@@ -2021,7 +2054,8 @@ async function progressionProfilStage(request,env,key){
   });
   const aDefi=defiable?{theme,notion,jour:local,termine:!!done,resultat:done,...(!done?{questions:questions.map(x=>({titre:x[0],choix:x[1]}))}:{})}:null;
   const demoScenario=await progressionEloiDemo(env,key,role,catalogue,local).catch(()=>null);
-  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,programmeRadar:role==="eleve"?positionProgrammeRadar(niveau,catalogue,demoScenario?.apprentissages,audit):null,
+  const suiviFoyer=supervision?.coparent?await mesurerSuiviFoyer(db,account,local).catch(()=>null):null;
+  return api({role,jour:local,jours30,travaux:audit,supervision,actions,effort,histoire:history,demoScenario,suiviFoyer,programmeRadar:role==="eleve"?positionProgrammeRadar(niveau,catalogue,demoScenario?.apprentissages,audit):null,
    jeux:exp?{record:Math.max(0,exp.record||0),tuile:Math.max(0,exp.tuile||0),jalons:(exp.jalons||0)&3}:null,
    xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
  }catch{return api({erreur:"progression-indisponible"},503);}

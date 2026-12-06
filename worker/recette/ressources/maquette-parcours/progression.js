@@ -105,7 +105,30 @@ async function mountProgressionProfil(host,request){
    '<p><strong>'+h(n(rows.size,"notion suivie","notions suivies"))+'</strong> · '+h(n(work.length,"travail remis","travaux remis"))+'</p>'+groups+
    (recent?'<details><summary>Voir les résultats des remises</summary><ul class="gp-results">'+recent+'</ul>'+a("/bureau#bureau-travaux","Retrouver mes travaux")+'</details>':""));
  }
+ function foyerIcon(k){
+  const paths={home:"M3 11l9-7 9 7m-2-2v11H5V9m5 11v-6h4v6",check:"M7 12l3 3 6-7m4-3v14H4V5z",eye:"M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6zm10-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4",calendar:"M4 6h16v14H4zM8 3v6m8-6v6M4 11h16m-12 4h3m3 0h3",rhythm:"M3 14h4l3-7 4 12 3-5h4"};
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+ }
+ function suiviFoyerPanel(){
+  const f=data.suiviFoyer,s=data.demoScenario,days=range==="7"?7:30,go=a("/famille#famille-travaux","Voir les travaux du foyer","primary");
+  if(!f)return panel("gp-travaux","FOYER · LECTURE","Suivi du foyer","Les travaux partagés ne sont pas disponibles sur ce compte.",a("/famille","Ouvrir Famille"));
+  const metric=(k,label,num,detail)=>'<article class="gp-foyer-metric gp-foyer-'+k+'"><span class="gp-foyer-icon">'+foyerIcon(k)+'</span><h3>'+h(label)+'</h3><strong>'+h(num)+'</strong><p>'+h(detail)+'</p></article>';
+  const open=f.attendus-f.remis,review=f.remis-f.relus,k=construireKpi(data,days);
+  const scope=f.prenom?"Travaux partagés de "+f.prenom:n(f.enfants,"enfant rattaché","enfants rattachés");
+  const progress=f.attendus?'<progress max="'+f.attendus+'" value="'+f.remis+'" aria-label="Travaux du foyer remis"></progress>':'';
+  const rhythm=s?.kind==="parent"&&s.historiqueEnregistre?'<div class="gp-foyer-rhythm"><span class="gp-foyer-icon">'+foyerIcon("rhythm")+'</span><div><h3>Mes points de suivi</h3><p><strong>'+h(k.famille)+'</strong> sur '+days+' jours · historique de démo</p></div></div>':"";
+  const next=f.prochain?'<strong>'+h(f.prochain.titre)+'</strong><p>À remettre le <time datetime="'+h(f.prochain.echeance)+'">'+h(date(f.prochain.echeance))+'</time>'+(f.prenom?"":" · "+h(f.prochain.prenom))+'</p>':'<strong>Aucune échéance datée à venir</strong><p>'+(open?h(n(open,"travail à remettre","travaux à remettre")):"Tous les travaux à rendre sont remis.")+'</p>';
+  return panel("gp-travaux","FOYER · LECTURE","Suivi du foyer",scope+" · travaux actifs donnés par la famille. Les objectifs à consulter sont comptés à part.", 
+   '<div class="gp-foyer-grid">'+metric("check","Travaux remis",f.remis+" / "+f.attendus,f.retard?n(f.retard,"en retard","en retard")+" · "+n(open,"reste à remettre","restent à remettre"):n(open,"reste à remettre","restent à remettre"))+
+   metric("eye","Relectures du foyer",f.relus+" / "+f.remis,review?n(review,"remise sans relecture","remises sans relecture"):f.remis?"Toutes les remises sont relues":"Aucune remise à relire")+
+   metric("home","Objectifs à consulter",f.objectifs,"Sans remise ni note")+'</div>'+
+   (progress?'<div class="gp-foyer-progress"><span>Avancement des remises</span>'+progress+'</div>':"")+
+   '<div class="gp-foyer-next"><span class="gp-foyer-icon">'+foyerIcon("calendar")+'</span><div><h3>Prochaine remise</h3>'+next+'</div></div>'+
+   rhythm+'<div class="gp-foyer-links">'+go+a("/agenda#ag-calendar","Ouvrir Mon Agenda")+'</div>');
+ }
+
  function worksOriginal(){
+  if(data.supervision?.coparent)return suiviFoyerPanel();
   if(data.supervision){
    const s=data.supervision,headline=s.coparent?"Suivi du foyer":"Mes actions d’accompagnement";
    return panel("gp-travaux","ACCOMPAGNEMENT",headline,"Les résultats et le temps personnel des autres comptes ne deviennent pas tes récompenses.",
@@ -190,7 +213,7 @@ function construireKpi(data,days){
   const cells=k.chronology.map((x,i)=>'<span class="'+(x?'gp-day-on':'')+'" title="'+h(date(minus(k.fin,days-1-i))+(x?" : activité enregistrée":" : aucune activité enregistrée"))+'"></span>').join("");
   const card=(kind,title,value,note,foot,href)=>'<article class="gp-kpi gp-kpi-'+kind+'"><div class="gp-kpi-head">'+iconProgress(kind)+'<h3><a href="'+href+'">'+h(title)+'</a></h3></div><strong class="gp-kpi-value">'+h(value)+'</strong><p>'+h(note)+'</p>'+foot+'</article>';
   const rhythm=card("rythme","Jours actifs",k.jours+" / "+days,"Activité, remise, défi ou temps journalisé",'<div class="gp-days" aria-hidden="true">'+cells+'</div>',"#gp-rythme");
-  const effort=data.supervision?card("travaux","Travaux accompagnés",k.donnes+k.relus,n(k.donnes,"attribution","attributions")+" · "+n(k.relus,"relecture","relectures"),"","#gp-travaux"):
+  const effort=data.supervision?card("travaux",data.supervision.coparent?"Mes actions directes":"Travaux accompagnés",k.donnes+k.relus,n(k.donnes,"attribution","attributions")+" · "+n(k.relus,"relecture","relectures"),"","#gp-travaux"):
    card("travaux","Actions terminées",k.remises+k.defis,n(k.remises,"remise","remises")+" · "+n(k.defis,"défi joué","défis joués"),"","#gp-rythme");
   const other=cumulative?card("notions","Notions suivies",k.notions,s?.historiqueEnregistre?"Depuis la rentrée · notion ≠ acquis":"Cumul des notions · notion ≠ acquis","","#gp-travaux"):s?.kind==="parent"?
    card("notions","Points de suivi",k.famille,"Pendant la période sélectionnée","","#gp-rythme"):s?.kind==="enseignant"?
