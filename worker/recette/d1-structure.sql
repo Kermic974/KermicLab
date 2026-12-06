@@ -177,6 +177,14 @@ CREATE TABLE maquette_recette_agenda_prive (
 
 CREATE TABLE maquette_recette_execution (id TEXT PRIMARY KEY,etat TEXT NOT NULL,rapport TEXT NOT NULL,modifie_le TEXT NOT NULL DEFAULT (datetime('now')));
 
+CREATE TABLE maquette_recette_progression_defis (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ jour TEXT NOT NULL, theme TEXT NOT NULL, notion TEXT NOT NULL,
+ score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 5),
+ total INTEGER NOT NULL CHECK(total=5), xp INTEGER NOT NULL CHECK(xp=score*5),
+ PRIMARY KEY(compte_id,jour)
+);
+
 CREATE TABLE maquette_relectures (
   origine TEXT NOT NULL CHECK (origine IN ('famille','professeur')),
   activite_id TEXT NOT NULL,

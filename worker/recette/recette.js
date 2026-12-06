@@ -38,7 +38,7 @@ const personaHtml = (body, nonce = null) => new Response('<!doctype html><html l
   headers:{...EE,"content-type":"text/html; charset=utf-8","referrer-policy":"same-origin",
     "content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; "+(nonce?"script-src 'nonce-"+nonce+"'; ":"")+"base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}
 });
-const maquettePlaces=new Set(["accueil","agenda","parcours","programme-3e","bureau","discuter","famille","enseigner","apprendre","suivi","espaces","atelier","metiers","nouveautes","profil","aide","compte","jouer-2048","labo-cercle","labo-atomes","labo-titrage","jouer-sudoku","jouer-belote","jouer-demineur","jouer-echecs","jouer-mots-croises","jouer-mots-fleches","jouer-pendu","jouer-poker-texas-holdem","labo-business-plan","labo-quantique","labo-marche-ses","labo-systeme-solaire","labo-remediation-tdah","feuille-de-route","confidentialite","mentions-legales","boite-a-idees"]);
+const maquettePlaces=new Set(["progression","accueil","agenda","parcours","programme-3e","bureau","discuter","famille","enseigner","apprendre","suivi","espaces","atelier","metiers","nouveautes","profil","aide","compte","jouer-2048","labo-cercle","labo-atomes","labo-titrage","jouer-sudoku","jouer-belote","jouer-demineur","jouer-echecs","jouer-mots-croises","jouer-mots-fleches","jouer-pendu","jouer-poker-texas-holdem","labo-business-plan","labo-quantique","labo-marche-ses","labo-systeme-solaire","labo-remediation-tdah","feuille-de-route","confidentialite","mentions-legales","boite-a-idees"]);
 const maquetteReturn=url=>{
  const destination=url.searchParams.get("maquette");
  return maquettePlaces.has(destination)?destination:null;
@@ -1767,6 +1767,121 @@ async function overlayEloiDemo(env,key){
   return reply({simulation:true,role:who==="Éloi"?"eleve":"parent",acteur:who,debut:scenario.debut,fin:scenario.fin,stats,events,parentWork,last:events.at(-1)?.day});
  }catch{return reply({erreur:"scenario-demo-indisponible"},503);}
 }
+function progressionDefi(local){
+ const entries=[
+ ["Fractions","fractions",[
+ ["Combien valent 1/5 + 2/5 ?",["3/10","3/5","2/25"],1],
+ ["Quelle fraction est égale à 1/2 ?",["3/8","3/6","1/4"],1],
+ ["Quel nombre vaut 3/4 de 20 ?",["12","14","15"],2],
+ ["Quelle fraction est la plus grande ?",["2/7","6/7","4/7"],1],
+ ["Comment simplifier 8/12 ?",["2/3","4/3","1/3"],0]]],
+ ["Proportionnalité","proportionnalite",[
+ ["Trois cahiers coûtent 6 €. Combien coûtent cinq cahiers au même prix unitaire ?",["8 €","10 €","12 €"],1],
+ ["Une recette pour 4 demande 200 g. Quelle quantité pour 6 ?",["250 g","300 g","400 g"],1],
+ ["Quelle fraction représente 25 % ?",["1/2","1/5","1/4"],2],
+ ["Une réduction de 10 % sur 40 € représente…",["4 €","10 €","36 €"],0],
+ ["40 minutes pour 8 pages à rythme constant : pour 4 pages ?",["10 min","20 min","32 min"],1]]],
+ ["Calcul mental","priorites-operatoires",[
+ ["Quel est le résultat de 2 + 3 × 4 ?",["20","14","24"],1],
+ ["Calcule (8 + 4) ÷ 3.",["4","6","9"],0],
+ ["Calcule 18 − 2 × 5.",["80","16","8"],2],
+ ["Calcule 3 × (2 + 6).",["12","24","18"],1],
+ ["Quel calcul doit être fait en premier dans 9 + (4 − 1) × 2 ?",["9 + 4","4 − 1","1 × 2"],1]]],
+ ["Angles et triangles","angles",[
+ ["Combien vaut la somme des angles d’un triangle ?",["90°","180°","360°"],1],
+ ["Un triangle a deux angles de 40°. Quel est le troisième ?",["80°","100°","140°"],1],
+ ["Combien mesure un angle droit ?",["45°","90°","120°"],1],
+ ["Un triangle équilatéral a des angles de…",["30°","60°","90°"],1],
+ ["Un angle obtus peut mesurer…",["45°","90°","125°"],2]]]
+ ];
+ const n=Math.floor(Date.parse(local+"T00:00:00Z")/86400000);
+ return entries[((n%entries.length)+entries.length)%entries.length]||entries[0];
+}
+function progressionTemps(intervals,cutoff,now){
+ let total=0,last=cutoff;const daily=new Map();
+ for(const row of intervals){
+  if(!Number.isSafeInteger(row.debut)||!Number.isSafeInteger(row.fin))continue;
+  let from=Math.max(row.debut,last,cutoff),to=Math.min(row.fin,now);
+  if(to<=from)continue;
+  last=to;
+  while(from<to){
+   const local=new Date(from+14400000).toISOString().slice(0,10);
+   const midnight=Date.parse(local+"T00:00:00+04:00")+86400000,end=Math.min(to,midnight),secs=end-from;
+   daily.set(local,(daily.get(local)||0)+secs);total+=secs;from=end;
+  }
+ }
+ const joursActifs=[...daily].map(([jour,ms])=>({jour,secondes:Math.floor(ms/1000)})).filter(e=>e.secondes>0);
+ return {actif:true,secondes30:Math.floor(total/1000),jours:joursActifs.length,joursActifs};
+}
+async function progressionProfilStage(request,env,key){
+ const api=(v,status=200)=>Response.json(v,{status,headers:{...EE,"cache-control":"private, no-store"}});
+ const account=personas[key].id,db=env.DB;
+ const role=mixParentRole(key)?"parent":mixProfRole(key)?"enseignant":key==="enfant"||Object.hasOwn(personas[key],"niveau")?"eleve":"solo";
+ const niveau=String(personas[key].niveau||(key==="enfant"?"3e":"")).toLowerCase();
+ const defiable=role==="solo"||role==="eleve"&&/^[3456]e$/.test(niveau);
+ const local=new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const [theme,notion,questions]=progressionDefi(local);
+ const all=(q,...p)=>db.prepare(q).bind(...p).all().then(r=>r.results||[]);
+ const one=(q,...p)=>db.prepare(q).bind(...p).first();
+ if(request.method==="POST"){
+  if(!defiable)return api({erreur:"defi-non-disponible"},403);
+  const x=await lirePetitJson(request,512).catch(()=>null);
+  if(!x||Object.keys(x).length!==2||x.jour!==local||!Array.isArray(x.reponses)||x.reponses.length!==questions.length||
+     x.reponses.some((a,i)=>!Number.isInteger(a)||a<0||a>=questions[i][1].length))
+   return api({erreur:"defi-invalide"},400);
+  const score=x.reponses.reduce((p,a,i)=>p+(questions[i][2]===a?1:0),0);
+  const r=await one(`INSERT INTO maquette_recette_progression_defis(compte_id,jour,theme,notion,score,total,xp)
+   VALUES(?,?,?,?,?,?,?) ON CONFLICT(compte_id,jour) DO NOTHING RETURNING score,total,xp,jour,theme`,account,local,theme,notion,score,questions.length,score*5);
+  const saved=r||await one("SELECT score,total,xp,jour,theme FROM maquette_recette_progression_defis WHERE compte_id=? AND jour=?",account,local);
+  return api({resultat:saved,nouveau:!!r});
+ }
+ try{
+  const [exp,opt,history,profileXp,catalogue]=await Promise.all([
+   one("SELECT record_2048 AS record,tuile_2048 AS tuile,jalons_cercle AS jalons FROM maquette_experiences WHERE compte_id=?",account),
+   one("SELECT generation,depuis FROM maquette_recette_agenda_prive WHERE compte_id=?",account),
+   all("SELECT jour,theme,notion,score,total,xp FROM maquette_recette_progression_defis WHERE compte_id=? ORDER BY jour DESC LIMIT 50",account),
+   one("SELECT coalesce(sum(xp),0) AS xp,count(*) AS defis FROM maquette_recette_progression_defis WHERE compte_id=?",account),
+   overlayCatalogue()
+  ]);
+  const notionIndex=new Map((catalogue?.notions||[]).filter(n=>n.type==="notion").map(n=>[n.id,n]));
+  const jours30=new Date(Date.parse(local+"T00:00:00Z")-29*86400000).toISOString().slice(0,10);
+  let rows=[],supervision=null;
+  if(role==="eleve"){
+   rows=await all(`SELECT 'famille' AS origine,a.id,a.type,a.parametres,r.maj_le,r.duree_s,r.meilleur,r.total
+    FROM familles_resultats r JOIN familles_activites a ON a.id=r.activite_id WHERE r.enfant_id=? AND r.termine=1
+    UNION ALL SELECT 'ecole',a.id,a.type,a.parametres,r.maj_le,r.duree_s,r.meilleur,r.total
+    FROM professeurs_resultats r JOIN professeurs_activites a ON a.id=r.activite_id WHERE r.eleve_id=? AND r.termine=1
+    ORDER BY maj_le DESC LIMIT 500`,account,account);
+  }else if(role==="parent"||role==="enseignant"){
+   const family=role==="parent",teacher=role==="enseignant", scope=family?"famille":"professeur",coparent=family&&(key==="parent-foyer-b"||await db.prepare("SELECT 1 AS ok FROM maquette_foyers_coparents WHERE parent_id=? AND length(consentement_version)>0 LIMIT 1").bind(account).first());
+   const totals=await one(family?`SELECT count(*) AS donnes FROM familles_activites WHERE parent_id=? AND statut='active'`:
+    `SELECT count(*) AS donnes FROM professeurs_activites WHERE prof_id=? AND statut='active'`,account);
+   const rev=await one("SELECT count(*) AS relus FROM maquette_relectures WHERE auteur_id=? AND origine=?",account,scope);
+   supervision={donnes:totals?.donnes||0,relus:rev?.relus||0,coparent:!!coparent,teacher};
+  }
+  let effort={actif:!!opt?.depuis,journalActif:false,secondes30:null,jours:0,joursActifs:[]};
+  if(opt?.depuis){
+   const cutoff=Date.parse(jours30+"T00:00:00+04:00"),now=Date.now();
+   const intervals=await all("SELECT debut,fin FROM maquette_recette_agenda_journal WHERE compte_id=? AND generation=? AND evenement='temps' AND fin>? ORDER BY debut,fin LIMIT 2000",account,opt.generation,cutoff);
+   effort={...progressionTemps(intervals,cutoff,now),journalActif:true};
+  }
+  const done=history.find(e=>e.jour===local)||null, now=Date.now();
+  const audit=rows.flatMap(r=>{
+   const st=String(r.maj_le).replace(" ","T"),at=Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(st)?st:st+"Z");
+   if(!Number.isFinite(at)||at>now+70000)return [];
+   let params={};try{params=JSON.parse(r.parametres)||{}}catch{}
+   const tags=Array.isArray(params.notions)?[...new Set(params.notions)].filter(n=>typeof n==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(n)&&notionIndex.has(n)).slice(0,8):[];
+   return [{id:r.id,origine:r.origine,jour:new Intl.DateTimeFormat("sv-SE",{timeZone:"Indian/Reunion",year:"numeric",month:"2-digit",day:"2-digit"}).format(at),type:r.type,
+    titre:typeof params.libelle==="string"&&params.libelle.trim()?params.libelle.slice(0,120):({evaluation:"Évaluation",objectif:"Objectif",cahier:"Cahier",defi:"Défi"}[r.type]||"Travail"),
+    score:Number.isInteger(r.meilleur)&&r.total>0&&r.meilleur>=0&&r.meilleur<=r.total?r.meilleur:null,total:Number.isInteger(r.total)&&r.total>0?r.total:null,
+    notions:tags.map(k=>({id:k,titre:notionIndex.get(k).titre,matiere:notionIndex.get(k).matiere})),secondes:Number.isSafeInteger(r.duree_s)&&r.duree_s>0?r.duree_s:null}];
+  });
+  const aDefi=defiable?{theme,notion,jour:local,termine:!!done,resultat:done,...(!done?{questions:questions.map(x=>({titre:x[0],choix:x[1]}))}:{})}:null;
+  return api({role,jour:local,jours30,travaux:audit,supervision,effort,histoire:history,
+   jeux:exp?{record:Math.max(0,exp.record||0),tuile:Math.max(0,exp.tuile||0),jalons:(exp.jalons||0)&3}:null,
+   xp:profileXp?.xp??0,defis:profileXp?.defis??0,defi:aDefi,mesure:"preprod-connectee"});
+ }catch{return api({erreur:"progression-indisponible"},503);}
+}
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -1778,7 +1893,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const familleChat=["GET /maquette/famille-echanges","POST /maquette/famille-echanges"].includes(pair);
   const feSharedThread=["GET /maquette/fils-recette","POST /maquette/fils-recette"].includes(pair);
   const classPlanningRead=pair==="GET /maquette/planning-classes";
-  const overlay=["GET /maquette/agenda-demo-eloi","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
+  const overlay=["GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda"].includes(pair);
   const feClassPath=request.method==="GET"&&/^\/maquette\/fiche-classe\/([a-f0-9-]{36})$/.exec(endpoint);
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const mixOffer=pair==="GET /maquette/offres-mix";
@@ -1815,6 +1930,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(feClassPath)return feClassSheet(env.DB,key,feClassPath[1]);
   if(classPlanningRead)return classPlanningStage(env,key);
   if(overlay){
+   if(endpoint==="/maquette/progression-gamification")return progressionProfilStage(request,env,key);
    if(endpoint==="/maquette/agenda-demo-eloi")return overlayEloiDemo(env,key);
    if(endpoint==="/maquette/calque-ecole")return overlaySchool(env,key);
    if(endpoint==="/maquette/progression-agenda")return overlayProgress(env,key);
