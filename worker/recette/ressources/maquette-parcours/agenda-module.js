@@ -585,7 +585,22 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const val=id=>document.getElementById(id)?.value;
   target.innerHTML=planCoach(val("schedule-date"),Number(val("schedule-duration")),val("schedule-time"),val("schedule-status"));
  }
- function effort(items){
+function sessionsEffortAgenda(base, agendaAvecCalques, aujourdHui, inclureDemo){
+ if(!inclureDemo)return base;
+ const normalized=base.filter(e=>e.kind==="seance");
+ const dated=e=>typeof e.day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.day)&&typeof e.hour==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.hour);
+ const key=e=>e.day+"T"+e.hour;
+ const nativeSlots=new Set(normalized.filter(dated).map(key)), seen=new Set();
+ const demo=agendaAvecCalques.flatMap(e=>{
+  if(!e.demo||e.calque!=="personnel"||e.parentWork||!dated(e)||!e.id||seen.has(e.id)||nativeSlots.has(key(e))||!Number.isInteger(e.duration)||e.duration<1||e.duration>720)return [];
+  const realise=e.kind==="trace"&&e.done===true&&e.day<=aujourdHui,prevu=e.kind==="prevision"&&e.done!==true;
+  if(!realise&&!prevu)return [];
+  seen.add(e.id);
+  return [{...e,kind:"seance",category:"revision",done:realise,duration:prevu?e.duration:null,actual:realise?e.duration:null}];
+ });
+ return [...normalized,...demo];
+}
+ function effort(items,sourceDemo=false){
   const [a,b]=range(), sessions=items.filter(e=>e.kind==="seance"&&e.day&&e.day>=a&&e.day<=b);
   const completed=sessions.filter(e=>e.done), estimates=sessions.filter(e=>e.duration);
   const planned=estimates.reduce((sum,e)=>sum+e.duration,0), actual=completed.reduce((sum,e)=>sum+(e.actual||0),0);
@@ -600,11 +615,12 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const weekDone=weekSessions.filter(e=>e.done), weekLogged=weekDone.filter(e=>Number.isFinite(e.actual)&&e.actual>0);
   const weekActual=weekLogged.reduce((sum,e)=>sum+e.actual,0);
   const today=todayDate(), period=today<weekStart?"future":today>weekEnd?"past":"current";
-  const weekAdvice=coach?.effort({plannedCount:weekSessions.length,completedCount:weekDone.length,loggedCount:weekLogged.length,actual:weekActual,goal:Number(model().agendaGoal)||0,period});
+  const weekAdvice=coach&&sourceDemo&&period==="future"&&weekSessions.length?
+   {opinion:numLabel(weekSessions.length,"séance est prévue","séances sont prévues")+". Cette semaine n’a pas encore commencé.",tip:"Garde de la marge entre les séances. Le réalisé reste à zéro tant qu’aucune séance n’a été terminée."}:coach?.effort({plannedCount:weekSessions.length,completedCount:weekDone.length,loggedCount:weekLogged.length,actual:weekActual,goal:Number(model().agendaGoal)||0,period});
   const goal=model().agendaGoal;
   const goalCopy=goal?'<label for="ag-progress">'+enMinutes(weekActual)+' réalisées sur '+enMinutes(goal)+'</label><progress id="ag-progress" value="'+Math.min(goal,weekActual)+'" max="'+goal+'"></progress>':'<p class="mini">Aucun objectif défini.</p>';
-  const tracking='<div class="ag-stats"><div><strong>'+enMinutes(planned)+'</strong><span>Prévues</span></div><div><strong>'+enMinutes(actual)+'</strong><span>Réalisées</span></div><div><strong>'+completed.length+'/'+sessions.length+'</strong><span>Séances faites</span></div></div>'+(estimates.length<sessions.length?'<p class="mini">Les séances sans durée renseignée ne comptent pas dans le total prévu.</p>':'')+summaries+'<hr><h3>Objectif de la semaine</h3><p class="mini">Du '+esc(dateLong(weekStart))+' au '+esc(dateLong(weekEnd))+'.</p>'+goalCopy+coachCard("Ton rythme cette semaine",weekAdvice,'<a class="secondary" href="#ag-form">Préparer mon prochain petit pas</a>')+'<form class="module-form ag-goal" data-form="schedule-goal"><label class="module-control">Objectif en minutes <input id="ag-goal" type="number" min="0" max="2400" value="'+esc(goal??0)+'" required></label><button class="secondary">Enregistrer</button><p class="mini">0 désactive l’objectif. Le réalisé est saisi quand tu termines une séance.</p></form>';
-  return '<section class="card ag-tools-card" id="ag-effort" aria-labelledby="ag-effort-title"><p class="ag-overline">TEMPS DE TRAVAIL</p><h2 id="ag-effort-title">Suivi de l’effort</h2><p class="mini">Les chiffres couvrent la période de la vue, indépendamment des filtres. Les échéances ne sont pas comptées comme des séances.</p>'+tracking+'</section>';
+  const tracking='<div class="ag-stats"><div><strong>'+enMinutes(planned)+'</strong><span>Prévues</span></div><div><strong>'+enMinutes(actual)+'</strong><span>Réalisées</span></div><div><strong>'+completed.length+'/'+sessions.length+'</strong><span>Séances faites</span></div></div>'+(estimates.length<sessions.length?'<p class="mini">Les séances sans durée prévue ne comptent pas dans ce total.</p>':'')+summaries+'<hr><h3>Objectif de la semaine</h3><p class="mini">Du '+esc(dateLong(weekStart))+' au '+esc(dateLong(weekEnd))+'.</p>'+goalCopy+coachCard("Ton rythme cette semaine",weekAdvice,'<a class="secondary" href="#ag-form">Préparer mon prochain petit pas</a>')+'<form class="module-form ag-goal" data-form="schedule-goal"><label class="module-control">Objectif en minutes <input id="ag-goal" type="number" min="0" max="2400" value="'+esc(goal??0)+'" required></label><button class="secondary">Enregistrer</button><p class="mini">0 désactive l’objectif. Le réalisé est saisi quand tu termines une séance.</p></form>';
+  return '<section class="card ag-tools-card" id="ag-effort" aria-labelledby="ag-effort-title"><p class="ag-overline">TEMPS DE TRAVAIL</p><h2 id="ag-effort-title">Suivi de l’effort</h2><p class="mini">Les chiffres couvrent la période de la vue, indépendamment des filtres. '+(sourceDemo?'Les séances de travail à la maison enregistrées dans la Démo sont incluses. Les cours, échéances et temps du journal privé sont comptés à part.':'Les échéances ne sont pas comptées comme des séances.')+'</p>'+tracking+'</section>';
  }
  function suggestedGuide(kind,notionId){
   if(kind==="atelier")return "tuteur-labs";
@@ -653,14 +669,14 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const id=document.getElementById("schedule-companion")?.value;
   target.innerHTML=guideMarkup(kind,target.dataset.planNotion,id);
  }
- function highlights(all,today,options=all){
+ function highlights(all,today,options=all,effortSessions=all){
   const now=new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",...(connected?{timeZone:"Indian/Reunion"}:{})}).format(new Date());
   const course=schoolProfile()?prochainCours(options,today,now):null;
   const future=course||options.find(e=>(e.kind==="seance"||e.kind==="prevision"&&!e.parentWork)&&!e.done&&(e.day>today||(e.day===today&&e.hour>=now)));
   const due=all.find(e=>e.kind==="travail"&&e.day&&e.day>=today);
   const late=all.filter(e=>e.kind==="travail"&&e.day&&e.day<today).length;
   const start=calendar.monday(today),end=calendar.move(start,6);
-  const sessions=all.filter(e=>e.kind==="seance"&&e.day>=start&&e.day<=end);
+  const sessions=effortSessions.filter(e=>e.kind==="seance"&&e.day>=start&&e.day<=end);
   const mins=sessions.filter(e=>e.done).reduce((a,e)=>a+(e.actual||0),0), prep=sessions.reduce((a,e)=>a+(e.duration||0),0);
   const display=(theme,ico,title,value,detail,cta)=>'<article class="ag-highlight '+theme+'">'+badge(ico)+'<div><h2>'+esc(title)+'</h2><p class="ag-highlight-title">'+esc(value)+'</p><p>'+esc(detail)+'</p>'+cta+'</div></article>';
   return '<div class="ag-highlights">'+
@@ -690,7 +706,9 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   if(intro)intro.textContent=profileIntro[model().role]||profileIntro.eleve;
   const all=agendaItems(), today=todayDate();
   const pastSet=new Set((model().layers?.eloiDemo?.events||[]).flatMap(e=>e.forecastId?[e.forecastId]:[]));
-  const options=agendaItems(true).filter(e=>enabled.has(layer(e))&&(e.demo||e.kind!=="prevision"||!pastSet.has(e.id)));
+  const expanded=agendaItems(true), sourceDemo=schoolProfile();
+  const effortSessions=sessionsEffortAgenda(all,expanded,today,sourceDemo);
+  const options=expanded.filter(e=>enabled.has(layer(e))&&(e.demo||e.kind!=="prevision"||!pastSet.has(e.id)));
   const items=options.filter(e=>filter==="all"||(filter==="cours"?isCours(e):filter==="termine"?e.done:filter==="seance"?e.kind==="seance"||e.kind==="prevision"&&!e.parentWork||e.demo&&e.calque==="ecole":filter==="travail"?e.kind==="travail"||e.parentWork:e.kind===filter));
   const due=items.filter(e=>e.kind==="travail"&&!e.done&&e.day&&e.day<today);
   const rest=items;
@@ -722,10 +740,10 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
    shortcut(path+"/discuter?"+new URLSearchParams({depuis:"agenda",vue:view,date:anchor}),"Préparer mon planning avec Lia","primary")+shortcut("#ag-form","Planifier une séance")+
    ((model().role==="parent"||model().role==="eleve"&&!model().schoolOnly)?shortcut(path+"/famille","Espace famille"):"")+
    shortcut(path,"Retour à l’accueil"))+'</aside>';
-  out.innerHTML=highlights(all,today,options)+quick+programLink+notice+'<section class="card ag-calendar-card" id="ag-calendar" aria-labelledby="ag-calendar-title"><p class="ag-overline">MES CRÉNEAUX ET TRAVAUX</p>'+
+  out.innerHTML=highlights(all,today,options,effortSessions)+quick+programLink+notice+'<section class="card ag-calendar-card" id="ag-calendar" aria-labelledby="ag-calendar-title"><p class="ag-overline">MES CRÉNEAUX ET TRAVAUX</p>'+
   '<h2 id="ag-calendar-title">Mon planning</h2>'+(model().layers?.eloiDemo?.simulation?'<p class="ag-account-tag"><span class="ag-demo-chip">Compte Démo</span> L’historique et le planning 2026–2027 sont enregistrés pour ce compte.</p>':"")+overlayToolbar(options)+visibleUpcoming(options,today)+toolbar+(weekly()?'<p class="mini ag-period-help">Les flèches te font passer d’une semaine à l’autre. Pour aller directement à une date, utilise le calendrier.</p>':"")+calendarView+
   late+undated+(enabled.size===0?'<p role="status">Aucun calque actif. Active École, Suivi parental ou Personnel.</p>':"")+journalToolbar()+
-  '</section><div class="ag-bottom"><section class="card ag-tools-card" aria-labelledby="ag-plan-title"><p class="ag-overline">PRÉPARER LA SUITE</p><h2 id="ag-plan-title">'+(edit===null?"Planifier une séance":markDone?"Renseigner le temps réalisé":"Modifier la séance")+'</h2>'+form()+'</section>'+effort(all)+'</div>';
+  '</section><div class="ag-bottom"><section class="card ag-tools-card" aria-labelledby="ag-plan-title"><p class="ag-overline">PRÉPARER LA SUITE</p><h2 id="ag-plan-title">'+(edit===null?"Planifier une séance":markDone?"Renseigner le temps réalisé":"Modifier la séance")+'</h2>'+form()+'</section>' +effort(effortSessions,sourceDemo)+'</div>';
   if(jumpToProposal){jumpToProposal=false;focus("schedule-title");}
  }
  function shift(n){
