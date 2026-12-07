@@ -1,7 +1,7 @@
 {
  "source": {
-  "version": "4dd66591-6d31-4dda-96c4-76089ca9b502",
-  "empreinte": "8bcd087c4c3f4b438202217d6ba2bb01a27dd2e9c646e8c4bd1da463f21eb89d",
+  "version": "3bd7b2bd-5619-48b0-bdb0-86bcf6a02d89",
+  "empreinte": "2c2e10821b3e5bd1290ff9b7ebbcf5610625f910b366a43ae2bc6df728d258d0",
   "commitBase": "dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",
   "importeLe": "2026-12-07"
  },
@@ -20,7 +20,7 @@
   },
   "recette": {
    "fichier": "recette.js",
-   "sha256": "98a3d4f17cacd9f7077ddbd2d475e013027221eb518141669e263fa56dd770fc"
+   "sha256": "7dcc2d5ffe413b6df5903c7c5201630b9e9c36e3bf0cd464a8acee06b7a08fdd"
   }
  },
  "ressources": [
@@ -700,7 +700,7 @@
    "chemin": "/maquette-parcours/discuter",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/discuter/index.html",
-   "sha256": "3f8f89be071e9f195fde19c5e4320542ddc765553553125188df87df1149cf92"
+   "sha256": "b776ac1e18275783daa20dc16bc95eb5ed762c286592a1f0b4e08c59c9d2622b"
   },
   {
    "chemin": "/maquette-parcours/famille",
@@ -1432,7 +1432,7 @@
    "chemin": "/maquette-parcours/discussions-module.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/discussions-module.js",
-   "sha256": "78f63fb808177bfeece40aaafb47c426ead34312d9883d95bac38738b3921704"
+   "sha256": "211f73ddf418c7b35fe3928c3ed46c0f589b18782975ae04f75cea8ffe7c1f8f"
   },
   {
    "chemin": "/maquette-parcours/recette-integrale",

@@ -3028,6 +3028,34 @@ async function klReportModerateur(req,env,url,ctx){
  }catch{return klReportPage("File de signalements indisponible","<p>La préproduction n’a pas pu vérifier l’accès ou charger le dossier. Aucun texte n’est affiché.</p>",503);}
 }
 
+/** Lia : atelier d'oral scolaire. Aucun appel réseau, aucune donnée du groupe. */
+function klLiaExposeSkill(input){
+ const str=(s,max=500)=>typeof s==='string'?s.slice(0,max).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[-’']/g,' ').replace(/\s+/g,' ').trim():'';
+ if(!input||typeof input.message!=='string'||input.message.trim().length>500||input.rechercheWeb!==false||input.source||input.notion||input.destinataires?.length)return null;
+ const q=str(input.message), explicit=/\bexpose\b/.test(q)&&/\b(oral|oralement|parole|repetition|plan|roles?|minutes?|groupe|pollinisateurs?)\b/.test(q);
+ const last=Array.isArray(input.historique)?str(input.historique.at(-1)?.question,450):'';
+ const follow=/\b(repetition|chronometr\w*|transitions?|couper|depasse\w*|sans lire|fiches?)\b/.test(q)&&/^(et\b|comment\b|pour\b|que\b|si\b)/.test(q)&&/\bexpose\b/.test(last)&&/\b(oral|repetition|minutes?|parole)\b/.test(last);
+ if(!explicit&&!follow)return null;
+ if(/\b(web|internet|brave|wikipedia|recherche en ligne|cherch\w* des sources)\b/.test(q))return null;
+ const words={deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,quinze:15,vingt:20};
+ const number='(\\d{1,2}|'+Object.keys(words).join('|')+')';
+ const dimensions=q+' '+(follow?last:'');
+ const pick=(pattern,fallback)=>{const a=new RegExp(pattern).exec(dimensions)?.[1];return a?(words[a]??Number(a)):fallback;};
+ const minutes=pick('\\b'+number+'\\s+minutes?\\b',5);
+ const n=pick('\\b'+number+'\\s+(?:eleves|participants?|personnes|voix)\\b',pick('\\bgroupe de '+number+'\\b',5));
+ if(minutes<2||minutes>20||n<2||n>8)return {skill:'oral-expose-v1',texte:'Indique la durée totale (2 à 20 minutes) et le nombre de personnes (2 à 8). Je pourrai répartir le temps de parole et garder une marge pour les transitions.'};
+ const total=minutes*60, buffer=Math.min(60,Math.max(10,Math.round(total/15/5)*5)), base=Math.floor((total-buffer)/n), extra=(total-buffer)%n;
+ const eco=/\bpollinisat\w*\b/.test(dimensions);
+ const specific=['Poser la question des pollinisateurs et annoncer le plan.','Comparer deux exemples : pour chacun, un fait vérifié et sa source.','Expliquer le schéma fleur → fruit : le transport du pollen et la fécondation sont deux étapes.','Expliquer ce qui peut changer pour les plantes, sans généraliser à partir d’une observation.','Poser la question du quiz puis conclure en une phrase.'];
+ const general=['Poser la question de départ et annoncer le plan.','Présenter la première idée avec un exemple vérifié.','Expliquer le support visuel, sans lire son texte.','Expliquer ce que les exemples montrent, et leur limite.','Conclure en répondant à la question de départ.'];
+ const baseTopics=eco?specific:general;
+ const parts=n===2?[baseTopics.slice(0,2).join(' '),baseTopics.slice(2).join(' ')]:n===3?[baseTopics[0],baseTopics.slice(1,3).join(' '),baseTopics.slice(3).join(' ')]:n===4?[...baseTopics.slice(0,3),baseTopics.slice(3).join(' ')]:n===5?baseTopics:[...baseTopics.slice(0,3),...['Décrire en une phrase la méthode utilisée.','Présenter un exemple complémentaire.','Citer une limite ou un point à vérifier.'].slice(0,n-5),...baseTopics.slice(3)];
+ const rehearsal='Faites un premier passage au chronomètre. Chacun garde trois mots-clés, pas un texte à lire. Si vous dépassez, enlevez d’abord les répétitions. Pour les transitions, terminez par une phrase qui annonce l’idée suivante.';
+ const texte=follow&&!explicit?rehearsal+' Repère : '+base+' s environ par personne, et '+buffer+' s de marge au total.':
+ ['Déroulé pour '+n+' personnes en '+minutes+' minutes :',...parts.map((p,i)=>(i+1)+'. '+(base+(i<extra?1:0))+' s : '+p),'Marge pour passer la parole : '+buffer+' s.',rehearsal].join('\n');
+ return {skill:'oral-expose-v1',texte,temps:{minutes,n,buffer,voix:parts.map((_,i)=>base+(i<extra?1:0))}};
+}
+
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -3106,6 +3134,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(ia){
    const input=await lirePetitJson(request.clone(),65536).catch(()=>null);
    if(!input||pair==="POST /api/lia"&&(typeof input.message!=="string"||!input.message.trim()||input.message.length>500))return personaJson({erreur:"message-invalide"},400);
+   if(pair==="POST /api/lia"&&key==="enfant-foyer-claire"&&url.hostname==="__HOTE_RECETTE__"){const plan=klLiaExposeSkill(input);if(plan)return personaJson({type:"guide",skill:plan.skill,texte:plan.texte,recetteLia:{mode:"guide",modeles:[],appels:0}}); }
    const debit=await mixOffresConsume(env,key,{compartiment:mixCompartment(key)});
    if(!debit.ok)return personaJson({erreur:debit.reason==="accord-parental-requis"?"famille-ia-non-autorisee":debit.reason==="quota"?"offre-ia-quota":"offre-ia-indisponible"},debit.reason==="quota"?429:403);
    stageDebited=pair==="POST /api/lia"&&debit.ok;
