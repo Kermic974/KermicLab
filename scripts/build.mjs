@@ -300,7 +300,8 @@ for (const lab of labos) {
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
 // Les aperçus marketing restent hors du sitemap et du déploiement standard.
-await publierLandingPages(racine, `${racine}dist`, process.env.KERMICLAB_PUBLISH_LANDING_PAGES === "1");
+await publierLandingPages(racine, `${racine}dist`, process.env.KERMICLAB_PUBLISH_LANDING_PAGES === "1",
+  process.env.KERMICLAB_LIVRE_BLANC_FORM_URL);
 
 console.log(`Catalogue : ${catalogue.index.maquettes.map((m) => `${m.id}@${m.version}`).join(", ")}`);
 const referentiel = indicateurReferentiel(catalogue.index.maquettes);

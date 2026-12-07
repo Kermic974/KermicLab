@@ -27,3 +27,9 @@ Mini-site statique indépendant de l’application. Les scénarios de Claire Pol
 ### Navigation commune
 
 Après un changement du menu ou de l’ordre des repères, mettre à jour `LandingPages/relier-pages.py` et exécuter `python3 LandingPages/relier-pages.py LandingPages`. Chaque page principale propose la navigation commune et le plan des pages. La fiche de confirmation n’est accessible que par son URL de retour, jamais depuis le menu : l’utilisateur ne doit pas voir une confirmation fictive sans avoir soumis le formulaire. Cette fiche offre trois liens de sortie lorsqu’elle est ouverte seule.
+
+### CTA et tarifs
+
+- Le bouton « Aller sur l’application » mène à Mon Compte. Le choix du forfait, la commande et la configuration du profil appartiennent à KermicLab, pas à la landing. Ne pas ajouter de lien de paiement ni faire croire que la carte ou la période choisie est transmise au compte.
+- Les cartes et tarifs de secours sont en HTML. `offres-cycle.js` utilise les centimes mensuels des cartes : semaine = tiers du mensuel arrondi, minimum 50 centimes ; année = dix mensualités ; l’économie est évaluée sur douze mensualités. Garder les détails HTML et les valeurs des cartes cohérents avec le catalogue.
+- Après régénération, passer la navigation puis `python3 LandingPages/cta-parcours.py LandingPages`. Si le formulaire de lancement a été approuvé, définir `KERMICLAB_LIVRE_BLANC_FORM_URL` au build avec son URL publique Brevo HTTPS. Vérifier la redirection de double opt-in. Sans cette variable, aucune adresse n’est collectée ni demandée.

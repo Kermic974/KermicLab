@@ -16,3 +16,22 @@
 @media(max-width:850px){.offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){.offers-hero{grid-template-columns:1fr}.school,.offer-next{flex-direction:column;align-items:stretch}.offer-next .button{align-self:start}}
 @media(max-width:480px){.offer-grid{grid-template-columns:1fr}}
+
+/* Actions de conversion et comparatif des périodes. */
+.cycles[hidden],.annual-saving[hidden]{display:none}
+.cycles{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.15rem 0 .45rem;border:0;padding:0}
+.cycles legend{padding:0 0 .45rem;font-weight:750}
+.cycles label{position:relative;display:inline-flex}
+.cycles input{opacity:0;position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.cycles span{display:inline-flex;align-items:center;min-height:44px;background:white;border:1px solid #8e9abb;color:var(--ink);border-radius:11px;padding:.45rem .8rem;font-weight:720;gap:.55rem}
+.cycles :checked + span{border-color:var(--brand);color:white;background:var(--brand)}
+.cycles input:focus-visible + span{outline:3px solid #b04702;outline-offset:3px}
+.cycles small{font-size:.875rem;background:#dff4e9;color:#184731;padding:.18rem .4rem;border-radius:6px;white-space:nowrap}
+.cycle-info{margin:.5rem 0 1rem;color:#214a39;font-weight:650}
+.annual-saving{color:#205b45;font-weight:730;font-size:.94rem}
+.offer-funnel{background:#e8effb;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,36px)}
+.funnel-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;padding-inline-start:1.6rem}
+.funnel-steps li{padding:.5rem;scroll-margin-top:1rem}
+.funnel-steps li::marker{font-weight:850;color:#303598}
+.funnel-steps :not(.button):is(a){display:inline-flex;align-items:center;min-height:44px;font-weight:720}
+@media(max-width:670px){.funnel-steps{grid-template-columns:1fr}}
