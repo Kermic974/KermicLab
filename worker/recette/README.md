@@ -65,8 +65,28 @@ PROPRIETAIRE_RECETTE=<adresse Access> \
 - Une ressource du dépôt modifiée depuis l'import arrête la construction, sauf avec `--accepter-depot`.
 - `--verifier <module>` compare le résultat à un module de référence. Les parties de code et les ressources décompressées doivent être identiques. Seul l'encodage gzip peut différer, donc l'empreinte du module aussi.
 
-Le déploiement publie `recette.mjs` comme module principal du Worker `kermiclab-lia-recette-claude` (API Cloudflare, script multipart). Il porte les liaisons `DB` (D1 `kermiclab-lia-recette-claude`) et `LIA_REAL_AI`, garde les secrets (`keep_bindings: ["secret_text"]`) et active les journaux. Le message de déploiement cite le commit, la version importée et l'empreinte construite.
+Le déploiement passe par `deployer.mjs` (API Cloudflare, script multipart), qui garde les secrets (`keep_bindings: ["secret_text"]`) et active les journaux. Le service Stripe se déploie en premier, car la recette le joint par une liaison de service :
 
+```sh
+CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/deployer.mjs stripe stripe-recette.mjs --message "…"
+CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/deployer.mjs recette recette.mjs --message "…"
+```
+
+- `recette` publie `recette.mjs` sur le Worker `kermiclab-lia-recette-claude`, avec les liaisons `DB` (D1 du même nom), `LIA_REAL_AI` et `STRIPE_RECETTE`.
+- `stripe` publie le service Stripe sur le Worker `kermiclab-stripe-recette-claude`, sans URL publique ni URL d'aperçu.
+- Les Workers de la préproduction de Dot sont refusés.
+
+Le message de déploiement cite le commit, la version importée et l'empreinte construite.
+
+### Service Stripe de la recette
+
+La recette a sa propre sandbox Stripe, dédiée et distincte de celle de la préproduction (consigne du propriétaire). Elle ne se relie jamais au service Stripe de Dot.
+
+- `stripe/service.mjs` est le service Stripe de la préproduction, version `cf5469db` (voir `stripe/manifeste.json`). L'identifiant de sa sandbox et son abonnement de démonstration y sont remplacés par les marqueurs `__STRIPE_COMPTE_RECETTE__` et `__STRIPE_ABONNEMENT_FAMILLE__`. Pour réimporter une version : `node worker/recette/stripe/stripe.mjs importer <réponse JSON de l'API des versions> --version <id>`.
+- La construction rend ces marqueurs avec la sandbox de la recette : `STRIPE_COMPTE_RECETTE=acct_… STRIPE_ABONNEMENT_FAMILLE=sub_… node worker/recette/stripe/stripe.mjs construire --sortie stripe-recette.mjs`. Elle refuse la sandbox de la préproduction, reconnue à son empreinte notée dans le manifeste. Sans compte, le service se construit mais n'accepte aucune clé. `STRIPE_ABONNEMENT_FAMILLE` sert aussi à construire la recette (`construire.mjs`).
+- `stripe/catalogue.mjs` prépare la sandbox : les 18 prix récurrents en euros que le service retrouve par clé de recherche (`kermiclab-<offre>-<semaine, mois ou an>`) et, avec `--famille`, l'abonnement d'essai de la famille de démonstration. Sans `--appliquer`, il ne fait qu'un relevé. Il ne modifie ni ne supprime aucun objet existant.
+- Les trois clés restreintes de test du service sont des secrets du Worker `kermiclab-stripe-recette-claude`, posés par le propriétaire : `STRIPE_READ_TEST_KEY`, `STRIPE_COUPON_TEST_KEY` et `STRIPE_TEACHER_TEST_KEY` (droits dans `docs/actions-manuelles.md`). Le back-office de la recette affiche l'état du service : clé absente, droits insuffisants, mauvais compte, ou connecté avec le nombre de prix conformes.
+- Aucun identifiant ni aucune clé Stripe n'entre dans Git (`tests/unit/recette-source.test.mjs`).
 ## Versions importées
 
 Chaque version de la préproduction est importée par un commit distinct, dans l'ordre, puis vérifiée. Reconstruite pour l'hôte de la préproduction, elle doit être équivalente à l'original : aucun écart dans les parties de code ni dans les ressources décompressées (282 à la version `9dc9516f`).

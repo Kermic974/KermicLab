@@ -18,6 +18,7 @@ La recette lit la préproduction en lecture seule et ne bloque jamais Dot.
 | IA | Comme en préproduction : le vrai modèle (liaison `LIA_REAL_AI`) seulement pour les comptes pilotes autorisés, simulé pour les autres |
 | Autre mode disponible | L'application de production (`main`) : `worker/wrangler.preprod-claude.toml` et `worker/preprod/` (voir plus bas) |
 | Base D1 | `kermiclab-lia-recette-claude`, alignée sur la migration 0018, avec le suivi `d1_migrations`. Elle contient les données fictives de la préproduction, sans les sessions. Le réalignement copie l'état courant de la D1 de préproduction, qui peut avoir de l'avance sur la version importée : c'est sans effet tant que les ajouts restent additifs |
+| Paiement | Service Stripe propre à la recette (Worker `kermiclab-stripe-recette-claude`, sans URL publique), joint par la liaison `STRIPE_RECETTE`. Il utilise une sandbox Stripe dédiée à la recette, distincte de celle de la préproduction ; ses clés de test sont des secrets posés par le propriétaire ([README](../../worker/recette/README.md), section « Service Stripe de la recette ») |
 | Stockage R2 | `kermiclab-preprod-claude` |
 | Secrets | `LLM_SESSION_SECRET`, `COMPTES_LOCAUX_SECRET`, `BACKOFFICE_JETON` : valeurs aléatoires propres à la recette. Aucun secret de production n'est copié |
 | Accès | Application Cloudflare Access réservée au propriétaire, plus un jeton de service pour les contrôles automatiques. Le point d'entrée revérifie l'hôte et l'identité Access sur chaque requête ; le jeton est vérifié par sa signature (correctif `acces-jeton-service.mjs`) |
@@ -56,7 +57,7 @@ Le cahier des 38 tests connectés de la PR 507 y a été joué le 2026-12-06 : 2
 
 ### Retrait
 
-Supprimer le Worker `kermiclab-lia-recette-claude`, son application Access, la base D1 `kermiclab-lia-recette-claude` et le bucket `kermiclab-preprod-claude`. Révoquer ensuite le jeton d'API `kermiclab-preprod-claude`.
+Supprimer les Workers `kermiclab-lia-recette-claude` et `kermiclab-stripe-recette-claude`, la sandbox Stripe de la recette, l'application Access de la recette, la base D1 `kermiclab-lia-recette-claude` et le bucket `kermiclab-preprod-claude`. Révoquer ensuite le jeton d'API `kermiclab-preprod-claude`.
 
 ## 2. État du schéma : production et recette
 
