@@ -3134,7 +3134,8 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(ia){
    const input=await lirePetitJson(request.clone(),65536).catch(()=>null);
    if(!input||pair==="POST /api/lia"&&(typeof input.message!=="string"||!input.message.trim()||input.message.length>500))return personaJson({erreur:"message-invalide"},400);
-   if(pair==="POST /api/lia"&&key==="enfant-foyer-claire"&&url.hostname==="__HOTE_RECETTE__"){const plan=klLiaExposeSkill(input);if(plan)return personaJson({type:"guide",skill:plan.skill,texte:plan.texte,recetteLia:{mode:"guide",modeles:[],appels:0}}); }
+   if(pair==="POST /api/lia"&&input.source==="expose-svt-recherche"){if(url.hostname!==klExposeWebHost||!klExposeWebInput(key,input))return personaJson({erreur:"sources-expose-hors-perimetre"},403);return klExposeWebReply(env,key);}
+   if(pair==="POST /api/lia"&&key==="enfant-foyer-claire"&&url.hostname==="__HOTE_RECETTE__"){const plan=klLiaExposeSkill(input);if(plan)return personaJson({type:"guide",skill:plan.skill,scenarioWeb:/pollinisat/i.test(input.message)&&/réunion/i.test(input.message)?klExposeWebScope:null,texte:plan.texte,recetteLia:{mode:"guide",modeles:[],appels:0}}); }
    const debit=await mixOffresConsume(env,key,{compartiment:mixCompartment(key)});
    if(!debit.ok)return personaJson({erreur:debit.reason==="accord-parental-requis"?"famille-ia-non-autorisee":debit.reason==="quota"?"offre-ia-quota":"offre-ia-indisponible"},debit.reason==="quota"?429:403);
    stageDebited=pair==="POST /api/lia"&&debit.ok;
@@ -3294,11 +3295,122 @@ async function adminRecetteContent(view,env){
   ["Recherche Web dans les discussions de recette","Désactivée","Configuration du Worker"]
  ])+'<p class="note">Cette page lit la configuration et le dernier reçu. Elle ne lance aucun appel à un modèle ni à Brave.</p>');
 }
+const klExposeWebHost="__HOTE_RECETTE__";
+const klExposeWebScope="svt-pollinisateurs-reunion-3eb";
+const klExposeWebPrompt="Chercher des sources Web pour l’exposé SVT";
+const klExposeWebCatalog={
+ anglais:"Anglais", "arts-plastiques":"Arts plastiques", eps:"EPS", francais:"Français", histoire:"Histoire-géographie / EMC",
+ mathematiques:"Mathématiques", musique:"Éducation musicale", philosophie:"Philosophie", "physique-chimie":"Physique-chimie",
+ ses:"SES", svt:"SVT", technologie:"Technologie"
+};
+const klExposeWebSources=m=>[
+ ["www.lumni.fr","Lumni · ressources élèves",true],
+ ["eduscol.education.gouv.fr","Éduscol · ressources officielles et programmes",m!=="svt"],
+ ...(m==="svt"?[["planet-vie.ens.fr","Planet-Vie · approfondissement de l’ENS",false]]:[])
+];
+function klExposeWebInput(key,input){
+ return key==="enfant-foyer-claire"&&input?.source==="expose-svt-recherche"&&input.rechercheWeb===true&&input.message===klExposeWebPrompt&&
+ Object.keys(input).sort().join(",")==="message,rechercheWeb,source";
+}
+async function klExposeEffective(db,m){
+ const rows=await db.prepare("SELECT domaine,active FROM maquette_recette_expose_sources WHERE matiere=?").bind(m).all();
+ const values=new Map((rows.results||[]).map(x=>[x.domaine,x.active===1]));
+ return klExposeWebSources(m).map(([domain,label,on])=>[domain,label,values.has(domain)?values.get(domain):on]);
+}
+function klExposeWebFilter(rows,host){
+ const links=new Set();
+ for(const x of (Array.isArray(rows)?rows:[])){
+  if(typeof x?.url!=="string"||x.url.length>1024)continue;
+  try{
+   const u=new URL(x.url);
+   if(u.protocol!=="https:"||u.hostname!==host||u.username||u.password||u.port||u.search||u.hash||u.pathname==="/")continue;
+   if(/\.(?:zip|exe|msi|dmg|apk|svg|html?)$/i.test(u.pathname))continue;
+   links.add(u.href);if(links.size===4)break;
+  }catch{}
+ }
+ return [...links].map(url=>({url,domaine:host}));
+}
+async function klExposeWebRun(env,who,deps){
+ const report=(statut,liaison=0,liens=[])=>({statut,liaison,liens});
+ if(!env.WEB_RESEARCH_INDEX?.fetch)return report("liaison-indisponible");
+ const db=env.DB;
+ const policy=async()=>{
+  const [rights,sources]=await Promise.all([deps.policy(env,who,"lia",[]),klExposeEffective(db,"svt")]);
+  if(!rights?.autorise)return {statut:"autorisation-requise"};
+  const q=Number(rights.quota);
+  const domaines=sources.filter(([host,,on])=>on&&rights.domaines?.includes(host)).map(([host])=>host);
+  return domaines.length&&Number.isSafeInteger(q)&&q>0?{domaines,quota:q}:{statut:"aucune-source-autorisee"};
+ };
+ let claims=0;
+ try{
+  const before=await policy();if(before.statut)return report(before.statut);
+  const host=before.domaines[0],slot=crypto.randomUUID(),date=new Date().toISOString().slice(0,10);
+  const res=await db.batch([
+   db.prepare(`INSERT INTO maquette_recette_expose_web(compte_id,scenario,jeton,jour)
+    SELECT ?1,?2,?3,?4 WHERE coalesce((SELECT appels FROM web_research_quotas WHERE compte_id=?1 AND jour=?4),0)<?5
+    ON CONFLICT(compte_id,scenario) DO NOTHING RETURNING jeton`).bind(who,klExposeWebScope,slot,date,before.quota),
+   db.prepare(`INSERT INTO web_research_quotas(compte_id,jour,appels)
+    SELECT ?1,?4,1 WHERE EXISTS(SELECT 1 FROM maquette_recette_expose_web WHERE compte_id=?1 AND scenario=?2 AND jeton=?3 AND jour=?4)
+    ON CONFLICT(compte_id,jour) DO UPDATE SET appels=appels+1 WHERE appels<?5 RETURNING appels`).bind(who,klExposeWebScope,slot,date,before.quota)
+  ]);
+  if(!res?.[0]?.results?.length){
+   const used=await db.prepare("SELECT 1 actif FROM maquette_recette_expose_web WHERE compte_id=? AND scenario=?").bind(who,klExposeWebScope).first();
+   return report(used?"budget-expose-epuise":"quota-web-indisponible");
+  }
+  if(!res[1]?.results?.length)return report("quota-web-indisponible");
+  const live=await policy();if(!live.domaines?.includes(host))return report("autorisation-revoquee");
+  // The binding performs one provider request per host. Never pass more than one or retry.
+  claims=1;
+  const found=await deps.search(env.WEB_RESEARCH_INDEX,{sujet:"pollinisation-fleur-reproduction-plantes-insectes",langue:"fr",domaines:[host],limite:4});
+  const after=await policy();if(!after.domaines?.includes(host))return report("autorisation-revoquee",1);
+  const urls=klExposeWebFilter(found,host);
+  return report(urls.length?"sources":"aucun-resultat-confirme",1,urls);
+ }catch{return report("liaison-indisponible",claims);}
+}
+async function klExposeWebReply(env,key){
+ const found=await klExposeWebRun(env,personas[key].id,{policy:YE,search:JD});
+ return personaJson({type:"sources-expose",...found});
+}
+const klExposeWebEsc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+async function klExposeWebAdminCard(env){
+ const e=klExposeWebEsc;
+ const all=await env.DB.prepare("SELECT matiere,domaine,active FROM maquette_recette_expose_sources").all();
+ const configured=new Map((all.results||[]).map(x=>[x.matiere+":"+x.domaine,x.active===1]));
+ const cards=Object.entries(klExposeWebCatalog).map(([m,title])=>{
+  const sources=klExposeWebSources(m).map(([host,title,on])=>[host,title,configured.get(m+":"+host)??on]);
+  const lines=sources.map(([host,reason,on])=>'<tr><td>'+e(host)+'</td><td>'+e(reason)+'</td><td>'+(on?'Autorisée pour la matière':'Non autorisée pour la matière')+'</td><td><form method="post" action="/admin/sources-exposes"><input type="hidden" name="matiere" value="'+e(m)+'"><input type="hidden" name="domaine" value="'+e(host)+'"><input type="hidden" name="avant" value="'+(on?1:0)+'"><button type="submit" class="secondary">'+(on?'Désactiver':'Autoriser')+' '+e(host)+'</button></form></td></tr>').join("");
+  return '<details'+(m==="svt"?' open':'')+'><summary>'+e(title)+' · '+sources.filter(x=>x[2]).length+' autorisée(s)</summary><div class="table-wrap"><table><thead><tr><th>Hôte exact</th><th>Usage</th><th>État</th><th>Action</th></tr></thead><tbody>'+lines+'</tbody></table></div></details>';
+ });
+ return '<section class="card" id="sources-exposes"><h2>Sources Web par matière · Exposés</h2><p>Une autorisation par matière ne remplace ni les autorisations parentales, ni les réglages Web du profil et de Lia. Seul l’exposé SVT de préprod est raccordé : un appel Brave maximum, sur un seul hôte admissible, sans lecture des pages.</p>'+cards.join("")+'</section>';
+}
+async function klExposeWebAdminWrite(req,env,url){
+ const back='<p><a href="/admin/?vue=agents#sources-exposes">Retour aux sources des exposés</a></p>';
+ const report=(t,m,s)=>klCpnReceipt(t,'<p>'+klExposeWebEsc(m)+'</p>'+back,s);
+ if(req.method!=="POST"||url.hostname!==klExposeWebHost||url.pathname!=="/admin/sources-exposes"||url.search||req.headers.get("origin")!==url.origin||
+ !/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers.get("content-type")||""))return report("Modification refusée","Utilise le formulaire de la préproduction privée.",403);
+ try{
+  const read=req.body?.getReader(),dec=new TextDecoder("utf-8",{fatal:true});let raw="",length=0;
+  if(!read)return report("Modification invalide","Formulaire manquant.",400);
+  try{for(;;){const {value,done}=await read.read();if(done)break;length+=value.byteLength;if(length>1500)return report("Modification invalide","Formulaire trop long.",413);raw+=dec.decode(value,{stream:true});}raw+=dec.decode();}finally{await read.cancel().catch(()=>{});}
+  const form=new URLSearchParams(raw), m=form.get("matiere"), host=form.get("domaine"), previous=form.get("avant");
+  if([...form.keys()].sort().join(",")!=="avant,domaine,matiere"||!Object.hasOwn(klExposeWebCatalog,m)||!["0","1"].includes(previous))return report("Modification invalide","Matière, domaine ou état non reconnu.",422);
+  const base=klExposeWebSources(m).find(([h])=>h===host);
+  if(!base)return report("Domaine hors liste","Seuls les hôtes du référentiel éditorial sont modifiables.",422);
+  const p=Number(previous);
+  const r=await env.DB.prepare(`INSERT INTO maquette_recette_expose_sources(matiere,domaine,active)
+   SELECT ?1,?2,?3 WHERE coalesce((SELECT active FROM maquette_recette_expose_sources WHERE matiere=?1 AND domaine=?2),?5)=?4
+   ON CONFLICT(matiere,domaine) DO UPDATE SET active=excluded.active,modifie_le=datetime('now') WHERE active=?4 RETURNING active`).bind(m,host,1-p,p,Number(base[2])).first();
+  return r?report("Source enregistrée","Le changement s’applique aux recherches de préproduction admissibles.",200):
+   report("État modifié","Recharge la liste avant de modifier cette source.",409);
+ }catch{return report("Modification non confirmée","Le back-office n’a pas pu appliquer le réglage.",503);}
+}
+
 async function serveAdminRecette(req,env,url){
+ if(url.pathname==="/admin/sources-exposes")return klExposeWebAdminWrite(req,env,url);
  if(url.pathname==="/admin/audit.json")return klPrivacyAuditExport(req,env,url);
  if(url.pathname==="/admin/coupons")return klCpnAdminWrite(req,env,url);
- const formPolicy=["utilisateurs","souscriptions","harness"].includes(url.searchParams.get("vue"))?"'self'":"'none'";
- const headers={...EE,"cache-control":"private, no-store","x-robots-tag":"noindex, nofollow","referrer-policy":["souscriptions","harness"].includes(url.searchParams.get("vue"))?"same-origin":"no-referrer","content-security-policy":"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action "+formPolicy};
+ const formPolicy=["utilisateurs","souscriptions","harness","agents"].includes(url.searchParams.get("vue"))?"'self'":"'none'";
+ const headers={...EE,"cache-control":"private, no-store","x-robots-tag":"noindex, nofollow","referrer-policy":["souscriptions","harness","agents"].includes(url.searchParams.get("vue"))?"same-origin":"no-referrer","content-security-policy":"default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action "+formPolicy};
  if(!["GET","HEAD"].includes(req.method))return new Response(null,{status:405,headers:{...headers,allow:"GET, HEAD"}});
  if(url.pathname==="/admin/recette.css")return new Response(req.method==="HEAD"?null:adminRecetteCss,{headers:{...headers,"content-type":"text/css; charset=utf-8"}});
  if(!["/admin","/admin/"].includes(url.pathname))return new Response(null,{status:404,headers});
@@ -3307,7 +3419,7 @@ async function serveAdminRecette(req,env,url){
  const p=requested==="apparence"?"theme":requested;
  if(!Object.hasOwn(adminRecetteLabels,p))return new Response(null,{status:404,headers});
  let body,status=200;
- try{body=p==="telemetrie"?await klOpsTelemetryPage(env,url):p==="finance"?await klAdminFinance(env,url):await adminRecetteContent(p,env);if(p==='harness')body+=await klAoAdminHarness(env);if(p==='agents')body+=klAoAdminAgentMap()+klBenchPrepCard();if(p==='harness')body+=await klBenchIllustrationReplay.view(env)+await klBenchReplay.view(env)+await klBenchAdminCard(env);if(p==='souscriptions'){for(const [title,fn] of [["Lecture Stripe",adminStripeRecette],["Coupons",klCpnAdminCard],["Essais enseignants",klTrialCampaignCard],["Abonnements avec carte de test",klCardAdmin]]){try{body+=await fn(env);}catch(e){const x=String(e?.message||"");const cls=x.includes("Too many subrequests")?"Limite de sous-requêtes":x.includes("D1_")?"Lecture de la base":e?.name==="TypeError"?"Données non valides":"Appel Worker en échec";body+=adminRecetteCard(title,"<p>"+cls+". Aucun résultat estimé.</p>");}}};if(p==='donnees')body+=await klPrivacyAuditHtml(env,url)+await klPrivacyGuardCard(env);}catch{status=503;body=adminRecetteCard("Lecture indisponible","<p>Le Worker n’a pas pu lire cette rubrique. Aucun résultat n’est estimé.</p>");}
+ try{body=p==="telemetrie"?await klOpsTelemetryPage(env,url):p==="finance"?await klAdminFinance(env,url):await adminRecetteContent(p,env);if(p==='harness')body+=await klAoAdminHarness(env);if(p==='agents')body+=klAoAdminAgentMap()+klBenchPrepCard()+await klExposeWebAdminCard(env);if(p==='harness')body+=await klBenchIllustrationReplay.view(env)+await klBenchReplay.view(env)+await klBenchAdminCard(env);if(p==='souscriptions'){for(const [title,fn] of [["Lecture Stripe",adminStripeRecette],["Coupons",klCpnAdminCard],["Essais enseignants",klTrialCampaignCard],["Abonnements avec carte de test",klCardAdmin]]){try{body+=await fn(env);}catch(e){const x=String(e?.message||"");const cls=x.includes("Too many subrequests")?"Limite de sous-requêtes":x.includes("D1_")?"Lecture de la base":e?.name==="TypeError"?"Données non valides":"Appel Worker en échec";body+=adminRecetteCard(title,"<p>"+cls+". Aucun résultat estimé.</p>");}}};if(p==='donnees')body+=await klPrivacyAuditHtml(env,url)+await klPrivacyGuardCard(env);}catch{status=503;body=adminRecetteCard("Lecture indisponible","<p>Le Worker n’a pas pu lire cette rubrique. Aucun résultat n’est estimé.</p>");}
  if(status===200&&p!=="telemetrie"){try{const detail=await adminDetailContent(p,env,url);body=p==="utilisateurs"?detail+'<details class="mix-overview"><summary>Voir les chiffres globaux des comptes</summary>'+body+'</details>':body+detail;}catch{body+=adminRecetteCard("Détail momentanément indisponible","<p>Le résumé reste disponible ; aucune valeur n’est estimée.</p>");}}
  if(status===200&&klBOUView.has(p)){try{body=(await klBOUAdminCard(p,env,url,req.method))+body;}catch{body=adminRecetteCard("Diagnostic momentanément indisponible","<p>Aucun droit ni quota n’est estimé.</p>")+body;}}
  const nav=adminScope.map(([group,items])=>'<section aria-label="'+group+'"><h2>'+group+'</h2><div>'+items.map(k=>'<a href="/admin/?vue='+k+'"'+(k===p?' aria-current="page"':'')+'>'+adminRecetteLabels[k]+'</a>').join("")+'</div></section>').join("");

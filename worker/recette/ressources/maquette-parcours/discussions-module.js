@@ -1115,6 +1115,44 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
  let threads=load().map(f=>f.turns[0]?.text=== "Aide-moi à répartir mes tâches de parent sur la semaine et à garder de courts créneaux pour accompagner mes enfants."&&f.title===f.turns[0].text.slice(0,65)?{...f,title:"Organiser ma semaine",origin:"agenda-parent"}:f).filter(f=>!String(f.id).startsWith("demo-claire-ia-")).concat(claireExamples), selected=/^#fil=([0-9a-z-]+)$/.exec(location.hash)?.[1]||threads[0]?.id,
   query="", category="all", view="journal", listOpen=false, busy=false, actionPending="", status="", quota=null, mentionOpen=false;
  const drafts=new Map(), feed=ui.feedController(out);
+ const exposeWebView=new Map(), firstExposeKey="svt-pollinisateurs-reunion-3eb";
+ let exposeWebBusy=false;
+ const exposeWebCopy={
+  "autorisation-requise":"Recherche non lancée : les autorisations Web de la plateforme, de Lia et du profil, dont l’accord parental, doivent être actives.",
+  "aucune-source-autorisee":"Recherche non lancée : aucune source autorisée à la fois pour la matière et le profil.",
+  "autorisation-revoquee":"Autorisation retirée : aucun lien n’est affiché.",
+  "quota-web-indisponible":"Le quota Web n’est pas disponible. Aucun appel n’a été lancé.",
+  "budget-expose-epuise":"Le seul appel autorisé pour cet exposé a déjà été réservé. Pas de relance automatique.",
+  "liaison-indisponible":"La recherche n’a pas pu être confirmée. Pas de relance automatique.",
+  "aucun-resultat-confirme":"Aucune source admissible n’a été confirmée lors de la tentative."
+ };
+ function exposeWebPanel(f){
+  if(f?.scenarioWeb!==firstExposeKey)return "";
+  const result=exposeWebView.get(f.id);
+  const links=list(result?.liens).slice(0,4).flatMap(x=>{
+   try{
+    const u=new URL(x?.url);
+    if(u.protocol!=="https:"||u.hostname!==x.domaine||u.username||u.password||u.port||u.search||u.hash)return [];
+    const name=decodeURIComponent(u.pathname.split("/").filter(Boolean).at(-1)||u.hostname).replace(/[-_]+/g," ").slice(0,140);
+    return ['<li><a href="'+e(u.href)+'" target="_blank" rel="noopener noreferrer">'+e(name)+'</a> <span class="mini">· '+e(u.hostname)+'</span></li>'];
+   }catch{return [];}
+  });
+  const button=exposeWebBusy||result?.liaison===1||result?.statut==="budget-expose-epuise"?"":ui.action("expose-web","Chercher des sources Web pour l’exposé SVT");
+  return '<aside class="discussion-career" aria-label="Sources Web pour l’exposé"><strong>Sources Web pour l’exposé · 1 appel maximum</strong><p>Brave reçoit seulement les mots-clés pédagogiques, pas ta discussion. Les liens ne sont pas lus automatiquement.</p>'+
+   (exposeWebBusy?'<p role="status">Recherche en cours…</p>':result?'<p role="status">'+e(links.length?"Sources trouvées par la recherche Web. Vérifie leur pertinence avant de les citer.":exposeWebCopy[result.statut]||exposeWebCopy["liaison-indisponible"])+'</p>':"")+
+   (links.length?'<ol>'+links.join("")+'</ol>':"")+button+'</aside>';
+ }
+ async function outboundExposeWeb(){
+  const f=active();if(busy||exposeWebBusy||f?.scenarioWeb!==firstExposeKey||exposeWebView.get(f.id)?.liaison===1)return;
+  exposeWebBusy=true;render();
+  try{
+   const r=await request("/api/lia","POST",{message:"Chercher des sources Web pour l’exposé SVT",rechercheWeb:true,source:"expose-svt-recherche"});
+   if(r?.type!=="sources-expose")throw Error("Réponse inattendue");
+   exposeWebView.set(f.id,{statut:r.statut,liaison:r.liaison,liens:r.liens});
+  }catch{exposeWebView.set(f.id,{statut:"liaison-indisponible",liaison:0,liens:[]});}
+  finally{exposeWebBusy=false;render();}
+ }
+
  let painted, sending=null;
  // Les fiches Métiers fixent le professeur à partir des données publiées, pas du paramètre agent.
  const career=typeof careerTeaching!=="undefined"?careerTeaching.fromLocation(location):null;
@@ -1188,7 +1226,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
   const context=agendaOrigin?'<aside class="discussion-career" aria-label="Contexte Agenda"><strong>Mon Agenda · Aide à la planification</strong><p>Seule ta question est transmise. Aucun événement de ton agenda n’est ajouté.</p><a href="'+e(planning?.returnTo||"/maquette-parcours/agenda")+'">Retour à Mon Agenda</a></aside>':planning?'<aside class="discussion-career" aria-label="Contexte du brouillon"><strong>Depuis '+e(planning.label)+'</strong><p>Aucun événement, nom, réponse d’évaluation ni résultat ajouté à ton message.</p><a href="'+e(planning.returnTo)+'">Retour : '+e(planning.label)+'</a></aside>':"";
   const notionLink=h?notionDialogue.handoffPanel(f):fixed?'<aside class="discussion-career"><strong>Discussion de notion · '+e(fixed.title)+'</strong><p><a href="'+e(notionDialogue.url(f.notionAnchor,f.notionMetier))+'">Revenir à la fiche et poursuivre</a></p></aside>':"";
   const samples='<details class="discussion-samples"><summary>Exemples et notion</summary><div class="discussion-starters">'+(fixed?"":suggestions)+'</div><label class="module-control discussion-option">Notion <select id="recette-notion">'+opt+'</select></label></details>';
-  return {body:notionLink+related+context+ui.thread(f,"recette-fil",!!sending&&f?.id===sending),
+  return {body:notionLink+related+context+ui.thread(f,"recette-fil",!!sending&&f?.id===sending)+exposeWebPanel(f),
    composer:blockedIA?'<aside class="discussion-career"><strong>Échanges IA non disponibles</strong><p>Vérifie le forfait de recette, le solde de ton périmètre et, pour un élève, l’accord parental. Les guides de notion restent disponibles sans IA.</p><a href="/maquette-parcours/parcours#notions">Ouvrir les notions</a></aside>':'<form class="module-form discussion-composer" id="recette-question-form" aria-describedby="discussion-scope"><label class="sr" for="recette-message">Ta question</label><textarea id="recette-message" maxlength="500" rows="2" required placeholder="Écris à Lia…">'+e(d.text)+'</textarea><div class="discussion-send"><div class="discussion-composer-tools"><button type="button" class="secondary discussion-agent-toggle" data-action="toggle-mention" aria-label="Choisir un agent" aria-expanded="'+mentionOpen+'">Choisir un agent</button>'+samples+'</div>'+ui.sendButton("Envoyer à Lia",busy)+'</div>'+selectedRecipient+mention+'</form>'};
  }
  function render({tail=false}={}){
@@ -1221,6 +1259,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
   if(!button||!name&&!tab)return;
   if(name==="lia-voix"){if(/^\d{1,2}$/.test(value))void liaVoice.click(ev,button,active()?.turns[Number(value)]);return;}
   snapshot();
+  if(name==="expose-web"){void outboundExposeWeb();return;}
   if(active()?.demoClaire&&["rename","remove","confirm-remove","draft-summary","starter","compose"].includes(name))return;
   if(tab&&tabs.has(tab)){view=tab;actionPending="";render();focus('[data-tab="'+tab+'"]');return;}
   if(name==="show-list"){listOpen=!listOpen;render();focus(listOpen?"#chat-search":'[data-action="show-list"]');return;}
@@ -1293,6 +1332,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
    const notion=legal.has(res.notion)?res.notion:d.notion;
    if(knownNotion(notion)){f.notion=notion;pair.notion=notion;f.related=[...new Set([...list(f.related),notion])];}
    const exposeGuide=res.type==="guide"&&res.skill==="oral-expose-v1"&&res.recetteLia?.appels===0;
+   if(exposeGuide&&res.scenarioWeb===firstExposeKey)f.scenarioWeb=firstExposeKey;
    pair.reponse=res.type==="lia"||exposeGuide?answer:"";
    if(answer)f.turns.push({type:"agent",author:res.type==="lia"?"Lia · Worker préprod":exposeGuide?"Lia · guide oral sans IA":res.type==="guide"?"Guide Mon Agenda · sans IA":"Message du Worker",text:answer,agent:res.type==="lia"?"lia":null,at:Date.now()});
    if(answer&&res.type==="lia"&&klLiaVoiceTicket.test(res.liaVoix||""))Object.defineProperty(f.turns.at(-1),"liaVoix",{value:res.liaVoix});
