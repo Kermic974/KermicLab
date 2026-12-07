@@ -8,24 +8,34 @@ import { clientCloudflare } from "./deploiement.mjs";
 import { releverBuildRecette } from "./relever-build-recette-s7-s10.mjs";
 
 const workerRecette = "kermiclab-recette-s7";
+const workerPreprodClaude = "kermiclab-lia-recette-claude";
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?![\s\S])/i;
 const issuerValide = /^https:\/\/[a-z0-9][a-z0-9-]*\.cloudflareaccess\.com(?![\s\S])/;
 const jetonAccessValide = /^(?:[\w-]+\.){2}[\w-]+(?![\s\S])/;
 const empreinte = octets => createHash("sha256").update(octets).digest("hex");
 
 async function observerDeploiement(cf, hote, message) {
-  const [domaines, { deployments }] = await Promise.all([
-    cf("GET", "/workers/domains?hostname=" + encodeURIComponent(hote)),
-    cf("GET", `/workers/scripts/${workerRecette}/deployments`)
-  ]);
-  const correspondances = domaines.filter(d => d.hostname === hote);
-  assert.ok(correspondances.length === 1 && correspondances[0].service === workerRecette,
-    "Le domaine doit désigner le Worker S7 dédié.");
+  const surSousDomaine = hote.endsWith(".workers.dev");
+  const worker = surSousDomaine ? workerPreprodClaude : workerRecette;
+  const racine = `/workers/scripts/${worker}`;
+  if (surSousDomaine) {
+    const [{ subdomain }, { enabled, previews_enabled: apercus }] = await Promise.all([
+      cf("GET", "/workers/subdomain"), cf("GET", racine + "/subdomain")
+    ]);
+    assert.ok(typeof subdomain === "string" && hote === `${worker}.${subdomain}.workers.dev` && enabled === true && apercus === false,
+      "L’hôte doit désigner le Worker de préproduction Claude, sans URL d’aperçu.");
+  } else {
+    const domaines = await cf("GET", "/workers/domains?hostname=" + encodeURIComponent(hote));
+    const correspondances = domaines.filter(d => d.hostname === hote);
+    assert.ok(correspondances.length === 1 && correspondances[0].service === workerRecette,
+      "Le domaine doit désigner le Worker S7 dédié.");
+  }
+  const { deployments } = await cf("GET", racine + "/deployments");
   const courant = deployments[0]; // L'API place en tête le déploiement qui sert le trafic.
   assert.ok(uuid.test(courant?.id) && courant.versions?.length === 1 && courant.versions[0].percentage === 100 &&
     uuid.test(courant.versions[0].version_id), "Un déploiement et une version à 100 % sont requis.");
   assert.ok(courant.annotations?.["workers/message"] === message, "Le déploiement actif ne référence pas le relevé local.");
-  return { worker: workerRecette, id: courant.id, version: courant.versions[0].version_id };
+  return { worker, id: courant.id, version: courant.versions[0].version_id };
 }
 
 function refusAccess(reponse, url, issuer) {

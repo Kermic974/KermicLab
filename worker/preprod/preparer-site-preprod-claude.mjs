@@ -8,12 +8,24 @@ import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "n
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { copieRecetteS7 } from "../src/desserte-recette-s7.js";
 
 const racine = fileURLToPath(new URL("../../", import.meta.url));
 const source = join(racine, "dist");
 const cible = fileURLToPath(new URL("./generated/site.js", import.meta.url));
 const origine = process.argv[2];
 if (!/^https:\/\/[a-z0-9.-]+$/.test(origine ?? "")) throw new Error("Usage : node worker/preprod/preparer-site-preprod-claude.mjs https://<hôte>");
+const config = JSON.parse(readFileSync(join(source, "config.json"), "utf8"));
+let recetteS7 = null;
+if (Object.hasOwn(config, "origineRecette")) {
+  const routes = config.routesRecetteS7;
+  if (config.origineRecette !== origine || config.apiUrl !== "" || config.mesureGoogle !== "" || config.testRolesTemporaire !== false ||
+      !routes || !Object.keys(routes).length || Array.isArray(routes)) throw new Error("Build S7 incompatible avec cette préproduction.");
+  for (const route of Object.keys(routes)) {
+    if (!copieRecetteS7(routes, new URL(origine + route))) throw new Error("Route S7 invalide : " + route);
+  }
+  recetteS7 = { origine, routes };
+}
 
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8",
   json: "application/json; charset=utf-8", svg: "image/svg+xml", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8",
@@ -36,8 +48,11 @@ for (const chemin of fichiers) {
   const ext = url.split(".").pop().toLowerCase();
   if (!TYPES[ext]) throw new Error("Type de fichier non prévu : " + url);
   let contenu = readFileSync(chemin);
-  if (url === "/config.json") contenu = Buffer.from(JSON.stringify({ ...JSON.parse(contenu), apiUrl: origine, mesureGoogle: "" }, null, 2) + "\n");
+  if (url === "/config.json" && !recetteS7) contenu = Buffer.from(JSON.stringify({ ...config, apiUrl: origine, mesureGoogle: "" }, null, 2) + "\n");
   site[url] = [TYPES[ext], gzipSync(contenu, { level: 9 }).toString("base64")];
+}
+for (const { id } of Object.values(recetteS7?.routes ?? {})) {
+  if (!Object.hasOwn(site, `/recette-s7/${id}/index.html`)) throw new Error("Copie S7 absente du build : " + id);
 }
 
 // _headers : règles « chemin » puis « Nom: valeur » ou « ! Nom » (retrait).
@@ -56,5 +71,6 @@ mkdirSync(new URL("./generated/", import.meta.url), { recursive: true });
 writeFileSync(cible, "// Généré par preparer-site-preprod-claude.mjs : ne pas modifier.\n" +
   "export const SITE = " + JSON.stringify(site) + ";\n" +
   "export const REGLES_ENTETES = " + JSON.stringify(regles) + ";\n" +
-  "export const REDIRECTIONS = " + JSON.stringify(redirections) + ";\n");
-console.log(JSON.stringify({ fichiers: Object.keys(site).length, octets: statSync(cible).size, apiUrl: origine }));
+  "export const REDIRECTIONS = " + JSON.stringify(redirections) + ";\n" +
+  "export const RECETTE_S7 = " + JSON.stringify(recetteS7) + ";\n");
+console.log(JSON.stringify({ fichiers: Object.keys(site).length, octets: statSync(cible).size, apiUrl: recetteS7 ? config.apiUrl : origine }));

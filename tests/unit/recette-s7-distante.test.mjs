@@ -8,10 +8,15 @@ const jetonAccess = "entete.payload.signature";
 const worker = "kermiclab-recette-s7";
 const id = "a0cb5774-8308-4be7-9e07-63e3a8b73fd1";
 const version = "9f7e50cd-5a6f-4231-8c48-3e99611fb54f";
-const releve = { recette: { origine, fiches: 2 }, messageDeploiement: "Recette S7 empreinte" };
+const workerClaude = "kermiclab-lia-recette-claude";
 
-function fixture() {
-  const domaines = [{ hostname: new URL(origine).hostname, service: worker }];
+function fixture(origineObservee = origine) {
+  const hote = new URL(origineObservee).hostname;
+  const sousDomaine = hote.endsWith(".workers.dev");
+  const nomWorker = sousDomaine ? workerClaude : worker;
+  const releve = { recette: { origine: origineObservee, fiches: 2 }, messageDeploiement: "Recette S7 empreinte" };
+  const domaines = [{ hostname: hote, service: nomWorker }];
+  const exposition = { enabled: true, previews_enabled: false };
   const deployments = [{ id, versions: [{ version_id: version, percentage: 100 }],
     annotations: { "workers/message": releve.messageDeploiement } }];
   const appelsCloudflare = [];
@@ -23,7 +28,7 @@ function fixture() {
     ["/recette-s7/systeme-solaire/", "recette-s7/systeme-solaire/index.html"]
   ]);
   const fichiers = new Map([...routes.values()].filter(Boolean).map(f => [f, `contenu de ${f}`]));
-  fichiers.set("config.json", JSON.stringify({ origineRecette: origine, apiUrl: "", routesRecetteS7: {
+  fichiers.set("config.json", JSON.stringify({ origineRecette: origineObservee, apiUrl: "", routesRecetteS7: {
     "/maquettes/fractions": { id: "fractions", version: "0.1.3" },
     "/labs/systeme-solaire/": { id: "systeme-solaire", version: "0.1.0" }
   } }));
@@ -32,8 +37,10 @@ function fixture() {
     cf: async (method, route) => {
       assert.equal(method, "GET");
       appelsCloudflare.push(route);
-      if (route === "/workers/domains?hostname=recette.example.invalid") return domaines;
-      assert.equal(route, `/workers/scripts/${worker}/deployments`);
+      if (!sousDomaine && route === `/workers/domains?hostname=${hote}`) return domaines;
+      if (sousDomaine && route === "/workers/subdomain") return { subdomain: "compte-qa" };
+      if (sousDomaine && route === `/workers/scripts/${nomWorker}/subdomain`) return exposition;
+      assert.equal(route, `/workers/scripts/${nomWorker}/deployments`);
       return { deployments };
     },
     lireAsset: async fichier => {
@@ -42,12 +49,12 @@ function fixture() {
     },
     fetch: async (adresse, { headers, redirect, signal }) => {
       const { origin, pathname, search } = new URL(adresse), route = pathname + search;
-      assert.equal(origin, origine);
+      assert.equal(origin, origineObservee);
       assert.equal(redirect, "manual");
       assert.ok(signal instanceof AbortSignal && routes.has(route));
       appelsSite.push({ route, avecSession: Boolean(headers.cookie) });
       if (!headers.cookie) return route === "/" ? new Response(null, {
-        status: 302, headers: { location: `${issuer}/cdn-cgi/access/login/recette.example.invalid?state=synthetique` }
+        status: 302, headers: { location: `${issuer}/cdn-cgi/access/login/${hote}?state=synthetique` }
       }) : new Response(null, { status: 403 });
       assert.equal(headers.cookie, `CF_Authorization=${jetonAccess}`);
       const renvoi = { "cache-control": "private, no-store" };
@@ -57,7 +64,7 @@ function fixture() {
       return new Response(fichiers.get(routes.get(route)) ?? JSON.stringify({ ok: true, maquettes: 2 }), { headers: renvoi });
     }
   };
-  return { options, domaines, deployments, appelsCloudflare, appelsSite, routes };
+  return { options, domaines, deployments, exposition, appelsCloudflare, appelsSite, routes };
 }
 
 test("recette distante : déploiement exact, refus hors session et empreintes des copies servies", async () => {
@@ -76,6 +83,20 @@ test("recette distante : déploiement exact, refus hors session et empreintes de
     assert.deepEqual(appelsSite.filter(a => a.route === route).map(a => a.avecSession), [false, true]);
   }
   assert.ok(!JSON.stringify(rapport).includes(jetonAccess));
+});
+
+test("recette distante : la préproduction Claude est résolue sur le sous-domaine du compte", async () => {
+  const hote = `https://${workerClaude}.compte-qa.workers.dev`;
+  const cible = fixture(hote);
+  const rapport = await verifierRecetteS7Distante(cible.options);
+  assert.deepEqual(rapport.deploiement, { worker: workerClaude, id, version });
+  const appels = ["/workers/subdomain", `/workers/scripts/${workerClaude}/subdomain`, `/workers/scripts/${workerClaude}/deployments`];
+  assert.deepEqual(cible.appelsCloudflare, [...appels, ...appels]);
+  const mauvaisCompte = fixture(`https://${workerClaude}.autre.workers.dev`);
+  await assert.rejects(verifierRecetteS7Distante(mauvaisCompte.options), /préproduction Claude/);
+  cible.exposition.previews_enabled = true;
+  await assert.rejects(verifierRecetteS7Distante(cible.options), /URL d’aperçu/);
+  assert.deepEqual(mauvaisCompte.appelsSite, []);
 });
 
 test("recette distante : aucune session envoyée si le domaine, la version ou le relevé divergent", async () => {

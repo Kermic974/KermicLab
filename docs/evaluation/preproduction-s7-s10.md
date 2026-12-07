@@ -1,17 +1,16 @@
 # Préproduction de la livraison S7 à S10
 
-Évaluation du 5 décembre 2026 pour la [PR unique suivie dans #427](https://github.com/Kermic974/KermicLab/issues/427). Relevé du dépôt à `main` `fe32052b` et lecture des réglages Cloudflare.
+Relevé après synchronisation avec `main` `c6e957dc`, qui introduit la [procédure de promotion existante](../chantiers/promotion-preprod-recette-production.md). La [PR unique #512](https://github.com/Kermic974/KermicLab/pull/512) utilise les environnements de cette chaîne.
 
 ## État vérifié
 
 | Surface | Constat | Conséquence pour la recette |
 | --- | --- | --- |
 | [CI/CD](../../.github/workflows/ci.yml) | La CI de PR teste et conserve le build. Le job de déploiement cible `main` et reconstruit avec son propre checkout du catalogue privé, applique les migrations D1, déploie Worker et Pages, puis lance le test de fumée. | Il faut une exécution privée pour le SHA de la PR. Le SHA du catalogue privé et les empreintes des fichiers réellement servis doivent figurer dans la preuve. |
-| Pages `kermiclab` | Branche `main` et déploiement de production identifié à `fe32052b` au relevé. Contexte `preview` sans D1 ni R2. Le build cible l'API principale par défaut. | L'aperçu couvre le rendu. La recette connectée exige une cible API de recette et des liaisons dédiées. |
-| Worker Lia de recette | Application Access privée et D1 séparé. La configuration distante expose actuellement `WEB_RESEARCH_INDEX`, malgré le relevé antérieur qui décrivait son retrait. | Écarter cette configuration comme base de qualification. Les premiers scénarios S7 à S10 utilisent des données fictives et des réponses contrôlées. |
-| Worker Agents de recette 03 | Application Access privée, D1 séparé et KV `ACTIFS`. Le [paquet de recette](../chantiers/agents-web-v2-recette-03.md) couvre Lia et Professeur sur Fractions et Pythagore. | Reprendre le principe de recette protégée et de compte fictif. Préparer une cible au périmètre du corpus complet. |
-| Retour arrière actuel | L'instantané Worker/Pages est facultatif. Le retour de version laisse les migrations D1 appliquées. Le test de fumée actuel vérifie surtout la disponibilité du site et de l'API. | Prouver la restauration du palier antérieur avec les données déjà écrites et les clients chargés. Préparer un instantané exploitable avant les activations. |
-| Refonte profils et droits | [#507](https://github.com/Kermic974/KermicLab/pull/507) est ouverte. Elle indique 63 tests locaux réussis pour sa référence et une recette connectée en attente. | Qualifier les droits de `main`. Rejouer les scénarios d'accès si la refonte est intégrée avant la qualification finale. |
+| Préproduction Dot | `kermiclab-lia-recette`, point de départ des campagnes. La référence #507 `fa738e25` était servie à 100 % au relevé du 7 décembre. | Consigner le SHA ou l'empreinte annoncés et les résultats de préproduction avant le rejeu en recette. |
+| Recette Claude et mode application | `kermiclab-lia-recette-claude` avec Access. La recette de référence et le mode `worker/preprod/` partagent le Worker. | Utiliser le mode application pour le rejeu lié au SHA de #512. Identifier la version servie avant et après le test. Réserver la bascule au créneau de QA. |
+| Production Pages et Worker | `main` publie `kermiclab` et `kermiclab-api`. Le retour de version laisse les migrations D1 appliquées. | Après qualification et revue, vérifier la version publiée et la restauration du palier antérieur avec les données déjà écrites. |
+| Refonte profils et droits | [#507](https://github.com/Kermic974/KermicLab/pull/507) suit sa propre campagne Famille/Enseignement. | Rejouer les scénarios de droits sur le candidat commun si la refonte accompagne la livraison. |
 
 Les liaisons D1 du Worker de production et des deux Workers de recette sont distinctes. Les réglages Cloudflare ont été lus sans lancer de recette connectée. Un environnement Wrangler dédié déclare ses propres bindings et variables. [Environnements Wrangler](https://developers.cloudflare.com/workers/wrangler/environments/)
 
@@ -19,47 +18,46 @@ Le build local explicite génère les sept pages pilotes du gabarit et le lab so
 
 ## Mises à niveau requises
 
-1. Préparer une cible privée avec Cloudflare Access et une origine unique pour le site et l'API. Servir le catalogue construit et les ressources associées. Partir d'un D1 dédié et de comptes fictifs. Lier un R2 de recette uniquement si les parcours retenus l'exigent. Vérifier l'accès autorisé et le refus hors session aux pages, ressources et API. Un aperçu Pages ne suffit pas à qualifier les écritures. [Aperçus Pages](https://developers.cloudflare.com/pages/configuration/preview-deployments/)
+1. Utiliser l'Access existant et l'origine du Worker Claude pour les copies S7. Vérifier l'accès autorisé et le refus hors session aux pages, ressources et API. Pour les paliers qui écrivent, qualifier les liaisons de recette existantes avec des comptes fictifs et des réponses contrôlées.
 2. Associer les résultats aux artefacts servis. Consigner le SHA de l'application, celui du catalogue privé s'il participe au build, la date de référence, les dépendances épinglées, les empreintes du site et du Worker et les identifiants de déploiement. Comparer deux builds à entrées égales.
 3. Qualifier la montée depuis l'état de référence et le retour arrière. Rejouer les migrations additives sur des données synthétiques au format antérieur. Vérifier l'historique, l'absence de doublons et la lecture par la version précédente. Le retour de version Cloudflare conserve les ressources liées. [Retour arrière Workers](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 4. Préparer les activations successives. Le workflow actuel déploie site et Worker ensemble. Vérifier chaque passage S7 → S8 → S9 → S10, le refus d'un saut et la restauration du dernier palier qualifié. Conserver les preuves d'activation avec le déploiement exact.
 
-## Worker de recette S7
+## Recette S7 sur le Worker Claude
 
-La configuration `worker/wrangler.recette-s7.toml` sert le site et le catalogue sur une origine dédiée. Chaque requête passe d'abord dans le Worker. Il vérifie que l'origine de la requête, la variable `RECETTE_ORIGINE` et l'origine inscrite par le build privé concordent. Les URL `workers.dev` et les URL de version sont désactivées. [Routage des assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) · [URL de version](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
+Le [mode application Claude](../../worker/wrangler.preprod-claude.toml) embarque dans le Worker le `dist` produit par le build. Avec l'option S7, le préparateur préserve `config.json` et fixe les routes de recette. Le routeur vérifie l'identité avec l'application Cloudflare Access existante et vérifie que la requête vise l'origine du build. [Cloudflare Access dans Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)
 
-Configurer une application Access auto-hébergée pour l'hôte de recette. Renseigner `RECETTE_ACCESS_ISSUER` avec l'origine exacte de l'équipe `https://<equipe>.cloudflareaccess.com` et `RECETTE_ACCESS_AUD` avec le tag de cette application. Le Worker valide le jeton signé de l'en-tête `Cf-Access-Jwt-Assertion`, son audience, son émetteur et sa période de validité avant d'accéder aux assets ou à l'application. Les erreurs de configuration, de signature ou de récupération des clés entraînent un refus d'accès. [Validation des JWT Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
-
-Le premier palier autorise les ressources statiques et les lectures du Worker existant pour la santé, le catalogue, les suggestions, le thème, le statut IA, les parcours et les maquettes. Le journal S7 reste en mémoire dans la page. La recette de ce palier se fait sans comptes applicatifs et sans liaisons D1, R2 ou IA. Les labos importés en D1 restent hors de ce périmètre. La configuration de l'application Access, le domaine dédié et la vérification avec une session autorisée et une session absente restent des étapes de qualification distante.
+Le premier palier autorise les ressources statiques et les lectures pour la santé, le catalogue, les suggestions, le thème, le statut IA, les parcours et les maquettes. La desserte S7 transmet seulement un environnement de lecture à ces routes. Le journal reste en mémoire dans la page. Les labos importés en D1 restent hors de ce périmètre. La qualification distante doit vérifier une session autorisée et une session absente.
 
 Le build privé inscrit les routes des sept maquettes françaises et du Système solaire dans sa configuration. Le Worker sert leurs copies S7 aux adresses d'ouverture habituelles, après validation d'Access. Elles conservent les ponts V0 utilisés par le tableau de bord. Les autres pages suivent leur desserte normale.
 
 L'option privée `--relecture-lot-mathematiques` ajoute Équations, Périmètre et aire CM et Pourcentages et évolutions C4 à ces routes. Le [relevé du lot](../experiences/releve-unites-gabarit.md#aperçus-pour-la-relecture) détaille les 14 liaisons proposées et les six exercices à laisser sans journal S7 pendant la relecture.
 
-Le contrôle local utilise `node --test tests/unit/worker-recette-s7.test.mjs` après le build. Les tests emploient des jetons et clés synthétiques. Le bundle et les assets ont aussi été chargés dans `workerd` avec un serveur de clés simulé. L'accueil, la CSS, le lab solaire et l'API de santé refusent l'accès sans jeton. Avec un jeton valide, le lab, la CSS et l'API de santé répondent et la route d'écriture du chat reste fermée.
+Les tests locaux de `worker-preprod-claude` simulent l'identité Access et vérifient les copies, le refus, la lecture seule et la desserte classique. Le harnais autonome `worker/wrangler.recette-s7.toml` reste disponible pour les exercices techniques locaux avec jetons synthétiques. La qualification du mode retenu se fait sur le Worker Claude, sur son déploiement exact.
 
 ## Relevé local des artefacts
 
 Utiliser deux fois les mêmes révisions propres et le même jour. Le relevé produit le SHA du checkout, celui du catalogue privé s'il est présent, les empreintes des verrous de dépendances, l'empreinte de l'arbre statique et celle du fichier Worker indiqué. Il vérifie l'origine, la date et les métadonnées des fiches de recette observées.
 
 ```sh
-export KERMICLAB_BLOG_JOUR=2026-12-06
-npm run build -- --recette-s7-s10=https://recette.example.invalid
-npx wrangler deploy --dry-run --config worker/wrangler.recette-s7.toml --outdir "$PWD/../worker-recette"
-node scripts/relever-build-recette-s7-s10.mjs --origine=https://recette.example.invalid --jour=2026-12-06 --worker=../worker-recette/recette-s7.js
+export KERMICLAB_BLOG_JOUR=2026-12-07
+npm run build -- --recette-s7-s10="$ORIGINE_RECETTE"
+node worker/preprod/preparer-site-preprod-claude.mjs "$ORIGINE_RECETTE"
+npx --no-install wrangler deploy --dry-run --config worker/wrangler.preprod-claude.toml --outdir "$PWD/../worker-recette"
+node scripts/relever-build-recette-s7-s10.mjs --origine="$ORIGINE_RECETTE" --jour="$KERMICLAB_BLOG_JOUR" --worker=../worker-recette/entree-preprod-claude.js
 ```
 
 Le relevé décrit les octets observés et la révision du checkout local. Le champ `messageDeploiement` contient une empreinte de ce relevé. Conserver le JSON, le lot d'assets et le bundle ensemble.
 
 ## Contrôle distant du déploiement S7
 
-Sur la cible privée dédiée, téléverser le bundle relevé avec `wrangler versions upload <bundle> --no-bundle --config worker/wrangler.recette-s7.toml` depuis le checkout contenant le `dist` relevé. Déployer l'identifiant de version obtenu à 100 % avec `wrangler versions deploy <version>@100% --message "$message" --config worker/wrangler.recette-s7.toml`, où `message` est le `messageDeploiement` du JSON. Consigner la sortie Wrangler avec le relevé pour tracer le bundle téléversé. [Commandes versions](https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions)
+Pendant le créneau de QA, relever d'abord la version active du Worker Claude. Téléverser le bundle relevé avec `wrangler versions upload <bundle> --no-bundle --config worker/wrangler.preprod-claude.toml`. Déployer l'identifiant de version obtenu à 100 % avec `wrangler versions deploy <version>@100% --message "$message" --config worker/wrangler.preprod-claude.toml`, où `message` est le `messageDeploiement` du JSON. Consigner les identifiants avant et après pour retrouver la version de référence à la fin de la campagne. [Commandes versions](https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions)
 
-Le contrôle suivant utilise un jeton API Cloudflare en lecture dans `CLOUDFLARE_API_TOKEN` et le JWT d'une session autorisée de l'application de recette dans `KERMICLAB_RECETTE_ACCESS_JWT`. Fournir ces valeurs par l'environnement du processus. Le vérificateur refait le relevé local et ne transmet la session qu'au domaine dédié. [Cookie de session Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/)
+Le contrôle suivant utilise un jeton API Cloudflare en lecture dans `CLOUDFLARE_API_TOKEN` et le JWT d'une session autorisée de l'application de recette dans `KERMICLAB_RECETTE_ACCESS_JWT`. Fournir ces valeurs par l'environnement du processus. Le vérificateur refait le relevé local et vérifie que le sous-domaine désigne le Worker Claude avant de lui transmettre la session. [Cookie de session Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/)
 
 ```sh
-node scripts/verifier-recette-s7-distante.mjs --origine=https://recette.example.invalid \
-  --jour=2026-12-06 --worker=../worker-recette/recette-s7.js \
+node scripts/verifier-recette-s7-distante.mjs --origine="$ORIGINE_RECETTE" \
+  --jour="$KERMICLAB_BLOG_JOUR" --worker=../worker-recette/entree-preprod-claude.js \
   --issuer=https://equipe-exemple.cloudflareaccess.com --compte="$CLOUDFLARE_ACCOUNT_ID"
 ```
 
