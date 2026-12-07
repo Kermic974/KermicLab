@@ -1,0 +1,41 @@
+.notion-dialogue{--talk-ink:#193452;--talk-paper:#f3f8ff;--talk-line:#ccddf1;margin:clamp(1.05rem,3.8vw,2.1rem) 0 .4rem;border:1px solid #c8d9eb;border-radius:22px;scroll-margin-top:8.5rem;background:#fff;overflow-wrap:anywhere;min-width:0}
+.notion-dialogue:empty{display:none}
+.notion-dialogue-head{display:flex;align-items:center;gap:clamp(.65rem,2vw,1.3rem);padding:clamp(.82rem,3vw,1.45rem);border-radius:21px 21px 0 0;background:linear-gradient(125deg,#183662,#315b90);color:#fff}
+.notion-dialogue-head img{width:clamp(44px,11vw,68px);height:auto;aspect-ratio:1;border-radius:22px;object-fit:contain;box-shadow:0 0 0 4px #ffffff31;flex:none}
+.notion-dialogue-head h2{color:#fff;margin:.12rem 0;font-size:clamp(1.15rem,3vw,1.73rem);line-height:1.28}
+.notion-dialogue-head p{margin:.13rem 0;color:#e5efff}
+.notion-kicker{font-size:.72rem;letter-spacing:.13em;font-weight:780}
+.notion-dialogue-body{padding:clamp(.55rem,1.8vw,.94rem);color:var(--talk-ink)}
+.notion-dialogue-mode{font-size:.84rem;margin:.13rem .2rem .55rem;color:#374f74}
+.notion-dialogue-feed{max-height:clamp(13rem,40vh,24rem);overflow:auto;overscroll-behavior:contain;display:grid;gap:.48rem;list-style:none;padding:.55rem;margin:0 0 .55rem;background:var(--talk-paper);border:1px solid #e0e9f4;border-radius:13px;scrollbar-width:thin}
+.notion-dialogue-feed li{display:flex;gap:.42rem;align-items:end}
+.notion-dialogue-feed li.you{justify-content:flex-end}
+.notion-dialogue-feed li img{width:29px;height:29px;flex:none;border-radius:10px}
+.notion-dialogue-feed li>div{max-width:min(88%,65ch);border-radius:13px 13px 13px 4px;padding:.47rem .62rem;background:#fff;border:1px solid #d5e0ed}
+.notion-dialogue-feed li.you>div{background:#dcecff;border-radius:13px 13px 4px 13px;border-color:#ccdff9}
+.notion-dialogue-feed li.error>div{background:#fff3e0;border-color:#efcfaa}
+.notion-dialogue-feed strong,.notion-dialogue-feed small{display:block;color:#425b7f;font-size:.78rem}
+.notion-dialogue-feed small{font-size:.68rem;text-align:right}
+.notion-dialogue-feed p{margin:.12rem 0;white-space:pre-wrap}
+.notion-dialogue-feed .notion-empty>div{border:0;background:transparent;max-width:none;padding:.3rem}
+.notion-dialogue-feed .notion-working>div{color:#4b6586;font-size:.83rem}
+.notion-starters,.notion-dialogue-links{display:flex;flex-wrap:wrap;gap:.34rem .5rem;align-items:center;margin:.45rem 0}
+.notion-starters[hidden],.notion-dialogue-links [hidden]{display:none}
+.notion-starters button,.notion-dialogue-links a{min-height:44px;font-size:.83rem}
+.notion-composer{width:100%;display:flex;align-items:flex-end;gap:.44rem;padding:.38rem;background:#f6f9ff;border:1px solid #dae7f8;border-radius:13px}
+.notion-composer textarea{color:var(--talk-ink);min-width:0;width:100%;flex:1;min-height:44px;max-height:130px;font:inherit;line-height:1.4;padding:.43rem;border:1px solid #98afd0;border-radius:9px;resize:vertical;background:#fff}
+.notion-composer button{flex:none;padding:.49rem .66rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.32rem}
+.notion-composer button svg{width:1rem;height:1rem;flex:none}
+.notion-composer button:disabled{opacity:.57;cursor:not-allowed}
+.notion-dialogue :is(a,textarea,button,ul):focus-visible{outline:2px solid #2157bb;outline-offset:3px}
+#notion-dialogue-status:empty{display:none}
+.notion-dialogue-links p{margin:0;color:#47607f}
+@media(max-width:480px){.notion-dialogue,.notion-dialogue-head{border-radius:15px 15px 0 0}.notion-dialogue{border-radius:15px;scroll-margin-top:10rem}.notion-composer{flex-wrap:wrap}.notion-composer button{margin-left:auto}.notion-composer textarea{flex:1 1 100%}}
+.notion-dialogue-head{position:static;z-index:auto;backdrop-filter:none;border-bottom:0}
+@media(max-width:700px){body[data-view=parcours]:has([data-route-reader=true])>header{position:relative}.notion-dialogue{scroll-margin-top:1rem}}
+.notion-choices{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:.45rem;padding:.45rem;background:#edf5fd;border-radius:10px}
+.notion-dialogue-links:not(:empty){align-items:stretch;padding:.65rem;background:#f4f8ff;border:1px solid #d5e0ed;border-radius:12px}
+.notion-dialogue-links p{flex:0 0 100%}
+.notion-dialogue-links button{min-height:44px;font-size:.83rem;text-align:left;overflow-wrap:anywhere;white-space:normal}
+#notion-dialogue-status:not(:empty){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#notion-dialogue-status.notion-feedback-error:not(:empty){position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;color:#813713}

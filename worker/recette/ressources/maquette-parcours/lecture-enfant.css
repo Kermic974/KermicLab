@@ -1,0 +1,9 @@
+html[data-child-text="agrandi"]{font-size:112.5%}
+html[data-child-text="tres-grand"]{font-size:125%}
+html:is([data-child-text="agrandi"],[data-child-text="tres-grand"]) :is(main,header,nav,footer) :is(p,li,label,button,input,select,textarea,summary){font-size:max(1em,1rem)}
+html[data-child-contrast="true"]{color-scheme:light}
+html[data-child-contrast="true"] :is(body,main,header,footer,.card,[class*="-card"],[class*="-panel"],input,select,textarea,button,[role="button"],.primary,.secondary){color:#111827!important;background-color:#fff!important;background-image:none!important;border-color:#263244!important}
+html[data-child-contrast="true"] :is(h1,h2,h3,h4,p,small,label,summary){color:inherit!important}
+html[data-child-contrast="true"] a:not(:has(svg)){color:#123d82!important;text-decoration:underline}
+html[data-child-contrast="true"] :focus-visible{outline:3px solid #134fa0!important;outline-offset:3px}
+html[data-child-motion="true"],html[data-child-motion="true"] *,html[data-child-motion="true"] *::before,html[data-child-motion="true"] *::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important;animation-iteration-count:1!important}

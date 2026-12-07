@@ -1,0 +1,5 @@
+.experience-jouable iframe{display:block;width:100%;height:44rem;min-height:70vh;border:1px solid var(--line);border-radius:11px;background:#fff}
+.experience-jouable iframe[data-jeu="cercle"]{height:51rem}
+.experience-jouable .actions{margin-top:1rem}
+.experience-jouable [hidden]{display:none}
+@media(max-width:620px){.experience-jouable{padding:.75rem}.experience-jouable iframe{height:75vh;min-height:29rem}.experience-jouable iframe[data-jeu="cercle"]{height:80vh}}
