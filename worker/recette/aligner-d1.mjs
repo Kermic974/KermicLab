@@ -22,16 +22,37 @@ const systeme = (t = "") => `${t}name NOT LIKE 'sqlite_%' AND ${t}name NOT LIKE 
 /** Littéral SQL d'une valeur lue dans D1. */
 export const litteral = (v) => v === null || v === undefined ? "NULL" : typeof v === "number" ? (Number.isFinite(v) ? String(v) : "NULL") : "'" + String(v).replaceAll("'", "''") + "'";
 
-/** Découpe un fichier de migration en instructions, sans couper le corps BEGIN … END d'un déclencheur. */
+// Commentaires, littéraux et identifiants entre guillemets, reconnus de gauche à droite : un « -- » dans un littéral
+// n'ouvre pas de commentaire, une apostrophe dans un commentaire n'ouvre pas de littéral.
+const JETONS = /--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]/g;
+
+/** Découpe un fichier de migration en instructions. Les commentaires sont retirés. Un point-virgule ou un mot clé écrit
+ *  dans un littéral ne compte pas. Le corps BEGIN … END d'un déclencheur reste entier, CASE … END compris ; BEGIN
+ *  TRANSACTION n'ouvre pas de corps. */
 export function instructions(texte) {
+  const blanc = (m) => " ".repeat(m.length);
+  const sansCommentaires = texte.replace(JETONS, (m) => (m.startsWith("--") || m.startsWith("/*") ? blanc(m) : m));
+  const squelette = texte.replace(JETONS, blanc); // mêmes positions, littéraux masqués
+  const motSuivant = /\s*(\w*)/y;
   const sortie = [];
-  let courant = "", profondeur = 0;
-  for (const morceau of texte.replace(/--[^\n]*/g, "").split(";")) {
-    courant += (courant ? ";" : "") + morceau;
-    profondeur += (morceau.match(/\bBEGIN\b/gi) || []).length - (morceau.match(/\bEND\b/gi) || []).length;
-    if (profondeur <= 0) { if (courant.trim()) sortie.push(courant.trim()); courant = ""; profondeur = 0; }
+  let debut = 0, profondeur = 0;
+  const couper = (fin) => { const instr = sansCommentaires.slice(debut, fin).trim(); if (instr) sortie.push(instr); };
+  for (const m of squelette.matchAll(/;|\b(BEGIN|CASE|END)\b/gi)) {
+    if (m[0] === ";") {
+      if (profondeur > 0) continue;
+      couper(m.index);
+      debut = m.index + 1;
+      profondeur = 0;
+      continue;
+    }
+    const mot = m[1].toUpperCase();
+    motSuivant.lastIndex = m.index + m[0].length;
+    const suite = motSuivant.exec(squelette)[1].toUpperCase();
+    if (mot === "BEGIN" && /^(|TRANSACTION|DEFERRED|IMMEDIATE|EXCLUSIVE)$/.test(suite)) continue;
+    if (mot === "END" && suite === "TRANSACTION") continue;
+    profondeur += mot === "END" ? -1 : 1;
   }
-  if (courant.trim()) sortie.push(courant.trim());
+  couper(squelette.length);
   return sortie;
 }
 
@@ -44,6 +65,26 @@ export function rejeu(instr, colonnes) {
   if ((m = instr.match(/^ALTER\s+TABLE\s+"?(\w+)"?\s+ADD\s+COLUMN\s+"?(\w+)"?/i)))
     return colonnes.has(`${m[1]}.${m[2]}`) ? { action: "deja" } : { action: "executer", sql: instr, colonne: `${m[1]}.${m[2]}` };
   return { action: "ignorer" };
+}
+
+/** Rejoue dans l'ordre les migrations du dépôt. Une migration qui ne se rejoue pas en entier arrête le rejeu avant sa
+ *  première instruction : ni elle ni les suivantes ne sont entamées. « migrations apply » les reprend alors telles
+ *  quelles, sans tomber sur une table ou une colonne déjà créée par un rejeu partiel. */
+export async function rejouerMigrations(fichiers, { lireFichier, executer, lireColonnes }) {
+  let colonnes = await lireColonnes();
+  const inscrites = [], nonInscrites = [];
+  for (const f of fichiers) {
+    const liste = instructions(lireFichier(f));
+    if (nonInscrites.length || liste.some((instr) => rejeu(instr, colonnes).action === "ignorer")) { nonInscrites.push(f); continue; }
+    for (const instr of liste) {
+      const r = rejeu(instr, colonnes);
+      if (r.action === "deja") continue;
+      await executer(r.sql + ";");
+      if (r.table || r.colonne) colonnes = await lireColonnes();
+    }
+    inscrites.push(f);
+  }
+  return { inscrites, nonInscrites };
 }
 
 export const TAILLE_LOT = 90000;
@@ -154,22 +195,15 @@ export async function aligner({ jeton, compte, appliquer = false, appel } = {}) 
   // Migrations du dépôt seulement (worker/migrations), envoyées à la seule D1 de recette (CIBLE) : la production est refusée.
   const migrations = readdirSync(dossier).filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f)).sort();
   const lireColonnes = async () => new Set((await requete(CIBLE.id, `SELECT m.name t, p.name c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND ${systeme("m.")}`)).map((x) => `${x.t}.${x.c}`));
-  let colonnes = await lireColonnes();
-  const inscrites = [], nonInscrites = [];
-  for (const f of migrations) {
-    let complete = true;
-    for (const instr of instructions(readFileSync(new URL(f, dossier), "utf8"))) {
-      const r = rejeu(instr, colonnes);
-      if (r.action === "ignorer") { complete = false; continue; }
-      if (r.action === "deja") continue;
-      await requete(CIBLE.id, r.sql + ";");
-      if (r.table || r.colonne) colonnes = await lireColonnes();
-    }
-    (complete ? inscrites : nonInscrites).push(f);
-  }
-  // Seules les migrations entièrement rejouées sont inscrites : « migrations apply » reprendra les autres.
-  await requete(CIBLE.id, "CREATE TABLE IF NOT EXISTS d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);" +
-    (inscrites.length ? `\nINSERT OR IGNORE INTO d1_migrations(name) VALUES ${inscrites.map((f) => `('${f}')`).join(",")};` : ""));
+  const { inscrites, nonInscrites } = await rejouerMigrations(migrations, {
+    lireFichier: (f) => readFileSync(new URL(f, dossier), "utf8"),
+    executer: (sql) => requete(CIBLE.id, sql),
+    lireColonnes,
+  });
+  // Le suivi d1_migrations, qui survit à la recréation des tables, est réécrit : il liste exactement les migrations
+  // rejouées, et « migrations apply » reprendra à la première qui ne l'est pas.
+  await requete(CIBLE.id, "CREATE TABLE IF NOT EXISTS d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);\nDELETE FROM d1_migrations;" +
+    (inscrites.length ? `\nINSERT INTO d1_migrations(name) VALUES ${inscrites.map((f) => `('${f}')`).join(",")};` : ""));
   const apres = compter((await lire(requete, CIBLE.id)).lignes);
   const restants = Object.keys(avant.source).filter((t) => !EXCLUES.test(t) && avant.source[t] !== apres[t]);
   return { ecarts, avant, apres, restants, migrations: inscrites.length, migrationsNonInscrites: nonInscrites };

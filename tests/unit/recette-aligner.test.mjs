@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TAILLE_LOT, instructions, lire, lots, plan, rejeu, structure } from "../../worker/recette/aligner-d1.mjs";
+import { TAILLE_LOT, instructions, lire, lots, plan, rejeu, rejouerMigrations, structure } from "../../worker/recette/aligner-d1.mjs";
 
 // Alignement de la D1 de recette (worker/recette/README.md) : lots sous la limite de taille de D1.
 test("les instructions sont regroupées en lots sous la limite, une ligne trop longue part seule en requête paramétrée", () => {
@@ -36,6 +36,25 @@ test("le rejeu des migrations garde les déclencheurs entiers et rend les créat
   assert.equal(rejeu(instr[3], new Set(["t.c"])).action, "deja");
   assert.equal(rejeu(instr[3], new Set()).colonne, "t.c");
   assert.equal(rejeu(instr[4], new Set()).action, "ignorer", "une instruction de données n'est pas rejouée : la migration reste non inscrite");
+});
+
+test("le découpage ne se laisse tromper ni par CASE … END, ni par un littéral, ni par un commentaire, ni par une transaction", () => {
+  const declencheur = "CREATE TRIGGER g AFTER UPDATE ON t BEGIN UPDATE u SET v = CASE WHEN new.a THEN 1 ELSE 0 END; DELETE FROM w; END";
+  assert.deepEqual(instructions(declencheur + ";\nUPDATE t SET a = CASE b WHEN 1 THEN 'x' END;"), [declencheur, "UPDATE t SET a = CASE b WHEN 1 THEN 'x' END"]);
+  assert.deepEqual(instructions("INSERT INTO t VALUES ('a; end -- b', \"case\");\n/* bloc ; END */ DELETE FROM t;"), ["INSERT INTO t VALUES ('a; end -- b', \"case\")", "DELETE FROM t"]);
+  assert.deepEqual(instructions("BEGIN TRANSACTION;\nCREATE TABLE t (id INTEGER);\nCOMMIT;"), ["BEGIN TRANSACTION", "CREATE TABLE t (id INTEGER)", "COMMIT"]);
+});
+
+test("le rejeu s'arrête avant une migration qui ne se rejoue pas en entier : ni elle ni les suivantes ne sont entamées", async () => {
+  const fichiers = {
+    "0001_a.sql": "CREATE TABLE a (id INTEGER);",
+    "0002_b.sql": "CREATE TABLE b (id INTEGER);\nUPDATE a SET id = 1;",
+    "0003_c.sql": "ALTER TABLE a ADD COLUMN c TEXT;",
+  };
+  const executees = [];
+  const r = await rejouerMigrations(Object.keys(fichiers), { lireFichier: (f) => fichiers[f], executer: async (sql) => executees.push(sql), lireColonnes: async () => new Set() });
+  assert.deepEqual(r, { inscrites: ["0001_a.sql"], nonInscrites: ["0002_b.sql", "0003_c.sql"] });
+  assert.deepEqual(executees, ["CREATE TABLE IF NOT EXISTS a (id INTEGER);"], "aucune instruction de 0002 ni de 0003");
 });
 
 test("la copie lit chaque table dans un ordre stable entre les pages", async () => {
