@@ -12,4 +12,10 @@ regexes = [
   # Clé de persona fictive de la recette (worker/recette/recette.js, comparaison key==="…") : identifiant de compte de
   # démonstration, pas un secret. La règle generic-api-key la signale à chaque import de la recette.
   '''parent-foyer-generique-[0-9]+''',
+  # Identifiant du scénario d'exposé de la recette (worker/recette/ressources/maquette-parcours/discussions-module.js,
+  # firstExposeKey="…") : nom de scénario fictif, pas un secret.
+  '''svt-pollinisateurs-reunion-3eb''',
+  # Clé d'idempotence fixe du service Stripe de la recette (worker/recette/stripe/service.mjs, en-tête idempotency-key) :
+  # étiquette de requête de rapprochement, pas un secret.
+  '''kl-reconciliation-[0-9]{8}-[a-z-]+-v[0-9]+''',
 ]
