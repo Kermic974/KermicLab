@@ -22,8 +22,11 @@ const systeme = (t = "") => `${t}name NOT LIKE 'sqlite_%' AND ${t}name NOT LIKE 
 /** Littéral SQL d'une valeur lue dans D1. */
 export const litteral = (v) => v === null || v === undefined ? "NULL" : typeof v === "number" ? (Number.isFinite(v) ? String(v) : "NULL") : "'" + String(v).replaceAll("'", "''") + "'";
 
-/** Instructions qui recréent la cible à partir des objets et des lignes de la source. */
-export function plan(objets, lignes) {
+export const TAILLE_LOT = 90000;
+
+/** Instructions qui recréent la cible à partir des objets et des lignes de la source. Avec parametres, une ligne dont
+ *  l'instruction dépasserait TAILLE_LOT devient { sql, params } (requête paramétrée, envoyée seule). */
+export function plan(objets, lignes, { parametres = false } = {}) {
   const tables = objets.filter((o) => o.type === "table");
   const instructions = [];
   for (const t of tables) instructions.push(t.sql + ";");
@@ -31,18 +34,34 @@ export function plan(objets, lignes) {
     if (EXCLUES.test(t.name)) continue;
     for (const ligne of lignes[t.name] || []) {
       const colonnes = Object.keys(ligne);
-      instructions.push(`INSERT INTO "${t.name}" (${colonnes.map((c) => `"${c}"`).join(",")}) VALUES (${colonnes.map((c) => litteral(ligne[c])).join(",")});`);
+      const tete = `INSERT INTO "${t.name}" (${colonnes.map((c) => `"${c}"`).join(",")})`;
+      const texte = `${tete} VALUES (${colonnes.map((c) => litteral(ligne[c])).join(",")});`;
+      if (parametres && texte.length > TAILLE_LOT) instructions.push({ sql: `${tete} VALUES (${colonnes.map(() => "?").join(",")})`, params: colonnes.map((c) => ligne[c] ?? null) });
+      else instructions.push(texte);
     }
   }
   for (const o of objets.filter((x) => x.type !== "table")) instructions.push(o.sql + ";");
   return instructions;
 }
 
+/** Regroupe les instructions en lots de TAILLE_LOT caractères au plus ; une requête paramétrée forme un lot à elle seule. */
+export function lots(instructions, taille = TAILLE_LOT) {
+  const sortie = [];
+  let courant = [], longueur = 0;
+  for (const i of instructions) {
+    if (typeof i !== "string") { if (courant.length) sortie.push(courant); sortie.push(i); courant = []; longueur = 0; continue; }
+    if (courant.length && longueur + i.length + 1 > taille) { sortie.push(courant); courant = []; longueur = 0; }
+    courant.push(i); longueur += i.length + 1;
+  }
+  if (courant.length) sortie.push(courant);
+  return sortie;
+}
+
 function clientD1({ jeton, compte, appel = fetch }) {
-  return async (base, sql) => {
+  return async (base, sql, params) => {
     if (INTERDITES.has(base)) throw new Error("Base de production refusée.");
     const r = await appel(`https://api.cloudflare.com/client/v4/accounts/${compte}/d1/database/${base}/query`, {
-      method: "POST", headers: { authorization: `Bearer ${jeton}`, "content-type": "application/json" }, body: JSON.stringify({ sql }),
+      method: "POST", headers: { authorization: `Bearer ${jeton}`, "content-type": "application/json" }, body: JSON.stringify(params ? { sql, params } : { sql }),
     });
     const d = await r.json();
     if (!d.success) throw new Error(`D1 ${r.status} : ${JSON.stringify(d.errors).slice(0, 300)}`);
@@ -91,8 +110,12 @@ export async function aligner({ jeton, compte, appliquer = false, appel } = {}) 
 
   const suppression = [...cible.objets].reverse().filter((o) => o.type === "table" || o.type === "view").map((o) => `DROP ${o.type === "view" ? "VIEW" : "TABLE"} IF EXISTS "${o.name}";`);
   await requete(CIBLE.id, "PRAGMA defer_foreign_keys = on;\n" + suppression.join("\n"));
-  const instructions = plan(source.objets, source.lignes);
-  for (let i = 0; i < instructions.length; i += 80) await requete(CIBLE.id, "PRAGMA defer_foreign_keys = on;\n" + instructions.slice(i, i + 80).join("\n"));
+  // Lots limités en taille : D1 refuse une requête de plus de 100 Ko (SQLITE_TOOBIG). Une ligne trop longue part seule,
+  // en requête paramétrée.
+  for (const lot of lots(plan(source.objets, source.lignes, { parametres: true }))) {
+    if (lot.params) await requete(CIBLE.id, lot.sql, lot.params);
+    else await requete(CIBLE.id, "PRAGMA defer_foreign_keys = on;\n" + lot.join("\n"));
+  }
 
   // Migrations du dépôt absentes de la préproduction, puis suivi d1_migrations.
   const dossier = new URL("../migrations/", import.meta.url);
