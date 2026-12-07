@@ -553,7 +553,7 @@ function createRichAgenda(get,{persist=()=>{save();return true;},connected=false
   const weekLegend=weekly()?" · Semaine "+(weekIndex+1)+" sur "+weeks.length:"";
   const toolbar='<div class="ag-planning-controls"><div class="ag-planning-tabs">'+tabs("Vues de l’agenda",views,view).replaceAll("data-tab=", "data-ag-view=")+
    '<div class="ag-date-tools">'+btn("ag-today","Aujourd’hui")+
-   '<label class="module-control">Aller à une date <input id="ag-reference" type="date" value="'+anchor+'"></label></div></div>'+
+   '<label class="module-control">Aller à une date <input id="ag-reference" type="date" value="'+esc(anchor)+'"></label></div></div>'+
    '<div class="ag-period"><div class="ag-period-caption"><p class="ag-overline">'+(view==="liste"?"LISTE PAR SEMAINE":"VUE "+esc(views[view].toLocaleUpperCase("fr")))+'</p>'+
    '<p class="ag-period-date" id="ag-period-label" tabindex="-1">'+esc(label())+'</p><p class="ag-period-meta">'+esc(numLabel(shown.length,"événement","événements")+weekLegend)+'</p></div>'+
    '<div class="ag-period-controls" role="group" aria-label="Changer de période">'+periodButton("ag-prev",prevText,"‹","",weekly()&&weekIndex===0)+
