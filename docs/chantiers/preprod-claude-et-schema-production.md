@@ -136,6 +136,8 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 
 ## 5. Décisions attendues du propriétaire
 
+Les décisions qui bloquent les premières migrations (0019 à 0022 et le lot B) sont détaillées, avec une option recommandée, dans la [fiche de décisions](decisions-mise-en-production-refonte.md). Le chemin d'un correctif, de la préproduction à la recette puis à la production, suit la [procédure de promotion](promotion-preprod-recette-production.md).
+
 - [ ] Stockage des échanges pédagogiques entre parent et professeur (texte en D1 interdit aujourd'hui).
 - [ ] Unité, période et remise à zéro des quotas d'offres (S02), avant la migration 0019.
 - [ ] Version du consentement du second parent, avant la migration 0020.
