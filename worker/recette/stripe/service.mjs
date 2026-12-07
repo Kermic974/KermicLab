@@ -39,7 +39,7 @@ export async function stripeStatus(request,env,http=fetch){
    return json({etat:"connecte",prixConformes:total,prixAttendus:expected.size,famille,tax:tax?.livemode===false&&["active","pending"].includes(tax.status)?tax.status:null});
  }catch(e){return json({etat:["cle-rejetee","droits-insuffisants","stripe-indisponible"].includes(e?.message)?e.message:"stripe-indisponible",phase,technique:["delai-stripe","appel-non-lie","erreur-reseau"].includes(e?.message)?e.message:null,httpCode:Number.isSafeInteger(e?.httpCode)?e.httpCode:0});}
 }
-export default {fetch(request,env){const fetchStripe=(...p)=>globalThis.fetch(...p); const path=new URL(request.url).pathname; if(path==="/card-trial-cancel")return klTrialCancel(request,env,fetchStripe); if(path==="/account-subscriptions")return klBillingReadSubs(request,env,fetchStripe); if(path==="/finance-summary")return klStripeFinanceRead(request,env,fetchStripe); if(path==="/card-trial-stock")return klCardStock(request,env,fetchStripe); if(path==="/card-trial")return klCardTrial(request,env,fetchStripe); if(path==="/coupon-order")return stripeCouponOrder(request,env,fetchStripe); return path==="/teacher-trial"?stripeTeacherTrial(request,env,fetchStripe):path==="/coupon"?stripeCoupon(request,env,fetchStripe):stripeStatus(request,env,fetchStripe);}};
+export default {fetch(request,env){const fetchStripe=(...p)=>globalThis.fetch(...p); const path=new URL(request.url).pathname; if(path==="/card-trial-cancel")return klTrialCancel(request,env,fetchStripe); if(path==="/account-subscriptions")return klBillingReadSubs(request,env,fetchStripe); if(path==="/reconciliation-stock"||path==="/reconciliation-pollenrive")return klReconStripe(request,env,fetchStripe); if(path==="/finance-summary")return klStripeFinanceRead(request,env,fetchStripe); if(path==="/card-trial-stock")return klCardStock(request,env,fetchStripe); if(path==="/card-trial")return klCardTrial(request,env,fetchStripe); if(path==="/coupon-order")return stripeCouponOrder(request,env,fetchStripe); return path==="/teacher-trial"?stripeTeacherTrial(request,env,fetchStripe):path==="/coupon"?stripeCoupon(request,env,fetchStripe):stripeStatus(request,env,fetchStripe);}};
 
 const klCpnAllowedWorkers=new Set(["solo-base","solo-ia","parent","enseignant","parent-prof"]);
 export async function stripeCoupon(request,env,http=fetch){
@@ -370,4 +370,48 @@ async function klBillingReadSubs(req,env,http=fetch){
   const out=await Promise.all(data.refs.map(async ref=>{const r=await get("/v1/subscriptions/"+ref);if(r.id!==ref||r.livemode!==false||!states.has(r.status))throw Error();return {ref,etat:r.status,fin:Number.isSafeInteger(r.trial_end)?r.trial_end:null};}));
   return json({subscriptions:out});
  }catch{return json({etat:"indisponible"},503);}
+}
+
+async function klReconStripe(req,env,http=fetch){
+ const url=new URL(req.url), out=(x,status=200)=>Response.json(x,{status,headers:{"cache-control":"no-store"}});
+ if(url.origin!=="https://stripe-recette.internal"||url.search||!["GET /reconciliation-stock","POST /reconciliation-pollenrive"].includes(req.method+" "+url.pathname))return out({},404);
+ const write=req.method==="POST", key=write?env.STRIPE_TEACHER_TEST_KEY:env.STRIPE_READ_TEST_KEY;
+ if(!/^rk_test_[A-Za-z0-9]+$/.test(key||""))return out({error:"clé sandbox indisponible"},503);
+ let phase="compte";
+ const request=async (path,form)=>{
+  const response=await http("https://api.stripe.com"+path,{method:form?"POST":"GET",redirect:"manual",headers:{authorization:"Bearer "+key,"Stripe-Version":"2025-03-31.basil",...(form?{"content-type":"application/x-www-form-urlencoded","idempotency-key":"kl-reconciliation-20261207-pollenrive-year-v1"}:{})},body:form?new URLSearchParams(form):undefined,signal:AbortSignal.timeout(6000)});
+  if(!response.ok)throw Object.assign(Error("Stripe"),{status:response.status});
+  return response.json();
+ };
+ const knownAccount="__STRIPE_COMPTE_RECETTE__", family="__STRIPE_ABONNEMENT_FAMILLE__";
+ const slim=s=>{
+  if(s.livemode!==false||!/^sub_[A-Za-z0-9]+$/.test(s.id)||s.items?.has_more!==false||!Array.isArray(s.items.data))throw Error("Objet Stripe non conforme");
+  return {ref:s.id,status:s.status,end:s.trial_end,bag:s.items.data.map(({price:p,quantity})=>({k:p?.lookup_key,i:p?.recurring?.interval,n:p?.unit_amount,q:quantity,c:p?.currency})),tag:s.metadata?.kermiclab_recette||null};
+ };
+ try{
+  if((await request("/v1/account")).id!==knownAccount)return out({error:"mauvais compte"},409);
+  if(!write){
+   phase="inventaire";const a=await request("/v1/subscriptions?status=all&limit=100");
+   if(a.has_more!==false||!Array.isArray(a.data))throw Error("Inventaire incomplet");
+   return out({all:a.data.map(slim)});
+  }
+  if(await req.text()!=="aligner-essai-existant")return out({},400);
+  const path="/v1/subscriptions/"+family, get=()=>request(path+"?expand%5B%5D=latest_invoice");
+  const check=(s,k)=>{
+   const a=slim(s); const isYear=k==="year";
+   return s.id===family&&s.status==="trialing"&&s.collection_method==="charge_automatically"&&!s.default_payment_method&&!s.default_source&&!s.schedule&&!s.pending_update&&!s.cancel_at_period_end&&s.trial_end-Math.floor(Date.now()/1000)>3600&&s.trial_settings?.end_behavior?.missing_payment_method==="cancel"
+    &&a.bag.length===1&&a.bag[0].k==="kermiclab-parent-"+k&&a.bag[0].i===k&&a.bag[0].n===(isYear?7990:799)&&a.bag[0].q===1&&a.bag[0].c==="eur"&&s.latest_invoice?.livemode===false&&s.latest_invoice?.amount_due===0&&s.latest_invoice?.amount_paid===0;
+  };
+  phase="essai actuel";const before=await get();
+  if(check(before,"year"))return out({ok:true,status:"déjà rapproché",end:before.trial_end});
+  if(!check(before,"month"))return out({error:"essai initial différent"},409);
+  phase="tarif annuel";const prices=await request("/v1/prices?active=true&limit=2&lookup_keys%5B%5D=kermiclab-parent-year"),p=prices.data?.[0];
+  if(prices.has_more!==false||prices.data?.length!==1||p.livemode!==false||p.active!==true||p.product!==before.items.data[0].price.product||p.unit_amount!==7990||p.currency!=="eur"||p.recurring?.interval!=="year"||p.recurring?.interval_count!==1)return out({error:"tarif annuel non conforme"},409);
+  const item=before.items.data[0].id;
+  if(!/^si_[A-Za-z0-9]+$/.test(item)||!/^price_[A-Za-z0-9]+$/.test(p.id))return out({error:"référence inattendue"},409);
+  phase="mise à jour de l’essai";await request(path,{"items[0][id]":item,"items[0][price]":p.id,"items[0][quantity]":"1",trial_end:String(before.trial_end),proration_behavior:"none",payment_behavior:"error_if_incomplete"});
+  phase="relecture Stripe";const after=await get();
+  if(!check(after,"year")||after.trial_end!==before.trial_end||after.customer!==before.customer||after.items.data[0].id!==item)return out({error:"reçu post-mutation non conforme"},409);
+  return out({ok:true,status:"annuel, essai conservé, 0 €",end:after.trial_end});
+ }catch(e){return out({error:phase,http:e.status||0},503);}
 }
