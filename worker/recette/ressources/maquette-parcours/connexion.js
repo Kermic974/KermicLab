@@ -1,7 +1,18 @@
 async function mountTuteursRecette(out,request,{role,beside=false}={}){
  if(!out||!["parent","eleve"].includes(role))return;
  const root=document.createElement("section");root.className="card ft-ia";root.id="famille-professeurs-ia";root.setAttribute("aria-labelledby","ft-ia-title");
- document.getElementById(root.id)?.remove();if(beside)out.before(root);else out.append(root);
+ const oldRoot=document.getElementById(root.id);
+ const onDiscussion=beside&&location.pathname.replace(/\/$/,"")==="/maquette-parcours/discuter";
+ if(onDiscussion){
+  document.getElementById("discuter-tuteurs-details")?.remove();oldRoot?.remove();
+  const fold=document.createElement("details");fold.id="discuter-tuteurs-details";fold.className="card ft-ia";
+  const caption=document.createElement("summary");caption.textContent=role==="parent"?"Gérer les professeurs IA de mes enfants":"Gérer mes professeurs IA";
+  root.classList.remove("card","ft-ia");
+  fold.append(caption,root);
+  fold.open=location.hash==="#famille-professeurs-ia"||location.hash==="#discuter-tuteurs-details";
+  const main=out.closest("main")||out.parentElement;
+  if(main)main.append(fold);else out.after(fold);
+ }else{oldRoot?.remove();if(beside)out.before(root);else out.append(root);}
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const title=role==="parent"?"Professeurs IA de mes enfants":"Mes professeurs IA";
  const head='<header><p class="eyebrow">APPUI PERSONNALISÉ</p><h2 id="ft-ia-title">'+title+'</h2><p>'+(role==="parent"?"Choisis les professeurs IA à rattacher à chaque enfant. Les conversations de l’enfant restent privées.":"Retrouve les professeurs choisis pour toi et ceux que tu as ajoutés.")+' Ils sont distincts des professeurs humains. Ajouter un professeur IA n’envoie aucun message.</p></header>';
