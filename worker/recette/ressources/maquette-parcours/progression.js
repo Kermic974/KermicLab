@@ -287,7 +287,7 @@ function construireKpi(data,days){
 
  function render(){
   const c=data,nextStep=next(),level=Math.floor((c.xp||0)/100)+1,bar=(c.xp||0)%100;
-  const hero='<div class="gp-cover"><div><p class="gp-kicker">'+(c.demoScenario?.historiqueEnregistre?'PROFIL DÉMO · ':'PROFIL CONNECTÉ · ')+h(label[c.role]||"Recette")+'</p><h1>Ma progression</h1><p>Un seul endroit pour tes progrès enregistrés, tes badges et ton prochain défi.</p><nav aria-label="Rubriques de progression">'+
+  const hero='<div class="gp-cover"><div><p class="gp-kicker">'+(c.demoScenario?.historiqueEnregistre?'PROFIL DÉMO · ':'PROFIL CONNECTÉ · ')+h(label[c.role]||"Recette")+'</p><figure class="kl-title-art" aria-hidden="true"><img src="/maquette-parcours/visuel-page-progression-v1.webp" alt="" width="480" height="240" decoding="async"></figure><h1>Ma progression</h1><p>Un seul endroit pour tes progrès enregistrés, tes badges et ton prochain défi.</p><nav aria-label="Rubriques de progression">'+
    (c.defi?'<a href="#gp-defi">Défi express</a>':"")+'' +'<a href="#gp-travaux">'+(c.role==='eleve'?'Apprentissages':'Travaux')+'</a><a href="#gp-rythme">Activité</a>'+(competences().length?'<a href="#gp-micro">Micro-compétences</a>':"")+''+(c.programmeRadar?.axes?.length?'<a href="#gp-programme">Positionnement</a>':"")+'<a href="#gp-badges">Badges</a><a href="#gp-atelier">Jeux et labs</a></nav></div>'+
    (c.defi?'<aside class="gp-level"><p class="gp-kicker">MES XP D’APPRENTISSAGE</p><strong>Niveau '+level+'</strong><p>'+h(c.xp+" XP · "+n(c.defis,"défi terminé","défis terminés"))+'</p><progress value="'+bar+'" max="100" aria-label="Progression vers le niveau suivant"></progress><p class="gp-small">'+(100-bar)+' XP avant le niveau suivant</p></aside>':"")+'</div>';
   host.innerHTML=hero+cockpitProgress()+programmePanel()+'<div class="gp-next"><div><p class="gp-kicker">LE PROCHAIN PETIT PAS</p><strong>'+h(nextStep.t)+'</strong><p>'+h(nextStep.p)+'</p></div><a class="gp-btn primary" href="'+h(nextStep.href)+'">'+h(nextStep.cta)+'</a></div>'+
@@ -296,7 +296,7 @@ function construireKpi(data,days){
  }
  async function load(){
   try{const x=await request("/maquette/progression-gamification");if(x?.mesure!=="preprod-connectee")throw Error("progression");data=x;render();return true;}
-  catch{host.innerHTML='<section class="gp-panel"><h1>Ma progression</h1><p role="status">Les données du profil n’ont pas pu être lues. Aucun total n’est estimé.</p><button type="button" class="gp-btn secondary" data-retry>Réessayer</button></section>';return false;}
+  catch{host.innerHTML='<section class="gp-panel"><figure class="kl-title-art" aria-hidden="true"><img src="/maquette-parcours/visuel-page-progression-v1.webp" alt="" width="480" height="240" decoding="async"></figure><h1>Ma progression</h1><p role="status">Les données du profil n’ont pas pu être lues. Aucun total n’est estimé.</p><button type="button" class="gp-btn secondary" data-retry>Réessayer</button></section>';return false;}
  }
  host.addEventListener("click",e=>{
   const p=e.target.closest?.("[data-period], [data-retry], [data-skill-filter]");

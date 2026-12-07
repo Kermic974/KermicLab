@@ -226,3 +226,46 @@ body[data-module=discuter] .module-intro{display:flex;align-items:flex-start;jus
 
 .ft-ia{margin:1rem 0;padding:clamp(.8rem,2.4vw,1.3rem);border-top:4px solid #5364ac;scroll-margin-top:5rem}.ft-ia header h2,.ft-ia h3,.ft-ia h4{margin:.25rem 0}.ft-ia p{margin:.35rem 0}.ft-child{margin-top:.8rem;padding:.7rem;border-radius:12px;background:#f3f6fe;border:1px solid #dfe6f5}.ft-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem}.ft-tuteur{min-width:0;display:flex;align-items:flex-start;flex-wrap:wrap;gap:.45rem;background:white;border-radius:10px;padding:.65rem;overflow-wrap:anywhere}.ft-initial{flex:none;padding:.35rem .55rem;border-radius:7px;background:#e6eeff;color:#203e6b;font-weight:800}.ft-ia .ft-status,.ft-ia .ft-decision{padding:.5rem .6rem;border-radius:8px;background:#e6f4f0;color:#255a50}.ft-ia form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}.ft-ia form label{display:grid;gap:.3rem}.ft-story{margin:.5rem 0;padding:.5rem;border-radius:8px;background:#edf4ff}.ft-story p{font-size:.92rem}.ft-story summary{cursor:pointer}.ft-ia .secondary,.ft-ia .primary{white-space:normal;min-height:44px}
 .fh-section{margin-top:.65rem;border:1px solid #dfe6f5;border-radius:10px;padding:.6rem .7rem}.fh-section summary{cursor:pointer;font-weight:700;color:#203e6b}.fh-section .connected-rows{padding-left:0;list-style:none}.fh-section li{padding:.5rem .3rem;display:grid;gap:.12rem;border-bottom:1px solid #dfe6f5}.fh-section time{font-size:.8rem;color:#405472}
+
+/* One inbox; distinct transport only. */
+.discussion-main[data-kl-show-human] > :not([data-kl-human]){display:none!important}
+.discussion-main > .kl-inbox-human{padding:0;min-width:0}
+.kl-inbox-human [data-human-space]{padding:0 1rem 1rem;min-width:0}
+.kl-inbox-human h2{margin:.75rem 0 .25rem}
+.kl-inbox-human [aria-label="Onglets du fil"]{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}
+.kl-inbox-human [aria-label="Onglets du fil"] button{min-height:2.5rem}
+.kl-inbox-human textarea,.kl-inbox-human select{width:100%;margin:.35rem 0;max-width:100%}
+.kl-inbox-human [aria-label="Messages chiffrés du fil"]{list-style:none;padding:0;display:grid;gap:.6rem;overflow-wrap:anywhere}
+.kl-inbox-human [aria-label="Messages chiffrés du fil"] li{padding:.75rem;border-radius:.75rem;background:var(--surface-alt,#edf5f9)}
+.kl-inbox-human [aria-label="Messages chiffrés du fil"] p{margin:.25rem 0 .4rem}
+.kl-inbox-human details{margin:.6rem 0}
+.kl-inbox-human > [role="status"]{padding:0 1rem;margin:.45rem 0}
+.kl-inbox-human [role="status"]:empty{display:none}
+.kl-inbox-compose{margin:.35rem 0 .7rem;padding:.45rem .6rem;border:1px solid var(--border,#9fb8c8);border-radius:.5rem}
+.kl-inbox-compose:not([open]){display:none}
+.kl-inbox-compose [data-kl-compose-controls]{display:grid;gap:.5rem;margin-top:.5rem}
+.kl-inbox-compose [data-kl-compose-controls] button,.kl-inbox-compose [data-kl-compose-controls] select{width:100%;min-height:2.5rem}
+.kl-inbox-invite{margin-top:.5rem}
+
+/* Actions alignées et mêmes repères dans les deux modes. */
+.discussion-main :is(button,summary):focus-visible,.kl-inbox-compose :is(button,select):focus-visible{outline:2px solid #264fa6;outline-offset:3px}
+.discussion-main :is(.discussion-tabs,.discussion-send,.discussion-composer-tools),.kl-inbox-human :is(.kl-human-actions,.kl-human-dock-actions){display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.discussion-main :is(.discussion-tabs,.discussion-team,.discussion-manage,.discussion-composer) :is(button,summary),.kl-inbox-human :is(.kl-human-actions,.kl-human-dock,.kl-human-menu,details) :is(button,summary),.kl-inbox-compose :is(button,select){min-height:44px}
+.discussion-main .discussion-composer-tools :is(.discussion-agent-toggle,.discussion-samples summary),.kl-inbox-human .kl-human-subtle,.kl-inbox-human .kl-human-menu summary{color:#24427b;border:1px solid #bacbea;background:#f1f5ff;border-radius:.65rem;padding:.42rem .7rem;font-size:.86rem;font-weight:650;cursor:pointer}
+.discussion-main .discussion-samples summary,.kl-inbox-human .kl-human-menu summary{display:flex;align-items:center;gap:.35rem;list-style:none}
+.discussion-main .discussion-samples summary::after,.kl-inbox-human .kl-human-menu summary::after{content:"▾";margin-inline-start:.08rem}
+.kl-inbox-human .kl-human-actions{border-bottom:1px solid #dce5f3;margin:.5rem 0 .75rem;justify-content:space-between}
+.kl-inbox-human .kl-human-actions [aria-label="Onglets du fil"]{margin:0;gap:.22rem}
+.kl-inbox-human .kl-human-actions [aria-pressed]{background:none;color:#465b7b;border:0;border-bottom:3px solid transparent;border-radius:0;padding:.35rem .55rem;box-shadow:none}
+.kl-inbox-human .kl-human-actions [aria-pressed=true]{color:#234da0;border-color:#264fa6;font-weight:750}
+.kl-inbox-human .kl-human-menu{margin:.25rem 0;max-width:100%}
+.kl-inbox-human .kl-human-menu[open]{background:#f8faff;padding:.3rem .5rem;border:1px solid #dce5f3;border-radius:.65rem}
+.kl-inbox-human .kl-human-menu label{display:block;margin:.5rem 0 .15rem;font-weight:650}
+.kl-inbox-human .kl-human-menu input{display:block;width:100%;margin-bottom:.4rem}
+.kl-inbox-human .kl-human-dock{display:grid;gap:.2rem;background:#f8fafd;border:1px solid #dce5f3;border-radius:.85rem;padding:.6rem .7rem}
+.kl-inbox-human .kl-human-dock-actions{justify-content:flex-end}
+.kl-inbox-human .kl-human-primary,.discussion-main .discussion-send .discussion-send-button{background:#254b9a;color:#fff;border:1px solid #254b9a;border-radius:.65rem;padding:.45rem .8rem;font-weight:700}
+.kl-inbox-human .kl-human-primary:disabled,.discussion-main .discussion-send .discussion-send-button:disabled{opacity:.64}
+.kl-inbox-human .kl-human-report{min-height:44px;background:transparent;color:#4a5269;border:1px solid transparent;box-shadow:none;font-size:.75rem;text-decoration:underline;text-underline-offset:.2em;padding:.2rem .3rem}
+.kl-inbox-human .kl-human-report:hover{background:#e2eafb;border-color:#bdd0ee}
+@media(max-width:480px){.discussion-main .discussion-send{flex-wrap:wrap}.discussion-main .discussion-send-button{margin-inline-start:auto}.kl-inbox-human .kl-human-actions{gap:.15rem}.kl-inbox-human .kl-human-actions [aria-pressed]{padding-inline:.38rem}}

@@ -1120,12 +1120,16 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
  const planning=planningLia(location,schoolOnly&&role==="eleve"&&new URLSearchParams(location.search).get("depuis")==="famille"?"solo":role);
  const bound=()=>typeof notionDialogue!=="undefined"?notionDialogue.describe(active()?.notionAnchor):null;
  const hand=()=>typeof notionDialogue!=="undefined"?notionDialogue.handoff(active()):null;
- const knownNotion=slug=>legal.has(slug)||!!career&&slug===career.slug||!!bound()&&slug===active()?.notionAnchor;
- const team=career?{...ui.team,[career.agent]:career.agent==="lia"?ui.team.lia:career.label}:ui.team;
+ const tutorRoutes=Object.freeze({"prof-college-maths":{"label":"Prof de maths · collège","notion":"pythagore","title":"Pythagore"},"prof-college-svt":{"label":"Prof de SVT · collège","notion":"genetique-et-heredite","title":"Génétique et hérédité"},"prof-college-francais":{"label":"Prof de français · collège","notion":"ecrire-et-reecrire-c4","title":"Écrire, argumenter et réécrire"}}), tutorId=!location.hash&&role==="eleve"?new URLSearchParams(location.search).get("tuteur"):null;
+ const tutor=tutorId&&Object.hasOwn(tutorRoutes,tutorId)?tutorRoutes[tutorId]:null;
+ const knownNotion=slug=>legal.has(slug)||!!tutor&&slug===tutor.notion||!!career&&slug===career.slug||!!bound()&&slug===active()?.notionAnchor;
+ const team=career?{...ui.team,[career.agent]:career.agent==="lia"?ui.team.lia:career.label}:tutor?{...ui.team,[tutorId]:tutor.label}:ui.team;
  const linkedAgent=typeof URLSearchParams==="function"&&!location.hash?new URLSearchParams(location.search||"").get("agent"):null;
  if(career){
   selected=undefined;
   drafts.set(selected,{text:career.text,notion:career.slug,agent:career.agent,career});
+ }else if(tutor){
+  selected=undefined;drafts.set(selected,{text:"",notion:tutor.notion,agent:tutorId});
  }else if(planning){
   selected=undefined;drafts.set(selected,{text:planning.text,notion:"",agent:"lia"});
  }else if(linkedAgent&&linkedAgent!=="lia"&&Object.hasOwn(ui.team,linkedAgent)){
@@ -1173,7 +1177,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
   const suggestions=ui.tests.map(([id,n])=>ui.action("starter",n,id,"discussion-chip")).join("");
   const mention=mentionOpen?'<div class="discussion-picker" id="discussion-picker" aria-label="Choisir un destinataire">'+Object.entries(choices).map(([id,name])=>ui.action("mention",name,id)).join("")+'</div>':"";
   const selectedRecipient=d.agent!=="lia"?'<p class="discussion-recipient">Destinataire demandé : <strong>'+e(choices[d.agent])+'</strong> '+ui.action("mention","Retirer la mention","lia")+'</p>':"";
-  const opt=ui.options(fixed?{...(h?.mode==="lia"?{"":"Lia choisit les notions"}:{}),[f.notionAnchor]:fixed.title}:{"":"Laisser le Worker choisir",fractions:"Fractions",pythagore:"Pythagore",...(d.career?{[d.career.slug]:d.career.title}:{})},d.notion);
+  const opt=ui.options(fixed?{...(h?.mode==="lia"?{"":"Lia choisit les notions"}:{}),[f.notionAnchor]:fixed.title}:{"":"Laisser le Worker choisir",fractions:"Fractions",pythagore:"Pythagore",...(tutor?{[tutor.notion]:tutor.title}:{}),...(d.career?{[d.career.slug]:d.career.title}:{})},d.notion);
   const related=d.career?'<aside class="discussion-career" aria-label="Contexte du brouillon"><strong>'+e(d.career.job)+' · '+e(d.career.title)+'</strong><p>'+
    (d.career.agent==="lia"?'Pas de professeur dédié pour cette notion et ce niveau. Le brouillon est proposé à Lia.':'Le professeur de la matière est demandé à Lia. Son avis dépend des autorisations du compte.')+
    '</p><a href="'+e(d.career.notionUrl)+'">Lire la notion</a> <a href="'+e(d.career.jobUrl)+'">Retour au métier</a></aside>':"";
@@ -1182,7 +1186,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
   const notionLink=h?notionDialogue.handoffPanel(f):fixed?'<aside class="discussion-career"><strong>Discussion de notion · '+e(fixed.title)+'</strong><p><a href="'+e(notionDialogue.url(f.notionAnchor,f.notionMetier))+'">Revenir à la fiche et poursuivre</a></p></aside>':"";
   const samples='<details class="discussion-samples"><summary>Exemples et notion</summary><div class="discussion-starters">'+(fixed?"":suggestions)+'</div><label class="module-control discussion-option">Notion <select id="recette-notion">'+opt+'</select></label></details>';
   return {body:notionLink+related+context+ui.thread(f,"recette-fil",!!sending&&f?.id===sending),
-   composer:blockedIA?'<aside class="discussion-career"><strong>Échanges IA non disponibles</strong><p>Vérifie le forfait de recette, le solde de ton périmètre et, pour un élève, l’accord parental. Les guides de notion restent disponibles sans IA.</p><a href="/maquette-parcours/parcours#notions">Ouvrir les notions</a></aside>':'<form class="module-form discussion-composer" id="recette-question-form" aria-describedby="discussion-scope"><label class="sr" for="recette-message">Ta question</label><textarea id="recette-message" maxlength="500" rows="2" required placeholder="Écris à Lia…">'+e(d.text)+'</textarea><div class="discussion-send"><div class="discussion-composer-tools"><button type="button" class="secondary discussion-agent-toggle" data-action="toggle-mention" aria-label="Choisir un agent" aria-expanded="'+mentionOpen+'">@ Agent</button>'+samples+'</div>'+ui.sendButton("Envoyer à Lia",busy)+'</div>'+selectedRecipient+mention+'</form>'};
+   composer:blockedIA?'<aside class="discussion-career"><strong>Échanges IA non disponibles</strong><p>Vérifie le forfait de recette, le solde de ton périmètre et, pour un élève, l’accord parental. Les guides de notion restent disponibles sans IA.</p><a href="/maquette-parcours/parcours#notions">Ouvrir les notions</a></aside>':'<form class="module-form discussion-composer" id="recette-question-form" aria-describedby="discussion-scope"><label class="sr" for="recette-message">Ta question</label><textarea id="recette-message" maxlength="500" rows="2" required placeholder="Écris à Lia…">'+e(d.text)+'</textarea><div class="discussion-send"><div class="discussion-composer-tools"><button type="button" class="secondary discussion-agent-toggle" data-action="toggle-mention" aria-label="Choisir un agent" aria-expanded="'+mentionOpen+'">Choisir un agent</button>'+samples+'</div>'+ui.sendButton("Envoyer à Lia",busy)+'</div>'+selectedRecipient+mention+'</form>'};
  }
  function render({tail=false}={}){
   liaVoice.stop();
@@ -1261,6 +1265,12 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
   if(d.agent!=="lia"){f.kind=d.agent==="maths"?"Groupes":d.agent.startsWith("prof-")?"Profs":"Conseillers";}
   if(legal.has(d.notion)){f.related=[...new Set([...list(f.related),d.notion])];}
   const prior=list(f.pairs).filter(x=>x.reponse&&(!d.notion||!x.notion||x.notion===d.notion)).slice(-3);
+  const wantsRecap=/^(?:(?:fais(?:-moi)?|donne(?:-moi)?|r[eé]dige|pr[eé]pare)\s+(?:(?:un|le)\s+)?r[eé]sum[eé]\b|r[eé]sum[eé]r?\b|synth[eé]tis[eé]r?\b)/i.test(text);
+  const recapPairs=list(f.turns).slice(-24).reduce((p,t)=>{
+    if(t.type==="user"&&typeof t.text==="string")p.push({question:t.text.slice(0,420),reponse:""});
+    else if(t.type==="agent"&&t.agent==="lia"&&typeof t.text==="string"&&p.length&&!p.at(-1).reponse)p.at(-1).reponse=t.text.slice(0,420);
+    return p;
+  },[]).filter(pair=>!/r[eé]sum[eé]|synth[eé]tis/i.test(pair.question)).slice(-4);
   const pair={question:text,reponse:"",notion:d.notion||""};
   f.pairs=[...list(f.pairs),pair].slice(-10);
   f.turns=[...f.turns,{type:"user",author:"Toi",text,at:Date.now()}].slice(-36);
@@ -1272,7 +1282,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
    const body={message:text,langue:"fr",rechercheWeb:false,...(fromAgenda?{source:"agenda-parent"}:{}),
      ...(knownNotion(d.notion)?{notion:d.notion}:{}),
      ...(d.agent!=="lia"?{destinataires:[d.agent]}:{}),
-     ...(!fromAgenda&&(context?{historique:context}:prior.length&&(!!bound()||d.useHistory||/^(?:(?:et\b|donc\b|pourquoi\b|comment\b|peux-tu\b|tu peux\b)|.{0,45}\b(?:reprends|rappelle|explique autrement)\b)/i.test(text))?
+     ...(!fromAgenda&&(wantsRecap?{historique:recapPairs}:context?{historique:context}:prior.length&&(!!bound()||d.useHistory||/^(?:(?:fais(?:-moi)?|donne(?:-moi)?|r[eé]dige|pr[eé]pare)\s+(?:(?:un|le)\s+)?r[eé]sum[eé]\b|r[eé]sum[eé]r?\b|synth[eé]tis[eé]r?\b)/i.test(text)||/^(?:(?:et\b|donc\b|pourquoi\b|comment\b|peux-tu\b|tu peux\b)|.{0,45}\b(?:reprends|rappelle|explique autrement)\b)/i.test(text))?
       {historique:prior.map(x=>({question:x.question.slice(0,450),reponse:x.reponse.slice(0,450)}))}:{}))};
    const res=await request("/api/lia","POST",body);
    const answer=clip(res.texte,2600)||list(res.segments).slice(0,8).map(s=>clip(s.texte,400)).join(" ").trim();

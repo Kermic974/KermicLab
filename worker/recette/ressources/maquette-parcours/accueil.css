@@ -57,3 +57,13 @@
 .home-preview .landing-resume .badge{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 
 .home-workshop-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto}
+
+/* Visuels éditoriaux des quatre accès. Les CTA restent textuels. */
+.home-card .home-card-art:has(>.home-card-editorial){display:block;position:relative;min-height:0;aspect-ratio:2/1;overflow:hidden;border:1px solid rgba(37,66,100,.10)}
+.home-card .home-card-editorial{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@media(max-width:440px){.home-card .home-card-art:has(>.home-card-editorial){border-radius:8px}}
+
+/* Vignettes des raccourcis : mêmes proportions et mêmes contrastes. */
+.home-shortcut .home-space-art{position:relative;min-width:0;width:100%;aspect-ratio:2/1;overflow:hidden;border-radius:11px;margin:0 0 .72rem;background:#edf3f7;border:1px solid rgba(37,66,100,.10)}
+.home-shortcut .home-space-art img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@media(max-width:440px){.home-shortcut .home-space-art{border-radius:8px;margin-bottom:.6rem}}

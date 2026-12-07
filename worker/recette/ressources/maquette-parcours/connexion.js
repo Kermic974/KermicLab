@@ -13,13 +13,14 @@ async function mountTuteursRecette(out,request,{role,beside=false}={}){
  };
  const historyDecision='<details class="ft-story"><summary>Scène fictive du 1er décembre · la décision des parents</summary><p><b>Nadia :</b> « On autorise l’aide IA pour qu’Éloi trouve des pistes, pas des réponses toutes faites. La souscription Parent sera confirmée séparément. »</p><p><b>Thomas :</b> « D’accord. Gardons un point le dimanche pour voir ce qui l’aide. Laissons-le aussi choisir une matière par envie. »</p><p class="mini">Exemple scénarisé, aucun message envoyé.</p></details>';
  let data=null,busy=false;
+ const launchChat=t=>Object.hasOwn({"prof-college-maths":{"label":"Prof de maths · collège","notion":"pythagore","title":"Pythagore"},"prof-college-svt":{"label":"Prof de SVT · collège","notion":"genetique-et-heredite","title":"Génétique et hérédité"},"prof-college-francais":{"label":"Prof de français · collège","notion":"ecrire-et-reecrire-c4","title":"Écrire, argumenter et réécrire"}},t.id)?'/maquette-parcours/discuter?'+new URLSearchParams({tuteur:t.id}):'';
  const launch=t=>typeof t.notion==="string"&&/^[a-z0-9-]+$/.test(t.notion)?"/maquette-parcours/parcours?"+new URLSearchParams({notion:t.notion})+"#discussion-notion":"/maquette-parcours/parcours#notions";
  function render(message=""){
   const list=Array.isArray(data?.enfants)?data.enfants:[];
   root.innerHTML=head+(list.length?list.map((x,i)=>{
    const date=x.decision?.jour_decision==="2026-12-01"?'<p class="ft-decision"><b>Décision de démo · 1er décembre 2026.</b> Nadia et Thomas ont accepté l’accès IA d’Éloi dans le scénario de démo. L’accord parental est indépendant de la souscription.</p>'+historyDecision:"";
-   const status=x.actif?"Autorisation parentale et offre vérifiées · IA simulée en préprod.":!x.offre?"Aucune offre avec accès IA liée à ce compte.":"Accord parental incomplet ou retiré.";
-   const rows=x.tuteurs.map(t=>'<li class="ft-tuteur"><span class="ft-initial" aria-hidden="true">'+esc(t.label.charAt(0))+'</span><div><h4>'+esc(t.label)+'</h4><p>'+esc((t.motif==="soutien"?"Renfort pédagogique":t.motif==="interet"?"Matière préférée · Démo":"Choix libre")+" · "+(t.origine==="enfant"?(role==="parent"?"Ajouté par l’enfant":"Ajouté par moi"):"Ajouté par un parent"))+'</p>'+(role==="eleve"&&x.actif?'<a class="secondary" href="'+esc(launch(t))+'">Ouvrir le guide · '+esc(t.label)+'</a>':'')+
+   const status=x.actif?"Autorisation parentale et offre vérifiées · Vérifie le mode du fil avant d’envoyer.":!x.offre?"Aucune offre avec accès IA liée à ce compte.":"Accord parental incomplet ou retiré.";
+   const rows=x.tuteurs.map(t=>'<li class="ft-tuteur"><span class="ft-initial" aria-hidden="true">'+esc(t.label.charAt(0))+'</span><div><h4>'+esc(t.label)+'</h4><p>'+esc((t.motif==="soutien"?"Renfort pédagogique":t.motif==="interet"?"Matière préférée · Démo":"Choix libre")+" · "+(t.origine==="enfant"?(role==="parent"?"Ajouté par l’enfant":"Ajouté par moi"):"Ajouté par un parent"))+'</p>'+(role==="eleve"&&x.actif?'<a class="secondary" href="'+esc(launch(t))+'">Ouvrir le guide · '+esc(t.label)+'</a>':'')+(role==="eleve"&&x.actif&&launchChat(t)?' <a class="secondary" href="'+esc(launchChat(t))+'">Discuter · '+esc(t.label)+'</a>':'')+
     (role==="eleve"&&x.actif&&t.simulation&&sc[t.id]?'<details class="ft-story"><summary>Exemple de discussion simulée</summary>'+sc[t.id].map(([q,a])=>'<p><b>'+esc(q)+' :</b> '+esc(a)+'</p>').join("")+'</details>':'')+'</div>'+
     (role==="parent"||t.origine==="enfant"?'<button class="secondary" type="button" data-ft-remove="'+esc(t.id)+'" data-ft-i="'+i+'" aria-label="Retirer '+esc(t.label)+'">Retirer</button>':'')+'</li>').join("");
    const rest=x.catalogue.filter(t=>!x.tuteurs.some(v=>v.id===t.id));
@@ -636,7 +637,7 @@ function renderStudentWork({host,activities,request,esc,refresh,explain,known,re
 globalThis.renderConnectedWork = async function renderConnectedWork({host,who,raw,request,esc,card,refresh,explain}) {
  const list=v=>Array.isArray(v)?v:[];
  const notices={famille:"Famille",professeur:"Professeur"};
- const evaluationExtras={"accords":{"title":"Les accords dans la phrase","subject":"francais","questions":[["Quel groupe nominal est correctement accordé ?",["Des chat noir","Des chats noirs","Des chats noir"],1],["Complète : « Les feuilles ___ dans la cour. »",["tombe","tombes","tombent"],2],["Complète : « Une histoire ___ ».",["curieuse","curieux","curieuses"],0],["Dans « Les petites étoiles brillent », quel est le sujet de « brillent » ?",["petites","Les petites étoiles","brillent"],1],["Quelle phrase est correctement accordée ?",["Les fenêtres reste ouvertes.","Les fenêtre restent ouvertes.","Les fenêtres restent ouvertes."],2]]},"seismes-et-volcans":{"title":"Séismes, volcans et tectonique des plaques","subject":"svt","questions":[["Comment appelle-t-on le point en profondeur où commence la rupture lors d’un séisme ?",["Le foyer","L’épicentre","Le cratère"],0],["Qu’enregistre un sismomètre ?",["La température de la lave","Les vibrations du sol","La vitesse du vent"],1],["Comment appelle-t-on le magma qui atteint la surface ?",["Le granite","Le manteau","La lave"],2],["Où observe-t-on le plus souvent des séismes ?",["Près des limites de plaques","Seulement au centre des continents","Uniquement sous les volcans actifs"],0],["Comment appelle-t-on la zone où une plaque s’enfonce sous une autre ?",["Une zone de subduction","Un foyer sismique","Une chambre magmatique"],0]]}};
+ const evaluationExtras={"accords":{"title":"Les accords dans la phrase","subject":"francais","questions":[["Quel groupe nominal est correctement accordé ?",["Des chat noir","Des chats noirs","Des chats noir"],1],["Complète : « Les feuilles ___ dans la cour. »",["tombe","tombes","tombent"],2],["Complète : « Une histoire ___ ».",["curieuse","curieux","curieuses"],0],["Dans « Les petites étoiles brillent », quel est le sujet de « brillent » ?",["petites","Les petites étoiles","brillent"],1],["Quelle phrase est correctement accordée ?",["Les fenêtres reste ouvertes.","Les fenêtre restent ouvertes.","Les fenêtres restent ouvertes."],2]]},"seismes-et-volcans":{"title":"Séismes, volcans et tectonique des plaques","subject":"svt","questions":[["Comment appelle-t-on le point en profondeur où commence la rupture lors d’un séisme ?",["Le foyer","L’épicentre","Le cratère"],0],["Qu’enregistre un sismomètre ?",["La température de la lave","Les vibrations du sol","La vitesse du vent"],1],["Comment appelle-t-on le magma qui atteint la surface ?",["Le granite","Le manteau","La lave"],2],["Où observe-t-on le plus souvent des séismes ?",["Près des limites de plaques","Seulement au centre des continents","Uniquement sous les volcans actifs"],0],["Comment appelle-t-on la zone où une plaque s’enfonce sous une autre ?",["Une zone de subduction","Un foyer sismique","Une chambre magmatique"],0]]},"arts-oeuvre-et-engagement-c4":{"title":"Arts plastiques : art, société et engagement","subject":"arts-plastiques","questions":[["Quel artiste a réalisé Guernica en 1937 ?",["Claude Monet","Pablo Picasso","Vincent van Gogh"],1],["Que dénonce Guernica à travers ses figures déformées et ses contrastes ?",["Les horreurs de la guerre","La disparition des musées","Les difficultés du sport"],0],["Laquelle de ces propositions illustre une forme d’art contemporain traitée dans la notion ?",["Uniquement un portrait à l’huile","Le cadre qui entoure un tableau","Une installation ou une performance"],2],["Pour comprendre une fresque dans l’espace public, quelle question est la plus utile ?",["Combien de vis comporte le mur ?","Comment le lieu et son public donnent-ils du sens à la fresque ?","Quelle est la taille du pinceau de l’artiste ?"],1],["Une classe veut attirer l’attention sur les déchets dans le quartier. Quel projet rend le mieux cette intention perceptible ?",["Une affiche illustrant les effets des déchets, présentée dans un lieu fréquenté","Une suite de nombres sans lien avec les déchets dans un carnet rangé","Une peinture abstraite sans lien avec le sujet, rangée après réalisation"],0]]}};
  const sujets={fractions:"Fractions",pythagore:"Théorème de Pythagore",...Object.fromEntries(Object.entries(evaluationExtras).map(([k,v])=>[k,v.title]))};
  const subjectOf={fractions:"mathematiques",pythagore:"mathematiques",...Object.fromEntries(Object.entries(evaluationExtras).map(([k,v])=>[k,v.subject]))};
  const bank={
@@ -770,11 +771,11 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
  const teacherSubjects=list(who.prof?.profil?.matieres);
  const availableNotions=target=>{
   if(!target)return [];
-  if(adultOrigin==="famille")return Object.entries(sujets).filter(([id])=>list(raw?.famille?.notionsEvaluables).includes(id));
+  if(adultOrigin==="famille")return Object.entries(sujets).filter(([id])=>id!=="arts-oeuvre-et-engagement-c4").filter(([id])=>list(raw?.famille?.notionsEvaluables).includes(id));
   const targetClassId=target.cible.classeId||people.find(e=>e.id===target.cible.eleveId)?.classeId;
   const targetClass=targetClassId?classes.find(c=>c.id===targetClassId):null;
   if(targetClassId&&(!targetClass||typeof targetClass.matiere!=="string"))return [];
-  return Object.entries(sujets).filter(([id])=>teacherSubjects.includes(subjectOf[id])&&(!targetClass||targetClass.matiere===subjectOf[id]));
+  return Object.entries(sujets).filter(([id])=>teacherSubjects.includes(subjectOf[id])&&(!targetClass||targetClass.matiere===subjectOf[id])&&(id!=="arts-oeuvre-et-engagement-c4"||targetClass?.niveau==="3e"));
  };
  const writeNotions=(select,notions)=>{
   select.replaceChildren(new Option(notions.length?"Choisir…":"Aucune évaluation disponible pour ce destinataire","",true,true));
@@ -859,7 +860,7 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
   run(assign,submit,async data=>{
   const notion=data.get("notion"), selected=getTarget(data.get("cible")), cible=selected?.cible;
   if(!cible||!availableNotions(selected).some(([id])=>id===notion))throw backendError("cible-invalide");
-  const libelle=String(data.get("libelle")||"").normalize("NFC").trim().replace(/\s+/g," ")||"Évaluation - "+sujets[notion], echeance=data.get("echeance");
+  const libelle=String(data.get("libelle")||"").normalize("NFC").trim().replace(/\s+/g," ")||(notion==="arts-oeuvre-et-engagement-c4"?"Arts plastiques - Art société et engagement":"Évaluation - "+sujets[notion]), echeance=data.get("echeance");
   if(!/^[\p{L}\p{N} .'’()-]+$/u.test(libelle)||!/[\p{L}\p{N}]/u.test(libelle))throw backendError("libelle-caracteres");
   if(/\d{6,}/.test(libelle.replace(/\s/g,"")))throw backendError("libelle-chiffres");
   const response=await request("/api/"+adultOrigin+"/activites","POST",{type:"evaluation",cible,notions:[notion],libelle,nbQuestions:5,...(echeance?{echeance}:{})});
@@ -877,7 +878,7 @@ globalThis.renderConnectedWork = async function renderConnectedWork({host,who,ra
 const recetteConnexion=(()=>{
  "use strict";
  const marker="kermiclab:maquette:recette", path="/maquette-parcours";
- const personas={...{"prof-6e-a-francais":{"label":"Mila Sablefeuille · Français","role":"prof","niveau":"6e"},"prof-6e-a-histoire":{"label":"Rami Ventecime · Histoire-géographie / EMC","role":"prof","niveau":"6e"},"prof-6e-a-anglais":{"label":"Léna Brumeverte · Anglais","role":"prof","niveau":"6e"},"prof-6e-a-arts-plastiques":{"label":"Nora Corailune · Arts plastiques","role":"prof","niveau":"6e"},"prof-6e-a-musique":{"label":"Idriss Melodune · Éducation musicale","role":"prof","niveau":"6e"},"prof-6e-a-eps":{"label":"Jade Rivegrès · EPS","role":"prof","niveau":"6e"},"prof-6e-a-svt":{"label":"Sami Boisroche · SVT · Sciences en 6e","role":"prof","niveau":"6e"},"prof-6e-a-physique-chimie":{"label":"Éva Claircendre · Physique-chimie · Sciences en 6e","role":"prof","niveau":"6e"}},...{"fe-maya-p":{"role":"parent","label":"Maya Rivemer · Parent","dual":true},"fe-maya-t":{"role":"prof","label":"Maya Rivemer · Enseignant","dual":true},"fe-salome-p":{"role":"parent","label":"Salomé Passebois · Parent","dual":true},"fe-salome-t":{"role":"prof","label":"Salomé Passebois · Enseignant","dual":true},"fe-yanis-p":{"role":"parent","label":"Yanis Passebois · Parent","dual":true},"fe-yanis-t":{"role":"prof","label":"Yanis Passebois · Enseignant","dual":true},"fe-zoe-p":{"role":"parent","label":"Zoé Clairorme · Parent","dual":true},"fe-zoe-t":{"role":"prof","label":"Zoé Clairorme · Enseignant","dual":true},"fe-amir":{"role":"parent","label":"Amir Clairorme"},"fe-ilona":{"role":"prof","label":"Ilona Ormebrume"},"fe-nino":{"role":"eleve","label":"Nino Rivemer · 5e","niveau":"5e"},"fe-celia":{"role":"eleve","label":"Célia Vanelune · 5e","niveau":"5e","classOnly":true},"fe-ilan":{"role":"eleve","label":"Ilan Passebois · 5e","niveau":"5e"},"fe-eliott":{"role":"eleve","label":"Eliott Sablive · 4e","niveau":"4e","classOnly":true},"fe-lina":{"role":"eleve","label":"Lina Clairorme · 4e","niveau":"4e"},"fe-ambre":{"role":"eleve","label":"Ambre Nérivage · 4e","niveau":"4e","classOnly":true}},...{"mix-camille-p":{"role":"parent","label":"Camille Rochesaule · Parent","dual":true},"mix-camille-t":{"role":"prof","label":"Camille Rochesaule · Enseignant","dual":true},"mix-morgan-p":{"role":"parent","label":"Morgan Auberive · Parent","dual":true},"mix-morgan-t":{"role":"prof","label":"Morgan Auberive · Enseignant","dual":true},"mix-sacha":{"role":"parent","label":"Sacha Boisambre"},"mix-dorian":{"role":"prof","label":"Dorian Nacreval"},"mix-ana":{"label":"Ana Rochesaule · 5e","role":"eleve","niveau":"5e"},"mix-noa":{"label":"Noa Auberive · 5e","role":"eleve","niveau":"5e"},"mix-eden":{"label":"Éden Boisambre · 5e","role":"eleve","niveau":"5e"},"mix-milo":{"label":"Milo Rochesaule · 5e","role":"eleve","niveau":"5e"}},...{"solo-gratuit":{"role":"solo","label":"Solo témoin Gratuit"}},...{"parent-foyer-a":{"role":"parent","label":"Nadia Pollenrive","foyer":true},"parent-foyer-b":{"role":"parent","label":"Thomas Pollenrive","foyer":true,"coparent":true},"enfant-foyer-elo":{"role":"eleve","label":"Éloi Pollenrive · 5e","niveau":"5e"},"enfant-foyer-claire":{"role":"eleve","label":"Claire Pollenrive · 3e B","niveau":"3e","foyer":true},"eleve-effectif-2c9060d2-3":{"role":"eleve","label":"Aliya · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-4":{"role":"eleve","label":"Roxane · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-5":{"role":"eleve","label":"Victor · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-6":{"role":"eleve","label":"Énora · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-7":{"role":"eleve","label":"Kayden · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-8":{"role":"eleve","label":"Amandine · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-16b8127c-2":{"role":"eleve","label":"Marius · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-3":{"role":"eleve","label":"Liyana · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-4":{"role":"eleve","label":"Tiago · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-5":{"role":"eleve","label":"Océane · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-6":{"role":"eleve","label":"Rayan · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-7":{"role":"eleve","label":"Zélie · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-8":{"role":"eleve","label":"Bastien · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-4":{"role":"eleve","label":"Ilona · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-5":{"role":"eleve","label":"Yara · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-6":{"role":"eleve","label":"Liam · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-7":{"role":"eleve","label":"Dahlia · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-8":{"role":"eleve","label":"Antonin · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-5544553d-2":{"role":"eleve","label":"Sélène · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-3":{"role":"eleve","label":"Aurore · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-4":{"role":"eleve","label":"Dorian · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-5":{"role":"eleve","label":"Léonie · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-6":{"role":"eleve","label":"Milan · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-7":{"role":"eleve","label":"Éva · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-8":{"role":"eleve","label":"Sami · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-3":{"role":"eleve","label":"Manel · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-4":{"role":"eleve","label":"Ayden · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-5":{"role":"eleve","label":"Alix · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-6":{"role":"eleve","label":"Saël · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-7":{"role":"eleve","label":"Élina · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-8":{"role":"eleve","label":"Lyana · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-d4bf2f33-3":{"role":"eleve","label":"Corentin · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-4":{"role":"eleve","label":"Elsa · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-5":{"role":"eleve","label":"Anis · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-6":{"role":"eleve","label":"Iris · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-7":{"role":"eleve","label":"Léo · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-8":{"role":"eleve","label":"Jeanne · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-12c91f4c-3":{"role":"eleve","label":"Alana · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-4":{"role":"eleve","label":"Younes · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-5":{"role":"eleve","label":"Aya · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-6":{"role":"eleve","label":"Clara · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-7":{"role":"eleve","label":"Liv · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-8":{"role":"eleve","label":"Naël · Première B","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-6":{"role":"eleve","label":"Élise · Première A","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-7":{"role":"eleve","label":"Noémie · Première A","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-8":{"role":"eleve","label":"Paco · Première A","niveau":"Première","classOnly":true},"eleve-effectif-606045e5-3":{"role":"eleve","label":"Elisa · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-4":{"role":"eleve","label":"Zayn · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-5":{"role":"eleve","label":"Maya · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-6":{"role":"eleve","label":"Charlie · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-7":{"role":"eleve","label":"Elsaïm · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-8":{"role":"eleve","label":"Cassandre · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-6":{"role":"eleve","label":"Maélys · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-7":{"role":"eleve","label":"Chloé · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-8":{"role":"eleve","label":"Lino · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-ba67845c-3":{"role":"eleve","label":"Flora · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-4":{"role":"eleve","label":"Anaya · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-5":{"role":"eleve","label":"Séraphin · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-6":{"role":"eleve","label":"Iona · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-7":{"role":"eleve","label":"Sevan · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-8":{"role":"eleve","label":"Elya · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-5":{"role":"eleve","label":"Lison · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-6":{"role":"eleve","label":"Maé · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-7":{"role":"eleve","label":"Malo · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-8":{"role":"eleve","label":"Lena · Terminale A","niveau":"Terminale","classOnly":true}},...{"eleve-extension-6e-a-1":{"role":"eleve","label":"Mina · 6e A","niveau":"6e","classOnly":true},"eleve-extension-6e-a-2":{"role":"eleve","label":"Jules · 6e A","niveau":"6e","classOnly":true},"eleve-extension-5e-a-1":{"role":"eleve","label":"Inès · 5e A","niveau":"5e","classOnly":true},"eleve-extension-5e-b-1":{"role":"eleve","label":"Sacha · 5e B","niveau":"5e","classOnly":true},"eleve-extension-4e-b-1":{"role":"eleve","label":"Yasmine · 4e B","niveau":"4e","classOnly":true},"eleve-extension-4e-b-2":{"role":"eleve","label":"Eden · 4e B","niveau":"4e","classOnly":true},"eleve-extension-3e-a-1":{"role":"eleve","label":"Milo · 3e A","niveau":"3e","classOnly":true},"eleve-extension-seconde-a-1":{"role":"eleve","label":"Nora · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-a-2":{"role":"eleve","label":"Ilyan · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-a-3":{"role":"eleve","label":"Salomé · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-b-1":{"role":"eleve","label":"Isaac · Seconde B","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-b-2":{"role":"eleve","label":"Zoé · Seconde B","niveau":"Seconde","classOnly":true},"eleve-extension-premiere-a-1":{"role":"eleve","label":"Livia · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-a-2":{"role":"eleve","label":"Adem · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-a-3":{"role":"eleve","label":"Axelle · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-b-1":{"role":"eleve","label":"Elias · Première B","niveau":"Première","classOnly":true},"eleve-extension-premiere-b-2":{"role":"eleve","label":"Tess · Première B","niveau":"Première","classOnly":true},"eleve-extension-terminale-a-1":{"role":"eleve","label":"Maëlle · Terminale A","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-a-2":{"role":"eleve","label":"Gabriel · Terminale A","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-b-1":{"role":"eleve","label":"Sara · Terminale B","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-b-2":{"role":"eleve","label":"Nils · Terminale B","niveau":"Terminale","classOnly":true}},...{"parent-prof-p":{"role":"parent","label":"Parent et Professeur · Famille","dual":true},"parent-prof-t":{"role":"prof","label":"Parent et Professeur · Enseigner","dual":true},"solo-base":{"role":"solo","label":"Solo sans IA · Robin"},"solo-ia":{"role":"solo","label":"Solo avec IA · Alex"},"enfant-mix-famille":{"role":"eleve","label":"Maë · Foyer Parent + Enseignant","niveau":"5e"},"eleve-mix-classe":{"role":"eleve","label":"Lou · Classe du double profil","niveau":"4e","classOnly":true}},enfant:{role:"eleve",label:"Enfant-élève"},parent:{role:"parent",label:"Parent"},professeur:{role:"prof",label:"Professeur"},solo:{role:"solo",label:"Solo"},"enfant-lina":{role:"eleve",label:"Lina · 5e",niveau:"5e"},"enfant-noe":{role:"eleve",label:"Noé · 4e",niveau:"4e"},"prof-soutien":{role:"prof",label:"Professeur de soutien"},...{"eleve-cp-1":{"role":"eleve","label":"Anouk · CP","classOnly":true,"niveau":"CP"},"eleve-cp-2":{"role":"eleve","label":"Samy · CP","classOnly":true,"niveau":"CP"},"eleve-ce1-1":{"role":"eleve","label":"Iris · CE1","classOnly":true,"niveau":"CE1"},"eleve-ce1-2":{"role":"eleve","label":"Nino · CE1","classOnly":true,"niveau":"CE1"},"eleve-ce2-1":{"role":"eleve","label":"Maya · CE2","classOnly":true,"niveau":"CE2"},"eleve-ce2-2":{"role":"eleve","label":"Elio · CE2","classOnly":true,"niveau":"CE2"},"eleve-cm1-1":{"role":"eleve","label":"Nina · CM1","classOnly":true,"niveau":"CM1"},"eleve-cm1-2":{"role":"eleve","label":"Téo · CM1","classOnly":true,"niveau":"CM1"},"eleve-cm2-1":{"role":"eleve","label":"Lola · CM2","classOnly":true,"niveau":"CM2"},"eleve-cm2-2":{"role":"eleve","label":"Yanis · CM2","classOnly":true,"niveau":"CM2"},"prof-cp":{"role":"prof","label":"Professeur de CP · Primaire"},"prof-ce1":{"role":"prof","label":"Professeur de CE1 · Primaire"},"prof-ce2":{"role":"prof","label":"Professeur de CE2 · Primaire"},"prof-cm1":{"role":"prof","label":"Professeur de CM1 · Primaire"},"prof-cm2":{"role":"prof","label":"Professeur de CM2 · Primaire"},"prof-college-francais":{"role":"prof","label":"Français · Collège"},"prof-college-histoire-geo":{"role":"prof","label":"Histoire-géo · Collège"},"prof-college-anglais":{"role":"prof","label":"Anglais · Collège"},"prof-college-svt":{"role":"prof","label":"SVT · Collège"},"prof-college-physique-chimie":{"role":"prof","label":"Physique-chimie · Collège"},"prof-college-technologie":{"role":"prof","label":"Technologie · Collège"},"prof-college-arts":{"role":"prof","label":"Arts plastiques · Collège"},"prof-college-eps":{"role":"prof","label":"EPS · Collège"},"eleve-seconde-1":{"role":"eleve","label":"Aïna · Seconde","classOnly":true,"niveau":"Seconde"},"eleve-seconde-2":{"role":"eleve","label":"Malik · Seconde","classOnly":true,"niveau":"Seconde"},"eleve-premiere-1":{"role":"eleve","label":"Sofia · Première","classOnly":true,"niveau":"Première"},"eleve-premiere-2":{"role":"eleve","label":"Noam · Première","classOnly":true,"niveau":"Première"},"eleve-terminale-1":{"role":"eleve","label":"Léa · Terminale","classOnly":true,"niveau":"Terminale"},"eleve-terminale-2":{"role":"eleve","label":"Ismaël · Terminale","classOnly":true,"niveau":"Terminale"},"prof-lycee-maths":{"role":"prof","label":"Maths · Lycée"},"prof-lycee-francais":{"role":"prof","label":"Français · Lycée"},"prof-lycee-histoire-geo":{"role":"prof","label":"Histoire-géo · Lycée"},"prof-lycee-anglais":{"role":"prof","label":"Anglais · Lycée"},"prof-lycee-svt":{"role":"prof","label":"SVT · Lycée"},"prof-lycee-physique-chimie":{"role":"prof","label":"Physique-chimie · Lycée"},"prof-lycee-ses":{"role":"prof","label":"SES · Lycée"},"prof-lycee-philosophie":{"role":"prof","label":"Philosophie · Lycée"}}};Object.assign(personas,{"parent":{"role":"parent","label":"Parent 1"},"parent-foyer-generique-2":{"role":"parent","label":"Parent 2","coparent":true},"enfant":{"role":"eleve","label":"Enfant 1 · 3e","niveau":"3e","foyer":true},"enfant-noe":{"role":"eleve","label":"Enfant 2 · 4e","niveau":"4e","foyer":true},"enfant-lina":{"role":"eleve","label":"Enfant 3 · 5e","niveau":"5e","foyer":true},"eleve-extension-6e-a-1":{"role":"eleve","label":"Enfant 4 · 6e A","niveau":"6e","foyer":true}});(()=>{const d={"students":[["fe-eliott","00a14865-f9f1-4b2f-a6ee-c8b7645e01b9","Eliott Sablive M'Baye","M'Baye","4e"],["eleve-effectif-16b8127c-2","01adbf79-ca26-4659-a5cb-dfda4716f407","Marius N'Goma","N'Goma","4e"],["eleve-extension-seconde-b-2","0504d0e7-5bbd-4209-aed5-4af965f1d2e2","Zoé Haddad","Haddad","seconde"],["eleve-effectif-16b8127c-5","0549fa55-a40e-4d6d-a51e-a0ffe2798edf","Océane Anselme","Anselme","4e"],["eleve-effectif-2c9060d2-8","06596bf0-2334-4201-a018-569424a2e649","Amandine Moussajee","Moussajee","3e"],["eleve-effectif-ba67845c-3","06b2e451-7696-4905-a7be-0f6ef6a2f65e","Flora Ah-Kiem","Ah-Kiem","terminale"],["eleve-extension-premiere-a-3","0bde1111-096c-4624-ae4c-1cabad3c4ae5","Axelle Payet","Payet","premiere"],["eleve-mix-classe","0e2abbc4-d50f-49df-ae4b-bf216bcfe837","Lou Dorval","Dorval","4e"],["eleve-seconde-1","1013ee01-a3cc-457d-ac9d-e846811ddcb8","Aïna Boyer","Boyer","seconde"],["eleve-effectif-12c91f4c-6","10977b8d-37da-4572-a8f6-a17e432601e1","Clara Martins","Martins","premiere"],["eleve-terminale-1","10b16324-cb52-45b2-a30f-f6d0efbc1bed","Léa Mariani","Mariani","terminale"],["eleve-effectif-2c9060d2-5","149b3666-60cf-4264-a179-201614cae23f","Victor Nair","Nair","3e"],["enfant-lina","186167bc-db9b-4c3c-946e-6f7b9f272b2c","Enfant 3","Parent","5e"],["eleve-effectif-606045e5-5","18beb045-1d8f-4d2e-a125-8d7101d4f3ec","Maya Valmont","Valmont","seconde"],["eleve-effectif-a250653e-5","1cdaacbc-a5d5-4807-a5d3-8ecf0b328a8c","Alix Barrett-Barrett","Barrett-Barrett","5e"],["eleve-ce1-2","1fd3e5f5-480d-4966-ac60-9552ae5b3489","Nino Haddad","Haddad","CE1"],["eleve-effectif-16b8127c-7","2014afbe-2ca1-46d8-aac2-81d9cc069484","Zélie Marin","Marin","4e"],["eleve-effectif-a250653e-8","24b073de-47bd-4cab-a2de-0a8bd17cf944","Lyana Moussa","Moussa","5e"],["eleve-effectif-a250653e-4","27b3f5ea-6545-4d63-a6c6-78eabe1e1ec0","Ayden Meriç","Meriç","5e"],["fe-ilan","289e4cd9-e986-44a6-a196-6e5ea03bef6a","Ilan Passebois","Passebois","5e"],["eleve-terminale-2","2a424891-eedb-4c76-ad84-d55ea8446d21","Ismaël Ferreira","Ferreira","terminale"],["eleve-effectif-16b8127c-8","30c2747b-9252-4225-a60d-aeb5fa3a098f","Bastien Barrett-Leong","Barrett-Leong","4e"],["eleve-effectif-ba67845c-7","33340c98-0ba7-4eb3-ab57-b845ae0089ef","Sevan Robert","Robert","terminale"],["eleve-cp-1","35371b9d-38f6-48ee-a418-865e98f04a27","Anouk Cissé","Cissé","CP"],["eleve-effectif-bbf5c178-8","35600aba-514c-4522-ac5c-627a5c73dc90","Lena Chan","Chan","terminale"],["eleve-extension-4e-b-2","36598891-a7f6-4020-a442-f971ce8361e2","Eden Robert","Robert","4e"],["eleve-effectif-5af11f7a-8","3a956659-09b7-42af-a7a8-f9ea6a0a0fe4","Paco Patel","Patel","premiere"],["eleve-effectif-5544553d-3","3e5f38f6-5f7a-4417-aed8-4c8092231179","Aurore Ferreira","Ferreira","5e"],["eleve-effectif-5af11f7a-7","41d06f51-c694-40fc-a4b9-6a5a8bf6068d","Noémie Okafor","Okafor","premiere"],["enfant","448e726d-4c48-450e-ba67-86d5422472a1","Enfant 1","Parent","3e"],["eleve-effectif-bbf5c178-6","458d2235-9231-428b-a4a2-6851acb5d545","Maé Roy","Roy","terminale"],["eleve-effectif-f749a283-4","489fbdfa-cb97-4fd6-adb3-f2ff1e824f0c","Ilona Morel","Morel","4e"],["eleve-extension-terminale-b-1","4a1c074b-ab0f-4e22-a869-83218420bed0","Sara Diallo","Diallo","terminale"],["mix-eden","4a84dca9-a6a9-4173-a032-d65802582114","Éden Boisambre","Boisambre","5e"],["eleve-effectif-12c91f4c-7","511143e8-acc1-4f6e-a636-ab67921edc61","Liv Rahmani","Rahmani","premiere"],["eleve-extension-6e-a-2","5263ef8e-3b00-46b8-a3bc-bc81ed276776","Jules Suzuki","Suzuki","6e"],["eleve-premiere-2","530f1c20-7d1f-4146-a3c9-71885c69f3a9","Noam Kouadio","Kouadio","premiere"],["eleve-effectif-bbf5c178-5","54440b16-28f0-4d31-aba2-1633b8b3f398","Lison Leong","Leong","terminale"],["eleve-effectif-606045e5-4","56b681fd-0f96-42c9-a2be-ccbfe447b4af","Zayn Andriamanga","Andriamanga","seconde"],["eleve-effectif-2c9060d2-7","58b9b475-b9e8-4a89-a333-48f84b81e047","Kayden Nadar","Nadar","3e"],["eleve-extension-seconde-a-1","5c85c7d0-c60e-4262-a702-2a45dc5a823c","Nora Velayoudom","Velayoudom","seconde"],["eleve-ce1-1","5d063f87-510b-4e0e-a978-819366ec18b4","Iris Rivière","Rivière","CE1"],["eleve-cm1-2","6084bcbf-df79-4d3b-a096-0c09ed4c956c","Téo Liang","Liang","CM1"],["eleve-ce2-2","661c5d59-5dd8-4962-a278-e75446780961","Elio Patel","Patel","CE2"],["eleve-extension-terminale-b-2","6730545e-8453-4a76-afbc-3a712c55a4eb","Nils Hafiz","Hafiz","terminale"],["mix-milo","675528ea-329a-4b38-a3bb-ee2bdd60666f","Milo Rochesaule","Rochesaule","5e"],["eleve-effectif-ba67845c-6","6781937d-b1fd-403d-a18b-4eb678428604","Iona Cissé","Cissé","terminale"],["eleve-effectif-2c9060d2-4","68ab91ec-08b6-4f55-a8fd-dea5155177e8","Roxane Salim","Salim","3e"],["eleve-effectif-d4bf2f33-6","6c1740df-b334-4c8c-a5a7-732c34f92098","Iris Bachelier","Bachelier","6e"],["eleve-premiere-1","6d3ec102-bf4e-4bde-a60e-a609673481e0","Sofia Mendez","Mendez","premiere"],["mix-noa","6e3233ab-8026-4b0d-a1f5-b298cfea9acc","Noa Auberive","Auberive","5e"],["eleve-effectif-5544553d-2","74117dd9-8a63-473a-aa89-63f7000356f6","Sélène Anselme","Anselme","5e"],["enfant-mix-famille","776f122f-0e2e-4b08-acf0-63a6dfb7b758","Maë Srinivasan","Srinivasan","5e"],["eleve-effectif-d4bf2f33-5","7776b121-1758-4b45-a3b3-321d572161d9","Anis Barrett","Barrett","6e"],["enfant-noe","78781334-4646-4494-9948-890dbff4505a","Enfant 2","Parent","4e"],["eleve-effectif-5544553d-7","79bcf7f9-8d4a-4458-a157-d5e28118fc84","Éva Daoud","Daoud","5e"],["eleve-effectif-bbf5c178-7","7a4454b6-c3b6-48b6-ac56-3e4054093f8b","Malo Tung","Tung","terminale"],["eleve-extension-premiere-a-2","8041fa9a-9cbf-4b33-ad50-83cfd1ab2c29","Adem Leong","Leong","premiere"],["eleve-cm2-2","81d09c04-4e19-4fc5-a7ae-f987f0b6ecbf","Yanis Nkomo","Nkomo","CM2"],["eleve-effectif-ba67845c-4","823cb6b2-ac3c-4e9a-a5a6-e496b4a34328","Anaya Vo","Vo","terminale"],["eleve-effectif-606045e5-6","8625c03a-55f8-41cc-a150-0f8439a08fa7","Charlie El Mansouri","El Mansouri","seconde"],["eleve-effectif-f749a283-6","8c626ad7-a2e4-482c-a2d9-92623a6fbfea","Liam Lavergne","Lavergne","4e"],["fe-nino","8c981cbf-6468-4098-a9ae-344640b32718","Nino Rivemer","Rivemer","5e"],["eleve-effectif-2c9060d2-6","8d0986f7-f8b9-4550-a2fa-89dacc752484","Énora Sow","Sow","3e"],["eleve-effectif-12c91f4c-3","8f1bfd8b-3108-4e8d-abe0-4cf845287e15","Alana Chan","Chan","premiere"],["eleve-effectif-12c91f4c-4","8f831e0e-9148-4526-afb0-4e9db6607f33","Younes Cherif","Cherif","premiere"],["eleve-effectif-0f59b9dd-6","903bacb7-1ad5-400c-a397-672a37e78b62","Maélys Laurent","Laurent","seconde"],["eleve-effectif-5544553d-6","9180413d-11d5-4f0e-a297-dcba9eb29b3f","Milan Ibrahim","Ibrahim","5e"],["fe-ambre","918f8d22-25a6-45e9-a019-fd373aeecb91","Ambre Nérivage Bachelier","Bachelier","4e"],["eleve-effectif-16b8127c-6","92c89592-6cd1-49d4-a502-6fe6a7cd330a","Rayan Boukari-Boukari","Boukari-Boukari","4e"],["eleve-effectif-a250653e-3","963fc66a-2fe6-4843-ad66-dc696f87262e","Manel Teixeira","Teixeira","5e"],["eleve-effectif-0f59b9dd-7","97a2ab8a-2bc9-45db-ac7c-bf91433be1d9","Chloé Bensaïd","Bensaïd","seconde"],["eleve-effectif-5544553d-4","98ce6e24-f4c7-404f-a618-0f734fcbc439","Dorian Konaté","Konaté","5e"],["fe-celia","9b0ab0b5-1e85-4b94-a0bd-89ce71ed2133","Célia Vanelune Tung","Tung","5e"],["eleve-effectif-d4bf2f33-7","a016f2de-986e-445d-afbb-305d4059f88b","Léo Nguyen","Nguyen","6e"],["eleve-extension-4e-b-1","a0655f76-4ef5-4314-a1e7-7d45bf0d9f11","Yasmine Chan","Chan","4e"],["eleve-effectif-0f59b9dd-8","a17225f5-88bb-4685-a25a-e3635b017ed5","Lino González","González","seconde"],["eleve-effectif-5544553d-5","a5affded-05c9-47ac-a4fe-df30ff2ce39d","Léonie Ramos","Ramos","5e"],["eleve-effectif-d4bf2f33-4","a5d54e20-5665-45bc-a022-0cefa6ae4c64","Elsa Payet","Payet","6e"],["eleve-effectif-a250653e-7","a8969167-6fca-4cda-a0c1-f7c566c5a7f8","Élina Samson","Samson","5e"],["eleve-effectif-12c91f4c-8","a90ab78c-6a1a-4b96-a1a5-979a2acd103d","Naël M'Baye","M'Baye","premiere"],["eleve-extension-premiere-a-1","aadf8ddb-7953-40a2-a4e6-e6dd473b1804","Livia Ramassamy","Ramassamy","premiere"],["eleve-effectif-ba67845c-8","abed3889-2e94-4dc0-a86f-86442648eaea","Elya Anselme","Anselme","terminale"],["eleve-extension-premiere-b-2","ad499e9e-7cad-47de-a495-46f53d61a622","Tess Ferreira","Ferreira","premiere"],["eleve-extension-premiere-b-1","b2c78bbe-6ef8-4463-a01a-b7a48fd3f886","Elias George","George","premiere"],["eleve-effectif-606045e5-7","b3df66bc-8095-498b-ab7e-651b53d7977b","Elsaïm Santos","Santos","seconde"],["eleve-effectif-606045e5-3","b88f8876-ad02-4e4b-a293-8efdfb56fbb6","Elisa Delaunay","Delaunay","seconde"],["eleve-cm2-1","b9216715-e3aa-4985-a637-c18460cbd4e0","Lola Lebreton","Lebreton","CM2"],["eleve-effectif-d4bf2f33-3","bbb74d93-9154-4e42-a786-4c10bcd3d175","Corentin Robert","Robert","6e"],["eleve-effectif-f749a283-8","bec9840a-a8da-44d7-ac32-ecb9ddca374c","Antonin Devi","Devi","4e"],["eleve-effectif-16b8127c-4","c033105f-3ebb-4905-a894-25ca64f9e5e5","Tiago Jaffar","Jaffar","4e"],["mix-ana","c2888cdf-b359-483d-ac19-8c6a1aacf3f2","Ana Rochesaule","Rochesaule","5e"],["eleve-cp-2","c569d648-2e69-4554-ae86-c1e05695a761","Samy Tung","Tung","CP"],["eleve-seconde-2","c6705bbc-8d1b-42e7-a622-91d04b58cc7c","Malik Chow","Chow","seconde"],["eleve-effectif-f749a283-7","c7729328-b9be-49e6-aacf-f10959bb787b","Dahlia Benali","Benali","4e"],["fe-lina","c8b505c4-5965-41a9-acc0-50444ac0e835","Lina Clairorme","Clairorme","4e"],["eleve-effectif-2c9060d2-3","c8c84136-a012-4334-a5d8-9f73a8e9d15d","Aliya Mahé","Mahé","3e"],["eleve-extension-terminale-a-2","cea581e3-f428-4f80-afc1-43a729333848","Gabriel Picard","Picard","terminale"],["enfant-foyer-claire","d18d8ccd-e720-47b1-a500-ddf7f240f86d","Claire Pollenrive","Pollenrive","3e"],["eleve-extension-6e-a-1","d38f606c-5796-47b4-a088-9649f6114b44","Enfant 4","Parent","6e"],["eleve-effectif-606045e5-8","d468dc55-2b87-4942-a706-48d4bc2b5448","Cassandre Yi","Yi","seconde"],["eleve-effectif-d4bf2f33-8","d60ecf67-3fdb-433c-a783-206b022ee735","Jeanne Mariani","Mariani","6e"],["eleve-extension-seconde-b-1","d8468d1b-0c50-4dd9-a5dd-6956897b19cd","Isaac Cabral","Cabral","seconde"],["eleve-extension-5e-a-1","d987e14a-cc7f-4917-a912-c1e2e9ca8bf7","Inès Perera","Perera","5e"],["enfant-foyer-elo","e378f0b4-9681-4808-aabf-bd0e9d7b73ce","Éloi Pollenrive","Pollenrive","5e"],["eleve-effectif-f749a283-5","e3807d00-148f-46d6-a972-88e0028deb78","Yara Cissé","Cissé","4e"],["eleve-extension-terminale-a-1","e3bf38d2-e923-48cd-a6af-38edae8cd2be","Maëlle Kaya","Kaya","terminale"],["eleve-ce2-1","e53b25f2-d9b9-4bd6-a432-76a83ef48c0b","Maya Hoarau","Hoarau","CE2"],["eleve-extension-seconde-a-3","e7638665-2d64-4c6f-ab21-e8d2ffe99db4","Salomé Boukari","Boukari","seconde"],["eleve-effectif-16b8127c-3","e9570a68-1bfb-4878-aa8e-1c081e10b181","Liyana Liang","Liang","4e"],["eleve-extension-seconde-a-2","ec2ee706-4811-465f-ac3d-af51b31a4c48","Ilyan Bello","Bello","seconde"],["eleve-effectif-a250653e-6","ee3d6fdf-745f-495f-ac97-4c355e21cc4d","Saël Bandara","Bandara","5e"],["eleve-effectif-5af11f7a-6","f1e53394-a59a-459b-a2ba-1cdb33aeeb10","Élise Santos-Santos","Santos-Santos","premiere"],["eleve-effectif-5544553d-8","f5b8d87a-8fcc-48d0-a0fb-736e0e6f0c71","Sami González","González","5e"],["eleve-extension-3e-a-1","f7e831cf-86b1-4682-a5fa-c32b0f01b1f2","Milo Marin","Marin","3e"],["eleve-effectif-ba67845c-5","fdad5441-1f46-4906-afaa-d61752143805","Séraphin Andriamanga","Andriamanga","terminale"],["eleve-extension-5e-b-1","fe9959fb-4ac2-4f82-ae5e-0355ed292355","Sacha Haïk","Haïk","5e"],["eleve-cm1-1","fef32779-179f-4da2-ac27-918f4e3ee0df","Nina Aden","Aden","CM1"],["eleve-effectif-12c91f4c-5","ff541c1d-4858-4a13-ab76-9b7c19f98bda","Aya Rivière","Rivière","premiere"]],"parents":[["parent-demo-8a1ca40e-1","36c1f7f7-044f-43e1-a375-184e86a4e66c","Sana Tung","Tung"],["parent-demo-8a1ca40e-2","e5f4d480-5381-4f6a-a917-c1c02d1e7e2a","Shana Tung","Tung"],["parent-demo-f8a21163-1","abbf62f2-f03f-49f5-a4a1-28fe259d5ba5","Camille Ferreira","Ferreira"],["parent-demo-f8a21163-2","6eb580a9-6372-458b-a08f-f085a309dff4","Shana Gomes","Gomes"],["parent-demo-b11261c9-1","5f232c52-7d2f-46d1-afae-6052b4833170","Sana Anselme","Anselme"],["parent-demo-b11261c9-2","c7d3c1f3-7cdf-411c-ad1f-63b37a5c4b0d","Sacha Alves","Alves"],["parent-demo-a047eb55-1","c7a2b939-4ac1-428d-a6dc-8d609f01af37","Louise Chan","Chan"],["parent-demo-a047eb55-2","38a72955-5335-4268-aa4c-067caa88c85b","Inès Chan","Chan"],["parent-demo-f6a9f3fd-1","6a48a490-77ce-49f9-af5b-c31c40c7eca5","Éva Robert","Robert"],["parent-demo-f6a9f3fd-2","304236c6-5eb3-4503-a14f-d332b81431ee","Kévin Singh","Singh"],["parent-demo-a43ba1a4-1","ad48629a-a50b-4fd5-a2cf-cd129f415afe","Adèle Cissé","Cissé"],["parent-demo-a43ba1a4-2","b70e301c-f383-4972-a6ca-e06238c55a67","Aya Ramananjato","Ramananjato"],["parent-demo-90d9e2d2-1","de991c02-415c-4e25-a367-449ebc70aa2f","Aya Andriamanga","Andriamanga"],["parent-demo-90d9e2d2-2","4c449431-61fd-4dcb-a476-19abe01cf4aa","Monia Andriamanga","Andriamanga"],["parent-demo-136434a8-1","82a88b73-274d-4b52-ad2a-cf4c487ab5ab","Sonia Mariani","Mariani"],["parent-demo-136434a8-2","c4d29a3a-a7b2-421d-ad8c-1f1d2e10553c","Yuna Chane-Teng","Chane-Teng"],["parent-demo-4c4f8cbd-1","e3fc3dd5-3f4d-447d-a6e5-697a20e78ac7","Maya González","González"],["parent-demo-4c4f8cbd-2","9810c29e-0eed-435f-ad04-dec78b816aa5","Camille Durand","Durand"],["parent-demo-16ea1364-1","b701686b-9c2f-4fd1-a023-d05b62d1e138","Kévin Rivière","Rivière"],["parent-demo-16ea1364-2","50aa680d-b601-4483-a54d-d5bc264c0bbb","Adèle Rivière","Rivière"],["parent-demo-e10eade4-1","38f957df-e11e-43c4-a69a-2c5243943983","Camille Liang","Liang"],["parent-demo-e10eade4-2","7f35d9bf-0997-4576-ab03-bff5cabfbccb","Céleste Aït-Mansour","Aït-Mansour"],["parent-demo-7af2597c-1","0a0482f2-75a9-496a-a8b2-9a8294634d0b","Inès Marin","Marin"],["parent-demo-7af2597c-2","7cefab65-bf6d-46ab-aae1-5dd39251b8ef","Louise Fernandes","Fernandes"],["parent-demo-7c771778-1","bb7603f1-f456-4178-a532-39b545beb2e7","Sana Haddad","Haddad"],["parent-demo-7c771778-2","5b961e7d-2b38-4449-a0aa-4ce28352f876","Monia Haddad","Haddad"],["parent-demo-b9a13292-1","f5dd979d-684a-4b58-ae30-7d050608f673","Naël Patel","Patel"],["parent-demo-b9a13292-2","0ba606bf-5cc8-43ac-a314-fd1ae22665c5","Louise Nour","Nour"],["parent-demo-ad8ff607-1","a9ba7f6d-b001-4aa3-ad82-505f3c700d5b","Milan M'Baye","M'Baye"],["parent-demo-ad8ff607-2","4bf60ffd-2547-429b-a5f6-ba6949030936","Adèle Zhou","Zhou"],["parent-demo-32dfa386-1","20a62f94-9b35-452f-abe5-914adb7a89e4","Aya Bachelier","Bachelier"],["parent-demo-32dfa386-2","0f9d4da7-7d4e-40aa-a146-1f6dddfcaaf5","Monia Bachelier","Bachelier"],["parent-demo-be5fe626-1","08ca7499-2fc6-4813-a686-9c3d528ff227","Rayane Payet","Payet"],["parent-demo-be5fe626-2","20feb20c-049f-419d-a1e8-0748b10480ed","Inès Louis","Louis"],["parent-demo-9012f49f-1","f9bf695b-9bc5-4e5e-aa33-8f15c303127d","Yanis Leong","Leong"],["parent-demo-9012f49f-2","08eeb8b2-8f90-42ec-a0dc-eb24f950aaeb","Éva Suleiman","Suleiman"],["parent-demo-fbb6b8c2-1","3ffd941c-64bb-4ab5-aa02-fff1b7ee5828","Monia Moussa","Moussa"],["parent-demo-fbb6b8c2-2","790db48c-de55-446e-af93-e6893c5a7c15","Adèle Moussa","Moussa"],["parent-demo-8e573da9-1","8f74cd20-2d13-4f19-a378-951bb3a31068","Naël Ramos","Ramos"],["parent-demo-ad658f32-1","07479140-da47-46da-a642-ea51389ca083","Céleste Delaunay","Delaunay"],["parent-demo-6184ace7-1","0d4e77fc-7e72-437a-ad48-8f471fc3c36f","Robin Nadar","Nadar"],["parent-demo-3b05e3d0-1","6bb490a5-6ffb-4460-af79-1e0572af8ad1","Sonia Rahmani","Rahmani"],["parent-demo-350408a7-1","b79f6f3a-a217-49af-a7be-378d13b41b1f","Yanis Vo","Vo"],["parent-demo-b09f59a4-1","1b368dc3-66fc-452e-aebf-3f5085b1377e","Camille Ah-Kiem","Ah-Kiem"],["parent-demo-69be374e-1","9c2931ca-308b-46e2-a9cb-ce493b2046e9","Sacha Velayoudom","Velayoudom"],["parent-demo-95241c3c-1","1126652f-41e9-4889-aa8a-a8e6094346ab","Naël Valmont","Valmont"],["parent-demo-f9717ec6-1","4d9a67d2-f0ac-44f5-a842-5c50f184f985","Yuna Boukari","Boukari"],["parent-demo-132729e5-1","97979cc9-6e9a-4a98-a02c-2a7afa1c07c0","Esteban Dorval","Dorval"],["parent-demo-17825b98-1","2a378d17-620d-49c7-a72f-4c2bfe6d23bf","Téo Chow","Chow"],["parent-demo-7e46e947-1","ca1b8eb7-947a-4583-a431-d52e057fa4cb","Yuna Ibrahim","Ibrahim"],["parent-demo-e894f3ad-1","6a8e9b0b-3ff4-49fd-ad2f-dcfd6759827e","Louise Laurent","Laurent"],["parent-demo-ea211c91-1","0c30dea3-1748-47be-a615-cfcfe1e63182","Rayane Samson","Samson"],["parent-demo-b625ec8b-1","5a05fb7c-c674-499d-ae07-778ee769ebef","Naël Daoud","Daoud"],["parent-demo-d5d17b77-1","66bccaaf-5a5f-46ad-a22f-2356c0b9df31","Léonie Picard","Picard"],["parent-demo-3b647cc2-1","bfb07806-34de-4d8f-aba0-5d86cda0bb6c","Éva Suzuki","Suzuki"],["parent-demo-c5f08b27-1","d58174cb-4244-4852-a314-b6b38cf0163e","Naël Ramassamy","Ramassamy"],["parent-demo-1d7aa776-1","857c89d3-3d09-4307-a5c0-4d9dc144068a","Maya Lavergne","Lavergne"],["parent-demo-de8cce0f-1","7868d981-dbc5-4cec-aab1-9b520d566c7b","Noan Kouadio","Kouadio"],["parent-demo-ba436e31-1","026881e5-d56e-48db-acd8-c28477505ba8","Anaïs Lebreton","Lebreton"],["parent-demo-e03587fc-1","912a1674-49ba-414c-a554-19c886d63ebf","Léonie Perera","Perera"],["parent-demo-b0d4ee57-1","69eff9b4-aa00-43e3-add2-feb2fe18b73f","Ibrahim Devi","Devi"],["parent-demo-c289e307-1","5ad92698-6922-4928-a0a6-c1183ddf8ccc","Camille Diallo","Diallo"],["parent-demo-32e9991a-1","b87f85e9-49bd-4f89-ac44-e7d3c87eb0a0","Léonie Bello","Bello"],["parent-demo-abde87f5-1","576a2009-a80a-4b98-a232-bec6a4cec1dc","Camille Cabral","Cabral"],["parent-demo-e82337d0-1","59a82ecc-d441-4a98-acee-4e7a7f28b858","Léonie Hafiz","Hafiz"],["parent-demo-aa98ca23-1","53f17670-c872-45d0-af65-f3133ee669b1","Sana N'Goma","N'Goma"],["parent-demo-cd974cc4-1","1532f1e3-0bb1-446b-a12e-8915b1e94817","Céleste Barrett","Barrett"],["parent-demo-f2dc8d91-1","6f1dacde-567b-4fa4-ab92-dfc74fbc6b93","Malik Aden","Aden"],["parent-demo-9546218c-1","057da5f8-a983-402d-aae1-3b9725794588","Naël Nair","Nair"],["parent-demo-97e1f4ad-1","d8ff39cd-542b-4a99-ac0c-a079e8252ad1","Sacha Haïk","Haïk"],["parent-demo-0c908e8d-1","034fc80d-f8c9-4607-a861-1eb76ea3e19a","Kévin Salim","Salim"],["parent-demo-234c71f1-1","cdc12e51-694b-4117-a90a-63e6881438df","Inès El Mansouri","El Mansouri"],["parent-demo-63c5cfa7-1","a5e51b4e-fa96-493f-a3a0-0ef46ccc4094","Anaïs Meriç","Meriç"],["parent-demo-951aa7b3-1","606472cc-6808-49ec-a1fd-b231ea49e35b","Maya Mendez","Mendez"],["parent-demo-c1c02e89-1","4e9e7191-0ba5-4152-afbd-2c321ad10d06","Éva Boyer","Boyer"],["parent-demo-485d115f-1","cc1e8224-a2cc-49fc-abb0-3172655b0f1b","Téo Yi","Yi"],["parent-demo-20ae2d18-1","5f720802-6595-435e-a279-f744df998c9e","Shana Cherif","Cherif"],["parent-demo-64d82d9e-1","fc5fec35-15dd-4547-a033-410df29b8e7a","Monia Jaffar","Jaffar"],["parent-demo-b9cfa7ca-1","0c1b088c-815b-46d8-a607-a70b727ebb66","Diego Bensaïd","Bensaïd"],["parent-demo-f1f0124d-1","49747153-a80f-4cea-ac70-aba3fc77c044","Céleste George","George"],["parent-demo-72ae75cf-1","bc5aa023-36ea-439c-aa3f-f5241b3cd361","Shana Teixeira","Teixeira"],["parent-demo-b99b197c-1","ad7e0c6d-39aa-43dd-a0ee-926078302b86","Rayane Hoarau","Hoarau"],["parent-demo-2a255030-1","8c43dd58-cb05-4d0f-acb9-aa2215b021b5","Iris Kaya","Kaya"],["parent-demo-a09c29e9-1","e85b78f2-fc4f-4498-a494-3050a0cc6a06","Camille Mahé","Mahé"],["parent-demo-739a0c1f-1","abd407f6-6e3d-486c-a5a6-ba828387009e","Camille Benali","Benali"],["parent-demo-55b60e8b-1","4266f4e5-3e25-408b-aed2-988c8849c84c","Inès Nkomo","Nkomo"],["parent-demo-1e2999c0-1","3bc24b27-5831-42b0-a8dd-89692c7bb120","Naël Santos","Santos"],["parent-demo-9f2aa226-1","0a568aad-4d5d-4bd8-ae9b-1d6eb6f8c978","Sacha Martins","Martins"],["parent-demo-fba25b11-1","52551993-cbef-492d-a3cc-931c6a7430b5","Anaïs Konaté","Konaté"],["parent-demo-6121ae9b-1","d2d61f60-10bc-4a6f-af20-b54bed4300cc","Iris Nguyen","Nguyen"],["parent-demo-bbb9ac3c-1","acccfc04-2f8d-4cf8-abc4-4d58cb8e9805","Kévin Morel","Morel"],["parent-demo-db69929d-1","de241ec1-6bc7-4a0e-aae4-90282631541e","Esteban Okafor","Okafor"],["parent-demo-597891b7-1","621dfecf-ce4d-4aee-ad39-bcb40fe3907e","Aya Bandara","Bandara"],["parent-demo-f6ced516-1","fc687231-3b66-4947-a984-c837690552c5","Ibrahim Moussajee","Moussajee"],["parent-demo-3e0b48b7-1","82972dc4-a391-4480-a36a-cfa4ec3ab6f7","Kévin Roy","Roy"],["parent-demo-3f8d0fca-1","860b00bc-fa8e-4130-a45e-58d29f2713a8","Kévin Sow","Sow"],["parent-demo-03125b91-1","42173317-44c4-43fd-aea5-2d9f4ada6024","Yanis Barrett-Barrett","Barrett-Barrett"],["parent-demo-15c4e81c-1","0a98ee95-d0bf-4160-a88d-4ec2148a6a27","Téo Barrett-Leong","Barrett-Leong"],["parent-demo-18e2769c-1","17ab0ff3-1303-4e16-a821-8474c2e1e159","Céleste Santos-Santos","Santos-Santos"],["parent-demo-f2ed5a7a-1","e198bf7b-e427-46e2-a9b6-c433e85cb763","Riwan Boukari-Boukari","Boukari-Boukari"]]};for(const [k,,label,familyName,niveau] of d.students){if(personas[k])Object.assign(personas[k],{label,familyName});} for(const [k,,label,familyName] of d.parents){personas[k]={label,familyName,role:"parent"};}})();Object.assign(personas,{"solo-grand-parent-jeanne":{"label":"Jeanne Pollenrive","role":"solo"},"solo-grand-parent-rene":{"label":"René Ferreira","role":"solo"},"solo-grand-parent-aminata":{"label":"Aminata Cissé","role":"solo"},"solo-grand-parent-lucien":{"label":"Lucien Rivemer","role":"solo"}});
+ const personas={"enfant-foyer-svt-3eb-1":{"role":"eleve","label":"Inès Valombre · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-1":{"role":"parent","label":"Parent Valombre"},"enfant-foyer-svt-3eb-2":{"role":"eleve","label":"Sami Belazur · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-2":{"role":"parent","label":"Parent Belazur"},"enfant-foyer-svt-3eb-3":{"role":"eleve","label":"Maïa Célérive · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-3":{"role":"parent","label":"Parent Célérive"},"enfant-foyer-svt-3eb-4":{"role":"eleve","label":"Yanis Lysand · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-4":{"role":"parent","label":"Parent Lysand"},"enfant-foyer-svt-3eb-5":{"role":"eleve","label":"Lina Portelune · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-5":{"role":"parent","label":"Parent Portelune"},"enfant-foyer-svt-3eb-6":{"role":"eleve","label":"Naël Clairval · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-6":{"role":"parent","label":"Parent Clairval"},"enfant-foyer-svt-3eb-7":{"role":"eleve","label":"Salomé Boisvert · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-7":{"role":"parent","label":"Parent Boisvert"},"enfant-foyer-svt-3eb-8":{"role":"eleve","label":"Ilyes Raveline · 3e B","niveau":"3e","foyer":true},"parent-demo-svt-3eb-8":{"role":"parent","label":"Parent Raveline"},"enfant-foyer-lou-rivemer":{"role":"eleve","label":"Lou Rivemer · 3e B","niveau":"3e","foyer":true},"parent-demo-a2ece1d4-1":{"role":"parent","label":"Camille Rivemer"},...{"prof-6e-a-francais":{"label":"Mila Sablefeuille · Français","role":"prof","niveau":"6e"},"prof-6e-a-histoire":{"label":"Rami Ventecime · Histoire-géographie / EMC","role":"prof","niveau":"6e"},"prof-6e-a-anglais":{"label":"Léna Brumeverte · Anglais","role":"prof","niveau":"6e"},"prof-6e-a-arts-plastiques":{"label":"Nora Corailune · Arts plastiques","role":"prof","niveau":"6e"},"prof-6e-a-musique":{"label":"Idriss Melodune · Éducation musicale","role":"prof","niveau":"6e"},"prof-6e-a-eps":{"label":"Jade Rivegrès · EPS","role":"prof","niveau":"6e"},"prof-6e-a-svt":{"label":"Sami Boisroche · SVT · Sciences en 6e","role":"prof","niveau":"6e"},"prof-6e-a-physique-chimie":{"label":"Éva Claircendre · Physique-chimie · Sciences en 6e","role":"prof","niveau":"6e"}},...{"fe-maya-p":{"role":"parent","label":"Maya Rivemer · Parent","dual":true},"fe-maya-t":{"role":"prof","label":"Maya Rivemer · Enseignant","dual":true},"fe-salome-p":{"role":"parent","label":"Salomé Passebois · Parent","dual":true},"fe-salome-t":{"role":"prof","label":"Salomé Passebois · Enseignant","dual":true},"fe-yanis-p":{"role":"parent","label":"Yanis Passebois · Parent","dual":true},"fe-yanis-t":{"role":"prof","label":"Yanis Passebois · Enseignant","dual":true},"fe-zoe-p":{"role":"parent","label":"Zoé Clairorme · Parent","dual":true},"fe-zoe-t":{"role":"prof","label":"Zoé Clairorme · Enseignant","dual":true},"fe-amir":{"role":"parent","label":"Amir Clairorme"},"fe-ilona":{"role":"prof","label":"Ilona Ormebrume"},"fe-nino":{"role":"eleve","label":"Nino Rivemer · 5e","niveau":"5e"},"fe-celia":{"role":"eleve","label":"Célia Vanelune · 5e","niveau":"5e","classOnly":true},"fe-ilan":{"role":"eleve","label":"Ilan Passebois · 5e","niveau":"5e"},"fe-eliott":{"role":"eleve","label":"Eliott Sablive · 4e","niveau":"4e","classOnly":true},"fe-lina":{"role":"eleve","label":"Lina Clairorme · 4e","niveau":"4e"},"fe-ambre":{"role":"eleve","label":"Ambre Nérivage · 4e","niveau":"4e","classOnly":true}},...{"mix-camille-p":{"role":"parent","label":"Camille Rochesaule · Parent","dual":true},"mix-camille-t":{"role":"prof","label":"Camille Rochesaule · Enseignant","dual":true},"mix-morgan-p":{"role":"parent","label":"Morgan Auberive · Parent","dual":true},"mix-morgan-t":{"role":"prof","label":"Morgan Auberive · Enseignant","dual":true},"mix-sacha":{"role":"parent","label":"Sacha Boisambre"},"mix-dorian":{"role":"prof","label":"Dorian Nacreval"},"mix-ana":{"label":"Ana Rochesaule · 5e","role":"eleve","niveau":"5e"},"mix-noa":{"label":"Noa Auberive · 5e","role":"eleve","niveau":"5e"},"mix-eden":{"label":"Éden Boisambre · 5e","role":"eleve","niveau":"5e"},"mix-milo":{"label":"Milo Rochesaule · 5e","role":"eleve","niveau":"5e"}},...{"solo-gratuit":{"role":"solo","label":"Solo témoin Gratuit"}},...{"parent-foyer-a":{"role":"parent","label":"Nadia Pollenrive","foyer":true},"parent-foyer-b":{"role":"parent","label":"Thomas Pollenrive","foyer":true,"coparent":true},"enfant-foyer-elo":{"role":"eleve","label":"Éloi Pollenrive · 5e","niveau":"5e"},"enfant-foyer-claire":{"role":"eleve","label":"Claire Pollenrive · 3e B","niveau":"3e","foyer":true},"eleve-effectif-2c9060d2-3":{"role":"eleve","label":"Aliya · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-4":{"role":"eleve","label":"Roxane · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-5":{"role":"eleve","label":"Victor · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-6":{"role":"eleve","label":"Énora · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-7":{"role":"eleve","label":"Kayden · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-2c9060d2-8":{"role":"eleve","label":"Amandine · 3e A","niveau":"3e","classOnly":true},"eleve-effectif-16b8127c-2":{"role":"eleve","label":"Marius · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-3":{"role":"eleve","label":"Liyana · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-4":{"role":"eleve","label":"Tiago · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-5":{"role":"eleve","label":"Océane · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-6":{"role":"eleve","label":"Rayan · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-7":{"role":"eleve","label":"Zélie · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-16b8127c-8":{"role":"eleve","label":"Bastien · 4e A","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-4":{"role":"eleve","label":"Ilona · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-5":{"role":"eleve","label":"Yara · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-6":{"role":"eleve","label":"Liam · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-7":{"role":"eleve","label":"Dahlia · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-f749a283-8":{"role":"eleve","label":"Antonin · 4e B","niveau":"4e","classOnly":true},"eleve-effectif-5544553d-2":{"role":"eleve","label":"Sélène · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-3":{"role":"eleve","label":"Aurore · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-4":{"role":"eleve","label":"Dorian · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-5":{"role":"eleve","label":"Léonie · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-6":{"role":"eleve","label":"Milan · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-7":{"role":"eleve","label":"Éva · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-5544553d-8":{"role":"eleve","label":"Sami · 5e B","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-3":{"role":"eleve","label":"Manel · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-4":{"role":"eleve","label":"Ayden · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-5":{"role":"eleve","label":"Alix · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-6":{"role":"eleve","label":"Saël · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-7":{"role":"eleve","label":"Élina · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-a250653e-8":{"role":"eleve","label":"Lyana · 5e A","niveau":"5e","classOnly":true},"eleve-effectif-d4bf2f33-3":{"role":"eleve","label":"Corentin · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-4":{"role":"eleve","label":"Elsa · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-5":{"role":"eleve","label":"Anis · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-6":{"role":"eleve","label":"Iris · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-7":{"role":"eleve","label":"Léo · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-d4bf2f33-8":{"role":"eleve","label":"Jeanne · 6e A","niveau":"6e","classOnly":true},"eleve-effectif-12c91f4c-3":{"role":"eleve","label":"Alana · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-4":{"role":"eleve","label":"Younes · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-5":{"role":"eleve","label":"Aya · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-6":{"role":"eleve","label":"Clara · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-7":{"role":"eleve","label":"Liv · Première B","niveau":"Première","classOnly":true},"eleve-effectif-12c91f4c-8":{"role":"eleve","label":"Naël · Première B","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-6":{"role":"eleve","label":"Élise · Première A","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-7":{"role":"eleve","label":"Noémie · Première A","niveau":"Première","classOnly":true},"eleve-effectif-5af11f7a-8":{"role":"eleve","label":"Paco · Première A","niveau":"Première","classOnly":true},"eleve-effectif-606045e5-3":{"role":"eleve","label":"Elisa · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-4":{"role":"eleve","label":"Zayn · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-5":{"role":"eleve","label":"Maya · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-6":{"role":"eleve","label":"Charlie · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-7":{"role":"eleve","label":"Elsaïm · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-606045e5-8":{"role":"eleve","label":"Cassandre · Seconde B","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-6":{"role":"eleve","label":"Maélys · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-7":{"role":"eleve","label":"Chloé · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-0f59b9dd-8":{"role":"eleve","label":"Lino · Seconde A","niveau":"Seconde","classOnly":true},"eleve-effectif-ba67845c-3":{"role":"eleve","label":"Flora · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-4":{"role":"eleve","label":"Anaya · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-5":{"role":"eleve","label":"Séraphin · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-6":{"role":"eleve","label":"Iona · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-7":{"role":"eleve","label":"Sevan · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-ba67845c-8":{"role":"eleve","label":"Elya · Terminale B","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-5":{"role":"eleve","label":"Lison · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-6":{"role":"eleve","label":"Maé · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-7":{"role":"eleve","label":"Malo · Terminale A","niveau":"Terminale","classOnly":true},"eleve-effectif-bbf5c178-8":{"role":"eleve","label":"Lena · Terminale A","niveau":"Terminale","classOnly":true}},...{"eleve-extension-6e-a-1":{"role":"eleve","label":"Mina · 6e A","niveau":"6e","classOnly":true},"eleve-extension-6e-a-2":{"role":"eleve","label":"Jules · 6e A","niveau":"6e","classOnly":true},"eleve-extension-5e-a-1":{"role":"eleve","label":"Inès · 5e A","niveau":"5e","classOnly":true},"eleve-extension-5e-b-1":{"role":"eleve","label":"Sacha · 5e B","niveau":"5e","classOnly":true},"eleve-extension-4e-b-1":{"role":"eleve","label":"Yasmine · 4e B","niveau":"4e","classOnly":true},"eleve-extension-4e-b-2":{"role":"eleve","label":"Eden · 4e B","niveau":"4e","classOnly":true},"eleve-extension-3e-a-1":{"role":"eleve","label":"Milo · 3e A","niveau":"3e","classOnly":true},"eleve-extension-seconde-a-1":{"role":"eleve","label":"Nora · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-a-2":{"role":"eleve","label":"Ilyan · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-a-3":{"role":"eleve","label":"Salomé · Seconde A","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-b-1":{"role":"eleve","label":"Isaac · Seconde B","niveau":"Seconde","classOnly":true},"eleve-extension-seconde-b-2":{"role":"eleve","label":"Zoé · Seconde B","niveau":"Seconde","classOnly":true},"eleve-extension-premiere-a-1":{"role":"eleve","label":"Livia · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-a-2":{"role":"eleve","label":"Adem · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-a-3":{"role":"eleve","label":"Axelle · Première A","niveau":"Première","classOnly":true},"eleve-extension-premiere-b-1":{"role":"eleve","label":"Elias · Première B","niveau":"Première","classOnly":true},"eleve-extension-premiere-b-2":{"role":"eleve","label":"Tess · Première B","niveau":"Première","classOnly":true},"eleve-extension-terminale-a-1":{"role":"eleve","label":"Maëlle · Terminale A","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-a-2":{"role":"eleve","label":"Gabriel · Terminale A","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-b-1":{"role":"eleve","label":"Sara · Terminale B","niveau":"Terminale","classOnly":true},"eleve-extension-terminale-b-2":{"role":"eleve","label":"Nils · Terminale B","niveau":"Terminale","classOnly":true}},...{"parent-prof-p":{"role":"parent","label":"Parent et Professeur · Famille","dual":true},"parent-prof-t":{"role":"prof","label":"Parent et Professeur · Enseigner","dual":true},"solo-base":{"role":"solo","label":"Solo sans IA · Robin"},"solo-ia":{"role":"solo","label":"Solo avec IA · Alex"},"enfant-mix-famille":{"role":"eleve","label":"Maë · Foyer Parent + Enseignant","niveau":"5e"},"eleve-mix-classe":{"role":"eleve","label":"Lou · Classe du double profil","niveau":"4e","classOnly":true}},enfant:{role:"eleve",label:"Enfant-élève"},parent:{role:"parent",label:"Parent"},professeur:{role:"prof",label:"Professeur"},solo:{role:"solo",label:"Solo"},"enfant-lina":{role:"eleve",label:"Lina · 5e",niveau:"5e"},"enfant-noe":{role:"eleve",label:"Noé · 4e",niveau:"4e"},"prof-soutien":{role:"prof",label:"Professeur de soutien"},...{"eleve-cp-1":{"role":"eleve","label":"Anouk · CP","classOnly":true,"niveau":"CP"},"eleve-cp-2":{"role":"eleve","label":"Samy · CP","classOnly":true,"niveau":"CP"},"eleve-ce1-1":{"role":"eleve","label":"Iris · CE1","classOnly":true,"niveau":"CE1"},"eleve-ce1-2":{"role":"eleve","label":"Nino · CE1","classOnly":true,"niveau":"CE1"},"eleve-ce2-1":{"role":"eleve","label":"Maya · CE2","classOnly":true,"niveau":"CE2"},"eleve-ce2-2":{"role":"eleve","label":"Elio · CE2","classOnly":true,"niveau":"CE2"},"eleve-cm1-1":{"role":"eleve","label":"Nina · CM1","classOnly":true,"niveau":"CM1"},"eleve-cm1-2":{"role":"eleve","label":"Téo · CM1","classOnly":true,"niveau":"CM1"},"eleve-cm2-1":{"role":"eleve","label":"Lola · CM2","classOnly":true,"niveau":"CM2"},"eleve-cm2-2":{"role":"eleve","label":"Yanis · CM2","classOnly":true,"niveau":"CM2"},"prof-cp":{"role":"prof","label":"Professeur de CP · Primaire"},"prof-ce1":{"role":"prof","label":"Professeur de CE1 · Primaire"},"prof-ce2":{"role":"prof","label":"Professeur de CE2 · Primaire"},"prof-cm1":{"role":"prof","label":"Professeur de CM1 · Primaire"},"prof-cm2":{"role":"prof","label":"Professeur de CM2 · Primaire"},"prof-college-francais":{"role":"prof","label":"Français · Collège"},"prof-college-histoire-geo":{"role":"prof","label":"Histoire-géo · Collège"},"prof-college-anglais":{"role":"prof","label":"Anglais · Collège"},"prof-college-svt":{"role":"prof","label":"SVT · Collège"},"prof-college-physique-chimie":{"role":"prof","label":"Physique-chimie · Collège"},"prof-college-technologie":{"role":"prof","label":"Technologie · Collège"},"prof-college-arts":{"role":"prof","label":"Arts plastiques · Collège"},"prof-college-eps":{"role":"prof","label":"EPS · Collège"},"eleve-seconde-1":{"role":"eleve","label":"Aïna · Seconde","classOnly":true,"niveau":"Seconde"},"eleve-seconde-2":{"role":"eleve","label":"Malik · Seconde","classOnly":true,"niveau":"Seconde"},"eleve-premiere-1":{"role":"eleve","label":"Sofia · Première","classOnly":true,"niveau":"Première"},"eleve-premiere-2":{"role":"eleve","label":"Noam · Première","classOnly":true,"niveau":"Première"},"eleve-terminale-1":{"role":"eleve","label":"Léa · Terminale","classOnly":true,"niveau":"Terminale"},"eleve-terminale-2":{"role":"eleve","label":"Ismaël · Terminale","classOnly":true,"niveau":"Terminale"},"prof-lycee-maths":{"role":"prof","label":"Maths · Lycée"},"prof-lycee-francais":{"role":"prof","label":"Français · Lycée"},"prof-lycee-histoire-geo":{"role":"prof","label":"Histoire-géo · Lycée"},"prof-lycee-anglais":{"role":"prof","label":"Anglais · Lycée"},"prof-lycee-svt":{"role":"prof","label":"SVT · Lycée"},"prof-lycee-physique-chimie":{"role":"prof","label":"Physique-chimie · Lycée"},"prof-lycee-ses":{"role":"prof","label":"SES · Lycée"},"prof-lycee-philosophie":{"role":"prof","label":"Philosophie · Lycée"}}};Object.assign(personas,{"parent":{"role":"parent","label":"Parent 1"},"parent-foyer-generique-2":{"role":"parent","label":"Parent 2","coparent":true},"enfant":{"role":"eleve","label":"Enfant 1 · 3e","niveau":"3e","foyer":true},"enfant-noe":{"role":"eleve","label":"Enfant 2 · 4e","niveau":"4e","foyer":true},"enfant-lina":{"role":"eleve","label":"Enfant 3 · 5e","niveau":"5e","foyer":true},"eleve-extension-6e-a-1":{"role":"eleve","label":"Enfant 4 · 6e A","niveau":"6e","foyer":true}});(()=>{const d={"students":[["fe-eliott","00a14865-f9f1-4b2f-a6ee-c8b7645e01b9","Eliott Sablive M'Baye","M'Baye","4e"],["eleve-effectif-16b8127c-2","01adbf79-ca26-4659-a5cb-dfda4716f407","Marius N'Goma","N'Goma","4e"],["eleve-extension-seconde-b-2","0504d0e7-5bbd-4209-aed5-4af965f1d2e2","Zoé Haddad","Haddad","seconde"],["eleve-effectif-16b8127c-5","0549fa55-a40e-4d6d-a51e-a0ffe2798edf","Océane Anselme","Anselme","4e"],["eleve-effectif-2c9060d2-8","06596bf0-2334-4201-a018-569424a2e649","Amandine Moussajee","Moussajee","3e"],["eleve-effectif-ba67845c-3","06b2e451-7696-4905-a7be-0f6ef6a2f65e","Flora Ah-Kiem","Ah-Kiem","terminale"],["eleve-extension-premiere-a-3","0bde1111-096c-4624-ae4c-1cabad3c4ae5","Axelle Payet","Payet","premiere"],["eleve-mix-classe","0e2abbc4-d50f-49df-ae4b-bf216bcfe837","Lou Dorval","Dorval","4e"],["eleve-seconde-1","1013ee01-a3cc-457d-ac9d-e846811ddcb8","Aïna Boyer","Boyer","seconde"],["eleve-effectif-12c91f4c-6","10977b8d-37da-4572-a8f6-a17e432601e1","Clara Martins","Martins","premiere"],["eleve-terminale-1","10b16324-cb52-45b2-a30f-f6d0efbc1bed","Léa Mariani","Mariani","terminale"],["eleve-effectif-2c9060d2-5","149b3666-60cf-4264-a179-201614cae23f","Victor Nair","Nair","3e"],["enfant-lina","186167bc-db9b-4c3c-946e-6f7b9f272b2c","Enfant 3","Parent","5e"],["eleve-effectif-606045e5-5","18beb045-1d8f-4d2e-a125-8d7101d4f3ec","Maya Valmont","Valmont","seconde"],["eleve-effectif-a250653e-5","1cdaacbc-a5d5-4807-a5d3-8ecf0b328a8c","Alix Barrett-Barrett","Barrett-Barrett","5e"],["eleve-ce1-2","1fd3e5f5-480d-4966-ac60-9552ae5b3489","Nino Haddad","Haddad","CE1"],["eleve-effectif-16b8127c-7","2014afbe-2ca1-46d8-aac2-81d9cc069484","Zélie Marin","Marin","4e"],["eleve-effectif-a250653e-8","24b073de-47bd-4cab-a2de-0a8bd17cf944","Lyana Moussa","Moussa","5e"],["eleve-effectif-a250653e-4","27b3f5ea-6545-4d63-a6c6-78eabe1e1ec0","Ayden Meriç","Meriç","5e"],["fe-ilan","289e4cd9-e986-44a6-a196-6e5ea03bef6a","Ilan Passebois","Passebois","5e"],["eleve-terminale-2","2a424891-eedb-4c76-ad84-d55ea8446d21","Ismaël Ferreira","Ferreira","terminale"],["eleve-effectif-16b8127c-8","30c2747b-9252-4225-a60d-aeb5fa3a098f","Bastien Barrett-Leong","Barrett-Leong","4e"],["eleve-effectif-ba67845c-7","33340c98-0ba7-4eb3-ab57-b845ae0089ef","Sevan Robert","Robert","terminale"],["eleve-cp-1","35371b9d-38f6-48ee-a418-865e98f04a27","Anouk Cissé","Cissé","CP"],["eleve-effectif-bbf5c178-8","35600aba-514c-4522-ac5c-627a5c73dc90","Lena Chan","Chan","terminale"],["eleve-extension-4e-b-2","36598891-a7f6-4020-a442-f971ce8361e2","Eden Robert","Robert","4e"],["eleve-effectif-5af11f7a-8","3a956659-09b7-42af-a7a8-f9ea6a0a0fe4","Paco Patel","Patel","premiere"],["eleve-effectif-5544553d-3","3e5f38f6-5f7a-4417-aed8-4c8092231179","Aurore Ferreira","Ferreira","5e"],["eleve-effectif-5af11f7a-7","41d06f51-c694-40fc-a4b9-6a5a8bf6068d","Noémie Okafor","Okafor","premiere"],["enfant","448e726d-4c48-450e-ba67-86d5422472a1","Enfant 1","Parent","3e"],["eleve-effectif-bbf5c178-6","458d2235-9231-428b-a4a2-6851acb5d545","Maé Roy","Roy","terminale"],["eleve-effectif-f749a283-4","489fbdfa-cb97-4fd6-adb3-f2ff1e824f0c","Ilona Morel","Morel","4e"],["eleve-extension-terminale-b-1","4a1c074b-ab0f-4e22-a869-83218420bed0","Sara Diallo","Diallo","terminale"],["mix-eden","4a84dca9-a6a9-4173-a032-d65802582114","Éden Boisambre","Boisambre","5e"],["eleve-effectif-12c91f4c-7","511143e8-acc1-4f6e-a636-ab67921edc61","Liv Rahmani","Rahmani","premiere"],["eleve-extension-6e-a-2","5263ef8e-3b00-46b8-a3bc-bc81ed276776","Jules Suzuki","Suzuki","6e"],["eleve-premiere-2","530f1c20-7d1f-4146-a3c9-71885c69f3a9","Noam Kouadio","Kouadio","premiere"],["eleve-effectif-bbf5c178-5","54440b16-28f0-4d31-aba2-1633b8b3f398","Lison Leong","Leong","terminale"],["eleve-effectif-606045e5-4","56b681fd-0f96-42c9-a2be-ccbfe447b4af","Zayn Andriamanga","Andriamanga","seconde"],["eleve-effectif-2c9060d2-7","58b9b475-b9e8-4a89-a333-48f84b81e047","Kayden Nadar","Nadar","3e"],["eleve-extension-seconde-a-1","5c85c7d0-c60e-4262-a702-2a45dc5a823c","Nora Velayoudom","Velayoudom","seconde"],["eleve-ce1-1","5d063f87-510b-4e0e-a978-819366ec18b4","Iris Rivière","Rivière","CE1"],["eleve-cm1-2","6084bcbf-df79-4d3b-a096-0c09ed4c956c","Téo Liang","Liang","CM1"],["eleve-ce2-2","661c5d59-5dd8-4962-a278-e75446780961","Elio Patel","Patel","CE2"],["eleve-extension-terminale-b-2","6730545e-8453-4a76-afbc-3a712c55a4eb","Nils Hafiz","Hafiz","terminale"],["mix-milo","675528ea-329a-4b38-a3bb-ee2bdd60666f","Milo Rochesaule","Rochesaule","5e"],["eleve-effectif-ba67845c-6","6781937d-b1fd-403d-a18b-4eb678428604","Iona Cissé","Cissé","terminale"],["eleve-effectif-2c9060d2-4","68ab91ec-08b6-4f55-a8fd-dea5155177e8","Roxane Salim","Salim","3e"],["eleve-effectif-d4bf2f33-6","6c1740df-b334-4c8c-a5a7-732c34f92098","Iris Bachelier","Bachelier","6e"],["eleve-premiere-1","6d3ec102-bf4e-4bde-a60e-a609673481e0","Sofia Mendez","Mendez","premiere"],["mix-noa","6e3233ab-8026-4b0d-a1f5-b298cfea9acc","Noa Auberive","Auberive","5e"],["eleve-effectif-5544553d-2","74117dd9-8a63-473a-aa89-63f7000356f6","Sélène Anselme","Anselme","5e"],["enfant-mix-famille","776f122f-0e2e-4b08-acf0-63a6dfb7b758","Maë Srinivasan","Srinivasan","5e"],["eleve-effectif-d4bf2f33-5","7776b121-1758-4b45-a3b3-321d572161d9","Anis Barrett","Barrett","6e"],["enfant-noe","78781334-4646-4494-9948-890dbff4505a","Enfant 2","Parent","4e"],["eleve-effectif-5544553d-7","79bcf7f9-8d4a-4458-a157-d5e28118fc84","Éva Daoud","Daoud","5e"],["eleve-effectif-bbf5c178-7","7a4454b6-c3b6-48b6-ac56-3e4054093f8b","Malo Tung","Tung","terminale"],["eleve-extension-premiere-a-2","8041fa9a-9cbf-4b33-ad50-83cfd1ab2c29","Adem Leong","Leong","premiere"],["eleve-cm2-2","81d09c04-4e19-4fc5-a7ae-f987f0b6ecbf","Yanis Nkomo","Nkomo","CM2"],["eleve-effectif-ba67845c-4","823cb6b2-ac3c-4e9a-a5a6-e496b4a34328","Anaya Vo","Vo","terminale"],["eleve-effectif-606045e5-6","8625c03a-55f8-41cc-a150-0f8439a08fa7","Charlie El Mansouri","El Mansouri","seconde"],["eleve-effectif-f749a283-6","8c626ad7-a2e4-482c-a2d9-92623a6fbfea","Liam Lavergne","Lavergne","4e"],["fe-nino","8c981cbf-6468-4098-a9ae-344640b32718","Nino Rivemer","Rivemer","5e"],["eleve-effectif-2c9060d2-6","8d0986f7-f8b9-4550-a2fa-89dacc752484","Énora Sow","Sow","3e"],["eleve-effectif-12c91f4c-3","8f1bfd8b-3108-4e8d-abe0-4cf845287e15","Alana Chan","Chan","premiere"],["eleve-effectif-12c91f4c-4","8f831e0e-9148-4526-afb0-4e9db6607f33","Younes Cherif","Cherif","premiere"],["eleve-effectif-0f59b9dd-6","903bacb7-1ad5-400c-a397-672a37e78b62","Maélys Laurent","Laurent","seconde"],["eleve-effectif-5544553d-6","9180413d-11d5-4f0e-a297-dcba9eb29b3f","Milan Ibrahim","Ibrahim","5e"],["fe-ambre","918f8d22-25a6-45e9-a019-fd373aeecb91","Ambre Nérivage Bachelier","Bachelier","4e"],["eleve-effectif-16b8127c-6","92c89592-6cd1-49d4-a502-6fe6a7cd330a","Rayan Boukari-Boukari","Boukari-Boukari","4e"],["eleve-effectif-a250653e-3","963fc66a-2fe6-4843-ad66-dc696f87262e","Manel Teixeira","Teixeira","5e"],["eleve-effectif-0f59b9dd-7","97a2ab8a-2bc9-45db-ac7c-bf91433be1d9","Chloé Bensaïd","Bensaïd","seconde"],["eleve-effectif-5544553d-4","98ce6e24-f4c7-404f-a618-0f734fcbc439","Dorian Konaté","Konaté","5e"],["fe-celia","9b0ab0b5-1e85-4b94-a0bd-89ce71ed2133","Célia Vanelune Tung","Tung","5e"],["eleve-effectif-d4bf2f33-7","a016f2de-986e-445d-afbb-305d4059f88b","Léo Nguyen","Nguyen","6e"],["eleve-extension-4e-b-1","a0655f76-4ef5-4314-a1e7-7d45bf0d9f11","Yasmine Chan","Chan","4e"],["eleve-effectif-0f59b9dd-8","a17225f5-88bb-4685-a25a-e3635b017ed5","Lino González","González","seconde"],["eleve-effectif-5544553d-5","a5affded-05c9-47ac-a4fe-df30ff2ce39d","Léonie Ramos","Ramos","5e"],["eleve-effectif-d4bf2f33-4","a5d54e20-5665-45bc-a022-0cefa6ae4c64","Elsa Payet","Payet","6e"],["eleve-effectif-a250653e-7","a8969167-6fca-4cda-a0c1-f7c566c5a7f8","Élina Samson","Samson","5e"],["eleve-effectif-12c91f4c-8","a90ab78c-6a1a-4b96-a1a5-979a2acd103d","Naël M'Baye","M'Baye","premiere"],["eleve-extension-premiere-a-1","aadf8ddb-7953-40a2-a4e6-e6dd473b1804","Livia Ramassamy","Ramassamy","premiere"],["eleve-effectif-ba67845c-8","abed3889-2e94-4dc0-a86f-86442648eaea","Elya Anselme","Anselme","terminale"],["eleve-extension-premiere-b-2","ad499e9e-7cad-47de-a495-46f53d61a622","Tess Ferreira","Ferreira","premiere"],["eleve-extension-premiere-b-1","b2c78bbe-6ef8-4463-a01a-b7a48fd3f886","Elias George","George","premiere"],["eleve-effectif-606045e5-7","b3df66bc-8095-498b-ab7e-651b53d7977b","Elsaïm Santos","Santos","seconde"],["eleve-effectif-606045e5-3","b88f8876-ad02-4e4b-a293-8efdfb56fbb6","Elisa Delaunay","Delaunay","seconde"],["eleve-cm2-1","b9216715-e3aa-4985-a637-c18460cbd4e0","Lola Lebreton","Lebreton","CM2"],["eleve-effectif-d4bf2f33-3","bbb74d93-9154-4e42-a786-4c10bcd3d175","Corentin Robert","Robert","6e"],["eleve-effectif-f749a283-8","bec9840a-a8da-44d7-ac32-ecb9ddca374c","Antonin Devi","Devi","4e"],["eleve-effectif-16b8127c-4","c033105f-3ebb-4905-a894-25ca64f9e5e5","Tiago Jaffar","Jaffar","4e"],["mix-ana","c2888cdf-b359-483d-ac19-8c6a1aacf3f2","Ana Rochesaule","Rochesaule","5e"],["eleve-cp-2","c569d648-2e69-4554-ae86-c1e05695a761","Samy Tung","Tung","CP"],["eleve-seconde-2","c6705bbc-8d1b-42e7-a622-91d04b58cc7c","Malik Chow","Chow","seconde"],["eleve-effectif-f749a283-7","c7729328-b9be-49e6-aacf-f10959bb787b","Dahlia Benali","Benali","4e"],["fe-lina","c8b505c4-5965-41a9-acc0-50444ac0e835","Lina Clairorme","Clairorme","4e"],["eleve-effectif-2c9060d2-3","c8c84136-a012-4334-a5d8-9f73a8e9d15d","Aliya Mahé","Mahé","3e"],["eleve-extension-terminale-a-2","cea581e3-f428-4f80-afc1-43a729333848","Gabriel Picard","Picard","terminale"],["enfant-foyer-claire","d18d8ccd-e720-47b1-a500-ddf7f240f86d","Claire Pollenrive","Pollenrive","3e"],["eleve-extension-6e-a-1","d38f606c-5796-47b4-a088-9649f6114b44","Enfant 4","Parent","6e"],["eleve-effectif-606045e5-8","d468dc55-2b87-4942-a706-48d4bc2b5448","Cassandre Yi","Yi","seconde"],["eleve-effectif-d4bf2f33-8","d60ecf67-3fdb-433c-a783-206b022ee735","Jeanne Mariani","Mariani","6e"],["eleve-extension-seconde-b-1","d8468d1b-0c50-4dd9-a5dd-6956897b19cd","Isaac Cabral","Cabral","seconde"],["eleve-extension-5e-a-1","d987e14a-cc7f-4917-a912-c1e2e9ca8bf7","Inès Perera","Perera","5e"],["enfant-foyer-elo","e378f0b4-9681-4808-aabf-bd0e9d7b73ce","Éloi Pollenrive","Pollenrive","5e"],["eleve-effectif-f749a283-5","e3807d00-148f-46d6-a972-88e0028deb78","Yara Cissé","Cissé","4e"],["eleve-extension-terminale-a-1","e3bf38d2-e923-48cd-a6af-38edae8cd2be","Maëlle Kaya","Kaya","terminale"],["eleve-ce2-1","e53b25f2-d9b9-4bd6-a432-76a83ef48c0b","Maya Hoarau","Hoarau","CE2"],["eleve-extension-seconde-a-3","e7638665-2d64-4c6f-ab21-e8d2ffe99db4","Salomé Boukari","Boukari","seconde"],["eleve-effectif-16b8127c-3","e9570a68-1bfb-4878-aa8e-1c081e10b181","Liyana Liang","Liang","4e"],["eleve-extension-seconde-a-2","ec2ee706-4811-465f-ac3d-af51b31a4c48","Ilyan Bello","Bello","seconde"],["eleve-effectif-a250653e-6","ee3d6fdf-745f-495f-ac97-4c355e21cc4d","Saël Bandara","Bandara","5e"],["eleve-effectif-5af11f7a-6","f1e53394-a59a-459b-a2ba-1cdb33aeeb10","Élise Santos-Santos","Santos-Santos","premiere"],["eleve-effectif-5544553d-8","f5b8d87a-8fcc-48d0-a0fb-736e0e6f0c71","Sami González","González","5e"],["eleve-extension-3e-a-1","f7e831cf-86b1-4682-a5fa-c32b0f01b1f2","Milo Marin","Marin","3e"],["eleve-effectif-ba67845c-5","fdad5441-1f46-4906-afaa-d61752143805","Séraphin Andriamanga","Andriamanga","terminale"],["eleve-extension-5e-b-1","fe9959fb-4ac2-4f82-ae5e-0355ed292355","Sacha Haïk","Haïk","5e"],["eleve-cm1-1","fef32779-179f-4da2-ac27-918f4e3ee0df","Nina Aden","Aden","CM1"],["eleve-effectif-12c91f4c-5","ff541c1d-4858-4a13-ab76-9b7c19f98bda","Aya Rivière","Rivière","premiere"]],"parents":[["parent-demo-8a1ca40e-1","36c1f7f7-044f-43e1-a375-184e86a4e66c","Sana Tung","Tung"],["parent-demo-8a1ca40e-2","e5f4d480-5381-4f6a-a917-c1c02d1e7e2a","Shana Tung","Tung"],["parent-demo-f8a21163-1","abbf62f2-f03f-49f5-a4a1-28fe259d5ba5","Camille Ferreira","Ferreira"],["parent-demo-f8a21163-2","6eb580a9-6372-458b-a08f-f085a309dff4","Shana Gomes","Gomes"],["parent-demo-b11261c9-1","5f232c52-7d2f-46d1-afae-6052b4833170","Sana Anselme","Anselme"],["parent-demo-b11261c9-2","c7d3c1f3-7cdf-411c-ad1f-63b37a5c4b0d","Sacha Alves","Alves"],["parent-demo-a047eb55-1","c7a2b939-4ac1-428d-a6dc-8d609f01af37","Louise Chan","Chan"],["parent-demo-a047eb55-2","38a72955-5335-4268-aa4c-067caa88c85b","Inès Chan","Chan"],["parent-demo-f6a9f3fd-1","6a48a490-77ce-49f9-af5b-c31c40c7eca5","Éva Robert","Robert"],["parent-demo-f6a9f3fd-2","304236c6-5eb3-4503-a14f-d332b81431ee","Kévin Singh","Singh"],["parent-demo-a43ba1a4-1","ad48629a-a50b-4fd5-a2cf-cd129f415afe","Adèle Cissé","Cissé"],["parent-demo-a43ba1a4-2","b70e301c-f383-4972-a6ca-e06238c55a67","Aya Ramananjato","Ramananjato"],["parent-demo-90d9e2d2-1","de991c02-415c-4e25-a367-449ebc70aa2f","Aya Andriamanga","Andriamanga"],["parent-demo-90d9e2d2-2","4c449431-61fd-4dcb-a476-19abe01cf4aa","Monia Andriamanga","Andriamanga"],["parent-demo-136434a8-1","82a88b73-274d-4b52-ad2a-cf4c487ab5ab","Sonia Mariani","Mariani"],["parent-demo-136434a8-2","c4d29a3a-a7b2-421d-ad8c-1f1d2e10553c","Yuna Chane-Teng","Chane-Teng"],["parent-demo-4c4f8cbd-1","e3fc3dd5-3f4d-447d-a6e5-697a20e78ac7","Maya González","González"],["parent-demo-4c4f8cbd-2","9810c29e-0eed-435f-ad04-dec78b816aa5","Camille Durand","Durand"],["parent-demo-16ea1364-1","b701686b-9c2f-4fd1-a023-d05b62d1e138","Kévin Rivière","Rivière"],["parent-demo-16ea1364-2","50aa680d-b601-4483-a54d-d5bc264c0bbb","Adèle Rivière","Rivière"],["parent-demo-e10eade4-1","38f957df-e11e-43c4-a69a-2c5243943983","Camille Liang","Liang"],["parent-demo-e10eade4-2","7f35d9bf-0997-4576-ab03-bff5cabfbccb","Céleste Aït-Mansour","Aït-Mansour"],["parent-demo-7af2597c-1","0a0482f2-75a9-496a-a8b2-9a8294634d0b","Inès Marin","Marin"],["parent-demo-7af2597c-2","7cefab65-bf6d-46ab-aae1-5dd39251b8ef","Louise Fernandes","Fernandes"],["parent-demo-7c771778-1","bb7603f1-f456-4178-a532-39b545beb2e7","Sana Haddad","Haddad"],["parent-demo-7c771778-2","5b961e7d-2b38-4449-a0aa-4ce28352f876","Monia Haddad","Haddad"],["parent-demo-b9a13292-1","f5dd979d-684a-4b58-ae30-7d050608f673","Naël Patel","Patel"],["parent-demo-b9a13292-2","0ba606bf-5cc8-43ac-a314-fd1ae22665c5","Louise Nour","Nour"],["parent-demo-ad8ff607-1","a9ba7f6d-b001-4aa3-ad82-505f3c700d5b","Milan M'Baye","M'Baye"],["parent-demo-ad8ff607-2","4bf60ffd-2547-429b-a5f6-ba6949030936","Adèle Zhou","Zhou"],["parent-demo-32dfa386-1","20a62f94-9b35-452f-abe5-914adb7a89e4","Aya Bachelier","Bachelier"],["parent-demo-32dfa386-2","0f9d4da7-7d4e-40aa-a146-1f6dddfcaaf5","Monia Bachelier","Bachelier"],["parent-demo-be5fe626-1","08ca7499-2fc6-4813-a686-9c3d528ff227","Rayane Payet","Payet"],["parent-demo-be5fe626-2","20feb20c-049f-419d-a1e8-0748b10480ed","Inès Louis","Louis"],["parent-demo-9012f49f-1","f9bf695b-9bc5-4e5e-aa33-8f15c303127d","Yanis Leong","Leong"],["parent-demo-9012f49f-2","08eeb8b2-8f90-42ec-a0dc-eb24f950aaeb","Éva Suleiman","Suleiman"],["parent-demo-fbb6b8c2-1","3ffd941c-64bb-4ab5-aa02-fff1b7ee5828","Monia Moussa","Moussa"],["parent-demo-fbb6b8c2-2","790db48c-de55-446e-af93-e6893c5a7c15","Adèle Moussa","Moussa"],["parent-demo-8e573da9-1","8f74cd20-2d13-4f19-a378-951bb3a31068","Naël Ramos","Ramos"],["parent-demo-ad658f32-1","07479140-da47-46da-a642-ea51389ca083","Céleste Delaunay","Delaunay"],["parent-demo-6184ace7-1","0d4e77fc-7e72-437a-ad48-8f471fc3c36f","Robin Nadar","Nadar"],["parent-demo-3b05e3d0-1","6bb490a5-6ffb-4460-af79-1e0572af8ad1","Sonia Rahmani","Rahmani"],["parent-demo-350408a7-1","b79f6f3a-a217-49af-a7be-378d13b41b1f","Yanis Vo","Vo"],["parent-demo-b09f59a4-1","1b368dc3-66fc-452e-aebf-3f5085b1377e","Camille Ah-Kiem","Ah-Kiem"],["parent-demo-69be374e-1","9c2931ca-308b-46e2-a9cb-ce493b2046e9","Sacha Velayoudom","Velayoudom"],["parent-demo-95241c3c-1","1126652f-41e9-4889-aa8a-a8e6094346ab","Naël Valmont","Valmont"],["parent-demo-f9717ec6-1","4d9a67d2-f0ac-44f5-a842-5c50f184f985","Yuna Boukari","Boukari"],["parent-demo-132729e5-1","97979cc9-6e9a-4a98-a02c-2a7afa1c07c0","Esteban Dorval","Dorval"],["parent-demo-17825b98-1","2a378d17-620d-49c7-a72f-4c2bfe6d23bf","Téo Chow","Chow"],["parent-demo-7e46e947-1","ca1b8eb7-947a-4583-a431-d52e057fa4cb","Yuna Ibrahim","Ibrahim"],["parent-demo-e894f3ad-1","6a8e9b0b-3ff4-49fd-ad2f-dcfd6759827e","Louise Laurent","Laurent"],["parent-demo-ea211c91-1","0c30dea3-1748-47be-a615-cfcfe1e63182","Rayane Samson","Samson"],["parent-demo-b625ec8b-1","5a05fb7c-c674-499d-ae07-778ee769ebef","Naël Daoud","Daoud"],["parent-demo-d5d17b77-1","66bccaaf-5a5f-46ad-a22f-2356c0b9df31","Léonie Picard","Picard"],["parent-demo-3b647cc2-1","bfb07806-34de-4d8f-aba0-5d86cda0bb6c","Éva Suzuki","Suzuki"],["parent-demo-c5f08b27-1","d58174cb-4244-4852-a314-b6b38cf0163e","Naël Ramassamy","Ramassamy"],["parent-demo-1d7aa776-1","857c89d3-3d09-4307-a5c0-4d9dc144068a","Maya Lavergne","Lavergne"],["parent-demo-de8cce0f-1","7868d981-dbc5-4cec-aab1-9b520d566c7b","Noan Kouadio","Kouadio"],["parent-demo-ba436e31-1","026881e5-d56e-48db-acd8-c28477505ba8","Anaïs Lebreton","Lebreton"],["parent-demo-e03587fc-1","912a1674-49ba-414c-a554-19c886d63ebf","Léonie Perera","Perera"],["parent-demo-b0d4ee57-1","69eff9b4-aa00-43e3-add2-feb2fe18b73f","Ibrahim Devi","Devi"],["parent-demo-c289e307-1","5ad92698-6922-4928-a0a6-c1183ddf8ccc","Camille Diallo","Diallo"],["parent-demo-32e9991a-1","b87f85e9-49bd-4f89-ac44-e7d3c87eb0a0","Léonie Bello","Bello"],["parent-demo-abde87f5-1","576a2009-a80a-4b98-a232-bec6a4cec1dc","Camille Cabral","Cabral"],["parent-demo-e82337d0-1","59a82ecc-d441-4a98-acee-4e7a7f28b858","Léonie Hafiz","Hafiz"],["parent-demo-aa98ca23-1","53f17670-c872-45d0-af65-f3133ee669b1","Sana N'Goma","N'Goma"],["parent-demo-cd974cc4-1","1532f1e3-0bb1-446b-a12e-8915b1e94817","Céleste Barrett","Barrett"],["parent-demo-f2dc8d91-1","6f1dacde-567b-4fa4-ab92-dfc74fbc6b93","Malik Aden","Aden"],["parent-demo-9546218c-1","057da5f8-a983-402d-aae1-3b9725794588","Naël Nair","Nair"],["parent-demo-97e1f4ad-1","d8ff39cd-542b-4a99-ac0c-a079e8252ad1","Sacha Haïk","Haïk"],["parent-demo-0c908e8d-1","034fc80d-f8c9-4607-a861-1eb76ea3e19a","Kévin Salim","Salim"],["parent-demo-234c71f1-1","cdc12e51-694b-4117-a90a-63e6881438df","Inès El Mansouri","El Mansouri"],["parent-demo-63c5cfa7-1","a5e51b4e-fa96-493f-a3a0-0ef46ccc4094","Anaïs Meriç","Meriç"],["parent-demo-951aa7b3-1","606472cc-6808-49ec-a1fd-b231ea49e35b","Maya Mendez","Mendez"],["parent-demo-c1c02e89-1","4e9e7191-0ba5-4152-afbd-2c321ad10d06","Éva Boyer","Boyer"],["parent-demo-485d115f-1","cc1e8224-a2cc-49fc-abb0-3172655b0f1b","Téo Yi","Yi"],["parent-demo-20ae2d18-1","5f720802-6595-435e-a279-f744df998c9e","Shana Cherif","Cherif"],["parent-demo-64d82d9e-1","fc5fec35-15dd-4547-a033-410df29b8e7a","Monia Jaffar","Jaffar"],["parent-demo-b9cfa7ca-1","0c1b088c-815b-46d8-a607-a70b727ebb66","Diego Bensaïd","Bensaïd"],["parent-demo-f1f0124d-1","49747153-a80f-4cea-ac70-aba3fc77c044","Céleste George","George"],["parent-demo-72ae75cf-1","bc5aa023-36ea-439c-aa3f-f5241b3cd361","Shana Teixeira","Teixeira"],["parent-demo-b99b197c-1","ad7e0c6d-39aa-43dd-a0ee-926078302b86","Rayane Hoarau","Hoarau"],["parent-demo-2a255030-1","8c43dd58-cb05-4d0f-acb9-aa2215b021b5","Iris Kaya","Kaya"],["parent-demo-a09c29e9-1","e85b78f2-fc4f-4498-a494-3050a0cc6a06","Camille Mahé","Mahé"],["parent-demo-739a0c1f-1","abd407f6-6e3d-486c-a5a6-ba828387009e","Camille Benali","Benali"],["parent-demo-55b60e8b-1","4266f4e5-3e25-408b-aed2-988c8849c84c","Inès Nkomo","Nkomo"],["parent-demo-1e2999c0-1","3bc24b27-5831-42b0-a8dd-89692c7bb120","Naël Santos","Santos"],["parent-demo-9f2aa226-1","0a568aad-4d5d-4bd8-ae9b-1d6eb6f8c978","Sacha Martins","Martins"],["parent-demo-fba25b11-1","52551993-cbef-492d-a3cc-931c6a7430b5","Anaïs Konaté","Konaté"],["parent-demo-6121ae9b-1","d2d61f60-10bc-4a6f-af20-b54bed4300cc","Iris Nguyen","Nguyen"],["parent-demo-bbb9ac3c-1","acccfc04-2f8d-4cf8-abc4-4d58cb8e9805","Kévin Morel","Morel"],["parent-demo-db69929d-1","de241ec1-6bc7-4a0e-aae4-90282631541e","Esteban Okafor","Okafor"],["parent-demo-597891b7-1","621dfecf-ce4d-4aee-ad39-bcb40fe3907e","Aya Bandara","Bandara"],["parent-demo-f6ced516-1","fc687231-3b66-4947-a984-c837690552c5","Ibrahim Moussajee","Moussajee"],["parent-demo-3e0b48b7-1","82972dc4-a391-4480-a36a-cfa4ec3ab6f7","Kévin Roy","Roy"],["parent-demo-3f8d0fca-1","860b00bc-fa8e-4130-a45e-58d29f2713a8","Kévin Sow","Sow"],["parent-demo-03125b91-1","42173317-44c4-43fd-aea5-2d9f4ada6024","Yanis Barrett-Barrett","Barrett-Barrett"],["parent-demo-15c4e81c-1","0a98ee95-d0bf-4160-a88d-4ec2148a6a27","Téo Barrett-Leong","Barrett-Leong"],["parent-demo-18e2769c-1","17ab0ff3-1303-4e16-a821-8474c2e1e159","Céleste Santos-Santos","Santos-Santos"],["parent-demo-f2ed5a7a-1","e198bf7b-e427-46e2-a9b6-c433e85cb763","Riwan Boukari-Boukari","Boukari-Boukari"]]};for(const [k,,label,familyName,niveau] of d.students){if(personas[k])Object.assign(personas[k],{label,familyName});} for(const [k,,label,familyName] of d.parents){personas[k]={label,familyName,role:"parent"};}})();Object.assign(personas,{"solo-grand-parent-jeanne":{"label":"Jeanne Pollenrive","role":"solo"},"solo-grand-parent-rene":{"label":"René Ferreira","role":"solo"},"solo-grand-parent-aminata":{"label":"Aminata Cissé","role":"solo"},"solo-grand-parent-lucien":{"label":"Lucien Rivemer","role":"solo"}});
  const routes=new Set(["progression","accueil","agenda","parcours","programme-3e","bureau","discuter","famille","enseigner","apprendre","suivi","espaces","atelier","metiers","nouveautes","profil","aide","compte","jouer-2048","labo-cercle","labo-atomes","labo-titrage","jouer-sudoku","jouer-belote","jouer-demineur","jouer-echecs","jouer-mots-croises","jouer-mots-fleches","jouer-pendu","jouer-poker-texas-holdem","labo-business-plan","labo-quantique","labo-marche-ses","labo-systeme-solaire","labo-remediation-tdah","feuille-de-route","confidentialite","mentions-legales","boite-a-idees"]);
  const live=new Set(["progression","programme-3e","parcours","agenda","bureau","discuter","famille","enseigner","apprendre","compte","atelier","jouer-2048","labo-cercle"]);
  const view=document.body.dataset.module||document.body.dataset.view||"accueil";
@@ -916,7 +917,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["POST /maquette/lia-voix","GET /maquette/abonnement-sandbox","GET /maquette/changement-essai","POST /maquette/changement-essai","GET /maquette/histoire-foyer","GET /maquette/carnet-pluie","GET /maquette/demographie-recette","GET /maquette/essai-enseignant","POST /maquette/essai-enseignant","GET /maquette/foyer-de-parent","GET /maquette/claire-parcours","GET /maquette/programme-parent","GET /maquette/agenda-temps-metier-demo","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/signalement-humain","POST /maquette/signalement-humain","GET /maquette/fils-humains","POST /maquette/fils-humains","POST /maquette/lia-voix","GET /maquette/abonnement-sandbox","GET /maquette/changement-essai","POST /maquette/changement-essai","GET /maquette/histoire-foyer","GET /maquette/carnet-pluie","GET /maquette/demographie-recette","GET /maquette/essai-enseignant","POST /maquette/essai-enseignant","GET /maquette/foyer-de-parent","GET /maquette/claire-parcours","GET /maquette/programme-parent","GET /maquette/agenda-temps-metier-demo","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","GET /maquette/positionnement-metier-demo","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","GET /maquette/professeurs-ia-enfant","PUT /maquette/professeurs-ia-enfant","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -1021,7 +1022,25 @@ const recetteConnexion=(()=>{
   out.innerHTML=card("Connexion à la recette",'<p role="alert">'+esc(explain(error))+'</p>'+button(chooser,"Rouvrir un compte de recette"));
   note(explain(error),true);
  }
+ let klWelcomeTrustStarted=false;
+ async function klWelcomeTrust(){
+  if(klWelcomeTrustStarted||!active||view==='discuter'||!session()||!crypto.subtle||typeof indexedDB==='undefined')return;
+  klWelcomeTrustStarted=true;
+  const host=document.querySelector('main');
+  if(!host)return;
+  const state=await request('/maquette/fils-humains').catch(()=>null);
+  if(!state?.moi||!session())return;
+  const panel=document.createElement('section');panel.className='card connected-card kl-trust-panel';panel.hidden=true;
+  panel.setAttribute('aria-label','Navigateur de confiance');host.prepend(panel);
+  const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
+  const btn=(name,action)=>{const b=el('button',name);b.type='button';b.addEventListener('click',action);return b;};
+  const token=session()?.jeton,alive=()=>panel.isConnected&&!!session()&&session()?.jeton===token;
+  const client=klTrustedClient((action,body={})=>request('/maquette/fils-humains','POST',{action,...body}),klRelayLocal(window.indexedDB),alive);
+  const ui=klTrustPanel({panel,client,session,alive,after(){},el,btn});
+  ui.begin(state.moi);window.addEventListener('pagehide',ui.stop,{once:true});
+ }
  function mountNotice(){
+  void klWelcomeTrust();
   const target=document.getElementById("recette-connexion");if(!target)return;
   target.hidden=false;
   if(!active){
@@ -1041,17 +1060,20 @@ const recetteConnexion=(()=>{
   if(isError)el.setAttribute("data-error","true");else el.removeAttribute("data-error");
  }
  async function showChat(out){
-  if(new URLSearchParams(location.search).get("conversation")==="professeurs"){
+  klMountHumanReporting(out,{id,request});
+  const initialHuman=await request("/maquette/fils-humains").catch(()=>null);
+  if(!initialHuman&&new URLSearchParams(location.search).get("conversation")==="professeurs"){
    if(current.role!=="parent"){out.textContent="Cette vue est réservée au profil Parent.";return;}
    if(!globalThis.familyTeacherChat){out.textContent="La messagerie n’est pas disponible.";return;}
    out.innerHTML='<header class="card fs-board"><p class="eyebrow">DISCUSSIONS · FAMILLE</p><h2>Professeurs rattachés</h2><p>Seuls les contacts autorisés pour tes enfants sont affichés. Aucun fil Lia ou journal privé de l’enfant n’est inclus.</p><div class="actions"><a class="secondary" href="/maquette-parcours/famille">Retour à Famille</a><a class="secondary" href="/maquette-parcours/discuter">Toutes mes discussions</a></div></header>';
    globalThis.familyTeacherChat.mount(out,request,{simulation:id==="parent-foyer-a"});
    return;
   }
-  void mountFEThreads(out,{id,request});
+  if(!initialHuman)void mountFEThreads(out,{id,request});
   if(current.role==="eleve")void mountTuteursRecette(out,request,{role:"eleve",beside:true});
   const cap=await request("/maquette/lia-mode").catch(()=>null);
   mountRecipeDiscussion(out,{id,role:current.role,schoolOnly:current.classOnly,request,explain,real:cap?.reel===true,authorized:cap?.autorise===true,sonnet:cap?.sonnet===true,blockedIA:cap?.accessible===false||current.role==="eleve"&&cap?.parental!==true});
+  if(initialHuman)void mountKlHumanThreads(out,{id,request,initialHuman,session});
  }
  async function showRoles(out,who){
   if(view==="famille"&&(!["eleve","parent"].includes(who.role)||who.schoolOnly)||view==="enseigner"&&who.role!=="prof"){
@@ -1146,6 +1168,7 @@ const recetteConnexion=(()=>{
    }
    write("kermiclab/personas/"+id+"/kermiclab:compte-local:session",null);
    if(dual)for(const alias of pair)write("kermiclab/personas/"+alias+"/kermiclab:compte-local:session",null);
+   klHumanPurgeVault(sessionStorage);
    write(marker,null);
 
    location.assign(path+"/compte");
@@ -1508,7 +1531,7 @@ const KermicSignalement=(()=>{
   return {motif:motifs[x.motif],description,extrait};
  }
  function ui(){
-  if(!["discuter","compte"].includes(document.body.dataset.module??document.body.dataset.view))return;
+  if((document.body.dataset.module??document.body.dataset.view)!=="compte")return;
   const host=document.getElementById("contenu-module")||document.querySelector("main");
   if(!host||document.getElementById("signaler"))return;
   const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
@@ -1624,3 +1647,777 @@ if(typeof module!=="undefined")module.exports=KermicSignalement;
  }
  if(document.readyState==="complete")klsReturnLink();else document.addEventListener("DOMContentLoaded",klsReturnLink,{once:true});
 })();
+
+/* Garde UX, non une garantie de sécurité : aucune sortie réseau ni persistance. */
+const KlHumanMessageGuard=(()=>{
+ const normalized=text=>text.normalize("NFKD").replace(/\p{M}/gu,"").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+ const rules=[
+  {id:"menace",pattern:/\b(?:je (?:vais|veux) (?:te |t['’])(?:tuer|frapper|tabasser|crever|agresser)|je te (?:tue|tabasse)|tu vas (?:crever|mourir)|on va (?:te |t['’])(?:tuer|frapper|tabasser|agresser))\b/u,level:"bloque",note:"Cette formulation ressemble à une menace. Ne l’envoie pas. Si tu te sens en danger, parle à un adulte de confiance."},
+  {id:"coordonnees",pattern:/(?:\b[\w.%+-]+@[\w.-]+\.[a-z]{2,}\b|\b(?:\+262[ .-]*|0)(?:[0-9][ .-]*){9,10}\b)/u,level:"bloque",note:"Ce brouillon semble contenir une adresse e-mail ou un numéro. Retire les coordonnées personnelles avant de continuer."},
+  {id:"attaque",pattern:/\b(?:(?:t['’]es|tu es|vous etes) (?:vraiment |trop |qu['’])?(?:un |une )?(?:idiot[e]?|debile|imbecile|abruti[e]?|nul(?:le)?)|va te faire foutre|ferme ta gueule)\b/u,level:"a-revoir",note:"Cette phrase peut être reçue comme une attaque personnelle. Décris plutôt ce qui s’est passé et ce dont tu as besoin."}
+ ];
+ function examine(draft){
+  if(typeof draft!=="string"||!draft.trim())return {niveau:"vide",conseil:"Écris un brouillon avant de le vérifier."};
+  if(draft.length>500)return {niveau:"bloque",code:"longueur",conseil:"Raccourcis ton brouillon à 500 caractères maximum."};
+  const text=normalized(draft),found=rules.find(rule=>rule.pattern.test(text));
+  return found?{niveau:found.level,code:found.id,conseil:found.note}:{niveau:"ok",conseil:"Aucune alerte repérée par ce contrôle. Relis quand même ton message avant de l’envoyer."};
+ }
+ return Object.freeze({examine});
+})();
+
+/* Human chats are not Lia history. Secret codes and clear text stay in this document's memory. */
+function klHumanBinary(bytes){return btoa(String.fromCharCode(...bytes)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');}
+function klHumanBytes(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),x=>x.charCodeAt(0));}
+function klHumanStageNewSecret(fil,epoch){
+ return 'K1.'+fil+'.'+epoch+'.'+klHumanBinary(crypto.getRandomValues(new Uint8Array(32)));
+}
+async function klHumanStageSecret(code,fil,epoch){
+ const components=/^K1\.([a-f0-9]{32})\.([1-9][0-9]{0,9})\.([a-zA-Z0-9_-]{43})$/.exec(code.trim());
+ if(!components||components[1]!==fil||Number(components[2])!==epoch)throw Error('Le code ne correspond pas à ce fil ou à sa clé actuelle.');
+ return crypto.subtle.importKey('raw',klHumanBytes(components[3]),{name:'AES-GCM'},false,['encrypt','decrypt']);
+}
+const klHumanAad=(fil,epoch,actor,id)=>new TextEncoder().encode(JSON.stringify(['kermiclab-human-v1',fil,epoch,actor,id]));
+async function klHumanEncrypt(k,fil,epoch,actor,id,txt){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const out=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:klHumanAad(fil,epoch,actor,id)},k,new TextEncoder().encode(txt));
+ return {iv:klHumanBinary(iv),chiffre:klHumanBinary(new Uint8Array(out))};
+}
+async function klHumanDecrypt(k,fil,r){
+ const v=await crypto.subtle.decrypt({name:'AES-GCM',iv:klHumanBytes(r.iv),additionalData:klHumanAad(fil,r.epoch,r.acteur,r.id)},k,klHumanBytes(r.chiffre));
+ return new TextDecoder('utf-8',{fatal:true}).decode(v);
+}
+/* Only the encrypted copy is kept in this tab, for this authenticated session. */
+const klHumanVaultPrefix='kermiclab:recette:fils-cle:v1:';
+function klHumanPurgeVault(storage,keepPrefix=''){
+ try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(k?.startsWith(klHumanVaultPrefix)&&(!keepPrefix||!k.startsWith(keepPrefix)))storage.removeItem(k);}}catch{}
+}
+function klHumanVault({storage,session,id,now=()=>Date.now()/1000}){
+ const prefix=klHumanVaultPrefix+id+':';
+ const tag=(f)=>prefix+f;
+ const snapshot=()=>{const v=session?.();return v?.expire>now()&&/^[A-Za-z0-9_-]{43}$/.test(v.jeton)?v:null;};
+ const erase=f=>{try{storage.removeItem(tag(f));}catch{}};
+ const box=async s=>crypto.subtle.importKey('raw',new TextEncoder().encode(s.jeton),'HKDF',false,['deriveKey']).then(k=>crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new TextEncoder().encode('KermicLab-Recette-Fils-v1'),info:new TextEncoder().encode(id)},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']));
+ const aad=(s,f,e)=>new TextEncoder().encode(JSON.stringify([id,f,e,s.expire]));
+ return {erase,valid:()=>!!snapshot(),async read(f,e){
+  try{const s=snapshot(),r=JSON.parse(storage.getItem(tag(f)));if(!s||!r||r.epoch!==e||r.expire!==s.expire){erase(f);return null;}
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:klHumanBytes(r.iv),additionalData:aad(s,f,e)},await box(s),klHumanBytes(r.data));
+  if(snapshot()?.jeton!==s.jeton)return null;
+  return klHumanStageSecret(new TextDecoder().decode(bytes),f,e);
+  }catch{erase(f);return null;}
+ },async write(f,e,code){
+  try{const s=snapshot();if(!s)return;const iv=crypto.getRandomValues(new Uint8Array(12));
+   const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(s,f,e)},await box(s),new TextEncoder().encode(code));
+   if(snapshot()?.jeton===s.jeton)storage.setItem(tag(f),JSON.stringify({epoch:e,expire:s.expire,iv:klHumanBinary(iv),data:klHumanBinary(new Uint8Array(bytes))}));
+  }catch{/* Memory-only fallback when storage is disabled. */}
+ }};
+}
+
+/* IndexedDB keeps a non-exportable key only on this browser profile. A read
+   happens after the server authorizes this account for the current thread/epoch. */
+function klHumanDevice(indexedDB=window.indexedDB){
+ let opening=null;
+ function database(){
+  if(!opening)opening=new Promise((resolve,reject)=>{
+   const open=indexedDB.open('kermiclab-recette-private-device-v1',1);
+   open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains('keys'))open.result.createObjectStore('keys');};
+   open.onsuccess=()=>{const db=open.result;db.onversionchange=()=>{db.close();opening=null;};resolve(db);};
+   open.onerror=()=>reject(open.error);open.onblocked=()=>reject(Error('Coffre local indisponible.'));
+  }).catch(error=>{opening=null;throw error;});
+  return opening;
+ }
+ const tag=(actor,fil)=>/^[a-f0-9-]{36}$/.test(actor)&&/^[a-f0-9]{32}$/.test(fil)?actor+':'+fil:null;
+ const run=async(actor,fil,action,epoch,key=null)=>{
+  const id=tag(actor,fil);
+  if(!id||(action!=='forget'&&(!Number.isSafeInteger(epoch)||epoch<1)))return null;
+  try{
+   const db=await database();
+   return await new Promise((resolve,reject)=>{
+    const tx=db.transaction('keys','readwrite'), store=tx.objectStore('keys');let result=null;
+    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+    if(action==='forget'){store.delete(id);return;}
+    const get=store.get(id);
+    get.onsuccess=()=>{
+     const r=get.result;
+     if(action==='write'){
+      if(!r||r.epoch<=epoch)store.put({epoch,key},id);
+     }else if(r?.epoch===epoch&&r.key?.extractable===false&&r.key?.algorithm?.name==='AES-GCM'){
+      result=r.key;
+     }else if(r?.epoch<epoch)store.delete(id);
+    };
+   });
+  }catch{return null;}
+ };
+ return {read:(a,f,e)=>run(a,f,'read',e),forget:(a,f)=>run(a,f,'forget'),write:(a,f,e,k)=>k?.extractable===false&&k.algorithm?.name==='AES-GCM'?run(a,f,'write',e,k):null};
+}
+
+/* Preproduction, one browser identity per fictional account. No private key,
+   room key, or decrypted message is sent to the relay. */
+function klRelayLocal(dbApi){
+ let promise;
+ const database=()=>promise??=(new Promise((resolve,reject)=>{
+  const req=dbApi.open('kermiclab-relay-e2ee-v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('v1');
+  req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();promise=null;};resolve(req.result);};
+  req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Appareil indisponible.'));
+ })).catch(e=>{promise=null;throw e;});
+ return async (id,initial)=>{
+  const db=await database();
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('v1',initial===undefined?'readonly':'readwrite'), store=tx.objectStore('v1'), q=store.get(id);let value;
+   q.onsuccess=()=>{value=q.result;if(value===undefined&&initial!==undefined){value=initial;store.add(value,id);}};
+   tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+  });
+ };
+}
+const klRelayCurve={name:'ECDH',namedCurve:'P-256'};
+async function klRelayDevice(){
+ const pair=await crypto.subtle.generateKey(klRelayCurve,false,['deriveBits']);
+ return {privateKey:pair.privateKey,pub:klHumanBinary(new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey)))};
+}
+const klRelayContext=(fil,epoch,from,to,fromKey,toKey)=>new TextEncoder().encode(JSON.stringify(['kermiclab-cles-fil-v1',fil,epoch,from,to,fromKey,toKey]));
+async function klRelayWrapKey(privateKey,peer,context){
+ const pk=await crypto.subtle.importKey('raw',klHumanBytes(peer),klRelayCurve,false,[]);
+ const secret=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:pk},privateKey,256));
+ try{
+  const k=await crypto.subtle.importKey('raw',secret,'HKDF',false,['deriveKey']);
+  return await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new TextEncoder().encode('kermiclab-private-relay-v1'),info:context},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ }finally{secret.fill(0);}
+}
+async function klRelayWrap(d,from,to,v,fil,epoch,raw){
+ const ctx=klRelayContext(fil,epoch,from,to,d.pub,v), iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await klRelayWrapKey(d.privateKey,v,ctx);
+ const wrapped=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:ctx},key,raw);
+ return {destinataire:to,iv:klHumanBinary(iv),chiffre:klHumanBinary(new Uint8Array(wrapped))};
+}
+async function klRelayOpen(d,to,from,v,fil,epoch,pack){
+ const ctx=klRelayContext(fil,epoch,from,to,v,d.pub), key=await klRelayWrapKey(d.privateKey,v,ctx);
+ const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:klHumanBytes(pack.iv),additionalData:ctx},key,klHumanBytes(pack.chiffre)));
+ if(raw.length!==32){raw.fill(0);throw Error('Enveloppe non valide.');}
+ return raw;
+}
+function klRelayClient(api,storage,valid){
+ let devicePromise, actorScope;
+ const identity=actor=>{
+  if(actorScope!==actor){devicePromise=null;actorScope=actor;}
+  return devicePromise??=(async()=>{
+   let item=await storage('identite:'+actor);
+   if(!item)item=await storage('identite:'+actor,await klRelayDevice());
+   if(!item?.privateKey||item.privateKey.extractable!==false)throw Error('Clé de cet appareil indisponible.');
+   if(!valid())throw Error('Session fermée.');
+   await api('cles-inscrire',{pub:item.pub});return item;
+  })().catch(e=>{devicePromise=null;throw e;});
+ };
+ const sync=async(actor,fil,epoch)=>{
+  if(!valid())throw Error('Session fermée.');
+  const fields={fil,epoch},state=await api('cles-etat',fields);
+  if(state.legacy)return {legacy:true};
+  const d=await identity(actor);
+  const updated=state.appareils?.some(x=>x.acteur===actor)?state:await api('cles-etat',fields);
+  if(updated.legacy)return {legacy:true};
+  if(!Array.isArray(updated.appareils)||!updated.appareils.some(x=>x.acteur===actor&&x.pub===d.pub))throw Error('Clé de cet appareil non confirmée.');
+  const peers=new Map();
+  for(const a of updated.appareils){
+   if(!/^[a-f0-9-]{36}$/.test(a.acteur)||!/^[A-Za-z0-9_-]{87}$/.test(a.pub))throw Error('Annuaire de clés invalide.');
+   const seen=await storage('contact:'+actor+':'+a.acteur,a.pub);if(seen!==a.pub)throw Error('Une clé de contact a changé : échange suspendu.');
+   peers.set(a.acteur,a);
+  }
+  let raw;
+  if(updated.initialise){
+   const pack=updated.enveloppe,from=pack&&peers.get(pack.emetteur);
+   if(!pack||!from)return {attente:true};
+   raw=await klRelayOpen(d,actor,from.acteur,from.pub,fil,epoch,pack);
+  }else raw=crypto.getRandomValues(new Uint8Array(32));
+  try{
+   if(!valid())throw Error('Session fermée.');
+   const recipients=[...peers.values()].filter(x=>!x.distribue).sort((a,b)=>Number(b.acteur===actor)-Number(a.acteur===actor)).slice(0,18);
+   if(recipients.length){
+    const envelopes=await Promise.all(recipients.map(a=>klRelayWrap(d,actor,a.acteur,a.pub,fil,epoch,raw)));
+    if(!valid())throw Error('Session fermée.');
+    try{await api(updated.initialise?'cles-distribuer':'cles-initialiser',{...fields,enveloppes:envelopes});}
+    catch(e){if(!updated.initialise||e?.status!==409)throw e;}
+   }
+   const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+   return {key};
+  }finally{raw.fill(0);}
+ };
+ return {identity,sync};
+}
+
+/* Explicit trust and device-scoped envelopes. The device token authorizes
+   actions at the relay. It is not a private encryption key or a room secret. */
+function klTrustedClient(api,storage,valid){
+ let actorId=null, deviceP=null;
+ function device(actor){
+  if(actorId!==actor){actorId=actor;deviceP=null;}
+  return deviceP??=(async()=>{
+   let item=await storage('appareil-v2:'+actor);
+   if(!item){
+    const original=await storage('identite:'+actor);
+    const pair=original??await klRelayDevice();
+    item=await storage('appareil-v2:'+actor,{...pair,device:crypto.randomUUID(),token:klHumanBinary(crypto.getRandomValues(new Uint8Array(32))),original:!!original});
+   }
+   if(!item.privateKey||item.privateKey.extractable!==false)throw Error('Clé locale indisponible.');
+   return item;
+  })().catch(e=>{deviceP=null;throw e;});
+ }
+ const auth=d=>({device:d.device,token:d.token});
+ const fresh=()=>{if(!valid())throw Error('Session fermée.');};
+ const state=async actor=>{const d=await device(actor);fresh();return api('appareils-etat',auth(d));};
+ async function request(actor){
+  const d=await device(actor);fresh();
+  let preuve;
+  if(d.original){
+   let challenge=null;
+   try{challenge=await api('appareils-defi',{device:d.device,pub:d.pub});}
+   catch(e){if(![403,404,409].includes(e?.status))throw e;}
+   if(challenge?.id&&challenge?.pub){
+    const ephemeral=await crypto.subtle.importKey('raw',klHumanBytes(challenge.pub),klRelayCurve,false,[]);
+    const z=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:ephemeral},d.privateKey,256));
+    const context=new TextEncoder().encode(JSON.stringify(['kermiclab-appareil-v2',challenge.id,d.device,d.pub])), joined=new Uint8Array(z.length+context.length);
+    try{joined.set(z);joined.set(context,z.length);preuve={id:challenge.id,valeur:klHumanBinary(new Uint8Array(await crypto.subtle.digest('SHA-256',joined)))};}
+    finally{z.fill(0);joined.fill(0);}
+   }
+  }
+  fresh();
+  return api('appareils-demander',{...auth(d),pub:d.pub,label:'Navigateur',confirme:true,...(preuve?{preuve}:{})});
+ }
+ async function decide(actor,cible,decision){
+  const d=await device(actor);fresh();return api('appareils-decider',{...auth(d),cible,decision});
+ }
+ const fingerprint=async pub=>{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',klHumanBytes(pub)));return Array.from(h.slice(0,5),x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();};
+ const label=async actor=>fingerprint((await device(actor)).pub);
+ const sync=async(actor,fil,epoch,{existingOnly=false}={})=>{
+  const d=await device(actor),fields={...auth(d),fil,epoch};fresh();
+  const current=await state(actor);
+  if(current.etat!=='fiable')return {trust:current.etat};
+  const data=await api('cles2-etat',fields);
+  if(data.legacy)return {legacy:true};
+  if(existingOnly&&!data.initialise&&!data.autoV1&&!data.legacyV1)return {attente:true};
+  if(!Array.isArray(data.appareils)||!data.appareils.some(x=>x.device===d.device&&x.acteur===actor&&x.pub===d.pub))throw Error('Clé d’appareil non confirmée.');
+  const peers=new Map();
+  for(const a of data.appareils){
+   if(!/^[a-f0-9-]{36}$/.test(a.acteur)||!/^[a-f0-9-]{36}$/.test(a.device)||!/^[A-Za-z0-9_-]{87}$/.test(a.pub))throw Error('Annuaire de clés invalide.');
+   const seen=await storage('contact-v2:'+actor+':'+a.acteur+':'+a.device,a.pub);
+   if(seen!==a.pub)throw Error('Une clé de contact a changé : échange suspendu.');
+   peers.set(a.device,a);
+  }
+  let raw;
+  if(data.enveloppe){
+   const pa=data.enveloppe,from=peers.get(pa.emetteur);
+   // Removed device keys can only be used to open packets issued while that device was trusted.
+   if(!from)return {attente:true};
+   raw=await klRelayOpen(d,d.device,from.device,from.pub,fil,epoch,pa);
+  }else if(data.autoV1||data.legacyV1){
+   const pa=data.legacyV1?.enveloppe, candidates=data.legacyV1?.appareils;
+   const from=pa&&Array.isArray(candidates)&&candidates.find(a=>a.acteur===pa.emetteur);
+   if(!d.original||!from)return {attente:true};
+   const seen=await storage('contact:'+actor+':'+from.acteur,from.pub);if(seen!==from.pub)throw Error('Clé historique non confirmée.');
+   raw=await klRelayOpen(d,actor,from.acteur,from.pub,fil,epoch,pa);
+  }else if(data.initialise)return {attente:true};
+  else raw=crypto.getRandomValues(new Uint8Array(32));
+  try{
+   fresh();
+   const recipients=[...peers.values()].filter(x=>!x.distribue).sort((a,b)=>Number(b.device===d.device)-Number(a.device===d.device)).slice(0,18);
+   if(recipients.length){
+    const envelopes=await Promise.all(recipients.map(a=>klRelayWrap(d,d.device,a.device,a.pub,fil,epoch,raw)));
+    fresh();
+    try{await api(data.initialise?'cles2-distribuer':'cles2-initialiser',{...fields,enveloppes:envelopes});}
+    catch(e){if(!data.initialise||e?.status!==409)throw e;}
+   }
+   return {key:await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt'])};
+  }finally{raw.fill(0);}
+ };
+ const send=async(actor,payload)=>{const d=await device(actor);fresh();return api('envoyer',{...payload,...auth(d)});};
+ return {state,request,decide,fingerprint,label,sync,send};
+}
+
+function klTrustPanel({panel,client,session,alive,after,el,btn}){
+ let last='',busy=false,timer,actor=null;
+ const hiddenKey=()=> 'kermiclab:recette:ignorer-appareil-v2:'+actor;
+ const rememberNo=()=>{try{sessionStorage.setItem(hiddenKey(),'1');}catch{}};
+ const saidNo=()=>{try{return sessionStorage.getItem(hiddenKey())==='1';}catch{return false;}};
+ const put=(element,cls)=>{element.className=cls;panel.append(element);return element;};
+ const refresh=async(force=false)=>{
+  if(!alive()||!session()||!actor||busy)return;
+  let state;
+  try{state=await client.state(actor);}catch{if(force){panel.hidden=false;panel.replaceChildren(el('p','Impossible de vérifier la confiance de ce navigateur.'));}return;}
+  if(!alive())return;
+  const show=state.etat!=='fiable'||state.demandes?.length>0;
+  const fingerprint=show?await client.label(actor):'';
+  const next=JSON.stringify([state.etat,state.demandes??[],saidNo()]);
+  if(!force&&next===last)return;
+  last=next;panel.hidden=!show;panel.replaceChildren();
+  if(!show){after(state.etat);return;}
+  const go=fn=>async()=>{
+   if(busy)return;busy=true;
+   try{await fn();}catch{panel.append(el('p','Décision non confirmée. Réessaie.'));}
+   finally{busy=false;}
+   await refresh(true);
+  };
+  put(el('h3','Navigateur de confiance'),'');
+  if(state.etat==='absent'){
+   put(el('p',saidNo()?'Ce navigateur n’est pas approuvé. Les fils privés restent indisponibles ici.':'Veux-tu faire confiance à ce navigateur pour tes discussions privées ? Ne le fais pas sur un appareil partagé.'),'');
+   put(btn(saidNo()?'Demander la confiance':'Faire confiance à ce navigateur',go(()=>client.request(actor))),'primary');
+   if(!saidNo())put(btn('Ne pas faire confiance',async()=>{rememberNo();await refresh(true);}), 'secondary');
+  }else if(state.etat==='attente'){
+   put(el('p','Demande en attente. Ouvre Discuter sur un navigateur déjà approuvé, puis compare cette empreinte avant de confirmer.'),'');
+   put(el('p','Empreinte de ce navigateur : '+fingerprint),'mini');
+   put(btn('Vérifier la demande',()=>refresh(true)),'secondary');
+  }else if(state.etat==='refuse'){
+   put(el('p','Ce navigateur n’a pas été approuvé. Aucune clé ne lui est distribuée.'),'');
+  }else if(state.etat==='fiable'){
+   put(el('p','N’approuve une demande que si tu l’as lancée et que les deux empreintes correspondent.'),'');
+   for(const issue of state.demandes??[]){
+    const p=el('div'),fp=await client.fingerprint(issue.pub);
+    p.append(el('p',issue.label+' · '+fp),btn('Approuver '+fp,go(()=>client.decide(actor,issue.device,'accepter'))),btn('Refuser '+fp,go(()=>client.decide(actor,issue.device,'refuser'))));panel.append(p);
+   }
+  }
+  after(state.etat);
+ };
+ const begin=id=>{if(id===actor)return;actor=id;void refresh(true);timer??=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh();},10000);};
+ const stop=()=>window.clearInterval(timer);
+ return {begin,stop,refresh};
+}
+
+async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
+ if(!out?.isConnected||!crypto.subtle)return;
+ const root=document.createElement('section');
+ root.setAttribute('aria-label','Conversation chiffrée');root.className='kl-inbox-human';root.dataset.klHuman='';
+ out.klHumanDispose?.();
+ const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
+ const stash=el('div');stash.hidden=true;out.before(stash);
+ const status=el('p','');status.setAttribute('role','status');
+ const views=el('div'),space=el('section');space.dataset.humanSpace='';views.append(space);root.append(status,views);stash.append(root);
+ const compose=el('details');compose.className='kl-inbox-compose';compose.append(el('summary','Nouveau fil ou invitation'));
+ const btn=(name,action)=>{const b=el('button',name);b.type='button';b.addEventListener('click',action);return b;};
+ const field=(tag,label,id)=>{const e=el(tag);e.id=id;const l=el('label',label);l.htmlFor=id;return [l,e];};
+ const opt=(s,label,v)=>s.append(new Option(label,v));
+ const api=(action,body={})=>request('/maquette/fils-humains','POST',{action,...body});
+ const message=e=>({"403":"Accès refusé.","404":"Ce fil ou ce contact n’est plus disponible.","409":"Actualise le fil avant de poursuivre : état modifié, clé renouvelée ou limite atteinte."}[e?.status]||'Action non confirmée. Réessaie après actualisation.');
+ const keys=new Map();let pick='',rev=0,mode='messages',busy=false,data=null,current=null;
+ klHumanPurgeVault(sessionStorage,klHumanVaultPrefix+id+':');
+ const vault=klHumanVault({storage:sessionStorage,session,id}),device=klHumanDevice();
+ let sessionStamp=session()?.jeton, relayTick=0;
+ const relay=klTrustedClient(api,klRelayLocal(window.indexedDB),()=>alive()&&vault.valid()&&sessionStamp===session()?.jeton);
+ const trustPanel=el('section');trustPanel.className='module-card kl-trust-panel';trustPanel.hidden=true;out.before(trustPanel);
+ let previousTrust=null,relayBacklogTimer=0, relayBacklogRunning=false;
+ function relayBacklog(){
+  if(relayBacklogTimer||relayBacklogRunning||!alive()||previousTrust!=='fiable')return;
+  relayBacklogTimer=window.setTimeout(async()=>{
+   relayBacklogTimer=0;
+   if(!alive()||!vault.valid()||sessionStamp!==session()?.jeton)return;
+   relayBacklogRunning=true;
+   try{for(const r of (data?.fils||[]).slice(0,40)){
+    if(!alive()||!vault.valid())break;
+    try{await relay.sync(data.moi,r.fil,r.epoch,{existingOnly:true});}catch{}
+   }}finally{relayBacklogRunning=false;}
+  },1200);
+ }
+ const trustUI=klTrustPanel({panel:trustPanel,client:relay,session,alive:()=>alive(),el,btn,after(next){
+  const before=previousTrust;previousTrust=next;
+  if(next==='fiable')relayBacklog();
+  if(before!==next&&next==='fiable'&&pick&&!busy)void open(pick);
+ }});
+ function relayRetry(fil,n,quiet){
+  window.clearTimeout(relayTick);
+  relayTick=window.setTimeout(async()=>{
+   if(n!==rev||!alive()||!vault.valid()||sessionStamp!==session()?.jeton)return;
+   if(document.visibilityState!=='visible'||busy){relayRetry(fil,n,quiet);return;}
+   if(quiet){try{await relay.sync(current.moi,fil,current.epoch);}catch{}if(n===rev)relayRetry(fil,n,true);}
+   else await open(fil);
+  },quiet?22000:10000);
+ }
+ const signature=(f,e)=>f+':'+e;
+ const alive=()=>stash.isConnected&&out.isConnected;
+ const reportClear=()=>window.dispatchEvent(new CustomEvent('kl-human-report-selection',{detail:null}));
+ function guard(t){
+  if(typeof KlHumanMessageGuard==='undefined')return {niveau:'bloque',conseil:'La modération locale n’est pas disponible.'};
+  return KlHumanMessageGuard.examine(t);
+ }
+ async function home(next=pick){
+  const n=++rev;
+  try{const r=initialHuman??await request('/maquette/fils-humains');initialHuman=null;if(!alive()||n!==rev)return;data=r;}
+  catch(e){if(!alive()||n!==rev)return;if(e?.status===404){out.klHumanDispose?.();return;}status.textContent=message(e);return;}
+  if(!Array.isArray(data?.contacts)||!Array.isArray(data?.fils)||!Array.isArray(data?.invitations)){status.textContent='Annuaire indisponible.';return;}
+  renderHome();
+  if(typeof data.moi==='string')trustUI.begin(data.moi);
+  const recent=new URLSearchParams(location.hash.slice(1)).get('contact');
+  if(!next&&typeof recent==='string'&&recent.includes('.')){
+   const person=recent.split('.').at(-1);
+   const p=data.contacts.find(x=>x.id===person);
+   if(p&&compose.querySelector('#kl-human-contact')){compose.open=true;compose.querySelector('#kl-human-contact').value=p.id;}
+  }
+  if(next)await open(next);
+ }
+ function bindInbox(){
+  const shell=out.querySelector('.discussion-workspace'), sidebar=shell?.querySelector('#discussion-fils'), list=sidebar?.querySelector('.discussion-fils-list');
+  const article=shell?.querySelector('article.discussion-main');
+  if(!article||!list||!sidebar)return;
+  // Do not read or copy AI drafts or private messages. Only render room metadata in the common list.
+  if(pick){article.dataset.klShowHuman='';if(root.parentNode!==article)article.append(root);if(status.parentNode!==root)root.prepend(status);}
+  else {delete article.dataset.klShowHuman;if(root.parentNode!==stash)stash.append(root);if(status.parentNode!==compose)compose.append(status);}
+  const create=sidebar.querySelector('[data-action="new"]');
+  if(create)create.setAttribute('aria-expanded',String(compose.open));
+  if(compose.parentNode!==sidebar){
+   const heading=sidebar.querySelector('.discussion-section-title');
+   if(heading)heading.after(compose);
+  }
+  const f=sidebar.querySelector('#chat-filter'), input=sidebar.querySelector('#chat-search');
+  if(f&&!f.querySelector('option[value="humains"]'))opt(f,'Humains','humains');
+  if(f&&humanFilter)f.value='humains';
+  const filter=f?.value||'all';
+  const normal=x=>String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+  const q=normal(input?.value), native=[...list.children].filter(x=>!x.hasAttribute('data-kl-human-row'));
+  if(filter==='humains')for(const li of native)li.hidden=true;
+  else for(const li of native)li.hidden=false;
+  for(const li of native){const ai=li.querySelector('[data-action=thread]');if(!ai)continue;
+   if(pick&&ai.hasAttribute('aria-current')){ai.dataset.klWasCurrent='';ai.removeAttribute('aria-current');}
+   if(!pick&&Object.hasOwn(ai.dataset,'klWasCurrent')){ai.setAttribute('aria-current','true');delete ai.dataset.klWasCurrent;}
+  }
+  list.querySelectorAll('[data-kl-human-row]').forEach(x=>x.remove());
+  let num=0;
+  for(const entry of data?.fils||[]){
+   const group=entry.type==='groupe', badge=group?'Groupe privé':'Humain · chiffré';
+   if(!(filter==='all'||filter==='humains'||(filter==='Groupes'&&group))||!normal(entry.titre+' '+badge).includes(q))continue;
+   const li=el('li');li.dataset.klHumanRow='';
+   const line=btn('',()=>{compose.open=false;if(matchMedia('(max-width:700px)').matches&&shell.dataset.filsOuverts==='true')shell.querySelector('[data-action=show-list]')?.click();void open(entry.fil,true);});
+   line.className='discussion-fil';if(pick===entry.fil)line.setAttribute('aria-current','true');
+   const icon=el('span',group?'G':'H');icon.className='discussion-thread-icon';icon.setAttribute('aria-hidden','true');
+   const copy=el('span');copy.className='discussion-thread-copy';copy.append(el('strong',entry.titre),el('span',badge));
+   line.append(icon,copy);li.append(line);list.append(li);num++;
+  }
+  const n=native.filter(x=>!x.hidden).length;
+  const empty=sidebar.querySelector('.discussion-empty');
+  if(empty)empty.hidden=!!(n+num);
+  let none=sidebar.querySelector('[data-kl-empty]');
+  if(!none){none=el('p','Aucun fil pour ce filtre.');none.dataset.klEmpty='';none.className='discussion-empty';list.after(none);}
+  none.hidden=!!(n+num)||!!empty;
+  const count=sidebar.querySelector('#discussion-fil-count');
+  if(count)count.textContent=(num+n)+' fil(s) affiché(s)';
+  if(data?.invitations?.length){
+   if(!inboxInvite.isConnected)list.after(inboxInvite);
+   inboxInvite.textContent='Invitations en attente ('+data.invitations.length+')';
+  } else inboxInvite.remove();
+ }
+ function leaveRoom(clear=true){
+  if(clear){pick='';current=null;++rev;space.replaceChildren();reportClear();}
+  bindInbox();
+ }
+ const controller=new AbortController(),{signal}=controller;
+ const expiry=window.setTimeout(()=>{if(!vault.valid()){keys.clear();klHumanPurgeVault(sessionStorage);leaveRoom();}},Math.max(0,Math.min(2147483000,((session()?.expire??0)-Date.now()/1000)*1000+1000)));
+ signal.addEventListener('abort',()=>window.clearTimeout(expiry),{once:true});
+ function reconcile(){if(!alive()){observer.disconnect();controller.abort();return;}bindInbox();}
+ const observer=new MutationObserver(reconcile);
+ observer.observe(out,{childList:true});
+ let originalNew=false,humanFilter=false;
+ const inboxInvite=btn('',()=>{compose.open=true;compose.querySelector('summary')?.focus();});
+ inboxInvite.className='secondary kl-inbox-invite';
+ out.addEventListener('change',ev=>{
+  if(ev.target.id!=='chat-filter')return;
+  humanFilter=ev.target.value==='humains';
+  queueMicrotask(bindInbox);
+ },{capture:true,signal});
+ out.addEventListener('click',ev=>{
+  const action=ev.target.closest('button')?.dataset.action;
+  if(action==='thread'){
+   // An AI thread click restores the native pane, never feeds it human content.
+   if(pick)leaveRoom();compose.open=false;return;
+  }
+  if(action!=='new'||originalNew)return;
+  ev.stopImmediatePropagation();
+  compose.open=!compose.open;bindInbox();
+  if(compose.open)compose.querySelector('summary')?.focus();
+ },{capture:true,signal});
+ function startAI(){
+  leaveRoom();compose.open=false;humanFilter=false;
+  const b=out.querySelector('#discussion-fils [data-action="new"]');
+  if(!b)return;
+  originalNew=true;try{b.click();}finally{originalNew=false;}
+ }
+ compose.addEventListener('toggle',()=>{out.querySelector('#discussion-fils [data-action="new"]')?.setAttribute('aria-expanded',String(compose.open));},{signal});
+ window.addEventListener('pagehide',()=>{controller.abort();observer.disconnect();},{once:true,signal});
+
+ function renderHome(){
+  if(!data)return;
+  compose.querySelector('[data-kl-compose-controls]')?.remove();
+  const panel=el('div');panel.dataset.klComposeControls='';
+  const [directLabel,contacts]=field('select','Contacter un participant autorisé','kl-human-contact');
+  opt(contacts,'Choisir un contact…','');
+  for(const person of data.contacts)opt(contacts,person.nom,person.id);
+  panel.append(btn('Lia ou un agent',startAI),directLabel,contacts,btn('Ouvrir la discussion privée',()=>run(async()=>{
+   if(!contacts.value){contacts.focus();return;}
+   const r=await api('direct',{contact:contacts.value});compose.open=false;await home(r.fil);
+  })),btn('Créer un groupe privé',()=>run(async()=>{const r=await api('groupe');compose.open=false;await home(r.fil);})),
+   btn('Actualiser les fils',()=>run(async()=>{await home();})));
+  if(data.suite)panel.append(btn('Charger plus de fils',()=>run(async()=>{
+   const page=await api('liste',data.suite);
+   if(!Array.isArray(page.fils))return;
+   const byId=new Map([...data.fils,...page.fils].map(f=>[f.fil,f]));
+   data={...data,fils:[...byId.values()],suite:page.suite};renderHome();
+  })));
+  for(const invitation of data.invitations){
+   const row=el('p','Invitation de '+invitation.owner+' · Groupe '+invitation.fil.slice(0,6)+' ');
+   row.append(btn('Accepter',()=>run(async()=>{await api('accepter',{fil:invitation.fil});compose.open=false;await home(invitation.fil);})));panel.append(row);
+  }
+  compose.append(panel);bindInbox();
+ }
+ async function run(fn){
+  if(busy||!alive())return;
+  busy=true;
+  try{await fn();}catch(e){if(alive())status.textContent=message(e);}
+  finally{busy=false;}
+ }
+ async function open(fil,focusRoom=false){
+  const n=++rev;pick=fil;current=null;mode='messages';
+  reportClear();
+  const space=views.querySelector('[data-human-space]');
+  if(!space)return;space.replaceChildren();bindInbox();
+  if(!fil)return;
+  status.textContent='Chargement du fil privé…';
+  try{
+   const r=await api('lire',{fil});
+   if(!alive()||n!==rev)return;
+   current=r;status.textContent='';
+   for(const k of keys.keys())if(k.startsWith(fil+':')&&k!==signature(fil,r.epoch))keys.delete(k);
+   await renderRoom(space,r,n);
+   if(focusRoom&&n===rev)space.querySelector('h2')?.focus();
+  }catch(e){if(n===rev&&alive())status.textContent=message(e);}
+ }
+ async function renderRoom(space,r,n){
+  if(!space||!r||!alive()||n!==rev)return;
+  space.replaceChildren();const myId=r.moi,paint=Symbol();space.klRelayPaint=paint;
+  const heading=el('h2',data.fils.find(f=>f.fil===r.fil)?.titre||'Fil privé');heading.tabIndex=-1;
+  space.append(heading,el('p','Chiffré · Lia et les agents n’ont pas accès à ce fil.'));
+  const [secretLabel,secret]=field('input','Code de lecture de cette version du fil','kl-human-secret');
+  secret.type='password';secret.autocomplete='off';secret.spellcheck=false;secret.inputMode='text';
+  const members=()=>{
+   const panel=el('div'),ul=el('ul');ul.setAttribute('aria-label','Membres du fil');
+   for(const m of r.membres||[]){
+    const li=el('li',m.nom+(m.etat==='invite'?' · Invitation non acceptée':''));
+    if(r.owner&&m.id!==myId&&(r.type==='groupe'||r.restreint)){
+     li.append(btn('Retirer '+m.nom,()=>run(async()=>{
+      await api('retirer',{fil:r.fil,contact:m.id});await home(r.fil);status.textContent='Participant retiré. Crée et partage un nouveau code de lecture.';
+     })));
+    }
+    ul.append(li);
+   }
+   panel.append(ul);
+   if(r.owner&&r.type==='groupe'&&!r.restreint){
+    const [l,s]=field('select','Inviter un contact autorisé','kl-human-inviter');
+    opt(s,'Choisir…','');for(const p of data.contacts)if(!(r.membres||[]).some(m=>m.id===p.id))opt(s,p.nom,p.id);
+    panel.append(l,s,btn('Envoyer l’invitation',()=>run(async()=>{
+     if(!s.value){status.textContent='Choisis un contact.';return;}
+     await api('inviter',{fil:r.fil,contact:s.value});await open(r.fil);if(current){mode='membres';await renderRoom(space,current,rev);}status.textContent='Invitation envoyée. L’accès change seulement après acceptation.';
+    })));
+   }
+   return panel;
+  };
+  if(r.restreint){space.append(el('p','Accès suspendu : au moins un lien n’est plus autorisé. Le responsable doit retirer le membre concerné.'),members());return;}
+  const nav=el('div');nav.setAttribute('aria-label','Onglets du fil');
+  for(const [key,name] of [['messages','Messages'],['ressources','Ressources'],['membres','Membres']]){
+   const b=btn(name,()=>{mode=key;void renderRoom(space,r,n);});b.setAttribute('aria-pressed',String(mode===key));nav.append(b);
+  }
+  const actions=el('div');actions.className='kl-human-actions';actions.append(nav);
+  const menu=el('details');menu.className='kl-human-menu';menu.append(el('summary','Actions du fil'));
+  const refresh=btn('Actualiser le fil',()=>run(async()=>{const keep=mode;await home(r.fil);if(current&&keep!=='messages'){mode=keep;await renderRoom(space,current,rev);}status.textContent='Fil actualisé.';}));refresh.className='kl-human-subtle';menu.append(refresh);
+  if(r.type==='groupe'){
+   const [label,title]=field('input','Nom du groupe','kl-human-title-edit');title.maxLength=64;
+   title.value=data.fils.find(f=>f.fil===r.fil)?.titre||'';
+   const form=el('form');const ok=el('button','Renommer le groupe');ok.type='submit';ok.className='kl-human-primary';
+   form.append(label,title,el('small','Le titre est visible par les membres. N’y ajoute pas de données sensibles.'),ok);
+   form.addEventListener('submit',e=>{e.preventDefault();void run(async()=>{
+    const titre=title.value.trim();if(!titre){status.textContent='Saisis un nom de groupe.';title.focus();return;}
+    const keep=mode;await api('renommer',{fil:r.fil,titre});await home(r.fil);
+    if(current&&keep!=='messages'){mode=keep;await renderRoom(space,current,rev);}
+    status.textContent='Nom du groupe mis à jour.';space.querySelector('h2')?.focus();
+   });});
+   menu.append(form);
+  }
+  actions.append(menu);space.append(actions);
+  if(mode==='membres'){space.append(members());return;}
+  if(mode==='ressources'){
+   const ul=el('ul');ul.setAttribute('aria-label','Liens du catalogue partagés');
+   for(const v of r.ressources||[]){
+    if(typeof v.url!=='string'||!/^\/maquette-parcours\/parcours\?notion=[a-z0-9-]+$/.test(v.url))continue;
+    const li=el('li'),a=el('a',v.titre);a.href=v.url;li.append(a);ul.append(li);
+   }
+   const [label,choices]=field('select','Notion du catalogue','kl-human-notion');opt(choices,'Choisir une notion…','');
+   for(const v of r.catalogue||[])opt(choices,v.titre,v.id);
+   space.append(el('h4','Ressources pédagogiques'),el('p','Liens du catalogue uniquement ; aucun dépôt ni coédition.'),ul,label,choices,
+    btn('Partager ce lien KermicLab',()=>run(async()=>{
+     if(!choices.value){status.textContent='Choisis une notion.';return;}
+     await api('partager',{fil:r.fil,epoch:r.epoch,notion:choices.value});
+     await open(r.fil);if(current){mode='ressources';await renderRoom(views.querySelector('[data-human-space]'),current,rev);}
+     status.textContent='Lien partagé.';
+    })));
+   return;
+  }
+  if(sessionStamp!==session()?.jeton){keys.clear();sessionStamp=session()?.jeton;}
+  if(!vault.valid()){keys.clear();vault.erase(r.fil);status.textContent='Reconnecte-toi pour ouvrir ce fil privé.';return;}
+  const slot=signature(r.fil,r.epoch);
+  let transported;
+  try{transported=await relay.sync(r.moi,r.fil,r.epoch);}
+  catch(error){
+   if(n!==rev||space.klRelayPaint!==paint)return;
+   const msg=error?.code==='appareil-deja-associe'?'Ce compte a déjà un autre navigateur de confiance.':error?.status===409?'Synchronisation des clés en cours…':'L’échange de clés n’a pas pu être vérifié.';
+   status.textContent=msg;
+   if(error?.status===409&&error?.code!=='appareil-deja-associe')relayRetry(r.fil,n,false);
+   return;
+  }
+  if(n!==rev||!alive()||space.klRelayPaint!==paint)return;
+  if(transported.trust){status.textContent=transported.trust==='attente'?'Ce navigateur attend ton approbation.':'Confirme la confiance de ce navigateur pour ouvrir les messages privés.';void trustUI.refresh();return;}
+  if(transported.attente){status.textContent='En attente de la clé chiffrée. Un membre déjà connecté à ce fil doit l’ouvrir.';relayRetry(r.fil,n,false);return;}
+  if(transported.key){status.textContent='';relayRetry(r.fil,n,true);}
+  const saved=transported.key??keys.get(slot)??await device.read(r.moi,r.fil,r.epoch)??await vault.read(r.fil,r.epoch);
+  if(n!==rev||!alive()||!space.isConnected)return;
+  if(saved)keys.set(slot,saved);
+  const key=saved;
+  const signal=el('p','Ce fil a été créé avant l’échange automatique. Le code historique reste nécessaire uniquement si ce navigateur ne possède pas déjà sa clé.');
+  const create=btn('Générer un nouveau code local',()=>{secret.value=klHumanStageNewSecret(r.fil,r.epoch);secret.type='text';secret.select();status.textContent='Code généré localement. Copie-le avant de l’utiliser.';});
+  const unlock=btn('Utiliser ce code',async()=>{
+   try{const code=secret.value.trim(),key=await klHumanStageSecret(code,r.fil,r.epoch);
+    if(r.messages?.length)await klHumanDecrypt(key,r.fil,r.messages[0]).catch(()=>{throw Error('Ce code n’ouvre pas les messages de cette version du fil.');});
+    if(n!==rev||!vault.valid()||sessionStamp!==session()?.jeton)return;
+    await device.write(r.moi,r.fil,r.epoch,key);await vault.write(r.fil,r.epoch,code);if(n!==rev||!vault.valid()||sessionStamp!==session()?.jeton)return;keys.set(slot,key);secret.value='';secret.type='password';await renderRoom(space,r,n);}
+   catch(e){status.textContent=e.message||'Code de lecture non valide.';}
+  });
+  const choice=el('details');choice.open=!key;choice.append(el('summary',key?'Changer de code de lecture':'Déverrouiller ce fil'),signal,secretLabel,secret,create,unlock);
+  if(key){const lock=btn('Oublier la clé sur cet appareil',()=>run(async()=>{keys.delete(slot);vault.erase(r.fil);reportClear();await device.forget(r.moi,r.fil);await renderRoom(space,r,n);status.textContent='Clé oubliée sur cet appareil.';}));lock.className='kl-human-subtle';choice.append(lock);}
+  if(transported.legacy){create.remove();space.append(choice);}
+  const msgs=el('ol');msgs.setAttribute('aria-label','Messages chiffrés du fil');
+  let cannot=0;
+  if(key){
+   const lines=[];
+   for(const row of r.messages||[]){
+    try{const texte=await klHumanDecrypt(key,r.fil,row);if(n!==rev||!alive()||space.klRelayPaint!==paint||(!transported.key&&!space.contains(choice)))return;
+     const li=el('li');li.append(el('strong',row.acteur===myId?'Moi':row.nom),el('p',texte));
+     if(row.acteur!==myId){
+      const report=btn('Sélectionner pour signalement',ev=>{
+       if(!ev.isTrusted||n!==rev)return;
+       window.dispatchEvent(new CustomEvent('kl-human-report-selection',{detail:{fil:r.fil,message:row.id,texte}}));
+       status.textContent='Message sélectionné. Vérifie le dossier et confirme dans le formulaire si tu décides de le transmettre.';
+      });report.className='kl-human-report';li.append(report);
+     }
+     lines.push(li);
+    }catch{cannot++;}
+   }
+   for(const li of lines)msgs.append(li);
+   if(cannot)space.append(el('p',cannot+' message(s) ne peuvent pas être ouverts avec ce code.'));
+  }else if(r.messages?.length)space.append(el('p','Messages disponibles : '+r.messages.length+' · code requis.'));
+  space.append(msgs);
+  if(!key||transported.legacy)return;
+  const [lab,text]=field('textarea','Écrire un message privé fictif','kl-human-message');
+  text.rows=3;text.maxLength=500;text.autocomplete='off';
+  const send=btn('Envoyer le message chiffré',()=>run(async()=>{
+   const txt=text.value.trim(),v=guard(txt);
+   if(v.niveau!=='ok'){status.textContent=v.conseil;return;}
+   if(/https?:|www\./i.test(txt)){status.textContent='Les liens passent par l’onglet Ressources.';return;}
+   const messageId=crypto.randomUUID();
+   const payload=await klHumanEncrypt(key,r.fil,r.epoch,myId,messageId,txt);
+   if(n!==rev||!alive())return;
+   await relay.send(myId,{fil:r.fil,epoch:r.epoch,id:messageId,...payload});
+   text.value='';await open(r.fil);status.textContent='Message chiffré envoyé.';
+  }));
+  const dock=el('div'),tools=el('div');dock.className='kl-human-dock';tools.className='kl-human-dock-actions';send.className='kl-human-primary';tools.append(send);dock.append(lab,text,tools);space.append(dock);
+ }
+ out.klHumanDispose=()=>{controller.abort();observer.disconnect();window.clearTimeout(relayTick);window.clearTimeout(relayBacklogTimer);trustUI.stop();trustPanel.remove();keys.clear();reportClear();root.remove();compose.remove();inboxInvite.remove();stash.remove();const pane=out.querySelector('[data-kl-show-human]');if(pane)delete pane.dataset.klShowHuman;};
+ window.addEventListener('pagehide',out.klHumanDispose,{once:true,signal});
+ try{await home('');}catch{if(alive())status.textContent='Messagerie de recette indisponible.';}
+}
+
+/* Le déchiffrement des fils appartient au client; ce module n'accède qu'à la sélection explicite. */
+function klMountHumanReporting(out,{id,request}){
+ if(!out?.isConnected||!id||typeof request!=="function")return;
+ const host=document.getElementById("contenu-module")||document.querySelector("main");
+ if(!host||document.body.dataset.module!=="discuter"&&document.body.dataset.view!=="discuter")return;
+ const prior=host.querySelector("[data-kl-human-report]");
+ if(prior?.dataset.klHumanReport===id)return;
+ prior?.dispatchEvent(new Event("kl-report-dispose"));prior?.remove();
+ const control=new AbortController(), {signal}=control;
+ const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
+ const root=el("section");root.id="signaler";root.dataset.klHumanReport=id;root.className="card fs-board k-report";root.setAttribute("aria-label","Signalement au modérateur");
+ root.addEventListener("kl-report-dispose",()=>control.abort(),{once:true});
+ const title=el("h2","Signaler un comportement");
+ const intro=el("p","Choisis « Sélectionner pour signalement » sur un message humain reçu. Le fil reste privé : seul l’extrait prévisualisé, si tu l’autorises, devient lisible par le modérateur habilité à cette recette.");
+ const info=el("p","Vérification de la file de revue…");info.setAttribute("role","status");
+ const status=el("p");status.setAttribute("role","status");
+ const editor=el("div");editor.hidden=true;
+ const select=el("select");select.id="kl-report-raison";select.append(new Option("Choisir un motif…",""));
+ const labels={harcelement:"Harcèlement ou insultes",menace:"Menace ou intimidation",discrimination:"Discrimination",donnees:"Partage de données personnelles",autre:"Autre comportement préoccupant"};
+ for(const [key,label] of Object.entries(labels))select.append(new Option(label,key));
+ const label=el("label","Motif du signalement");label.htmlFor=select.id;
+ const join=el("input");join.type="checkbox";
+ const joinLabel=el("label");joinLabel.className="k-report-choice";joinLabel.append(join,document.createTextNode(" Joindre le texte de ce message (facultatif)"));
+ const clear=el("button","Annuler");clear.type="button";clear.className="secondary";
+ const previewButton=el("button","Voir ce qui sera envoyé");previewButton.type="button";previewButton.className="primary";
+ const preview=el("section");preview.hidden=true;preview.tabIndex=-1;preview.setAttribute("aria-label","Aperçu du signalement");
+ const reports=el("ul");reports.setAttribute("aria-label","Mes signalements");
+ let selected=null,available=false,busy=false,generation=0;
+ function renderReports(r){
+  const names={"a-lire":"À lire","en-revue":"En revue","traite":"Traité","classe":"Classé"};
+  reports.replaceChildren();
+  for(const x of (Array.isArray(r?.dossiers)?r.dossiers:[]).slice(0,15)){
+   reports.append(el("li",(labels[x.motif]||"Signalement")+" · "+(names[x.etat]||"Enregistré")+" · réf. "+String(x.id||"").slice(0,8)));
+  }
+ }
+ async function refresh(){
+  try{
+   const r=await request("/maquette/signalement-humain","GET");
+   if(signal.aborted)return;
+   available=r?.disponible===true;
+   info.textContent=available?"File privée disponible. La liste de revue n’affiche pas le texte ; l’ouverture d’un dossier est journalisée.":"Transmission indisponible : aucun modérateur n’est actuellement désigné en préprod.";
+   renderReports(r);
+  }catch{if(!signal.aborted){available=false;info.textContent="Le signalement connecté n’est pas disponible pour ce profil.";} }
+  previewButton.disabled=!available||busy;
+ }
+ function resetPreview(){generation++;preview.replaceChildren();preview.hidden=true;}
+ function cancel(){
+  selected=null;select.value="";join.checked=false;editor.hidden=true;resetPreview();status.textContent="";
+ }
+ function receive(ev){
+  if(!ev.detail){if(!busy)cancel();return;}
+  const {fil,message,texte}=ev.detail||{};
+  if(typeof fil!=="string"||!/^[a-f0-9]{32}$/.test(fil)||typeof message!=="string"||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(message)||typeof texte!=="string"||!texte.trim()||texte.length>500||busy)return;
+  cancel();selected={fil,message,texte:texte.normalize("NFC").trim()};editor.hidden=false;
+  status.textContent="Un message est sélectionné. Rien n’a été transmis.";
+  previewButton.disabled=!available;root.scrollIntoView({block:"start"});select.focus();
+ }
+ select.addEventListener("change",resetPreview,{signal});
+ join.addEventListener("change",resetPreview,{signal});
+ clear.addEventListener("click",cancel,{signal});
+ previewButton.addEventListener("click",()=>{
+  resetPreview();
+  if(!available||!selected||!Object.hasOwn(labels,select.value)){status.textContent="Choisis un motif et vérifie que la file de revue est disponible.";return;}
+  const revision=generation,snapshot={fil:selected.fil,message:selected.message,motif:select.value,extrait:join.checked?selected.texte:null};
+  preview.append(el("h3","Aperçu · rien n’a été transmis"),el("p","Motif : "+labels[snapshot.motif]));
+  const accept=el("input");accept.type="checkbox";
+  if(snapshot.extrait){
+   const consent=el("label");
+   consent.className="k-report-choice";consent.append(accept,document.createTextNode(" J’accepte que le modérateur désigné lise en clair uniquement cet extrait. Les autres messages ne sont pas joints."));
+   const proof=el("blockquote",snapshot.extrait);
+   preview.append(el("h4","Extrait unique sélectionné"),proof,consent);
+  }else preview.append(el("p","Aucun texte n’est joint. Le dossier contient le motif et la référence du message."));
+  const send=el("button","Transmettre au modérateur");send.type="button";send.className="primary";
+  send.disabled=Boolean(snapshot.extrait);
+  accept.addEventListener("change",()=>{send.disabled=!accept.checked||busy;},{signal});
+  send.addEventListener("click",async()=>{
+   if(!available||busy||generation!==revision||(snapshot.extrait&&!accept.checked))return;
+   busy=true;select.disabled=join.disabled=clear.disabled=previewButton.disabled=send.disabled=true;
+   status.textContent="Transmission du dossier…";
+   try{
+    const success=await request("/maquette/signalement-humain","POST",{...snapshot,accord:snapshot.extrait?"partage-explicite-v1":null});
+    if(!success?.id)throw Error("recu-invalide");
+    cancel();status.textContent="Signalement transmis à la file privée. Réf. "+String(success.id).slice(0,8)+".";
+    void refresh();
+   }catch(e){if(!signal.aborted)status.textContent=e?.status===409?"Ce message est déjà signalé. Aucun doublon n’a été ajouté.":"Le signalement n’a pas pu être transmis. Aucun reçu n’a été confirmé.";}
+   finally{busy=false;select.disabled=join.disabled=clear.disabled=false;previewButton.disabled=!available;send.disabled=Boolean(snapshot.extrait&&!accept.checked);}
+  },{signal});
+  preview.append(send);preview.hidden=false;preview.focus();
+ },{signal});
+ editor.append(label,select,joinLabel,previewButton,clear,preview);
+ root.append(title,intro,info,status,editor,reports);
+ host.append(root);
+ window.addEventListener("kl-human-report-selection",receive,{signal});
+ void refresh();
+}
+
