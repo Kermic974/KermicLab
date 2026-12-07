@@ -1,0 +1,82 @@
+{
+  "bench-example-bibliotheque-4b": {
+    "prompt": "Illustration éditoriale 4:3, pour un manuel de collège. Bibliothèque lumineuse de La Réunion : deux silhouettes d’élèves vues de dos choisissent un livre près d’un fauteuil coloré. Gouache mate, palette indigo et corail, point de vue à hauteur des élèves, premier plan dégagé. Aucun texte lisible, aucun logo ni visage identifiable.",
+    "sha256": "602d0b5e6444cdfb6a42620512cd5c9146d6bb3129cb98f6b34c75c9d38346e6"
+  },
+  "bench-example-bibliotheque-9b": {
+    "prompt": "Illustration éditoriale 4:3, pour un manuel de collège. Bibliothèque lumineuse de La Réunion : deux silhouettes d’élèves vues de dos choisissent un livre près d’un fauteuil coloré. Gouache mate, palette indigo et corail, point de vue à hauteur des élèves, premier plan dégagé. Aucun texte lisible, aucun logo ni visage identifiable.",
+    "sha256": "602d0b5e6444cdfb6a42620512cd5c9146d6bb3129cb98f6b34c75c9d38346e6"
+  },
+  "bench-full-klein": {
+    "prompt": "Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.",
+    "sha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7"
+  },
+  "bench-full-schnell": {
+    "prompt": "Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.",
+    "sha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7"
+  },
+  "bench-example-eau-4b": {
+    "prompt": "Illustration éditoriale 4:3, observation du littoral réunionnais depuis la mer. Au premier plan, eau calme. À l’arrière, pentes tropicales et courte averse clairement localisée sous un nuage, le reste du ciel lumineux. Gouache, palette turquoise et verte. Aucun schéma, aucun trait directionnel, aucune légende, aucun repère cartographique inventé.",
+    "sha256": "8a47b7bfc61fe333641221e23deb3f14013d99062e7d373c1b60275ff72c355f"
+  },
+  "bench-example-eau-9b": {
+    "prompt": "Illustration éditoriale 4:3, observation du littoral réunionnais depuis la mer. Au premier plan, eau calme. À l’arrière, pentes tropicales et courte averse clairement localisée sous un nuage, le reste du ciel lumineux. Gouache, palette turquoise et verte. Aucun schéma, aucun trait directionnel, aucune légende, aucun repère cartographique inventé.",
+    "sha256": "8a47b7bfc61fe333641221e23deb3f14013d99062e7d373c1b60275ff72c355f"
+  },
+  "bench-illustration-flux-klein-r4": {
+    "prompt": "Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.",
+    "sha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7"
+  },
+  "bench-illustration-flux-schnell-r4": {
+    "prompt": "Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.",
+    "sha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7"
+  },
+  "bench-example-ombres-4b": {
+    "prompt": "Illustration éditoriale 4:3 d’une cour vide au soleil de fin d’après-midi. Petit poteau vertical simple au premier plan, une seule ombre nette vers la gauche sur un sol uniforme, lumière visible venant de la droite, aucune personne. Vogue manuel scolaire en gouache. Sans chiffres, traits de mesure, légendes ni diagramme.",
+    "sha256": "5206dd1e544bdd4f9000b6281850736346776ba81b81e1996af2850bab669e5e"
+  },
+  "bench-example-ombres-9b": {
+    "prompt": "Illustration éditoriale 4:3 d’une cour vide au soleil de fin d’après-midi. Petit poteau vertical simple au premier plan, une seule ombre nette vers la gauche sur un sol uniforme, lumière visible venant de la droite, aucune personne. Vogue manuel scolaire en gouache. Sans chiffres, traits de mesure, légendes ni diagramme.",
+    "sha256": "5206dd1e544bdd4f9000b6281850736346776ba81b81e1996af2850bab669e5e"
+  },
+  "bench-plus-klein-4b": {
+    "prompt": "Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.",
+    "sha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7"
+  },
+  "bench-plus-klein-9b": {
+    "prompt": "Illustration pédagogique 4:3 : sur une table de bibliothèque lumineuse, une pile de deux livres bleus à gauche, une pile de cinq livres violets au centre et une pile de trois livres verts à droite. Fond clair, style gouache sobre, sans aucun chiffre, texte, personnage ni logo ; piles nettement séparées et objets faciles à compter.",
+    "sha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7"
+  },
+  "bench-example-quantites-4b": {
+    "prompt": "Illustration 4:3 d’une table claire, trois piles de livres distinctes, vue de face. À gauche exactement 2 livres bleus, au centre exactement 5 livres violets, à droite exactement 3 livres verts. Les livres sont horizontaux, les couvertures et pages clairement séparées. Pas de chiffres, texte, autres objets ou décor gênant.",
+    "sha256": "28ad752e682f058c7076b35bf25bff675c9de3952f78bb75d7826a80ad0cd257"
+  },
+  "bench-example-quantites-9b": {
+    "prompt": "Illustration 4:3 d’une table claire, trois piles de livres distinctes, vue de face. À gauche exactement 2 livres bleus, au centre exactement 5 livres violets, à droite exactement 3 livres verts. Les livres sont horizontaux, les couvertures et pages clairement séparées. Pas de chiffres, texte, autres objets ou décor gênant.",
+    "sha256": "28ad752e682f058c7076b35bf25bff675c9de3952f78bb75d7826a80ad0cd257"
+  },
+  "bench-example-robinet-4b": {
+    "prompt": "Illustration pédagogique 4:3 en gouache. Vue latérale d’un robinet extérieur simple, fixé à un mur clair, dont un filet d’eau remplit un arrosoir posé en dessous. Un seul objet fonctionnel au centre, fond de jardin discret, aucune main, aucune coupe interne, aucune flèche, aucun texte.",
+    "sha256": "aa3bb908ee6d142cc47827e12f33cf09fbf00e8d191b1c5515f01aa0b316cc9e"
+  },
+  "bench-example-robinet-9b": {
+    "prompt": "Illustration pédagogique 4:3 en gouache. Vue latérale d’un robinet extérieur simple, fixé à un mur clair, dont un filet d’eau remplit un arrosoir posé en dessous. Un seul objet fonctionnel au centre, fond de jardin discret, aucune main, aucune coupe interne, aucune flèche, aucun texte.",
+    "sha256": "aa3bb908ee6d142cc47827e12f33cf09fbf00e8d191b1c5515f01aa0b316cc9e"
+  },
+  "bench-ed-style-paint": {
+    "prompt": "Image horizontale 4:3. Vue de trois quarts à hauteur d’objet dans un jardin calme. Un robinet en laiton est fixé à un mur crème à gauche ; un filet d’eau tombe dans l’ouverture d’un arrosoir galvanisé centré juste dessous. Une seule plante feuillue à droite. Même composition simple, lumière de jour, aucun personnage, texte, logo, coupe interne, cote ni flèche. Traitement gouache éditoriale mate, palette crème, bleu-gris et vert doux, contours lisibles pour un manuel de collège.",
+    "sha256": "2b784ec9c254c9af25595f55c990817e38c4474ede015b8a83bb4a4d3b99ba8f"
+  },
+  "bench-ed-style-photo": {
+    "prompt": "Image horizontale 4:3. Vue de trois quarts à hauteur d’objet dans un jardin calme. Un robinet en laiton est fixé à un mur crème à gauche ; un filet d’eau tombe dans l’ouverture d’un arrosoir galvanisé centré juste dessous. Une seule plante feuillue à droite. Même composition simple, lumière de jour, aucun personnage, texte, logo, coupe interne, cote ni flèche. Traitement photographique documentaire photoréaliste, mêmes tons crème, bleu-gris et vert doux, textures et lumière naturelles, sans effet publicitaire.",
+    "sha256": "7b5f822d04a0cc0b24c77f74126bcc69d369ed001a3f49de5a5d9e5fb8ced754"
+  },
+  "bench-example-veterinaire-4b": {
+    "prompt": "Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable.",
+    "sha256": "6ce955ab3447fff373fb48ea00c834b09741a58de13f30052a9df079995539d0"
+  },
+  "bench-example-veterinaire-9b": {
+    "prompt": "Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable.",
+    "sha256": "6ce955ab3447fff373fb48ea00c834b09741a58de13f30052a9df079995539d0"
+  }
+}

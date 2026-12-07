@@ -1,0 +1,107 @@
+{
+  "version": "2026-12-07",
+  "langue": "fr-RE",
+  "sortie": {
+    "largeur": 640,
+    "hauteur": 480,
+    "seedSiPrisEnCharge": 217,
+    "candidats": [
+      "Klein 4B",
+      "Klein 9B"
+    ],
+    "politique": "Illustrations génératives en revue humaine ; SVG immédiat pour les informations qui doivent être exactes."
+  },
+  "cas": [
+    {
+      "id": "bibliotheque",
+      "titre": "Le plaisir de lire",
+      "contexte": "Français · 6e",
+      "categorie": "Ambiance",
+      "prompt": "Illustration éditoriale 4:3, pour un manuel de collège. Bibliothèque lumineuse de La Réunion : deux silhouettes d’élèves vues de dos choisissent un livre près d’un fauteuil coloré. Un élève à gauche tient un livre, l’autre à droite lui montre le rayon. Bibliothèque vide de toute autre personne ou silhouette, sans reflet humain. Gouache mate, palette indigo et corail, point de vue à hauteur des élèves, premier plan dégagé. Aucun texte lisible, aucun logo ni visage identifiable.",
+      "alt": "Deux élèves choisissent un livre dans une bibliothèque ensoleillée.",
+      "attendus": [
+        "Deux élèves visibles, sans troisième silhouette ni reflet humain",
+        "Bibliothèque identifiable et scène lisible à taille de vignette",
+        "Aucun texte, logo ou visage identifiable"
+      ],
+      "garde": "Le nombre de personnages reste un critère éditorial. Si le décompte est l’objectif pédagogique, utiliser un SVG.",
+      "mode": "image"
+    },
+    {
+      "id": "eau",
+      "titre": "L’eau et le relief réunionnais",
+      "contexte": "SVT · collège",
+      "categorie": "Mise en situation",
+      "prompt": "Paysage d’introduction au relief de La Réunion depuis le large, île volcanique tropicale de l’océan Indien. Vue oblique proche du niveau de la mer : eau ouverte au premier plan, côte au milieu, versants abrupts et ravines végétalisées à l’arrière. Une petite averse grise ne touche qu’un seul versant, le reste du ciel est clair. Gouache mate, turquoise et vert, horizontal 4:3. Cette scène est évocatrice et ne représente aucun site précis. Pas d’île ronde vue de dessus, pas de contour cartographique, de monument inventé, de flèche, de repère ni de texte.",
+      "alt": "Une courte averse tombe sur un versant tropical au-dessus de la mer, dans un paysage évocateur de La Réunion.",
+      "attendus": [
+        "Mer ouverte, côte et versant volcanique tropical distincts, sans suggérer un contour réel",
+        "Averse nettement limitée à un versant, reste du ciel partiellement clair",
+        "Vue depuis le large, sans flèche, repère cartographique ou landmark inventé"
+      ],
+      "garde": "Paysage évocateur et synthétique : ni localisation ni carte réelle. Pour la forme de l’île ou le cycle de l’eau, utiliser une source cartographique vérifiée ou un schéma déterministe distinct.",
+      "mode": "image"
+    },
+    {
+      "id": "robinet",
+      "titre": "À quoi sert un robinet ?",
+      "contexte": "Technologie · 5e",
+      "categorie": "Objet du quotidien",
+      "prompt": "Sujet impératif : un arrosoir de jardin reconnaissable, avec anse supérieure, ouverture sur le dessus et long bec latéral oblique terminé par une pomme perforée ; montrer ces éléments en entier dans la silhouette. À gauche, un robinet mural métallique. Un filet d’eau vertical continu tombe de sa sortie dans la grande ouverture supérieure de l’arrosoir, pas dans le bec : placer l’ouverture dans l’axe du jet. Vue de trois quarts à hauteur d’objet, fond jardin sobre et clair, lumière de jour, gouache mate de manuel de collège, horizontal 4:3. Ne substituer ni seau, ni bassine, ni pot. Sans texte, logos, flèches ni coupe interne.",
+      "alt": "Un robinet extérieur laisse couler de l’eau dans un arrosoir.",
+      "attendus": [
+        "Arrosoir identifiable à son anse, son ouverture supérieure et son bec à pomme dégagé ; tout seau de remplacement invalide l’image",
+        "Jet visible et continu du robinet à l’ouverture supérieure, et non au bec",
+        "Vue d’usage lisible à taille de vignette ; aucun mécanisme interne inventé"
+      ],
+      "garde": "Illustrer l’usage. Pour expliquer le mécanisme de commande, utiliser un schéma validé par le référentiel.",
+      "mode": "image"
+    },
+    {
+      "id": "veterinaire",
+      "titre": "Dans les bottes d’une vétérinaire",
+      "contexte": "Métiers · 3e",
+      "categorie": "Découverte d’un métier",
+      "prompt": "Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable.",
+      "alt": "Une vétérinaire et une personne accompagnatrice observent un poney dans une écurie.",
+      "attendus": [
+        "Scène crédible sans geste médical inventé",
+        "Professionnelle au centre et posture attentive",
+        "Aucun logo, réglementation ni donnée personnelle visible"
+      ],
+      "garde": "Image d’orientation, pas une consigne de soin ni une représentation d’une personne réelle.",
+      "mode": "image"
+    },
+    {
+      "id": "ombres",
+      "titre": "Une ombre sur le terrain",
+      "contexte": "Physique · 5e",
+      "categorie": "Phénomène observable",
+      "prompt": "",
+      "alt": "À droite, une source lumineuse. Le poteau vertical projette une seule ombre à gauche, partant de son pied.",
+      "attendus": [
+        "Une seule ombre nette et attachée au pied du poteau",
+        "Ombre cohérente avec l’orientation visible de la lumière",
+        "Contraste suffisant entre le sol et l’ombre"
+      ],
+      "garde": "Les éléments précis viennent d’un SVG tracé localement à partir des données fixes du cas. Aucun appel de modèle, aucune image produite par une IA.",
+      "mode": "svg"
+    },
+    {
+      "id": "quantites",
+      "titre": "Trois piles, trois quantités",
+      "contexte": "Mathématiques · 6e",
+      "categorie": "Exercice déterministe de précision",
+      "prompt": "",
+      "alt": "Deux livres bleus dans la pile de gauche, cinq violets au centre et trois verts à droite, soit dix livres au total.",
+      "attendus": [
+        "2, 5 et 3 visibles sans ambiguïté",
+        "Couleurs et piles exactes, aucune tranche fantôme",
+        "Toute ambiguïté déclenche un rejet"
+      ],
+      "garde": "Les éléments précis viennent d’un SVG tracé localement à partir des données fixes du cas. Aucun appel de modèle, aucune image produite par une IA.",
+      "mode": "svg"
+    }
+  ],
+  "revision": "v2"
+}
