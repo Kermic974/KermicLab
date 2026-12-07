@@ -2,6 +2,13 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Outillage de lancement (paiement, comptabilité, CRM)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Vérifier qu'une plateforme agréée est désignée pour recevoir les factures | Pennylane ou plateforme choisie ; [analyse](chantiers/outillage-lancement.md#7-obligations-à-la-réunion) | Réception électronique obligatoire depuis le 2026-09-01 | Plateforme désignée et inscrite à l'annuaire | à faire |
+| Poser les trois questions à Pennylane, au cabinet et à Stripe | [§9 de l'analyse](chantiers/outillage-lancement.md#9-les-trois-questions-à-poser) | Plafond de factures, TVA DOM et métropole, tarifs Stripe non confirmés | Réponses écrites consignées dans le chantier | à faire |
+
 ## Laboratoires intégrés
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |

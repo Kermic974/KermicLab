@@ -4,6 +4,8 @@
 
 Cible phase 5 : abonnement Stripe à 0,99 $ HT/mois par login utilisateur ou 9,99 $ HT/an.
 
+Analyse de l'outillage (Stripe, Pennylane, Brevo, Cloudflare, obligations à La Réunion) : [outillage-lancement.md](outillage-lancement.md).
+
 Chaîne de prérequis : société → compte Stripe → produits/prix → gestion de la TVA (Stripe Tax, OSS UE) → webhooks vers le Worker.
 Rien n'est implémenté dans le MVP.
 
