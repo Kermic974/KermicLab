@@ -76,7 +76,7 @@ globalThis.familySchoolBoard=(()=>{
    const pending=lists(p.travaux).filter(x=>x.etat==="a-faire");
    const next=pending.find(x=>x.echeance&&x.echeance>=g?.jour)||pending[0];
    const notions=lists(p.notions), consolidate=notions.find(n=>n.etat==="a-consolider"&&link(n.id)), prepare=consolidate||notions.find(n=>n.etat==="en-cours"&&link(n.id));
-   const review=lists(p.travaux).find(x=>x.etat==="remis"&&!x.relu&&x.origine==="famille");
+   const review=!p.travauxFamillePartages&&lists(p.travaux).find(x=>x.etat==="remis"&&!x.relu&&x.origine==="famille");
    const nearest=steps.find(x=>x.seances>0&&x.minutes>0&&x.minutes<=30&&(!next?.echeance||x.date<=next.echeance));
    const max=Math.max(60,...steps.map(x=>x.minutes));
    const nextCopy=next?"Commence par reformuler la consigne de « "+next.titre+" »"+(next.echeance?" (échéance : "+date(next.echeance)+")":"")+".":"Propose à l’enfant de choisir une notion et un objectif de séance.";
@@ -95,7 +95,7 @@ globalThis.familySchoolBoard=(()=>{
   function draw(focus){
    const p=roster[i], [done,total]=tally(p);
    host.innerHTML='<div class="fs-roster" role="group" aria-label="Choisir un enfant à suivre">'+roster.map((x,j)=>{const [r,t]=tally(x);return '<button type="button" data-fs-person="'+j+'" aria-pressed="'+(i===j)+'"><span class="fs-avatar fs-tone-'+(j%3)+'">'+glyph("avatar")+'</span><span><strong>'+esc(x.nom)+'</strong><small>'+esc(x.niveau||"Niveau non renseigné")+' · '+r+'/'+t+' remis</small></span></button>';}).join("")+'</div>'+
-     '<div class="fs-inner"><div class="fs-name"><h3>'+esc(p.nom)+'</h3><p>'+done+' remis sur '+total+' travaux actifs</p></div><div class="fs-tabs" role="group" aria-label="Vue du suivi">'+Object.entries(tabs).map(([k,v])=>'<button type="button" data-fs-tab="'+k+'" aria-pressed="'+(state===k)+'">'+glyph(k)+esc(v)+'</button>').join("")+'</div>'+
+     '<div class="fs-inner"><div class="fs-name"><h3>'+esc(p.nom)+'</h3><p>'+done+' remis sur '+total+' travaux actifs</p>'+(p.travauxFamillePartages?'<p class="mini">Les travaux partagés du foyer sont inclus. Leur relecture reste réservée au parent qui les a attribués.</p>':'')+'</div><div class="fs-tabs" role="group" aria-label="Vue du suivi">'+Object.entries(tabs).map(([k,v])=>'<button type="button" data-fs-tab="'+k+'" aria-pressed="'+(state===k)+'">'+glyph(k)+esc(v)+'</button>').join("")+'</div>'+
      (state==="guide"?guide(p):state==="notions"?notions(p):state==="programme"?programme(p):work(p))+'</div>';
    if(focus)host.querySelector(focus)?.focus({preventScroll:true});
   }

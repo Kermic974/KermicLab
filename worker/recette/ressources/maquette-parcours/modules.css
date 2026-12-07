@@ -83,3 +83,19 @@ body[data-module=atelier] .atelier-hero :focus-visible{outline-color:#d0fff1}
 .orientation-tours p{margin:.3rem 0 0}
 .orientation-agent{background:#e8f4ff;justify-self:start}
 .orientation-eleve{background:#f0f3f8;justify-self:end}
+
+body[data-kl-palette=lagon] {background-color:#eaf7f5;--kl-palette-paper:#edf9f7;--kl-palette-ink:#104e4c;--kl-palette-edge:#8ebdb3;--kl-palette-action:#115950}
+body[data-kl-palette=prune] {background-color:#f6eff8;--kl-palette-paper:#faf3fa;--kl-palette-ink:#53234d;--kl-palette-edge:#c5a6bf;--kl-palette-action:#68295d}
+body:is([data-kl-palette=lagon],[data-kl-palette=prune]) :is(.module-hero,.module-title,.home-shortcut,.account-panel,.kl-account-preferences) {background-color:var(--kl-palette-paper);border-color:var(--kl-palette-edge)}
+body:is([data-kl-palette=lagon],[data-kl-palette=prune]) :is(.module-hero,.module-title,.home-shortcut,.account-panel,.kl-account-preferences) :is(h1,h2,h3) {color:var(--kl-palette-ink)}
+body:is([data-kl-palette=lagon],[data-kl-palette=prune]) :is(.site-header,.module-nav,.navigation-principale,.topbar) {background-color:var(--kl-palette-paper);border-color:var(--kl-palette-edge)}
+body:is([data-kl-palette=lagon],[data-kl-palette=prune]) :is(.kl-human-primary,.kl-account-preferences button[type=submit]) {color:white;background:var(--kl-palette-action);border-color:var(--kl-palette-action)}
+body[data-kl-image-theme=gravure] .home-space-art img {filter:grayscale(1) contrast(1.12)}
+body[data-kl-image-theme=minimal] .home-space-art img {display:none!important}
+body[data-kl-image-theme=minimal] .home-space-art {background:linear-gradient(135deg,#dceae8,#f5f7f0);min-height:1.75rem}
+.kl-account-preferences form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.75rem;align-items:end}
+.kl-account-preferences form label {display:block;margin-bottom:.3rem;font-weight:650}
+.kl-account-preferences form select {box-sizing:border-box;width:100%;min-height:2.4rem}
+.kl-voice-input {display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-block:.6rem}
+.kl-voice-input [role=status] {flex-basis:100%;margin:0}
+@media (forced-colors:active){body:is([data-kl-palette=lagon],[data-kl-palette=prune]) :is(.kl-human-primary,.kl-account-preferences button[type=submit]){color:ButtonText;background:ButtonFace;border:1px solid ButtonText}}

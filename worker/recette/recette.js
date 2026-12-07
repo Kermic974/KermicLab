@@ -526,11 +526,13 @@ async function schoolView(env,key){
  else roster=[{id:account,nom:personas[key].name}];
  const byId=new Map(Object.keys(schoolScenarios.students).map(alias=>[personas[alias].id,alias]));
  const profiles=await Promise.all(roster.map(async r=>{
+  const parentTravaux=parent?await foyerTravauxParent(db,key,r.id,account):null;
+  const suiviFamille=parent?{travauxFamillePartages:parentTravaux!==account}:{};
   const alias=byId.get(r.id), cfg=schoolScenarios.students[alias];
-  if(!cfg)return {nom:r.nom,niveau:null,avancement:null,travaux:await schoolTravaux(db,r.id,support?account:null,parent?await foyerTravauxParent(db,key,r.id,account):null)};
+  if(!cfg)return {nom:r.nom,niveau:null,avancement:null,...suiviFamille,travaux:await schoolTravaux(db,r.id,support?account:null,parentTravaux)};
   const original=alias==="enfant";
   const [travaux,notes,revisions]=await Promise.all([
-   schoolTravaux(db,r.id,support?account:null,parent?await foyerTravauxParent(db,key,r.id,account):null),
+   schoolTravaux(db,r.id,support?account:null,parentTravaux),
    original?progressionNotionsMaquette(db,r.id).then(x=>x.json()):null,
    original?schoolSelect(db,"SELECT notion,prepare,essais,meilleur FROM maquette_programme_resultats WHERE compte_id=? ORDER BY notion",r.id):[]
   ]);
@@ -542,7 +544,7 @@ async function schoolView(env,key){
   const avancement=Object.fromEntries(labels.map(e=>[e,notions.filter(r=>r.etat===e).length]));
   const guide=parent?await familleGuideHistorique(db,r.id,account):null;
  const classe=await schoolClasseActive(db,r.id,cfg);
- return {nom:r.nom,niveau:schoolFormat[cfg.grade],tranche:cfg.age,notions,programme,avancement,travaux,classe,
+ return {nom:r.nom,niveau:schoolFormat[cfg.grade],tranche:cfg.age,notions,programme,avancement,travaux,classe,...suiviFamille,
     ...(parent?{guide,contactEnfant:r.id}:{}),
     matieres:cfg.matieres,total:cfg.total,simulation:true};
  }));
@@ -1127,10 +1129,12 @@ async function foyerRead(request,db,key,pair){
  return null;
 }
 async function foyerTravauxParent(db,key,child,account){
- if(!foyerSecond(key))return account;
+ if(!mixParentRole(key)||personas[key]?.id!==account)return account;
  return (await db.prepare(`SELECT c.parent_reference AS id FROM maquette_foyers_coparents c
+     JOIN maquette_foyers_liens v ON v.enfant_id=c.enfant_id AND v.parent_id=c.parent_id
      JOIN familles_liens l ON l.enfant_id=c.enfant_id AND l.parent_id=c.parent_reference
-     WHERE c.enfant_id=? AND c.parent_id=? AND length(c.consentement_version)>0 AND length(l.consentement_version)>0`).bind(child,account).first())?.id||account;
+     WHERE c.enfant_id=? AND c.parent_id=?
+       AND length(c.consentement_version)>0 AND length(v.consentement_version)>0 AND length(l.consentement_version)>0`).bind(child,account).first())?.id||account;
 }
 // Synthetic preproduction only. Never map this state to a provider, a live role or a commercial subscription.
 const mixNames=['solo','parent','enseignant'];
@@ -2428,11 +2432,16 @@ WITH manifest AS MATERIALIZED (
  JOIN professeurs_eleves o ON o.eleve_id=c.b AND o.classe_id=e.classe_id AND length(o.accord_version)>0
  JOIN professeurs_classes cl ON cl.id=e.classe_id AND cl.niveau='3e' AND cl.nom LIKE '3e B · %'
  WHERE c.actif=1
-), roster(id,role) AS MATERIALIZED (
- SELECT json_extract(x.value,'$.compte_id'),'eleve' FROM manifest m,json_each(m.rapport,'$.eleves') x
+), foyers_recette_supplement(foyer_id,compte_id,role) AS MATERIALIZED (VALUES ('e10eade4-2bfb-4a3e-a9d5-4acb7ea2dd85','38f957df-e11e-43c4-a69a-2c5243943983','parent'),('e10eade4-2bfb-4a3e-a9d5-4acb7ea2dd85','7f35d9bf-0997-4576-ab03-bff5cabfbccb','parent'),('e10eade4-2bfb-4a3e-a9d5-4acb7ea2dd85','6084bcbf-df79-4d3b-a096-0c09ed4c956c','enfant'),('e10eade4-2bfb-4a3e-a9d5-4acb7ea2dd85','e9570a68-1bfb-4878-aa8e-1c081e10b181','enfant'),('7af2597c-a9d1-4d64-af8b-f75a6e9bfd8f','0a0482f2-75a9-496a-a8b2-9a8294634d0b','parent'),('7af2597c-a9d1-4d64-af8b-f75a6e9bfd8f','7cefab65-bf6d-46ab-aae1-5dd39251b8ef','parent'),('7af2597c-a9d1-4d64-af8b-f75a6e9bfd8f','2014afbe-2ca1-46d8-aac2-81d9cc069484','enfant'),('7af2597c-a9d1-4d64-af8b-f75a6e9bfd8f','f7e831cf-86b1-4682-a5fa-c32b0f01b1f2','enfant')),
+ roster(id,role) AS MATERIALIZED (
+ SELECT CASE s.column2 WHEN 'eleve' THEN json_extract(x.value,'$.compte_id') ELSE x.value END,s.column2
+ FROM manifest m CROSS JOIN (VALUES ('eleves','eleve'),('parents','parent'),('enseignants','professeur')) s
+ JOIN json_each(m.rapport,'$.'||s.column1) x
  UNION SELECT b,'eleve' FROM maquette_recette_hum_camarades WHERE actif=1
- UNION SELECT x.value,'parent' FROM manifest m,json_each(m.rapport,'$.parents') x
- UNION SELECT x.value,'professeur' FROM manifest m,json_each(m.rapport,'$.enseignants') x
+ UNION SELECT d.compte_id,CASE d.role WHEN 'parent' THEN 'parent' ELSE 'eleve' END
+ FROM foyers_recette_supplement d JOIN maquette_recette_histoires_membres h
+  ON (h.foyer_id,h.compte_id,h.role)=(d.foyer_id,d.compte_id,d.role)
+ WHERE EXISTS(SELECT 1 FROM manifest)
  UNION SELECT json_extract(x.value,'$.prof_id'),'professeur' FROM maquette_recette_execution e,json_each(e.rapport,'$.cas') x
  WHERE e.id='PREFLIGHT-20261207-SOUTIEN-REFERENCE' AND e.etat='termine' AND EXISTS(SELECT 1 FROM manifest)
 ), famille AS MATERIALIZED (
@@ -2798,6 +2807,10 @@ async function klGroupAdvisors(db,actor,at,x){
    ' ON CONFLICT(fil,epoch,conseiller) DO NOTHING',conseiller,at).run();
  }
  if(action==='conseillers-decision'){
+  if(fil===klGroupLiaDemo.fil&&conseiller==='lia'&&x.accord&&klGroupSchool.children.includes(actor)){
+   const approved=(await klGroupSchoolAccess(db,fil,epoch)).states.find(r=>r.enfant===actor);
+   if(!approved?.professeur||!approved.demande||!approved.responsables||approved.accords!==approved.responsables)return klHumanErr('accord-parental-requis',409);
+  }
   const r=await q(` INSERT INTO maquette_recette_hum_conseillers_votes_v2(fil,epoch,conseiller,acteur,accord,maj)
    SELECT ?1,?3,?4,?2,?5,?6 FROM maquette_recette_hum_conseillers_v2 g
    WHERE g.fil=?1 AND g.epoch=?3 AND g.conseiller=?4 AND `+guard+
@@ -2815,9 +2828,10 @@ async function klGroupAdvisors(db,actor,at,x){
  LEFT JOIN maquette_recette_hum_conseillers_votes_v2 v ON v.fil=g.fil AND v.epoch=g.epoch AND v.conseiller=g.conseiller AND v.acteur=a.acteur
  WHERE g.fil=?1 AND g.epoch=?3 AND `+guard+
  ' GROUP BY g.conseiller').all();
+ const parental=await klGroupSchoolAccess(db,fil,epoch);
  const consultants=Object.entries(klGroupAdvisorsCatalog).map(([id,f])=>{
   const p=r.results?.find(row=>row.conseiller===id);
-  return {id,nom:f.nom,role:f.role,etat:!p?'disponible':p.refus?'refuse':p.accords===p.total?'actif':'en-attente',
+  return {id,nom:f.nom,role:f.role,etat:!p?'disponible':p.refus?'refuse':p.accords===p.total?(id==='lia'&&!parental.ok?'accords-famille':'actif'):'en-attente',
    ...(p?{maDecision:p.ma_decision===null?null:!!p.ma_decision}:{})};
  });
  if(action==='conseillers-aide'){
@@ -2844,9 +2858,9 @@ async function klGroupLiaVote(db,actor,fil,epoch){
    ON (v.fil,v.epoch,v.conseiller,v.acteur)=(p.fil,p.epoch,p.conseiller,a.acteur)
   WHERE a.fil=g.id AND a.etat='actif' AND coalesce(v.accord,0)<>1)
  )`;
- return !!(await klHumanQuery(db,sql,fil,actor,epoch).first())?.ok;
+ return !!(await klHumanQuery(db,sql,fil,actor,epoch).first())?.ok&&(await klGroupSchoolAccess(db,fil,epoch)).ok;
 }
-async function klGroupLiaReplay(env,actor,key,x){
+async function klGroupLiaReplay(env,actor,key,x,request){
  const base=['action','fil','epoch'];
  if(!env||key!==klGroupLiaDemo.key||x.fil!==klGroupLiaDemo.fil||!Number.isSafeInteger(x.epoch)||x.epoch<1||
  !klHumanExact(x,...base))return klHumanErr('expose-groupe-indisponible',404);
@@ -2854,6 +2868,10 @@ async function klGroupLiaReplay(env,actor,key,x){
  const allowed=()=>klGroupLiaVote(db,actor,x.fil,x.epoch);
  if(!await allowed())return klHumanErr('expose-groupe-accord-requis',409);
  const receipt=await db.prepare("SELECT jour,statut,appels,resultats FROM maquette_recette_expose_groupe_recu WHERE compte_id=? AND scenario=?").bind(actor,klGroupLiaDemo.scope).first();
+ if(x.action==='expose-groupe-voix'){
+  const preuve=await klLiaVoiceDemoTicket(request,env,key,klLiaVoiceGroupText);
+  return preuve?personaJson({preuve}):klHumanErr('lecture-non-autorisee',403);
+ }
  if(x.action==='expose-groupe-recu')return personaJson({recu:receipt??null});
  if(receipt)return personaJson({statut:"budget-expose-epuise",liaison:0,liens:[],recu:receipt});
  const found=await klExposeWebRun(env,actor,{
@@ -2941,7 +2959,7 @@ async function klHumanThreads(request,db,key,url,env){
  if(x.action==='favori')return klHumanFavorite(db,actor,fil,x);
  if(x.action.startsWith('page-'))return klGroupPages(db,actor,fil,x,at);
  if(x.action.startsWith('conseillers-'))return klGroupAdvisors(db,actor,at,x);
- if(x.action==='expose-groupe-brave'||x.action==='expose-groupe-recu')return klGroupLiaReplay(env,actor,key,x);
+ if(x.action==='expose-groupe-brave'||x.action==='expose-groupe-recu'||x.action==='expose-groupe-voix')return klGroupLiaReplay(env,actor,key,x,request);
 
  if(x.action==='renommer'){
   const titre=typeof x.titre==='string'?x.titre.normalize('NFC').trim():'';
@@ -3310,6 +3328,9 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const klFoyerParentRoute=pair==="GET /maquette/foyer-de-parent";
  const klTeacherTrialRoute=["GET /maquette/essai-enseignant","POST /maquette/essai-enseignant"].includes(pair);
  const klLiaVoiceRoute=pair==="POST /maquette/lia-voix";
+ const klClairePrefRoute=["GET /maquette/preferences-claire","POST /maquette/preferences-claire"].includes(pair);
+ const klGroupSchoolEndpoint=["GET /maquette/consentement-expose","POST /maquette/consentement-expose"].includes(pair);
+ const klClaireDicteeRoute=pair==="POST /maquette/lia-dictee";
  const klChangeTrialRoute=["GET /maquette/changement-essai","POST /maquette/changement-essai"].includes(pair);
  const klAccountBillingRoute=pair==="GET /maquette/abonnement-sandbox";
  const klDemoDemography=pair==="GET /maquette/demographie-recette";
@@ -3325,7 +3346,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!klHumanReportRoute&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!klHumanRoute&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!privacyRecette&&!claireRecetteRead&&!claireBraveRecu&&!klFoyerParentRoute&&!klTeacherTrialRoute&&!klLiaVoiceRoute&&!klChangeTrialRoute&&!klAccountBillingRoute&&!klDemoDemography&&!klCisseRoute&&!klHistoireFoyerRoute&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!klHumanReportRoute&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!klHumanRoute&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!privacyRecette&&!claireRecetteRead&&!claireBraveRecu&&!klFoyerParentRoute&&!klTeacherTrialRoute&&!klLiaVoiceRoute&&!klClairePrefRoute&&!klGroupSchoolEndpoint&&!klClaireDicteeRoute&&!klChangeTrialRoute&&!klAccountBillingRoute&&!klDemoDemography&&!klCisseRoute&&!klHistoireFoyerRoute&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -3343,6 +3364,9 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   if(klFoyerParentRoute)return klFoyerParentRead(env,key);
  if(klTeacherTrialRoute)return klTeacherTrialHandle(request,env,key);
  if(klLiaVoiceRoute)return klLiaVoiceHandle(request,env,key);
+ if(klGroupSchoolEndpoint)return klGroupSchoolRoute(request,env,key,url).catch(()=>klHumanErr("accords-indisponibles",503));
+ if(klClairePrefRoute)return klClairePreferencesRoute(request,env,key,url).catch(()=>klHumanErr('preferences-indisponibles',503));
+ if(klClaireDicteeRoute)return klClaireMicrophone(request,env,key,url).catch(()=>klHumanErr('dictee-indisponible',503));
  if(klChangeTrialRoute)return klChangeTrialHandle(request,env,key);
  if(klAccountBillingRoute)return klBillingAccountRoute(request,env,key);
  if(klDemoDemography)return klDemoCohortRead(env,key);
@@ -3364,7 +3388,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
    const input=await lirePetitJson(request.clone(),65536).catch(()=>null);
    if(!input||pair==="POST /api/lia"&&(typeof input.message!=="string"||!input.message.trim()||input.message.length>500))return personaJson({erreur:"message-invalide"},400);
    if(pair==="POST /api/lia"&&input.source==="expose-svt-recherche"){if(url.hostname!==klExposeWebHost||!klExposeWebInput(key,input))return personaJson({erreur:"sources-expose-hors-perimetre"},403);return klExposeWebReply(env,key);}
-   if(pair==="POST /api/lia"&&key==="enfant-foyer-claire"&&url.hostname==="__HOTE_RECETTE__"){const plan=klLiaExposeSkill(input);if(plan)return personaJson({type:"guide",skill:plan.skill,scenarioWeb:/pollinisat/i.test(input.message)&&/réunion/i.test(input.message)?klExposeWebScope:null,texte:plan.texte,recetteLia:{mode:"guide",modeles:[],appels:0}}); }
+   if(pair==="POST /api/lia"&&key==="enfant-foyer-claire"&&url.hostname==="__HOTE_RECETTE__"){const plan=klLiaExposeSkill(input);if(plan)return personaJson({type:"guide",liaVoix:await klLiaVoiceDemoTicket(request,env,key,plan.texte),skill:plan.skill,scenarioWeb:/pollinisat/i.test(input.message)&&/réunion/i.test(input.message)?klExposeWebScope:null,texte:plan.texte,recetteLia:{mode:"guide",modeles:[],appels:0}}); }
    const debit=await mixOffresConsume(env,key,{compartiment:mixCompartment(key)});
    if(!debit.ok)return personaJson({erreur:debit.reason==="accord-parental-requis"?"famille-ia-non-autorisee":debit.reason==="quota"?"offre-ia-quota":"offre-ia-indisponible"},debit.reason==="quota"?429:403);
    stageDebited=pair==="POST /api/lia"&&debit.ok;
@@ -5202,7 +5226,8 @@ async function klLiaVoiceProof(env,key,request,text,sign){
  return deadline+"."+nonce+"."+signature;
 }
 async function klLiaVoiceResponseProof(request,env,key,data,real,receipts){
- if(!real||!receipts.length||data.type!=="lia")return {};
+ if(data.type!=="lia"||real&&!receipts.length||!real&&key!==klGroupLiaDemo.key)return {};
+ if(!real){const preuve=await klLiaVoiceDemoTicket(request,env,key,data.texte);return preuve?{liaVoix:preuve}:{};}
  try{
   const preuve=await klLiaVoiceProof(env,key,request,klLiaVoiceText(data.texte));
   return preuve?{liaVoix:preuve}:{};
@@ -5229,10 +5254,24 @@ function klLiaVoiceWav(data){
 }
 async function klLiaVoiceAccess(env,key){
  // Identical pilot and offer barriers as /maquette/lia-mode; general minor AI grants do not extend the real preprod pilot.
- if(!await realLiaLegacyPermission(env,key))return 403;
- const plan=await mixOffresView(env,key), perimetre=mixCompartment(key);
- if(!plan.iaAutorisee)return 403;
+ const claire=key===klGroupLiaDemo.key;
+ if(!(await (claire?realLiaPermission(env,key):realLiaLegacyPermission(env,key))))return 403;
+ const plan=await mixOffresView(env,key), perimetre=claire?"parent":mixCompartment(key);
+ if(!plan?.iaAutorisee)return 403;
  return plan.quotas.some(q=>q.restant>0&&(!perimetre||q.perimetre===perimetre))?200:429;
+}
+async function klLiaVoiceEnvelope(r){
+ if(!r.ok)throw Error("fournisseur-voix-non-ok");
+ const type=(r.headers.get("content-type")||"").toLowerCase();
+ if(type.startsWith("application/json"))return r.json();
+ if(!/^audio\/(wav|x-wav|l16)(?:;|$)/.test(type))throw Error("format-audio");
+ const wav=new Uint8Array(await r.arrayBuffer());
+ if(wav.length<=44||wav.length>klLiaVoiceAudioLimit)throw Error("taille-audio");
+ if(String.fromCharCode(...wav.slice(0,4))==="RIFF"&&String.fromCharCode(...wav.slice(8,12))==="WAVE")return {wav};
+ const value=type.startsWith("audio/l16")?wav:null;
+ if(!value)throw Error("format-audio");
+ let raw='';for(let i=0;i<value.length;i+=12000)raw+=String.fromCharCode(...value.subarray(i,i+12000));
+ return {audio:"data:"+type+";base64,"+btoa(raw)};
 }
 async function klLiaVoiceHandle(request,env,key){
  if(request.headers.get("origin")!==new URL(request.url).origin)return klLiaVoiceError("origine-voix-invalide",403);
@@ -5253,10 +5292,21 @@ async function klLiaVoiceHandle(request,env,key){
   const reserved=await env.DB.batch(statements);
   if(!reserved.every(x=>x.success))return klLiaVoiceError("voix-indisponible",503);
   if(reserved[1].meta?.changes!==1)return klLiaVoiceError("lecture-deja-demandee",409);
-  const voice=await env.LIA_REAL_AI.run(klLiaVoiceModel,{text:input.texte,voice:"Kore"},{gateway:{id:klLiaVoiceGateway,skipCache:true,collectLog:false},extraHeaders:{"cf-aig-skip-cache":"true","cf-aig-collect-log":"false","cf-aig-collect-log-payload":"false","cf-aig-max-attempts":"1"}});
-  const unified=voice?.gatewayMetadata?.keySource==="Unified";
-  if(!unified)return klLiaVoiceError("voix-indisponible",503);
-  return new Response(klLiaVoiceWav(voice.audio),{headers:{
+  let chosen="Kore";
+  if(key===klGroupLiaDemo.key){
+   chosen=(await klClairePreferencesRead(env.DB,personas[key].id)).voix;
+   const budget=await env.DB.prepare("INSERT INTO maquette_recette_lia_voix_quota(compte_id,jour,appels) VALUES(?,date('now'),1) ON CONFLICT(compte_id,jour) DO UPDATE SET appels=appels+1 WHERE appels<12 RETURNING appels").bind(personas[key].id).first();
+   if(!budget)return klLiaVoiceError("offre-ia-quota",429);
+  }
+  const voice=await env.LIA_REAL_AI.run(klLiaVoiceModel,{text:input.texte,voice:chosen},{gateway:{id:klLiaVoiceGateway,skipCache:true,collectLog:false},extraHeaders:{"cf-aig-skip-cache":"true","cf-aig-collect-log":"false","cf-aig-collect-log-payload":"false","cf-aig-max-attempts":"1"}});
+  const carrier=voice instanceof Response?await klLiaVoiceEnvelope(voice):voice;
+  const inner=carrier?.result??carrier;
+  const source=carrier?.gatewayMetadata?.keySource??inner?.gatewayMetadata?.keySource??null;
+  // The binding omits this field for valid audio responses. The deployment checks this
+  // exact gateway's credential inventory is empty, with managed fallback enabled.
+  if(source!==null&&source!=="Unified")return klLiaVoiceError("voix-facturation-non-confirmee",503);
+  const bytes=inner?.wav??klLiaVoiceWav(inner?.audio??inner?.audio_base64);
+  return new Response(bytes,{headers:{
    "content-type":"audio/wav","cache-control":"private, no-store","x-content-type-options":"nosniff","x-kermiclab-voix":"gemini-3.1-flash-tts-unified"
   }});
  }catch{return klLiaVoiceError("voix-indisponible",503);}
@@ -6081,6 +6131,139 @@ const klBenchIllustrationReplay=(function augment(){
 ;(()=>{const base=Object.values(schoolScenarios.students).find(x=>x.grade==='3e'&&Array.isArray(x.notions)&&Array.isArray(x.programme));if(!base)throw Error('Matrice 3e indisponible');schoolScenarios.students["enfant-foyer-lou-rivemer"]={grade:'3e',age:'11–14 ans',section:'3e B',classe:'3e B',classeId:'1c7f39d8-8017-4cad-a59e-23e008401863',nom:"Lou Rivemer",label:"Lou Rivemer",parent:true,total:base.total,matieres:base.matieres,notions:base.notions.map(x=>({...x,etat:'a-decouvrir',score:null})),programme:base.programme.map(x=>({...x,etat:'a-decouvrir'}))};})();
 ;(()=>{const base=schoolScenarios.students["enfant-foyer-lou-rivemer"];if(!base)throw Error("Matrice de 3e B absente");for(const [key,nom] of [["enfant-foyer-svt-3eb-1","Inès Valombre"],["enfant-foyer-svt-3eb-2","Sami Belazur"],["enfant-foyer-svt-3eb-3","Maïa Célérive"],["enfant-foyer-svt-3eb-4","Yanis Lysand"],["enfant-foyer-svt-3eb-5","Lina Portelune"],["enfant-foyer-svt-3eb-6","Naël Clairval"],["enfant-foyer-svt-3eb-7","Salomé Boisvert"],["enfant-foyer-svt-3eb-8","Ilyes Raveline"]]){schoolScenarios.students[key]={...base,nom,label:nom};}})();
 ;(()=>{const baseline=Object.values(schoolScenarios.students);const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const [key,name,grade,section,classeId] of [["enfant-foyer-effectifs-40dc38be","Élie Lebreton","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-1c8fa82e","Cléo Delaunay","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-05960a30","Tania Martins","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-9f5033f0","Marin Barrett-Leong","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-08f7f704","Gabin Bensaïd","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-03bea7f9","Yasmine Samson","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-b03008c9","Zia Valmont","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-a9755f3e","Amir Barrett","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-d67909f1","Massin Santos-Santos","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-252581a5","Awa Ah-Kiem","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-2b44af0c","Sohan Chow","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-e6db45c2","Amaya Santos","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-4102f1db","Tao Barrett-Barrett","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-96a2f96d","Priya Nkomo","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-c1708ee3","Maeva George","3e","3e B","71b06a4b-2f47-47c6-afa3-584bfe197efc"],["enfant-foyer-effectifs-babb50a5","Noé Salim","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-30321e99","Manon Nair","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-89a1aa90","Néo Nadar","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-0aba86af","Matéo Boukari","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-ff7b59c1","Nahel Boyer","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-56f79397","Noor Konaté","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-455d0d3f","Céline N'Goma","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-14694c10","Sohan Cabral","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-128f68c0","Aya Hafiz","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-b68fb01a","Nino Daoud","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-efc7f167","Rayan Diallo","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-160f1eac","Julian Cherif","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-53fcd597","Kim Mendez","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-b2bf87d0","Andréa Bandara","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-b04d70ef","Wayan Picard","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-e6a63351","Zia Devi","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-17176ae5","Enora Laurent","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-67046146","Ishan Aden","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-b6c51d86","Maloya Rahmani","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-6378f5b3","Nina Kouadio","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-37abb21e","Kélya Roy","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-5e9cf26c","Maïko Lavergne","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-b45c8158","Cléo Sow","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-ad7d2db0","Maryam Kaya","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-881e4e06","Leïla Ramos","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-153af740","Samuel Perera","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-a0fa36c4","Tiana Dorval","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-866cee00","Vivien Velayoudom","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-e1fd2cf3","Zohra Benali","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-c1913f12","Tiago Meriç","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-b14f50cf","Tao Hoarau","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-a5db2cbd","Tianna Vo","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-0fe6b653","Sofiane Bello","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-825c6159","Élio Morel","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-3ba0d05c","Swann Teixeira","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-7ea32e31","Iman Suzuki","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-7306d8d2","Anaëlle Ibrahim","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-87130252","Sélima Yi","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-19b29caa","Massin El Mansouri","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-862e8f2e","Nassim Nguyen","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-8b6b0878","Yuna Ramassamy","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-ff2cdb02","Nour Haïk","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-291c7cdf","Tess Okafor","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-5054b609","Enzo Boukari-Boukari","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-c1e34c2b","Lucas Mahé","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-b4c202d0","Marin Jaffar","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-22a2377d","Océane Moussajee","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-d714b9a4","Léna Lebreton","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-d05acb55","Amandine Salim","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-7573138b","Alban Nair","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-a7508aaf","Naomie Delaunay","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-d5cff69a","Saïd Martins","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-b6590cf1","Elina Bensaïd","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-73c44abb","Maeva Boukari","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-dceb010b","Noé Barrett-Leong","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-7c62f540","Manon Samson","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-e3a8c9db","Andréa Nadar","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-84e3fe01","Matéo Valmont","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-67e221d4","Nahel Barrett","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-38d15c7d","Noor Santos-Santos","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-54386ebd","Amaury Ah-Kiem","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-e65b89df","Meryem Chow","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-bfb2571c","Alya Santos","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-4e2b7e7e","Aïdan Barrett-Barrett","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-f16c31c4","Léan George","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-9fe6495f","Asma Nkomo","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-ac09bc64","Ismaël Boyer","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-9293a9ab","Isao Diallo","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-b7b2bc97","Yasmine Cherif","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-549562b1","Loïs Konaté","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-e5f31334","Dalia Cabral","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-ee96de5a","Amaury Hafiz","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-d9cb85e1","Elian Bandara","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-2f4219ec","Hugo N'Goma","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-de61b25b","Kélya Daoud","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-1e617c89","Maïko Mendez","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-96fc6753","Cléo Picard","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-cc050af6","Maryam Devi","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-f7e6dc2c","Leïla Laurent","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-70e27a9a","Samuel Aden","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-79e2c078","Inaya Rahmani","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-8874d5b4","Eva Kouadio","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-cd597614","Elise Roy","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-02e88688","Amaya Lavergne","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-df77b3be","Kenji Sow","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-6ff44718","Wassim Kaya","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-521b409c","Ana Morel","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-2941db97","Nawal Hoarau","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-6725b0f7","Zélie Vo","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-b293a6f1","Louise Ramos","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-ac4cc9d8","Malo Perera","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-6e0a78c6","Amir Velayoudom","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-f7d92a0b","Li Teixeira","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-239f581e","Akira Dorval","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-c6bc751a","Yuna Meriç","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-242b1f40","Nour Benali","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-d66dea24","Tess Bello","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-4f5adcb2","Enzo Suzuki","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-46d9c859","Lucas Ibrahim","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-3637abe8","Marin Yi","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-96ada6ad","Lila El Mansouri","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-d37f07d2","Gaël Nguyen","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-a0710e08","Mathias Ramassamy","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-d54997dc","Tilio Haïk","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-b2542f84","Jade Okafor","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-5e75c83b","Louka Boukari-Boukari","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-36261592","Priya Mahé","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-19c179b3","Esther Jaffar","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-5224d0c8","Suzie Viry","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-abc89070","Vikram Moussajee","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-18cfcadd","Héloïse Viry","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-e849e349","Étienne Bègue","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-da1ab54a","Chiara Payet","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-0e433f50","Sora Payet","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-6d6416d5","Awa Bègue","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-bc872871","Meryem Payet","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-ef725ead","Alya Viry","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-4ab037a3","Aïdan Bègue","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-5c32488a","Léan Hoarau","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-3c04f2ab","Asma Fontaine","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-4129fa75","Mina Hoarau","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-e917e7af","Gabin Fontaine","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-2c4280be","Adil Hoarau","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-cc6b08b6","Raphaël Fontaine","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-6f683ae5","Zineb Techer","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-7ca8c1e8","Janelle Techer","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-49ae6de5","Léandre Techer","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-971cedfd","Noham Yung","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-d6a13537","Yannis Mouniama","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-b21bf9ea","Élie Mouniama","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-9c15757b","Milo Yung","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-f9d3d9c2","Louna Guichard","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-50049ad2","Sacha Grondin","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-b94ea0d8","Sarah Guichard","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-ec5bf29f","Inaya Grondin","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-b5a64f49","Eva Guichard","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-4342c354","Elise Mouniama","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-02f0c56e","Amaya Yung","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-e6ef596d","Kenji Grondin","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-2554f3b8","Wassim Kichenin","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-ca5192dd","Julian Kichenin","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-d5d0548c","Kim Kichenin","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-50b9f6d2","Andréa Lebon","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-4100da1d","Wayan Lebon","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-ec8ea2ca","Zia Lebon","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-d5e7ad2b","Enora Boyer","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-122b1cc1","Ishan Boyer","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-f45ba6bb","Maloya Tang","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-4837663e","Nina Naze","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-38ac170a","Iris Tang","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-653039c9","Alia Naze","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-a84b38b0","Thiago Boyer","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-4756c9be","Tania Ah-Fat","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-d4901638","Jérémy Ah-Fat","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-06c36e29","Lila Ah-Fat","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-beadcf32","Gaël Tang","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-1f86df35","Mathias Naze","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-ffd6c716","Tilio Ramaye","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-59a8256c","Jade Ramaye","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-92a12fa6","Louka Técher","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-5ce94bed","Tianna Técher","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-dbe35bd3","Sofiane Ramaye","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-689ba717","Élio Técher","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-8b2c3f23","Swann Saminadin","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-b7ebf73a","Iman Saminadin","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-2cf8ffc8","Anaëlle Saminadin","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-27fdea6f","Sélima Viranin","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-b186786d","Massin Picardo","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-722a3266","Nassim Amar","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-5a0546d1","Mélina Viranin","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-3c93f17b","Emy Picardo","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-ae70b0d0","Soraya Amar","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-cf8b14f9","Séléna Rivière","4e","4e","b2cc7179-9bf6-4e71-a48f-cf129a78d0ac"],["enfant-foyer-effectifs-e0faf7cd","Idriss Rivière","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-116e1547","Mina Viranin","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-e999acd0","Gabin Rivière","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-cf1e77bc","Adil Picardo","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-74d4efdd","Raphaël Amar","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-2314fd59","Zineb Diallo","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-055c825e","Janelle Bai","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-738ff669","Saïd Diallo","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-f4f3fccb","Elina Bai","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-e3532eba","Maeva Diallo","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-e637c6fb","Noé Bai","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-a1ce870a","Manon Sahabi","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-dc0e6170","Néo Sahabi","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-951d7226","Matéo Sahabi","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-91c44f12","Nahel Lagarde","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-a8492a17","Noor Singh","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-8f4c96ca","Céline Lagarde","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-981fdb1a","Sohan Singh","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-bc8e4986","Aya Marimoutou","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-6b1e28cb","Nino Marimoutou","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-a7404832","Rayan Lagarde","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-cf538210","Julian Marimoutou","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-91eb8430","Kim Singh","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-110064c3","Andréa Folio","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-9f51dccd","Wayan Folio","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-98ff26be","Zia Moussa","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-d6706342","Dalia Moussa","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-79b55df5","Amaury Folio","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-4166fa8a","Elian Moussa","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-7ea8ef77","Hugo Almeida","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-01858c9e","Kélya Almeida","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-3b96ccb9","Maïko Almeida","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-e1f2359f","Cléo Covin","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-08a7c118","Maryam Raman","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-f7f2214f","Leïla Bello","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-e211b019","Samuel Covin","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-b1922967","Tiana Raman","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-4a516945","Vivien Bello","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-c5ce8052","Zohra Covin","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-6ee0675f","Tiago Raman","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-2d68c353","Tao Bello","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-d4bb5e29","Tianna Nguyen","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-5c83c6a6","Sofiane Ferrere","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-93e256d7","Élio Ferrere","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-5c586617","Swann Nguyen","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-51ddb0cb","Louise Ferrere","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-103d5b91","Malo Nguyen","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-12a77516","Amir Benard","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-8c9247cb","Li Benard","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-a7e642e2","Akira Benard","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-68b61abe","Yuna Maillot","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-8ad24763","Nour Maillot","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-e1430d4e","Tess Cazanove","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-adb59312","Enzo Lai","5e","5e","93917a6c-84df-4bdd-a446-d6dd3046a8f0"],["enfant-foyer-effectifs-4228d780","Lucas Cazanove","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-7cb73d6c","Marin Lai","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-cb043151","Océane Maillot","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-b02faecb","Léna Cazanove","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-8cc08284","Amandine Lai","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-3231bd93","Alban Chen","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-bcc25c5c","Naomie Chen","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-b65dd3da","Saïd Aubert","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-55f45b0f","Elina Aubert","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-3f8f361b","Maeva Chen","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-a507b7ce","Suzie Aubert","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-a3d2c14a","Vikram Paulo","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-4462d74b","Héloïse Paulo","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-30fa2f07","Étienne Paulo","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-994998d8","Chiara d’Orio","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-31bd5ade","Sora d’Orio","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-e31e1958","Awa d’Orio","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-b644a274","Meryem Oramé","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-9bb59b3f","Alya Oramé","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-5e05b94e","Aïdan Lebreton","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-2960d91f","Léan Doua","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-5de2f2c7","Asma Doua","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-56bfbcb0","Ismaël Lebreton","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-675978b5","Isao Doua","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-b0901c8c","Yasmine Lebreton","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-daf5c91b","Loïs Oramé","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-b35b0579","Dalia Sok","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-736e90de","Amaury Molin","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-b9fc96a3","Léandre Molin","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-cdf320cb","Noham Sok","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-d6a3d2b9","Yannis Molin","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-b172af83","Élie Sok","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-8f9d92eb","Milo Angama","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-4a8525f2","Louna Angama","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-5287408f","Sacha Angama","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-8be329e7","Sarah Onno","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-9eed0b99","Inaya Onno","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-d0ef7f98","Eva Alavoine","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-5cd88ad2","Elise Gado","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-5b8cd7ef","Amaya Alavoine","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-e071bab8","Kenji Gado","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-9651ab5d","Wassim Alavoine","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-e9004ee7","Ana Onno","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-edc266ae","Nawal Gado","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-9418c6c2","Zélie Sivane","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-dd4d8f7b","Louise Nativel","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-f7c79506","Zia Sivane","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-9f0cd58b","Enora Nativel","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-7911e155","Ishan Sivane","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-2c7b5ced","Maloya Nativel","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-91d53090","Nina Sade","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-1799e1a4","Iris Sade","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-d10c453f","Alia Sade","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-0eb2d086","Thiago Vedel","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-19b96047","Tania Vedel","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-11ddaad1","Jérémy Marot","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-642dc7aa","Lila Sow","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-02759e23","Gaël Sow","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-9eb620f5","Mathias Marot","seconde","Seconde B","1b7e5f6b-df4e-416d-a2cc-8316a52f9bf6"],["enfant-foyer-effectifs-6df6e7c3","Tilio Sow","seconde","Seconde","dcc7e8b4-fd6d-4a84-a291-a6980853c6a4"],["enfant-foyer-effectifs-3469ba53","Jade Marot","premiere","Première B","04ae6a87-1900-42aa-ae0b-523c209ab53c"],["enfant-foyer-effectifs-d9c4a083","Louka Vedel","premiere","Première","d33168e0-94e6-4b00-abb7-f243933bf276"],["enfant-foyer-effectifs-741df2b9","Priya Perron","terminale","Terminale B","bc0ac2ed-b14f-45f9-a78e-1913a68c3dc7"],["enfant-foyer-effectifs-036de000","Esther Armel","terminale","Terminale","d917a472-a56f-431e-aa02-ad190b343c98"],["enfant-foyer-effectifs-49a52ea9","Élio Perron","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-307dc975","Swann Armel","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-405a15af","Iman Perron","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-ed7f2bcf","Anaëlle Armel","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-e2f931d3","Sélima Gomis","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-a5708aa9","Massin Gomis","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-22b0d49c","Nassim Gomis","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-95e6c833","Mélina Viry","5e","5e B","a3aabdc2-efa8-4341-a6c8-b39c5594ddd3"],["enfant-foyer-effectifs-b4aaacb8","Emy Viry","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-a6567004","Soraya Bègue","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-cdcd391f","Séléna Payet","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-a936ad9c","Idriss Payet","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-93154269","Marin Bègue","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-6e0d2170","Océane Payet","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-826f890d","Léna Viry","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-dc267d4f","Amandine Bègue","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-378d2bfc","Alban Hoarau","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-3eb22600","Naomie Hoarau","6e","6e A","33dae290-4df2-4541-a5de-42dacc6c7afb"],["enfant-foyer-effectifs-85d1c8b4","Saïd Hoarau","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-632dc366","Elina Fontaine","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-373f2d50","Maeva Techer","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-20e04e01","Noé Yung","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-d48f1c6d","Manon Techer","3e","3e","bbc06036-5a16-4ed1-a8ac-ab4ca0966803"],["enfant-foyer-effectifs-efcbe602","Héloïse Yung","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-2ad991b5","Étienne Fontaine","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-601e2447","Chiara Techer","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-54851b55","Sora Yung","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-5cef3e99","Awa Fontaine","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-02f4c345","Meryem Mouniama","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-27f37ad5","Alya Mouniama","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-894023bc","Aïdan Guichard","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-54ca883a","Léan Grondin","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-d99b5c72","Idriss Grondin","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-9cf7020c","Mina Guichard","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-35681ebb","Gabin Mouniama","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-ab7f4459","Adil Grondin","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-b3b083d2","Raphaël Guichard","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-6f0a304f","Zineb Kichenin","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-c62f8da3","Janelle Kichenin","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-0ee2c2b2","Léandre Lebon","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-3f6dd11c","Noham Boyer","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-2136acd0","Maeva Lebon","CP","CP","3b7bafb0-44d1-4f5c-aedb-eea5ae293f9f"],["enfant-foyer-effectifs-bd394d42","Noé Boyer","CE1","CE1","bd1462d9-460f-41bb-a5e1-3d5862235aae"],["enfant-foyer-effectifs-132ee66d","Manon Lebon","CE2","CE2","ae6d58bf-034b-424c-a57e-6304ba146e10"],["enfant-foyer-effectifs-fa0f18f1","Néo Boyer","CM1","CM1","9ea18684-8325-471b-a9ae-052b39fbe3b3"],["enfant-foyer-effectifs-d14c9551","Matéo Kichenin","CM2","CM2","cefd839d-24cc-45ee-a5be-42440d35f4eb"],["enfant-foyer-effectifs-3d4955fd","Nahel Tang","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-5e03cb35","Noor Tang","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-c47e2dc8","Céline Naze","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-02f071c6","Sohan Ah-Fat","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-15ef8300","Alya Ah-Fat","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-688a69f3","Aïdan Ramaye","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-5821e1ce","Léan Técher","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-4e168918","Asma Saminadin","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-c7d8c12f","Mina Técher","5e","5e A","951e8465-ad18-43e3-a41d-e4af5641ce8a"],["enfant-foyer-effectifs-f2d51a52","Gabin Viranin","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-450a552b","Sarah Picardo","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-53d38ed0","Inaya Amar","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-0c0c9692","Alban Rivière","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-1f0b4977","Naomie Diallo","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-084a0058","Saïd Bai","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"],["enfant-foyer-effectifs-c53ec6ab","Priya Sahabi","4e","4e B","15afa23e-470b-42bc-a253-1646bb23caab"],["enfant-foyer-effectifs-999c1119","Esther Lagarde","4e","4e C","64d9a350-5712-48e3-a033-2f8ee8786e7a"],["enfant-foyer-effectifs-f7bd48b9","Suzie Singh","4e","4e D","d8bf1cc8-4cc8-4a5a-a7f6-69b66ac93d17"]]){const b=baseline.find(x=>norm(x.grade)===norm(grade)&&Array.isArray(x.notions)&&Array.isArray(x.programme));if(b)schoolScenarios.students[key]={...b,nom:name,label:name,section,classe:section,classeId,parent:true,notions:b.notions.map(x=>({...x,etat:"a-decouvrir",score:null})),programme:b.programme.map(x=>({...x,etat:"a-decouvrir"}))};}})();
+const klClairePreferencesDefault=Object.freeze({voix:'Kore',palette:'classique',images:'illustrations'});
+const klClairePreferenceChoices=Object.freeze({voix:['Kore','Sulafat','Vindemiatrix'],palette:['classique','lagon','prune'],images:['illustrations','gravure','minimal']});
+function klClairePreferencesValid(input){
+ return !!input&&typeof input==='object'&&!Array.isArray(input)&&Object.keys(input).length===3&&
+ Object.keys(klClairePreferenceChoices).every(k=>Object.hasOwn(input,k)&&klClairePreferenceChoices[k].includes(input[k]));
+}
+async function klClairePreferencesRead(db,who){
+ const p=await db.prepare("SELECT voix,palette,images FROM maquette_recette_preferences_lia WHERE compte_id=?").bind(who).first();
+ return klClairePreferencesValid(p)?p:{...klClairePreferencesDefault};
+}
+async function klClairePreferencesRoute(request,env,key,url){
+ if(url.hostname!==klExposeWebHost||key!==klGroupLiaDemo.key)return klHumanErr('preferences-indisponibles',404);
+ const actor=personas[key].id;
+ if(request.method==='GET')return personaJson(await klClairePreferencesRead(env.DB,actor));
+ if(request.method!=='POST'||request.headers.get('origin')!==url.origin||
+ !/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))return klHumanErr('preferences-requete-invalide',403);
+ const p=await lirePetitJson(request,512).catch(()=>null);
+ if(!klClairePreferencesValid(p))return klHumanErr('preferences-valeurs-invalides',400);
+ const saved=await env.DB.prepare(`INSERT INTO maquette_recette_preferences_lia(compte_id,voix,palette,images,maj)
+ VALUES(?,?,?,?,unixepoch()) ON CONFLICT(compte_id) DO UPDATE SET voix=excluded.voix,palette=excluded.palette,images=excluded.images,maj=excluded.maj
+ RETURNING voix,palette,images`).bind(actor,p.voix,p.palette,p.images).first();
+ return klClairePreferencesValid(saved)?personaJson(saved):klHumanErr('preferences-non-confirmees',503);
+}
+async function klLiaVoiceDemoTicket(request,env,key,text){
+ if(key!==klGroupLiaDemo.key||new URL(request.url).hostname!==klExposeWebHost)return null;
+ try{if(await klLiaVoiceAccess(env,key)!==200)return null;
+  return await klLiaVoiceProof(env,key,request,klLiaVoiceText(text));
+ }catch{return null;}
+}
+
+const klClaireSttModel='@cf/openai/whisper-large-v3-turbo';
+function klClaireWav(input){
+ if(typeof input!=='string'||input.length>515000||!/^[A-Za-z0-9+/]+={0,2}$/.test(input))return false;
+ try{
+  const raw=atob(input), bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)), view=new DataView(bytes.buffer);
+  return raw.length>=3244&&raw.length<=384044&&raw.length%2===0&&raw.slice(0,4)==='RIFF'&&raw.slice(8,16)==='WAVEfmt '&&
+   raw.slice(36,40)==='data'&&view.getUint32(4,true)===raw.length-8&&view.getUint32(16,true)===16&&view.getUint16(20,true)===1&&view.getUint16(22,true)===1&&
+   view.getUint32(24,true)===16000&&view.getUint32(28,true)===32000&&view.getUint16(32,true)===2&&view.getUint16(34,true)===16&&view.getUint32(40,true)===raw.length-44;
+ }catch{return false;}
+}
+async function klClaireMicrophone(request,env,key,url){
+ if(url.hostname!==klExposeWebHost||key!==klGroupLiaDemo.key||request.headers.get('origin')!==url.origin||
+    !/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))return klHumanErr('dictee-non-autorisee',403);
+ const access=await klLiaVoiceAccess(env,key);
+ if(access!==200)return klHumanErr(access===429?'quota-ia':'dictee-non-autorisee',access);
+ const input=await lirePetitJson(request,520000).catch(()=>null);
+ if(!klHumanExact(input,'audio')||!klClaireWav(input.audio))return klHumanErr('audio-invalide',400);
+ const reserved=await env.DB.prepare(`INSERT INTO maquette_recette_lia_dictee_quota(compte_id,jour,appels) VALUES(?,date('now'),1)
+ ON CONFLICT(compte_id,jour) DO UPDATE SET appels=appels+1 WHERE appels<6 RETURNING appels`).bind(personas[key].id).first();
+ if(!reserved)return klHumanErr('quota-dictee',429);
+ try{
+  const r=await env.LIA_REAL_AI.run(klClaireSttModel,{audio:input.audio,language:'fr',task:'transcribe',vad_filter:true},
+   {gateway:{id:klLiaVoiceGateway,skipCache:true,collectLog:false},extraHeaders:{"cf-aig-skip-cache":"true","cf-aig-collect-log":"false","cf-aig-collect-log-payload":"false","cf-aig-max-attempts":"1"}});
+  const envelope=r instanceof Response?await r.json():r, out=envelope?.result??envelope;
+  const text=typeof out?.text==='string'?out.text.trim().slice(0,600):'';
+  if(!text)return klHumanErr('dictee-vide',422);
+  return personaJson({texte:text});
+ }catch{return klHumanErr('dictee-indisponible',503);}
+}
+
+const klLiaVoiceGroupText="Gardez une question commune et cinq prises de parole de 56 secondes ; réservez 20 secondes aux transitions. Commencez par une observation, puis tracez le trajet du pollen jusqu’au stigmate. La fécondation est une étape distincte : elle survient ensuite, dans l’ovule. Présentez deux exemples de La Réunion uniquement si une source les confirme. Finissez en expliquant pourquoi des pollinisateurs différents ne remplissent pas tous le même rôle et posez votre question au public. Avant l’oral, chacun vérifie une affirmation dans le livrable.";
+const klGroupSchool=Object.freeze({
+ teacher:'3b54821a-25de-49f2-ae2a-d37d62574a47',
+ classId:'fb5ab356-aec1-4186-a7ae-f09693849af8',
+ work:'6804b9e8-92c7-4e16-a272-42f34b15ec12',
+ children:['e28f5c6e-9ad8-4c2b-87c2-4dd99bd9d6db','d63d7943-ea37-4112-8103-53a6b308ab51']
+});
+async function klGroupSchoolAccess(db,fil,epoch){
+ if(fil!==klGroupLiaDemo.fil)return {ok:true,states:[]};
+ const q=db.prepare(`WITH target(id) AS (SELECT value FROM json_each(?3))
+ SELECT m.acteur enfant, p.actif professeur, r.enfant IS NOT NULL demande,
+ (SELECT count(DISTINCT l.parent_id) FROM maquette_foyers_liens l WHERE l.enfant_id=m.acteur AND length(l.consentement_version)>0) responsables,
+ (SELECT count(DISTINCT l.parent_id) FROM maquette_foyers_liens l JOIN maquette_recette_svt_parent_votes c
+   ON (c.enfant,c.parent)=(l.enfant_id,l.parent_id) AND c.fil=t.id AND c.epoch=t.epoch AND c.accord=1
+   WHERE l.enfant_id=m.acteur AND length(l.consentement_version)>0) accords
+ FROM maquette_recette_hum_fils t JOIN maquette_recette_hum_membres m ON m.fil=t.id AND m.etat='actif' JOIN target z ON z.id=m.acteur
+ JOIN professeurs_eleves e ON e.eleve_id=m.acteur AND e.classe_id=?5 AND e.prof_id=?4 AND length(e.accord_version)>0
+ JOIN professeurs_activites w ON w.id=?6 AND w.prof_id=e.prof_id AND w.classe_id=e.classe_id AND w.statut='active'
+ LEFT JOIN maquette_recette_svt_prof_option p ON p.fil=t.id AND p.epoch=t.epoch AND p.prof=?4
+ LEFT JOIN maquette_recette_svt_parent_demandes r ON r.fil=t.id AND r.epoch=t.epoch AND r.enfant=m.acteur
+ WHERE t.id=?1 AND t.epoch=?2 GROUP BY m.acteur`).bind(fil,epoch,JSON.stringify(klGroupSchool.children),klGroupSchool.teacher,klGroupSchool.classId,klGroupSchool.work);
+ const states=(await q.all()).results??[];
+ return {ok:states.length===2&&states.every(a=>a.professeur===1&&a.demande===1&&a.responsables>0&&a.accords===a.responsables),states};
+}
+async function klGroupSchoolRoute(request,env,key,url){
+ const db=env.DB,actor=personas[key]?.id;
+ if(url.hostname!==klExposeWebHost||!actor||request.method==='POST'&&(request.headers.get('origin')!==url.origin||!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||'')))return klHumanErr('accords-indisponibles',404);
+ const fil=klGroupLiaDemo.fil;
+ const live=await db.prepare("SELECT epoch FROM maquette_recette_hum_fils WHERE id=? AND type='groupe'").bind(fil).first();
+ if(!live)return klHumanErr('accords-indisponibles',404);
+ const epoch=live.epoch;
+ const access=await klGroupSchoolAccess(db,fil,epoch);
+ const children=access.states.map(x=>x.enfant);
+ const teacher=actor===klGroupSchool.teacher&&children.length===2;
+ const child=children.includes(actor);
+ // This lookup is scoped to the requester and the two fictional pupils. It returns no room content.
+ const parents=await db.prepare(`SELECT DISTINCT l.enfant_id enfant,r.enfant IS NOT NULL demande,v.accord decision
+ FROM maquette_foyers_liens l LEFT JOIN maquette_recette_svt_parent_demandes r ON r.enfant=l.enfant_id AND r.fil=?1 AND r.epoch=?2
+ LEFT JOIN maquette_recette_svt_parent_votes v ON v.enfant=l.enfant_id AND v.parent=l.parent_id AND v.fil=?1 AND v.epoch=?2
+ WHERE l.parent_id=?3 AND l.enfant_id IN (SELECT value FROM json_each(?4)) AND length(l.consentement_version)>0`).bind(fil,epoch,actor,JSON.stringify(children)).all();
+ const own=parents.results??[];
+ if(!teacher&&!child&&!own.length)return klHumanErr('accords-indisponibles',404);
+ if(request.method==='GET'){
+  const names=new Map(Object.values(personas).filter(x=>children.includes(x.id)).map(x=>[x.id,x.name]));
+  const state=access.states.find(s=>s.enfant===actor);
+  const title='Exposé de SVT de la 3e B · aide de Lia';
+  return personaJson({titre:title,prof:teacher,option:access.states.some(s=>s.professeur===1),
+   eleve:child?{demande:!!state?.demande,accord:!!state?.responsables&&state.accords===state.responsables}:null,
+   demandes:own.filter(s=>s.demande).map(s=>({enfant:s.enfant,nom:names.get(s.enfant)||'Ton enfant',accord:s.decision===null?null:!!s.decision}))});
+ }
+ const x=await lirePetitJson(request,512).catch(()=>null);
+ let result;
+ if(teacher&&klHumanExact(x,'action','accord')&&x.action==='prof'&&typeof x.accord==='boolean'){
+  result=await db.prepare(`INSERT INTO maquette_recette_svt_prof_option(fil,epoch,prof,actif,maj) SELECT ?1,?2,?3,?4,unixepoch()
+   WHERE EXISTS(SELECT 1 FROM maquette_recette_hum_fils WHERE id=?1 AND epoch=?2)
+    AND EXISTS(SELECT 1 FROM professeurs_activites WHERE id=?5 AND prof_id=?3 AND classe_id=?6 AND statut='active')
+   ON CONFLICT(fil,epoch) DO UPDATE SET actif=excluded.actif,maj=excluded.maj`).bind(fil,epoch,actor,Number(x.accord),klGroupSchool.work,klGroupSchool.classId).run();
+ }else if(child&&klHumanExact(x,'action')&&x.action==='demander'){
+  result=await db.prepare(`INSERT INTO maquette_recette_svt_parent_demandes(fil,epoch,enfant,cree) SELECT ?1,?2,?3,unixepoch()
+   WHERE EXISTS(SELECT 1 FROM maquette_recette_hum_fils WHERE id=?1 AND epoch=?2)
+    AND EXISTS(SELECT 1 FROM maquette_recette_svt_prof_option WHERE fil=?1 AND epoch=?2 AND prof=?4 AND actif=1)
+    AND EXISTS(SELECT 1 FROM maquette_recette_hum_membres WHERE fil=?1 AND acteur=?3 AND etat='actif')
+   ON CONFLICT(fil,epoch,enfant) DO NOTHING`).bind(fil,epoch,actor,klGroupSchool.teacher).run();
+ }else if(klHumanExact(x,'action','enfant','accord')&&x.action==='parent'&&typeof x.accord==='boolean'&&own.some(v=>v.enfant===x.enfant&&v.demande)){
+  result=await db.prepare(`INSERT INTO maquette_recette_svt_parent_votes(fil,epoch,enfant,parent,accord,maj)
+   SELECT ?1,?2,?3,?4,?5,unixepoch() WHERE EXISTS(SELECT 1 FROM maquette_recette_hum_fils WHERE id=?1 AND epoch=?2)
+   AND EXISTS(SELECT 1 FROM maquette_recette_svt_parent_demandes WHERE fil=?1 AND epoch=?2 AND enfant=?3)
+   AND (?5=0 OR EXISTS(SELECT 1 FROM maquette_recette_svt_prof_option WHERE fil=?1 AND epoch=?2 AND prof=?6 AND actif=1))
+   AND EXISTS(SELECT 1 FROM maquette_foyers_liens WHERE enfant_id=?3 AND parent_id=?4 AND length(consentement_version)>0)
+   ON CONFLICT(fil,epoch,enfant,parent) DO UPDATE SET accord=excluded.accord,maj=excluded.maj`).bind(fil,epoch,x.enfant,actor,Number(x.accord),klGroupSchool.teacher).run();
+ }
+ return result?.meta?.changes===1?personaJson({ok:true}):klHumanErr('accord-non-enregistre',409);
+}
 // --- Correctif de recette : accès du propriétaire ou du jeton de service des contrôles (acces-jeton-service.mjs) ---
 let accesRecetteCles = null;
 const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
