@@ -1,0 +1,43 @@
+{
+  "id": "experience.mathematiques.fractions-exemple-exemples-e893ffe2",
+  "type": "example",
+  "version": 1,
+  "status": "review",
+  "label": "Exemples",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Les fractions ».",
+  "targets": [
+    "notion.mathematiques.fractions"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-exemple-exemples-e893ffe2",
+      "format": "catalogue-json"
+    }
+  ]
+}

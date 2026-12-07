@@ -1,0 +1,325 @@
+{
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "preparedRevision": "91513bd0969e912a4d62a2e6a3c644d9e5870161",
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "scope": "Apprendre, tâches paramétriques, trois méthodes, modèle, manipulation et lab préparés depuis les modules ; DOM/styles, page du catalogue et qualification publique à compléter.",
+  "definitions": [
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-unite-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-unite-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-cosinus-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-cosinus-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-sinus-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-sinus-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-identite-pythagore-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-identite-pythagore-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-quadrants-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-quadrants-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-symetries-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-symetries-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-tangente-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-tangente-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-radians-explication",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lecon-radians-exercice",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-apprendre",
+      "version": 1,
+      "type": "guided-activity"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-placement",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-valeurs-exactes",
+      "version": 1,
+      "type": "exercise"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-quiz",
+      "version": 1,
+      "type": "quiz"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-visualisation",
+      "version": 1,
+      "type": "visualization"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-explorer",
+      "version": 1,
+      "type": "manipulation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-geometric",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-algebraic",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-tabular",
+      "version": 1,
+      "type": "explanation"
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-lab",
+      "version": 1,
+      "type": "lab"
+    }
+  ],
+  "units": [
+    {
+      "sourceAnchor": "cercle-lecon-unite",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-unite-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-unite-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.placer-un-angle-sur-le-cercle"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-cosinus",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-cosinus-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-cosinus-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-sinus",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-sinus-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-sinus-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-identite-pythagore",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-identite-pythagore-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-identite-pythagore-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-quadrants",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-quadrants-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-quadrants-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-symetries",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-symetries-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-symetries-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-tangente",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-tangente-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-tangente-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "cercle-lecon-radians",
+      "explanation": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-radians-explication",
+        "version": 1
+      },
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-lecon-radians-exercice",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.convertir-degres-et-radians"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "note": "Le mode Apprendre ne persiste pas les validations de ces étapes."
+    },
+    {
+      "sourceAnchor": "export:placeQuestion",
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-placement",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.placer-un-angle-sur-le-cercle"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "excludedAggregateKey": "trigolab.best.place",
+      "note": "Définition paramétrique : aucune occurrence, réponse, cible tirée ou tentative déduite du meilleur score."
+    },
+    {
+      "sourceAnchor": "export:quizQuestion",
+      "exercise": {
+        "id": "experience.mathematiques.cercle-autonome-valeurs-exactes",
+        "version": 1
+      },
+      "targets": [
+        "notion.mathematiques.trigo-cercle",
+        "microskill.mathematiques.utiliser-les-angles-remarquables"
+      ],
+      "legacyEventId": null,
+      "legacyStorageId": null,
+      "excludedAggregateKey": "trigolab.best.quiz",
+      "note": "Définition paramétrique : aucune occurrence, réponse, cible tirée ou tentative déduite du meilleur score."
+    }
+  ],
+  "remaining": [
+    "Qualification globale CI, revue pédagogique et équivalence accessible",
+    "Vérification du livrable déployé publiquement",
+    "Revue humaine, adoption du complément et publication",
+    "Producteurs et occurrences S7"
+  ],
+  "assemblyEvidence": "docs/experiences/assemblage-cercle-s6.proposition.json",
+  "browserEvidence": "tests/e2e/cercle-pilote-s6.test.mjs"
+}

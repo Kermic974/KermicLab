@@ -1,0 +1,49 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-niveau-la-molecule-d-adn-daa47481",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "La molécule d'ADN",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'ADN, sa réplication et la mitose ».",
+  "targets": [
+    "notion.svt.adn-et-division-cellulaire"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-niveau-la-molecule-d-adn-daa47481:paragraphes",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.svt.adn-et-division-cellulaire-exemple-exemple-732831de",
+      "version": 1
+    }
+  ]
+}

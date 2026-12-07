@@ -1,0 +1,71 @@
+{
+  "id": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "calculer l hypotenuse — entraînement",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "calculer l hypotenuse",
+  "targets": [
+    "notion.mathematiques.pythagore",
+    "microskill.mathematiques.calculer-l-hypotenuse"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/pythagore/contenu.json",
+        "anchor": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/pythagore/contenu.json",
+        "anchor": "experience.mathematiques.pythagore-app-dans-un-triangle-rectangle-l-hypotenuse-est-ce209c67:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

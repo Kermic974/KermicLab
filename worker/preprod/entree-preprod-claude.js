@@ -5,28 +5,8 @@
 // l'hôte attendu et porter l'identité Access du propriétaire de la recette.
 import application from "../src/index.js";
 import { servirSite } from "./site-statique.js";
+import { RECETTE_S7 } from "./generated/site.js";
+import { creerWorkerPreprodClaude } from "./routeur-preprod-claude.js";
 
-const ENTETES = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff" };
-
-export async function identiteAutorisee(requete, env, ctx) {
-  const attendu = env.ORIGINE_RECETTE && new URL(env.ORIGINE_RECETTE);
-  const proprietaire = String(env.PROPRIETAIRE_RECETTE ?? "").trim().toLowerCase();
-  if (!attendu || !proprietaire || new URL(requete.url).host !== attendu.host) return false;
-  if (typeof ctx?.access?.getIdentity !== "function") return false;
-  const identite = await ctx.access.getIdentity().catch(() => null);
-  return typeof identite?.email === "string" && identite.email.toLowerCase() === proprietaire;
-}
-
-export default {
-  async fetch(requete, env, ctx) {
-    if (!await identiteAutorisee(requete, env, ctx)) {
-      return new Response("Accès Cloudflare requis pour la préproduction.", { status: 403, headers: ENTETES });
-    }
-    const reponse = new URL(requete.url).pathname.startsWith("/api/")
-      ? await application.fetch(requete, env, ctx)
-      : servirSite(requete);
-    const entetes = new Headers(reponse.headers);
-    entetes.set("x-robots-tag", "noindex, nofollow");
-    return new Response(reponse.body, { status: reponse.status, statusText: reponse.statusText, headers: entetes, encodeBody: entetes.has("content-encoding") ? "manual" : "automatic" });
-  }
-};
+export { identiteAutorisee } from "./routeur-preprod-claude.js";
+export default creerWorkerPreprodClaude({ application, servirSite, recetteS7: RECETTE_S7 });

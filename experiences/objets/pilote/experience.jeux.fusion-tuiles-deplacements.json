@@ -1,0 +1,69 @@
+{
+  "id": "experience.jeux.fusion-tuiles-deplacements",
+  "type": "manipulation",
+  "version": 1,
+  "status": "review",
+  "label": "Déplacer et fusionner les tuiles",
+  "description": "Définition préparée du jeu 2048 existant ; aucune sauvegarde individuelle lue ni maîtrise déduite.",
+  "objective": "Déplacer toutes les tuiles selon une direction et observer les fusions.",
+  "targets": [
+    "notion.jeux.fusion-de-tuiles"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "jeu-2048"
+      }
+    ],
+    "migration": {
+      "slug": "2048",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/2048/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "jeu-2048-controle-application:rendu",
+      "format": "html"
+    },
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "script:moteur-2048:function:deplacer",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "game-2048-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "actions": {
+    "path": "catalogue/2048/page.html",
+    "anchor": "jeu-2048-controle-application:rendu",
+    "format": "html"
+  },
+  "constraints": {
+    "path": "catalogue/2048/page.html",
+    "anchor": "script:moteur-2048:function:deplacer",
+    "format": "html"
+  },
+  "components": [
+    {
+      "id": "experience.jeux.fusion-tuiles-plateau",
+      "version": 1
+    }
+  ]
+}

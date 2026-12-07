@@ -1,0 +1,63 @@
+{
+  "id": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "L'Antiquité : Grèce et Rome — entraînement",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'Antiquité : Grèce et Rome ».",
+  "targets": [
+    "notion.histoire.antiquite"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/antiquite/contenu.json",
+        "anchor": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

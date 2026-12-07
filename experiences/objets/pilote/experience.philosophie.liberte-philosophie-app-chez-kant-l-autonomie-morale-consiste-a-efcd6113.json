@@ -1,0 +1,71 @@
+{
+  "id": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Comparer autonomie morale (Kant) et déterminisme (Spinoza) — entraînement",
+  "description": "Unité préparée de la fiche La liberté en philosophie, référencée sans copie du contenu.",
+  "objective": "Comparer autonomie morale (Kant) et déterminisme (Spinoza)",
+  "targets": [
+    "notion.philosophie.liberte-philosophie",
+    "microskill.philosophie.comparer-autonomie-morale-kant-et-determinisme-spinoza"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "liberte-philosophie"
+      }
+    ],
+    "migration": {
+      "slug": "liberte-philosophie",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/liberte-philosophie/fiche.md",
+        "catalogue/liberte-philosophie/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/liberte-philosophie/contenu.json",
+        "anchor": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113:indice",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/liberte-philosophie/contenu.json",
+        "anchor": "experience.philosophie.liberte-philosophie-app-chez-kant-l-autonomie-morale-consiste-a-efcd6113:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

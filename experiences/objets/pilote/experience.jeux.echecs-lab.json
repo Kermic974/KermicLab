@@ -1,0 +1,202 @@
+{
+  "id": "experience.jeux.echecs-lab",
+  "type": "lab",
+  "version": 2,
+  "status": "review",
+  "label": "Échecs — règles, jeu, Académie et énigmes",
+  "description": "Lire les règles, manipuler le jeu, parcourir l’Académie et résoudre les énigmes de mat.",
+  "objective": "Lire les règles, manipuler le jeu, parcourir l’Académie et résoudre les énigmes de mat.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs",
+    "notion.jeux.echec-mat-et-pat",
+    "notion.jeux.tactiques-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-explication"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-application"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-controle-academie:rendu"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "tpl-mise-en-situation"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.echecs-introduction",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-regle-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-regle-2",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-regle-3",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-regle-4",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-partie-libre",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-valeurs",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-parer-echec",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roque",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-couloir",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-dame",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-escalier",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-berger",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-fourchette",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-clouage",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-enfilade",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-decouverte",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-centre",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-developper",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roi-abri",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-compter",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-colonne-ouverte",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-plan",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-roi-actif",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-promotion",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-lecon-mat-tour",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-2",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-3",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-enigme-4",
+      "version": 1
+    }
+  ],
+  "parameters": {
+    "path": "catalogue/echecs/page.html",
+    "format": "html",
+    "anchor": "tpl-application"
+  },
+  "interactions": {
+    "path": "catalogue/echecs/page.html",
+    "format": "html",
+    "anchor": "echecs-controle-application:rendu"
+  },
+  "limits": {
+    "path": "catalogue/echecs/page.html",
+    "format": "html",
+    "anchor": "script:moteur-echecs:function:statut"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-enfilade-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "L'enfilade",
+  "description": "L'enfilade, c'est un clouage à l'envers : on attaque la pièce la plus précieuse, elle s'écarte, et on prend celle qui était cachée derrière.",
+  "objective": "L'enfilade, c'est un clouage à l'envers : on attaque la pièce la plus précieuse, elle s'écarte, et on prend celle qui était cachée derrière.",
+  "targets": [
+    "notion.jeux.tactiques-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-enfilade:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-enfilade:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

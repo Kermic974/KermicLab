@@ -1,0 +1,87 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-lecon-tangente-exercice",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "La tangente — manipulation",
+  "description": "Candidat extrait du dispositif existant du cercle autonome ; adoption et revues encore requises.",
+  "objective": "Trouve un angle où tan θ n'est pas définie.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle",
+    "microskill.mathematiques.relier-cosinus-et-sinus-au-cercle-unite"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/pedagogy/lessons.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/pedagogy/lessons.js",
+      "anchor": "cercle-lecon-tangente",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "action",
+    "prepared": {
+      "id": "circle-lesson",
+      "version": 1,
+      "sourceClosure": {
+        "id": "circle-runtime",
+        "version": 1
+      }
+    },
+    "prompt": {
+      "path": "src/pedagogy/lessons.js",
+      "anchor": "cercle-lecon-tangente:task",
+      "format": "module-data"
+    },
+    "expected": {
+      "path": "src/pedagogy/lessons.js",
+      "anchor": "cercle-lecon-tangente:check",
+      "format": "module-data"
+    },
+    "parameters": {
+      "path": "src/pedagogy/lessons.js",
+      "anchor": "cercle-lecon-tangente",
+      "format": "module-data"
+    },
+    "actions": {
+      "path": "src/ui/input.js",
+      "anchor": "export:bind",
+      "format": "module-data"
+    },
+    "feedback": [
+      {
+        "path": "src/ui/learn.js",
+        "anchor": "export:checkTask",
+        "format": "module-data"
+      }
+    ]
+  }
+}

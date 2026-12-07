@@ -1,0 +1,48 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-lecon-radians-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Les radians",
+  "description": "Candidat extrait du dispositif existant du cercle autonome ; adoption et revues encore requises.",
+  "objective": "Les radians",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/pedagogy/lessons.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/pedagogy/lessons.js",
+      "anchor": "cercle-lecon-radians:text",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  }
+}

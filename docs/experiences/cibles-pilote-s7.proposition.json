@@ -1,0 +1,119 @@
+{
+  "status": "proposed",
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "scope": "Complément de quatre MicroSkills pour les cinq exercices JSON sans cible diagnostique ; jeux, cercle et lab restent à compléter.",
+  "candidates": [
+    {
+      "id": "microskill.histoire.associer-pericles-a-la-democratie-athenienne",
+      "type": "microskill",
+      "status": "draft",
+      "version": 1,
+      "provenance": {
+        "type": "editorial",
+        "ref": "catalogue/antiquite/contenu.json"
+      },
+      "label": "Associer Périclès à la démocratie athénienne du Ve siècle avant J.-C."
+    },
+    {
+      "id": "microskill.physique-chimie.choisir-les-protections-pour-manipuler-un-acide-concentre",
+      "type": "microskill",
+      "status": "draft",
+      "version": 1,
+      "provenance": {
+        "type": "editorial",
+        "ref": "catalogue/acides-et-bases/contenu.json"
+      },
+      "label": "Choisir des protections adaptées à la manipulation d’un acide concentré"
+    },
+    {
+      "id": "microskill.svt.prevoir-le-nombre-de-chromosomes-apres-une-mitose",
+      "type": "microskill",
+      "status": "draft",
+      "version": 1,
+      "provenance": {
+        "type": "editorial",
+        "ref": "catalogue/adn-et-division-cellulaire/contenu.json"
+      },
+      "label": "Prévoir le nombre de chromosomes d’une cellule fille après une mitose"
+    },
+    {
+      "id": "microskill.svt.reconnaitre-la-conservation-de-l-information-genetique-par-mitose",
+      "type": "microskill",
+      "status": "draft",
+      "version": 1,
+      "provenance": {
+        "type": "editorial",
+        "ref": "catalogue/adn-et-division-cellulaire/contenu.json"
+      },
+      "label": "Reconnaître la conservation de l’information génétique lors d’une mitose"
+    }
+  ],
+  "assignments": [
+    {
+      "experience": {
+        "id": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+        "version": 1
+      },
+      "source": {
+        "path": "catalogue/antiquite/contenu.json",
+        "anchor": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+        "format": "catalogue-json"
+      },
+      "candidateTarget": "microskill.histoire.associer-pericles-a-la-democratie-athenienne",
+      "limit": "Indice local sur la réponse préparée ; aucune maîtrise globale déduite."
+    },
+    {
+      "experience": {
+        "id": "experience.physique-chimie.acides-et-bases-defi-quelles-precautions-prendre-pour-manipuler-un-detartran-54f2671c",
+        "version": 1
+      },
+      "source": {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-defi-quelles-precautions-prendre-pour-manipuler-un-detartran-54f2671c",
+        "format": "catalogue-json"
+      },
+      "candidateTarget": "microskill.physique-chimie.choisir-les-protections-pour-manipuler-un-acide-concentre",
+      "limit": "Choix préparé d’une protection ; aucun geste de manipulation observé."
+    },
+    {
+      "experience": {
+        "id": "experience.svt.adn-et-division-cellulaire-app-une-cellule-humaine-46-chromosomes-se-divise-par-mitose-f24942df",
+        "version": 1
+      },
+      "source": {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-app-une-cellule-humaine-46-chromosomes-se-divise-par-mitose-f24942df",
+        "format": "catalogue-json"
+      },
+      "candidateTarget": "microskill.svt.prevoir-le-nombre-de-chromosomes-apres-une-mitose",
+      "limit": "Indice local sur la réponse préparée ; aucune maîtrise globale déduite."
+    },
+    {
+      "experience": {
+        "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+        "version": 1
+      },
+      "source": {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+        "format": "catalogue-json"
+      },
+      "candidateTarget": "microskill.svt.prevoir-le-nombre-de-chromosomes-apres-une-mitose",
+      "limit": "Indice local sur la réponse préparée ; aucune maîtrise globale déduite."
+    },
+    {
+      "experience": {
+        "id": "experience.svt.adn-et-division-cellulaire-defi-les-nouvelles-cellules-de-la-peau-sont-elles-genetiquem-ad274adb",
+        "version": 1
+      },
+      "source": {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-defi-les-nouvelles-cellules-de-la-peau-sont-elles-genetiquem-ad274adb",
+        "format": "catalogue-json"
+      },
+      "candidateTarget": "microskill.svt.reconnaitre-la-conservation-de-l-information-genetique-par-mitose",
+      "limit": "Indice local sur la réponse préparée ; aucune maîtrise globale déduite."
+    }
+  ],
+  "publication": "Aucun objet canonique ni cible d’expérience modifié. Adoption et extension explicite de l’annexe requises avant usage public."
+}

@@ -2,7 +2,7 @@
 id: trigo-cercle
 titre: Le cercle trigonométrique
 sujet: mathematiques/trigonometrie
-version: 1.1.0
+version: 1.1.1
 date: 2026-10-31
 niveau: seconde
 duree: 30

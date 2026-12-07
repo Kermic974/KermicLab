@@ -310,13 +310,15 @@ test("i18n : détection automatique de l'anglais et sélecteur manuel", async ()
 
 test("chat mobile : aucun défilement horizontal", async () => {
   const { page, contexte } = await ouvrir(nav, serveur.url, { viewport: { width: 360, height: 740 }, isMobile: true });
-  await simulerApi(page);
-  await page.goto(serveur.url);
-  await page.click("#ouvrir-chat");
-  await page.locator("#fil li").first().waitFor();
-  const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  assert.ok(debord <= 0, `déborde de ${debord}px`);
-  await contexte.close();
+  try {
+    await simulerApi(page);
+    await page.goto(serveur.url);
+    // Le bouton rejoint ce conteneur après le branchement du gestionnaire de clic.
+    await page.locator("#aide-mobile > #ouvrir-chat").click();
+    await page.locator("#fil li").first().waitFor();
+    const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(debord <= 0, `déborde de ${debord}px`);
+  } finally { await contexte.close(); }
 });
 
 test("progression : suggestions cliquables, XP et badges gardés pour la session (sans cookie)", async () => {

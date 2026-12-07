@@ -1,0 +1,54 @@
+{
+  "id": "experience.mathematiques.pythagore-niveau-la-reciproque-prouver-qu-un-triangle-est-rectangle-42a28b4b",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "La réciproque : prouver qu'un triangle est rectangle",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Le théorème de Pythagore ».",
+  "targets": [
+    "notion.mathematiques.pythagore"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-niveau-la-reciproque-prouver-qu-un-triangle-est-rectangle-42a28b4b:paragraphes",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-niveau-la-reciproque-prouver-qu-un-triangle-est-rectangle-42a28b4b:aRetenir",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.mathematiques.pythagore-exemple-deux-triangles-a-tester-ee6f2a1a",
+      "version": 1
+    }
+  ]
+}

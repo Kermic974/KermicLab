@@ -1,0 +1,65 @@
+{
+  "id": "experience.jeux.echecs-lecon-colonne-ouverte",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "La tour sur la colonne ouverte",
+  "description": "Lire puis appliquer la leçon : la tour sur la colonne ouverte.",
+  "objective": "Lire puis appliquer la leçon : la tour sur la colonne ouverte.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-colonne-ouverte:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-colonne-ouverte:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.echecs-lecon-colonne-ouverte-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-colonne-ouverte-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-colonne-ouverte-2",
+      "version": 1
+    }
+  ]
+}

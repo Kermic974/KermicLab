@@ -1,0 +1,71 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Prévoir le nombre de cellules obtenues après des mitoses successives — entraînement",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Prévoir le nombre de cellules obtenues après des mitoses successives",
+  "targets": [
+    "notion.svt.adn-et-division-cellulaire",
+    "microskill.svt.prevoir-le-nombre-de-cellules-obtenues-apres-des-mitoses-successives"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

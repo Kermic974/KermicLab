@@ -1,0 +1,65 @@
+{
+  "id": "evaluation.francais.analyse-texte-app-quelle-reponse-justifie-le-mieux-l-idee-que-le-personna-90673950",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Relever des indices pour justifier une interprétation — entraînement",
+  "experience": {
+    "id": "experience.francais.analyse-texte-app-quelle-reponse-justifie-le-mieux-l-idee-que-le-personna-90673950",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.francais.analyse-texte-app-quelle-reponse-justifie-le-mieux-l-idee-que-le-personna-90673950",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.francais.relever-des-indices-pour-justifier-une-interpretation",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.francais.analyse-texte",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/analyse-texte/contenu.json",
+          "anchor": "experience.francais.analyse-texte-app-quelle-reponse-justifie-le-mieux-l-idee-que-le-personna-90673950:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "analyse-texte"
+    }
+  ]
+}

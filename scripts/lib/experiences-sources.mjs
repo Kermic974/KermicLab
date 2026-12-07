@@ -5,6 +5,9 @@ import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { canonique } from "./experiences-integrite.mjs";
 import { validerExercice } from "./gabarit.mjs";
+import { creerAdaptateursSources, indexerDonneesJSON } from "./experiences-adaptateurs.mjs";
+import { creerFermeturesDepot } from "./experiences-fermetures-depot.mjs";
+import { creerProfilsDepot } from "./experiences-profils.mjs";
 
 const executer = promisify(execFile);
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -32,9 +35,11 @@ function declaratif(v, actifs = new Set()) {
   return valide;
 }
 
-export function creerLecteurSources(cwd, revision = null, adaptateurs = {}) {
+export function creerLecteurSources(cwd, revision = null, adaptateurs = creerAdaptateursSources()) {
   const fichiers = new Map();
   const indexes = new Map();
+  const fermetures = creerFermeturesDepot(cwd, revision);
+  const profils = creerProfilsDepot(cwd, revision);
   const racine = resolve(cwd);
   async function lire(path) {
     if (!/^(?:catalogue|Sample\/lab|src\/pedagogy|docs)\/[A-Za-z0-9._/-]+(?![\s\S])/.test(path) || /(^|\/)\.{1,2}(\/|$)|\/\//.test(path)) throw new Error("Chemin source interdit.");
@@ -50,25 +55,20 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = {}) {
     })());
     return fichiers.get(path);
   }
-  async function source(ref) {
-    const contenu = await lire(ref.path);
+  async function fermeture(ref, { archiveOnly = false } = {}) {
+    return fermetures.resoudre(ref, { archiveOnly });
+  }
+  async function source(ref, contexte = null) {
+    // Le contexte est fourni par le validateur, jamais un callback ou du code de l'objet S6.
+    const f = contexte ? await fermeture(contexte) : null;
+    const contenu = f ? await f.lire(ref.path) : await lire(ref.path);
+    const cleIndex = (f?.signature || "legacy") + ":" + ref.path;
     let valeur;
     if (ref.format === "catalogue-json") {
-      if (!indexes.has(ref.path)) {
-        const index = new Map();
-        const pile = [JSON.parse(contenu)];
-        while (pile.length) {
-          const noeud = pile.pop();
-          if (noeud === null || typeof noeud !== "object") continue;
-          if (!Array.isArray(noeud) && Object.hasOwn(noeud, "experienceId")) {
-            if (typeof noeud.experienceId !== "string" || !/^[a-zA-Z][a-zA-Z0-9._:-]*(?![\s\S])/.test(noeud.experienceId) || index.has(noeud.experienceId)) throw new Error("Ancre source invalide ou dupliquée.");
-            index.set(noeud.experienceId, noeud);
-          }
-          pile.push(...Object.values(noeud));
-        }
-        indexes.set(ref.path, index);
+      if (!indexes.has(cleIndex)) {
+        indexes.set(cleIndex, indexerDonneesJSON(JSON.parse(contenu)));
       }
-      valeur = indexes.get(ref.path).get(ref.anchor);
+      valeur = indexes.get(cleIndex).get(ref.anchor);
     } else if (adaptateurs[ref.format]) {
       // Adaptateurs internes explicites ; aucun script de la page n’est exécuté ici.
       valeur = await adaptateurs[ref.format](contenu, ref);
@@ -82,16 +82,32 @@ export function creerLecteurSources(cwd, revision = null, adaptateurs = {}) {
     extraireSectionDocumentaire(contenu, ref.anchor);
     return contenu;
   }
-  return { source, document, lire };
+  const lecteur = { source, document, lire, fermeture, profil: task => profils.valider(task, lecteur) };
+  return lecteur;
 }
 
 export async function preparerSources(entree, lecteur, signaler) {
+  const o = entree.objet;
+  let fermeture = null, fermetureInvalide = false;
+  if (o.sourceClosure) {
+    try {
+      fermeture = await lecteur.fermeture(o.sourceClosure);
+      if (o.status === "validated" && fermeture.adoption.status !== "adopted")
+        signaler(entree, "S6-EVIDENCE-VALIDATED", "Fermeture de sources non adoptée pour cette version validée.");
+    } catch {
+      fermetureInvalide = true;
+      signaler(entree, "S6-SOURCE", "Fermeture de sources absente, périmée ou incompatible.");
+    }
+  }
   const contenus = [];
   const valeurs = new Map();
   const cle = r => JSON.stringify(canonique(r));
   async function source(ref) {
     if (!valeurs.has(cle(ref))) {
-      try { valeurs.set(cle(ref), await lecteur.source(ref)); }
+      try {
+        if (fermetureInvalide) throw new Error();
+        valeurs.set(cle(ref), await lecteur.source(ref, o.sourceClosure || null));
+      }
       catch { valeurs.set(cle(ref), null); signaler(entree, "S6-SOURCE", "Source ou ancre absente, illisible, ambiguë, non déclarative ou incompatible."); }
     }
     return valeurs.get(cle(ref));
@@ -104,9 +120,15 @@ export async function preparerSources(entree, lecteur, signaler) {
   collecter(entree.objet);
   for (const ref of contenus) await source(ref);
   const ordonnees = [...valeurs].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-  entree.signature = createHash("sha256").update(JSON.stringify(canonique(ordonnees))).digest("hex");
-  const o = entree.objet;
-  if (o.task) {
+  const signature = fermeture ? { sources: ordonnees, closureSignature: fermeture.signature } : ordonnees;
+  entree.signature = createHash("sha256").update(JSON.stringify(canonique(signature))).digest("hex");
+  if (o.task?.prepared) {
+    try {
+      if (!fermeture || cle(o.sourceClosure) !== cle(o.task.prepared.sourceClosure)) throw new Error();
+      const profil = await lecteur.profil(o.task);
+      entree.signature = createHash("sha256").update(JSON.stringify({ sources: entree.signature, adapterSha256: profil.adapterSha256 })).digest("hex");
+    } catch { signaler(entree, "S6-ANSWER", "Profil préparé absent, incompatible ou lié à une autre fermeture."); }
+  } else if (o.task) {
     const attendu = await source(o.task.expected);
     const consigne = await source(o.task.prompt);
     if (attendu && consigne) {
@@ -129,7 +151,11 @@ export async function preparerSources(entree, lecteur, signaler) {
   }
   if (o.provenance.migration) {
     for (const path of o.provenance.migration.sourcePaths) {
-      try { await lecteur.lire(path); }
+      try {
+        if (fermetureInvalide) throw new Error();
+        if (fermeture) await fermeture.lire(path);
+        else await lecteur.lire(path);
+      }
       catch { signaler(entree, "S6-PROVENANCE", "Source déclarée de migration introuvable."); }
     }
   }

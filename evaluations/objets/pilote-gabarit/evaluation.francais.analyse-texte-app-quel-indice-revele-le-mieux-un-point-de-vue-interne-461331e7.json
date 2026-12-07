@@ -1,0 +1,65 @@
+{
+  "id": "evaluation.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Identifier le narrateur et le point de vue d’un texte — entraînement",
+  "experience": {
+    "id": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.francais.identifier-le-narrateur-et-le-point-de-vue-d-un-texte",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.francais.analyse-texte",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/analyse-texte/contenu.json",
+          "anchor": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "analyse-texte"
+    }
+  ]
+}

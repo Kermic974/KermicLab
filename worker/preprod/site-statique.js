@@ -17,13 +17,14 @@ function trouver(chemin) {
   return null;
 }
 
-export function servirSite(requete) {
+export function servirSite(requete, { exact = false } = {}) {
   const url = new URL(requete.url);
   if (!["GET", "HEAD"].includes(requete.method)) return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
-  for (const [de, vers, code] of REDIRECTIONS) {
+  for (const [de, vers, code] of exact ? [] : REDIRECTIONS) {
     if (correspond(de, url.pathname)) return new Response(null, { status: code, headers: { location: new URL(vers, url.origin).href } });
   }
-  const cle = trouver(url.pathname) ?? "/index.html";
+  const cle = trouver(url.pathname) ?? (exact ? null : "/index.html");
+  if (!cle) return new Response(null, { status: 404 });
   const [type] = SITE[cle];
   const entetes = new Headers({ "content-type": type, "content-encoding": "gzip", "cache-control": "no-store" });
   for (const regle of REGLES_ENTETES) {

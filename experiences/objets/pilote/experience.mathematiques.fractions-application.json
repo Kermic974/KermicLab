@@ -1,0 +1,58 @@
+{
+  "id": "experience.mathematiques.fractions-application",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "Application — Les fractions",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Les fractions ».",
+  "targets": [
+    "microskill.mathematiques.additionner-des-fractions",
+    "microskill.mathematiques.comparer-des-fractions",
+    "microskill.mathematiques.comprendre-une-fraction",
+    "microskill.mathematiques.multiplier-des-fractions",
+    "microskill.mathematiques.simplifier-une-fraction",
+    "notion.mathematiques.fractions"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-application:intro",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.mathematiques.fractions-representation",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.fractions-entrainement",
+      "version": 1
+    }
+  ]
+}

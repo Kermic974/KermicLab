@@ -1,0 +1,54 @@
+{
+  "id": "experience.mathematiques.pythagore-niveau-le-theoreme-23fb415c",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Le théorème",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Le théorème de Pythagore ».",
+  "targets": [
+    "notion.mathematiques.pythagore"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-niveau-le-theoreme-23fb415c:paragraphes",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-niveau-le-theoreme-23fb415c:aRetenir",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.mathematiques.pythagore-exemple-exemple-calculer-l-hypotenuse-862725a1",
+      "version": 1
+    }
+  ]
+}

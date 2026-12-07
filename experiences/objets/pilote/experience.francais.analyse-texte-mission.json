@@ -1,0 +1,71 @@
+{
+  "id": "experience.francais.analyse-texte-mission",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "Le club de lecture",
+  "description": "Unité préparée de la fiche Analyser un texte, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Analyser un texte ».",
+  "targets": [
+    "microskill.francais.relever-des-indices-pour-justifier-une-interpretation",
+    "notion.francais.analyse-texte"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "analyse-texte"
+      }
+    ],
+    "migration": {
+      "slug": "analyse-texte",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/analyse-texte/fiche.md",
+        "catalogue/analyse-texte/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-mission:histoire",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-mission:conclusion",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.francais.analyse-texte-defi-dans-l-ombre-envahissait-la-ruelle-un-volet-claquait-qu-3d914e2b",
+      "version": 1
+    },
+    {
+      "id": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-defi-dans-l-ombre-envahissait-la-ruelle-un-volet-claquait-qu-3d914e2b",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/analyse-texte/contenu.json",
+      "anchor": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+      "format": "catalogue-json"
+    }
+  ]
+}

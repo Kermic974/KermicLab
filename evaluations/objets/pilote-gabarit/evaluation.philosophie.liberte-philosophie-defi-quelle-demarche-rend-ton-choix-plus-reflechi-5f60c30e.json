@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Distinguer liberté, autonomie et libre arbitre — défi",
+  "experience": {
+    "id": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-qcm",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.philosophie.distinguer-liberte-autonomie-et-libre-arbitre",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.philosophie.liberte-philosophie",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/liberte-philosophie/contenu.json",
+          "anchor": "experience.philosophie.liberte-philosophie-defi-quelle-demarche-rend-ton-choix-plus-reflechi-5f60c30e:explication",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "liberte-philosophie"
+    }
+  ]
+}

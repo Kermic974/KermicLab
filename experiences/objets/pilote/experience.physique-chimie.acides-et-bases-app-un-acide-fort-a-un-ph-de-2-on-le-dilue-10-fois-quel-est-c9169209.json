@@ -1,0 +1,71 @@
+{
+  "id": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Interpréter l’effet d’une dilution sur le pH d’une solution — entraînement",
+  "description": "Unité préparée de la fiche Acides, bases et pH, référencée sans copie du contenu.",
+  "objective": "Interpréter l’effet d’une dilution sur le pH d’une solution",
+  "targets": [
+    "notion.physique-chimie.acides-et-bases",
+    "microskill.physique-chimie.interpreter-l-effet-d-une-dilution-sur-le-ph"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "acides-et-bases"
+      }
+    ],
+    "migration": {
+      "slug": "acides-et-bases",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/acides-et-bases/fiche.md",
+        "catalogue/acides-et-bases/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

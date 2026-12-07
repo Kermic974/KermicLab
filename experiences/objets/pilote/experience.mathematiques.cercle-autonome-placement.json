@@ -1,0 +1,80 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-placement",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Placer le point",
+  "description": "Candidat extrait du dispositif existant du cercle autonome ; adoption et revues encore requises.",
+  "objective": "Placer le point à partir de la condition préparée par le générateur existant.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle",
+    "microskill.mathematiques.placer-un-angle-sur-le-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/pedagogy/challenges.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:placeQuestion",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "action",
+    "prepared": {
+      "id": "circle-placement",
+      "version": 1,
+      "sourceClosure": {
+        "id": "circle-runtime",
+        "version": 1
+      }
+    },
+    "prompt": {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:placeQuestion",
+      "format": "module-data"
+    },
+    "parameters": {
+      "path": "src/pedagogy/challenges.js",
+      "anchor": "export:placeQuestion",
+      "format": "module-data"
+    },
+    "expected": {
+      "path": "src/ui/play.js",
+      "anchor": "function:validatePlace",
+      "format": "module-data"
+    },
+    "actions": {
+      "path": "src/ui/input.js",
+      "anchor": "export:bind",
+      "format": "module-data"
+    }
+  }
+}

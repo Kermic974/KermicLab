@@ -1,0 +1,54 @@
+{
+  "id": "experience.philosophie.liberte-philosophie-niveau-formaliser-la-liberte-politique-et-ses-limites-f39daa41",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Formaliser : la liberté politique et ses limites",
+  "description": "Unité préparée de la fiche La liberté en philosophie, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « La liberté en philosophie ».",
+  "targets": [
+    "notion.philosophie.liberte-philosophie"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "liberte-philosophie"
+      }
+    ],
+    "migration": {
+      "slug": "liberte-philosophie",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/liberte-philosophie/fiche.md",
+        "catalogue/liberte-philosophie/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-niveau-formaliser-la-liberte-politique-et-ses-limites-f39daa41:paragraphes",
+      "format": "catalogue-json"
+    },
+    {
+      "path": "catalogue/liberte-philosophie/contenu.json",
+      "anchor": "experience.philosophie.liberte-philosophie-niveau-formaliser-la-liberte-politique-et-ses-limites-f39daa41:aRetenir",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.philosophie.liberte-philosophie-exemple-tester-une-limite-a4a151a4",
+      "version": 1
+    }
+  ]
+}

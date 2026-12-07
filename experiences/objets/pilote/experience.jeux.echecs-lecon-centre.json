@@ -1,0 +1,65 @@
+{
+  "id": "experience.jeux.echecs-lecon-centre",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "Prendre le centre",
+  "description": "Lire puis appliquer la leçon : prendre le centre.",
+  "objective": "Lire puis appliquer la leçon : prendre le centre.",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-centre:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-centre:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.echecs-lecon-centre-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-centre-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-centre-2",
+      "version": 1
+    }
+  ]
+}

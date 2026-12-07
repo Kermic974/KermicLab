@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-mat-dame-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Mater avec la dame",
+  "description": "Avec une dame et ton roi, tu peux toujours mater le roi seul. On repousse le roi adverse sur un bord, puis le roi vient aider la dame.",
+  "objective": "Avec une dame et ton roi, tu peux toujours mater le roi seul. On repousse le roi adverse sur un bord, puis le roi vient aider la dame.",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-dame:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-dame:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

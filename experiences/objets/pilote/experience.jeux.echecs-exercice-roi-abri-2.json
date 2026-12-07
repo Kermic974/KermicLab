@@ -1,0 +1,68 @@
+{
+  "id": "experience.jeux.echecs-exercice-roi-abri-2",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Mettre son roi à l'abri — exercice 2",
+  "description": "Quel est le bon ordre de priorités dans l'ouverture ?",
+  "objective": "Quel est le bon ordre de priorités dans l'ouverture ?",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-roi-abri-2"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-roi-abri-2"
+    },
+    "expected": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-roi-abri-2"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-exercice-roi-abri-2:explication"
+      }
+    ]
+  }
+}

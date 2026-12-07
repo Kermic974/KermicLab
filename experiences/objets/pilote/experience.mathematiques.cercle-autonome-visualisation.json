@@ -1,0 +1,60 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-visualisation",
+  "type": "visualization",
+  "version": 1,
+  "status": "review",
+  "label": "Cercle, projections et valeurs synchronisées",
+  "description": "Préparation du dispositif existant depuis sa fermeture de modules ; DOM, styles, rendu navigateur, adoption et revues restent à qualifier.",
+  "objective": "Observer les relations entre angle, coordonnées, radians, sinus, cosinus et tangente.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/core/engine.js",
+        "src/ui/render.js",
+        "src/ui/circle.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/core/engine.js",
+      "anchor": "export:compute",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/render.js",
+      "anchor": "export:render",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/circle.js",
+      "anchor": "export:buildCircle",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  }
+}

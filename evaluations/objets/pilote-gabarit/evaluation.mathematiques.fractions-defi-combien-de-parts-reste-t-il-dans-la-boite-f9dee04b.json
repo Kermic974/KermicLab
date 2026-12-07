@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.mathematiques.fractions-defi-combien-de-parts-reste-t-il-dans-la-boite-f9dee04b",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "multiplier des fractions — défi",
+  "experience": {
+    "id": "experience.mathematiques.fractions-defi-combien-de-parts-reste-t-il-dans-la-boite-f9dee04b",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.mathematiques.fractions-defi-combien-de-parts-reste-t-il-dans-la-boite-f9dee04b",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.mathematiques.multiplier-des-fractions",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.mathematiques.fractions",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/fractions/contenu.json",
+          "anchor": "experience.mathematiques.fractions-defi-combien-de-parts-reste-t-il-dans-la-boite-f9dee04b:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "fractions"
+    }
+  ]
+}

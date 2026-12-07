@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-promotion-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Le pion passé",
+  "description": "Un pion passé n'a plus aucun pion adverse devant lui ni sur les colonnes voisines. Il rêve de devenir dame !",
+  "objective": "Un pion passé n'a plus aucun pion adverse devant lui ni sur les colonnes voisines. Il rêve de devenir dame !",
+  "targets": [
+    "notion.jeux.deplacement-des-pieces-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-promotion:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-promotion:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

@@ -1,5 +1,9 @@
 {
-  "titresOnglets": { "explication": "Explication", "application": "S'entraîner", "mise-en-situation": "Défi" },
+  "titresOnglets": {
+    "explication": "Explication",
+    "application": "S'entraîner",
+    "mise-en-situation": "Défi"
+  },
   "intro": "Analyser, c'est observer des indices précis puis expliquer ce qu'ils font comprendre ou ressentir.",
   "niveaux": [
     {
@@ -14,8 +18,10 @@
         "etapes": [
           "Dans « Je poussai la porte. La pièce était glaciale », le pronom « je » montre que le narrateur raconte à la première personne.",
           "« Glaciale » donne une impression de froid ; l'adjectif est l'indice qui soutient cette observation."
-        ]
-      }
+        ],
+        "experienceId": "experience.francais.analyse-texte-exemple-partir-d-un-indice-53bdf04f"
+      },
+      "experienceId": "experience.francais.analyse-texte-niveau-observer-avant-d-interpreter-1aae8b65"
     },
     {
       "titre": "Relier les procédés à leurs effets",
@@ -30,8 +36,10 @@
         "etapes": [
           "« La peur s'empara de moi ; mes mains tremblaient » contient le vocabulaire de la peur et une réaction physique.",
           "Ces indices montrent que le personnage a peur ; comme le récit donne accès à son ressenti, le point de vue est interne."
-        ]
-      }
+        ],
+        "experienceId": "experience.francais.analyse-texte-exemple-justifier-une-interpretation-2c3de1b4"
+      },
+      "experienceId": "experience.francais.analyse-texte-niveau-relier-les-procedes-a-leurs-effets-756a94a2"
     }
   ],
   "application": {
@@ -41,27 +49,46 @@
         "type": "qcm",
         "titre": "Auteur ou narrateur",
         "question": "Dans un roman raconté par « je », qui est « je » ?",
-        "choix": ["Toujours l'auteur", "Le narrateur, sauf indice contraire", "Le lecteur"],
+        "choix": [
+          "Toujours l'auteur",
+          "Le narrateur, sauf indice contraire",
+          "Le lecteur"
+        ],
         "bonne": 1,
-        "explication": "« Je » désigne la voix qui raconte. Elle peut être distincte de l'auteur."
+        "explication": "« Je » désigne la voix qui raconte. Elle peut être distincte de l'auteur.",
+        "experienceId": "experience.francais.analyse-texte-app-dans-un-roman-raconte-par-je-qui-est-je-1c4a580e",
+        "legacyEventId": "app-1"
       },
       {
         "type": "qcm",
         "titre": "Point de vue interne",
         "question": "Quel indice révèle le mieux un point de vue interne ?",
-        "choix": ["Le lecteur connaît les pensées d'un personnage.", "Aucun personnage n'est nommé.", "Le texte ne donne que la couleur du décor."],
+        "choix": [
+          "Le lecteur connaît les pensées d'un personnage.",
+          "Aucun personnage n'est nommé.",
+          "Le texte ne donne que la couleur du décor."
+        ],
         "bonne": 0,
-        "explication": "Le point de vue interne donne accès aux perceptions ou aux pensées d'un personnage."
+        "explication": "Le point de vue interne donne accès aux perceptions ou aux pensées d'un personnage.",
+        "experienceId": "experience.francais.analyse-texte-app-quel-indice-revele-le-mieux-un-point-de-vue-interne-461331e7",
+        "legacyEventId": "app-2"
       },
       {
         "type": "qcm",
         "titre": "Justifier une idée",
         "question": "Quelle réponse justifie le mieux l'idée que le personnage est inquiet ?",
-        "choix": ["Il est inquiet, c'est évident.", "Ses mains tremblent ; ce geste suggère son inquiétude.", "L'auteur est inquiet."],
+        "choix": [
+          "Il est inquiet, c'est évident.",
+          "Ses mains tremblent ; ce geste suggère son inquiétude.",
+          "L'auteur est inquiet."
+        ],
         "bonne": 1,
-        "explication": "La réponse cite un indice du texte et explique le lien avec l'interprétation."
+        "explication": "La réponse cite un indice du texte et explique le lien avec l'interprétation.",
+        "experienceId": "experience.francais.analyse-texte-app-quelle-reponse-justifie-le-mieux-l-idee-que-le-personna-90673950",
+        "legacyEventId": "app-3"
       }
-    ]
+    ],
+    "experienceId": "experience.francais.analyse-texte-application"
   },
   "situation": {
     "titre": "Le club de lecture",
@@ -73,19 +100,32 @@
         "type": "qcm",
         "titre": "Repérer l'atmosphère",
         "question": "Dans « L'ombre envahissait la ruelle ; un volet claquait », quelle interprétation est appuyée par les indices ?",
-        "choix": ["Le passage peut créer une atmosphère inquiétante.", "Le soleil brille forcément.", "Le narrateur est nécessairement l'auteur."],
+        "choix": [
+          "Le passage peut créer une atmosphère inquiétante.",
+          "Le soleil brille forcément.",
+          "Le narrateur est nécessairement l'auteur."
+        ],
         "bonne": 0,
-        "explication": "« Ombre » et « claquait » peuvent contribuer à une atmosphère inquiétante ; cette interprétation reste liée au passage."
+        "explication": "« Ombre » et « claquait » peuvent contribuer à une atmosphère inquiétante ; cette interprétation reste liée au passage.",
+        "experienceId": "experience.francais.analyse-texte-defi-dans-l-ombre-envahissait-la-ruelle-un-volet-claquait-qu-3d914e2b",
+        "legacyEventId": "defi-1"
       },
       {
         "type": "qcm",
         "titre": "Préparer une réponse",
         "question": "Quelle démarche aide le plus à préparer une réponse d'analyse ?",
-        "choix": ["Donner une impression sans relire.", "Relever un indice puis expliquer son effet.", "Raconter toute sa propre journée."],
+        "choix": [
+          "Donner une impression sans relire.",
+          "Relever un indice puis expliquer son effet.",
+          "Raconter toute sa propre journée."
+        ],
         "bonne": 1,
-        "explication": "Une réponse d'analyse s'appuie sur des éléments précis du texte et explique ce qu'ils suggèrent."
+        "explication": "Une réponse d'analyse s'appuie sur des éléments précis du texte et explique ce qu'ils suggèrent.",
+        "experienceId": "experience.francais.analyse-texte-defi-quelle-demarche-aide-le-plus-a-preparer-une-reponse-d-a-5fe9fb7c",
+        "legacyEventId": "defi-2"
       }
     ],
-    "conclusion": "Une interprétation convaincante distingue ce que le texte dit, ce qu'il suggère et les indices qui permettent de le comprendre."
+    "conclusion": "Une interprétation convaincante distingue ce que le texte dit, ce qu'il suggère et les indices qui permettent de le comprendre.",
+    "experienceId": "experience.francais.analyse-texte-mission"
   }
 }

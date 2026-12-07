@@ -1,0 +1,65 @@
+{
+  "id": "experience.jeux.echecs-lecon-mat-dame",
+  "type": "guided-activity",
+  "version": 1,
+  "status": "review",
+  "label": "Mater avec la dame",
+  "description": "Lire puis appliquer la leçon : mater avec la dame.",
+  "objective": "Lire puis appliquer la leçon : mater avec la dame.",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-dame:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-mat-dame:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.echecs-lecon-mat-dame-explication",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-dame-1",
+      "version": 1
+    },
+    {
+      "id": "experience.jeux.echecs-exercice-mat-dame-2",
+      "version": 1
+    }
+  ]
+}

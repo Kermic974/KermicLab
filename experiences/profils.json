@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "profiles": [
+    {
+      "id": "circle-lesson",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
+      "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
+      "status": "supported"
+    },
+    {
+      "id": "circle-placement",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
+      "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
+      "status": "supported"
+    },
+    {
+      "id": "circle-value-quiz",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-v1.mjs",
+      "sha256": "8f2f9ae9994a5f1015bd71ad465fc737611de4b85e61f47df7f22b9ac5ca7a9d",
+      "status": "supported"
+    },
+    {
+      "id": "catalogue-circle-placement",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-cercle-catalogue-v1.mjs",
+      "sha256": "f81500c8fd41ba6b2b76a21b62cb0c7eb16098087ad88e8e2f8b5534f4a9c2e3",
+      "status": "supported"
+    },
+    {
+      "id": "chess-sequence",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-echecs-v1.mjs",
+      "sha256": "46a423785c2f12b6d022a1eb86792f16c2436d8d2f9c0e61c0232d85eb273077",
+      "status": "supported"
+    },
+    {
+      "id": "chess-mate-puzzle",
+      "version": 1,
+      "implementation": "scripts/lib/experiences-profils-echecs-mat-v1.mjs",
+      "sha256": "e51ee1128ba011e9bfb89b602a1e17a0e49a721b44188a76cea57b47b67c99d8",
+      "status": "supported"
+    }
+  ]
+}

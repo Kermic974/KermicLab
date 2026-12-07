@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kermiclab.online/s6/source-closures.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "closures"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "closures": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/closure" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,79}(?![\\s\\S])" },
+    "version": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+    "sha": { "type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])" },
+    "path": {
+      "type": "string",
+      "pattern": "^(?:src|catalogue|Sample/lab)/[A-Za-z0-9._/-]+\\.(?:m?js|html)(?![\\s\\S])",
+      "not": { "pattern": "(^|/)\\.{1,2}(/|$)|//" }
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "version": { "$ref": "#/$defs/version" } }
+    },
+    "document": {
+      "type": "object", "additionalProperties": false, "required": ["path", "anchor"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^docs/[A-Za-z0-9._/-]+\\.md(?![\\s\\S])", "not": { "pattern": "(^|/)\\.{1,2}(/|$)|//" } },
+        "anchor": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9._:-]*(?![\\s\\S])" }
+      }
+    },
+    "adoption": {
+      "type": "object", "additionalProperties": false, "required": ["status", "source"],
+      "properties": {
+        "status": { "enum": ["proposed", "adopted"] }, "source": { "$ref": "#/$defs/document" },
+        "revision": { "type": "string", "pattern": "^[a-f0-9]{40}(?![\\s\\S])" }
+      },
+      "allOf": [{ "if": { "properties": { "status": { "const": "adopted" } } }, "then": { "required": ["revision"] }, "else": { "not": { "required": ["revision"] } } }]
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["path", "format", "sha256LF", "imports"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" }, "format": { "enum": ["module-data", "html"] },
+        "sha256LF": { "$ref": "#/$defs/sha" },
+        "imports": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "$ref": "#/$defs/path" } }
+      }
+    },
+    "closure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "sourceRevision", "kind", "roots", "sources", "adoption", "lifecycle"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "version": { "$ref": "#/$defs/version" },
+        "lifecycle": { "enum": ["current", "archived"] },
+        "sourceRevision": { "type": "string", "pattern": "^[a-f0-9]{40}(?![\\s\\S])" },
+        "kind": { "enum": ["es-modules", "standalone-html"] },
+        "roots": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "$ref": "#/$defs/path" } },
+        "sources": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "$ref": "#/$defs/source" } },
+        "adoption": { "$ref": "#/$defs/adoption" }
+      }
+    }
+  }
+}

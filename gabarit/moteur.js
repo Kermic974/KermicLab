@@ -5,6 +5,8 @@
   const META = JSON.parse(document.getElementById("kermiclab-meta").textContent);
   const C = JSON.parse(document.getElementById("kermiclab-contenu").textContent);
   const CONFIG = { connexionActive: false, stockage: "local" };
+  // La migration persiste l'ancien identifiant : réordonner une unité ne déplace pas ses étoiles/événements.
+  const idExercice = (ex, prefixe, i) => ex.legacyEventId ?? `${prefixe}-${i + 1}`;
 
   /* ---------- Stockage abstrait : local (actif) / distant (stub) ---------- */
   const Stockage = {
@@ -94,8 +96,8 @@
   const signaler = typeof Evenements === "undefined" ? () => {} : Evenements.emettre;
   signaler("demarre");
   const idsExercices = new Set([
-    ...(C.application?.exercices ?? []).map((_, i) => `app-${i + 1}`),
-    ...(C.situation?.etapes ?? []).map((_, i) => `defi-${i + 1}`)
+    ...(C.application?.exercices ?? []).map((ex, i) => idExercice(ex, "app", i)),
+    ...(C.situation?.etapes ?? []).map((ex, i) => idExercice(ex, "defi", i))
   ]);
   function majEtoiles() {
     compteur.textContent = `★ ${etoiles.size} / ${totalExercices}`;
@@ -278,7 +280,7 @@
       if (a.intro) panneau.append(paragraphe(a.intro, "intro"));
       if (a.figure) panneau.append(FIGURES[a.figure.type](a.figure));
       panneau.append(h("h2", null, "Entraîne-toi"));
-      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, `app-${i + 1}`, i + 1)));
+      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, idExercice(ex, "app", i), i + 1)));
     } });
 
   /* ---------- Onglet mise en situation : une histoire, des étapes qui se débloquent ---------- */
@@ -290,7 +292,7 @@
       const progression = h("progress", { max: sit.etapes.length, value: 0, "aria-label": "Étapes réussies" });
       const fin = h("div", { classe: "bravo", hidden: true, role: "status" }, h("strong", null, "Mission accomplie !"), paragraphe(sit.conclusion));
       panneau.append(progression);
-      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, `defi-${i + 1}`, i + 1, () => debloquer(i + 1)));
+      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, idExercice(ex, "defi", i), i + 1, () => debloquer(i + 1)));
       function debloquer(suivante) {
         const reussies = cartes.filter((c) => c.classList.contains("deja")).length;
         progression.value = reussies;

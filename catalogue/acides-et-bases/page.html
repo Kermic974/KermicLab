@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-pg93Ed/fysp7CZ6q9lAUTo5Y3fOYQ/nGZ2fUTfgvAK8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-wEExqnhBTWHHA3gdPKNLAPjIm1hp3RYZ5s0wa5JX8nk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Acides, bases et pH – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -20,7 +20,7 @@
     "mise-en-situation",
     "self-test"
   ],
-  "gabarit": "1.2.0"
+  "gabarit": "1.2.1"
 }
 </script>
 <script type="application/json" id="kermiclab-contenu">
@@ -38,7 +38,8 @@
       "paragraphes": [
         "Le jus de citron et le vinaigre sont **acides** ; l'eau pure est **neutre** ; l'eau savonneuse et l'eau de Javel sont **basiques**.",
         "Pour mesurer cela, on utilise une échelle allant de 0 à 14 : le **pH**."
-      ]
+      ],
+      "experienceId": "experience.physique-chimie.acides-et-bases-niveau-intuition-acide-neutre-ou-basique-82aae6cd"
     },
     {
       "titre": "L'échelle de pH",
@@ -47,7 +48,8 @@
         "**pH \u003c 7 : solution acide ; pH = 7 : neutre ; pH > 7 : basique.** Plus le pH est loin de 7, plus la solution est acide (ou basique).",
         "Exemples : jus de citron ≈ 2, vinaigre ≈ 3, eau pure = 7, eau savonneuse ≈ 10. On le mesure avec du papier pH ou un pH-mètre."
       ],
-      "aRetenir": "Les solutions très acides ou très basiques sont corrosives : gants et lunettes de protection obligatoires."
+      "aRetenir": "Les solutions très acides ou très basiques sont corrosives : gants et lunettes de protection obligatoires.",
+      "experienceId": "experience.physique-chimie.acides-et-bases-niveau-l-echelle-de-ph-c67e6c42"
     },
     {
       "titre": "Ions H⁺ et HO⁻",
@@ -55,7 +57,8 @@
       "paragraphes": [
         "Une solution **acide** contient plus d'ions hydrogène **H⁺** que d'ions hydroxyde **HO⁻** ; une solution **basique**, plus de HO⁻ que de H⁺ ; une solution neutre, autant des deux.",
         "**Diluer** un acide avec de l'eau rapproche son pH de 7 : le pH **augmente** (sans jamais dépasser 7)."
-      ]
+      ],
+      "experienceId": "experience.physique-chimie.acides-et-bases-niveau-ions-h-et-ho-0963d68d"
     },
     {
       "titre": "pH et concentration",
@@ -63,7 +66,8 @@
       "paragraphes": [
         "Au lycée, on note les ions H⁺ sous la forme H₃O⁺. Le pH est lié à leur concentration : **pH = −log[H₃O⁺]**, soit **[H₃O⁺] = 10⁻ᵖᴴ** mol/L.",
         "Un pH de 3 correspond à [H₃O⁺] = 10⁻³ = 0,001 mol/L. Diluer 10 fois un acide fort augmente son pH de 1."
-      ]
+      ],
+      "experienceId": "experience.physique-chimie.acides-et-bases-niveau-ph-et-concentration-f324f6bf"
     },
     {
       "titre": "Plus loin : couples acide-base et pKa",
@@ -71,7 +75,8 @@
       "paragraphes": [
         "Selon Brønsted, un **acide** est une espèce capable de **céder un proton** H⁺ et une **base** une espèce capable d'en **capter** un. Ils forment un **couple** AH/A⁻.",
         "Chaque couple a un **pKa**. On a **pH = pKa + log([A⁻]/[AH])** : si pH \u003c pKa, la forme acide AH prédomine ; si pH > pKa, la forme basique A⁻ prédomine."
-      ]
+      ],
+      "experienceId": "experience.physique-chimie.acides-et-bases-niveau-plus-loin-couples-acide-base-et-pka-9b09a884"
     }
   ],
   "application": {
@@ -87,7 +92,9 @@
           "basique"
         ],
         "bonne": 0,
-        "explication": "pH \u003c 7 : la solution est acide."
+        "explication": "pH \u003c 7 : la solution est acide.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974",
+        "legacyEventId": "app-1"
       },
       {
         "type": "qcm",
@@ -99,7 +106,9 @@
           "basique"
         ],
         "bonne": 2,
-        "explication": "pH > 7 : la solution est basique."
+        "explication": "pH > 7 : la solution est basique.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-12-elle-est-bc79dfa0",
+        "legacyEventId": "app-2"
       },
       {
         "type": "qcm",
@@ -111,7 +120,9 @@
           "dépasse 7"
         ],
         "bonne": 1,
-        "explication": "La dilution rapproche le pH de 7 : il augmente, mais reste inférieur à 7."
+        "explication": "La dilution rapproche le pH de 7 : il augmente, mais reste inférieur à 7.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+        "legacyEventId": "app-3"
       },
       {
         "type": "nombre",
@@ -121,7 +132,9 @@
         "indices": [
           "[H₃O⁺] = 10⁻ᵖᴴ."
         ],
-        "solution": "[H₃O⁺] = 10⁻⁴ mol/L, donc n = 4."
+        "solution": "[H₃O⁺] = 10⁻⁴ mol/L, donc n = 4.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-4-h3o-10-n-mol-l-combien-vaut-n-7d26852b",
+        "legacyEventId": "app-4"
       },
       {
         "type": "nombre",
@@ -131,7 +144,9 @@
         "indices": [
           "0,01 = 10⁻²."
         ],
-        "solution": "pH = −log(10⁻²) = 2."
+        "solution": "pH = −log(10⁻²) = 2.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-app-h3o-0-01-mol-l-quel-est-le-ph-9bce992f",
+        "legacyEventId": "app-5"
       },
       {
         "type": "nombre",
@@ -141,9 +156,12 @@
         "indices": [
           "Diluer 10 fois divise [H₃O⁺] par 10."
         ],
-        "solution": "[H₃O⁺] passe de 10⁻² à 10⁻³ mol/L : pH = 3."
+        "solution": "[H₃O⁺] passe de 10⁻² à 10⁻³ mol/L : pH = 3.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-app-un-acide-fort-a-un-ph-de-2-on-le-dilue-10-fois-quel-est-c9169209",
+        "legacyEventId": "app-6"
       }
-    ]
+    ],
+    "experienceId": "experience.physique-chimie.acides-et-bases-application"
   },
   "situation": {
     "titre": "Le détartrage",
@@ -162,7 +180,9 @@
           "basique"
         ],
         "bonne": 0,
-        "explication": "pH ≈ 3 \u003c 7 : il est acide."
+        "explication": "pH ≈ 3 \u003c 7 : il est acide.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-defi-le-vinaigre-blanc-est-9c092e01",
+        "legacyEventId": "defi-1"
       },
       {
         "type": "qcm",
@@ -174,7 +194,9 @@
           "Le chauffer pour qu'il agisse plus vite"
         ],
         "bonne": 0,
-        "explication": "Les acides concentrés sont corrosifs pour la peau et les yeux."
+        "explication": "Les acides concentrés sont corrosifs pour la peau et les yeux.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-defi-quelles-precautions-prendre-pour-manipuler-un-detartran-54f2671c",
+        "legacyEventId": "defi-2"
       },
       {
         "type": "nombre",
@@ -185,10 +207,13 @@
         "indices": [
           "[H₃O⁺] = 10⁻³ mol/L."
         ],
-        "solution": "10⁻³ = 0,001 mol/L."
+        "solution": "10⁻³ = 0,001 mol/L.",
+        "experienceId": "experience.physique-chimie.acides-et-bases-defi-quelle-est-la-concentration-en-ions-h3o-du-vinaigre-ph-b7e8916c",
+        "legacyEventId": "defi-3"
       }
     ],
-    "conclusion": "Bouilloire propre ! Acides et bases sont partout : cuisine, piscines (pH surveillé), sols agricoles, et même notre estomac (pH ≈ 2)."
+    "conclusion": "Bouilloire propre ! Acides et bases sont partout : cuisine, piscines (pH surveillé), sols agricoles, et même notre estomac (pH ≈ 2).",
+    "experienceId": "experience.physique-chimie.acides-et-bases-mission"
   }
 }
 </script>
@@ -465,6 +490,8 @@ const Evenements = (() => {
   const META = JSON.parse(document.getElementById("kermiclab-meta").textContent);
   const C = JSON.parse(document.getElementById("kermiclab-contenu").textContent);
   const CONFIG = { connexionActive: false, stockage: "local" };
+  // La migration persiste l'ancien identifiant : réordonner une unité ne déplace pas ses étoiles/événements.
+  const idExercice = (ex, prefixe, i) => ex.legacyEventId ?? `${prefixe}-${i + 1}`;
 
   /* ---------- Stockage abstrait : local (actif) / distant (stub) ---------- */
   const Stockage = {
@@ -554,8 +581,8 @@ const Evenements = (() => {
   const signaler = typeof Evenements === "undefined" ? () => {} : Evenements.emettre;
   signaler("demarre");
   const idsExercices = new Set([
-    ...(C.application?.exercices ?? []).map((_, i) => `app-${i + 1}`),
-    ...(C.situation?.etapes ?? []).map((_, i) => `defi-${i + 1}`)
+    ...(C.application?.exercices ?? []).map((ex, i) => idExercice(ex, "app", i)),
+    ...(C.situation?.etapes ?? []).map((ex, i) => idExercice(ex, "defi", i))
   ]);
   function majEtoiles() {
     compteur.textContent = `★ ${etoiles.size} / ${totalExercices}`;
@@ -738,7 +765,7 @@ const Evenements = (() => {
       if (a.intro) panneau.append(paragraphe(a.intro, "intro"));
       if (a.figure) panneau.append(FIGURES[a.figure.type](a.figure));
       panneau.append(h("h2", null, "Entraîne-toi"));
-      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, `app-${i + 1}`, i + 1)));
+      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, idExercice(ex, "app", i), i + 1)));
     } });
 
   /* ---------- Onglet mise en situation : une histoire, des étapes qui se débloquent ---------- */
@@ -750,7 +777,7 @@ const Evenements = (() => {
       const progression = h("progress", { max: sit.etapes.length, value: 0, "aria-label": "Étapes réussies" });
       const fin = h("div", { classe: "bravo", hidden: true, role: "status" }, h("strong", null, "Mission accomplie !"), paragraphe(sit.conclusion));
       panneau.append(progression);
-      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, `defi-${i + 1}`, i + 1, () => debloquer(i + 1)));
+      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, idExercice(ex, "defi", i), i + 1, () => debloquer(i + 1)));
       function debloquer(suivante) {
         const reussies = cartes.filter((c) => c.classList.contains("deja")).length;
         progression.value = reussies;

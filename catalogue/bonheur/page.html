@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-pg93Ed/fysp7CZ6q9lAUTo5Y3fOYQ/nGZ2fUTfgvAK8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-ZLJvfDeagUrBJ7FHhQn/64LvPgQVZRDNgblJn6X2Y1w=' 'sha256-wEExqnhBTWHHA3gdPKNLAPjIm1hp3RYZ5s0wa5JX8nk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Le bonheur – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -20,7 +20,7 @@
     "mise-en-situation",
     "self-test"
   ],
-  "gabarit": "1.2.0"
+  "gabarit": "1.2.1"
 }
 </script>
 <script type="application/json" id="kermiclab-contenu">
@@ -473,6 +473,8 @@ const Evenements = (() => {
   const META = JSON.parse(document.getElementById("kermiclab-meta").textContent);
   const C = JSON.parse(document.getElementById("kermiclab-contenu").textContent);
   const CONFIG = { connexionActive: false, stockage: "local" };
+  // La migration persiste l'ancien identifiant : réordonner une unité ne déplace pas ses étoiles/événements.
+  const idExercice = (ex, prefixe, i) => ex.legacyEventId ?? `${prefixe}-${i + 1}`;
 
   /* ---------- Stockage abstrait : local (actif) / distant (stub) ---------- */
   const Stockage = {
@@ -562,8 +564,8 @@ const Evenements = (() => {
   const signaler = typeof Evenements === "undefined" ? () => {} : Evenements.emettre;
   signaler("demarre");
   const idsExercices = new Set([
-    ...(C.application?.exercices ?? []).map((_, i) => `app-${i + 1}`),
-    ...(C.situation?.etapes ?? []).map((_, i) => `defi-${i + 1}`)
+    ...(C.application?.exercices ?? []).map((ex, i) => idExercice(ex, "app", i)),
+    ...(C.situation?.etapes ?? []).map((ex, i) => idExercice(ex, "defi", i))
   ]);
   function majEtoiles() {
     compteur.textContent = `★ ${etoiles.size} / ${totalExercices}`;
@@ -746,7 +748,7 @@ const Evenements = (() => {
       if (a.intro) panneau.append(paragraphe(a.intro, "intro"));
       if (a.figure) panneau.append(FIGURES[a.figure.type](a.figure));
       panneau.append(h("h2", null, "Entraîne-toi"));
-      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, `app-${i + 1}`, i + 1)));
+      a.exercices.forEach((ex, i) => panneau.append(carteExercice(ex, idExercice(ex, "app", i), i + 1)));
     } });
 
   /* ---------- Onglet mise en situation : une histoire, des étapes qui se débloquent ---------- */
@@ -758,7 +760,7 @@ const Evenements = (() => {
       const progression = h("progress", { max: sit.etapes.length, value: 0, "aria-label": "Étapes réussies" });
       const fin = h("div", { classe: "bravo", hidden: true, role: "status" }, h("strong", null, "Mission accomplie !"), paragraphe(sit.conclusion));
       panneau.append(progression);
-      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, `defi-${i + 1}`, i + 1, () => debloquer(i + 1)));
+      const cartes = sit.etapes.map((ex, i) => carteExercice(ex, idExercice(ex, "defi", i), i + 1, () => debloquer(i + 1)));
       function debloquer(suivante) {
         const reussies = cartes.filter((c) => c.classList.contains("deja")).length;
         progression.value = reussies;

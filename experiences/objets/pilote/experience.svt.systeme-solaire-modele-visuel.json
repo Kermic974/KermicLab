@@ -1,0 +1,98 @@
+{
+  "id": "experience.svt.systeme-solaire-modele-visuel",
+  "type": "visualization",
+  "version": 2,
+  "status": "review",
+  "label": "Modèle visuel accéléré du système solaire",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Relier les corps et leurs mouvements à une représentation explicitement simplifiée du système solaire.",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm",
+    "microskill.svt.nommer-les-planetes-du-systeme-solaire",
+    "microskill.svt.expliquer-l-alternance-du-jour-et-de-la-nuit",
+    "microskill.svt.expliquer-les-saisons-par-l-inclinaison-de-la-terre"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "motion",
+      "webgl"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "script:interface-solaire:function:image",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-sun",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-mercury",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-venus",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-earth",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-moon",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-mars",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-jupiter",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-saturn",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-uranus",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-corps-neptune",
+      "format": "html"
+    }
+  ]
+}

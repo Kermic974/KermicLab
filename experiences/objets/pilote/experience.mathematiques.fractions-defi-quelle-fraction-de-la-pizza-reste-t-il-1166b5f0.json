@@ -1,0 +1,71 @@
+{
+  "id": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "additionner des fractions — défi",
+  "description": "Unité préparée de la fiche Les fractions, référencée sans copie du contenu.",
+  "objective": "additionner des fractions",
+  "targets": [
+    "notion.mathematiques.fractions",
+    "microskill.mathematiques.additionner-des-fractions"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "fractions"
+      }
+    ],
+    "migration": {
+      "slug": "fractions",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/fractions/fiche.md",
+        "catalogue/fractions/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/fractions/contenu.json",
+      "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/fractions/contenu.json",
+        "anchor": "experience.mathematiques.fractions-defi-quelle-fraction-de-la-pizza-reste-t-il-1166b5f0:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "evaluation.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+  "type": "evaluation",
+  "version": 1,
+  "status": "draft",
+  "label": "Prévoir le nombre de cellules obtenues après des mitoses successives — entraînement",
+  "experience": {
+    "id": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+    "version": 1
+  },
+  "submissionPolicy": {
+    "allowPartial": false,
+    "maxSubmissions": 99
+  },
+  "criteria": [
+    {
+      "id": "reponse",
+      "unit": {
+        "id": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8",
+        "version": 1
+      },
+      "method": {
+        "id": "catalogue-number",
+        "version": 1,
+        "mode": "deterministic"
+      },
+      "observationKinds": [
+        "answer",
+        "help"
+      ],
+      "bindings": [
+        {
+          "target": {
+            "id": "microskill.svt.prevoir-le-nombre-de-cellules-obtenues-apres-des-mitoses-successives",
+            "version": 2
+          },
+          "relation": "direct"
+        }
+      ],
+      "contextTargets": [
+        {
+          "id": "notion.svt.adn-et-division-cellulaire",
+          "version": 2
+        }
+      ],
+      "feedback": {
+        "source": {
+          "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+          "anchor": "experience.svt.adn-et-division-cellulaire-app-a-partir-d-une-cellule-combien-de-cellules-obtient-on-a-d6cce9c8:solution",
+          "format": "catalogue-json"
+        },
+        "required": false
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "path": "docs/evaluation/gabarit-pilote-s7.md",
+      "anchor": "sources-des-criteres-candidats"
+    },
+    {
+      "path": "docs/experiences/pilote-s6.md",
+      "anchor": "adn-et-division-cellulaire"
+    }
+  ]
+}

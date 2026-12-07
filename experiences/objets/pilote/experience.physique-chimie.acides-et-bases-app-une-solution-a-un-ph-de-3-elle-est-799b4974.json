@@ -1,0 +1,64 @@
+{
+  "id": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Classer une solution sur l’échelle de pH — entraînement",
+  "description": "Unité préparée de la fiche Acides, bases et pH, référencée sans copie du contenu.",
+  "objective": "Classer une solution sur l’échelle de pH",
+  "targets": [
+    "notion.physique-chimie.acides-et-bases",
+    "microskill.physique-chimie.classer-une-solution-sur-l-echelle-de-ph"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "acides-et-bases"
+      }
+    ],
+    "migration": {
+      "slug": "acides-et-bases",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/acides-et-bases/fiche.md",
+        "catalogue/acides-et-bases/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-app-une-solution-a-un-ph-de-3-elle-est-799b4974:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

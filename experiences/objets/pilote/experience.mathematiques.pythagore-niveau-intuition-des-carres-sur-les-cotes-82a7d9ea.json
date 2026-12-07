@@ -1,0 +1,43 @@
+{
+  "id": "experience.mathematiques.pythagore-niveau-intuition-des-carres-sur-les-cotes-82a7d9ea",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Intuition : des carrés sur les côtés",
+  "description": "Unité préparée de la fiche Le théorème de Pythagore, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « Le théorème de Pythagore ».",
+  "targets": [
+    "notion.mathematiques.pythagore"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "pythagore"
+      }
+    ],
+    "migration": {
+      "slug": "pythagore",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/pythagore/fiche.md",
+        "catalogue/pythagore/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/pythagore/contenu.json",
+      "anchor": "experience.mathematiques.pythagore-niveau-intuition-des-carres-sur-les-cotes-82a7d9ea:paragraphes",
+      "format": "catalogue-json"
+    }
+  ]
+}

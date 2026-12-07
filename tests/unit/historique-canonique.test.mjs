@@ -62,6 +62,25 @@ test("le cache des blobs ne masque pas un doublon d’identité historique", asy
   await assert.rejects(lireHistorique(cwd, "experiences/objets"), /dupliqué/);
 });
 
+test("les historiques S6 et S7 conservent les changements UI préparés même restaurés", async t => {
+  const { cwd, git, commit } = await depot(t);
+  for (const chemin of ["experiences/objets", "evaluations/objets", "src/ui"]) await mkdir(join(cwd, chemin), { recursive: true });
+  await writeFile(join(cwd, "experiences/objets/a.json"), JSON.stringify({ id: "experience.maths.cercle", version: 1 }));
+  await writeFile(join(cwd, "evaluations/objets/a.json"), JSON.stringify({ id: "evaluation.maths.cercle", version: 1 }));
+  const source = join(cwd, "src/ui/play.js");
+  await writeFile(source, "function controle() { return true; }"); commit();
+  const revisions = [git("rev-parse", "HEAD")];
+  await writeFile(source, "function controle() { return false; }"); commit(); revisions.push(git("rev-parse", "HEAD"));
+  await writeFile(source, "function controle() { return true; }"); commit(); revisions.push(git("rev-parse", "HEAD"));
+  await writeFile(join(cwd, "experiences/fermetures-sources.json"), '{"formatVersion":1,"closures":[]}'); commit(); revisions.push(git("rev-parse", "HEAD"));
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  for (const chemin of ["experiences/objets", "evaluations/objets"]) {
+    const etats = await lireHistorique(cwd, chemin);
+    assert.deepEqual(etats.map(e => e.revision), revisions);
+    assert.ok(etats.every(e => e.size === 1));
+  }
+});
+
 test("les lecteurs figés conservent les sources UTF-8 et refusent les chemins hors périmètre", async t => {
   const { cwd, git, commit } = await depot(t);
   await mkdir(join(cwd, "catalogue/test"), { recursive: true });

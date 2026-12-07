@@ -1,0 +1,63 @@
+{
+  "status": "audit",
+  "sourceRevision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+  "source": "catalogue/echecs/page.html#parcours-echecs",
+  "sha256LF": "0c6e59806c7cc7bb90ef78edf7e992543f3d3003d94a3b5048115c759b152843",
+  "forms": [
+    {
+      "type": "coup",
+      "fields": [
+        "consigne",
+        "etapes",
+        "explication",
+        "fen",
+        "indice",
+        "type"
+      ],
+      "count": 17,
+      "stepFields": [
+        "accepte",
+        "but",
+        "reponse"
+      ]
+    },
+    {
+      "type": "qcm",
+      "fields": [
+        "bonne",
+        "choix",
+        "explication",
+        "question",
+        "type"
+      ],
+      "count": 16,
+      "stepFields": []
+    },
+    {
+      "type": "coup",
+      "fields": [
+        "consigne",
+        "etapes",
+        "explication",
+        "fen",
+        "indice",
+        "pieges",
+        "type"
+      ],
+      "count": 4,
+      "stepFields": [
+        "accepte"
+      ]
+    }
+  ],
+  "legacyStorageKeys": {
+    "count": 37,
+    "unique": 37,
+    "pattern": "<lecon.id>/<index-zero>",
+    "examples": [
+      "mat-tour/0",
+      "mat-tour/1",
+      "promotion/0"
+    ]
+  }
+}

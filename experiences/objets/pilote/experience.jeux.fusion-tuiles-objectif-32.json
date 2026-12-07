@@ -1,0 +1,66 @@
+{
+  "id": "experience.jeux.fusion-tuiles-objectif-32",
+  "type": "mission",
+  "version": 1,
+  "status": "review",
+  "label": "Atteindre la tuile 32",
+  "description": "Définition préparée du jeu 2048 existant ; aucune sauvegarde individuelle lue ni maîtrise déduite.",
+  "objective": "Atteindre une tuile de valeur au moins 32 dans le rang préparé Débutant.",
+  "targets": [
+    "notion.jeux.fusion-de-tuiles"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "jeu-2048"
+      }
+    ],
+    "migration": {
+      "slug": "2048",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/2048/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "jeu-2048-grade-debutant",
+      "format": "html"
+    },
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "jeu-2048-controle-application:rendu",
+      "format": "html"
+    }
+  ],
+  "sourceClosure": {
+    "id": "game-2048-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "components": [
+    {
+      "id": "experience.jeux.fusion-tuiles-deplacements",
+      "version": 1
+    }
+  ],
+  "successCriteria": [
+    {
+      "path": "catalogue/2048/page.html",
+      "anchor": "jeu-2048-controle-application:rendu",
+      "format": "html"
+    }
+  ]
+}

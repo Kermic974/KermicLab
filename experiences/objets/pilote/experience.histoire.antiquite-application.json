@@ -1,0 +1,68 @@
+{
+  "id": "experience.histoire.antiquite-application",
+  "type": "quiz",
+  "version": 1,
+  "status": "review",
+  "label": "Entraînement — L'Antiquité : Grèce et Rome",
+  "description": "Unité préparée de la fiche L'Antiquité : Grèce et Rome, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'Antiquité : Grèce et Rome ».",
+  "targets": [
+    "microskill.histoire.comparer-la-citoyennete-athenienne-et-la-citoyennete-romaine",
+    "microskill.histoire.expliquer-le-passage-de-la-republique-a-l-empire",
+    "microskill.histoire.situer-les-reperes-chronologiques-de-la-grece-et-de-rome",
+    "notion.histoire.antiquite"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "antiquite"
+      }
+    ],
+    "migration": {
+      "slug": "antiquite",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/antiquite/fiche.md",
+        "catalogue/antiquite/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/antiquite/contenu.json",
+      "anchor": "experience.histoire.antiquite-application:intro",
+      "format": "catalogue-json"
+    }
+  ],
+  "components": [
+    {
+      "id": "experience.histoire.antiquite-app-quel-repere-correspond-au-debut-du-pouvoir-imperial-d-a-cb31f79a",
+      "version": 1
+    },
+    {
+      "id": "experience.histoire.antiquite-app-quel-dirigeant-est-associe-a-la-democratie-athenienne-d-af7f0dfb",
+      "version": 1
+    },
+    {
+      "id": "experience.histoire.antiquite-app-qui-peut-voter-a-l-assemblee-dans-l-athenes-classique-d385fc9a",
+      "version": 1
+    },
+    {
+      "id": "experience.histoire.antiquite-app-quel-effet-des-conquetes-contribue-aux-crises-de-la-rep-6145125e",
+      "version": 1
+    },
+    {
+      "id": "experience.histoire.antiquite-app-que-signifie-le-repere-476-fd23a23b",
+      "version": 1
+    }
+  ]
+}

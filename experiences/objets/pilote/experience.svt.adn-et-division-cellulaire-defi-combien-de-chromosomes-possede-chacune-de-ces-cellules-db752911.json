@@ -1,0 +1,70 @@
+{
+  "id": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "L'ADN, sa réplication et la mitose — défi",
+  "description": "Unité préparée de la fiche L'ADN, sa réplication et la mitose, référencée sans copie du contenu.",
+  "objective": "Travailler la notion « L'ADN, sa réplication et la mitose ».",
+  "targets": [
+    "notion.svt.adn-et-division-cellulaire"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "adn-et-division-cellulaire"
+      }
+    ],
+    "migration": {
+      "slug": "adn-et-division-cellulaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/adn-et-division-cellulaire/fiche.md",
+        "catalogue/adn-et-division-cellulaire/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "number",
+    "prompt": {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+      "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911",
+      "format": "catalogue-json"
+    },
+    "hints": [
+      {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911:indices",
+        "format": "catalogue-json"
+      }
+    ],
+    "feedback": [
+      {
+        "path": "catalogue/adn-et-division-cellulaire/contenu.json",
+        "anchor": "experience.svt.adn-et-division-cellulaire-defi-combien-de-chromosomes-possede-chacune-de-ces-cellules-db752911:solution",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

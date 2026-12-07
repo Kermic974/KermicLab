@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -36,19 +36,24 @@ test("le versioning UX refuse une version invalide, identique ou antérieure san
 
 test("le suivi UX versionne uniquement les vues affectées et conserve les instantanés précédents", async () => {
   const temporaire = await mkdtemp(path.join(tmpdir(), "trigolab-ux-test-"));
+  const sourcesFixture = ["docs/ux", "scripts", "web", "catalogue", "gabarit", "src"];
   const lancer = (...args) => execFileSync(process.execPath, ["scripts/ux-suivi.mjs", ...args],
     { cwd: temporaire, stdio: "pipe" });
   const registre = async () => JSON.parse(await readFile(path.join(temporaire, "docs/ux/suivi.json"), "utf8"));
   const committer = () => {
-    execFileSync("git", ["add", "."], { cwd: temporaire, stdio: "pipe" });
+    execFileSync("git", ["add", "--", ...sourcesFixture], { cwd: temporaire, stdio: "pipe" });
     execFileSync("git", ["-c", "user.name=UX fixture", "-c", "user.email=ux@example.invalid",
       "commit", "-qm", "Fixture UX\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"],
     { cwd: temporaire, stdio: "pipe" });
   };
   try {
-    for (const nom of ["docs/ux", "scripts", "web", "catalogue", "gabarit", "src"]) {
+    for (const nom of sourcesFixture) {
       await cp(path.join(racine, nom), path.join(temporaire, nom), { recursive: true });
     }
+    // Les scripts copiés résolvent leurs imports ES depuis le dépôt temporaire.
+    // Réutiliser les dépendances installées sans les ajouter à son historique Git.
+    await symlink(path.join(racine, "node_modules"), path.join(temporaire, "node_modules"),
+      process.platform === "win32" ? "junction" : "dir");
     execFileSync("git", ["init", "-q"], { cwd: temporaire, stdio: "pipe" });
     committer();
     const versionInitiale = (await registre()).version;
@@ -196,13 +201,17 @@ test("les squelettes UX restent autonomes, navigables hors ligne et lisibles sur
     const jeux = catalogue.index.maquettes.filter((n) => n.sujet.startsWith("jeux/"));
     assert.deepEqual((await page.locator("[data-jeu]").evaluateAll((e) => e.map((n) => n.dataset.jeu))).sort(),
       jeux.map((n) => n.id).sort(), "chaque jeu possède son squelette");
+    const pageJeu = await contexte.newPage();
     for (const jeu of jeux) {
       const bloc = page.locator(`[data-jeu="${jeu.id}"]`);
-      const onglets = [...catalogue.pages[jeu.id].fr.matchAll(/enregistrerOnglet\(\{\s*id:\s*"([^"]+)"[^}]*?titre:\s*"([^"]+)"/g)]
-        .filter((m) => m[1] !== "self-test");
+      await pageJeu.goto(new URL(`catalogue/${jeu.id}/page.html`, pathToFileURL(racine)).href);
+      const onglets = await pageJeu.getByRole("tab").evaluateAll((boutons) => boutons.map((bouton) => ({
+        id: bouton.id.replace(/^onglet-/, ""), titre: bouton.textContent.trim()
+      })));
+      assert.ok(onglets.length > 0, `${jeu.id} : des onglets sont rendus`);
       assert.deepEqual(await bloc.locator("[data-onglet]").evaluateAll((e) => e.map((n) => n.dataset.onglet)),
-        onglets.map((m) => m[1]), `${jeu.id} : tous les onglets actifs, dans l'ordre du registre rendu`);
-      for (const [, id, titre] of onglets) {
+        onglets.map(({ id }) => id), `${jeu.id} : tous les onglets actifs, dans l'ordre du registre rendu`);
+      for (const { id, titre } of onglets) {
         assert.ok((await bloc.locator(`[data-onglet="${id}"] h3`).textContent()).startsWith(titre),
           `${jeu.id}/${id} : titre réel de l'onglet`);
       }

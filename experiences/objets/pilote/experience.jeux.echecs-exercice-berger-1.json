@@ -1,0 +1,93 @@
+{
+  "id": "experience.jeux.echecs-exercice-berger-1",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Se défendre du coup du berger — exercice 1",
+  "description": "Les Blancs menacent Dxf7#. Tu joues les Noirs : protège-toi !",
+  "objective": "Les Blancs menacent Dxf7#. Tu joues les Noirs : protège-toi !",
+  "targets": [
+    "notion.jeux.echec-mat-et-pat"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-berger-1"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "task": {
+    "format": "action",
+    "prepared": {
+      "id": "chess-sequence",
+      "version": 1,
+      "sourceClosure": {
+        "id": "chess-runtime",
+        "version": 2
+      }
+    },
+    "prompt": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-berger-1:consigne"
+    },
+    "expected": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-berger-1:etapes"
+    },
+    "parameters": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-exercice-berger-1"
+    },
+    "actions": {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "script:interface-echecs:function:adaptateurCoup"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-exercice-berger-1:explication"
+      }
+    ],
+    "hints": [
+      {
+        "path": "catalogue/echecs/page.html",
+        "format": "html",
+        "anchor": "echecs-exercice-berger-1:indice"
+      }
+    ]
+  }
+}

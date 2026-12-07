@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 
-export const VERSION_GABARIT = "1.2.0";
+export const VERSION_GABARIT = "1.2.1";
 const racine = fileURLToPath(new URL("../..", import.meta.url));
 // Une figure = un fichier gabarit/figures/<type>.js (code inséré dans le moteur des seules pages qui l'utilisent)
 // et, si ses paramètres ont des contraintes, scripts/lib/figures/<type>.mjs qui exporte valider(conf, ou, outils).
@@ -53,6 +53,8 @@ export function compterIndices(contenu) {
 
 export function validerExercice(ex, ou) {
   exiger(ex && typeof ex === "object", `${ou} : exercice invalide`);
+  exiger(ex.legacyEventId === undefined || (typeof ex.legacyEventId === "string" && /^[a-z0-9][a-z0-9-]{0,39}(?![\s\S])/.test(ex.legacyEventId)),
+    `${ou} : « legacyEventId » incompatible avec les événements v1`);
   exiger(TYPES_EXERCICE.includes(ex.type), `${ou} : type « ${ex.type} » inconnu (attendu : ${TYPES_EXERCICE.join(", ")})`);
   exiger(texteNonVide(ex.question), `${ou} : « question » manquante`);
   if (ex.type === "qcm") {
@@ -125,6 +127,9 @@ export function validerContenu(c, ou = "contenu.json") {
   exiger(s && texteNonVide(s.titre) && Array.isArray(s.histoire) && s.histoire.length >= 1 && texteNonVide(s.conclusion), `${ou} : « situation » (titre, histoire, conclusion) requise`);
   exiger(Array.isArray(s.etapes) && s.etapes.length >= 2, `${ou} : « situation.etapes » (au moins 2)`);
   s.etapes.forEach((ex, i) => validerExercice(ex, `${ou} situation.etapes[${i}]`));
+  const ids = [...c.application.exercices.map((ex, i) => ex.legacyEventId ?? `app-${i + 1}`),
+    ...s.etapes.map((ex, i) => ex.legacyEventId ?? `defi-${i + 1}`)];
+  exiger(new Set(ids).size === ids.length, `${ou} : identifiants d'exercices dupliqués (legacyEventId ou repli historique)`);
   // Les mots qui déclencheraient le contrôle « appel réseau / eval » de check-pages n'ont rien à faire dans un contenu.
   exiger(!/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|eval)\s*\(|new Function\s*\(/.test(JSON.stringify(c)), `${ou} : contenu interdit (appel de fonction)`);
   return c;

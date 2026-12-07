@@ -4,6 +4,8 @@
 // - application du cercle : `VERSION` de src/ui/main.js, archivée dans versions/vX.Y/standalone.html.
 // Ce module vérifie ce qui peut l'être automatiquement ; il est appelé par `npm run lint`.
 import { execFileSync } from "node:child_process";
+import { seulementAjoutsAncresJSON } from "./lib/ancres-json.mjs";
+import { seulementAjoutsAncresJS } from "./lib/experiences-conservation.mjs";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
@@ -67,10 +69,13 @@ export function verifierEvolutions({ modifies, lire }) {
     const ecart = comparer(apres, avant);
     if (ecart < 0) erreurs.push(`catalogue/${id}/fiche.md : version ${apres} inférieure à ${avant} (base)`);
     else if (ecart === 0 && modifies.includes(`catalogue/${id}/contenu.json`) && lire("base", `catalogue/${id}/contenu.json`) !== null) {
-      erreurs.push(`catalogue/${id} : contenu.json modifié sans nouvelle version dans fiche.md (${apres})`);
+      const chemin = `catalogue/${id}/contenu.json`;
+      if (!seulementAjoutsAncresJSON(lire("base", chemin), lire("tete", chemin)))
+        erreurs.push(`catalogue/${id} : contenu.json modifié sans nouvelle version dans fiche.md (${apres})`);
     }
   }
-  if (modifies.some((f) => f.startsWith("src/") && !f.startsWith("src/dev.html"))) {
+  if (modifies.some((f) => f.startsWith("src/") && !f.startsWith("src/dev.html") &&
+      !(/^src\/pedagogy\/[a-z0-9-]+\.js$/.test(f) && seulementAjoutsAncresJS(lire("base", f), lire("tete", f))))) {
     const avant = versionCercle(lire("base", "src/ui/main.js")), apres = versionCercle(lire("tete", "src/ui/main.js"));
     if (avant && apres && SEMVER.test(avant) && SEMVER.test(apres) && comparer(apres, avant) <= 0) {
       erreurs.push(`src/ modifié sans nouvelle VERSION du cercle dans src/ui/main.js (${apres})`);

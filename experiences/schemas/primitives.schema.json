@@ -54,7 +54,7 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "^(?:catalogue|Sample/lab|src/pedagogy|docs)/[A-Za-z0-9._/-]+(?![\\s\\S])",
+          "pattern": "^(?:catalogue|Sample/lab|src|docs)/[A-Za-z0-9._/-]+(?![\\s\\S])",
           "not": {
             "pattern": "(^|/)\\.{1,2}(/|$)|//"
           }
@@ -127,7 +127,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "pattern": "^(?:src/pedagogy|catalogue/[a-z0-9-]+)/[A-Za-z0-9._/-]+\\.m?js(?![\\s\\S])"
+                "pattern": "^src/[A-Za-z0-9._/-]+\\.m?js(?![\\s\\S])"
               }
             }
           }
@@ -197,7 +197,7 @@
               "uniqueItems": true,
               "items": {
                 "type": "string",
-                "pattern": "^(?:catalogue|Sample/lab|src/pedagogy|docs)/[A-Za-z0-9._/-]+(?![\\s\\S])",
+                "pattern": "^(?:catalogue|Sample/lab|src|docs)/[A-Za-z0-9._/-]+(?![\\s\\S])",
                 "not": {
                   "pattern": "(^|/)\\.{1,2}(/|$)|//"
                 }
@@ -413,6 +413,9 @@
         },
         "parameters": {
           "$ref": "primitives.schema.json#/$defs/source"
+        },
+        "prepared": {
+          "$ref": "primitives.schema.json#/$defs/prepared"
         }
       },
       "allOf": [
@@ -434,22 +437,94 @@
           },
           "else": {
             "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "actions"
-                  ]
-                },
-                {
-                  "required": [
-                    "parameters"
+              "required": [
+                "actions"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "prepared"
+            ]
+          },
+          "then": {
+            "required": [
+              "parameters"
+            ]
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "qcm",
+                    "number"
                   ]
                 }
+              },
+              "required": [
+                "format"
               ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "parameters"
+                ]
+              }
             }
           }
         }
       ]
+    },
+    "closureReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])",
+          "maxLength": 80
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      }
+    },
+    "prepared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "sourceClosure"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "circle-lesson",
+            "circle-placement",
+            "circle-value-quiz",
+            "chess-sequence",
+            "catalogue-circle-placement",
+            "chess-mate-puzzle"
+          ]
+        },
+        "version": {
+          "const": 1
+        },
+        "sourceClosure": {
+          "$ref": "primitives.schema.json#/$defs/closureReference"
+        }
+      }
     }
   }
 }

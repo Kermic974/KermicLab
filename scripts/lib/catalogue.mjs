@@ -158,6 +158,12 @@ export function appliquerCsp(html, { styles = false } = {}) {
   return page;
 }
 
+export function preparerHtmlMaquette(html, { id, version }) {
+  return appliquerCsp(preparerPageServie(html, { page: id, version }), {
+    styles: !/style-src[^;]*'unsafe-inline'/.test(html)
+  });
+}
+
 async function existe(p) { try { await stat(p); return true; } catch { return false; } }
 
 const racineDepot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -237,10 +243,7 @@ export async function chargerCatalogue(dossiers) {
         sources.push({ fichier, aJour: source === html, html });
         const meta = lireMetaHtml(html);
         if (meta.id !== fiche.id || meta.version !== fiche.version) throw new Error(`${fichier}: id/version différents de la fiche`);
-        const servie = preparerPageServie(html, { page: fiche.id, version: fiche.version });
-        pages[fiche.id][langue] = appliquerCsp(servie, {
-          styles: !/style-src[^;]*'unsafe-inline'/.test(html)
-        });
+        pages[fiche.id][langue] = preparerHtmlMaquette(html, fiche);
       }
       maquettes.push({
         id: fiche.id, titre: fiche.titre, sujet: fiche.sujet, version: fiche.version, langues,

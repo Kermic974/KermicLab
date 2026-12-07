@@ -1,0 +1,64 @@
+{
+  "id": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+  "type": "exercise",
+  "version": 1,
+  "status": "review",
+  "label": "Interpréter l’effet d’une dilution sur le pH d’une solution — entraînement",
+  "description": "Unité préparée de la fiche Acides, bases et pH, référencée sans copie du contenu.",
+  "objective": "Interpréter l’effet d’une dilution sur le pH d’une solution",
+  "targets": [
+    "notion.physique-chimie.acides-et-bases",
+    "microskill.physique-chimie.interpreter-l-effet-d-une-dilution-sur-le-ph"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "acides-et-bases"
+      }
+    ],
+    "migration": {
+      "slug": "acides-et-bases",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/acides-et-bases/fiche.md",
+        "catalogue/acides-et-bases/contenu.json"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+      "format": "catalogue-json"
+    }
+  ],
+  "task": {
+    "format": "qcm",
+    "prompt": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+      "format": "catalogue-json"
+    },
+    "expected": {
+      "path": "catalogue/acides-et-bases/contenu.json",
+      "anchor": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e",
+      "format": "catalogue-json"
+    },
+    "feedback": [
+      {
+        "path": "catalogue/acides-et-bases/contenu.json",
+        "anchor": "experience.physique-chimie.acides-et-bases-app-on-ajoute-beaucoup-d-eau-a-un-vinaigre-son-ph-5397092e:explication",
+        "format": "catalogue-json"
+      }
+    ]
+  }
+}

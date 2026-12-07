@@ -19,7 +19,11 @@ const ProgressionJeux = (() => {
   const estJour = (v) => typeof v === "string" && JOUR.test(v);
   const entier = (v, max = 1e9) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0);
   const copie = (e) => JSON.parse(JSON.stringify(e));
-  const exoId = (lecon, k) => `${lecon.id}/${k}`;
+  const exoId = (lecon, k) => {
+    const id = lecon.exercices?.[k]?.legacyStorageId;
+    if (id !== undefined && (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*\/(?:0|[1-9][0-9]{0,3})(?![\s\S])/.test(id))) throw new Error("identité locale d'exercice invalide");
+    return id ?? `${lecon.id}/${k}`;
+  };
   const etoiles = ({ erreurs, indices }) => { const p = erreurs + 2 * indices; return p === 0 ? 3 : p <= 2 ? 2 : 1; };
   /* ---------- Boîtes de Leitner, partagées par les jeux et par les exercices des notions (issue #187) ---------- */
   /** Carte suivante : première réussite → boîte 1 ; réussite parfaite → boîte suivante ; sinon retour en boîte 1. */
@@ -42,7 +46,11 @@ const ProgressionJeux = (() => {
     const lecons = new Map(), exercices = new Map();
     parcours.grades.forEach((grade, gi) => grade.lecons.forEach((lecon) => {
       lecons.set(lecon.id, { lecon, grade, gi });
-      lecon.exercices.forEach((exo, k) => exercices.set(exoId(lecon, k), { exo, lecon, grade, gi }));
+      lecon.exercices.forEach((exo, k) => {
+        const id = exoId(lecon, k);
+        if (exercices.has(id)) throw new Error(`identité locale d'exercice dupliquée : ${id}`);
+        exercices.set(id, { exo, lecon, grade, gi });
+      });
     }));
     const EMBLEMES = Object.freeze(parcours.grades.map((g) => g.embleme));
     const NIVEAUX_PARTIE = parcours.parties?.niveaux ?? {};

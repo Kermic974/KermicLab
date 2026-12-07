@@ -1,0 +1,51 @@
+{
+  "id": "experience.jeux.echecs-lecon-plan-explication",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Faire un plan",
+  "description": "Quand il n'y a rien à prendre ni à attaquer, on cherche un plan : améliorer sa plus mauvaise pièce, attaquer un point faible, avancer là où on est plus fort.",
+  "objective": "Quand il n'y a rien à prendre ni à attaquer, on cherche un plan : améliorer sa plus mauvaise pièce, attaquer un point faible, avancer là où on est plus fort.",
+  "targets": [
+    "notion.jeux.tactiques-echecs"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "echecs-parcours"
+      }
+    ],
+    "migration": {
+      "slug": "echecs",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "catalogue/echecs/page.html"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-plan:texte"
+    },
+    {
+      "path": "catalogue/echecs/page.html",
+      "format": "html",
+      "anchor": "echecs-lecon-plan:retenir"
+    }
+  ],
+  "sourceClosure": {
+    "id": "chess-runtime",
+    "version": 2
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual"
+    ],
+    "alternatives": []
+  }
+}

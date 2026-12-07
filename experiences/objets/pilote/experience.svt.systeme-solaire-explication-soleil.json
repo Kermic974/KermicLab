@@ -1,0 +1,47 @@
+{
+  "id": "experience.svt.systeme-solaire-explication-soleil",
+  "type": "explanation",
+  "version": 1,
+  "status": "review",
+  "label": "Explication — Le Soleil, une étoile",
+  "description": "Unité préparée du lab solaire existant, référencée sans copie des contenus ni état individuel.",
+  "objective": "Identifier les repères présentés dans « Le Soleil, une étoile ».",
+  "targets": [
+    "notion.svt.terre-et-systeme-solaire-cm"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "systeme-solaire"
+      }
+    ],
+    "migration": {
+      "slug": "systeme-solaire",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "Sample/lab/systeme-solaire.html",
+        "Sample/lab/systeme-solaire.md"
+      ]
+    }
+  },
+  "accessibility": {
+    "modalities": [
+      "text"
+    ],
+    "alternatives": []
+  },
+  "sources": [
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-texte-soleil-e8e7d7f8",
+      "format": "html"
+    },
+    {
+      "path": "Sample/lab/systeme-solaire.html",
+      "anchor": "solaire-texte-soleil-4a04155b",
+      "format": "html"
+    }
+  ]
+}

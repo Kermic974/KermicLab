@@ -1,0 +1,105 @@
+{
+  "id": "experience.mathematiques.cercle-autonome-lab",
+  "type": "lab",
+  "version": 1,
+  "status": "review",
+  "label": "Cercle trigonométrique interactif",
+  "description": "Préparation du dispositif existant depuis sa fermeture de modules ; DOM, styles, rendu navigateur, adoption et revues restent à qualifier.",
+  "objective": "Explorer, apprendre puis relever les défis du cercle existant.",
+  "targets": [
+    "notion.mathematiques.trigo-cercle"
+  ],
+  "provenance": {
+    "type": "legacy-v0",
+    "references": [
+      {
+        "path": "docs/experiences/pilote-s6.md",
+        "anchor": "cercle-autonome"
+      }
+    ],
+    "migration": {
+      "slug": "trigo-cercle",
+      "revision": "6f121846a91f8629616a7e64f7860d19fcc7442a",
+      "sourcePaths": [
+        "src/core/engine.js",
+        "src/ui/modes.js",
+        "src/ui/options.js"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/core/engine.js",
+      "anchor": "export:compute",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/modes.js",
+      "anchor": "export:setMode",
+      "format": "module-data"
+    },
+    {
+      "path": "src/ui/options.js",
+      "anchor": "export:getOptions",
+      "format": "module-data"
+    }
+  ],
+  "sourceClosure": {
+    "id": "circle-runtime",
+    "version": 1
+  },
+  "accessibility": {
+    "modalities": [
+      "text",
+      "visual",
+      "pointer",
+      "keyboard"
+    ],
+    "alternatives": []
+  },
+  "parameters": {
+    "path": "src/ui/state.js",
+    "anchor": "export:store",
+    "format": "module-data"
+  },
+  "interactions": {
+    "path": "src/ui/input.js",
+    "anchor": "export:bind",
+    "format": "module-data"
+  },
+  "limits": {
+    "path": "src/core/engine.js",
+    "anchor": "export:resolveAngle",
+    "format": "module-data"
+  },
+  "components": [
+    {
+      "id": "experience.mathematiques.cercle-autonome-explorer",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-geometric",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-algebraic",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-methode-tabular",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-apprendre",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-placement",
+      "version": 1
+    },
+    {
+      "id": "experience.mathematiques.cercle-autonome-quiz",
+      "version": 1
+    }
+  ]
+}
