@@ -131,6 +131,13 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `1280e468` | `7582f6e8…` (calculée, non annoncée) | Orientation : reconversion et exploration par persona | `d104fa77` |
 | `9dc9516f` | `8f389db0…` (calculée, non annoncée) | Parcours prospect sans compte, sans paiement | `5d83da43` |
 | `70b8d902` | `c7787096…` (calculée, non annoncée) | Version active au point de contrôle du 6 décembre à 23 h 50 UTC, importée pour que le code concorde avec les données de la préproduction (une quarantaine de versions intermédiaires non annoncées) : essais Stripe en sandbox, foyers et établissements, finances, bancs d'essai vidéo et voix | `eb25665d` |
+| `b04bd7ef` | `cd424203…` (calculée, annoncée par Dot) | Camarades de la 3e B pour l'exposé de SVT | `9af23593` |
+| `4dd66591` | `8bcd087c…` (calculée, annoncée par Dot) | Effectifs des trois cycles ; 3e B à 25 élèves | `49f0b10e` |
+| `3bd7b2bd` | `2c2e1082…` (calculée, annoncée par Dot) | Fils de démonstration de Lia et skill de l'oral | `88f6c2eb` |
+| `ca0f4373` | `3cc38555…` (calculée, annoncée par Dot) | Gestion des professeurs IA en bas de Discuter | `0bfaecb8` |
+| `84580ff0` | `bfb9bd02…` (calculée, annoncée par Dot) | Recherche web Brave de l'exposé et listes par matière | `faa47839` |
+| `6664e9bc` | `462066d1…` (annoncée par Dot, conforme) | Guide des liens externes et témoin opérateur | `45e26722` |
+| `721ecf7c` | `137c48fe…` (calculée, non annoncée) | Version active au point de contrôle du 7 décembre à 5 h 10 UTC : coédition chiffrée, vote avant Lia, budget Brave du scénario de groupe | `0773e474` |
 
 Les tables ajoutées par `b67a3bf3` et `502f9ea8` n'apparaissent dans `d1-structure.sql` qu'au relevé suivant l'import de `2c095c99` : la structure de la D1 n'est relevée qu'au présent.
 

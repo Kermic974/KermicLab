@@ -286,6 +286,18 @@ CREATE TABLE maquette_recette_etablissements_niveaux (
 
 CREATE TABLE maquette_recette_execution (id TEXT PRIMARY KEY,etat TEXT NOT NULL,rapport TEXT NOT NULL,modifie_le TEXT NOT NULL DEFAULT (datetime('now')));
 
+CREATE TABLE maquette_recette_expose_groupe_budget (compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,scenario TEXT NOT NULL CHECK(scenario='svt-pollinisateurs-reunion-3eb-groupe-v2'),jeton TEXT NOT NULL,jour TEXT NOT NULL,PRIMARY KEY(compte_id,scenario));
+
+CREATE TABLE maquette_recette_expose_groupe_recu (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ scenario TEXT NOT NULL,jour TEXT NOT NULL,statut TEXT NOT NULL,appels INTEGER NOT NULL CHECK(appels BETWEEN 0 AND 1),
+ resultats INTEGER NOT NULL CHECK(resultats BETWEEN 0 AND 4),PRIMARY KEY(compte_id,scenario)
+);
+
+CREATE TABLE maquette_recette_expose_sources(matiere TEXT NOT NULL,domaine TEXT NOT NULL,active INTEGER NOT NULL CHECK(active IN (0,1)),modifie_le TEXT NOT NULL DEFAULT (datetime('now')),PRIMARY KEY(matiere,domaine));
+
+CREATE TABLE maquette_recette_expose_web(compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,scenario TEXT NOT NULL CHECK(scenario='svt-pollinisateurs-reunion-3eb'),jeton TEXT NOT NULL,jour TEXT NOT NULL,PRIMARY KEY(compte_id,scenario));
+
 CREATE TABLE maquette_recette_finance_attribution (
   id INTEGER PRIMARY KEY CHECK(id=1),
   rapport TEXT NOT NULL CHECK(json_valid(rapport))
@@ -307,11 +319,144 @@ CREATE TABLE maquette_recette_histoires_foyers (id TEXT PRIMARY KEY,document TEX
 
 CREATE TABLE maquette_recette_histoires_membres (foyer_id TEXT NOT NULL REFERENCES maquette_recette_histoires_foyers(id) ON DELETE CASCADE,compte_id TEXT NOT NULL UNIQUE REFERENCES comptes_locaux(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN ('parent','enfant','solo')),PRIMARY KEY(foyer_id,compte_id));
 
+CREATE TABLE maquette_recette_hum_appareils_v1 (acteur TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, pub TEXT NOT NULL CHECK(length(pub)=87));
+
+CREATE TABLE maquette_recette_hum_appareils_v2 (
+ device TEXT PRIMARY KEY NOT NULL, acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ pub TEXT NOT NULL CHECK(length(pub)=87), label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 48),
+ empreinte TEXT NOT NULL CHECK(length(empreinte)=43), etat TEXT NOT NULL CHECK(etat IN ('attente','fiable','refuse')),
+ origine INTEGER NOT NULL CHECK(origine IN (0,1)), CHECK(origine=0 OR etat='fiable'),
+ UNIQUE(acteur,pub), UNIQUE(acteur,empreinte)
+);
+
+CREATE INDEX maquette_recette_hum_v2_acteur_idx ON maquette_recette_hum_appareils_v2(acteur,etat);
+
+CREATE TABLE maquette_recette_hum_camarades(a TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,b TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,actif INTEGER NOT NULL CHECK(actif IN (0,1)),origine TEXT NOT NULL CHECK(origine='autorisation-fictive-recette'),PRIMARY KEY(a,b),CHECK(a<>b));
+
+CREATE TABLE maquette_recette_hum_conseillers(fil TEXT NOT NULL,epoch INTEGER NOT NULL,conseiller TEXT NOT NULL CHECK(conseiller IN('clara','mehdi')),auteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,cree_a INTEGER NOT NULL,PRIMARY KEY(fil,epoch,conseiller),FOREIGN KEY(fil) REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE);
+
+CREATE TABLE maquette_recette_hum_conseillers_v2(fil TEXT NOT NULL,epoch INTEGER NOT NULL,conseiller TEXT NOT NULL CHECK(conseiller IN('clara','mehdi','lia')),auteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,cree_a INTEGER NOT NULL,PRIMARY KEY(fil,epoch,conseiller),FOREIGN KEY(fil) REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE);
+
+CREATE TABLE maquette_recette_hum_conseillers_votes(fil TEXT NOT NULL,epoch INTEGER NOT NULL,conseiller TEXT NOT NULL,acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,accord INTEGER NOT NULL CHECK(accord IN(0,1)),maj INTEGER NOT NULL,PRIMARY KEY(fil,epoch,conseiller,acteur),FOREIGN KEY(fil,epoch,conseiller) REFERENCES maquette_recette_hum_conseillers(fil,epoch,conseiller) ON DELETE CASCADE);
+
+CREATE TABLE maquette_recette_hum_conseillers_votes_v2(fil TEXT NOT NULL,epoch INTEGER NOT NULL,conseiller TEXT NOT NULL,acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,accord INTEGER NOT NULL CHECK(accord IN(0,1)),maj INTEGER NOT NULL,PRIMARY KEY(fil,epoch,conseiller,acteur),FOREIGN KEY(fil,epoch,conseiller) REFERENCES maquette_recette_hum_conseillers_v2(fil,epoch,conseiller) ON DELETE CASCADE);
+
+CREATE TABLE maquette_recette_hum_defis_v2 (
+ id TEXT PRIMARY KEY NOT NULL, acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ device TEXT NOT NULL, pub TEXT NOT NULL CHECK(length(pub)=87), preuve TEXT NOT NULL CHECK(length(preuve)=43),
+ expire INTEGER NOT NULL
+);
+
+CREATE INDEX maquette_recette_hum_v2_defis_acteur_idx ON maquette_recette_hum_defis_v2(acteur,expire);
+
+CREATE TABLE maquette_recette_hum_enveloppes_v1 (fil TEXT NOT NULL, epoch INTEGER NOT NULL, destinataire TEXT NOT NULL REFERENCES maquette_recette_hum_appareils_v1(acteur) ON DELETE CASCADE, emetteur TEXT NOT NULL REFERENCES maquette_recette_hum_appareils_v1(acteur) ON DELETE CASCADE, iv TEXT NOT NULL CHECK(length(iv)=16), chiffre TEXT NOT NULL CHECK(length(chiffre)=64), PRIMARY KEY(fil,epoch,destinataire), FOREIGN KEY(fil,epoch) REFERENCES maquette_recette_hum_epoch_v1(fil,epoch) ON DELETE CASCADE);
+
+CREATE TABLE maquette_recette_hum_enveloppes_v2 (
+ fil TEXT NOT NULL, epoch INTEGER NOT NULL,
+ destinataire TEXT NOT NULL REFERENCES maquette_recette_hum_appareils_v2(device) ON DELETE CASCADE,
+ emetteur TEXT NOT NULL REFERENCES maquette_recette_hum_appareils_v2(device) ON DELETE CASCADE,
+ iv TEXT NOT NULL CHECK(length(iv)=16), chiffre TEXT NOT NULL CHECK(length(chiffre)=64),
+ PRIMARY KEY(fil,epoch,destinataire),
+ FOREIGN KEY(fil,epoch) REFERENCES maquette_recette_hum_epoch_v2(fil,epoch) ON DELETE CASCADE
+);
+
+CREATE TABLE maquette_recette_hum_epoch_v1 (fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE, epoch INTEGER NOT NULL CHECK(epoch>=1), nonce TEXT NOT NULL CHECK(length(nonce)=36), PRIMARY KEY(fil,epoch));
+
+CREATE TABLE maquette_recette_hum_epoch_v2 (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL CHECK(epoch>=1), nonce TEXT NOT NULL, PRIMARY KEY(fil,epoch)
+);
+
+CREATE TABLE maquette_recette_hum_favoris (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ PRIMARY KEY (acteur,fil)
+);
+
+CREATE TABLE maquette_recette_hum_fils (
+ id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=32), type TEXT NOT NULL CHECK(type IN ('direct','groupe')),
+ owner TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL DEFAULT 1 CHECK(epoch>=1), created INTEGER NOT NULL
+);
+
+CREATE TABLE maquette_recette_hum_membres (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ etat TEXT NOT NULL CHECK(etat IN ('actif','invite')), created INTEGER NOT NULL, PRIMARY KEY(fil,acteur)
+);
+
+CREATE INDEX maquette_recette_hum_membre_lookup ON maquette_recette_hum_membres(acteur,etat,fil);
+
+CREATE TABLE maquette_recette_hum_messages (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ id TEXT NOT NULL CHECK(length(id)=36), acteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL CHECK(epoch>=1), iv TEXT NOT NULL CHECK(length(iv)=16),
+ chiffre TEXT NOT NULL CHECK(length(chiffre) BETWEEN 24 AND 2800), created INTEGER NOT NULL,
+ PRIMARY KEY(fil,id), UNIQUE(fil,epoch,iv)
+);
+
+CREATE INDEX maquette_recette_hum_message_acteur ON maquette_recette_hum_messages(acteur,created);
+
+CREATE INDEX maquette_recette_hum_message_fil ON maquette_recette_hum_messages(fil,epoch,created,id);
+
+CREATE INDEX maquette_recette_hum_message_retenue ON maquette_recette_hum_messages(created);
+
+CREATE TABLE maquette_recette_hum_page_blocs (
+ fil TEXT NOT NULL, epoch INTEGER NOT NULL, page TEXT NOT NULL,
+ bloc TEXT NOT NULL CHECK(bloc IN ('titre','plan','sources','illustrations','oral','suivi')),
+ revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 1000000),
+ auteur TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ iv TEXT NOT NULL CHECK(length(iv)=16),
+ chiffre TEXT NOT NULL CHECK(length(chiffre) BETWEEN 22 AND 2800),
+ maj INTEGER NOT NULL,
+ PRIMARY KEY(fil,epoch,page,bloc),
+ UNIQUE(fil,epoch,iv),
+ FOREIGN KEY(fil,epoch,page) REFERENCES maquette_recette_hum_pages(fil,epoch,id) ON DELETE CASCADE
+);
+
+CREATE TABLE maquette_recette_hum_pages (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL CHECK(epoch>=1), id TEXT NOT NULL CHECK(length(id)=36),
+ created INTEGER NOT NULL,
+ PRIMARY KEY(fil,epoch,id)
+);
+
+CREATE TABLE maquette_recette_hum_ressources (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL CHECK(epoch>=1), notion TEXT NOT NULL CHECK(length(notion) BETWEEN 1 AND 100),
+ created INTEGER NOT NULL, PRIMARY KEY(fil,epoch,notion)
+);
+
+CREATE TABLE maquette_recette_hum_rotation (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL, demande TEXT NOT NULL UNIQUE,
+ PRIMARY KEY(fil,epoch)
+);
+
+CREATE TABLE maquette_recette_hum_titres (fil TEXT PRIMARY KEY NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,titre TEXT NOT NULL CHECK(length(titre) BETWEEN 1 AND 64));
+
 CREATE TABLE maquette_recette_identites_familles (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE, nom_famille TEXT NOT NULL, nom_affiche TEXT NOT NULL, type TEXT NOT NULL CHECK(type IN ('eleve','parent')));
+
+CREATE TABLE maquette_recette_lia_dictee_quota (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ jour TEXT NOT NULL, appels INTEGER NOT NULL CHECK(appels BETWEEN 1 AND 6),PRIMARY KEY(compte_id,jour)
+);
 
 CREATE TABLE maquette_recette_lia_voix (nonce TEXT PRIMARY KEY NOT NULL, expire_a INTEGER NOT NULL);
 
 CREATE INDEX maquette_recette_lia_voix_expire ON maquette_recette_lia_voix (expire_a);
+
+CREATE TABLE maquette_recette_lia_voix_quota (
+ compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ jour TEXT NOT NULL, appels INTEGER NOT NULL CHECK(appels BETWEEN 1 AND 12),PRIMARY KEY(compte_id,jour)
+);
+
+CREATE TABLE maquette_recette_moderateurs (
+ identite_sha256 TEXT PRIMARY KEY NOT NULL CHECK(length(identite_sha256)=64 AND identite_sha256 NOT GLOB '*[^0-9a-f]*'),
+ designation TEXT NOT NULL CHECK(designation IN ('recette-synthetique','moderateur-habilite')),
+ expire_a INTEGER NOT NULL,
+ revoque INTEGER NOT NULL DEFAULT 0 CHECK(revoque IN (0,1))
+);
 
 CREATE TABLE maquette_recette_orientation_personnelle (compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE, document TEXT NOT NULL CHECK(json_valid(document)), origine TEXT NOT NULL CHECK(origine='demo-amorcage'));
 
@@ -321,6 +466,14 @@ CREATE TABLE maquette_recette_positionnements_metiers (
  origine TEXT NOT NULL CHECK(origine='demo-amorcage'),
  document TEXT NOT NULL CHECK(json_valid(document) AND json_array_length(document,'$.axes')=6),
  PRIMARY KEY(compte_id,metier_id)
+);
+
+CREATE TABLE maquette_recette_preferences_lia (
+ compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ voix TEXT NOT NULL CHECK(voix IN('Kore','Sulafat','Vindemiatrix')),
+ palette TEXT NOT NULL CHECK(palette IN('classique','lagon','prune')),
+ images TEXT NOT NULL CHECK(images IN('illustrations','gravure','minimal')),
+ maj INTEGER NOT NULL
 );
 
 CREATE TABLE maquette_recette_privacy_events (
@@ -394,6 +547,38 @@ CREATE TABLE maquette_recette_progression_evenements (
 CREATE INDEX maquette_recette_progression_evenements_index ON maquette_recette_progression_evenements(compte_id,jour,debut_ms);
 
 CREATE TABLE maquette_recette_prospects (requete TEXT PRIMARY KEY,reference TEXT NOT NULL UNIQUE,choix TEXT NOT NULL CHECK(json_valid(choix)),cree_le TEXT NOT NULL);
+
+CREATE TABLE maquette_recette_signalements (
+ id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=36),
+ auteur_id TEXT NOT NULL,
+ fil_id TEXT NOT NULL CHECK(length(fil_id)=32),
+ message_id TEXT NOT NULL CHECK(length(message_id)=36),
+ motif TEXT NOT NULL CHECK(motif IN ('harcelement','menace','discrimination','donnees','autre')),
+ etat TEXT NOT NULL DEFAULT 'a-lire' CHECK(etat IN ('a-lire','en-revue','traite','classe')),
+ revision INTEGER NOT NULL DEFAULT 0 CHECK(revision>=0),
+ cree_a INTEGER NOT NULL,
+ texte_expire_a INTEGER NOT NULL,
+ accord_version TEXT CHECK(accord_version IS NULL OR accord_version='partage-explicite-v1'),
+ accord_a INTEGER,
+ iv TEXT,
+ chiffre TEXT,
+ derniere_action TEXT,
+ CHECK((accord_version IS NULL AND accord_a IS NULL) OR (accord_version IS NOT NULL AND accord_a IS NOT NULL)),
+ CHECK((iv IS NULL AND chiffre IS NULL) OR (iv IS NOT NULL AND chiffre IS NOT NULL AND accord_a IS NOT NULL)),
+ UNIQUE(auteur_id,fil_id,message_id)
+);
+
+CREATE INDEX maquette_recette_signalements_publication ON maquette_recette_signalements(auteur_id,cree_a);
+
+CREATE TABLE maquette_recette_signalements_audit (
+ id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=36),
+ dossier_id TEXT NOT NULL,
+ operateur_sha256 TEXT CHECK(operateur_sha256 IS NULL OR length(operateur_sha256)=64),
+ action TEXT NOT NULL CHECK(action IN ('recu','ouvrir','pris-en-charge','traite','classe')),
+ fait_a INTEGER NOT NULL
+);
+
+CREATE INDEX maquette_recette_signalements_evenements ON maquette_recette_signalements_audit(dossier_id,fait_a);
 
 CREATE TABLE maquette_recette_solo_etablissements (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,etablissement_id TEXT NOT NULL REFERENCES maquette_recette_etablissements(id),type_lien TEXT NOT NULL,etat TEXT NOT NULL CHECK(etat IN ('proposé','à confirmer')));
 
