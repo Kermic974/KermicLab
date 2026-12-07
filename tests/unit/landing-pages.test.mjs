@@ -44,3 +44,27 @@ test("liens et fragments valides ; aucune collecte ni intégration de recette", 
   assert.equal(html["offres.html"].split(checkout).length - 1, 2);
   assert.match(html["offres.html"], /0,50 €[\s\S]*299,90 €/);
 });
+
+test("chaque page publique permet de rejoindre tous les repères sans passer par l’accueil", async () => {
+  const contenu = async (nom) => readFile(join(source, nom + ".html"), "utf8");
+  const pages = ["index", "offres", ...reperes.map((r) => "repere-" + r)];
+  for (const nom of pages) {
+    const page = await contenu(nom);
+    for (const adresse of ["index.html", "index.html#livre", "offres.html", ...reperes.map((r) => "repere-" + r + ".html")]) {
+      assert.ok(page.includes(`href="${adresse}"`), `${nom} : lien manquant vers ${adresse}`);
+    }
+    assert.doesNotMatch(page, /href="confirmation\.html"/);
+  }
+  for (const [i, repere] of reperes.entries()) {
+    const page = await contenu("repere-" + repere);
+    assert.ok(page.includes(`Étape ${i + 1} sur 4`));
+    const offre = { agenda: "parent", discuter: "parent", parcours: "solo-ia", atelier: "gratuit" }[repere];
+    assert.ok(page.includes(`href="offres.html#${offre}"`));
+    const sortie = page.match(/class="story-actions">(.*?)<\/div>/s)?.[1];
+    const suivant = i + 1 < reperes.length ? `repere-${reperes[i+1]}.html` : "offres.html";
+    assert.ok(sortie?.includes(`href="${suivant}"`));
+  }
+  const confirmation = await contenu("confirmation");
+  assert.match(confirmation, /href="index.html#livre"/);
+  assert.match(confirmation, /href="offres.html"/);
+});
