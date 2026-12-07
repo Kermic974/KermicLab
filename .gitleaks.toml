@@ -9,4 +9,7 @@ regexTarget = "match"
 regexes = [
   # Jeton du site Cloudflare Web Analytics (web/index.html) : public par conception, présent dans toute page mesurée.
   '''6cfdbc8f1c9b4998bdfe36686babe04d''',
+  # Clé de persona fictive de la recette (worker/recette/recette.js, comparaison key==="…") : identifiant de compte de
+  # démonstration, pas un secret. La règle generic-api-key la signale à chaque import de la recette.
+  '''parent-foyer-generique-[0-9]+''',
 ]
