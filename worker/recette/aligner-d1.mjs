@@ -22,6 +22,30 @@ const systeme = (t = "") => `${t}name NOT LIKE 'sqlite_%' AND ${t}name NOT LIKE 
 /** Littéral SQL d'une valeur lue dans D1. */
 export const litteral = (v) => v === null || v === undefined ? "NULL" : typeof v === "number" ? (Number.isFinite(v) ? String(v) : "NULL") : "'" + String(v).replaceAll("'", "''") + "'";
 
+/** Découpe un fichier de migration en instructions, sans couper le corps BEGIN … END d'un déclencheur. */
+export function instructions(texte) {
+  const sortie = [];
+  let courant = "", profondeur = 0;
+  for (const morceau of texte.replace(/--[^\n]*/g, "").split(";")) {
+    courant += (courant ? ";" : "") + morceau;
+    profondeur += (morceau.match(/\bBEGIN\b/gi) || []).length - (morceau.match(/\bEND\b/gi) || []).length;
+    if (profondeur <= 0) { if (courant.trim()) sortie.push(courant.trim()); courant = ""; profondeur = 0; }
+  }
+  if (courant.trim()) sortie.push(courant.trim());
+  return sortie;
+}
+
+/** Façon de rejouer une instruction de migration sur la D1 de recette : créations rendues idempotentes, ajout de
+ *  colonne seulement s'il manque, et toute autre instruction (données, suppression) laissée à « migrations apply ». */
+export function rejeu(instr, colonnes) {
+  let m;
+  if ((m = instr.match(/^CREATE\s+(TABLE|(?:UNIQUE\s+)?INDEX|VIEW|TRIGGER)\s+(?:IF\s+NOT\s+EXISTS\s+)?/i)))
+    return { action: "executer", sql: instr.replace(m[0], `CREATE ${m[1].toUpperCase().replace(/\s+/g, " ")} IF NOT EXISTS `), table: /^TABLE$/i.test(m[1]) ? (instr.slice(m[0].length).match(/^"?(\w+)/) || [])[1] : null };
+  if ((m = instr.match(/^ALTER\s+TABLE\s+"?(\w+)"?\s+ADD\s+COLUMN\s+"?(\w+)"?/i)))
+    return colonnes.has(`${m[1]}.${m[2]}`) ? { action: "deja" } : { action: "executer", sql: instr, colonne: `${m[1]}.${m[2]}` };
+  return { action: "ignorer" };
+}
+
 export const TAILLE_LOT = 90000;
 
 /** Instructions qui recréent la cible à partir des objets et des lignes de la source. Avec parametres, une ligne dont
@@ -69,13 +93,17 @@ function clientD1({ jeton, compte, appel = fetch }) {
   };
 }
 
-async function lire(requete, base, { sansLignes = false } = {}) {
+export async function lire(requete, base, { sansLignes = false } = {}) {
   const objets = await requete(base, `SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND ${systeme()} ORDER BY rowid`);
   const lignes = {};
   for (const t of sansLignes ? [] : objets.filter((o) => o.type === "table")) {
     lignes[t.name] = [];
+    // Ordre stable entre les pages : rowid, ou la clé primaire d'une table WITHOUT ROWID.
+    const cle = /WITHOUT\s+ROWID/i.test(t.sql || "")
+      ? (await requete(base, `SELECT name FROM pragma_table_info('${t.name.replaceAll("'", "''")}') WHERE pk > 0 ORDER BY pk`)).map((c) => `"${c.name}"`).join(", ")
+      : "rowid";
     for (let decalage = 0; ; decalage += 500) {
-      const lot = await requete(base, `SELECT * FROM "${t.name}" LIMIT 500 OFFSET ${decalage}`);
+      const lot = await requete(base, `SELECT * FROM "${t.name}" ORDER BY ${cle || "1"} LIMIT 500 OFFSET ${decalage}`);
       lignes[t.name].push(...lot);
       if (lot.length < 500) break;
     }
@@ -125,20 +153,26 @@ export async function aligner({ jeton, compte, appliquer = false, appel } = {}) 
   const dossier = new URL("../migrations/", import.meta.url);
   // Migrations du dépôt seulement (worker/migrations), envoyées à la seule D1 de recette (CIBLE) : la production est refusée.
   const migrations = readdirSync(dossier).filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f)).sort();
-  const colonnes = new Set((await requete(CIBLE.id, `SELECT m.name t, p.name c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND ${systeme("m.")}`)).map((x) => `${x.t}.${x.c}`));
-  const tables = new Set([...colonnes].map((x) => x.split(".")[0]));
+  const lireColonnes = async () => new Set((await requete(CIBLE.id, `SELECT m.name t, p.name c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND ${systeme("m.")}`)).map((x) => `${x.t}.${x.c}`));
+  let colonnes = await lireColonnes();
+  const inscrites = [], nonInscrites = [];
   for (const f of migrations) {
-    for (const instr of readFileSync(new URL(f, dossier), "utf8").replace(/--[^\n]*/g, "").split(";").map((x) => x.trim()).filter(Boolean)) {
-      const ajout = instr.match(/^ALTER TABLE (\w+) ADD COLUMN (\w+)/i);
-      const creation = instr.match(/^CREATE TABLE IF NOT EXISTS (\w+)/i);
-      if ((ajout && tables.has(ajout[1]) && !colonnes.has(`${ajout[1]}.${ajout[2]}`)) || (creation && !tables.has(creation[1]))) await requete(CIBLE.id, instr + ";");
+    let complete = true;
+    for (const instr of instructions(readFileSync(new URL(f, dossier), "utf8"))) {
+      const r = rejeu(instr, colonnes);
+      if (r.action === "ignorer") { complete = false; continue; }
+      if (r.action === "deja") continue;
+      await requete(CIBLE.id, r.sql + ";");
+      if (r.table || r.colonne) colonnes = await lireColonnes();
     }
+    (complete ? inscrites : nonInscrites).push(f);
   }
-  await requete(CIBLE.id, "CREATE TABLE IF NOT EXISTS d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);\n" +
-    `INSERT OR IGNORE INTO d1_migrations(name) VALUES ${migrations.map((f) => `('${f}')`).join(",")};`);
+  // Seules les migrations entièrement rejouées sont inscrites : « migrations apply » reprendra les autres.
+  await requete(CIBLE.id, "CREATE TABLE IF NOT EXISTS d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);" +
+    (inscrites.length ? `\nINSERT OR IGNORE INTO d1_migrations(name) VALUES ${inscrites.map((f) => `('${f}')`).join(",")};` : ""));
   const apres = compter((await lire(requete, CIBLE.id)).lignes);
   const restants = Object.keys(avant.source).filter((t) => !EXCLUES.test(t) && avant.source[t] !== apres[t]);
-  return { ecarts, avant, apres, restants, migrations: migrations.length };
+  return { ecarts, avant, apres, restants, migrations: inscrites.length, migrationsNonInscrites: nonInscrites };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -152,6 +186,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0);
   }
   const r = await aligner({ jeton, compte, appliquer: process.argv.includes("--appliquer") });
-  console.log(JSON.stringify({ ecarts: r.ecarts.map((t) => `${t} : préproduction ${r.avant.source[t] ?? "absente"}, recette ${r.avant.cible[t] ?? "absente"}`), restants: r.restants, migrations: r.migrations }, null, 1));
+  console.log(JSON.stringify({ ecarts: r.ecarts.map((t) => `${t} : préproduction ${r.avant.source[t] ?? "absente"}, recette ${r.avant.cible[t] ?? "absente"}`), restants: r.restants, migrations: r.migrations, migrationsNonInscrites: r.migrationsNonInscrites }, null, 1));
   if (r.restants?.length) process.exitCode = 1;
 }
