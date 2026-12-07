@@ -213,6 +213,14 @@ CREATE TABLE maquette_recette_agenda_prive (
 
 CREATE TABLE maquette_recette_ai_bench (id TEXT PRIMARY KEY,etat TEXT NOT NULL CHECK(etat IN ('en-cours','ok','echec')),cree INTEGER NOT NULL,rapport TEXT CHECK(rapport IS NULL OR json_valid(rapport)),media TEXT CHECK(media IS NULL OR json_valid(media)));
 
+CREATE TABLE maquette_recette_cahiers_appels (id TEXT PRIMARY KEY, acteur TEXT NOT NULL, jour TEXT NOT NULL, encours INTEGER NOT NULL CHECK(encours IN(0,1)), cree INTEGER NOT NULL DEFAULT (unixepoch()));
+
+CREATE INDEX maquette_recette_cahiers_acteur ON maquette_recette_cahiers_appels (acteur,jour,encours);
+
+CREATE TABLE maquette_recette_cahiers_exemples (kind TEXT PRIMARY KEY CHECK(kind IN('brouillon','notes','vacances','exercices')), etat TEXT NOT NULL CHECK(etat IN('en-cours','ok','echec')), document TEXT CHECK(document IS NULL OR json_valid(document)), raison TEXT);
+
+CREATE TABLE maquette_recette_cahiers_exemples_v2 (kind TEXT PRIMARY KEY CHECK(kind IN('vacances','exercices')), etat TEXT NOT NULL CHECK(etat IN('en-cours','ok','echec')), document TEXT CHECK(document IS NULL OR json_valid(document)), raison TEXT);
+
 CREATE TABLE maquette_recette_carnet_traces (
  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
  metier_id TEXT NOT NULL,
@@ -548,6 +556,8 @@ CREATE INDEX maquette_recette_progression_evenements_index ON maquette_recette_p
 
 CREATE TABLE maquette_recette_prospects (requete TEXT PRIMARY KEY,reference TEXT NOT NULL UNIQUE,choix TEXT NOT NULL CHECK(json_valid(choix)),cree_le TEXT NOT NULL);
 
+CREATE TABLE maquette_recette_rapprochement_stripe(compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id),stripe_ref TEXT NOT NULL UNIQUE,fin INTEGER NOT NULL);
+
 CREATE TABLE maquette_recette_signalements (
  id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=36),
  auteur_id TEXT NOT NULL,
@@ -583,6 +593,22 @@ CREATE INDEX maquette_recette_signalements_evenements ON maquette_recette_signal
 CREATE TABLE maquette_recette_solo_etablissements (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id) ON DELETE CASCADE,etablissement_id TEXT NOT NULL REFERENCES maquette_recette_etablissements(id),type_lien TEXT NOT NULL,etat TEXT NOT NULL CHECK(etat IN ('proposé','à confirmer')));
 
 CREATE TABLE maquette_recette_souscriptions_foyer (enfant_id TEXT PRIMARY KEY, parent_a TEXT NOT NULL, parent_b TEXT NOT NULL, jour_souscription TEXT NOT NULL, jour_fin_essai TEXT NOT NULL, formule TEXT NOT NULL, source TEXT NOT NULL CHECK(source='stripe-sandbox'), CHECK(parent_a<>parent_b));
+
+CREATE TABLE maquette_recette_svt_parent_demandes (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL,enfant TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,cree INTEGER NOT NULL,PRIMARY KEY(fil,epoch,enfant)
+);
+
+CREATE TABLE maquette_recette_svt_parent_votes (
+ fil TEXT NOT NULL,epoch INTEGER NOT NULL,enfant TEXT NOT NULL,parent TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+ accord INTEGER NOT NULL CHECK(accord IN(0,1)),maj INTEGER NOT NULL,PRIMARY KEY(fil,epoch,enfant,parent),
+ FOREIGN KEY(fil,epoch,enfant) REFERENCES maquette_recette_svt_parent_demandes(fil,epoch,enfant) ON DELETE CASCADE
+);
+
+CREATE TABLE maquette_recette_svt_prof_option (
+ fil TEXT NOT NULL REFERENCES maquette_recette_hum_fils(id) ON DELETE CASCADE,
+ epoch INTEGER NOT NULL,prof TEXT NOT NULL REFERENCES comptes_locaux(id),actif INTEGER NOT NULL CHECK(actif IN(0,1)),maj INTEGER NOT NULL,PRIMARY KEY(fil,epoch)
+);
 
 CREATE TABLE maquette_recette_transitions_stripe (compte_id TEXT PRIMARY KEY REFERENCES comptes_locaux(id), ref TEXT UNIQUE NOT NULL,etat TEXT NOT NULL CHECK(etat IN ('en-cours','essai','annule')),avant TEXT CHECK(avant IS NULL OR json_valid(avant)),revision INTEGER NOT NULL,stripe_ref TEXT UNIQUE,fin INTEGER,annule INTEGER,CHECK(etat='en-cours' OR (stripe_ref IS NOT NULL AND fin IS NOT NULL)),CHECK(etat<>'annule' OR annule IS NOT NULL));
 

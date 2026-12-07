@@ -65,7 +65,7 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 
 - La production (`kermiclab-kpi`) a 56 tables et est à la migration **0018**.
 - La recette de Dot (`kermiclab-lia-recette`) a les 55 autres tables de production à l'identique, **mais il lui manque 0017 et 0018**, et elle n'a pas de table `d1_migrations` (écart signalé sur #507). La préproduction Claude a été réalignée.
-- Au relevé qui suit l'import de `721ecf7c` (7 décembre, 5 h 10 UTC), la D1 de préproduction compte **99 tables `maquette_*`**, 23 index et 2 vues ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql), régénéré à chaque import). Ce relevé inclut des tables de versions déployées ensuite et pas encore annoncées. Ce sont les besoins de données de la refonte. Aucune n'existe en production.
+- Au relevé qui suit l'import de `fa738e25` (7 décembre, 10 h 15 UTC), la D1 de préproduction compte **106 tables `maquette_*`**, 24 index et 2 vues ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql), régénéré à chaque import). Ce relevé inclut des tables de versions déployées ensuite et pas encore annoncées. Ce sont les besoins de données de la refonte. Aucune n'existe en production.
 
 ## 3. Classement des structures de recette
 
@@ -100,6 +100,9 @@ Comparaison de structure faite le 2026-12-06, sans lecture de données de produc
 | `signalements`, `signalements_audit`, `moderateurs` (préfixe `maquette_recette_`) | Signalement d'un message (harcèlement, menace, discrimination, données, autre), suivi et journal ; modérateurs désignés par l'empreinte de leur identité | **À arbitrer avec le lot C** : qui lit un message signalé quand les échanges sont chiffrés, et comment le journal est conservé |
 | `expose_web`, `expose_sources`, `expose_groupe_budget`, `expose_groupe_recu` (préfixe `maquette_recette_`) | Recherche web de l'exposé de SVT par Brave Search : jeton par compte et scénario, sources retenues, budget du scénario de groupe | **Ne pas migrer avant l'ADR 0051** (recherche web, statut proposé) |
 | `lia_dictee_quota`, `lia_voix_quota`, `preferences_lia` (préfixe `maquette_recette_`) | Quotas de dictée et de voix de Lia, préférences de Lia par compte | **À classer avec Dot** : quotas à rapprocher de la décision sur les quotas (migration 0019) |
+| `svt_parent_demandes`, `svt_parent_votes`, `svt_prof_option` (préfixe `maquette_recette_`, versions `05de68d2` et suivantes) | Activation de Lia dans un fil de groupe de l'exposé : demande par élève, vote d'accord de chaque parent (oui ou non), option du professeur | **À classer avec le consentement IA** (lot B et décision sur l'accord parental) : même règle qu'un accord par activité |
+| `cahiers_appels`, `cahiers_exemples`, `cahiers_exemples_v2` (préfixe `maquette_recette_`) | Mes cahiers : compteur d'appels de génération par compte et par jour, cahiers d'exemple par type (sans compte associé) | **À rapprocher de l'ADR 0022** (Mes cahiers) : le compteur relève des quotas, les exemples sont du contenu |
+| `rapprochement_stripe` (préfixe `maquette_recette_`) | Rapprochement des abonnements de démonstration avec la sandbox Stripe | **Ne pas migrer** : outil de recette |
 
 ## 4. Plan des migrations de production
 

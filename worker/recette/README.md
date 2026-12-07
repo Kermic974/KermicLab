@@ -138,6 +138,8 @@ Chaque version de la préproduction est importée par un commit distinct, dans l
 | `84580ff0` | `bfb9bd02…` (calculée, annoncée par Dot) | Recherche web Brave de l'exposé et listes par matière | `faa47839` |
 | `6664e9bc` | `462066d1…` (annoncée par Dot, conforme) | Guide des liens externes et témoin opérateur | `45e26722` |
 | `721ecf7c` | `137c48fe…` (calculée, non annoncée) | Version active au point de contrôle du 7 décembre à 5 h 10 UTC : coédition chiffrée, vote avant Lia, budget Brave du scénario de groupe | `0773e474` |
+| `05de68d2` | `ec1c5335…` (annoncée par Dot, conforme) | Correction du suivi coparental (PC15), messagerie des binômes Liang et Marin, campagne cinq foyers | `043426bb` |
+| `fa738e25` | `8c72daa9…` (calculée, non annoncée) | Version active au point de contrôle du 7 décembre à 10 h 15 UTC : cahiers guidés de Mon Bureau, reprise après limite de passerelle, foyer Andriamanga | `faf5ad5c` |
 
 Les tables ajoutées par `b67a3bf3` et `502f9ea8` n'apparaissent dans `d1-structure.sql` qu'au relevé suivant l'import de `2c095c99` : la structure de la D1 n'est relevée qu'au présent.
 
