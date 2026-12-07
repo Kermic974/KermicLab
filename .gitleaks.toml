@@ -15,4 +15,7 @@ regexes = [
   # Identifiant du scénario d'exposé de la recette (worker/recette/ressources/maquette-parcours/discussions-module.js,
   # firstExposeKey="…") : nom de scénario fictif, pas un secret.
   '''svt-pollinisateurs-reunion-3eb''',
+  # Clé d'idempotence fixe du service Stripe de la recette (worker/recette/stripe/service.mjs, en-tête idempotency-key) :
+  # étiquette de requête de rapprochement, pas un secret.
+  '''kl-reconciliation-[0-9]{8}-[a-z-]+-v[0-9]+''',
 ]
