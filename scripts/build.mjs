@@ -11,6 +11,7 @@ import { collectionTrophees } from "./lib/trophees.mjs";
 import { ajouterBoiteIdees } from "./lib/idees.mjs";
 import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
 import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
+import { publierLandingPages } from "./lib/landing-pages.mjs";
 
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
@@ -298,6 +299,8 @@ for (const lab of labos) {
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
+// Les aperçus marketing restent hors du sitemap et du déploiement standard.
+await publierLandingPages(racine, `${racine}dist`, process.env.KERMICLAB_PUBLISH_LANDING_PAGES === "1");
 
 console.log(`Catalogue : ${catalogue.index.maquettes.map((m) => `${m.id}@${m.version}`).join(", ")}`);
 const referentiel = indicateurReferentiel(catalogue.index.maquettes);
