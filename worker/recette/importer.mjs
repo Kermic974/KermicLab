@@ -10,8 +10,8 @@
 //                                      les images et polices sont rangées telles quelles (binaire: true dans le manifeste)
 // L'hôte de la préproduction et l'adresse du propriétaire sont remplacés par des marqueurs, réinjectés par construire.mjs.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
@@ -56,8 +56,13 @@ export function decouper(module) {
   return { application: module.slice(0, a), colle: module.slice(finCarte, p), recette: module.slice(p), ressources };
 }
 
+/** Chemin servi acceptable : segments simples, ni « .. », ni « . », ni caractère de contrôle ou antislash. */
+const CHEMIN_SERVI = /^\/(?:[A-Za-z0-9._~-]+\/)*[A-Za-z0-9._~-]*$/;
+
 /** Chemin de rangement d'une ressource : un chemin servi sans extension devient <chemin>/index.html. */
 export function rangement(chemin) {
+  if (typeof chemin !== "string" || !CHEMIN_SERVI.test(chemin) || chemin.split("/").some((s) => s === "." || s === ".."))
+    throw new Error(`Chemin de ressource refusé : ${JSON.stringify(String(chemin).slice(0, 120))}`);
   const nom = chemin.split("/").pop();
   return "ressources/" + chemin.replace(/^\//, "") + (/\.[a-z0-9]{1,6}$/i.test(nom) ? "" : "/index.html");
 }
@@ -65,7 +70,7 @@ export function rangement(chemin) {
 function indexerDist() {
   const index = new Map();
   const dist = join(RACINE, "dist");
-  const parcourir = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) parcourir(p); else { const h = sha256(readFileSync(p)); if (!index.has(h)) index.set(h, relative(RACINE, p)); } } };
+  const parcourir = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) parcourir(p); else if (e.isFile()) { const h = sha256(readFileSync(p)); if (!index.has(h)) index.set(h, relative(RACINE, p)); } } };
   try { parcourir(dist); } catch { throw new Error("Lancer d'abord npm run build : dist/ sert à reconnaître les ressources issues du dépôt."); }
   return index;
 }
@@ -82,7 +87,11 @@ export function importer(module, { version, empreinte }) {
 
   rmSync(join(ICI, "ressources"), { recursive: true, force: true });
   mkdirSync(join(ICI, "generated"), { recursive: true });
-  const ecrire = (fichier, contenu) => { mkdirSync(dirname(join(ICI, fichier)), { recursive: true }); writeFileSync(join(ICI, fichier), contenu); return { fichier, sha256: sha256(contenu) }; };
+  const ecrire = (fichier, contenu) => {
+    const cible = resolve(ICI, fichier);
+    if (!cible.startsWith(resolve(ICI) + sep)) throw new Error(`Écriture hors de worker/recette refusée : ${fichier}`);
+    mkdirSync(dirname(cible), { recursive: true }); writeFileSync(cible, contenu); return { fichier, sha256: sha256(contenu) };
+  };
   const manifeste = {
     source: { version, empreinte: empreinteModule, commitBase: (parties.colle.match(/commit:"([0-9a-f]{40})"/) || [])[1] || null, importeLe: new Date().toISOString().slice(0, 10) },
     marqueurs: { hote: MARQUEUR_HOTE, proprietaire: MARQUEUR_PROPRIETAIRE },

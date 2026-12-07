@@ -80,3 +80,10 @@ test("la construction réinjecte l'hôte et le propriétaire et reste équivalen
   assert.equal(r.empreinte, sha256(Buffer.from(r.module, "utf8")));
   assert.throws(() => construire({ ...options, proprietaire: "" }), /PROPRIETAIRE_RECETTE/);
 });
+
+test("un chemin de ressource ne peut pas sortir de worker/recette à l'import", () => {
+  assert.equal(rangement("/maquette-parcours/agenda"), "ressources/maquette-parcours/agenda/index.html");
+  assert.equal(rangement("/maquette-parcours/bureau-cahiers.js"), "ressources/maquette-parcours/bureau-cahiers.js");
+  for (const piege of ["/../.github/workflows/x.yml", "/maquette/../../package.json", "/a\\b.js", "relatif/a.js", "/a b.js", "/./a.js", "/a/%2e%2e/b"])
+    assert.throws(() => rangement(piege), /Chemin de ressource refusé/, piege);
+});

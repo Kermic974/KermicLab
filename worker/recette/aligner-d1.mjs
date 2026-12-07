@@ -88,6 +88,10 @@ export function structure(objets) {
   const rang = { table: 0, index: 1, trigger: 2, view: 3 };
   const propres = objets.filter((o) => /^maquette_/.test(o.tbl_name || o.name) || /^maquette_/.test(o.name))
     .sort((a, b) => (a.tbl_name || a.name).localeCompare(b.tbl_name || b.name) || rang[a.type] - rang[b.type] || a.name.localeCompare(b.name));
+  // Seules des créations d'objets attendus, sur des noms simples, entrent dans le fichier versionné.
+  for (const o of propres)
+    if (!Object.hasOwn(rang, o.type) || !/^[A-Za-z0-9_]+$/.test(o.name) || !/^CREATE\s+(?:TABLE|(?:UNIQUE\s+)?INDEX|VIEW|TRIGGER)\b/i.test(String(o.sql).trim()))
+      throw new Error(`Objet de structure inattendu : ${JSON.stringify(String(o.name).slice(0, 80))}`);
   return "-- Schéma D1 propre à la recette (tables maquette_*), généré par aligner-d1.mjs --structure. Ne pas modifier.\n" +
     propres.map((o) => o.sql.trim().replace(/\s+$/, "") + ";").join("\n\n") + "\n";
 }
@@ -119,7 +123,8 @@ export async function aligner({ jeton, compte, appliquer = false, appel } = {}) 
 
   // Migrations du dépôt absentes de la préproduction, puis suivi d1_migrations.
   const dossier = new URL("../migrations/", import.meta.url);
-  const migrations = readdirSync(dossier).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+  // Migrations du dépôt seulement (worker/migrations), envoyées à la seule D1 de recette (CIBLE) : la production est refusée.
+  const migrations = readdirSync(dossier).filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f)).sort();
   const colonnes = new Set((await requete(CIBLE.id, `SELECT m.name t, p.name c FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type='table' AND ${systeme("m.")}`)).map((x) => `${x.t}.${x.c}`));
   const tables = new Set([...colonnes].map((x) => x.split(".")[0]));
   for (const f of migrations) {
