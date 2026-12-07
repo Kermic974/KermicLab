@@ -1138,7 +1138,7 @@ function mountRecipeDiscussion(out,{id,role,schoolOnly,request,explain,real=fals
    }catch{return [];}
   });
   const button=exposeWebBusy||result?.liaison===1||result?.statut==="budget-expose-epuise"?"":ui.action("expose-web","Chercher des sources Web pour l’exposé SVT");
-  return '<aside class="discussion-career" aria-label="Sources Web pour l’exposé"><strong>Sources Web pour l’exposé · 1 appel maximum</strong><p>Brave reçoit seulement les mots-clés pédagogiques, pas ta discussion. Les liens ne sont pas lus automatiquement.</p>'+
+  return '<aside class="discussion-career" aria-label="Sources Web pour l’exposé"><strong>Sources Web pour l’exposé · 1 appel maximum</strong><p>Brave reçoit seulement les mots-clés pédagogiques, pas ta discussion. Les liens ne sont pas lus automatiquement. Vérifie le domaine après ouverture. Ne saisis aucune donnée personnelle. Garde une idée par source, reformule-la et cite le titre et l’éditeur. Distingue une explication générale des exemples de La Réunion.</p>'+
    (exposeWebBusy?'<p role="status">Recherche en cours…</p>':result?'<p role="status">'+e(links.length?"Sources trouvées par la recherche Web. Vérifie leur pertinence avant de les citer.":exposeWebCopy[result.statut]||exposeWebCopy["liaison-indisponible"])+'</p>':"")+
    (links.length?'<ol>'+links.join("")+'</ol>':"")+button+'</aside>';
  }

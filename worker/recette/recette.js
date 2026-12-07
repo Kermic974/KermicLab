@@ -3405,7 +3405,45 @@ async function klExposeWebAdminWrite(req,env,url){
  }catch{return report("Modification non confirmée","Le back-office n’a pas pu appliquer le réglage.",503);}
 }
 
+const klExposeOperatorKey="recette:expose-svt-brave-operateur-v1";
+const klExposeAdvice='<p><strong>Comment utiliser les liens externes ?</strong> Vérifie le domaine affiché après ouverture. Si la page redirige vers un autre site, demande une connexion ou des données personnelles, ne poursuis pas. Lis le titre et repère la date et l’éditeur. Garde une idée par source, reformule-la dans tes mots, et cite le titre et l’éditeur sous le schéma. Distingue ce qui explique la pollinisation en général de ce qui parle vraiment de La Réunion.</p>';
+async function klExposeOperatorCard(env){
+ const used=await env.DB.prepare("SELECT valeur FROM reglages WHERE cle=?").bind(klExposeOperatorKey).first();
+ return '<section id="test-brave-expose" class="card"><h2>Appel témoin Brave · Exposé SVT</h2><p>Test opérateur adulte, en préproduction. Un seul appel sur www.lumni.fr, avec des mots-clés pédagogiques fixes. Il ne modifie pas les droits de Claire et ne consomme pas son appel de scénario.</p>'+
+ (used?'<p role="status">Le test unique a déjà été réservé. Aucune relance.</p>':'<form method="post" action="/admin/test-brave-expose"><button type="submit" class="primary">Lancer l’unique appel Brave sur Lumni</button></form>')+'</section>';
+}
+async function klExposeOperatorRun(req,env,url){
+ const back='<p><a href="/admin/?vue=agents#test-brave-expose">Retour au test opérateur</a></p>';
+ const report=(title,body,status)=>klCpnReceipt(title,body+klExposeAdvice+back,status);
+ if(req.method!=="POST"||url.hostname!==klExposeWebHost||url.pathname!=="/admin/test-brave-expose"||url.search||req.headers.get("origin")!==url.origin||
+ !/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers.get("content-type")||"")||
+ (req.headers.get("content-length")!==null&&req.headers.get("content-length")!=="0"))
+ return report("Test refusé","<p>Utilise uniquement le bouton du back-office de préproduction.</p>",403);
+ const domain="www.lumni.fr";
+ const config=await klExposeEffective(env.DB,"svt").catch(()=>[]);
+ if(!env.WEB_RESEARCH_INDEX?.fetch||!config.some(([h,,on])=>h===domain&&on))return report("Aucun appel","<p>Lumni n’est pas autorisé pour la matière ou la liaison manque.</p>",409);
+ let admitted;
+ try{admitted=await env.DB.prepare("INSERT OR IGNORE INTO reglages(cle,valeur) VALUES(?,?)").bind(klExposeOperatorKey,"reserve").run();}
+ catch{return report("Aucun appel","<p>Impossible de réserver le test unique.</p>",503);}
+ if(admitted?.meta?.changes!==1)return report("Test non relancé","<p>L’appel unique est déjà réservé.</p>",409);
+ const now=Date.now();
+ let links=[];
+ try{const found=await JD(env.WEB_RESEARCH_INDEX,{sujet:"pollinisation-fleur-reproduction-plantes-insectes",langue:"fr",domaines:[domain],limite:4});
+  links=klExposeWebFilter(found,domain);
+ }catch{}
+ const duration=Date.now()-now;
+ try{await env.DB.prepare("UPDATE reglages SET valeur=? WHERE cle=? AND valeur='reserve'").bind(JSON.stringify({liaison:1,liens:links.length,dureeMs:duration}),klExposeOperatorKey).run();}catch{}
+ const e=klExposeWebEsc;
+ return links.length?report("1 appel Brave · Résultats Lumni",'<p>La liaison a renvoyé '+links.length+' lien(s) admissible(s). Les pages n’ont pas été lues automatiquement.</p><ol>'+links.map(({url})=>{
+  const u=new URL(url);let title=u.pathname.split("/").filter(Boolean).at(-1)||domain;
+  try{title=decodeURIComponent(title);}catch{}
+  return '<li><a href="'+e(url)+'" target="_blank" rel="noopener noreferrer">'+e(title.replace(/[-_]+/g," ").slice(0,140))+'</a> · '+domain+'</li>';
+ }).join("")+'</ol>',200):
+ report("1 tentative · Aucun résultat confirmé","<p>La liaison n’a renvoyé aucun lien admissible. Aucun nouvel appel n’a été lancé.</p>",200);
+}
+
 async function serveAdminRecette(req,env,url){
+ if(url.pathname==="/admin/test-brave-expose")return klExposeOperatorRun(req,env,url);
  if(url.pathname==="/admin/sources-exposes")return klExposeWebAdminWrite(req,env,url);
  if(url.pathname==="/admin/audit.json")return klPrivacyAuditExport(req,env,url);
  if(url.pathname==="/admin/coupons")return klCpnAdminWrite(req,env,url);
@@ -3419,7 +3457,7 @@ async function serveAdminRecette(req,env,url){
  const p=requested==="apparence"?"theme":requested;
  if(!Object.hasOwn(adminRecetteLabels,p))return new Response(null,{status:404,headers});
  let body,status=200;
- try{body=p==="telemetrie"?await klOpsTelemetryPage(env,url):p==="finance"?await klAdminFinance(env,url):await adminRecetteContent(p,env);if(p==='harness')body+=await klAoAdminHarness(env);if(p==='agents')body+=klAoAdminAgentMap()+klBenchPrepCard()+await klExposeWebAdminCard(env);if(p==='harness')body+=await klBenchIllustrationReplay.view(env)+await klBenchReplay.view(env)+await klBenchAdminCard(env);if(p==='souscriptions'){for(const [title,fn] of [["Lecture Stripe",adminStripeRecette],["Coupons",klCpnAdminCard],["Essais enseignants",klTrialCampaignCard],["Abonnements avec carte de test",klCardAdmin]]){try{body+=await fn(env);}catch(e){const x=String(e?.message||"");const cls=x.includes("Too many subrequests")?"Limite de sous-requêtes":x.includes("D1_")?"Lecture de la base":e?.name==="TypeError"?"Données non valides":"Appel Worker en échec";body+=adminRecetteCard(title,"<p>"+cls+". Aucun résultat estimé.</p>");}}};if(p==='donnees')body+=await klPrivacyAuditHtml(env,url)+await klPrivacyGuardCard(env);}catch{status=503;body=adminRecetteCard("Lecture indisponible","<p>Le Worker n’a pas pu lire cette rubrique. Aucun résultat n’est estimé.</p>");}
+ try{body=p==="telemetrie"?await klOpsTelemetryPage(env,url):p==="finance"?await klAdminFinance(env,url):await adminRecetteContent(p,env);if(p==='harness')body+=await klAoAdminHarness(env);if(p==='agents')body+=klAoAdminAgentMap()+klBenchPrepCard()+await klExposeWebAdminCard(env)+await klExposeOperatorCard(env);if(p==='harness')body+=await klBenchIllustrationReplay.view(env)+await klBenchReplay.view(env)+await klBenchAdminCard(env);if(p==='souscriptions'){for(const [title,fn] of [["Lecture Stripe",adminStripeRecette],["Coupons",klCpnAdminCard],["Essais enseignants",klTrialCampaignCard],["Abonnements avec carte de test",klCardAdmin]]){try{body+=await fn(env);}catch(e){const x=String(e?.message||"");const cls=x.includes("Too many subrequests")?"Limite de sous-requêtes":x.includes("D1_")?"Lecture de la base":e?.name==="TypeError"?"Données non valides":"Appel Worker en échec";body+=adminRecetteCard(title,"<p>"+cls+". Aucun résultat estimé.</p>");}}};if(p==='donnees')body+=await klPrivacyAuditHtml(env,url)+await klPrivacyGuardCard(env);}catch{status=503;body=adminRecetteCard("Lecture indisponible","<p>Le Worker n’a pas pu lire cette rubrique. Aucun résultat n’est estimé.</p>");}
  if(status===200&&p!=="telemetrie"){try{const detail=await adminDetailContent(p,env,url);body=p==="utilisateurs"?detail+'<details class="mix-overview"><summary>Voir les chiffres globaux des comptes</summary>'+body+'</details>':body+detail;}catch{body+=adminRecetteCard("Détail momentanément indisponible","<p>Le résumé reste disponible ; aucune valeur n’est estimée.</p>");}}
  if(status===200&&klBOUView.has(p)){try{body=(await klBOUAdminCard(p,env,url,req.method))+body;}catch{body=adminRecetteCard("Diagnostic momentanément indisponible","<p>Aucun droit ni quota n’est estimé.</p>")+body;}}
  const nav=adminScope.map(([group,items])=>'<section aria-label="'+group+'"><h2>'+group+'</h2><div>'+items.map(k=>'<a href="/admin/?vue='+k+'"'+(k===p?' aria-current="page"':'')+'>'+adminRecetteLabels[k]+'</a>').join("")+'</div></section>').join("");
