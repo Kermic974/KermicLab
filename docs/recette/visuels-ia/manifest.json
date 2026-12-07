@@ -1,0 +1,914 @@
+{
+  "version": 1,
+  "licence": "À valider avant réutilisation publique hors référentiel ; conserver l’attribution des modèles et règles du dépôt.",
+  "donnees": "Corpus entièrement synthétique. Les scénarios sont inspirés de familles/personas fictifs, sans identité de compte, photographie réelle ni lien privé.",
+  "mesure": "Qualité éditoriale revue sur un rendu par variante, sans résultat de test A/B utilisateur.",
+  "stats": {
+    "ecarte": 12,
+    "retenu": 5,
+    "a-revoir": 3
+  },
+  "assets": [
+    {
+      "id": "bench-example-bibliotheque-4b",
+      "path": "originaux/bibliotheque-4b.jpg",
+      "fichierSha256": "e359f98953e39b964682d425e7e01cc055575563262e4f7fa27185c1a8fd4a46",
+      "mime": "image/jpeg",
+      "octets": 306569,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "bibliotheque-6e",
+      "inspiration": "Foyer de Parent : plaisir de lire en 6e A",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-bibliotheque-4b",
+      "briefSha256": "602d0b5e6444cdfb6a42620512cd5c9146d6bb3129cb98f6b34c75c9d38346e6",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:52:14.747+00:00",
+      "latenceWorkerMs": 8509,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Trois silhouettes sont visibles au lieu de deux. Le visuel ne passe pas le brief.",
+        "alt": "Trois élèves se tiennent devant des rayonnages et un fauteuil rouge.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-bibliotheque",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-bibliotheque-9b",
+      "path": "originaux/bibliotheque-9b.jpg",
+      "fichierSha256": "b7854b790ca634ce348c03cde31268db9974cbdd30b1f50bef436f7ea84f4326",
+      "mime": "image/jpeg",
+      "octets": 285464,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "bibliotheque-6e",
+      "inspiration": "Foyer de Parent : plaisir de lire en 6e A",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-bibliotheque-9b",
+      "briefSha256": "602d0b5e6444cdfb6a42620512cd5c9146d6bb3129cb98f6b34c75c9d38346e6",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:52:14.965+00:00",
+      "latenceWorkerMs": 6415,
+      "qa": {
+        "statut": "retenu",
+        "motif": "Deux silhouettes visibles ; scène bien lisible, aucun texte discernable.",
+        "alt": "Deux élèves choisissent un livre près d’un fauteuil rouge.",
+        "usage": "illustration éditoriale seulement"
+      },
+      "ab": {
+        "paire": "paire-bibliotheque",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": true
+      }
+    },
+    {
+      "id": "bench-full-klein",
+      "path": "originaux/complet-klein.jpg",
+      "fichierSha256": "85a44a30e95c83c6f117bee133754b1e96132221e083cba92da292375f97876a",
+      "mime": "image/jpeg",
+      "octets": 146686,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-complet",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : campagne complète",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-full-klein",
+      "briefSha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:33:04.069+00:00",
+      "latenceWorkerMs": 6685,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Piles bien séparées, mais quatre livres violets visibles au lieu de cinq.",
+        "alt": "Deux livres bleus, une pile violette plus haute et trois livres verts.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-complet",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-full-schnell",
+      "path": "originaux/complet-schnell.jpg",
+      "fichierSha256": "3f73d2a0dd8ac1e909de98383b1cb6195d9b2f8a8c4be83d43252c8ade3960a4",
+      "mime": "image/jpeg",
+      "octets": 491012,
+      "largeur": 1024,
+      "hauteur": 1024,
+      "campagne": "benchmark-complet",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : campagne complète",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-full-schnell",
+      "briefSha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7",
+      "modele": "@cf/black-forest-labs/flux-1-schnell",
+      "route": "native",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": null,
+      "parametres": {
+        "diffusionSteps": 4
+      },
+      "genereUtc": "2026-12-06T22:33:03.850+00:00",
+      "latenceWorkerMs": 1948,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Format carré et piles centrales ou latérales non conformes au décompte.",
+        "alt": "Des livres en piles irrégulières devant une bibliothèque.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-complet",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-eau-4b",
+      "path": "originaux/eau-4b.jpg",
+      "fichierSha256": "20420471cf2d36679406157870340ebc5362ad3e0165e383d33611b38afc0d98",
+      "mime": "image/jpeg",
+      "octets": 275291,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "eau-relief",
+      "inspiration": "Éloi : observer relief et météo à La Réunion",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-eau-4b",
+      "briefSha256": "8a47b7bfc61fe333641221e23deb3f14013d99062e7d373c1b60275ff72c355f",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:50:16.400+00:00",
+      "latenceWorkerMs": 5765,
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "La pluie est lisible, mais le plan d’eau ressemble à un lac encaissé ; ne pas le présenter comme une vue précise de La Réunion.",
+        "alt": "Des traits de pluie tombent entre deux pentes verdoyantes au-dessus de l’eau.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-eau",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-eau-9b",
+      "path": "originaux/eau-9b.jpg",
+      "fichierSha256": "c477b9bec27f614ac89142261557b8e88f1fba9ed71bb0ece3cc79c72eb37d6e",
+      "mime": "image/jpeg",
+      "octets": 286253,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "eau-relief",
+      "inspiration": "Éloi : observer relief et météo à La Réunion",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-eau-9b",
+      "briefSha256": "8a47b7bfc61fe333641221e23deb3f14013d99062e7d373c1b60275ff72c355f",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:50:16.609+00:00",
+      "latenceWorkerMs": 5201,
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Une averse est nettement localisée ; le littoral réunionnais n’est pas identifiable.",
+        "alt": "Un nuage d’averse surplombe des collines tropicales et un plan d’eau.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-eau",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-illustration-flux-klein-r4",
+      "path": "originaux/initial-klein.jpg",
+      "fichierSha256": "1491427584aca964c06645589b8729dc88a2655c91dd554ea40a80eec082f445",
+      "mime": "image/jpeg",
+      "octets": 92005,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-initial",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : campagne initiale",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-illustration-flux-klein-r4",
+      "briefSha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:24:05.826+00:00",
+      "latenceWorkerMs": 5175,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Les deux livres bleus sont dressés et le décompte violet n’est pas conforme.",
+        "alt": "Deux livres debout à gauche devant deux piles colorées.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-initial",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-illustration-flux-schnell-r4",
+      "path": "originaux/initial-schnell.jpg",
+      "fichierSha256": "4b3b794827ac3cbc57af1c05ab6ddce4aa75253e668452b154fb117e0b964f8a",
+      "mime": "image/jpeg",
+      "octets": 369568,
+      "largeur": 1024,
+      "hauteur": 1024,
+      "campagne": "benchmark-initial",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : campagne initiale",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-illustration-flux-schnell-r4",
+      "briefSha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7",
+      "modele": "@cf/black-forest-labs/flux-1-schnell",
+      "route": "native",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": null,
+      "parametres": {
+        "diffusionSteps": 4
+      },
+      "genereUtc": "2026-12-06T22:24:05.605+00:00",
+      "latenceWorkerMs": 1906,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Les couleurs, dispositions et quantités des piles se mélangent.",
+        "alt": "Plusieurs livres et piles de tailles et de couleurs mélangées.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-initial",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-ombres-4b",
+      "path": "originaux/ombres-4b.jpg",
+      "fichierSha256": "fbb5f7776c8c65d661ffcd2c6078be89d339e1128b01457898cf526201d0b10b",
+      "mime": "image/jpeg",
+      "octets": 253482,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "ombres-technique",
+      "inspiration": "Éloi : observer une ombre avant de mesurer",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-ombres-4b",
+      "briefSha256": "5206dd1e544bdd4f9000b6281850736346776ba81b81e1996af2850bab669e5e",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:53:09.475+00:00",
+      "latenceWorkerMs": 3938,
+      "qa": {
+        "statut": "retenu",
+        "motif": "Ombre nette, attachée au poteau et orientée vers la gauche.",
+        "alt": "Un poteau dans une cour projette une longue ombre vers la gauche.",
+        "usage": "illustration éditoriale seulement"
+      },
+      "ab": {
+        "paire": "paire-ombres",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": true
+      }
+    },
+    {
+      "id": "bench-example-ombres-9b",
+      "path": "originaux/ombres-9b.jpg",
+      "fichierSha256": "4376628fe71740362875c77d9b8d4a3f21dabd339c9def9b67bbabd935cc0116",
+      "mime": "image/jpeg",
+      "octets": 211702,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "ombres-technique",
+      "inspiration": "Éloi : observer une ombre avant de mesurer",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-ombres-9b",
+      "briefSha256": "5206dd1e544bdd4f9000b6281850736346776ba81b81e1996af2850bab669e5e",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:53:09.689+00:00",
+      "latenceWorkerMs": 5251,
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Direction correcte mais un reflet du poteau peut être confondu avec une deuxième trace ; insuffisant pour une lecture unique.",
+        "alt": "Un poteau projette une ombre vers la gauche sur un sol brillant.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-ombres",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-plus-klein-4b",
+      "path": "originaux/plus-klein-4b.jpg",
+      "fichierSha256": "470698649c313e1263dccfcf7ed970a93b5feda73b246759cbe66ae3b53d6818",
+      "mime": "image/jpeg",
+      "octets": 167983,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : quantités exactes, témoins comparatifs",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-plus-klein-4b",
+      "briefSha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:49:10.910+00:00",
+      "latenceWorkerMs": 4551,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "La pile centrale et la quantité verte ne sont pas exactes.",
+        "alt": "Piles bleue, violette et verte, avec des volumes visibles en nombres différents.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-plus",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-plus-klein-9b",
+      "path": "originaux/plus-klein-9b.jpg",
+      "fichierSha256": "b862a43167d845bbe20bbb15a3362c0e33fb1fb5d81176272980067c92a08a48",
+      "mime": "image/jpeg",
+      "octets": 141704,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : quantités exactes, témoins comparatifs",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-plus-klein-9b",
+      "briefSha256": "85a2fe2feb067cbc28ba8c5745d7661416eebe25c87535e6486aabbff583fad7",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:49:11.134+00:00",
+      "latenceWorkerMs": 5885,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "La colonne violette dépasse le nombre demandé.",
+        "alt": "Piles bleue, violette et verte ; la pile violette est trop haute.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-plus",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-quantites-4b",
+      "path": "originaux/quantites-4b.jpg",
+      "fichierSha256": "c05b43bb414a59a722ee3c44d495d7626f0b761199be96a8d926a4cdbdd6a816",
+      "mime": "image/jpeg",
+      "octets": 108859,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : quantités exactes, témoin négatif",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-quantites-4b",
+      "briefSha256": "28ad752e682f058c7076b35bf25bff675c9de3952f78bb75d7826a80ad0cd257",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:51:16.587+00:00",
+      "latenceWorkerMs": 6430,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Les livres violets et verts ne correspondent pas aux quantités demandées.",
+        "alt": "Trois piles trop basses ou irrégulières pour illustrer le comptage attendu.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-quantites",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-quantites-9b",
+      "path": "originaux/quantites-9b.jpg",
+      "fichierSha256": "bc912f9cace4409ccad75c27c32cf7bc4f6f02177c0d0694c8a59f6f749038fb",
+      "mime": "image/jpeg",
+      "octets": 122131,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "quantites-temoin",
+      "inspiration": "Lecture collective : quantités exactes, témoin négatif",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-quantites-9b",
+      "briefSha256": "28ad752e682f058c7076b35bf25bff675c9de3952f78bb75d7826a80ad0cd257",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:51:16.810+00:00",
+      "latenceWorkerMs": 8406,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Le décompte des volumes, notamment violets, ne correspond pas à 2/5/3.",
+        "alt": "Trois piles colorées de tailles proches, sans décompte fiable.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-quantites",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-robinet-4b",
+      "path": "originaux/robinet-4b.jpg",
+      "fichierSha256": "9191144ff90870c22db0e28895dde865c08a2255d2c52fe48f49ecddee2f8c14",
+      "mime": "image/jpeg",
+      "octets": 232005,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "robinet",
+      "inspiration": "Technologie : fonction d’usage d’un objet quotidien",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-robinet-4b",
+      "briefSha256": "aa3bb908ee6d142cc47827e12f33cf09fbf00e8d191b1c5515f01aa0b316cc9e",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:50:33.000+00:00",
+      "latenceWorkerMs": 5481,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Le robinet remplit un seau, pas l’arrosoir demandé.",
+        "alt": "L’eau coule d’un robinet extérieur dans un seau vert.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-robinet",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-robinet-9b",
+      "path": "originaux/robinet-9b.jpg",
+      "fichierSha256": "15ae050d91080e0b720772521ed8274453be20d692c9706c4a52ac4b0fde245b",
+      "mime": "image/jpeg",
+      "octets": 234938,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "robinet",
+      "inspiration": "Technologie : fonction d’usage d’un objet quotidien",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-robinet-9b",
+      "briefSha256": "aa3bb908ee6d142cc47827e12f33cf09fbf00e8d191b1c5515f01aa0b316cc9e",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:50:33.221+00:00",
+      "latenceWorkerMs": 12784,
+      "qa": {
+        "statut": "retenu",
+        "motif": "Le robinet, le jet continu et l’arrosoir sont reconnaissables.",
+        "alt": "Un robinet extérieur remplit un arrosoir métallique.",
+        "usage": "illustration éditoriale seulement"
+      },
+      "ab": {
+        "paire": "paire-robinet",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": true
+      }
+    },
+    {
+      "id": "bench-ed-style-paint",
+      "path": "originaux/style-paint.jpg",
+      "fichierSha256": "460965ad870413c5bc8bf031654c5f2b725e5dc06d2a2cebc62edab13e0f3d11",
+      "mime": "image/jpeg",
+      "octets": 219860,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "robinet-style",
+      "inspiration": "Technologie : même objet, variantes éditoriales",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-ed-style-paint",
+      "briefSha256": "2b784ec9c254c9af25595f55c990817e38c4474ede015b8a83bb4a4d3b99ba8f",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:49:52.141+00:00",
+      "latenceWorkerMs": 6047,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "La gouache est convaincante, mais un seau remplace l’arrosoir : témoin de style seulement.",
+        "alt": "Un robinet en laiton remplit un seau, dans un dessin à la gouache.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-style",
+        "variante": "A",
+        "variable": "style",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-ed-style-photo",
+      "path": "originaux/style-photo.jpg",
+      "fichierSha256": "a157983f1ace4f9516cc2c43517ba54284cf9d465a6e182da996873382316f5d",
+      "mime": "image/jpeg",
+      "octets": 225242,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "robinet-style",
+      "inspiration": "Technologie : même objet, variantes éditoriales",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-ed-style-photo",
+      "briefSha256": "7b5f822d04a0cc0b24c77f74126bcc69d369ed001a3f49de5a5d9e5fb8ced754",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "photoréalisme synthétique",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:49:52.364+00:00",
+      "latenceWorkerMs": 6589,
+      "qa": {
+        "statut": "ecarte",
+        "motif": "Le style photo est net, mais le contenant est un seau et le cadrage coupe le bas : témoin de style seulement.",
+        "alt": "Un robinet en laiton remplit un seau métallique dans une image de style photo.",
+        "usage": "archives et diagnostic"
+      },
+      "ab": {
+        "paire": "paire-style",
+        "variante": "B",
+        "variable": "style",
+        "eligible": false
+      }
+    },
+    {
+      "id": "bench-example-veterinaire-4b",
+      "path": "originaux/veterinaire-4b.jpg",
+      "fichierSha256": "88794a065864f5e9b7ee2d8b356e97da6d4e2446c1f2bf09310170785c4a41f4",
+      "mime": "image/jpeg",
+      "octets": 286946,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "veterinaire-claire",
+      "inspiration": "Claire Pollenrive : découverte du métier de vétérinaire",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-veterinaire-4b",
+      "briefSha256": "6ce955ab3447fff373fb48ea00c834b09741a58de13f30052a9df079995539d0",
+      "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:50:49.256+00:00",
+      "latenceWorkerMs": 9134,
+      "qa": {
+        "statut": "retenu",
+        "motif": "Orientation : stéthoscope et carnet, scène calme et non invasive.",
+        "alt": "Une professionnelle avec stéthoscope consulte un carnet près d’un poney et d’une autre adulte.",
+        "usage": "illustration éditoriale seulement"
+      },
+      "ab": {
+        "paire": "paire-veterinaire",
+        "variante": "A",
+        "variable": "modele",
+        "eligible": true
+      }
+    },
+    {
+      "id": "bench-example-veterinaire-9b",
+      "path": "originaux/veterinaire-9b.jpg",
+      "fichierSha256": "f2541f371a5f0178b3e7245eea6d92c4a5c17f3edb25427bd31b76240f5fd546",
+      "mime": "image/jpeg",
+      "octets": 293152,
+      "largeur": 640,
+      "hauteur": 480,
+      "campagne": "benchmark-enrichi",
+      "scenario": "veterinaire-claire",
+      "inspiration": "Claire Pollenrive : découverte du métier de vétérinaire",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#bench-example-veterinaire-9b",
+      "briefSha256": "6ce955ab3447fff373fb48ea00c834b09741a58de13f30052a9df079995539d0",
+      "modele": "@cf/black-forest-labs/flux-2-klein-9b",
+      "route": "workers-ai-direct",
+      "style": "gouache éditoriale demandée",
+      "graineDemandee": 217,
+      "parametres": {
+        "largeurDemandee": 640,
+        "hauteurDemandee": 480
+      },
+      "genereUtc": "2026-12-06T22:50:49.475+00:00",
+      "latenceWorkerMs": 8841,
+      "qa": {
+        "statut": "retenu",
+        "motif": "Orientation : métier visuellement identifiable, deux adultes et poney détendu.",
+        "alt": "Une vétérinaire et une autre adulte se tiennent auprès d’un poney dans une écurie.",
+        "usage": "illustration éditoriale seulement"
+      },
+      "ab": {
+        "paire": "paire-veterinaire",
+        "variante": "B",
+        "variable": "modele",
+        "eligible": true
+      }
+    }
+  ],
+  "pairesAb": [
+    {
+      "id": "paire-bibliotheque",
+      "variantes": [
+        "bench-example-bibliotheque-4b",
+        "bench-example-bibliotheque-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-complet",
+      "variantes": [
+        "bench-full-schnell",
+        "bench-full-klein"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-eau",
+      "variantes": [
+        "bench-example-eau-4b",
+        "bench-example-eau-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-initial",
+      "variantes": [
+        "bench-illustration-flux-schnell-r4",
+        "bench-illustration-flux-klein-r4"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-ombres",
+      "variantes": [
+        "bench-example-ombres-4b",
+        "bench-example-ombres-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-plus",
+      "variantes": [
+        "bench-plus-klein-4b",
+        "bench-plus-klein-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-quantites",
+      "variantes": [
+        "bench-example-quantites-4b",
+        "bench-example-quantites-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-robinet",
+      "variantes": [
+        "bench-example-robinet-4b",
+        "bench-example-robinet-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": false,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-style",
+      "variantes": [
+        "bench-ed-style-paint",
+        "bench-ed-style-photo"
+      ],
+      "variable": "style",
+      "pretPourPilotage": false,
+      "invariants": [
+        "scène",
+        "modèle",
+        "format",
+        "graine",
+        "barème"
+      ],
+      "limite": "Au moins un visuel n’est pas retenu ; aucune mise en test productif."
+    },
+    {
+      "id": "paire-veterinaire",
+      "variantes": [
+        "bench-example-veterinaire-4b",
+        "bench-example-veterinaire-9b"
+      ],
+      "variable": "modele",
+      "pretPourPilotage": true,
+      "invariants": [
+        "brief",
+        "barème",
+        "format",
+        "graine"
+      ],
+      "limite": "Une génération par variante. Randomiser l’ordre et recueillir l’avis humain avant tout test en produit."
+    }
+  ],
+  "exclusions": [
+    "Les planches d’inspiration générées en dehors de Cloudflare ne sont pas des sorties du benchmark.",
+    "Les échecs techniques sans image n’ont pas d’original à archiver."
+  ]
+}
