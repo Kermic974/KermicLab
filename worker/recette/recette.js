@@ -2675,7 +2675,205 @@ async function klHumanTrust(db,actor,x){
  return rows.meta?.changes?J({ok:true}):E('cles-actualiser',409);
 }
 
-async function klHumanThreads(request,db,key,url){
+/* A favorite is personal metadata; it never conveys room access. */
+const klGroupFavoriteField=`(EXISTS(SELECT 1 FROM maquette_recette_hum_favoris f
+ WHERE f.fil=t.id AND f.acteur=m.acteur) AND NOT EXISTS(
+ SELECT 1 FROM maquette_recette_hum_membres a JOIN maquette_recette_hum_membres b ON a.fil=b.fil AND a.acteur<b.acteur
+ LEFT JOIN edge v ON v.a=a.acteur AND v.b=b.acteur WHERE a.fil=t.id AND a.etat='actif' AND b.etat='actif' AND v.b IS NULL)) favori`;
+async function klHumanFavorite(db,actor,fil,x){
+ if(!klHumanExact(x,'action','fil','favori')||typeof x.favori!=='boolean')return klHumanErr('fils-requete-invalide',400);
+ const guard='EXISTS('+klHumanRoomAccess+')';
+ const mutation=x.favori
+  ? ' INSERT INTO maquette_recette_hum_favoris(fil,acteur) SELECT ?1,?2 WHERE '+guard+' AND (SELECT count(*) FROM maquette_recette_hum_favoris WHERE acteur=?2)<100 ON CONFLICT DO NOTHING'
+  : ' DELETE FROM maquette_recette_hum_favoris WHERE fil=?1 AND acteur=?2 AND '+guard;
+ const [_,result]=await db.batch([
+  klHumanQuery(db,mutation,fil,actor),
+  klHumanQuery(db,' SELECT EXISTS(SELECT 1 FROM maquette_recette_hum_favoris WHERE fil=?1 AND acteur=?2) AS favori WHERE '+guard,fil,actor)
+ ]);
+ const row=result?.results?.[0];
+ if(x.favori&&row?.favori===0)return klHumanErr('favoris-limite',409);
+ return row?personaJson({favori:row.favori===1}):klHumanErr('fils-indisponible',404);
+}
+
+/* Only technical metadata and authenticated ciphertext are stored. Room access,
+   current epoch and approved-device envelope are rechecked in every statement,
+   including the atomic compare-and-swap used by concurrent editors. */
+const klGroupPageBlocs = new Set(['titre','plan','sources','illustrations','oral','suivi']);
+const klGroupPageGuard = `EXISTS(`+klHumanRoomAccess+`) AND EXISTS(
+ SELECT 1 FROM maquette_recette_hum_fils g
+ WHERE g.id=?1 AND g.epoch=?3 AND g.type='groupe'
+) AND EXISTS(
+ SELECT 1 FROM maquette_recette_hum_enveloppes_v2 v
+ JOIN maquette_recette_hum_appareils_v2 d ON d.device=v.destinataire
+ WHERE v.fil=?1 AND v.epoch=?3 AND d.acteur=?2 AND d.device=?4 AND d.empreinte=?5 AND d.etat='fiable'
+)`;
+async function klGroupPages(db,actor,fil,x,at){
+ const err=klHumanErr, basic=['action','fil','epoch','device','token'];
+ if(!['page-liste','page-lire','page-creer','page-modifier'].includes(x.action))return err('page-action-invalide',400);
+ const listing=x.action==='page-liste', reading=x.action==='page-lire', creating=x.action==='page-creer';
+ const keys=listing?[]:reading?['page']:creating?['page','iv','chiffre']:['page','bloc','base','iv','chiffre'];
+ if(!klHumanExact(x,...basic,...keys)||!klHumanHex(fil)||x.fil!==fil||!Number.isSafeInteger(x.epoch)||x.epoch<1||
+    (!listing&&!klHumanUuid(x.page))||(!listing&&!reading&&(
+     !klTrustB64(x.iv,16)||typeof x.chiffre!=='string'||!/^[A-Za-z0-9_-]{22,2800}$/.test(x.chiffre)||!klTrustB64(x.chiffre,x.chiffre.length)))||
+    (!listing&&!reading&&!creating&&(!klGroupPageBlocs.has(x.bloc)||!Number.isSafeInteger(x.base)||x.base<0||x.base>=1000000)))return err('page-requete-invalide',400);
+ const d=await klHumanTrustedDevice(db,actor,x.device,x.token);
+ if(!d)return err('page-indisponible',404);
+ const run=(s,...a)=>klHumanQuery(db,s,fil,actor,x.epoch,d.device,d.empreinte,...a);
+ const available=()=>run(' SELECT 1 AS ok WHERE '+klGroupPageGuard).first();
+ if(!(await available())?.ok)return err('page-indisponible',404);
+ if(listing){
+  const rs=await run(` SELECT p.id AS page, b.bloc,b.revision,b.auteur,b.iv,b.chiffre,b.maj
+   FROM maquette_recette_hum_pages p JOIN maquette_recette_hum_page_blocs b
+   ON (b.fil,b.epoch,b.page,b.bloc)=(p.fil,p.epoch,p.id,'titre')
+   WHERE p.fil=?1 AND p.epoch=?3 AND `+klGroupPageGuard+` ORDER BY p.created DESC,p.id LIMIT 12`).all();
+  return personaJson({pages:rs.results||[]});
+ }
+ if(reading){
+  const rs=await run(` SELECT page,bloc,revision,auteur,iv,chiffre,maj FROM maquette_recette_hum_page_blocs
+   WHERE fil=?1 AND epoch=?3 AND page=?6 AND `+klGroupPageGuard+` ORDER BY bloc`,x.page).all();
+  if(!rs.results?.some(r=>r.bloc==='titre'))return err('page-indisponible',404);
+  return personaJson({blocs:rs.results});
+ }
+ if(creating){
+  const list=[
+   run(` INSERT INTO maquette_recette_hum_pages (fil,epoch,id,created)
+    SELECT ?1,?3,?6,?7 WHERE `+klGroupPageGuard+`
+     AND (SELECT COUNT(*) FROM maquette_recette_hum_pages WHERE fil=?1 AND epoch=?3)<12
+     ON CONFLICT(fil,epoch,id) DO NOTHING`,x.page,at),
+   run(` INSERT INTO maquette_recette_hum_page_blocs (fil,epoch,page,bloc,revision,auteur,iv,chiffre,maj)
+    SELECT ?1,?3,?6,'titre',1,?2,?8,?9,?7 WHERE `+klGroupPageGuard+`
+     AND EXISTS(SELECT 1 FROM maquette_recette_hum_pages WHERE fil=?1 AND epoch=?3 AND id=?6)
+     ON CONFLICT(fil,epoch,page,bloc) DO NOTHING`,x.page,at,x.iv,x.chiffre)
+  ];
+  try{
+   const batch=await db.batch(list);
+   if(batch[0]?.meta?.changes===1&&batch[1]?.meta?.changes===1)return personaJson({page:x.page,revision:1});
+  }catch{return err('page-creation-indisponible',409);}
+  return err('page-creation-indisponible',409);
+ }
+ try{
+  const args=[x.page,x.bloc,x.base,x.iv,x.chiffre,at];
+  const r=x.base===0?await run(` INSERT INTO maquette_recette_hum_page_blocs (fil,epoch,page,bloc,revision,auteur,iv,chiffre,maj)
+   SELECT ?1,?3,?6,?7,?8+1,?2,?9,?10,?11 WHERE `+klGroupPageGuard+`
+    AND EXISTS(SELECT 1 FROM maquette_recette_hum_pages WHERE fil=?1 AND epoch=?3 AND id=?6)
+    ON CONFLICT(fil,epoch,page,bloc) DO NOTHING`,...args).run():
+   await run(` UPDATE maquette_recette_hum_page_blocs SET revision=?8+1,auteur=?2,iv=?9,chiffre=?10,maj=?11
+    WHERE fil=?1 AND epoch=?3 AND page=?6 AND bloc=?7 AND revision=?8 AND `+klGroupPageGuard,...args).run();
+  if(r.meta?.changes===1)return personaJson({revision:x.base+1});
+ }catch{return err('page-conflit',409);}
+ if(!(await available())?.ok)return err('page-indisponible',404);
+ return err('page-conflit',409);
+}
+
+/* Group consent only. No human-message, co-edit page, device or private key access. */
+const klGroupAdvisorsCatalog=Object.freeze({
+ lia:{nom:'Lia',role:'Préparer et structurer le travail du groupe',aide:'Commencez par un objectif commun, puis demandez à chaque élève ce qu’il peut préparer. Comparez ensemble les sources et réservez un créneau pour répéter la présentation.'},
+ clara:{nom:'Clara',role:'Orientation et découverte des métiers',aide:'Reliez votre sujet à un métier : qui étudie ce phénomène, que fait cette personne sur le terrain et quelles preuves utilise-t-elle ? Pour un exposé sur la pollinisation, partez d’une observation, puis vérifiez ce que les sources disent du transport du pollen.'},
+ mehdi:{nom:'Mehdi',role:'Métiers et mise en pratique',aide:'Pour illustrer votre sujet, choisissez un métier qui l’utilise sur le terrain. Expliquez son rôle, le geste qu’il réalise et ce qu’il doit vérifier. Répartissez les exemples : au prochain point, chacun peut apporter une source, un schéma ou une question d’oral.'}
+});
+const klGroupAdvisorsUnreadSql=
+ `(SELECT COUNT(*) FROM maquette_recette_hum_conseillers_v2 g
+   WHERE g.fil=t.id AND g.epoch=t.epoch
+   AND NOT EXISTS(SELECT 1 FROM maquette_recette_hum_conseillers_votes_v2 v
+     WHERE v.fil=g.fil AND v.epoch=g.epoch AND v.conseiller=g.conseiller AND v.acteur=m.acteur)
+   AND NOT EXISTS(SELECT 1 FROM maquette_recette_hum_conseillers_votes_v2 v JOIN maquette_recette_hum_membres a ON a.fil=v.fil AND a.acteur=v.acteur AND a.etat='actif'
+     WHERE v.fil=g.fil AND v.epoch=g.epoch AND v.conseiller=g.conseiller AND v.accord=0)) conseillers_en_attente`;
+async function klGroupAdvisors(db,actor,at,x){
+ const {action,fil,epoch,conseiller}=x;
+ const shape={
+  'conseillers-etat':['action','fil','epoch'],
+  'conseillers-proposer':['action','fil','epoch','conseiller'],
+  'conseillers-decision':['action','fil','epoch','conseiller','accord'],
+  'conseillers-aide':['action','fil','epoch','conseiller']
+ };
+ if(!Object.hasOwn(shape,action)||!klHumanExact(x,...shape[action])||!klHumanHex(fil)||!Number.isSafeInteger(epoch)||epoch<1||
+   (action!=='conseillers-etat'&&!Object.hasOwn(klGroupAdvisorsCatalog,conseiller))||
+   (action==='conseillers-decision'&&typeof x.accord!=='boolean'))return klHumanErr('conseillers-requete-invalide',400);
+ const guard=` EXISTS(${klHumanRoomAccess}) AND EXISTS(SELECT 1 FROM maquette_recette_hum_fils g WHERE g.id=?1 AND g.type='groupe' AND g.epoch=?3)`;
+ const q=(sql,...args)=>klHumanQuery(db,sql,fil,actor,epoch,...args);
+ // The authorization/epoch predicate is repeated in every query, including every write.
+ if(!(await q(' SELECT 1 ok WHERE '+guard).first())?.ok)return klHumanErr('conseillers-indisponibles',404);
+ if(action==='conseillers-proposer'){
+  await q(' INSERT INTO maquette_recette_hum_conseillers_v2(fil,epoch,conseiller,auteur,cree_a) SELECT ?1,?3,?4,?2,?5 WHERE '+guard+
+   ' ON CONFLICT(fil,epoch,conseiller) DO NOTHING',conseiller,at).run();
+ }
+ if(action==='conseillers-decision'){
+  const r=await q(` INSERT INTO maquette_recette_hum_conseillers_votes_v2(fil,epoch,conseiller,acteur,accord,maj)
+   SELECT ?1,?3,?4,?2,?5,?6 FROM maquette_recette_hum_conseillers_v2 g
+   WHERE g.fil=?1 AND g.epoch=?3 AND g.conseiller=?4 AND `+guard+
+   ' ON CONFLICT(fil,epoch,conseiller,acteur) DO UPDATE SET accord=excluded.accord,maj=excluded.maj WHERE accord=1 AND excluded.accord=0',conseiller,x.accord?1:0,at).run();
+  if(!r.meta?.changes){
+   const existing=await q(` SELECT 1 ok FROM maquette_recette_hum_conseillers_votes_v2 v WHERE v.fil=?1 AND v.epoch=?3 AND v.conseiller=?4 AND v.acteur=?2 AND v.accord=?5 AND `+guard,conseiller,x.accord?1:0).first();
+   if(!existing?.ok)return klHumanErr('conseillers-decision-indisponible',409);
+  }
+ }
+ const r=await q(` SELECT g.conseiller,
+  (SELECT v.accord FROM maquette_recette_hum_conseillers_votes_v2 v
+   WHERE v.fil=g.fil AND v.epoch=g.epoch AND v.conseiller=g.conseiller AND v.acteur=?2) ma_decision,
+  COUNT(*) total, COALESCE(SUM(v.accord=1),0) accords, COALESCE(MAX(v.accord=0),0) refus
+ FROM maquette_recette_hum_conseillers_v2 g JOIN maquette_recette_hum_membres a ON a.fil=g.fil AND a.etat='actif'
+ LEFT JOIN maquette_recette_hum_conseillers_votes_v2 v ON v.fil=g.fil AND v.epoch=g.epoch AND v.conseiller=g.conseiller AND v.acteur=a.acteur
+ WHERE g.fil=?1 AND g.epoch=?3 AND `+guard+
+ ' GROUP BY g.conseiller').all();
+ const consultants=Object.entries(klGroupAdvisorsCatalog).map(([id,f])=>{
+  const p=r.results?.find(row=>row.conseiller===id);
+  return {id,nom:f.nom,role:f.role,etat:!p?'disponible':p.refus?'refuse':p.accords===p.total?'actif':'en-attente',
+   ...(p?{maDecision:p.ma_decision===null?null:!!p.ma_decision}:{})};
+ });
+ if(action==='conseillers-aide'){
+  if(!consultants.some(p=>p.id===conseiller&&p.etat==='actif'))return klHumanErr('conseillers-accord-requis',409);
+  return personaJson({conseiller,conseil:klGroupAdvisorsCatalog[conseiller].aide});
+ }
+ return personaJson({conseillers:consultants});
+}
+
+const klGroupLiaDemo=Object.freeze({
+ fil:'8024ed960efd4c48b73330be294f1141',
+ key:'enfant-foyer-claire',
+ scope:'svt-pollinisateurs-reunion-3eb-groupe-v2',
+ host:'www.lumni.fr'
+});
+async function klGroupLiaVote(db,actor,fil,epoch){
+ const sql=` SELECT 1 ok WHERE EXISTS(`+klHumanRoomAccess+`) AND EXISTS (
+ SELECT 1 FROM maquette_recette_hum_fils g JOIN maquette_recette_hum_conseillers_v2 p
+ ON p.fil=g.id AND p.epoch=g.epoch AND p.conseiller='lia'
+ WHERE g.id=?1 AND g.owner=?2 AND g.epoch=?3 AND g.type='groupe'
+ AND (SELECT count(*) FROM maquette_recette_hum_membres a WHERE a.fil=g.id AND a.etat='actif')=5
+ AND NOT EXISTS(SELECT 1 FROM maquette_recette_hum_membres a
+  LEFT JOIN maquette_recette_hum_conseillers_votes_v2 v
+   ON (v.fil,v.epoch,v.conseiller,v.acteur)=(p.fil,p.epoch,p.conseiller,a.acteur)
+  WHERE a.fil=g.id AND a.etat='actif' AND coalesce(v.accord,0)<>1)
+ )`;
+ return !!(await klHumanQuery(db,sql,fil,actor,epoch).first())?.ok;
+}
+async function klGroupLiaReplay(env,actor,key,x){
+ const base=['action','fil','epoch'];
+ if(!env||key!==klGroupLiaDemo.key||x.fil!==klGroupLiaDemo.fil||!Number.isSafeInteger(x.epoch)||x.epoch<1||
+ !klHumanExact(x,...base))return klHumanErr('expose-groupe-indisponible',404);
+ const db=env.DB;
+ const allowed=()=>klGroupLiaVote(db,actor,x.fil,x.epoch);
+ if(!await allowed())return klHumanErr('expose-groupe-accord-requis',409);
+ const receipt=await db.prepare("SELECT jour,statut,appels,resultats FROM maquette_recette_expose_groupe_recu WHERE compte_id=? AND scenario=?").bind(actor,klGroupLiaDemo.scope).first();
+ if(x.action==='expose-groupe-recu')return personaJson({recu:receipt??null});
+ if(receipt)return personaJson({statut:"budget-expose-epuise",liaison:0,liens:[],recu:receipt});
+ const found=await klExposeWebRun(env,actor,{
+  policy:async(...a)=>{
+   if(!await allowed())return {autorise:false};
+   const p=await YE(...a);
+   return p?.autorise?{...p,domaines:p.domaines?.filter(x=>x===klGroupLiaDemo.host)}:p;
+  },
+  search:JD
+ },klGroupLiaDemo.scope);
+ const reserved=await db.prepare("SELECT jour FROM maquette_recette_expose_groupe_budget WHERE compte_id=? AND scenario=?").bind(actor,klGroupLiaDemo.scope).first();
+ if(reserved&&found.statut!=='budget-expose-epuise'){
+  await db.prepare(`INSERT INTO maquette_recette_expose_groupe_recu(compte_id,scenario,jour,statut,appels,resultats)
+   VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING`).bind(actor,klGroupLiaDemo.scope,reserved.jour,found.statut,found.liaison,found.liens.length).run();
+ }
+ if(!await allowed())return klHumanErr('expose-groupe-accord-requis',409);
+ return personaJson(found);
+}
+
+async function klHumanThreads(request,db,key,url,env){
  const who=Object.hasOwn(personas,key)?personas[key]:null;
  if(!who||!klHumanUuid(who.id)||url.hostname!=='__HOTE_RECETTE__')return klHumanErr('fils-hors-recette',404);
  const actor=who.id,role=familleKid(key)?'eleve':mixParentRole(key)?'parent':mixProfRole(key)?'professeur':'';
@@ -2685,30 +2883,30 @@ async function klHumanThreads(request,db,key,url){
  for(const p of Object.values(personas))if(!names.has(p.id))names.set(p.id,klHumanMemberName(p));
  const named=id=>({id,nom:names.get(id)||'Profil de recette'});
  const at=Math.floor(Date.now()/1000);
- const listRooms=async cursor=>{
+ const listRooms=async (cursor,fav=false)=>{
   const selected=await klHumanQuery(db,` SELECT t.id,t.type,t.owner,t.epoch,t.created,(SELECT h.titre FROM maquette_recette_hum_titres h WHERE h.fil=t.id) titre,
-   (SELECT q.acteur FROM maquette_recette_hum_membres q WHERE q.fil=t.id AND q.etat='actif' AND q.acteur<>m.acteur ORDER BY q.acteur LIMIT 1) peer
+   (SELECT q.acteur FROM maquette_recette_hum_membres q WHERE q.fil=t.id AND q.etat='actif' AND q.acteur<>m.acteur ORDER BY q.acteur LIMIT 1) peer, ${klGroupFavoriteField}, ${klGroupAdvisorsUnreadSql}
   FROM maquette_recette_hum_membres m JOIN maquette_recette_hum_fils t ON t.id=m.fil
   WHERE m.acteur=?1 AND m.etat='actif' AND (?2 IS NULL OR t.created<?2 OR (t.created=?2 AND t.id<?3))
   AND ((t.type='groupe' AND t.owner=m.acteur) OR
     ((t.type='groupe' OR 2=(SELECT COUNT(*) FROM maquette_recette_hum_membres q WHERE q.fil=t.id AND q.etat='actif'))
     AND NOT EXISTS(SELECT 1 FROM maquette_recette_hum_membres y JOIN maquette_recette_hum_membres z ON z.fil=y.fil AND y.acteur<z.acteur
       LEFT JOIN edge ve ON ve.a=y.acteur AND ve.b=z.acteur WHERE y.fil=t.id AND y.etat='actif' AND z.etat='actif' AND ve.b IS NULL)))
-  ORDER BY t.created DESC,t.id DESC LIMIT 41`,actor,cursor?.at??null,cursor?.fil??null).all();
-  const result=selected.results||[], page=result.slice(0,40);
-  return {fils:page.map(t=>({fil:t.id,type:t.type,epoch:t.epoch,moi:actor,owner:t.owner===actor,titre:t.type==='groupe'?(t.titre||'Groupe · '+t.id.slice(0,6)):named(t.peer).nom})),
+  AND (?4=0 OR favori=1) ORDER BY t.created DESC,t.id DESC LIMIT ${fav?100:41}`,actor,cursor?.at??null,cursor?.fil??null,Number(fav)).all();
+  const result=selected.results||[], page=result.slice(0,fav?100:40);
+  return {fils:page.map(t=>({fil:t.id,type:t.type,epoch:t.epoch,moi:actor,owner:t.owner===actor,favori:!!t.favori,conseillersEnAttente:Number(t.conseillers_en_attente)||0,titre:t.type==='groupe'?(t.titre||'Groupe · '+t.id.slice(0,6)):named(t.peer).nom})),
    suite:result.length>40?{at:page.at(-1).created,fil:page.at(-1).id}:null};
  };
  if(request.method==='GET'){
-  const [ro,rooms,invs]=await Promise.all([
+  const [ro,rooms,invs,favorites]=await Promise.all([
    klHumanQuery(db,' SELECT b id FROM edge WHERE a=? ORDER BY b',actor).all(),
    listRooms(null),
    klHumanQuery(db,` SELECT t.id,t.owner,t.epoch FROM maquette_recette_hum_membres m JOIN maquette_recette_hum_fils t ON t.id=m.fil
     WHERE m.acteur=? AND m.etat='invite' AND m.created>? AND EXISTS(SELECT 1 FROM edge WHERE a=m.acteur AND b=t.owner)
-    ORDER BY t.created DESC,t.id LIMIT 40`,actor,at-7*klHumanDay).all()
+    ORDER BY t.created DESC,t.id LIMIT 40`,actor,at-7*klHumanDay).all(),listRooms(null,true)
   ]);
   const contacts=(ro.results||[]).filter(r=>names.has(r.id)).map(r=>named(r.id));
-  return personaJson({moi:actor,contacts,...rooms,invitations:(invs.results||[]).map(t=>({fil:t.id,owner:named(t.owner).nom}))});
+  return personaJson({moi:actor,contacts,...rooms,favoris:favorites.fils,invitations:(invs.results||[]).map(t=>({fil:t.id,owner:named(t.owner).nom}))});
  }
  if(request.method!=='POST')return klHumanErr('fils-methode',405);
  const x=await lirePetitJson(request,4200).catch(()=>null);
@@ -2740,6 +2938,11 @@ async function klHumanThreads(request,db,key,url){
  }
  if(!klHumanHex(x.fil))return klHumanErr('fils-requete-invalide',400);
  const fil=x.fil;
+ if(x.action==='favori')return klHumanFavorite(db,actor,fil,x);
+ if(x.action.startsWith('page-'))return klGroupPages(db,actor,fil,x,at);
+ if(x.action.startsWith('conseillers-'))return klGroupAdvisors(db,actor,at,x);
+ if(x.action==='expose-groupe-brave'||x.action==='expose-groupe-recu')return klGroupLiaReplay(env,actor,key,x);
+
  if(x.action==='renommer'){
   const titre=typeof x.titre==='string'?x.titre.normalize('NFC').trim():'';
   if(!klHumanExact(x,'action','fil','titre')||!titre||titre.length>64||!/[\p{L}\p{N}]/u.test(titre)||!/^[\p{L}\p{M}\p{N} .,'’·():&–-]+$/u.test(titre))return klHumanErr('titre-de-groupe-invalide',400);
@@ -3056,6 +3259,30 @@ function klLiaExposeSkill(input){
  return {skill:'oral-expose-v1',texte,temps:{minutes,n,buffer,voix:parts.map((_,i)=>base+(i<extra?1:0))}};
 }
 
+/* Backfill of the verified demo run. This GET never calls an external provider. */
+const klClaireBraveEvidence=Object.freeze({
+ scope:"svt-pollinisateurs-reunion-3eb",
+ day:"2026-12-07",
+ host:"www.lumni.fr",
+ refs:[
+  ["La pollinisation","https://www.lumni.fr/video/la-pollinisation"],
+  ["De la fleur à la graine","https://www.lumni.fr/video/de-la-fleur-a-la-graine"],
+  ["Les modes de reproduction : la reproduction sexuée","https://www.lumni.fr/video/les-modes-de-reproduction-la-reproduction-sexuee"],
+  ["Comment les abeilles fabriquent-elles du miel ?","https://www.lumni.fr/video/comment-les-abeilles-fabriquent-elles-du-miel"]
+ ]
+});
+async function klClaireBraveRead(env,key,url){
+ const account=key==="enfant-foyer-claire"&&url.hostname===klExposeWebHost?personas[key]?.id:null;
+ if(!account)return personaJson({erreur:"recu-indisponible"},404);
+ const ref=klClaireBraveEvidence;
+ const row=await env.DB.prepare("SELECT jour FROM maquette_recette_expose_web WHERE compte_id=? AND scenario=?").bind(account,ref.scope).first();
+ if(row?.jour!==ref.day)return personaJson({erreur:"recu-indisponible"},404);
+ // A historic receipt remains available after withdrawal. The external URLs do not.
+ const [rights,sources]=await Promise.all([YE(env,account,"lia",[]),klExposeEffective(env.DB,"svt")]).catch(()=>[null,[]]);
+ const autorise=rights?.autorise===true&&rights.domaines?.includes(ref.host)&&sources.some(([host,,ok])=>host===ref.host&&ok);
+ return personaJson({type:"recu-brave-expose",jour:row.jour,appels:1,resultats:ref.refs.length,domaine:ref.host,liens:autorise?ref.refs:[]});
+}
+
 async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const pair=request.method+" "+endpoint;
   if(!["GET","HEAD"].includes(request.method)&&request.headers.get("origin")!==url.origin)return vE(403);
@@ -3079,6 +3306,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const offreRecette=["GET /maquette/forfait-recette","POST /maquette/forfait-recette"].includes(pair);
   const privacyRecette=["GET /maquette/confidentialite","POST /maquette/confidentialite"].includes(pair);
   const claireRecetteRead=pair==="GET /maquette/claire-parcours";
+  const claireBraveRecu=pair==="GET /maquette/expose-svt-recu";
   const klFoyerParentRoute=pair==="GET /maquette/foyer-de-parent";
  const klTeacherTrialRoute=["GET /maquette/essai-enseignant","POST /maquette/essai-enseignant"].includes(pair);
  const klLiaVoiceRoute=pair==="POST /maquette/lia-voix";
@@ -3097,7 +3325,7 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
   const progression=pair==="GET /maquette/progression"&&key==="enfant";
   const experience=["GET /maquette/experiences","PUT /maquette/experiences"].includes(pair);
   const publi=personaPublicRoutes.has(pair)||/^GET \/maquettes\/[a-z0-9-]+$/.test(pair);
-  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!klHumanReportRoute&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!klHumanRoute&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!privacyRecette&&!claireRecetteRead&&!klFoyerParentRoute&&!klTeacherTrialRoute&&!klLiaVoiceRoute&&!klChangeTrialRoute&&!klAccountBillingRoute&&!klDemoDemography&&!klCisseRoute&&!klHistoireFoyerRoute&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
+  if(!publi&&!ia&&!agenda&&!parentProgramme&&!carnet&&!posDemo&&!tempsMetier&&!gestionFamille&&!familleCtrl&&!familleChat&&!klHumanReportRoute&&!tuteursIA&&!familleHistorique&&!feSharedThread&&!klHumanRoute&&!feClassPath&&!classPlanningRead&&!overlay&&!offreRecette&&!privacyRecette&&!claireRecetteRead&&!claireBraveRecu&&!klFoyerParentRoute&&!klTeacherTrialRoute&&!klLiaVoiceRoute&&!klChangeTrialRoute&&!klAccountBillingRoute&&!klDemoDemography&&!klCisseRoute&&!klHistoireFoyerRoute&&!rolesCompte&&!mixOffer&&!school&&!liaMode&&!programme&&!review&&!catalogue&&!experience&&!progression&&!personaMethods.has(pair)&&!personaMatchesMutation(request.method,endpoint))return vE();
   if(!publi){
     const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
     if(!token)return personaJson({erreur:"non-connecte"},401);
@@ -3127,7 +3355,8 @@ async function personaApiResponse(request,env,ctx,url,key,endpoint){
    try{const h=await env.DB.prepare("WITH scope AS (\n SELECT DISTINCT l.enfant_id,l.parent_id,l.prenom FROM maquette_foyers_liens v\n JOIN familles_liens l ON l.enfant_id=v.enfant_id\n WHERE v.parent_id=?1 AND length(v.consentement_version)>0 AND length(l.consentement_version)>0\n AND (l.parent_id=?1 OR EXISTS(SELECT 1 FROM maquette_foyers_coparents c\n WHERE c.enfant_id=l.enfant_id AND c.parent_id=?1 AND c.parent_reference=l.parent_id AND length(c.consentement_version)>0))\n), travaux AS (\n SELECT s.enfant_id,s.prenom,a.id,a.parent_id,a.type,a.cree_le,\n CASE WHEN json_valid(a.parametres) THEN substr(json_extract(a.parametres,'$.libelle'),1,120) END AS titre\n FROM scope s JOIN familles_activites a ON a.parent_id=s.parent_id AND (a.enfant_id=s.enfant_id OR a.enfant_id IS NULL)\n), events AS (\n SELECT 'travaux' groupe,k.value AS kind,\n CASE k.value WHEN 'attribue' THEN t.cree_le WHEN 'remis' THEN r.maj_le ELSE v.revu_le END AS at,\n t.prenom,t.titre,t.type,NULL AS duree\n FROM travaux t CROSS JOIN json_each('[\"attribue\",\"remis\",\"relu\"]') k\n LEFT JOIN familles_resultats r ON r.activite_id=t.id AND r.enfant_id=t.enfant_id AND r.termine=1\n LEFT JOIN maquette_relectures v ON v.activite_id=t.id AND v.eleve_id=t.enfant_id AND v.auteur_id=t.parent_id AND v.origine='famille'\n UNION ALL SELECT 'suivi','bilan',datetime(j.debut_ms/1000,'unixepoch'),NULL,substr(json_extract(j.document,'$.title'),1,120),NULL,CAST((j.fin_ms-j.debut_ms)/60000 AS INTEGER)\n FROM maquette_recette_progression_evenements j WHERE j.compte_id=?1 AND j.origine='demo-amorcage' AND j.categorie='famille'\n AND EXISTS(SELECT 1 FROM scope)\n UNION ALL SELECT 'acces','accord',d.jour_decision||'T12:00:00+04:00',s.prenom,'Accès IA accepté dans le scénario de démo',NULL,NULL\n FROM (SELECT DISTINCT enfant_id,prenom FROM scope) s JOIN maquette_recette_decisions_ia_demo d ON d.enfant_id=s.enfant_id\n WHERE ?1 IN(d.auteur_parent_a,d.auteur_parent_b)\n UNION ALL SELECT 'acces','accord',w.jour_souscription||'T12:00:00+04:00',s.prenom,'Souscription Parent · essai de 7 jours confirmé par Stripe Sandbox',NULL,NULL\n FROM (SELECT DISTINCT enfant_id,prenom FROM scope) s JOIN maquette_recette_souscriptions_foyer w ON w.enfant_id=s.enfant_id\n WHERE ?1 IN(w.parent_a,w.parent_b)\n), rank AS (\n SELECT *,row_number() OVER(PARTITION BY groupe ORDER BY unixepoch(at) DESC,kind,titre) AS rang FROM events WHERE unixepoch(at)<=unixepoch('now')\n)\nSELECT groupe,kind,strftime('%Y-%m-%dT%H:%M:%SZ',at) AS date,substr(prenom,1,55) AS enfant,titre,type,duree\nFROM rank WHERE rang<=12 ORDER BY unixepoch(at) DESC,kind,enfant,titre\n").bind(personas[key].id).all();return personaJson({entrees:h.results||[]});}catch{return personaJson({erreur:"historique-indisponible"},503);}
   }
   if(feSharedThread)return feThreadsHandle(request,env.DB,key);
-  if(klHumanRoute)return klHumanThreads(request,env.DB,key,url).catch(()=>personaJson({erreur:"fils-indisponibles"},503));
+  if(claireBraveRecu)return klClaireBraveRead(env,key,url).catch(()=>personaJson({erreur:"recu-indisponible"},503));
+  if(klHumanRoute)return klHumanThreads(request,env.DB,key,url,env).catch(()=>personaJson({erreur:"fils-indisponibles"},503));
   if(klHumanReportRoute)return klReportPersona(request,env,url,key);
   if(familleCtrl)return familleControls(request,env.DB,key);
   let stageDebited=false;
@@ -3330,10 +3559,12 @@ function klExposeWebFilter(rows,host){
  }
  return [...links].map(url=>({url,domaine:host}));
 }
-async function klExposeWebRun(env,who,deps){
+async function klExposeWebRun(env,who,deps,scope=klExposeWebScope){
  const report=(statut,liaison=0,liens=[])=>({statut,liaison,liens});
  if(!env.WEB_RESEARCH_INDEX?.fetch)return report("liaison-indisponible");
  const db=env.DB;
+ const budget=scope===klExposeWebScope?'maquette_recette_expose_web':scope===klGroupLiaDemo.scope?'maquette_recette_expose_groupe_budget':null;
+ if(!budget)return report('scenario-invalide');
  const policy=async()=>{
   const [rights,sources]=await Promise.all([deps.policy(env,who,"lia",[]),klExposeEffective(db,"svt")]);
   if(!rights?.autorise)return {statut:"autorisation-requise"};
@@ -3346,15 +3577,15 @@ async function klExposeWebRun(env,who,deps){
   const before=await policy();if(before.statut)return report(before.statut);
   const host=before.domaines[0],slot=crypto.randomUUID(),date=new Date().toISOString().slice(0,10);
   const res=await db.batch([
-   db.prepare(`INSERT INTO maquette_recette_expose_web(compte_id,scenario,jeton,jour)
+   db.prepare(`INSERT INTO ${budget}(compte_id,scenario,jeton,jour)
     SELECT ?1,?2,?3,?4 WHERE coalesce((SELECT appels FROM web_research_quotas WHERE compte_id=?1 AND jour=?4),0)<?5
-    ON CONFLICT(compte_id,scenario) DO NOTHING RETURNING jeton`).bind(who,klExposeWebScope,slot,date,before.quota),
+    ON CONFLICT(compte_id,scenario) DO NOTHING RETURNING jeton`).bind(who,scope,slot,date,before.quota),
    db.prepare(`INSERT INTO web_research_quotas(compte_id,jour,appels)
-    SELECT ?1,?4,1 WHERE EXISTS(SELECT 1 FROM maquette_recette_expose_web WHERE compte_id=?1 AND scenario=?2 AND jeton=?3 AND jour=?4)
-    ON CONFLICT(compte_id,jour) DO UPDATE SET appels=appels+1 WHERE appels<?5 RETURNING appels`).bind(who,klExposeWebScope,slot,date,before.quota)
+    SELECT ?1,?4,1 WHERE EXISTS(SELECT 1 FROM ${budget} WHERE compte_id=?1 AND scenario=?2 AND jeton=?3 AND jour=?4)
+    ON CONFLICT(compte_id,jour) DO UPDATE SET appels=appels+1 WHERE appels<?5 RETURNING appels`).bind(who,scope,slot,date,before.quota)
   ]);
   if(!res?.[0]?.results?.length){
-   const used=await db.prepare("SELECT 1 actif FROM maquette_recette_expose_web WHERE compte_id=? AND scenario=?").bind(who,klExposeWebScope).first();
+   const used=await db.prepare(`SELECT 1 actif FROM ${budget} WHERE compte_id=? AND scenario=?`).bind(who,scope).first();
    return report(used?"budget-expose-epuise":"quota-web-indisponible");
   }
   if(!res[1]?.results?.length)return report("quota-web-indisponible");

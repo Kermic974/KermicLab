@@ -928,7 +928,7 @@ const recetteConnexion=(()=>{
   if(get(sessionKey(id))===currentSession.raw)write(marker,id);
  }
 
- const allow=new Set(["GET /maquette/signalement-humain","POST /maquette/signalement-humain","GET /maquette/fils-humains","POST /maquette/fils-humains","POST /maquette/lia-voix","GET /maquette/abonnement-sandbox","GET /maquette/changement-essai","POST /maquette/changement-essai","GET /maquette/histoire-foyer","GET /maquette/carnet-pluie","GET /maquette/demographie-recette","GET /maquette/essai-enseignant","POST /maquette/essai-enseignant","GET /maquette/foyer-de-parent","GET /maquette/claire-parcours","GET /maquette/programme-parent","GET /maquette/agenda-temps-metier-demo","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
+ const allow=new Set(["GET /maquette/expose-svt-recu","GET /maquette/signalement-humain","POST /maquette/signalement-humain","GET /maquette/fils-humains","POST /maquette/fils-humains","POST /maquette/lia-voix","GET /maquette/abonnement-sandbox","GET /maquette/changement-essai","POST /maquette/changement-essai","GET /maquette/histoire-foyer","GET /maquette/carnet-pluie","GET /maquette/demographie-recette","GET /maquette/essai-enseignant","POST /maquette/essai-enseignant","GET /maquette/foyer-de-parent","GET /maquette/claire-parcours","GET /maquette/programme-parent","GET /maquette/agenda-temps-metier-demo","PUT /maquette/programme-parent","GET /maquette/progression-gamification","POST /maquette/progression-gamification","GET /maquette/agenda-demo-eloi","GET /maquette/planning-classes","GET /maquette/calque-ecole","GET /maquette/progression-agenda","GET /maquette/journal-reglages","GET /maquette/journal-agenda","POST /maquette/journal-agenda","GET /maquette/fils-recette","POST /maquette/fils-recette","GET /maquette/offres-mix","GET /maquette/forfait-recette","POST /maquette/forfait-recette","GET /api/compte-local/souscription","POST /api/compte-local/deconnexion","GET /api/famille/moi","GET /api/professeur/moi","GET /api/famille/tableau",
   "GET /api/famille/mes-activites","GET /api/professeur/mes-activites","GET /api/professeur/mes-professeurs","GET /api/professeur/classes",
   "GET /api/professeur/eleves","GET /api/professeur/activites","GET /api/catalogue","GET /maquette/agenda","GET /maquette/carnet-metiers","GET /maquette/positionnement-metier-demo","PUT /maquette/carnet-metiers","GET /maquette/scolarite","GET /maquette/famille-echanges","GET /maquette/professeurs-ia-enfant","PUT /maquette/professeurs-ia-enfant","POST /maquette/famille-echanges","GET /maquette/lia-mode","POST /maquette/lia-mode","PUT /maquette/agenda","POST /api/lia",
   "GET /maquette/programme-3e","POST /maquette/programme-3e","GET /maquette/catalogue","GET /maquette/progression","GET /maquette/experiences","PUT /maquette/experiences","GET /maquette/relectures","PUT /maquette/relectures","POST /api/famille/activites","POST /api/professeur/activites","PUT /api/famille/resultats","PUT /api/professeur/resultats"]);
@@ -1070,7 +1070,33 @@ const recetteConnexion=(()=>{
   el.textContent=" "+text;
   if(isError)el.setAttribute("data-error","true");else el.removeAttribute("data-error");
  }
+async function klMountBraveReceipt(out,{id,request,session}){
+ if(id!=="enfant-foyer-claire")return;
+ const stamp=session()?.jeton;
+ const receipt=await request("/maquette/expose-svt-recu").catch(()=>null);
+ if(!out.isConnected||!stamp||session()?.jeton!==stamp||receipt?.type!=="recu-brave-expose"||receipt.appels!==1||
+ !/^\d{4}-\d{2}-\d{2}$/.test(receipt.jour)||receipt.domaine!=="www.lumni.fr")return;
+ const create=(tag,text)=>{const a=document.createElement(tag);if(text)a.textContent=text;return a;};
+ const root=create("details");root.id="recu-expose-svt";root.className="card discussion-career";root.open=true;
+ const date=new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(receipt.jour+"T12:00:00Z"));
+ const title=create("summary","Exposé SVT · 1 appel Brave le "+date);
+ const note=create("p",receipt.resultats+" résultats Lumni obtenus pendant la recette. Ce reçu ne relance pas la recherche.");
+ root.append(title,note);
+ const ul=create("ul");
+ for(const [text,href] of (Array.isArray(receipt.liens)?receipt.liens:[])){
+  try{
+   const u=new URL(href);
+   if(u.protocol!=="https:"||u.hostname!=="www.lumni.fr"||u.port||u.username||u.password||u.search||u.hash)continue;
+   const li=create("li"),link=create("a",String(text).slice(0,140));link.href=u.href;link.rel="noopener noreferrer";link.target="_blank";li.append(link);ul.append(li);
+  }catch{}
+ }
+ if(ul.childElementCount)root.append(ul,create("p","Vérifie le domaine après ouverture. Ne saisis aucune donnée personnelle et cite le titre et l’éditeur."));
+ else root.append(create("p","Liens externes masqués : les autorisations Web ne sont pas actives pour ce compte."));
+ document.getElementById(root.id)?.remove();out.before(root);
+}
+
  async function showChat(out){
+  void klMountBraveReceipt(out,{id,request,session});
   klMountHumanReporting(out,{id,request});
   const initialHuman=await request("/maquette/fils-humains").catch(()=>null);
   if(!initialHuman&&new URLSearchParams(location.search).get("conversation")==="professeurs"){
@@ -1939,7 +1965,8 @@ function klTrustedClient(api,storage,valid){
   }finally{raw.fill(0);}
  };
  const send=async(actor,payload)=>{const d=await device(actor);fresh();return api('envoyer',{...payload,...auth(d)});};
- return {state,request,decide,fingerprint,label,sync,send};
+ const command=async(actor,action,payload)=>{const d=await device(actor);fresh();return api(action,{...payload,...auth(d)});};
+ return {state,request,decide,fingerprint,label,sync,send,command};
 }
 
 function klTrustPanel({panel,client,session,alive,after,el,btn}){
@@ -1988,6 +2015,257 @@ function klTrustPanel({panel,client,session,alive,after,el,btn}){
  const begin=id=>{if(id===actor)return;actor=id;void refresh(true);timer??=window.setInterval(()=>{if(document.visibilityState==='visible')void refresh();},10000);};
  const stop=()=>window.clearInterval(timer);
  return {begin,stop,refresh};
+}
+
+const klGroupPageLabels = [
+ ['titre','Titre de la page'],['plan','Plan et répartition'],['sources','Sources et notes'],
+ ['illustrations','Schémas et illustrations'],['oral','Préparation de l’oral'],['suivi','Décisions et prochaines étapes']
+];
+const klGroupPageAAD=(fil,epoch,page,bloc,revision,auteur)=>new TextEncoder().encode(JSON.stringify(['kermiclab-groupe-page-v1',fil,epoch,page,bloc,revision,auteur]));
+async function klGroupPageSeal(key,r,page,bloc,revision,value){
+ const iv=crypto.getRandomValues(new Uint8Array(12)), p=new TextEncoder().encode(value);
+ if(p.length>1900)throw Error('Raccourcis cette section avant de l’enregistrer.');
+ try{
+  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:klGroupPageAAD(r.fil,r.epoch,page,bloc,revision,r.moi)},key,p);
+  return {iv:klHumanBinary(iv),chiffre:klHumanBinary(new Uint8Array(c))};
+ }finally{p.fill(0);}
+}
+async function klGroupPageOpen(key,r,row){
+ const out=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:klHumanBytes(row.iv),
+  additionalData:klGroupPageAAD(r.fil,r.epoch,row.page,row.bloc,row.revision,row.auteur)},key,klHumanBytes(row.chiffre)));
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(out);}finally{out.fill(0);}
+}
+async function klMountGroupPages(space,{r,call,sync,valid}){
+ if(r.type!=='groupe'||r.restreint)return;
+ const e=(name,t)=>{const a=document.createElement(name);if(t)a.textContent=t;return a;};
+ const block=e('section'), info=e('p'), list=e('div'), detail=e('div');
+ block.className='kl-pages-privees';
+ block.append(e('h4','Pages en coédition'),e('p','Une page partagée par les membres du groupe. Les sections sont chiffrées et modifiables séparément.'),info,list,detail);
+ space.append(block);info.setAttribute('role','status');
+ const usable=()=>block.isConnected&&valid();
+ let key,opened='',loadRevision=0;
+ const ask=(action,body={})=>{if(!usable())throw Error('Session fermée.');return call(action,{fil:r.fil,epoch:r.epoch,...body});};
+ const button=(t,fn)=>{
+  const ab=e('button',t);ab.type='button';
+  ab.addEventListener('click',async()=>{if(!usable()||ab.disabled)return;ab.disabled=true;
+   try{await fn();}catch(ex){if(usable())info.textContent=ex?.status===404?'Page indisponible sur ce navigateur ou accès modifié.':'Action non confirmée. Tes changements restent dans le champ.';}
+   finally{ab.disabled=false;}});
+  return ab;
+ };
+ const clear=()=>{detail.replaceChildren();opened='';loadRevision++;};
+ function dirty(){return [...detail.querySelectorAll('textarea,input')].some(a=>a.value!==a.dataset.saved);}
+ async function loadPages(){
+  const data=await ask('page-liste'), frag=document.createDocumentFragment();
+  for(const row of data.pages||[]){
+   let title;try{title=await klGroupPageOpen(key,r,row);}catch{title='Titre chiffré indisponible';}
+   const node=e('li');node.append(button(title||'Page sans titre',async()=>{
+    if(opened===row.page)return;
+    if(dirty()){info.textContent='Enregistre tes modifications avant de changer de page.';return;}
+    await read(row.page);
+   }));frag.append(node);
+  }
+  if(!usable())return;
+  const ul=e('ul');ul.setAttribute('aria-label','Pages partagées du groupe');ul.replaceChildren(frag);
+  list.replaceChildren(ul);
+  if(!ul.children.length)list.prepend(e('p','Aucune page pour le moment.'));
+ }
+ async function read(page){
+  const n=++loadRevision, data=await ask('page-lire',{page});
+  if(!usable()||n!==loadRevision)return;
+  const fields=e('div'), rows=new Map((data.blocs||[]).map(b=>[b.bloc,b]));
+  for(const [bloc,label] of klGroupPageLabels){
+   const wrap=e('div'), lab=e('label',label+' '), t=e(bloc==='titre'?'input':'textarea');
+   t.maxLength=bloc==='titre'?90:900;
+   if(bloc!=='titre')t.rows=4;
+   else t.type='text';
+   let row=rows.get(bloc), revision=row?.revision||0;
+   try{t.value=row?await klGroupPageOpen(key,r,row):'';}
+   catch{wrap.append(e('p',label+' : impossible de déchiffrer cette section.'));fields.append(wrap);continue;}
+   if(!usable()||n!==loadRevision)return;
+   t.dataset.saved=t.value;lab.append(t);wrap.append(lab);
+   const state=e('p'), conflict=e('div');state.setAttribute('role','status');
+   const save=button('Enregistrer : '+label,async()=>{
+    const draft=t.value.trim();
+    if(bloc==='titre'&&!draft){state.textContent='Donne un titre à la page.';return;}
+    if(draft===t.dataset.saved){state.textContent='Aucun changement.';return;}
+    if(new TextEncoder().encode(draft).length>1900){state.textContent='Cette section est trop longue.';return;}
+    const v=revision;
+    const payload=await klGroupPageSeal(key,r,page,bloc,v+1,draft);
+    if(!usable()||opened!==page||!wrap.isConnected)return;
+    try{
+     const result=await ask('page-modifier',{page,bloc,base:v,...payload});
+     if(!usable()||opened!==page||!wrap.isConnected)return;
+     if(result.revision!==v+1)throw Error('Révision non confirmée.');
+     revision=result.revision;t.dataset.saved=draft;
+     if(t.value.trim()===draft)t.value=draft;
+     state.textContent='Enregistré · version '+revision;
+     conflict.replaceChildren();
+     if(bloc==='titre')await loadPages();
+    }catch(ex){
+     if(ex?.status!==409)throw ex;
+     const remote=(await ask('page-lire',{page})).blocs?.find(b=>b.bloc===bloc);
+     if(!usable()||opened!==page||!wrap.isConnected)return;
+     if(!remote||remote.revision===v){
+      state.textContent='Enregistrement non confirmé. Ton brouillon est conservé.';return;
+     }
+     const theirText=await klGroupPageOpen(key,r,remote);
+     if(!usable()||opened!==page||!wrap.isConnected)return;
+     state.textContent='Cette section a changé. Ton brouillon est conservé : compare les deux versions.';
+     const preview=e('p',theirText||'Section vide.');
+     preview.style.whiteSpace='pre-wrap';
+     const review=button('Repartir de la dernière version en gardant mon brouillon',()=>{
+      revision=remote.revision;t.dataset.saved=theirText;
+      conflict.replaceChildren();
+      state.textContent='Adapte ton brouillon si besoin, puis enregistre-le à nouveau.';
+     });
+     conflict.replaceChildren(e('strong','Dernière version partagée'),preview,review);
+    }
+   });
+   wrap.append(save,state,conflict);fields.append(wrap);
+  }
+  if(!usable()||n!==loadRevision)return;
+  opened=page;
+  detail.replaceChildren(fields,button('Actualiser cette page',async()=>{
+   if(dirty()){info.textContent='Enregistre tes modifications avant d’actualiser.';return;}
+   await read(page);info.textContent='Page actualisée.';
+  }),button('Fermer la page',()=>{
+   if(dirty()){info.textContent='Enregistre tes modifications avant de fermer.';return;}clear();
+  }));
+ }
+ try{
+  const transported=await sync();
+  if(!usable())return;
+  if(!transported?.key){info.textContent='Ouvre ce fil sur un navigateur de confiance pour accéder à ses pages.';return;}
+  key=transported.key;
+  await loadPages();
+  if(!usable())return;
+  const lab=e('label','Titre de la nouvelle page '), t=e('input');
+  t.maxLength=90;t.type='text';lab.append(t);
+  block.insertBefore(lab,detail);
+  block.insertBefore(button('Créer une page partagée',async()=>{
+   if(dirty()){info.textContent='Enregistre la page ouverte avant d’en créer une autre.';return;}
+   const name=t.value.trim();
+   if(!name){info.textContent='Saisis le titre de la nouvelle page.';return;}
+   const page=crypto.randomUUID();
+   const payload=await klGroupPageSeal(key,r,page,'titre',1,name);
+   const response=await ask('page-creer',{page,...payload});
+   if(!usable()||response.page!==page)return;
+   t.value='';await loadPages();await read(page);
+   if(usable())info.textContent='Page créée et partagée avec les membres du groupe.';
+  }),detail);
+ }catch{if(usable())info.textContent='Les pages ne sont pas disponibles sur ce navigateur.';}
+}
+
+function klMountGroupLiaReplay(host,{api,fil,epoch,valid,canSearch}){
+ const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
+ const root=el('section');root.className='kl-collab-advisors';
+ const live=el('p');live.setAttribute('role','status');
+ const btn=(name,action)=>{const b=el('button',name);b.type='button';b.className='secondary';b.addEventListener('click',action);return b;};
+ const letters=el('dl');
+ const quest='On doit expliquer pourquoi la diversité des pollinisateurs compte à La Réunion. Comment faire un exposé de 5 minutes à cinq, sans mélanger pollinisation et fécondation ?';
+ const answer='Gardez une question commune et cinq prises de parole de 56 secondes ; réservez 20 secondes aux transitions. Commencez par une observation, puis tracez le trajet du pollen jusqu’au stigmate. La fécondation est une étape distincte : elle survient ensuite, dans l’ovule. Présentez deux exemples de La Réunion uniquement si une source les confirme. Finissez en expliquant pourquoi des pollinisateurs différents ne remplissent pas tous le même rôle et posez votre question au public. Avant l’oral, chacun vérifie une affirmation dans le livrable.';
+ const receipt=t=>{live.textContent=t?.appels===1?'Reçu de groupe · '+t.jour+' · 1 appel Brave · '+t.resultats+' résultat(s) sur www.lumni.fr.':'Aucun nouvel appel Brave confirmé.';};
+ const alive=()=>root.isConnected&&valid();
+ let busy=false;
+ const links=el('ol');
+ const search=btn('Lancer 1 recherche Brave sur Lumni',async()=>{
+  if(busy||!alive())return;busy=true;search.disabled=true;
+  try{
+   const r=await api('expose-groupe-brave',{fil,epoch});
+   if(!alive())return;
+   if(r.recu){receipt(r.recu);return;}
+   if(r.statut==='sources'){
+    receipt({appels:1,jour:new Date().toISOString().slice(0,10),resultats:r.liens.length});
+    links.replaceChildren();
+    for(const result of r.liens){const u=new URL(result.url);if(u.origin!=='https://www.lumni.fr')continue;
+     const li=el('li'),a=el('a',u.pathname.split('/').at(-1).replace(/-/g,' '));a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);links.append(li);
+    }
+    const note=el('li','Vérifie l’adresse finale et l’éditeur. Résume avec tes mots et distingue le mécanisme général d’un exemple propre à La Réunion. Aucun texte du groupe n’est envoyé à Brave.');
+    links.append(note);
+   }else{
+    live.textContent=r.liaison===1?'Un appel a été enregistré sans liens affichables ('+r.statut+').':'Aucun appel confirmé ('+r.statut+').';
+   }
+  }catch{if(alive())live.textContent='Recherche non confirmée. Aucun nouvel essai automatique.';}
+  finally{busy=false;}
+ });
+ const replay=btn('Rejouer l’échange de Claire avec Lia',()=>{
+  letters.replaceChildren(el('dt','Claire'),el('dd',quest),el('dt','Lia · réponse de démonstration'),el('dd',answer));
+  search.hidden=!canSearch;
+ });
+ search.hidden=true;
+ root.append(el('h3','Lia · répétition de l’exposé SVT'),el('p','Exemple pédagogique de recette sans appel de modèle. Aucun message privé ni contenu de la page collaborative ne lui est transmis.'),replay,letters,search,live,links);host.append(root);
+ if(canSearch)void api('expose-groupe-recu',{fil,epoch}).then(x=>{if(alive()&&x.recu){receipt(x.recu);search.disabled=true;}}).catch(()=>{});
+}
+
+function klMountGroupAdvisors(container,{call,fil,epoch,alive,onChange,canSearch}){
+ const el=(tag,copy)=>{const e=document.createElement(tag);if(copy!==undefined)e.textContent=copy;return e;};
+ const root=el('section');root.className='kl-group-advisors';
+ const title=el('h3','Conseillers du groupe');
+ const instructions=el('p','Un conseiller est proposé à tout le groupe. Il ne devient disponible qu’après un accord explicite de chaque membre. Ni vos messages ni les ressources privées ne lui sont transmis.');
+ const state=el('div');state.setAttribute('role','status');
+ const feedback=el('p');feedback.setAttribute('role','status');
+ const list=el('ul');const actions=el('div');
+ const refresh=el('button','Actualiser les votes');refresh.type='button';refresh.className='secondary';
+ actions.append(refresh);root.append(title,instructions,actions,state,list,feedback);container.append(root);
+ let current=null,busy=false;
+ const active=()=>root.isConnected&&alive();
+ const btn=(label,action)=>{
+  const e=el('button',label);e.type='button';e.className='secondary';
+  e.addEventListener('click',action);return e;
+ };
+ function render(){
+  if(!current)return;
+  list.replaceChildren();
+  container.querySelector('[data-kl-groupe-lia]')?.remove();
+  if(fil==='8024ed960efd4c48b73330be294f1141'&&current.some(a=>a.id==='lia'&&a.etat==='actif')){
+   const extra=el('div');extra.dataset.klGroupeLia='';container.append(extra);
+   klMountGroupLiaReplay(extra,{api:call,fil,epoch,valid:active,canSearch});
+  }
+  for(const a of current){
+   const item=el('li');const label=el('strong',a.nom+' · '+a.role);item.append(label);
+   const desc=el('p',a.etat==='disponible'?'Pas encore proposé.':a.etat==='refuse'?'Proposition arrêtée après un refus.':a.etat==='actif'?'Disponible avec accord de tout le groupe.':'Proposition à examiner. En attente de l’accord de tout le groupe.');item.append(desc);
+   if(a.etat==='disponible')item.append(btn('Proposer '+a.nom,()=>run('conseillers-proposer',a.id)));
+   if(a.etat==='en-attente'&&a.maDecision===null){
+    item.append(btn('Accepter '+a.nom,()=>run('conseillers-decision',a.id,true)));
+    item.append(btn('Refuser '+a.nom,()=>run('conseillers-decision',a.id,false)));
+   }
+   if((a.etat==='en-attente'||a.etat==='actif')&&a.maDecision===true)item.append(btn('Retirer mon accord pour '+a.nom,()=>run('conseillers-decision',a.id,false)));
+   if(a.etat==='actif')item.append(btn('Voir le conseil de '+a.nom,()=>run('conseillers-aide',a.id)));
+   list.append(item);
+  }
+  state.textContent=current.filter(a=>a.etat==='en-attente'&&a.maDecision===null).map(a=>'Vote demandé : '+a.nom+'.').join(' ');
+ }
+ async function run(action,conseiller,accord){
+  if(busy||!active())return;
+  busy=true;
+  const before=document.activeElement, wasInList=list.contains(before), focusText=before?.textContent;
+  for(const b of root.querySelectorAll('button'))b.disabled=true;
+  feedback.textContent='';
+  try{
+   const values={fil,epoch,...(conseiller?{conseiller}:{}),...(accord!==undefined?{accord}:{})};
+   const result=await call(action,values);
+   if(!active())return;
+   if(action==='conseillers-aide'){
+    feedback.textContent='Conseil de démonstration, sans appel IA ni accès au fil : '+result.conseil;
+   }else{
+    current=result.conseillers;render();
+    if(action==='conseillers-proposer')feedback.textContent='Proposition envoyée au groupe. Tu peux maintenant voter.';
+    if(action==='conseillers-decision')feedback.textContent=accord?'Ton accord est enregistré.':'Ton refus est enregistré. Tu restes membre du groupe.';
+    if(action!=='conseillers-etat')onChange?.();
+   }
+  }catch(e){
+   if(!active())return;
+   feedback.textContent=e?.status===409?'Le conseil ou le vote n’est plus disponible. Actualise les votes.':'Les conseillers sont indisponibles pour le moment. Actualise le fil.';
+  }finally{
+   busy=false;
+   for(const b of root.querySelectorAll('button'))b.disabled=false;
+   if(wasInList&&active()&&(!document.activeElement||document.activeElement===document.body)){
+    ([...list.querySelectorAll('button')].find(e=>e.textContent===focusText)||refresh).focus();
+   }
+  }
+ }
+ refresh.addEventListener('click',()=>run('conseillers-etat'));
+ return run('conseillers-etat');
 }
 
 async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
@@ -2075,11 +2353,12 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
   }
   const f=sidebar.querySelector('#chat-filter'), input=sidebar.querySelector('#chat-search');
   if(f&&!f.querySelector('option[value="humains"]'))opt(f,'Humains','humains');
-  if(f&&humanFilter)f.value='humains';
+  if(f&&!f.querySelector('option[value="favoris"]'))opt(f,'Favoris','favoris');
+  if(f&&humanFilter)f.value=humanFilter;
   const filter=f?.value||'all';
   const normal=x=>String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
   const q=normal(input?.value), native=[...list.children].filter(x=>!x.hasAttribute('data-kl-human-row'));
-  if(filter==='humains')for(const li of native)li.hidden=true;
+  if(filter==='humains'||filter==='favoris')for(const li of native)li.hidden=true;
   else for(const li of native)li.hidden=false;
   for(const li of native){const ai=li.querySelector('[data-action=thread]');if(!ai)continue;
    if(pick&&ai.hasAttribute('aria-current')){ai.dataset.klWasCurrent='';ai.removeAttribute('aria-current');}
@@ -2087,14 +2366,14 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
   }
   list.querySelectorAll('[data-kl-human-row]').forEach(x=>x.remove());
   let num=0;
-  for(const entry of data?.fils||[]){
+  for(const entry of (filter==='favoris'?data?.favoris:data?.fils)||[]){
    const group=entry.type==='groupe', badge=group?'Groupe privé':'Humain · chiffré';
-   if(!(filter==='all'||filter==='humains'||(filter==='Groupes'&&group))||!normal(entry.titre+' '+badge).includes(q))continue;
+   if(!(filter==='all'||filter==='humains'||filter==='favoris'||(filter==='Groupes'&&group))||!normal(entry.titre+' '+badge).includes(q))continue;
    const li=el('li');li.dataset.klHumanRow='';
    const line=btn('',()=>{compose.open=false;if(matchMedia('(max-width:700px)').matches&&shell.dataset.filsOuverts==='true')shell.querySelector('[data-action=show-list]')?.click();void open(entry.fil,true);});
    line.className='discussion-fil';if(pick===entry.fil)line.setAttribute('aria-current','true');
    const icon=el('span',group?'G':'H');icon.className='discussion-thread-icon';icon.setAttribute('aria-hidden','true');
-   const copy=el('span');copy.className='discussion-thread-copy';copy.append(el('strong',entry.titre),el('span',badge));
+   const copy=el('span');copy.className='discussion-thread-copy';copy.append(el('strong',(entry.favori?'★ ':'')+entry.titre),el('span',badge+(entry.conseillersEnAttente?' · Sondage conseiller à examiner':'')));
    line.append(icon,copy);li.append(line);list.append(li);num++;
   }
   const n=native.filter(x=>!x.hidden).length;
@@ -2125,7 +2404,7 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
  inboxInvite.className='secondary kl-inbox-invite';
  out.addEventListener('change',ev=>{
   if(ev.target.id!=='chat-filter')return;
-  humanFilter=ev.target.value==='humains';
+  humanFilter=['humains','favoris'].includes(ev.target.value)?ev.target.value:false;
   queueMicrotask(bindInbox);
  },{capture:true,signal});
  out.addEventListener('click',ev=>{
@@ -2197,8 +2476,19 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
  async function renderRoom(space,r,n){
   if(!space||!r||!alive()||n!==rev)return;
   space.replaceChildren();const myId=r.moi,paint=Symbol();space.klRelayPaint=paint;
-  const heading=el('h2',data.fils.find(f=>f.fil===r.fil)?.titre||'Fil privé');heading.tabIndex=-1;
+  const heading=el('h2',[...data.fils,...(data.favoris||[])].find(f=>f.fil===r.fil)?.titre||'Fil privé');heading.tabIndex=-1;
   space.append(heading,el('p','Chiffré · Lia et les agents n’ont pas accès à ce fil.'));
+  let favorite=!![...data.fils,...(data.favoris||[])].find(f=>f.fil===r.fil)?.favori;
+  const star=btn('',()=>run(async()=>{
+   const state=await api('favori',{fil:r.fil,favori:!favorite});
+   if(!alive()||n!==rev||space.klRelayPaint!==paint)return;
+   favorite=state.favori;const entry=[...data.fils,...(data.favoris||[])].find(f=>f.fil===r.fil);if(entry)entry.favori=favorite;
+   if(favorite&&entry){data.favoris=[entry,...(data.favoris||[]).filter(f=>f.fil!==r.fil)];}
+   else data.favoris=(data.favoris||[]).filter(f=>f.fil!==r.fil);
+   displayFavorite();bindInbox();status.textContent=favorite?'Fil ajouté à tes favoris.':'Fil retiré de tes favoris.';
+  }));
+  function displayFavorite(){star.textContent=favorite?'★ Retirer des favoris':'☆ Ajouter aux favoris';star.setAttribute('aria-pressed',String(favorite));}
+  star.className='kl-human-subtle kl-collab-star';displayFavorite();space.append(star);
   const [secretLabel,secret]=field('input','Code de lecture de cette version du fil','kl-human-secret');
   secret.type='password';secret.autocomplete='off';secret.spellcheck=false;secret.inputMode='text';
   const members=()=>{
@@ -2245,6 +2535,10 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
    menu.append(form);
   }
   actions.append(menu);space.append(actions);
+  if(r.type==='groupe'&&mode==='messages'){
+   const advisorHost=el('section');advisorHost.className='kl-collab-advisors';space.append(advisorHost);
+   void klMountGroupAdvisors(advisorHost,{call:api,fil:r.fil,epoch:r.epoch,canSearch:r.moi==='d18d8ccd-e720-47b1-a500-ddf7f240f86d',alive:()=>alive()&&n===rev&&advisorHost.isConnected&&space.klRelayPaint===paint});
+  }
   if(mode==='membres'){space.append(members());return;}
   if(mode==='ressources'){
    const ul=el('ul');ul.setAttribute('aria-label','Liens du catalogue partagés');
@@ -2254,13 +2548,15 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
    }
    const [label,choices]=field('select','Notion du catalogue','kl-human-notion');opt(choices,'Choisir une notion…','');
    for(const v of r.catalogue||[])opt(choices,v.titre,v.id);
-   space.append(el('h4','Ressources pédagogiques'),el('p','Liens du catalogue uniquement ; aucun dépôt ni coédition.'),ul,label,choices,
+   space.append(el('h4','Ressources pédagogiques'),el('p','Partage des liens KermicLab et crée une page chiffrée pour travailler à plusieurs.'),ul,label,choices,
     btn('Partager ce lien KermicLab',()=>run(async()=>{
      if(!choices.value){status.textContent='Choisis une notion.';return;}
      await api('partager',{fil:r.fil,epoch:r.epoch,notion:choices.value});
      await open(r.fil);if(current){mode='ressources';await renderRoom(views.querySelector('[data-human-space]'),current,rev);}
      status.textContent='Lien partagé.';
     })));
+   if(r.type==='groupe')void klMountGroupPages(space,{r,call:(action,body)=>relay.command(r.moi,action,body),
+     sync:()=>relay.sync(r.moi,r.fil,r.epoch),valid:()=>alive()&&n===rev&&space.klRelayPaint===paint&&vault.valid()&&sessionStamp===session()?.jeton});
    return;
   }
   if(sessionStamp!==session()?.jeton){keys.clear();sessionStamp=session()?.jeton;}
