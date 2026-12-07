@@ -131,6 +131,7 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 - [ ] Stockage des échanges pédagogiques entre parent et professeur (texte en D1 interdit aujourd'hui).
 - [ ] Unité, période et remise à zéro des quotas d'offres (S02), avant la migration 0019.
 - [ ] Version du consentement du second parent, avant la migration 0020.
+- [ ] Accord parental exigé pour activer un rattachement professeur humain (`dee5d7dd`), avant la migration du lot B. Sans accord, l'élève perd aussi les travaux communs de sa classe : au point de contrôle du 7 décembre, PC05 (contrôle P0) échoue parce qu'un camarade de 5e B sans accord enregistré ne reçoit pas le devoir de classe. Un élève sans parent sur la plateforme ne peut jamais être rattaché. À trancher : accord requis pour tous les rattachements, ou seulement pour le contact individuel.
 - [ ] Les records de jeux (`maquette_experiences`) restent-ils locaux ?
 - [ ] Suivi du temps d'utilisation des mineurs côté serveur (journal privé du lot 8, cumul affiché par Ma progression au lot 13) : principe, consentement et durée de conservation, avant toute migration du journal.
 - [ ] XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés (aujourd'hui locaux, ADR 0012 et 0018) : nouvelle ADR avant la migration 0024.
@@ -138,4 +139,7 @@ Les règles de `worker/migrations/README.md` s'appliquent sans exception : des a
 - [ ] Paiement : Stripe comme fournisseur, avec des sandbox distinctes pour la préproduction et la recette (consigne du propriétaire du 6 décembre). Une ADR avant toute utilisation en production.
 - [ ] Établissements : modèle et source des données (référentiel officiel, agrément) avant toute migration du lot F.
 - [ ] Prospects sans compte : conserver ou non leurs choix, et pendant combien de temps.
-- [ ] Fournisseurs d'IA de génération vidéo et vocale (xAI, Runway, Lightricks, Google Vertex AI, Kling) essayés en préproduction : ADR avant tout usage, hors de la liste des modèles d'AGENTS.md.
+- [ ] Fournisseurs et modèles d'IA essayés en préproduction par des bancs d'essai, hors de la liste des modèles d'AGENTS.md : ADR avant tout usage.
+  - Génération vidéo (nuit du 6 décembre) : xAI, Runway, Lightricks, Google Vertex AI (Veo) et Kling, facturés à la seconde.
+  - Campagne hors vidéo (7 décembre, 00:04–00:07 UTC, version non annoncée `097bb2b5`) : texte, vision, illustration, voix et transcription. Modèles : Gemini Flash Lite et Flash TTS, Qwen, Moondream, Flux, Deepgram Aura et Nova, Whisper.
+  - Ces bancs appellent les modèles directement par la liaison IA et AI Gateway, sans passer par `appelerWorkersAI` ni `appelerClaude`. AGENTS.md §4 réserve pourtant les appels aux fournisseurs à ces deux fonctions. Ce code reste un outil de préproduction : il ne doit pas être reporté dans `worker/src`.
