@@ -26,3 +26,10 @@ Correspondances de récit proposées sur la base des rôles et des situations. L
 | P08 | Équipe pédagogique fictive ; Amina et Nassim comme pistes de récit, troisième rôle à préciser | Les lunettes, le décor et l’agencement des cahiers changent entre les variantes. |
 | P09 | Éloi Pollenrive, pour une scène d’organisation de semaine (proposition de récit) | Le verre et la trousse ne sont plus visibles en B ; le geste de planification reste lisible. |
 | P10 | Personnage d’élève à vérifier ; pas d’attribution sur la seule apparence | La manipulation des cartes dans A devient de l’écriture dans B ; les variantes ne diffèrent pas seulement par le cadrage. |
+
+## Complément : Offres et Confirmation
+
+| Paire | Personnages proposés | Point de vigilance |
+| --- | --- | --- |
+| P13 | Nadia et Thomas Pollenrive (proposition de récit) | Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier. |
+| P15 | Claire et Nadia Pollenrive (proposition de récit) | La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée. |

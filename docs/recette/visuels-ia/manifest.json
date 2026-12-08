@@ -6,7 +6,7 @@
   "stats": {
     "ecarte": 12,
     "retenu": 7,
-    "a-revoir": 39
+    "a-revoir": 43
   },
   "assets": [
     {
@@ -2232,6 +2232,162 @@
         "variable": "visuel",
         "eligible": false
       }
+    },
+    {
+      "id": "kl-c01-p13-a",
+      "path": "originaux/kl-c01-p13-a.webp",
+      "fichierSha256": "8d97479e7d4eb48104e00c325e5536aaf521042c326e47504760249c8769b4f3",
+      "briefSha256": "4b867c243b197d303997b479ca72d0291350e7dab807d219bc9d41a3ef078bb3",
+      "mime": "image/webp",
+      "octets": 247756,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P13",
+      "placement": "Offres",
+      "inspiration": "Rapprochement éditorial seulement : Nadia et Thomas Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p13-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P13-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier.",
+        "alt": "Deux parents comparent des fiches illustrées, assis côte à côte.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p13",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p13-b",
+      "path": "originaux/kl-c01-p13-b.webp",
+      "fichierSha256": "a07735a6dfa0205c25947a6b07444b6f7aedc9b10a0e9379a635a8c030076947",
+      "briefSha256": "4b867c243b197d303997b479ca72d0291350e7dab807d219bc9d41a3ef078bb3",
+      "mime": "image/webp",
+      "octets": 246952,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P13",
+      "placement": "Offres",
+      "inspiration": "Rapprochement éditorial seulement : Nadia et Thomas Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p13-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P13-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier.",
+        "alt": "Deux parents comparent des fiches illustrées, vues de plus près.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p13",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p15-a",
+      "path": "originaux/kl-c01-p15-a.webp",
+      "fichierSha256": "f47d10e45bb61666eb9511a86b0aa9f32b72f91becbaad3c1376325ad58835cb",
+      "briefSha256": "2653fbf05a052a45c12ec7f89aa5fefa1c12b10f49a42b7ac60a9bec6de5ca8c",
+      "mime": "image/webp",
+      "octets": 264306,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P15",
+      "placement": "Confirmation",
+      "inspiration": "Rapprochement éditorial seulement : Claire et Nadia Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p15-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P15-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée.",
+        "alt": "Une collégienne écrit dans son carnet, sous le regard de sa mère.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p15",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p15-b",
+      "path": "originaux/kl-c01-p15-b.webp",
+      "fichierSha256": "f7db0aedae0a01785551f0499e83c5fa74cc28c1a00f6fbfc70b4cd5183f81cd",
+      "briefSha256": "2653fbf05a052a45c12ec7f89aa5fefa1c12b10f49a42b7ac60a9bec6de5ca8c",
+      "mime": "image/webp",
+      "octets": 233956,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P15",
+      "placement": "Confirmation",
+      "inspiration": "Rapprochement éditorial seulement : Claire et Nadia Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p15-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P15-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée.",
+        "alt": "Une collégienne écrit dans son carnet, sa mère l’observe dans un plan rapproché.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p15",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
     }
   ],
   "pairesAb": [
@@ -2856,6 +3012,56 @@
         "texte, appel à l’action et cadre au moment du test"
       ],
       "limite": "La manipulation des cartes dans A devient de l’écriture dans B ; les variantes ne diffèrent pas seulement par le cadrage.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p13",
+      "variantes": [
+        "kl-c01-p13-a",
+        "kl-c01-p13-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Offres",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p15",
+      "variantes": [
+        "kl-c01-p15-a",
+        "kl-c01-p15-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Confirmation",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée.",
       "validationAvantPilotage": {
         "complete": false,
         "points": [

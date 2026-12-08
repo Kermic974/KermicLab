@@ -1,6 +1,6 @@
 # Collection 01 · Gouache réunionnaise · Vitrine et landing pages
 
-**Statut :** 38 visuels archivés, dont 12 variantes complémentaires, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers de la couverture sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
+**Statut :** 42 visuels archivés, dont 12 variantes complémentaires, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers de la couverture sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
 
 ## Étude P01 · Comparer deux visuels entiers
 
@@ -12,7 +12,7 @@
 
 ## Inventaire demandé
 
-15 emplacements, 30 fichiers cibles. P01 à P12 et P14 ont leurs deux variantes de référence archivées. Les quatre fichiers de P13 (Offres) et P15 (Confirmation) restent attendus. Seule la couverture fait l’objet d’une recommandation éditoriale. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
+15 emplacements, 30 fichiers cibles. P01 à P15 ont leurs deux variantes de référence archivées : 30 fichiers de référence et 12 variantes complémentaires. Seule la couverture fait l’objet d’une recommandation éditoriale. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
 
 | Code | Emplacement | Ratio | État |
 | --- | --- | --- | --- |
@@ -28,9 +28,9 @@
 | P10 | Mon Parcours | 16:9 | A et B archivés, tri à faire |
 | P11 | Discuter | 16:9 | A et B archivés, tri à faire |
 | P12 | L’Atelier | 16:9 | A et B archivés, tri à faire |
-| P13 | Offres | 16:9 | À produire |
+| P13 | Offres | 16:9 | A et B archivés, tri à faire |
 | P14 | Bien démarrer | 16:9 | A et B archivés, tri à faire |
-| P15 | Confirmation | 16:9 | À produire |
+| P15 | Confirmation | 16:9 | A et B archivés, tri à faire |
 
 Collection 02 : conserver ces mêmes scènes pour comparer une autre direction artistique, après avoir validé la première. Futurs lots Métiers : indexer le geste métier et la notion associée, pas seulement le décor. Aucun de ces lots ne modifie la PR vitrine ou n’active un test automatiquement.
 
@@ -81,3 +81,7 @@ Six paires supplémentaires, sans remplacement de la première série. Ces varia
 ## Galerie partagée · P08–P10
 
 Les six fichiers étaient présents dans la galerie récapitulative. Les autres emplacements visibles dans ce partage étaient déjà couverts par des liens individuels ; ils ne sont pas comptés une deuxième fois.
+
+## Dernières paires · P13 et P15
+
+Les quatre fichiers ont été générés directement dans un fil Gemini avec l’accord de son propriétaire. Les prompts transmis figurent dans `briefs.json` ; aucun lien vers le fil privé n’est conservé. Les paires comparent des compositions complètes, pas le seul cadrage. Rien n’est publié ni activé.
