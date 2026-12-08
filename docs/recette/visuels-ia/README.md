@@ -57,3 +57,7 @@ Les deux WebP Gemini de la couverture et les douze fichiers P02–P07 sont archi
 ## Contrôles de conservation
 
 Les 34 SHA-256, tailles, formats et dimensions sont vérifiables avec `python3 verify.py`. Le catalogue n’inclut aucun secret ni espace de stockage privé. Les planches d’inspiration hors benchmark sont exclues de ce lot.
+
+## Collection complémentaire · Familles
+
+[20 nouveaux originaux Paul-Henrive et Boyer, dont des scènes d’apprentissage sur téléphone et ordinateur](familles/README.md). Inventaire indépendant de la grille A/B de la vitrine.
