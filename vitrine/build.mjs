@@ -20,7 +20,10 @@ try {
     const html = await readFile(chemin, "utf8");
     // Les liens entre modules restent relatifs et viennent de la même source.
     // Seule la destination du logo change dans la copie destinée à la vitrine.
-    const raccorde = html.replace(/(<a\s+class="brand"\s+href=")[^"]*"/i, '$1/"');
+    let raccorde = html.replace(/(<a\s+class="brand"\s+href=")[^"]*"/i, '$1/"');
+    if (!raccorde.includes('class="brand" href="/"')) {
+      raccorde = html.replace(/<body\b[^>]*>/i, '$&<header><div class="wrap bar"><a class="brand" href="/">Retour à la vitrine KermicLab</a></div></header>');
+    }
     if (!raccorde.includes('class="brand" href="/"')) throw new Error(`Retour vitrine absent : ${nom}`);
     await writeFile(chemin, raccorde);
   }
