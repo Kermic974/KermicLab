@@ -1,0 +1,27 @@
+# KermicLab · Vitrine V0.2
+
+Brouillon de la future vitrine. Public prioritaire : les parents. Les autres profils, offres, repères et le premier extrait du guide restent disponibles depuis la collection des landing pages. L’accueil montre le même devoir côté élève et côté parent à l’aide de deux cartes éditoriales et d’une illustration déjà versionnée. Ces cartes ne sont ni des captures ni des témoignages. Remplacer ou compléter les cartes par deux captures de démo autorisées du même devoir avant publication si cette preuve est retenue.
+
+## Architecture et maintenance
+
+- Cette branche est empilée sur la PR **#517**. Fusionner #517 d’abord, puis retargeter cette PR vers `main`. Les fichiers de la collection ne sont pas dupliqués ni modifiés par la vitrine. La copie de prévisualisation réutilise la liste explicite de la #517 et raccorde son logo à la vitrine.
+- La vitrine est statique, sans base, authentification, envoi de formulaire, Stripe, Brevo ou analytics. « Créer mon compte » ouvre la page d’explication du parcours de la collection. Sa sortie mène à l’application; on ne crée ni compte ni commande dans la vitrine. L’extrait du guide est lisible sans formulaire; les PDF et les sources éditoriales ne sont pas exposés.
+- Le Worker `kermiclab-vitrine-preprod` est indépendant de l’application et de sa recette. Ni `.com`, ni `.online`, ni les autres Workers ne sont changés par ce build. Wix peut continuer à servir la vitrine existante pendant la relecture.
+
+## Construire et vérifier
+
+Depuis la racine du dépôt :
+
+```sh
+node vitrine/build.mjs
+node --test vitrine/test.mjs
+python3 -m http.server 4173 --bind 127.0.0.1 --directory vitrine/dist
+```
+
+Ouvrir http://127.0.0.1:4173/ ; vérifier les parcours Parents, les quatre repères, Offres et « Créer mon compte ».
+
+## Ouvrir la préproduction, séparément
+
+1. Déployer l’artefact avec la version de Wrangler du dépôt : `wrangler deploy --config vitrine/wrangler.toml`. Il n’a pas d’URL publique avec cette configuration. Ne pas ajouter de domaines de production.
+2. Sur ce Worker seulement, configurer Cloudflare Access pour tous les accès et pour l’audience autorisée, puis activer une adresse de revue. Reporter les réglages effectifs dans la configuration de déploiement pour qu’un prochain build ne ferme pas la route. Vérifier depuis une session sans authentification que le contenu n’est pas livré, puis que le parcours fonctionne pour un relecteur.
+3. Avant mise en ligne publique : valider texte, confidentialité, droits des images et tarifs; vérifier l’inscription sur l’application livrée et ne pas activer de collecte sans un parcours approuvé. Décider ensuite où servir la vitrine et prévoir les redirections des anciennes pages.
