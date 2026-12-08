@@ -208,5 +208,65 @@
     "prompt": "Collection 01 · série complémentaire · P07 Solo · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Une jeune adulte écrit à côté d’un deuxième cahier.",
     "sha256": "f32d965d4dcbbbf2b3902224f85b890a65c4ce66b1461f590ea684a157fe4eac",
     "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p11-a": {
+    "prompt": "Collection 01 · P11 Discuter · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Deux collégiens discutent autour de cahiers ouverts sur une varangue.",
+    "sha256": "845016b4875d1666d0c6915f72255220d9ef0ecac90fcafed8298932c36ba3bd",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p11-b": {
+    "prompt": "Collection 01 · P11 Discuter · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Deux collégiens relisent un cahier ensemble, dans un cadrage plus serré.",
+    "sha256": "c6b3980a4edece9e3000dabe638d894003404fc8ce49faabe9bbe97854c415e7",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p12-a": {
+    "prompt": "Collection 01 · P12 L’Atelier · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Deux enfants observent une silhouette projetée sur un petit écran avec une lampe.",
+    "sha256": "dd6554efc96cf8a921a201b55aac124a8ad389af8d02653c23082da6986160fc",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p12-b": {
+    "prompt": "Collection 01 · P12 L’Atelier · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Deux enfants manipulent un objet près d’une lampe et d’une feuille.",
+    "sha256": "4850c37e775d4a12998c0a4567adfe58dd9b6d93b01ac938ed2aada2993cf0f8",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p14-a": {
+    "prompt": "Collection 01 · P14 Bien démarrer · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Une fille et ses parents ouvrent un carnet ensemble sur une varangue.",
+    "sha256": "6e5a1343efff14ec84c47458e871b9af3b0016f7bdba3ae7de5d1fa0d9606bc7",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p14-b": {
+    "prompt": "Collection 01 · P14 Bien démarrer · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Une fille suit la page du carnet, entourée de ses parents en plan rapproché.",
+    "sha256": "1730dc46c75d24b5a5152cf131a693bd951f97b10fc8e3d9bcb1935c0c28d9c2",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p08-a": {
+    "prompt": "Collection 01 · P08 Établissement · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 3:2. Plan moyen. Trois adultes examinent des notes ensemble autour d’une table d’école.",
+    "sha256": "101319b1ac9835d70cf3f6f9a9e96156769d4406a05277c26940ab0b9c60ea24",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p08-b": {
+    "prompt": "Collection 01 · P08 Établissement · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 3:2. Plan rapproché. Trois adultes discutent autour de cahiers ouverts, dans un cadrage plus serré.",
+    "sha256": "1f4c45c81be63c1730967a71b947e48967b73f030d8de789908bea77eecdac64",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p09-a": {
+    "prompt": "Collection 01 · P09 Mon Agenda · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Un adolescent repère un créneau dans un agenda papier en couleurs.",
+    "sha256": "4a1da1100e4a8db7e2fe91121aa3b616a06b548d3307118c5a8c30cc2a8350ed",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p09-b": {
+    "prompt": "Collection 01 · P09 Mon Agenda · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Un adolescent pointe une case de son agenda, en plan rapproché.",
+    "sha256": "453b753a25ee9c725f2c077c265e8a4fe7456a46afee3ad0a5f7253affaf251d",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p10-a": {
+    "prompt": "Collection 01 · P10 Mon Parcours · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Une élève relie ses notes à des cartes botaniques sur la table.",
+    "sha256": "3aa832f476108b457519ce95b2b6456b4c516728ec8c9a45ab58abec892255ca",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p10-b": {
+    "prompt": "Collection 01 · P10 Mon Parcours · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Une élève écrit dans son cahier à côté de cartes illustrées.",
+    "sha256": "bc7456e8c7da89acaa20234c1e1a9691caba7bac4a1e75d9cbd39f495e9f61d5",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
   }
 }

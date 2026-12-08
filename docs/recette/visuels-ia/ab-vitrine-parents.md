@@ -1,6 +1,6 @@
 # Collection 01 · Gouache réunionnaise · Vitrine et landing pages
 
-**Statut :** 26 visuels archivés, dont 12 variantes complémentaires, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers de la couverture sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
+**Statut :** 38 visuels archivés, dont 12 variantes complémentaires, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers de la couverture sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
 
 ## Étude P01 · Comparer deux visuels entiers
 
@@ -12,7 +12,7 @@
 
 ## Inventaire demandé
 
-15 emplacements, 30 fichiers cibles. P01 à P07 ont leurs deux variantes archivées ; les 16 autres fichiers restent à produire. P02 à P07 sont conservées sans sélection. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
+15 emplacements, 30 fichiers cibles. P01 à P12 et P14 ont leurs deux variantes de référence archivées. Les quatre fichiers de P13 (Offres) et P15 (Confirmation) restent attendus. Seule la couverture fait l’objet d’une recommandation éditoriale. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
 
 | Code | Emplacement | Ratio | État |
 | --- | --- | --- | --- |
@@ -23,13 +23,13 @@
 | P05 | Enseignant | 3:2 | A et B archivés, tri à faire |
 | P06 | Parent et enseignant | 3:2 | A et B archivés, tri à faire |
 | P07 | Solo | 3:2 | A et B archivés, tri à faire |
-| P08 | Établissement | 3:2 | À produire |
-| P09 | Mon Agenda | 16:9 | À produire |
-| P10 | Mon Parcours | 16:9 | À produire |
-| P11 | Discuter | 16:9 | À produire |
-| P12 | L’Atelier | 16:9 | À produire |
+| P08 | Établissement | 3:2 | A et B archivés, tri à faire |
+| P09 | Mon Agenda | 16:9 | A et B archivés, tri à faire |
+| P10 | Mon Parcours | 16:9 | A et B archivés, tri à faire |
+| P11 | Discuter | 16:9 | A et B archivés, tri à faire |
+| P12 | L’Atelier | 16:9 | A et B archivés, tri à faire |
 | P13 | Offres | 16:9 | À produire |
-| P14 | Bien démarrer | 16:9 | À produire |
+| P14 | Bien démarrer | 16:9 | A et B archivés, tri à faire |
 | P15 | Confirmation | 16:9 | À produire |
 
 Collection 02 : conserver ces mêmes scènes pour comparer une autre direction artistique, après avoir validé la première. Futurs lots Métiers : indexer le geste métier et la notion associée, pas seulement le décor. Aucun de ces lots ne modifie la PR vitrine ou n’active un test automatiquement.
@@ -70,4 +70,14 @@ Revue visuelle préliminaire : pas de défaut anatomique évident. Les six rendu
 
 ## Série complémentaire · P02–P07
 
-Six paires supplémentaires, sans remplacement de la première série. Toujours 7 emplacements sur 15 couverts, 16 fichiers de la série de référence restent attendus. Les correspondances de récit sont proposées dans [la fiche des personnages](personnages-vitrine-serie-2.md). Ne pas croiser A et B entre séries.
+Six paires supplémentaires, sans remplacement de la première série. Ces variantes n’ajoutent aucun emplacement à la série de référence. Les correspondances de récit sont proposées dans [la fiche des personnages](personnages-vitrine-serie-2.md). Ne pas croiser A et B entre séries.
+
+## Repères et démarrage · P11, P12, P14
+
+- **P11 · Discuter :** Deux collégiens discutent autour de cahiers ouverts sur une varangue. La place des cahiers et la coiffure du camarade diffèrent ; les deux images racontent néanmoins un échange entre pairs.
+- **P12 · L’Atelier :** Deux enfants observent une silhouette projetée sur un petit écran avec une lampe. A montre une ombre sur un écran, B ne montre pas le même montage ; ce n’est pas une preuve pédagogique ni un test isolé de cadrage.
+- **P14 · Bien démarrer :** Une fille et ses parents ouvrent un carnet ensemble sur une varangue. Le geste et les apparences évoluent entre A et B ; ne pas présenter la scène comme une photo de famille ou comme une preuve d’inscription.
+
+## Galerie partagée · P08–P10
+
+Les six fichiers étaient présents dans la galerie récapitulative. Les autres emplacements visibles dans ce partage étaient déjà couverts par des liens individuels ; ils ne sont pas comptés une deuxième fois.
