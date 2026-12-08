@@ -14,7 +14,7 @@ try {
 
   const collection = join(dist, "LandingPages");
   const pages = (await readdir(collection)).filter((nom) => nom.endsWith(".html"));
-  if (pages.length !== 14) throw new Error("La collection de la PR 517 doit contenir 14 pages.");
+  if (pages.length !== 15) throw new Error("La collection doit contenir 15 pages, dont les histoires en BD.");
   for (const nom of pages) {
     const chemin = join(collection, nom);
     const html = await readFile(chemin, "utf8");
@@ -32,3 +32,4 @@ try {
   await rm(dist, { recursive: true, force: true });
   throw error;
 }
+
