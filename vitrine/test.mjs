@@ -7,14 +7,14 @@ import { fileURLToPath } from "node:url";
 const dist = fileURLToPath(new URL("./dist/", import.meta.url));
 const lire = (nom) => readFile(join(dist, nom), "utf8");
 
-test("la vitrine reprend les 14 landing pages, sans les guides privés", async () => {
-  const contenu = await readdir(join(dist, "LandingPages"));
+test("la vitrine reprend les 15 landing pages, sans les guides privés", async () => {
+  const contenu = await readdir(join(dist, "landing"));
   const pages = contenu.filter((nom) => nom.endsWith(".html"));
-  assert.equal(pages.length, 14);
+  assert.equal(pages.length, 15);
   assert.ok(!contenu.includes("guides"));
   for (const nom of pages) {
-    const html = await lire(`LandingPages/${nom}`);
-    assert.match(html, /class="brand" href="\/"/);
+    const html = await lire(`landing/${nom}`);
+    assert.match(html, /class="brand" href="\/showcase\/"/);
     assert.doesNotMatch(html, /<form\b/i);
   }
 });
@@ -37,4 +37,41 @@ test("l’artefact de préproduction est hors indexation et sans route publique 
   assert.match(conf, /^workers_dev = false$/m);
   assert.match(conf, /^preview_urls = false$/m);
   assert.doesNotMatch(conf, /^\s*routes\s*=/m);
+});
+
+
+test("les trois cartes rejoignent leur planche BD, sans faux lecteur ni collecte", async () => {
+  const cases = [
+    ["index.html", "dimanche"],
+    ["landing/profil-eleve.html", "pollinisateurs"],
+    ["landing/profil-solo.html", "orientation"],
+  ];
+  const histoires = await lire("landing/histoires.html");
+  assert.doesNotMatch(histoires, /<(?:video|iframe|form)\b/i);
+  assert.doesNotMatch(histoires, /id="roadmap"/);
+  for (const [page, id] of cases) {
+    assert.ok((await lire(page)).includes(`histoires.html#${id}"`), page);
+    assert.ok(histoires.includes(`id="${id}"`), id);
+  }
+  for (const [, chemin] of histoires.matchAll(/src="(assets\/histoires\/[^"]+)"/g)) {
+    await access(join(dist, "landing", chemin));
+  }
+  for (const nom of ["profil-parent", "profil-enseignant", "profil-parent-enseignant", "profil-etablissement", "offres"]) {
+    assert.doesNotMatch(await lire(`landing/${nom}.html`), /histoires\.html#/, nom);
+  }
+});
+
+test("rebonds de revue : /showcase → /landing → application préprod, et retour", async () => {
+  const showroom = await lire("showcase/index.html");
+  assert.match(showroom, /href="\/landing\/bien-demarrer\.html\?profil=parent"/);
+  assert.match(showroom, /href="\/landing\/index\.html#profils"/);
+  await access(join(dist, "showcase/vitrine.css"));
+  const retour = await lire("landing/index.html");
+  assert.match(retour, /class="brand" href="\/showcase\/"/);
+  const entrer = await lire("landing/bien-demarrer.html");
+  assert.match(entrer, /href="https:\/\/kermiclab-preprod\.kermic\.workers\.dev\/"/);
+  assert.doesNotMatch(entrer, /href="https:\/\/www\.kermiclab\.online\/#compte"/);
+  for (const nom of ["new", "classique", "admin"]) {
+    await assert.rejects(access(join(dist, nom)), { code: "ENOENT" });
+  }
 });

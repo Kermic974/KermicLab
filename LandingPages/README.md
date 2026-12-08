@@ -9,6 +9,7 @@ Mini-site statique indépendant de l’application. Les personnes, histoires et 
 | `index.html` | Accueil, choix du profil, quatre repères et présentation des guides |
 | `profil-*.html` | Six parcours dédiés : Parent, Élève, Enseignant, Parent et enseignant, Solo et Établissement |
 | `repere-*.html`, `repere-profil.js` | Quatre repères ; scénario générique sans profil et histoires adaptées au profil choisi |
+| `histoires.html`, `histoires.css` | Planches BD, destination provisoire des cartes vidéo de la vitrine et des profils Élève/Solo |
 | `offres.html`, `offres-cycle.js`, `offres-profils.js` | Comparatif court et détails repliés, trois périodes et un CTA selon le profil |
 | `bien-demarrer.html`, `bien-demarrer.js` | Récapitulatif du choix et lien vers Mon Compte ; aucun choix n’est transmis au site, aucun achat n’est lancé |
 | `confirmation.html` | Aperçu non relié au tunnel ; aucun envoi d’email |

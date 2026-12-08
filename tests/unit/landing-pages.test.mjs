@@ -35,7 +35,7 @@ async function lire(nom) {
   return readFile(join(source, nom), "utf8");
 }
 
-test("les 14 pages sont copiées uniquement sur activation ; les guides restent des sources de campagne", async () => {
+test("les 15 pages sont copiées uniquement sur activation ; les guides restent des sources de campagne", async () => {
   const dist = await mkdtemp(join(tmpdir(), "kermiclab-landing-"));
   try {
     assert.equal(await publierLandingPages(racine, dist), false);
@@ -43,7 +43,7 @@ test("les 14 pages sont copiées uniquement sur activation ; les guides restent 
     assert.equal(await publierLandingPages(racine, dist, true), true);
     const cible = join(dist, "LandingPages");
     const fichiers = await readdir(cible, { recursive: true });
-    assert.equal(fichiers.filter((p) => p.endsWith(".html")).length, 14);
+    assert.equal(fichiers.filter((p) => p.endsWith(".html")).length, 15);
     assert.ok(!fichiers.some((p) => /\.(?:md|pdf|py)$/i.test(p)));
     assert.ok(fichiers.includes(join("assets", "famille.jpg")));
     for (const nom of ["general", ...profils]) {
@@ -133,3 +133,4 @@ test("les trois périodes changent les cartes sans afficher de gain pour le grat
   assert.match(items[3].price.textContent, /^7,99/);
   assert.equal(items[3].saving.hidden, true);
 });
+

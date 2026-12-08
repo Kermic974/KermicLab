@@ -4,14 +4,22 @@ import { join } from "node:path";
 // L'autorisation est explicite. Les guides PDF, leurs sources et la documentation
 // de la campagne sont versionnés mais ne font pas partie du site déployable.
 const fichiers = Object.freeze([
-  "index.html", "confirmation.html", "offres.html", "bien-demarrer.html",
+  "index.html", "histoires.html", "confirmation.html", "offres.html", "bien-demarrer.html",
   "repere-agenda.html", "repere-discuter.html", "repere-parcours.html", "repere-atelier.html",
   "profil-parent.html", "profil-eleve.html", "profil-enseignant.html",
   "profil-parent-enseignant.html", "profil-solo.html", "profil-etablissement.html",
-  "style.css", "offres.css", "reperes.css", "profils.css", "livre.css",
+  "style.css", "histoires.css", "offres.css", "reperes.css", "profils.css", "livre.css",
   "offres-cycle.js", "offres-profils.js", "repere-profil.js", "bien-demarrer.js", "confirmation-page.js",
   "assets/agenda.webp", "assets/atelier.webp", "assets/discuter.webp",
   "assets/parcours.webp", "assets/famille.jpg", "assets/profil-bureau.webp",
+  "assets/histoires/dimanche-bd-1.webp",
+  "assets/histoires/dimanche-bd-2.webp",
+  "assets/histoires/dimanche-poster.webp",
+  "assets/histoires/orientation-bd-1.webp",
+  "assets/histoires/orientation-poster.webp",
+  "assets/histoires/pollinisateurs-bd-1.webp",
+  "assets/histoires/pollinisateurs-bd-2.webp",
+  "assets/histoires/pollinisateurs-poster.webp",
   "assets/profil-classe.webp", "assets/profil-double-role.webp",
   "assets/profil-etablissement.webp", "assets/profil-famille.webp", "assets/profil-metiers.webp"
 ]);
@@ -20,7 +28,8 @@ export async function publierLandingPages(racine, dist, actif = false) {
   if (!actif) return false;
   const source = join(racine, "LandingPages");
   const cible = join(dist, "LandingPages");
-  await mkdir(join(cible, "assets"), { recursive: true });
+  await mkdir(join(cible, "assets", "histoires"), { recursive: true });
   for (const chemin of fichiers) await copyFile(join(source, chemin), join(cible, chemin));
   return true;
 }
+
