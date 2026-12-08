@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const CIBLES = {
-  recette: { script: "kermiclab-recette", module: "recette.mjs", compatibilite: "2026-10-01", options: ["nodejs_compat"] },
+  recette: { script: "kermiclab-recette", database: "kermiclab-lia-recette-claude", module: "recette.mjs", compatibilite: "2026-10-01", options: ["nodejs_compat"] },
   stripe: { script: "kermiclab-stripe-recette-claude", module: "worker.mjs", compatibilite: "2026-12-01", options: [] },
 };
 const INTERDITS = new Set(["kermiclab-preprod", "kermiclab-lia-recette", "kermiclab-lia-recette-claude", "kermiclab-stripe-recette", "kermiclab-recherche-web-recette"]);
@@ -42,7 +42,7 @@ export async function deployer(cible, code, message) {
   const c = CIBLES[cible];
   let d1 = "";
   if (cible === "recette") {
-    d1 = ((await api(`/d1/database?name=${c.script}`)) || []).find((b) => b.name === c.script)?.uuid || "";
+    d1 = ((await api(`/d1/database?name=${c.database}`)) || []).find((b) => b.name === c.database)?.uuid || "";
     await api(`/workers/scripts/${CIBLES.stripe.script}/settings`).catch(() => { throw new Error("service Stripe de la recette absent : déployer d'abord la cible stripe"); });
   }
   const meta = metadonnees(cible, { d1, message });
