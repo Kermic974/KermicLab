@@ -1,8 +1,8 @@
 # Référentiel des visuels IA · KermicLab
 
-Trente-quatre images issues de quatre campagnes, conservées sans transformation par KermicLab. Les profils évoqués sont des personnages fictifs de recette : ni portrait d’un compte, ni photographie, ni donnée d’élève réelle.
+Quarante-six images issues de quatre campagnes, conservées sans transformation par KermicLab. Les profils évoqués sont des personnages fictifs de recette : ni portrait d’un compte, ni photographie, ni donnée d’élève réelle.
 
-**Tri humain** : 12 écartés, 7 retenus, 15 à revoir. Les ratés sont conservés comme témoins, mais sont exclus du recrutement de variantes A/B.
+**Tri humain** : 12 écartés, 7 retenus, 27 à revoir. Les ratés sont conservés comme témoins, mais sont exclus du recrutement de variantes A/B.
 
 Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, l’observation des phénomènes par Éloi, et le projet vétérinaire de Claire Pollenrive. Les noms ne figurent pas dans les prompts fournisseur.
 
@@ -15,7 +15,7 @@ Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, 
 
 ## Collection 01 · Vitrine Parents
 
-Les deux WebP Gemini de la couverture et les douze fichiers P02–P07 sont archivés. Seule la couverture a une recommandation éditoriale ; les douze autres restent à trier. Le [protocole A/B et la grille de la collection](ab-vitrine-parents.md) précisent les placements, la préparation et les critères de décision. Aucun résultat de trafic ni démarrage du test.
+Les deux WebP Gemini de la couverture et les douze fichiers P02–P07 sont archivés. Seule la couverture a une recommandation éditoriale ; les douze autres restent à trier. Le [protocole A/B et la grille de la collection](ab-vitrine-parents.md) précisent les placements, la préparation et les critères de décision. Douze originaux complémentaires P02–P07 sont archivés à part (`-r2-`), avec une [proposition de personnages](personnages-vitrine-serie-2.md) ; ils n’ouvrent aucun nouveau placement. Aucun résultat de trafic ni démarrage du test.
 
 ## Visuels retenus
 

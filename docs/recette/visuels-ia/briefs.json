@@ -148,5 +148,65 @@
     "prompt": "Collection 01 · Gouache réunionnaise · P07 · Solo. Un jeune adulte relie une notion à un geste de métier et s’exerce de façon autonome. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
     "sha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
     "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p02-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P02 Accueil des landing pages · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Deux adultes entourent un garçon qui suit un carnet ouvert sur une varangue.",
+    "sha256": "976721859df66ea036ea2ff8c8df8d177b66baaaff7627896e0a00e3ce3cedf1",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p02-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P02 Accueil des landing pages · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Les mêmes trois rôles autour du carnet, en plan plus rapproché.",
+    "sha256": "c72f9df525a15e7ba3be5b90b9283568f60ac75722db9c0288a23ac011759b88",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P03 Parent · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Un garçon explique son idée à un adulte devant un carnet ouvert.",
+    "sha256": "5fa3666de45ccde238c60d0d1fbff419742017136a5a5afc437e59c708a55b93",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P03 Parent · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Un garçon montre son carnet à un adulte, leurs mains près de la page.",
+    "sha256": "ba214545c035330fb2eb6b863c468af47463873eb03ff6702746db7e738c88e4",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P04 Élève · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Un garçon écrit dans un cahier, des fiches et une trousse étalées sur la table.",
+    "sha256": "93e58694fcef0c40d36ac17e39c6d4a850f715e2c17fb65155b50d71863751c2",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P04 Élève · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Un garçon écrit dans un cahier, au milieu des crayons et d’une trousse.",
+    "sha256": "60c84ee74ba8ecab93f9ec90a1a98288f0f2628d09b0f5df4d5f16e1765de6d5",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P05 Enseignant · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Une enseignante prépare un cours ; deux élèves sont visibles au fond.",
+    "sha256": "184c1487d93d182e56356f5336aeccc9f6c9dce49416306e3a9d94d48a666c41",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P05 Enseignant · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Une enseignante écrit dans un cahier, seule dans le cadre.",
+    "sha256": "4d720ff1b97525d20d122830233f7a229558320c48e4d423ef10ecf364ba7ef5",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P06 Parent et enseignant · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Un adulte prépare ses notes avec plusieurs cahiers ouverts.",
+    "sha256": "0ff264e0953f93022f13da494325d7462a12d4a82363e3920d31da69a0cce1d3",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P06 Parent et enseignant · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Un adulte annote ses notes, cadré plus près.",
+    "sha256": "4b098fdbd4e149c118635898b26e62535d5ce0b822d8109bd8a44f15c797cfd1",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P07 Solo · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Une jeune adulte rédige dans un cahier et manipule un petit objet.",
+    "sha256": "3fbf6637dc323bb7959e7dec9c4d5b89abc9a8acb80bd1512d49a8b8c2848871",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P07 Solo · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Une jeune adulte écrit à côté d’un deuxième cahier.",
+    "sha256": "f32d965d4dcbbbf2b3902224f85b890a65c4ce66b1461f590ea684a157fe4eac",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
   }
 }

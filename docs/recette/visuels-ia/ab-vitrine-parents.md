@@ -1,6 +1,6 @@
 # Collection 01 · Gouache réunionnaise · Vitrine et landing pages
 
-**Statut :** quatorze visuels archivés, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
+**Statut :** 26 visuels archivés, dont 12 variantes complémentaires, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers de la couverture sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
 
 ## Étude P01 · Comparer deux visuels entiers
 
@@ -67,3 +67,7 @@ Ces paires ne permettent pas encore d’attribuer un résultat au seul cadrage. 
 - **P07 :** Le petit objet de travail dans A ne se voit plus dans B ; la dimension métier est moins explicite dans B.
 
 Revue visuelle préliminaire : pas de défaut anatomique évident. Les six rendus sont conservés sans retouche ni choix de variante.
+
+## Série complémentaire · P02–P07
+
+Six paires supplémentaires, sans remplacement de la première série. Toujours 7 emplacements sur 15 couverts, 16 fichiers de la série de référence restent attendus. Les correspondances de récit sont proposées dans [la fiche des personnages](personnages-vitrine-serie-2.md). Ne pas croiser A et B entre séries.
