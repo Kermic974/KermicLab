@@ -88,5 +88,35 @@
     "prompt": "Illustrations éditoriales de KermicLab, Vitrine Parents V0.2 : peinture type gouache mate, grain du papier, lumière de fin d’après-midi, verts végétaux, bleu lagon, ocre et terracotta. Sur une varangue réunionnaise fictive, une collégienne garde les mains sur son cahier et prépare son exposé de SVT ; un parent l’écoute sans intervenir à sa place. Références de style KermicLab. Format paysage 3:2 avec geste et cahier au centre, sans texte lisible ni logo. Préférer une scène vécue à un portrait posé.",
     "sha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
     "precision": "Brief KermicLab commun, reformulé pour archivage ; prompt interne effectif, modèle exact, graine, coût et latence non attestés."
+  },
+  "kl-c01-p02-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P02 · Accueil des landing pages. Une famille examine ensemble un agenda hebdomadaire ; l’enfant désigne son premier créneau, les parents l’écoutent. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p02-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P02 · Accueil des landing pages. Une famille examine ensemble un agenda hebdomadaire ; l’enfant désigne son premier créneau, les parents l’écoutent. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P03 · Profil Parent. Un parent écoute un enfant décrire son prochain pas de travail, autour d’un cahier, en fin de journée. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P03 · Profil Parent. Un parent écoute un enfant décrire son prochain pas de travail, autour d’un cahier, en fin de journée. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P04 · Profil Élève. Une collégienne prépare seule son exposé de SVT sur un carnet, à partir de trois idées ; continuité souhaitée avec P01-A. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P04 · Profil Élève. Une collégienne prépare seule son exposé de SVT sur un carnet, à partir de trois idées ; continuité souhaitée avec P01-A. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
   }
 }

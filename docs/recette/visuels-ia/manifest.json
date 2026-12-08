@@ -6,7 +6,7 @@
   "stats": {
     "ecarte": 12,
     "retenu": 7,
-    "a-revoir": 3
+    "a-revoir": 9
   },
   "assets": [
     {
@@ -822,6 +822,240 @@
         "variable": "visuel",
         "eligible": true
       }
+    },
+    {
+      "id": "kl-c01-p02-a",
+      "path": "originaux/kl-c01-p02-a.webp",
+      "fichierSha256": "3fe6bbc8047b8ccc8b5dac608db1fb6c81e06282cb15bca3e116d723f1a12e3a",
+      "briefSha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+      "mime": "image/webp",
+      "octets": 265252,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P02",
+      "placement": "Accueil des landing pages",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p02-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/jCGNmvQvqOaM",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.",
+        "alt": "Une famille regarde un agenda ouvert sous une varangue ; la collégienne indique un endroit de la page.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p02",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p02-b",
+      "path": "originaux/kl-c01-p02-b.webp",
+      "fichierSha256": "c24c4619f25f98b56feb4bdbd5653e8352fb86b37806e8202f4d898f88a169f9",
+      "briefSha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+      "mime": "image/webp",
+      "octets": 248396,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P02",
+      "placement": "Accueil des landing pages",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p02-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/AVuzDpySIFVz",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.",
+        "alt": "Sur un plan rapproché, une collégienne montre son agenda ouvert à ses deux parents.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p02",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p03-a",
+      "path": "originaux/kl-c01-p03-a.webp",
+      "fichierSha256": "dbed7958e0142462a2c58f332b6b87e654d9d2973951fad1661cf427b4c01b9c",
+      "briefSha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+      "mime": "image/webp",
+      "octets": 242804,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P03",
+      "placement": "Profil Parent",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p03-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/nkH276yOnqFD",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.",
+        "alt": "Une collégienne fait un geste au-dessus de son cahier ouvert et sa mère l’écoute de l’autre côté de la table.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p03",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p03-b",
+      "path": "originaux/kl-c01-p03-b.webp",
+      "fichierSha256": "03e0e3c3703938b0c8bd2dfa1da8f027e58d8a199bf059544cfdbe42edd56c50",
+      "briefSha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+      "mime": "image/webp",
+      "octets": 240712,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P03",
+      "placement": "Profil Parent",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p03-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/OpiN0zw3kVD0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.",
+        "alt": "Au-dessus d’un cahier, une collégienne parle en ouvrant les mains et sa mère l’écoute.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p03",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p04-a",
+      "path": "originaux/kl-c01-p04-a.webp",
+      "fichierSha256": "fc05b7f5a03334f26090a73925136e82f6a5a1d7cf14f2b30198b5c6dec5c03f",
+      "briefSha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+      "mime": "image/webp",
+      "octets": 255582,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P04",
+      "placement": "Profil Élève",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p04-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/wnOM4gxusxKI",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.",
+        "alt": "Seule à une table, une collégienne écrit dans son cahier, devant trois cartes posées en ligne.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p04",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p04-b",
+      "path": "originaux/kl-c01-p04-b.webp",
+      "fichierSha256": "6290e358d68529fc6bb041f8f6e0e206e05c786929d9e606f9f94108a6cb407d",
+      "briefSha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+      "mime": "image/webp",
+      "octets": 236688,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P04",
+      "placement": "Profil Élève",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p04-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/8C31BKKhkDHW",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.",
+        "alt": "En plan rapproché, une collégienne écrit seule dans son cahier, près de ses crayons et de sa trousse.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p04",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
     }
   ],
   "pairesAb": [
@@ -1001,6 +1235,81 @@
         "complete": false,
         "points": [
           "recadrage mobile en contexte et performance",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p02",
+      "variantes": [
+        "kl-c01-p02-a",
+        "kl-c01-p02-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Accueil des landing pages",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p03",
+      "variantes": [
+        "kl-c01-p03-a",
+        "kl-c01-p03-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Profil Parent",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p04",
+      "variantes": [
+        "kl-c01-p04-a",
+        "kl-c01-p04-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Profil Élève",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
           "validation éditoriale et droits de diffusion",
           "plan de mesure et feu vert"
         ]

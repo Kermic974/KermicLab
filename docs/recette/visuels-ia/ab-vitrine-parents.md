@@ -1,6 +1,6 @@
 # Collection 01 · Gouache réunionnaise · Vitrine et landing pages
 
-**Statut :** deux candidats archivés, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
+**Statut :** huit visuels archivés, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
 
 ## Étude P01 · Comparer deux visuels entiers
 
@@ -12,14 +12,14 @@
 
 ## Inventaire demandé
 
-15 emplacements, 30 fichiers cibles. P01 a deux candidats, les 28 autres fichiers restent à produire. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
+15 emplacements, 30 fichiers cibles. P01 à P04 ont leurs deux variantes archivées ; les 22 autres fichiers restent à produire. P02 à P04 sont conservées sans sélection. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
 
 | Code | Emplacement | Ratio | État |
 | --- | --- | --- | --- |
 | P01 | Vitrine / couverture | 3:2 | A et B archivés |
-| P02 | Accueil des landing pages | 3:2 | À produire |
-| P03 | Parent | 3:2 | À produire |
-| P04 | Élève | 3:2 | À produire |
+| P02 | Accueil des landing pages | 3:2 | A et B archivés, tri à faire |
+| P03 | Parent | 3:2 | A et B archivés, tri à faire |
+| P04 | Élève | 3:2 | A et B archivés, tri à faire |
 | P05 | Enseignant | 3:2 | À produire |
 | P06 | Parent et enseignant | 3:2 | À produire |
 | P07 | Solo | 3:2 | À produire |
@@ -33,3 +33,20 @@
 | P15 | Confirmation | 16:9 | À produire |
 
 Collection 02 : conserver ces mêmes scènes pour comparer une autre direction artistique, après avoir validé la première. Futurs lots Métiers : indexer le geste métier et la notion associée, pas seulement le décor. Aucun de ces lots ne modifie la PR vitrine ou n’active un test automatiquement.
+
+## Lot reçu · P02 à P04
+
+| Variante | Emplacement | État |
+| --- | --- | --- |
+| [P02-A](originaux/kl-c01-p02-a.webp) | Accueil des landing pages | Archivé, tri à faire |
+| [P02-B](originaux/kl-c01-p02-b.webp) | Accueil des landing pages | Archivé, tri à faire |
+| [P03-A](originaux/kl-c01-p03-a.webp) | Profil Parent | Archivé, tri à faire |
+| [P03-B](originaux/kl-c01-p03-b.webp) | Profil Parent | Archivé, tri à faire |
+| [P04-A](originaux/kl-c01-p04-a.webp) | Profil Élève | Archivé, tri à faire |
+| [P04-B](originaux/kl-c01-p04-b.webp) | Profil Élève | Archivé, tri à faire |
+
+- **P02 :** Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.
+- **P03 :** Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.
+- **P04 :** L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.
+
+Ces paires ne permettent pas encore d’attribuer un résultat au seul cadrage. Conserver les rendus comme reçus et décider des remplacements après la revue de collection.
