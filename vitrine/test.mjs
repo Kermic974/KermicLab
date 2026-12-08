@@ -75,3 +75,24 @@ test("rebonds de revue : /showcase → /landing → application préprod, et ret
     await assert.rejects(access(join(dist, nom)), { code: "ENOENT" });
   }
 });
+
+test("l’histoire ouvre la vitrine sans remplacer les parcours ni faire croire à un lecteur", async () => {
+  const page = await lire("showcase/index.html");
+  assert.ok(page.indexOf('id="pollenrive"') < page.indexOf('id="famille"'));
+  for (const zone of ["famille", "reperes", "questions"]) assert.match(page, new RegExp(`id="${zone}"`));
+  assert.equal((page.match(/data-video-slot="pollenrive-/g) ?? []).length, 4);
+  assert.doesNotMatch(page, /<(?:video|iframe)\b/i);
+  assert.match(page, /Film en préparation/);
+  assert.match(page, /\/landing\/histoires\.html#dimanche">Voir le storyboard BD/);
+  assert.match(page, /\/landing\/profil-parent\.html">Voir le parcours Parent/);
+  assert.match(page, /\/landing\/histoires\.html#orientation">Explorer une piste métier/);
+  assert.match(page, /\/landing\/profil-eleve\.html">Voir le parcours Élève/);
+  for (const nom of ["accueil", "film", "table", "metiers", "eloi"]) {
+    assert.match(page, new RegExp(`pollenrive-${nom}\\.webp`));
+    await access(join(dist, "landing", "assets", "histoires", `pollenrive-${nom}.webp`));
+  }
+  const bds = await lire("landing/histoires.html");
+  for (const recit of ["dimanche", "pollinisateurs", "orientation"]) assert.match(bds, new RegExp(`id="${recit}"`));
+  assert.match(bds, /1 min 20 à 1 min 30/);
+  assert.doesNotMatch(bds, /60 s · 4 séquences de 15 s/);
+});
