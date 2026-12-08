@@ -160,6 +160,7 @@ Les numéros suivent l'ordre de livraison décidé par le propriétaire le 8 dé
 ### 0019 : relectures des activités (premier lot)
 
 **État au 8 décembre.** Portée dans le code de l'application : migration `worker/migrations/0019_relectures_activites.sql`, module `worker/src/relectures-activites.js`, routes `POST /api/famille/activites/{id}/relire` et `POST /api/professeur/activites/{id}/relire`, bouton « Marquer comme relu » dans les cartes d'activité, mention « relu par… » côté élève. Fermée par défaut par le réglage `RELECTURES_ACTIVITES_ACTIVES`, que le propriétaire active après la recette.
+Fusionnée dans `main` le 8 décembre (PR #519). Correctifs suivant la relecture automatique de la PR : la suppression d'une classe efface les relectures de ses activités et celles du professeur pour ses élèves ; l'export du droit d'accès porte les relectures, ainsi que les activités et résultats de la famille, qu'il omettait aussi.
 
 ```sql
 -- Accusé de relecture d'une activité par le parent ou le professeur. Aucun texte.

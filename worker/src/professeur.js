@@ -23,7 +23,7 @@ import { attributionDuCompte } from "./attributions.js";
 import { roleContributionCompteLocal } from "./contributions.js";
 import { roleRelecteurDuCompte } from "./relectures.js";
 import { lireConfiguration } from "./configuration.js";
-import { effacementRelecturesActivite, effacementRelecturesLien, relecturesActives, relecturesDeLAuteur, relecturesDeLEleve, relireActivite } from "./relectures-activites.js";
+import { effacementRelecturesActivite, effacementRelecturesClasse, effacementRelecturesLien, relecturesActives, relecturesDeLAuteur, relecturesDeLEleve, relireActivite } from "./relectures-activites.js";
 import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
 import { reglagesDe } from "./reglages.js";
@@ -235,6 +235,7 @@ async function supprimerClasse(env, moi, id) {
   if (!(await classeDuProf(env, moi, id))) return erreur("introuvable", 404);
   // Les élèves de la classe ne sont plus suivis (ils pourront rejoindre une autre classe par un nouveau lien).
   await env.DB.batch([
+    ...(await effacementRelecturesClasse(env, moi, id)),
     env.DB.prepare("DELETE FROM professeurs_resultats WHERE activite_id IN (SELECT id FROM professeurs_activites WHERE classe_id = ?)").bind(id),
     env.DB.prepare("DELETE FROM professeurs_activites WHERE classe_id = ?").bind(id),
     env.DB.prepare("DELETE FROM professeurs_invitations WHERE classe_id = ?").bind(id),
