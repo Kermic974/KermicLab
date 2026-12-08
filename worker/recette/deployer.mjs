@@ -6,16 +6,16 @@
 // - stripe : Worker kermiclab-stripe-recette-claude, module worker.mjs, sans URL publique ni URL d'aperçu ; il n'est joint
 //   que par la liaison de service de la recette. Ses clés de test (STRIPE_READ_TEST_KEY, STRIPE_COUPON_TEST_KEY,
 //   STRIPE_TEACHER_TEST_KEY) sont des secrets posés par le propriétaire et conservés à chaque déploiement.
-// - recette : Worker kermiclab-lia-recette-claude, module recette.mjs, liaisons DB (D1 du même nom), LIA_REAL_AI et
+// - recette : Worker kermiclab-recette, module recette.mjs, liaisons DB (D1 historique inchangée), LIA_REAL_AI et
 //   STRIPE_RECETTE vers le service Stripe de la recette, qui doit être déployé avant.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const CIBLES = {
-  recette: { script: "kermiclab-lia-recette-claude", module: "recette.mjs", compatibilite: "2026-10-01", options: ["nodejs_compat"] },
+  recette: { script: "kermiclab-recette", module: "recette.mjs", compatibilite: "2026-10-01", options: ["nodejs_compat"] },
   stripe: { script: "kermiclab-stripe-recette-claude", module: "worker.mjs", compatibilite: "2026-12-01", options: [] },
 };
-const INTERDITS = new Set(["kermiclab-lia-recette", "kermiclab-stripe-recette", "kermiclab-recherche-web-recette"]);
+const INTERDITS = new Set(["kermiclab-preprod", "kermiclab-lia-recette", "kermiclab-lia-recette-claude", "kermiclab-stripe-recette", "kermiclab-recherche-web-recette"]);
 
 /** Métadonnées du téléversement : liaisons de la cible, secrets conservés, journaux activés. */
 export function metadonnees(cible, { d1 = "", message = "" } = {}) {
