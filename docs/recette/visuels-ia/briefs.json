@@ -78,5 +78,15 @@
   "bench-example-veterinaire-9b": {
     "prompt": "Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable.",
     "sha256": "6ce955ab3447fff373fb48ea00c834b09741a58de13f30052a9df079995539d0"
+  },
+  "gemini-vitrine-parents-a-pere-ocre": {
+    "prompt": "Illustrations éditoriales de KermicLab, Vitrine Parents V0.2 : peinture type gouache mate, grain du papier, lumière de fin d’après-midi, verts végétaux, bleu lagon, ocre et terracotta. Sur une varangue réunionnaise fictive, une collégienne garde les mains sur son cahier et prépare son exposé de SVT ; un parent l’écoute sans intervenir à sa place. Références de style KermicLab. Format paysage 3:2 avec geste et cahier au centre, sans texte lisible ni logo. Préférer une scène vécue à un portrait posé.",
+    "sha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+    "precision": "Brief KermicLab commun, reformulé pour archivage ; prompt interne effectif, modèle exact, graine, coût et latence non attestés."
+  },
+  "gemini-vitrine-parents-b-mere-terracotta": {
+    "prompt": "Illustrations éditoriales de KermicLab, Vitrine Parents V0.2 : peinture type gouache mate, grain du papier, lumière de fin d’après-midi, verts végétaux, bleu lagon, ocre et terracotta. Sur une varangue réunionnaise fictive, une collégienne garde les mains sur son cahier et prépare son exposé de SVT ; un parent l’écoute sans intervenir à sa place. Références de style KermicLab. Format paysage 3:2 avec geste et cahier au centre, sans texte lisible ni logo. Préférer une scène vécue à un portrait posé.",
+    "sha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+    "precision": "Brief KermicLab commun, reformulé pour archivage ; prompt interne effectif, modèle exact, graine, coût et latence non attestés."
   }
 }

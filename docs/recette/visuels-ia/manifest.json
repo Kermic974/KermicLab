@@ -5,7 +5,7 @@
   "mesure": "Qualité éditoriale revue sur un rendu par variante, sans résultat de test A/B utilisateur.",
   "stats": {
     "ecarte": 12,
-    "retenu": 5,
+    "retenu": 7,
     "a-revoir": 3
   },
   "assets": [
@@ -746,6 +746,82 @@
         "variable": "modele",
         "eligible": true
       }
+    },
+    {
+      "id": "gemini-vitrine-parents-a-pere-ocre",
+      "path": "originaux/gemini-vitrine-parents-a-pere-ocre.webp",
+      "fichierSha256": "6d3c986345acb2dd6e11ebba25849b51fba7c168c02c6ecf28720484bf2e8ec9",
+      "briefSha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+      "mime": "image/webp",
+      "octets": 252786,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "parent-ecoute-svt",
+      "inspiration": "Une famille réunionnaise fictive prépare un devoir de SVT.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#gemini-vitrine-parents-a-pere-ocre",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/x7qU9cUBAmH1",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "retenu",
+        "motif": "Le geste de l’élève et l’écoute du père font lire l’autonomie immédiatement.",
+        "alt": "Une collégienne tient son crayon et présente son cahier à un père en chemise ocre, qui l’écoute, une tasse en main, sous une varangue.",
+        "usage": "candidat éditorial pour revue sur la vitrine ; pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-parents-hero-gemini",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": true
+      }
+    },
+    {
+      "id": "gemini-vitrine-parents-b-mere-terracotta",
+      "path": "originaux/gemini-vitrine-parents-b-mere-terracotta.webp",
+      "fichierSha256": "852bd88e30c99b28b1e82dda9a2feb0db852919bbd23c27864fbe2b2d405f322",
+      "briefSha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+      "mime": "image/webp",
+      "octets": 242972,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "parent-ecoute-svt",
+      "inspiration": "Une famille réunionnaise fictive prépare un devoir de SVT.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#gemini-vitrine-parents-b-mere-terracotta",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/KGM0MbK8tpLa",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "retenu",
+        "motif": "Scène plus calme, fidèle à la palette ; alternative cohérente hors continuité de la variante A.",
+        "alt": "Une collégienne écrit dans son cahier pendant qu’une mère en chemise terracotta l’observe, les bras posés sur la table, sous une varangue.",
+        "usage": "candidat éditorial pour revue sur la vitrine ; pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-parents-hero-gemini",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": true
+      }
     }
   ],
   "pairesAb": [
@@ -905,6 +981,31 @@
         "graine"
       ],
       "limite": "Une génération par variante. Randomiser l’ordre et recueillir l’avis humain avant tout test en produit."
+    },
+    {
+      "id": "paire-vitrine-parents-hero-gemini",
+      "variantes": [
+        "gemini-vitrine-parents-a-pere-ocre",
+        "gemini-vitrine-parents-b-mere-terracotta"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "accueil Parents de la vitrine #521",
+        "emplacement et dimensions du cadre",
+        "texte visible et CTA",
+        "canal et période de mesure"
+      ],
+      "limite": "La composition, les personnes, les vêtements et les gestes diffèrent : le test compare les visuels complets, pas un effet de genre ni de couleur.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "recadrage mobile en contexte et performance",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
     }
   ],
   "exclusions": [

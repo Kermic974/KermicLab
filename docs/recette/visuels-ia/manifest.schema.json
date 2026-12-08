@@ -37,7 +37,7 @@
           },
           "path": {
             "type": "string",
-            "pattern": "^originaux/[a-z0-9-]+\\.jpg$"
+            "pattern": "^originaux/[a-z0-9-]+\\.(jpg|webp)$"
           },
           "fichierSha256": {
             "type": "string",
@@ -58,7 +58,8 @@
           "route": {
             "enum": [
               "native",
-              "workers-ai-direct"
+              "workers-ai-direct",
+              "gemini-share"
             ]
           },
           "modele": {
@@ -116,7 +117,8 @@
               "variable": {
                 "enum": [
                   "style",
-                  "modele"
+                  "modele",
+                  "visuel"
                 ]
               },
               "eligible": {
@@ -150,6 +152,26 @@
           },
           "pretPourPilotage": {
             "type": "boolean"
+          },
+          "validationAvantPilotage": {
+            "type": "object",
+            "required": [
+              "complete",
+              "points"
+            ],
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "points": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
           }
         }
       }
