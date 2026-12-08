@@ -12,3 +12,11 @@ Trois cartes en brouillon : **Accueil / Pollenrive**, **Élève / pollinisateurs
 | Plus tard | Établissement, après la présentation du pilote | Définir un cas pilote avant de décider s’il mérite une vidéo | Pas de promesse de résultat ni de données réelles non autorisées. |
 
 Pas de carte « à venir » pour ces quatre sujets. Aucun déploiement ne fait partie de ce lot. Avant d’ouvrir une adresse de revue, vérifier la protection de la préproduction. Ne pas modifier le parcours Offres.
+
+## Trois contextes de navigation en préproduction
+
+- Vitrine et landing : `/showcase/` et `/landing/`, sans compte applicatif. La vitrine ouvre les pages de présentation ; le lien vers l’application mène au sélecteur de profils de préprod. Le logo des pages de présentation revient à `/showcase/`.
+- Application connectée : sélecteur à la racine du Worker applicatif de préproduction, puis `/classique` (expérience 1) ou `/new` (expérience 2, cible) pour le même compte fictif. Le Worker applicatif gère les sessions ; ce lot vitrine ne modifie ni comptes ni stockage.
+- Administration : `/admin/` sur le Worker applicatif, avec sa protection existante. Pas de lien depuis les écrans marketing ou le sélecteur.
+
+Le build de ce lot prépare les deux chemins marketing, mais ne publie aucune route sur le Worker applicatif. Pour le rebond de l’application vers la vitrine, ajouter le lien une fois `/showcase/` effectivement disponible sur le Worker de préprod. Pas de lien mort en attendant.
