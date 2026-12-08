@@ -35,3 +35,18 @@
 .funnel-steps li::marker{font-weight:850;color:#303598}
 .funnel-steps :not(.button):is(a){display:inline-flex;align-items:center;min-height:44px;font-weight:720}
 @media(max-width:670px){.funnel-steps{grid-template-columns:1fr}}
+
+.school .school-contact {min-width:0} .school-form{display:block;width:100%;max-width:540px;height:565px;margin:1rem auto;border:0;border-radius:.75rem;background:#fff}.school-preview{font-size:.875rem}
+
+/* Un seul bouton principal ; détails et étapes restent accessibles à la demande. */
+.offer-intro{padding:clamp(1.2rem,4vw,2.4rem);margin:clamp(.8rem,3vw,1.8rem) 0;background:#e6edff;border:1px solid #dfe4f7;border-radius:22px}
+.offer-intro h1{font-size:clamp(2rem,5vw,3.8rem);margin:.35rem 0}.offer-intro .lead{max-width:57ch;margin:.5rem 0 1rem}
+.profil-simple label{display:block;font-weight:720;margin-bottom:.3rem}.profil-simple label[hidden],.recommandation-simple[hidden]{display:none}
+.profil-simple label span{font-size:.875rem;font-weight:450}.profil-simple select{max-width:100%;width:min(100%,21rem);min-height:44px;font:inherit;color:#192342;background:white;border:1px solid #939db9;border-radius:8px;padding:.5rem .65rem}
+.profil-simple select:focus-visible,.offres summary:focus-visible{outline:3px solid #5545b6;outline-offset:3px}
+.recommandation-simple{margin:.75rem 0;max-width:65ch}.recommandation-simple span{display:inline}
+.offre-action-principale{margin:.9rem 0 0}.offer-grid .plan-resume{margin:0 0 .65rem}
+.offer-grid .plan-details{margin-top:auto}.offer-grid .quota{padding-top:0;border-top:0}
+.offre-aide{margin:1rem 0 2.5rem}.lire-tarifs{margin:1rem 0}.school-simple{margin:1.25rem 0 0}
+.school-simple h2,.school-simple p{margin:.2rem 0}.school-simple>a{flex:none}
+.persona #formulaire-etablissement{padding:.75rem;border:1px solid #d5daec;border-radius:10px}

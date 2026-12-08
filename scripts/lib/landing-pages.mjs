@@ -1,41 +1,26 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
+// L'autorisation est explicite. Les guides PDF, leurs sources et la documentation
+// de la campagne sont versionnés mais ne font pas partie du site déployable.
 const fichiers = Object.freeze([
-  "index.html", "confirmation.html", "offres.html",
+  "index.html", "confirmation.html", "offres.html", "bien-demarrer.html",
   "repere-agenda.html", "repere-discuter.html", "repere-parcours.html", "repere-atelier.html",
-  "style.css", "offres.css", "reperes.css", "offres-cycle.js",
+  "profil-parent.html", "profil-eleve.html", "profil-enseignant.html",
+  "profil-parent-enseignant.html", "profil-solo.html", "profil-etablissement.html",
+  "style.css", "offres.css", "reperes.css", "profils.css", "livre.css",
+  "offres-cycle.js", "offres-profils.js", "repere-profil.js", "bien-demarrer.js", "confirmation-page.js",
   "assets/agenda.webp", "assets/atelier.webp", "assets/discuter.webp",
-  "assets/parcours.webp", "assets/famille.jpg"
+  "assets/parcours.webp", "assets/famille.jpg", "assets/profil-bureau.webp",
+  "assets/profil-classe.webp", "assets/profil-double-role.webp",
+  "assets/profil-etablissement.webp", "assets/profil-famille.webp", "assets/profil-metiers.webp"
 ]);
 
-export async function publierLandingPages(racine, dist, actif = false, formulaire = "") {
+export async function publierLandingPages(racine, dist, actif = false) {
   if (!actif) return false;
-  const url = formulaire ? urlFormulaire(formulaire) : "";
   const source = join(racine, "LandingPages");
   const cible = join(dist, "LandingPages");
   await mkdir(join(cible, "assets"), { recursive: true });
   for (const chemin of fichiers) await copyFile(join(source, chemin), join(cible, chemin));
-  if (url) await activerFormulaire(join(cible, "index.html"), url);
   return true;
-}
-
-function urlFormulaire(brut) {
-  const u = new URL(brut);
-  // Un lien de formulaire Brevo, jamais une iframe, un lien arbitraire ou un secret.
-  if (u.protocol !== "https:" || u.username || u.password || u.port || u.search || u.hash
-      || !/^[a-z0-9-]+\.sibforms\.com$/.test(u.hostname)
-      || !/^\/(?:v2\/)?serve\/[A-Za-z0-9_-]+={0,2}$/.test(u.pathname)) {
-    throw new Error("URL de formulaire du livre blanc invalide.");
-  }
-  return u.href;
-}
-
-async function activerFormulaire(cible, url) {
-  const html = await readFile(cible, "utf8");
-  const marqueur = /<!-- livre-blanc:inscription -->.*?<!-- \/livre-blanc:inscription -->/s;
-  if (!marqueur.test(html)) throw new Error("Zone d’inscription au livre blanc introuvable.");
-  const inscription = '<p>Réservé aux adultes. Un email confirme votre demande ; le guide sera envoyé à sa parution.</p>' +
-    `<a class="button" rel="noopener noreferrer" href="${url}">Remplir le formulaire du livre blanc</a>`;
-  await writeFile(cible, html.replace(marqueur, inscription));
 }
