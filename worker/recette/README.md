@@ -1,11 +1,11 @@
 # Recette de référence
 
-Source versionnée du Worker de recette `kermiclab-lia-recette-claude` : la référence testée et validée avant la mise en production.
+Source versionnée du Worker de recette `kermiclab-recette` : la référence testée et validée avant la mise en production.
 
 | Étape | Worker | Responsable | Rôle |
 |---|---|---|---|
-| Préproduction | `kermiclab-lia-recette` | Dot | Prototypes et itérations libres, sans attente. |
-| **Recette** | `kermiclab-lia-recette-claude` | Claude | Construite depuis ce dossier, rejoue la campagne de recette, sert de référence. |
+| Préproduction | `kermiclab-preprod` | Dot | Prototypes et itérations libres, sans attente. |
+| **Recette** | `kermiclab-recette` | Claude | Construite depuis ce dossier, rejoue la campagne de recette, sert de référence. |
 | Production | `kermiclab-api` et site | Claude, sur validation du propriétaire | Mise en ligne depuis la recette validée. |
 
 La recette lit les versions de la préproduction en lecture seule. Elle n'écrit jamais dans la préproduction ni dans sa D1.
@@ -31,7 +31,7 @@ Quand Dot signale une version prête pour la recette (version Cloudflare et empr
 
 ```sh
 curl -s -H "Authorization: Bearer $JETON" \
-  "https://api.cloudflare.com/client/v4/accounts/$COMPTE/workers/scripts/kermiclab-lia-recette/content/v2" -o version.multipart
+  "https://api.cloudflare.com/client/v4/accounts/$COMPTE/workers/scripts/kermiclab-preprod/content/v2" -o version.multipart
 node worker/recette/importer.mjs version.multipart --version <id> --empreinte <sha256 annoncée>
 ```
 
@@ -56,7 +56,7 @@ L'alignement copie l'état courant de la préproduction, qui peut avoir de l'ava
 npm run build
 PROPRIETAIRE_RECETTE=<adresse Access> \
   JETON_SERVICE_RECETTE=<identifiant client du jeton de service> EQUIPE_ACCESS=<domaine de l'équipe Access> \
-  node worker/recette/construire.mjs --hote <hôte workers.dev de la recette> --sortie recette.mjs
+  node worker/recette/construire.mjs --hote <nouvel hôte workers.dev de la recette> --sortie recette.mjs
 ```
 
 `JETON_SERVICE_RECETTE` et `EQUIPE_ACCESS` sont facultatifs. Sans eux, seule la connexion du propriétaire ouvre la recette.
@@ -72,7 +72,7 @@ CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/deployer.
 CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node worker/recette/deployer.mjs recette recette.mjs --message "…"
 ```
 
-- `recette` publie `recette.mjs` sur le Worker `kermiclab-lia-recette-claude`, avec les liaisons `DB` (D1 du même nom), `LIA_REAL_AI` et `STRIPE_RECETTE`.
+- `recette` publie `recette.mjs` sur le Worker `kermiclab-recette`, avec les liaisons `DB` (D1 historique, inchangée), `LIA_REAL_AI` et `STRIPE_RECETTE`.
 - `stripe` publie le service Stripe sur le Worker `kermiclab-stripe-recette-claude`, sans URL publique ni URL d'aperçu.
 - Les Workers de la préproduction de Dot sont refusés.
 
