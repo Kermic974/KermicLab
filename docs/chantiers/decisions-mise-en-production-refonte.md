@@ -1,14 +1,14 @@
 # Décisions qui bloquent les premières migrations de la refonte
 
-Fiche pour le propriétaire, établie le 7 décembre 2026 à partir de la préproduction de Dot, figée sur `fa738e25`, et de la recette construite depuis Git. Chaque décision débloque une ou plusieurs migrations du [plan du schéma](preprod-claude-et-schema-production.md) (§4). Pour chacune, une option est recommandée. Le choix reste celui du propriétaire.
+Fiche pour le propriétaire, établie le 7 décembre 2026 et mise à jour le 8 décembre, à partir de la préproduction de Dot, figée sur `fa738e25`, et de la recette construite depuis Git. Chaque décision débloque une ou plusieurs migrations du [plan du schéma](preprod-claude-et-schema-production.md) (§4). Pour chacune, une option est recommandée. Le choix reste celui du propriétaire.
 
 | Décision | Débloque | Option recommandée |
 |---|---|---|
 | 1. Grille des offres | Migration 0019 (offres) | Reprendre la grille de la préproduction, en mensuel et en annuel |
 | 2. Unité et période des quotas | Migration 0019 (offres) | Un message à Lia par unité, par mois civil, avec une ADR qui garde le plafond par session de l'ADR 0016 |
 | 3. Consentement du second parent | Migration 0020 (foyers) | Texte de la préproduction relu, version `coparent-v1` |
-| 4. Accord parental des rattachements professeur | Lot B (accords) | Accord exigé pour le contact individuel seulement |
-| 5. Validation des parcours Famille et Professeur | Migrations 0021 et 0022 | Feu vert pour rejouer le cahier complet sur `fa738e25` |
+| 4. Accord parental des rattachements professeur | Migration 0023 (accords) | Accord exigé pour le contact individuel seulement |
+| 5. Validation des parcours Famille et Professeur | Migrations 0021 et 0022 | Valider les parcours sur la recette de `fa738e25`, hors des trois écarts suivis à part |
 
 ## 1. Grille des offres (migration 0019)
 
@@ -52,7 +52,7 @@ L'usage de Stripe en production demande aussi l'ADR déjà notée au plan (« St
 - B. Faire rédiger un nouveau texte juridique avant toute migration.
 - C. Lancer sans second parent et reporter la migration 0020.
 
-## 4. Accord parental des rattachements professeur (lot B)
+## 4. Accord parental des rattachements professeur (migration 0023)
 
 **En préproduction** (depuis `dee5d7dd`). Un rattachement à un professeur humain n'est actif que si tous les parents liés ont donné leur accord, et il faut au moins un parent. Sans accord, l'élève perd aussi les devoirs donnés à toute sa classe. Un élève sans parent sur la plateforme ne peut jamais être rattaché. C'est pourquoi PC05 échoue en recette.
 
@@ -65,9 +65,11 @@ Cette décision rejoint la question encore ouverte de l'ADR 0030 : un élève de
 
 ## 5. Validation des parcours Famille et Professeur (migrations 0021 et 0022)
 
-**En recette** sur `721ecf7c`, la dernière série de contrôles complète :
-- les contrôles P0 passent, sauf PC05 (décision 4) et PC15 (suivi du coparent) ;
-- PC15 est corrigé par Dot dans `05de68d2`, mais n'a pas encore été rejoué en recette ;
-- la série sur `fa738e25`, la version où Dot s'est arrêté, a été interrompue à la pause, avant les contrôles de PC15.
+**En recette.** Le cahier complet a été rejoué sur `fa738e25` le 7 décembre, avec la D1 alignée sur la préproduction : 30 contrôles réussis, dont PC02, PC19 à PC21, PC25 et PC27. Trois écarts restent, chacun avec sa propre suite :
+- PC15 : le coparent ne voit pas les devoirs du professeur. La correction de `05de68d2` ne suffit pas ; elle revient à Dot ;
+- PC05 : un élève sans accord parental ne reçoit pas le devoir de sa classe. La décision 4 le règle ;
+- FER1 : la cohorte Famille / Enseignement n'a aucun fil de classe, faute de votes d'accord. Les fils relèvent du lot C, bloqué par son ADR. FER3 et FER7 restent à vérifier.
 
-**Option recommandée.** Donner le feu vert pour rejouer le cahier complet sur `fa738e25`, puis valider les parcours sur ce résultat. La pause annoncée par Dot interdit pour l'instant tout nouveau passage de recette.
+**Options.**
+- A. Valider les parcours Famille et Professeur sur ce résultat, hors de ces trois écarts : les migrations 0021 et 0022 peuvent alors être écrites, et PC15 sera rejoué en recette avant la mise en production. *Recommandée* : les écarts ne touchent ni les réglages de l'enfant ni les relectures.
+- B. Attendre la correction de PC15 par Dot et un nouveau passage complet du cahier avant de valider.
