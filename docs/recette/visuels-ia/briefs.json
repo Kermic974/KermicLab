@@ -118,5 +118,35 @@
     "prompt": "Collection 01 · Gouache réunionnaise · P04 · Profil Élève. Une collégienne prépare seule son exposé de SVT sur un carnet, à partir de trois idées ; continuité souhaitée avec P01-A. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
     "sha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
     "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P05 · Enseignant. Une enseignante prépare une consigne puis vérifie que les élèves savent quoi rendre. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "07c07d7a7ca78b39bc9ecb0206552956d7da264f7e772811a11d394911d6c5a6",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P05 · Enseignant. Une enseignante prépare une consigne puis vérifie que les élèves savent quoi rendre. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "07c07d7a7ca78b39bc9ecb0206552956d7da264f7e772811a11d394911d6c5a6",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P06 · Parent et enseignant. Une adulte travaille avec deux carnets distincts pour le foyer et la classe, sans nom d’élève lisible. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c9e7bbdaaef44ce840db7fb8060056860cc6bf7255f862703e097cc2e2b23a49",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P06 · Parent et enseignant. Une adulte travaille avec deux carnets distincts pour le foyer et la classe, sans nom d’élève lisible. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c9e7bbdaaef44ce840db7fb8060056860cc6bf7255f862703e097cc2e2b23a49",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P07 · Solo. Un jeune adulte relie une notion à un geste de métier et s’exerce de façon autonome. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P07 · Solo. Un jeune adulte relie une notion à un geste de métier et s’exerce de façon autonome. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
   }
 }

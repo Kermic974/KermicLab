@@ -1,6 +1,6 @@
 # Collection 01 · Gouache réunionnaise · Vitrine et landing pages
 
-**Statut :** huit visuels archivés, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
+**Statut :** quatorze visuels archivés, aucun test lancé. La recommandation éditoriale actuelle est A. Les deux fichiers sont les WebP téléchargés depuis les partages fournis, non retouchés. Le modèle Gemini exact et les coûts ne sont pas connus. Ils représentent des personnes fictives, ne remplacent pas une capture de produit et ne doivent pas être interprétés comme témoignages.
 
 ## Étude P01 · Comparer deux visuels entiers
 
@@ -12,7 +12,7 @@
 
 ## Inventaire demandé
 
-15 emplacements, 30 fichiers cibles. P01 à P04 ont leurs deux variantes archivées ; les 22 autres fichiers restent à produire. P02 à P04 sont conservées sans sélection. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
+15 emplacements, 30 fichiers cibles. P01 à P07 ont leurs deux variantes archivées ; les 16 autres fichiers restent à produire. P02 à P07 sont conservées sans sélection. Noms recommandés : `kl-c01-pXX-a` et `kl-c01-pXX-b`. Pour les futures paires, choisir une seule différence de cadrage ; les autres paramètres restent constants.
 
 | Code | Emplacement | Ratio | État |
 | --- | --- | --- | --- |
@@ -20,9 +20,9 @@
 | P02 | Accueil des landing pages | 3:2 | A et B archivés, tri à faire |
 | P03 | Parent | 3:2 | A et B archivés, tri à faire |
 | P04 | Élève | 3:2 | A et B archivés, tri à faire |
-| P05 | Enseignant | 3:2 | À produire |
-| P06 | Parent et enseignant | 3:2 | À produire |
-| P07 | Solo | 3:2 | À produire |
+| P05 | Enseignant | 3:2 | A et B archivés, tri à faire |
+| P06 | Parent et enseignant | 3:2 | A et B archivés, tri à faire |
+| P07 | Solo | 3:2 | A et B archivés, tri à faire |
 | P08 | Établissement | 3:2 | À produire |
 | P09 | Mon Agenda | 16:9 | À produire |
 | P10 | Mon Parcours | 16:9 | À produire |
@@ -50,3 +50,20 @@ Collection 02 : conserver ces mêmes scènes pour comparer une autre direction a
 - **P04 :** L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.
 
 Ces paires ne permettent pas encore d’attribuer un résultat au seul cadrage. Conserver les rendus comme reçus et décider des remplacements après la revue de collection.
+
+## Lot reçu · P05 à P07
+
+| Variante | Emplacement | État |
+| --- | --- | --- |
+| [P05-A](originaux/kl-c01-p05-a.webp) | Enseignant | Archivé, tri à faire |
+| [P05-B](originaux/kl-c01-p05-b.webp) | Enseignant | Archivé, tri à faire |
+| [P06-A](originaux/kl-c01-p06-a.webp) | Parent et enseignant | Archivé, tri à faire |
+| [P06-B](originaux/kl-c01-p06-b.webp) | Parent et enseignant | Archivé, tri à faire |
+| [P07-A](originaux/kl-c01-p07-a.webp) | Solo | Archivé, tri à faire |
+| [P07-B](originaux/kl-c01-p07-b.webp) | Solo | Archivé, tri à faire |
+
+- **P05 :** Des élèves sont visibles en arrière-plan dans A, pas dans B ; les pages et accessoires bougent.
+- **P06 :** Les deux carnets restent lisibles ; l’action passe d’une pause à la prise de notes.
+- **P07 :** Le petit objet de travail dans A ne se voit plus dans B ; la dimension métier est moins explicite dans B.
+
+Revue visuelle préliminaire : pas de défaut anatomique évident. Les six rendus sont conservés sans retouche ni choix de variante.

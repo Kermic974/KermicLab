@@ -1,8 +1,8 @@
 # Référentiel des visuels IA · KermicLab
 
-Vingt-huit images issues de quatre campagnes, conservées sans transformation par KermicLab. Les profils évoqués sont des personnages fictifs de recette : ni portrait d’un compte, ni photographie, ni donnée d’élève réelle.
+Trente-quatre images issues de quatre campagnes, conservées sans transformation par KermicLab. Les profils évoqués sont des personnages fictifs de recette : ni portrait d’un compte, ni photographie, ni donnée d’élève réelle.
 
-**Tri humain** : 12 écartés, 7 retenus, 9 à revoir. Les ratés sont conservés comme témoins, mais sont exclus du recrutement de variantes A/B.
+**Tri humain** : 12 écartés, 7 retenus, 15 à revoir. Les ratés sont conservés comme témoins, mais sont exclus du recrutement de variantes A/B.
 
 Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, l’observation des phénomènes par Éloi, et le projet vétérinaire de Claire Pollenrive. Les noms ne figurent pas dans les prompts fournisseur.
 
@@ -15,7 +15,7 @@ Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, 
 
 ## Collection 01 · Vitrine Parents
 
-Les deux WebP Gemini de la couverture et les six fichiers P02–P04 sont archivés. Seule la couverture a une recommandation éditoriale ; les six autres restent à trier. Le [protocole A/B et la grille de la collection](ab-vitrine-parents.md) précisent les placements, la préparation et les critères de décision. Aucun résultat de trafic ni démarrage du test.
+Les deux WebP Gemini de la couverture et les douze fichiers P02–P07 sont archivés. Seule la couverture a une recommandation éditoriale ; les douze autres restent à trier. Le [protocole A/B et la grille de la collection](ab-vitrine-parents.md) précisent les placements, la préparation et les critères de décision. Aucun résultat de trafic ni démarrage du test.
 
 ## Visuels retenus
 
@@ -56,4 +56,4 @@ Les deux WebP Gemini de la couverture et les six fichiers P02–P04 sont archiv�
 
 ## Contrôles de conservation
 
-Les 28 SHA-256, tailles, formats et dimensions sont vérifiables avec `python3 verify.py`. Le catalogue n’inclut aucun secret ni espace de stockage privé. Les planches d’inspiration hors benchmark sont exclues de ce lot.
+Les 34 SHA-256, tailles, formats et dimensions sont vérifiables avec `python3 verify.py`. Le catalogue n’inclut aucun secret ni espace de stockage privé. Les planches d’inspiration hors benchmark sont exclues de ce lot.
