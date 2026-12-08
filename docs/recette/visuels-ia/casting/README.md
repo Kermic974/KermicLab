@@ -1,6 +1,6 @@
 # KermicLab · Casting et récits de démo
 
-Ce casting complète les [Paul-Henrive et les Boyer](../familles/README.md). Huit illustrations originales générées dans Gemini, une par situation. Les foyers et personnages sont fictifs. L’[inventaire](manifest.json) accompagne les sources non retouchées. Aucun compte n’a été créé ; aucun avatar, droit ou lien familial n’a été modifié. « Match vérifié » signifie que le roster est reflété dans le catalogue, pas que le compte affiche déjà la nouvelle image.
+Ce casting complète les [Pollenrive et les Boyer](../familles/README.md). Huit illustrations originales générées dans Gemini, une par situation. Les foyers et personnages sont fictifs. L’[inventaire](manifest.json) accompagne les sources non retouchées. Aucun compte n’a été créé ; aucun avatar, droit ou lien familial n’a été modifié. « Match vérifié » signifie que le roster est reflété dans le catalogue, pas que le compte affiche déjà la nouvelle image.
 
 ## Tester le récit, pas l’identité
 

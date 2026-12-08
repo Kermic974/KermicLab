@@ -60,7 +60,7 @@ Les 34 SHA-256, tailles, formats et dimensions sont vérifiables avec `python3 v
 
 ## Collection complémentaire · Familles
 
-[20 nouveaux originaux Paul-Henrive et Boyer, dont des scènes d’apprentissage sur téléphone et ordinateur](familles/README.md). Inventaire indépendant de la grille A/B de la vitrine.
+[20 nouveaux originaux Pollenrive et Boyer, dont des scènes d’apprentissage sur téléphone et ordinateur](familles/README.md). Inventaire indépendant de la grille A/B de la vitrine.
 
 ## Casting de démo
 

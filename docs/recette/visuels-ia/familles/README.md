@@ -1,8 +1,8 @@
-# Familles en situation · Paul-Henrive et Boyer
+# Familles en situation · Pollenrive et Boyer
 
 20 WebP Gemini non retouchés, dix par foyer. La série principale de la vitrine reste indépendante.
 
-- **Paul-Henrive** : continuité des personnages, hors de la maison (classe, médiathèque, marché, sentier, arts plastiques et arrêt de bus). Le nom ne décrit pas l’origine du foyer.
+- **Pollenrive** : continuité des personnages, hors de la maison (classe, médiathèque, marché, sentier, arts plastiques et arrêt de bus). Le nom ne décrit pas l’origine du foyer.
 - **Boyer** : Lina, Noé et Maëlle, personnages fictifs non liés à des comptes. Appartement et cour de résidence, vue sur les balcons voisins.
 - **Changement d’usage** : le même matériel est déjà présent. On passe de la consultation d’une consigne à la préparation d’un travail, ou du parent qui lit à l’élève qui propose son créneau. Pas de comparaison avec une marque, pas de promesse fonctionnelle.
 
