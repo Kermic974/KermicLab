@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "collection": "Familles : matériel déjà présent, usages d’apprentissage",
+  "style": "Gouache éditoriale mate et granuleuse",
+  "provenance": "Gemini, générations validées dans la discussion du propriétaire. Aucun lien privé archivé.",
+  "dateUtc": "2026-12-08",
+  "statutPublication": "brouillon, sans diffusion",
+  "familles": {
+    "ph": {
+      "nom": "Pollenrive",
+      "statut": "famille fictive de continuité ; origine non spécifiée",
+      "note": "Orthographe fournie par le propriétaire. Les lieux des scènes ne définissent pas l’origine."
+    },
+    "by": {
+      "nom": "Boyer",
+      "statut": "nouveau foyer fictif, non lié à des comptes",
+      "personnages": [
+        "Lina",
+        "Noé",
+        "Maëlle"
+      ],
+      "note": "Appartement avec balcons voisins, sans varangue ni jardin privé."
+    }
+  },
+  "comparatifs": [
+    {
+      "id": "ph-consulter-travailler",
+      "avant": "kl-c02-ph09",
+      "apres": "kl-c02-ph10",
+      "variable": "usage narratif à matériel comparable",
+      "pretPourPilotage": false,
+      "limite": "Positions et accessoires varient. Ne pas traiter le diptyque comme un A/B."
+    },
+    {
+      "id": "by-parent-eleve",
+      "avant": "kl-c02-by09",
+      "apres": "kl-c02-by10",
+      "variable": "du parent qui consulte à l’élève qui montre et propose",
+      "pretPourPilotage": false,
+      "limite": "La disposition des personnages et des cartes varie. Ce n’est pas une preuve de l’interface."
+    }
+  ],
+  "assets": [
+    {
+      "id": "kl-c02-ph01",
+      "code": "ph01",
+      "octets": 254320,
+      "fichierSha256": "10c5984cdccfaf24fb03736cd6037066b26c5fb9bd49f8fecfbee3331d3615af",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph01.webp",
+      "famille": "ph",
+      "alt": "Collégienne en ocre présentant des sciences devant des camarades en classe.",
+      "mime": "image/webp",
+      "lot": 1,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph02",
+      "code": "ph02",
+      "octets": 256224,
+      "fichierSha256": "d0d6216cbf18dfe17e37564cb7e5525758686cc2012c78f5984d4a8bcbe46b06",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph02.webp",
+      "famille": "ph",
+      "alt": "Deux élèves comparent des livres ouverts à la médiathèque.",
+      "mime": "image/webp",
+      "lot": 1,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph03",
+      "code": "ph03",
+      "octets": 264770,
+      "fichierSha256": "39eda76638c93b8b526370ea32b501a8ef092aba8af3b83d6113dd93274ae1a0",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph03.webp",
+      "famille": "ph",
+      "alt": "Une collégienne et son père discutent près d’un étal de fruits.",
+      "mime": "image/webp",
+      "lot": 1,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Accessoire et signalétique à relire avant sélection."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph04",
+      "code": "ph04",
+      "octets": 249934,
+      "fichierSha256": "2db39b290e23758cdd2176171442213d72c7afb48e97f301056d352d10902808",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph04.webp",
+      "famille": "ph",
+      "alt": "Une collégienne dessine sur un sentier verdoyant, sa mère en retrait.",
+      "mime": "image/webp",
+      "lot": 1,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by01",
+      "code": "by01",
+      "octets": 215594,
+      "fichierSha256": "8715b9efe2b47ea44fa97a3439174dbb403961ce9a609e392a4e9fa8489d9cb1",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by01.webp",
+      "famille": "by",
+      "alt": "Lina et Maëlle organisent du travail à la table du séjour, face aux balcons voisins.",
+      "mime": "image/webp",
+      "lot": 2,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by02",
+      "code": "by02",
+      "octets": 208930,
+      "fichierSha256": "707f720d3325aef4a27b556fbae33b225af41ce0fc45ac18e35f2be0fe4a4136",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by02.webp",
+      "famille": "by",
+      "alt": "Lina et Noé observent l’effet d’une lampe près de la baie vitrée.",
+      "mime": "image/webp",
+      "lot": 2,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by03",
+      "code": "by03",
+      "octets": 245156,
+      "fichierSha256": "65e73b9c7be4e0ae269bea8da8b96e8fdd25b86e9e6221c08de9642bd5036699",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by03.webp",
+      "famille": "by",
+      "alt": "Deux camarades discutent de leur exposé sur un banc au pied d’une résidence.",
+      "mime": "image/webp",
+      "lot": 2,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by04",
+      "code": "by04",
+      "octets": 226412,
+      "fichierSha256": "ce4137d24dd30d79153dbde9aac1506d23e309e069ff4989e22acdb3d6768848",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by04.webp",
+      "famille": "by",
+      "alt": "Lina répète son oral devant sa mère pendant que Noé dessine.",
+      "mime": "image/webp",
+      "lot": 2,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph05",
+      "code": "ph05",
+      "octets": 263216,
+      "fichierSha256": "94c4b3b836ca57c12bdd8716f081ffc9dc833d64fcf5a05dc64ebca29eea743c",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph05.webp",
+      "famille": "ph",
+      "alt": "Deux élèves examinent des dessins botaniques en atelier d’arts plastiques.",
+      "mime": "image/webp",
+      "lot": 3,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph06",
+      "code": "ph06",
+      "octets": 252118,
+      "fichierSha256": "9ce6240535b71a0c12dcd1775be8ddbc6980c4472480dd2d71123c48266f3085",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph06.webp",
+      "famille": "ph",
+      "alt": "Une collégienne et son père rangent les cahiers à un arrêt de bus.",
+      "mime": "image/webp",
+      "lot": 3,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by05",
+      "code": "by05",
+      "octets": 210432,
+      "fichierSha256": "ffbd11f04cf24a7f34d64f09dce67392d607d351496af8d4bc8117ec483dadfd",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by05.webp",
+      "famille": "by",
+      "alt": "Lina et Noé répartissent des cartes de révision sur la table basse.",
+      "mime": "image/webp",
+      "lot": 3,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by06",
+      "code": "by06",
+      "octets": 222258,
+      "fichierSha256": "e8ff1ff1b346becd0abc494a30136aca027e18eeaf1c2d254c2883d265277be4",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by06.webp",
+      "famille": "by",
+      "alt": "Lina et Maëlle préparent un créneau près du balcon.",
+      "mime": "image/webp",
+      "lot": 3,
+      "phase": "quotidien de référence",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph07",
+      "code": "ph07",
+      "octets": 258050,
+      "fichierSha256": "9a03c973fb04ade48a04c15e688967d41096a627eab642eea94f60b3e9bb2d68",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph07.webp",
+      "famille": "ph",
+      "alt": "Une collégienne montre son téléphone à son père après la médiathèque.",
+      "mime": "image/webp",
+      "lot": 4,
+      "phase": "usage numérique",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph08",
+      "code": "ph08",
+      "octets": 245670,
+      "fichierSha256": "54a52c4c4c3eaf709f894a797d655de855a9a303330a54d26746106399db46fb",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph08.webp",
+      "famille": "ph",
+      "alt": "Deux élèves préparent un exposé sur un ordinateur portable dans une salle de travail.",
+      "mime": "image/webp",
+      "lot": 4,
+      "phase": "usage numérique",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by07",
+      "code": "by07",
+      "octets": 205558,
+      "fichierSha256": "b3311333d34541f5966cb5afd95573b46818ebafa5d59f7739925c41c9f055bd",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by07.webp",
+      "famille": "by",
+      "alt": "Lina travaille sur son ordinateur portable dans le séjour, Maëlle l’accompagne.",
+      "mime": "image/webp",
+      "lot": 4,
+      "phase": "usage numérique",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Écran stylisé visible : illustration et non capture produit."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by08",
+      "code": "by08",
+      "octets": 219136,
+      "fichierSha256": "61695f61a10088017e39afa3200eb2a70accf9d4cb9e49cb739af5df39aee100",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by08.webp",
+      "famille": "by",
+      "alt": "Lina et Maëlle regardent un téléphone à côté de la baie vitrée ; Noé est au fond.",
+      "mime": "image/webp",
+      "lot": 4,
+      "phase": "usage numérique",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph09",
+      "code": "ph09",
+      "octets": 254424,
+      "fichierSha256": "c915c60e9d7621c9f36153421f7bcdb9da68e660cf636ef2e4b4d9c5ab731b3c",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph09.webp",
+      "famille": "ph",
+      "alt": "Deux élèves consultent un ordinateur, des affaires sont fermées devant elles.",
+      "mime": "image/webp",
+      "lot": 5,
+      "phase": "avant",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-ph10",
+      "code": "ph10",
+      "octets": 243802,
+      "fichierSha256": "7d7e253231f4c4bc3b2c6264a1ac9b3ff9d2c9a20aa27357cd32eb62c577e2e5",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-ph10.webp",
+      "famille": "ph",
+      "alt": "Deux élèves organisent des cartes et des notes à côté du même type d’ordinateur.",
+      "mime": "image/webp",
+      "lot": 5,
+      "phase": "après",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by09",
+      "code": "by09",
+      "octets": 217802,
+      "fichierSha256": "03156d771ba808321334a84dd5e13bb43429500e46c17b9e6d12fb097a2258cd",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by09.webp",
+      "famille": "by",
+      "alt": "Lina écoute pendant que Maëlle consulte son téléphone dans le séjour.",
+      "mime": "image/webp",
+      "lot": 5,
+      "phase": "avant",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Original conservé pour le tri, aucune sélection finale."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    },
+    {
+      "id": "kl-c02-by10",
+      "code": "by10",
+      "octets": 201688,
+      "fichierSha256": "e2cbd9738905f0a883eaa26256e85964a0ba9395168e968cd92fe419ca1c3092",
+      "largeur": 1344,
+      "hauteur": 756,
+      "path": "originaux/kl-c02-by10.webp",
+      "famille": "by",
+      "alt": "Lina montre le téléphone à sa mère ; des cartes de tâches sont sur la table.",
+      "mime": "image/webp",
+      "lot": 5,
+      "phase": "après",
+      "qa": {
+        "statut": "a-revoir",
+        "note": "Écran stylisé visible : illustration et non capture produit."
+      },
+      "ab": {
+        "eligible": false
+      },
+      "donnees": {
+        "identiteReelle": false,
+        "compteLie": false
+      }
+    }
+  ]
+}

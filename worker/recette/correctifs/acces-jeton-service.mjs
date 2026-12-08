@@ -1,0 +1,82 @@
+// Correctif de recette : accepter, en plus du propriétaire, le jeton de service Cloudflare Access des contrôles automatiques.
+// À réappliquer après un import de la préproduction :
+//
+//   node worker/recette/correctifs/acces-jeton-service.mjs
+//
+// Le point d'entrée de la préproduction exige l'adresse du propriétaire dans l'identité Access (ctx.access.getIdentity()).
+// Un jeton de service n'a pas d'adresse : sans ce correctif, la recette ne peut être contrôlée que par une connexion
+// par code envoyé par e-mail. Le correctif remplace ce contrôle par accesRecetteAutorise(), qui accepte :
+//   - le propriétaire, exactement comme avant ;
+//   - le seul jeton de service dont l'identifiant est fourni à la construction (marqueur __JETON_SERVICE_RECETTE__),
+//     après vérification du jeton Access signé (en-tête cf-access-jwt-assertion) : signature RS256 avec les clés
+//     publiques de l'équipe Access (marqueur __EQUIPE_ACCESS__), émetteur, audience de l'application, expiration.
+// Tout autre cas est refusé. Sans identifiant de jeton ou sans équipe à la construction, la voie du jeton est fermée.
+import { readFileSync, writeFileSync } from "node:fs";
+
+export const MARQUEUR_JETON = "__JETON_SERVICE_RECETTE__";
+export const MARQUEUR_EQUIPE = "__EQUIPE_ACCESS__";
+const ICI = new URL("../", import.meta.url);
+export const COLLE = new URL("generated/colle.js.fragment", ICI);
+export const RECETTE = new URL("recette.js", ICI);
+
+const CONTROLE = '(await t.access.getIdentity())?.email?.toLowerCase()!=="__PROPRIETAIRE_RECETTE__"';
+const REMPLACEMENT = "!(await accesRecetteAutorise(e,t))";
+const DEBUT = "// --- Correctif de recette : accès du propriétaire ou du jeton de service des contrôles (acces-jeton-service.mjs) ---";
+const FIN = "// --- Fin du correctif d'accès ---";
+
+export const FONCTION = `${DEBUT}
+let accesRecetteCles = null;
+const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function accesRecetteAutorise(requete, ctx) {
+  try {
+    if (!ctx || !ctx.access) return false;
+    const identite = await ctx.access.getIdentity().catch(() => null);
+    if (identite?.email && identite.email.toLowerCase() === "__PROPRIETAIRE_RECETTE__") return true;
+    const client = "${MARQUEUR_JETON}", equipe = "${MARQUEUR_EQUIPE}";
+    if (!client || client.startsWith("__") || !equipe || equipe.startsWith("__")) return false;
+    const jwt = requete.headers.get("cf-access-jwt-assertion") || "";
+    const parties = jwt.split(".");
+    if (parties.length !== 3) return false;
+    const entete = JSON.parse(new TextDecoder().decode(accesRecetteB64(parties[0])));
+    const charge = JSON.parse(new TextDecoder().decode(accesRecetteB64(parties[1])));
+    const maintenant = Math.floor(Date.now() / 1000);
+    const audiences = Array.isArray(charge.aud) ? charge.aud : [charge.aud];
+    if (entete.alg !== "RS256" || charge.common_name !== client || charge.iss !== "https://" + equipe) return false;
+    if (!ctx.access.aud || !audiences.includes(ctx.access.aud)) return false;
+    if (!Number.isFinite(charge.exp) || charge.exp <= maintenant || (Number.isFinite(charge.nbf) && charge.nbf > maintenant + 60)) return false;
+    if (!accesRecetteCles || accesRecetteCles.expire < Date.now() || !accesRecetteCles.cles.some((k) => k.kid === entete.kid)) {
+      // Les Workers n'acceptent que redirect « follow » ou « manual » : « manual » refuse de suivre une redirection (r.ok faux).
+      const r = await fetch("https://" + equipe + "/cdn-cgi/access/certs", { redirect: "manual" });
+      if (!r.ok) return false;
+      accesRecetteCles = { cles: (await r.json()).keys || [], expire: Date.now() + 3600000 };
+    }
+    const jwk = accesRecetteCles.cles.find((k) => k.kid === entete.kid);
+    if (!jwk) return false;
+    const cle = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cle, accesRecetteB64(parties[2]), new TextEncoder().encode(parties[0] + "." + parties[1]));
+  } catch {
+    return false;
+  }
+}
+${FIN}
+`;
+
+export function corrigerColle(colle) {
+  if (colle.includes(REMPLACEMENT)) throw new Error("colle déjà corrigée");
+  const n = colle.split(CONTROLE).length - 1;
+  if (n !== 1) throw new Error(`contrôle d'identité : ${n} occurrence(s) au lieu d'une`);
+  return colle.replace(CONTROLE, REMPLACEMENT);
+}
+
+export function corrigerRecette(recette) {
+  if (recette.includes(DEBUT)) throw new Error("recette.js déjà corrigé");
+  return recette.replace(/\n*$/, "\n") + FONCTION;
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const colle = readFileSync(COLLE, "utf8"), recette = readFileSync(RECETTE, "utf8");
+  if (colle.includes(REMPLACEMENT) && recette.includes(DEBUT)) { console.log("déjà corrigé : colle et recette.js"); process.exit(0); }
+  writeFileSync(COLLE, corrigerColle(colle));
+  writeFileSync(RECETTE, corrigerRecette(recette));
+  console.log("corrigé : contrôle d'accès de la colle et fonction accesRecetteAutorise dans recette.js");
+}

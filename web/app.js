@@ -3028,7 +3028,7 @@ function rendreTableauProf() {
   $("#suivi-classes").replaceChildren(element("caption", { classe: "visuellement-cache", cle: "suiviParClasse" }), thead, tbody);
   // Activités.
   $("#suivi-activites-vide").hidden = tb.activites.length > 0;
-  $("#suivi-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: d.classes, jour })));
+  $("#suivi-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: d.classes, jour, relectures: !!profEtat.activites?.relectures })));
   // Élèves à suivre.
   const pseudo = (id) => eleves.find((e) => e.id === id)?.pseudo ?? "";
   $("#suivi-a-suivre-vide").hidden = tb.aSuivre.length > 0;
@@ -3038,7 +3038,7 @@ function rendreTableauProf() {
 }
 
 /** Détail d'une activité : indicateurs, puis une ligne par élève ciblé (statut, score, essais, durée). */
-function carteActivite(a, { eleves, classes, jour, resultats = profEtat.activites?.resultats ?? [], cleDetail = "actDetail" }) {
+function carteActivite(a, { eleves, classes, jour, resultats = profEtat.activites?.resultats ?? [], cleDetail = "actDetail", relectures = false }) {
   const carte = element("article", { classe: "carte ef-enfant activite-carte", attributs: { "data-activite": a.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
   const nom = element("div", { classe: "famille-enfant-nom" });
@@ -3062,7 +3062,14 @@ function carteActivite(a, { eleves, classes, jour, resultats = profEtat.activite
   const terminees = (id) => res.filter((r) => r.eleve === id && r.termine).length;
   for (const e of professeur.elevesCibles(a, eleves)) {
     const r = res.find((x) => x.activite === a.id && x.eleve === e.id);
-    ul.append(element("li", { classe: "ef-cahier", texte: `${e.pseudo} — ${statutEleveActivite(a, r, { bilan: e.bilan, terminees: terminees(e.id) }, jour)}` }));
+    const li = element("li", { classe: "ef-cahier", texte: `${e.pseudo} — ${statutEleveActivite(a, r, { bilan: e.bilan, terminees: terminees(e.id) }, jour)}` });
+    // Relecture (migration 0019) : seulement si le serveur l'a ouverte, et pour un travail terminé.
+    if (relectures && r?.termine && a.type !== "objectif") {
+      if (r.revuLe) li.append(` · ${t("actReluLe", { date: dateCourte(r.revuLe) })}`);
+      else li.append(" ", element("button", { classe: "secondaire petit-bouton", cle: "actMarquerRelu",
+        attributs: { type: "button", "data-activite-relire": a.id, "data-eleve-relire": e.id } }));
+    }
+    ul.append(li);
   }
   det.append(ul);
   carte.append(det);
@@ -3248,7 +3255,8 @@ function brancherActivitesProf() {
   $("#suivi-activites").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b) return;
-    if (b.dataset.activiteArchiver) void actionProf(`activites/${b.dataset.activiteArchiver}/archiver`, {}, { succes: t("actArchivee"), recharger: ouvrirTableauProf });
+    if (b.dataset.activiteRelire) void actionProf(`activites/${b.dataset.activiteRelire}/relire`, { eleve: b.dataset.eleveRelire }, { succes: t("actRelu"), recharger: ouvrirTableauProf });
+    else if (b.dataset.activiteArchiver) void actionProf(`activites/${b.dataset.activiteArchiver}/archiver`, {}, { succes: t("actArchivee"), recharger: ouvrirTableauProf });
     else if (b.dataset.activiteSupprimer) {
       if (b.dataset.confirmer !== "1") { b.dataset.confirmer = "1"; b.textContent = t("actSupprimerConfirmer"); return; }
       void actionProf(`activites/${b.dataset.activiteSupprimer}/supprimer`, {}, { succes: t("actSupprimee"), recharger: ouvrirTableauProf });
@@ -3392,7 +3400,8 @@ function rendreActivitesEleve() {
       const o = avancementObjectifLocal(a);
       statut = t(o.atteint ? "actObjectifAtteint" : "actObjectifEnCours", { n: o.valeur, m: o.cible });
     } else if (r?.termine) {
-      statut = [t("actTermine"), r.total ? t("cahierProgression", { n: a.type === "defi" ? Math.max(r.meilleur, r.reussis) : r.reussis, m: r.total }) : null].filter(Boolean).join(" · ");
+      statut = [t("actTermine"), r.total ? t("cahierProgression", { n: a.type === "defi" ? Math.max(r.meilleur, r.reussis) : r.reussis, m: r.total }) : null,
+        r.revuLe ? t(a.origine === "famille" ? "actReluParFamille" : "actReluParProf", { date: dateCourte(r.revuLe) }) : null].filter(Boolean).join(" · ");
     } else statut = t(r ? "actEnCours" : a.echeance && a.echeance < jour ? "actEnRetard" : "actAFaire");
     const quoi = [t(`actType_${a.type}`), a.type === "objectif" ? t(`actObjectif_${a.parametres.objectif.mesure}`, { n: a.parametres.objectif.valeur }) : null,
       a.parametres?.nbQuestions ? t("actQuestions", { n: a.parametres.nbQuestions }) : null, a.professeur,
@@ -3643,7 +3652,7 @@ function rendreTableauFamille(tableau) {
   $("#ef-comparatif").replaceChildren(element("caption", { classe: "visuellement-cache", cle: "efComparatif" }), thead, tbody);
   // Activités données, puis enfants à suivre ajoutés aux points d'attention.
   $("#ef-activites-vide").hidden = tb.activites.length > 0;
-  $("#ef-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: [], jour, resultats, cleDetail: "efDetailParEnfant" })));
+  $("#ef-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: [], jour, resultats, cleDetail: "efDetailParEnfant", relectures: !!tableau.relectures })));
   const prenom = (id) => eleves.find((e) => e.id === id)?.pseudo ?? "";
   for (const s of tb.aSuivre) {
     const raisons = s.raisons.filter((r) => ["retard", "score"].includes(r));
@@ -3686,6 +3695,12 @@ function brancherActivitesFamille() {
   $("#ef-activites").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b || familleEtat.occupe) return;
+    if (b.dataset.activiteRelire) {
+      void apiFamilleLocale(`activites/${b.dataset.activiteRelire}/relire`, { methode: "POST", corps: { enfant: b.dataset.eleveRelire } })
+        .then((r) => { notifier(t(r.statut === 200 ? "actRelu" : "actReluImpossible"), r.statut === 200 ? "👪" : "⚠️"); return chargerTableauFamille(); })
+        .catch(() => notifier(t("efErreur_generique"), "⚠️"));
+      return;
+    }
     const id = b.dataset.activiteArchiver ?? b.dataset.activiteSupprimer;
     if (!id) return;
     if (b.dataset.activiteSupprimer && b.dataset.confirmer !== "1") { b.dataset.confirmer = "1"; b.textContent = t("actSupprimerConfirmer"); return; }

@@ -1,0 +1,499 @@
+{
+  "version": 1,
+  "origine": "Gemini, fil autorisé par son propriétaire. Aucun lien privé archivé.",
+  "dateUtc": "2026-12-08",
+  "statut": "brouillon, visages à valider",
+  "assets": [
+    {
+      "id": "kl-casting-d01",
+      "octets": 239914,
+      "sha256": "ffdc01278492d4285ddfc80d3869e22b689a4abcf38437457be3763c3e520678",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D01",
+      "path": "originaux/kl-casting-d01.webp",
+      "persona": "Parent seul",
+      "placement": "Agenda",
+      "synopsis": "Avant le départ, Esther propose son propre créneau ; Alban l’aide à protéger ce moment, sans décider à sa place.",
+      "ancrageProduit": "Agenda : un créneau proposé par l’élève et confirmé par le parent.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "match-vérifié",
+        "preuve": "Préprod D1 : Alban et Esther ont chacun une connexion locale de démo ; le lien familial ne montre pas de coparent.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Alban Lagarde",
+          "role": "parent",
+          "ab": {
+            "varianteA": "écoute les mains posées",
+            "varianteB": "pointe le créneau",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Esther Lagarde",
+          "role": "élève",
+          "ab": {
+            "varianteA": "montre le créneau à son père",
+            "varianteB": "le note elle-même",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d02",
+      "octets": 262514,
+      "sha256": "69b2d7dd60a237b5886613be866df8c8451829a257ba833f873f0d081759d2c7",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D02",
+      "path": "originaux/kl-casting-d02.webp",
+      "persona": "Grands-parents",
+      "placement": "Parcours",
+      "synopsis": "Milo lit un passage à ses grands-parents. Jeanne note un mot à revoir, René garde une question pour la fin.",
+      "ancrageProduit": "Parcours Solo des grands-parents et carnet de lecture. Pas de partage automatique du profil de l’élève.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "non-rattaché",
+        "preuve": "Des grands-parents Solo existent, mais aucun lien familial vérifié pour ce trio. Jeanne, René et Milo sont ici des noms éditoriaux, pas un rattachement.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Jeanne",
+          "role": "grand-mère",
+          "ab": {
+            "varianteA": "écoute la lecture",
+            "varianteB": "note un mot à reprendre",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "René",
+          "role": "grand-père",
+          "ab": {
+            "varianteA": "écoute",
+            "varianteB": "pose une question à la fin",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Milo",
+          "role": "élève",
+          "ab": {
+            "varianteA": "lit le passage",
+            "varianteB": "le reformule à voix haute",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d03",
+      "octets": 242860,
+      "sha256": "41820e92a0c33d1296447fd448f028d868d17043b20e09ca80a88bc5cc390330",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D03",
+      "path": "originaux/kl-casting-d03.webp",
+      "persona": "Parents séparés",
+      "placement": "Agenda",
+      "synopsis": "À la sortie de l’école, Nora relit une échéance avec ses deux parents. Chacun repart avec le même repère, sans mélanger les deux foyers.",
+      "ancrageProduit": "Agenda : une échéance volontairement partagée, sans nouvelles permissions entre foyers.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "non-rattaché",
+        "preuve": "Les cas retrouvés ont plusieurs enfants. Ce visuel à un enfant reste non rattaché pour ne pas effacer un membre du foyer.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Nora",
+          "role": "élève",
+          "ab": {
+            "varianteA": "montre son carnet",
+            "varianteB": "résume l’échéance",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Camille",
+          "role": "parent",
+          "ab": {
+            "varianteA": "lit la date",
+            "varianteB": "la confirme avec Nora",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Sofiane",
+          "role": "parent",
+          "ab": {
+            "varianteA": "écoute",
+            "varianteB": "reformule uniquement la prochaine étape",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d04",
+      "octets": 249552,
+      "sha256": "31efcbfd2eb3dfc098c96332bde986de1278072a9703729e92e73c563550533f",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D04",
+      "path": "originaux/kl-casting-d04.webp",
+      "persona": "Parent-professeure",
+      "placement": "Enseigner",
+      "synopsis": "Sophie prépare sa séance de classe ; Liam structure son exposé à la même table. Les deux espaces restent bien séparés.",
+      "ancrageProduit": "Enseigner : une consigne de démo. Famille : un point d’agenda distinct.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "non-rattaché",
+        "preuve": "Aucun foyer complet avec le double rôle vérifié dans ce passage.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Sophie",
+          "role": "parent et enseignante",
+          "ab": {
+            "varianteA": "plan moyen sur les deux espaces",
+            "varianteB": "plan rapproché sur son cahier, scène identique",
+            "variable": "cadrage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Liam",
+          "role": "élève",
+          "ab": {
+            "varianteA": "relit une consigne",
+            "varianteB": "classe ses idées d’exposé",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d05",
+      "octets": 254610,
+      "sha256": "e4ccd3657d0ce4bb080c97f15bf9a3730700b9be2ec6c750e37a87de05fb463f",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D05",
+      "path": "originaux/kl-casting-d05.webp",
+      "persona": "Soutien",
+      "placement": "Soutien",
+      "synopsis": "Samira donne un indice à Yanis, puis le laisse reprendre seul. Le crayon reste dans la main de l’élève.",
+      "ancrageProduit": "Soutien : un rendez-vous de démo et une courte tâche de reprise, sans promesse de réservation commerciale.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "non-rattaché",
+        "preuve": "Le rôle est plausible ; le lien de soutien exact entre les deux personnages n’a pas été vérifié.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Samira",
+          "role": "soutien",
+          "ab": {
+            "varianteA": "indique une ligne du doigt",
+            "varianteB": "pose la même question sans pointer",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Yanis",
+          "role": "élève",
+          "ab": {
+            "varianteA": "fait un essai",
+            "varianteB": "explique son essai",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d06",
+      "octets": 226890,
+      "sha256": "e8ab4637ec7a064c61aa1c28c297bc998b21b906c6f791386725cf46a6af8ed1",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D06",
+      "path": "originaux/kl-casting-d06.webp",
+      "persona": "Solo",
+      "placement": "Mon Parcours",
+      "synopsis": "Alex compare une piste métier à une compétence qu’elle travaille déjà, puis se fixe une petite étape à faire seule.",
+      "ancrageProduit": "Mon Parcours : une piste, une note et une prochaine action privée.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "non-rattaché",
+        "preuve": "Aucun compte Solo précis relié à ce casting.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Alex",
+          "role": "solo",
+          "ab": {
+            "varianteA": "consulte la fiche métier",
+            "varianteB": "note sa prochaine action",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d07",
+      "octets": 249212,
+      "sha256": "876cb76ff83bd862eb581b5d3f6a97b86f2c431f13c31b79df840792c5ec7715",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D07",
+      "path": "originaux/kl-casting-d07.webp",
+      "persona": "Établissement",
+      "placement": "Établissements",
+      "synopsis": "Estelle et Nassim choisissent une seule classe pour un pilote, plutôt que de promettre une généralisation.",
+      "ancrageProduit": "Établissement : brouillon de pilote et consigne de démonstration ; aucun changement de droits.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "non-rattaché",
+        "preuve": "Nassim existe dans le récit éditorial ; établissement et deuxième rôle non vérifiés pour ce duo.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Estelle",
+          "role": "direction",
+          "ab": {
+            "varianteA": "écoute",
+            "varianteB": "désigne la première classe à l’étude",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Nassim",
+          "role": "professeur",
+          "ab": {
+            "varianteA": "relit le protocole",
+            "varianteB": "montre le point à vérifier",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kl-casting-d08",
+      "octets": 244888,
+      "sha256": "e232f4aa9b343e01fc8a153e76468c2d4cd47292dc1e05e7edd61ff549f3402b",
+      "largeur": 1248,
+      "hauteur": 832,
+      "casting": "D08",
+      "path": "originaux/kl-casting-d08.webp",
+      "persona": "Foyer recomposé",
+      "placement": "Agenda",
+      "synopsis": "Camille et Céleste prennent un moment avec Téo et Liyana pour organiser deux semaines autour d’une seule table. L’image ne dit ni mariage ni adresse commune : la préprod confirme la coparentalité sur les deux enfants.",
+      "ancrageProduit": "Agenda : une tâche propre à chaque enfant et une activité familiale partagée si les droits le permettent.",
+      "qa": "proposition de casting, non publiée",
+      "rattachement": {
+        "statut": "match-vérifié",
+        "preuve": "Préprod D1 : quatre comptes locaux de démo. Le rattachement de Céleste comme coparent est vérifié pour Téo et Liyana. Pas de preuve de vie commune.",
+        "enregistrement": "catalogue éditorial seulement, aucun avatar ni droit modifié"
+      },
+      "personnages": [
+        {
+          "nom": "Camille Liang",
+          "role": "parent",
+          "ab": {
+            "varianteA": "écoute",
+            "varianteB": "rappelle une échéance",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Céleste Aït-Mansour",
+          "role": "coparent des deux enfants",
+          "ab": {
+            "varianteA": "écoute",
+            "varianteB": "rappelle le créneau commun",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Téo Liang",
+          "role": "élève",
+          "ab": {
+            "varianteA": "consulte le planning",
+            "varianteB": "ajoute une carte pour sa tâche",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        },
+        {
+          "nom": "Liyana Liang",
+          "role": "élève",
+          "ab": {
+            "varianteA": "lit sa ligne",
+            "varianteB": "choisit le jour qui lui convient",
+            "variable": "geste du personnage",
+            "invariants": [
+              "identité graphique",
+              "décor, texte et CTA",
+              "autres personnages",
+              "canal et audience"
+            ],
+            "pretPourPilotage": false,
+            "mesure": "clic vers l’action de la page / visites éligibles ; vérifier séparément que la scène est comprise"
+          }
+        }
+      ]
+    }
+  ]
+}

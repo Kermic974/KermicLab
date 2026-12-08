@@ -94,3 +94,16 @@ CREATE TABLE IF NOT EXISTS familles_resultats (
   PRIMARY KEY (activite_id, enfant_id)
 );
 CREATE INDEX IF NOT EXISTS idx_familles_resultats_enfant ON familles_resultats (enfant_id);
+
+-- Relecture des activités (migration 0019) : accusé de relecture d'une activité terminée, par le parent ou le
+-- professeur (table partagée avec l'espace professeur). Aucun texte.
+CREATE TABLE IF NOT EXISTS relectures_activites (
+  origine TEXT NOT NULL CHECK (origine IN ('famille', 'professeur')),
+  activite_id TEXT NOT NULL,
+  eleve_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  auteur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revu_le TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (origine, activite_id, eleve_id, auteur_id)
+);
+CREATE INDEX IF NOT EXISTS relectures_activites_eleve ON relectures_activites(eleve_id);
+CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(auteur_id);

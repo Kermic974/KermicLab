@@ -103,6 +103,8 @@ export const PARAMETRES = Object.freeze([
   { cle: "LLM_ACTIF", module: "general", type: "booleen", defaut: false },
   { cle: "SKILLS_ACTIFS", module: "general", type: "liste", defaut: Object.keys(SKILLS), valeurs: Object.keys(SKILLS) },
   { cle: "LIMITE_PAR_MINUTE", module: "general", type: "entier", defaut: 20, min: 1, max: 120 },
+  // Relecture des activités par les parents et les professeurs (refonte S00, lot 1 ; migration 0019).
+  { cle: "RELECTURES_ACTIVITES_ACTIVES", module: "general", type: "booleen", defaut: false, prive: true },
   { cle: "MODELE_WORKERS_AI", module: "tuteur", type: "alias", defaut: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" },
   { cle: "MODELE_CHAT", module: "tuteur", type: "alias", defaut: "claude-haiku-5-5" },
   { cle: "LIMITE_TOKENS_SESSION", module: "tuteur", type: "entier", defaut: 1000, min: 200, max: quantiteMax(4000) },

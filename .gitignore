@@ -11,3 +11,4 @@ node_modules/
 src/dev.html
 worker/src/generated/
 captures/
+/worker/preprod/generated/

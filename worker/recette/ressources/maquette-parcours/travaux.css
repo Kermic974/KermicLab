@@ -1,0 +1,65 @@
+/* Parcours élève partagé entre Mon Bureau et Famille. */
+#recette-travaux:has(.work-v2){display:block;min-width:0}
+.work-v2{--wv-ink:#182d4e;--wv-blue:#2850af;--wv-muted:#485e7a;--wv-line:#d8e4f6;--wv-soft:#f5f8ff;color:var(--wv-ink);min-width:0}
+.work-v2-intro{display:flex;align-items:center;justify-content:space-between;gap:.45rem;background:linear-gradient(112deg,#eef4ff,#e6efff);border:1px solid var(--wv-line);border-radius:14px;padding:.68rem .82rem;margin:.75rem 0}
+.work-v2-intro p{margin:.16rem 0;color:#31517e}
+.work-v2-intro strong{font-size:clamp(1.05rem,2.4vw,1.3rem);color:#18355e}
+.work-v2-intro svg{width:min(28%,116px);height:auto;flex:none;pointer-events:none}
+.work-v2-layout{display:grid;grid-template-columns:minmax(185px,.83fr) minmax(0,1.65fr);gap:.76rem;align-items:start}
+.work-v2-queue,.work-v2-stage{padding:.75rem .84rem;background:#fff;border:1px solid var(--wv-line);border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.work-v2-queue h3,.work-v2-stage h3{margin:.15rem 0 .53rem;font-size:clamp(1.03rem,2.1vw,1.32rem);line-height:1.26}
+.work-v2-stage h4{margin:.2rem 0 .4rem;font-size:1.12rem}
+.work-v2-queue .mini,.work-v2-stage .mini{color:var(--wv-muted)}
+.work-v2-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:.43rem}
+.work-v2-filters label{font-size:.82rem;font-weight:720}
+.work-v2-filters select{display:block;width:100%;margin-top:.22rem;min-height:44px;font:inherit;color:var(--wv-ink);border:1px solid #aebfe0;background:#fff;border-radius:8px;padding:.35rem .43rem}
+.work-v2-list,.work-v2-review{list-style:none;padding:0;margin:.35rem 0}
+.work-v2-list li+li,.work-v2-review li+li{margin-top:.36rem}
+.work-v2-pick{display:grid;text-align:left;width:100%;background:#f6f9ff;color:var(--wv-ink);font:inherit;border:1px solid #dfe8f7;border-radius:9px;padding:.45rem .55rem;gap:.22rem;cursor:pointer;line-height:1.35;min-height:50px}
+.work-v2-pick[aria-current=true]{border:2px solid #365bb3;padding:.39rem .49rem;background:#eaf1ff}
+.work-v2-pick:hover{background:#eef4ff}
+.work-v2-origin,.work-v2-state{font-size:.75rem;line-height:1.33;font-weight:720;padding:.15rem .4rem;border-radius:20px;display:inline-block}
+.work-v2-pick-meta{display:flex;gap:.29rem;flex-wrap:wrap}
+.work-v2-origin--famille{background:#f9e9ee;color:#6b2b3c}
+.work-v2-origin--professeur{background:#ebe7fb;color:#412978}
+.work-v2-state--todo{background:#e5eeff;color:#234683}
+.work-v2-state--done{background:#def4e9;color:#1b5445}
+.work-v2-state--late{background:#fff0d6;color:#633e13}
+.work-v2-pick-date{color:var(--wv-muted);font-size:.81rem}
+.work-v2-stage-head{position:static;background:#f4f8ff;border:1px solid var(--wv-line);border-radius:10px;padding:.55rem .65rem;margin-bottom:.62rem;z-index:auto;backdrop-filter:none}
+.work-v2-stage-head>p{margin:.2rem 0}
+.work-v2-stage-head h3{margin:.31rem 0}
+.work-v2-brief dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:.4rem;margin:.45rem 0}
+.work-v2-brief dl div{background:#f3f7ff;border:1px solid #e1e9fa;border-radius:8px;padding:.46rem;min-width:0}
+.work-v2-brief dt{color:#405c83;font-size:.81rem}
+.work-v2-brief dd{font-weight:770;margin:.18rem 0 0}
+.work-v2-progress{margin:.4rem 0 .66rem}
+.work-v2-progress p{margin:.16rem 0;font-weight:680}
+.work-v2-progress progress{width:100%;height:.65rem;accent-color:#345abd;display:block;margin:.33rem 0}
+.work-v2-options{padding:.38rem 0;border:0;margin:.45rem 0;min-width:0}
+.work-v2-options legend{padding:0 .05rem;font-weight:780;line-height:1.4;margin-bottom:.3rem}
+.work-v2-options legend span{color:#36558e;font-size:.82rem;display:block;margin-bottom:.14rem}
+.work-v2-options label{display:flex;align-items:center;gap:.52rem;min-height:44px;border:1px solid #b9c9e8;border-radius:8px;padding:.42rem .52rem;margin:.33rem 0;background:#fff;cursor:pointer}
+.work-v2-options label:has(input:checked){background:#eaf1ff;border-color:#4466bd}
+.work-v2-options input{flex:0 0 1.13rem;height:1.13rem;width:1.13rem;accent-color:#3156b5}
+.work-v2-review{counter-reset:work-question}
+.work-v2-review li{counter-increment:work-question;display:flex;justify-content:space-between;align-items:flex-start;gap:.44rem;flex-wrap:wrap;background:#f2f6ff;padding:.49rem .61rem;border-radius:9px}
+.work-v2-review li strong::before{content:counter(work-question) ". "}
+.work-v2-review li p{margin:.15rem 0;color:#43587a}
+.work-v2-step-actions{display:flex;gap:.39rem;flex-wrap:wrap;margin-top:.4rem}
+.work-v2-stage button,.work-v2-stage a.secondary{min-height:44px}
+.work-v2-result,.work-v2-message{background:#e8f6ee;border:1px solid #cde9d9;border-radius:9px;padding:.53rem .65rem}
+.work-v2-message{background:#fff4e0;border-color:#f6dbac}
+.work-v2-score{font-size:1.38rem;color:#175a44}
+.work-v2-feedback:not(:empty){border-radius:8px;background:#fff1da;color:#643a0e;padding:.45rem .55rem;margin:.4rem 0}
+.work-v2-empty,.work-v2-local{padding:.36rem .46rem;background:#f3f7ff;border-radius:8px}
+.work-v2 :is(button,a,select,input,h3,h4,legend):focus-visible{outline:2px solid #244eae;outline-offset:3px}
+.work-v2 :is(h3,h4,legend,input){scroll-margin-top:8rem}
+@media(max-width:680px){
+ .work-v2-layout{grid-template-columns:minmax(0,1fr);gap:.58rem}
+ .work-v2-list{max-height:17rem;overflow:auto;overscroll-behavior:contain}
+ .work-v2-queue,.work-v2-stage{padding:.59rem}
+ .work-v2-step-actions>*{width:auto}
+ .work-v2 :is(h3,h4,legend,input){scroll-margin-top:1rem}
+}
+@media(forced-colors:active){.work-v2-pick[aria-current=true]{border-color:Highlight}.work-v2-origin,.work-v2-state{border:1px solid CanvasText}}
