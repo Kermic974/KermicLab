@@ -5,8 +5,8 @@
   "mesure": "Qualité éditoriale revue sur un rendu par variante, sans résultat de test A/B utilisateur.",
   "stats": {
     "ecarte": 12,
-    "retenu": 5,
-    "a-revoir": 3
+    "retenu": 7,
+    "a-revoir": 43
   },
   "assets": [
     {
@@ -746,6 +746,1648 @@
         "variable": "modele",
         "eligible": true
       }
+    },
+    {
+      "id": "gemini-vitrine-parents-a-pere-ocre",
+      "path": "originaux/gemini-vitrine-parents-a-pere-ocre.webp",
+      "fichierSha256": "6d3c986345acb2dd6e11ebba25849b51fba7c168c02c6ecf28720484bf2e8ec9",
+      "briefSha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+      "mime": "image/webp",
+      "octets": 252786,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "parent-ecoute-svt",
+      "inspiration": "Une famille réunionnaise fictive prépare un devoir de SVT.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#gemini-vitrine-parents-a-pere-ocre",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/x7qU9cUBAmH1",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "retenu",
+        "motif": "Le geste de l’élève et l’écoute du père font lire l’autonomie immédiatement.",
+        "alt": "Une collégienne tient son crayon et présente son cahier à un père en chemise ocre, qui l’écoute, une tasse en main, sous une varangue.",
+        "usage": "candidat éditorial pour revue sur la vitrine ; pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-parents-hero-gemini",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": true
+      }
+    },
+    {
+      "id": "gemini-vitrine-parents-b-mere-terracotta",
+      "path": "originaux/gemini-vitrine-parents-b-mere-terracotta.webp",
+      "fichierSha256": "852bd88e30c99b28b1e82dda9a2feb0db852919bbd23c27864fbe2b2d405f322",
+      "briefSha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+      "mime": "image/webp",
+      "octets": 242972,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "parent-ecoute-svt",
+      "inspiration": "Une famille réunionnaise fictive prépare un devoir de SVT.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#gemini-vitrine-parents-b-mere-terracotta",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/KGM0MbK8tpLa",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "retenu",
+        "motif": "Scène plus calme, fidèle à la palette ; alternative cohérente hors continuité de la variante A.",
+        "alt": "Une collégienne écrit dans son cahier pendant qu’une mère en chemise terracotta l’observe, les bras posés sur la table, sous une varangue.",
+        "usage": "candidat éditorial pour revue sur la vitrine ; pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-parents-hero-gemini",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": true
+      }
+    },
+    {
+      "id": "kl-c01-p02-a",
+      "path": "originaux/kl-c01-p02-a.webp",
+      "fichierSha256": "3fe6bbc8047b8ccc8b5dac608db1fb6c81e06282cb15bca3e116d723f1a12e3a",
+      "briefSha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+      "mime": "image/webp",
+      "octets": 265252,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P02",
+      "placement": "Accueil des landing pages",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p02-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/jCGNmvQvqOaM",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.",
+        "alt": "Une famille regarde un agenda ouvert sous une varangue ; la collégienne indique un endroit de la page.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p02",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p02-b",
+      "path": "originaux/kl-c01-p02-b.webp",
+      "fichierSha256": "c24c4619f25f98b56feb4bdbd5653e8352fb86b37806e8202f4d898f88a169f9",
+      "briefSha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+      "mime": "image/webp",
+      "octets": 248396,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P02",
+      "placement": "Accueil des landing pages",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p02-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/AVuzDpySIFVz",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.",
+        "alt": "Sur un plan rapproché, une collégienne montre son agenda ouvert à ses deux parents.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p02",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p03-a",
+      "path": "originaux/kl-c01-p03-a.webp",
+      "fichierSha256": "dbed7958e0142462a2c58f332b6b87e654d9d2973951fad1661cf427b4c01b9c",
+      "briefSha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+      "mime": "image/webp",
+      "octets": 242804,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P03",
+      "placement": "Profil Parent",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p03-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/nkH276yOnqFD",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.",
+        "alt": "Une collégienne fait un geste au-dessus de son cahier ouvert et sa mère l’écoute de l’autre côté de la table.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p03",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p03-b",
+      "path": "originaux/kl-c01-p03-b.webp",
+      "fichierSha256": "03e0e3c3703938b0c8bd2dfa1da8f027e58d8a199bf059544cfdbe42edd56c50",
+      "briefSha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+      "mime": "image/webp",
+      "octets": 240712,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P03",
+      "placement": "Profil Parent",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p03-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/OpiN0zw3kVD0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.",
+        "alt": "Au-dessus d’un cahier, une collégienne parle en ouvrant les mains et sa mère l’écoute.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p03",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p04-a",
+      "path": "originaux/kl-c01-p04-a.webp",
+      "fichierSha256": "fc05b7f5a03334f26090a73925136e82f6a5a1d7cf14f2b30198b5c6dec5c03f",
+      "briefSha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+      "mime": "image/webp",
+      "octets": 255582,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P04",
+      "placement": "Profil Élève",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p04-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/wnOM4gxusxKI",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.",
+        "alt": "Seule à une table, une collégienne écrit dans son cahier, devant trois cartes posées en ligne.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p04",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p04-b",
+      "path": "originaux/kl-c01-p04-b.webp",
+      "fichierSha256": "6290e358d68529fc6bb041f8f6e0e206e05c786929d9e606f9f94108a6cb407d",
+      "briefSha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+      "mime": "image/webp",
+      "octets": 236688,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P04",
+      "placement": "Profil Élève",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p04-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/8C31BKKhkDHW",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.",
+        "alt": "En plan rapproché, une collégienne écrit seule dans son cahier, près de ses crayons et de sa trousse.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p04",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p05-a",
+      "path": "originaux/kl-c01-p05-a.webp",
+      "fichierSha256": "96241eb62b13843aa78f4ac5a9bc821a321a454d0d3ab005033a61e794eeb3bd",
+      "briefSha256": "07c07d7a7ca78b39bc9ecb0206552956d7da264f7e772811a11d394911d6c5a6",
+      "mime": "image/webp",
+      "octets": 254678,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P05",
+      "placement": "Enseignant",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p05-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/Dt5XMbwe2JYU",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Des élèves sont visibles en arrière-plan dans A, pas dans B ; les pages et accessoires bougent.",
+        "alt": "Une enseignante à lunettes écrit dans un cahier sous une varangue ; deux élèves sont assis plus loin.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p05",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p05-b",
+      "path": "originaux/kl-c01-p05-b.webp",
+      "fichierSha256": "a9895bfe955608d896031d529f94e43c59a6c4243c444028e2f56f2c10698e06",
+      "briefSha256": "07c07d7a7ca78b39bc9ecb0206552956d7da264f7e772811a11d394911d6c5a6",
+      "mime": "image/webp",
+      "octets": 246596,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P05",
+      "placement": "Enseignant",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p05-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/yJL0Mk9wZZew",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Des élèves sont visibles en arrière-plan dans A, pas dans B ; les pages et accessoires bougent.",
+        "alt": "En plan rapproché, une enseignante à lunettes tient une feuille et note quelque chose dans son cahier.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p05",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p06-a",
+      "path": "originaux/kl-c01-p06-a.webp",
+      "fichierSha256": "021e065ed77b63f80e32aa1d7ac399f0ff53e8b9b78428e6f5004ba7ce7bb320",
+      "briefSha256": "c9e7bbdaaef44ce840db7fb8060056860cc6bf7255f862703e097cc2e2b23a49",
+      "mime": "image/webp",
+      "octets": 249530,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P06",
+      "placement": "Parent et enseignant",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p06-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/7TGa2fo0Hoh5",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Les deux carnets restent lisibles ; l’action passe d’une pause à la prise de notes.",
+        "alt": "Une femme en blouse terracotta est assise devant deux carnets ouverts.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p06",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p06-b",
+      "path": "originaux/kl-c01-p06-b.webp",
+      "fichierSha256": "debbee488079afd25a71021feaeb7ad108065bc5bd439054de6cf18787ddd2c7",
+      "briefSha256": "c9e7bbdaaef44ce840db7fb8060056860cc6bf7255f862703e097cc2e2b23a49",
+      "mime": "image/webp",
+      "octets": 249110,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P06",
+      "placement": "Parent et enseignant",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p06-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/y5j1Dx9PIR7d",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Les deux carnets restent lisibles ; l’action passe d’une pause à la prise de notes.",
+        "alt": "Une femme note quelque chose dans le premier de deux carnets ouverts sur sa table.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p06",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p07-a",
+      "path": "originaux/kl-c01-p07-a.webp",
+      "fichierSha256": "758ffe79896c92ee695854297f34a8a41dfb7837fec301065015164daf342e17",
+      "briefSha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
+      "mime": "image/webp",
+      "octets": 252334,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P07",
+      "placement": "Solo",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p07-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/5pbEKB5fsWyK",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Le petit objet de travail dans A ne se voit plus dans B ; la dimension métier est moins explicite dans B.",
+        "alt": "Un jeune adulte écrit seul dans un cahier, près d’un petit objet posé sur la table.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p07",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p07-b",
+      "path": "originaux/kl-c01-p07-b.webp",
+      "fichierSha256": "78e7a887ab27a668bd829e806b5ba8f293df942513716e55d7b147ffa249a46b",
+      "briefSha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
+      "mime": "image/webp",
+      "octets": 253894,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P07",
+      "placement": "Solo",
+      "inspiration": "Scène réunionnaise fictive du jeu 01.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p07-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/5q02LKnHoL2Q",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Conservé pour le tri éditorial ultérieur. Pas d’anomalie anatomique majeure repérée lors de la revue visuelle. Le petit objet de travail dans A ne se voit plus dans B ; la dimension métier est moins explicite dans B.",
+        "alt": "En plan rapproché, un jeune adulte écrit seul dans son cahier sur une varangue.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p07",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p02-r2-a",
+      "path": "originaux/kl-c01-p02-r2-a.webp",
+      "fichierSha256": "b7f8aeb10cf6d09fef0d6ee9a3bade48b4d869bb4c1856d70de2710776ad685d",
+      "briefSha256": "976721859df66ea036ea2ff8c8df8d177b66baaaff7627896e0a00e3ce3cedf1",
+      "mime": "image/webp",
+      "octets": 268922,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P02",
+      "placement": "Accueil des landing pages",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Thomas, Nadia et Éloi Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p02-r2-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/irZ6YglumySq",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Le garçon et le père changent d’apparence ; garder la paire ensemble sans mêler les autres séries.",
+        "alt": "Deux adultes entourent un garçon qui suit un carnet ouvert sur une varangue.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p02-r2",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p02-r2-b",
+      "path": "originaux/kl-c01-p02-r2-b.webp",
+      "fichierSha256": "990892baf72b84968fdc9e3b36c4fcdcdbef68819f817cc1809706456c5d1981",
+      "briefSha256": "c72f9df525a15e7ba3be5b90b9283568f60ac75722db9c0288a23ac011759b88",
+      "mime": "image/webp",
+      "octets": 251354,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P02",
+      "placement": "Accueil des landing pages",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Thomas, Nadia et Éloi Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p02-r2-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TpBycWySnuLV",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Le garçon et le père changent d’apparence ; garder la paire ensemble sans mêler les autres séries.",
+        "alt": "Les mêmes trois rôles autour du carnet, en plan plus rapproché.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p02-r2",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p03-r2-a",
+      "path": "originaux/kl-c01-p03-r2-a.webp",
+      "fichierSha256": "d65092f3897b83f2cd8ccf81af7bb3e34a4043c2da5a5878f8bc2d01e976aa7f",
+      "briefSha256": "5fa3666de45ccde238c60d0d1fbff419742017136a5a5afc437e59c708a55b93",
+      "mime": "image/webp",
+      "octets": 251978,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P03",
+      "placement": "Parent",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Thomas et Éloi Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p03-r2-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/uTDNHzHo1klq",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La coiffure et le geste de l’enfant changent. La page actuelle raconte Nadia et Éloi ; ne pas substituer l’image à ce récit sans l’adapter.",
+        "alt": "Un garçon explique son idée à un adulte devant un carnet ouvert.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p03-r2",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p03-r2-b",
+      "path": "originaux/kl-c01-p03-r2-b.webp",
+      "fichierSha256": "7f3707721694d026f5908d816779055dcce0a241ad1f2b210aa5d829301face1",
+      "briefSha256": "ba214545c035330fb2eb6b863c468af47463873eb03ff6702746db7e738c88e4",
+      "mime": "image/webp",
+      "octets": 251026,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P03",
+      "placement": "Parent",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Thomas et Éloi Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p03-r2-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/2TQdtbrKStI1",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La coiffure et le geste de l’enfant changent. La page actuelle raconte Nadia et Éloi ; ne pas substituer l’image à ce récit sans l’adapter.",
+        "alt": "Un garçon montre son carnet à un adulte, leurs mains près de la page.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p03-r2",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p04-r2-a",
+      "path": "originaux/kl-c01-p04-r2-a.webp",
+      "fichierSha256": "4268da74d22dc7f513aa95c3821405bcedf4e69939e6f5b4af67da25e6c61b3a",
+      "briefSha256": "93e58694fcef0c40d36ac17e39c6d4a850f715e2c17fb65155b50d71863751c2",
+      "mime": "image/webp",
+      "octets": 270366,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P04",
+      "placement": "Élève",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Éloi Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p04-r2-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/3M9Qi1mBwYWc",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La coiffure et le matériel changent. La page actuelle raconte Claire ; à réserver au récit d’Éloi, pas à une substitution automatique.",
+        "alt": "Un garçon écrit dans un cahier, des fiches et une trousse étalées sur la table.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p04-r2",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p04-r2-b",
+      "path": "originaux/kl-c01-p04-r2-b.webp",
+      "fichierSha256": "a93522d38fdfa67ac7ef9d25bb4b12560e15bd4996464930a09f1adf4aa8a065",
+      "briefSha256": "60c84ee74ba8ecab93f9ec90a1a98288f0f2628d09b0f5df4d5f16e1765de6d5",
+      "mime": "image/webp",
+      "octets": 243086,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P04",
+      "placement": "Élève",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Éloi Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p04-r2-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/9r8JQVYf48R7",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La coiffure et le matériel changent. La page actuelle raconte Claire ; à réserver au récit d’Éloi, pas à une substitution automatique.",
+        "alt": "Un garçon écrit dans un cahier, au milieu des crayons et d’une trousse.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p04-r2",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p05-r2-a",
+      "path": "originaux/kl-c01-p05-r2-a.webp",
+      "fichierSha256": "b6edc7a478eced0e241b0d308cfc32c8e343278a43f4a52e2361b8dddf581c8a",
+      "briefSha256": "184c1487d93d182e56356f5336aeccc9f6c9dce49416306e3a9d94d48a666c41",
+      "mime": "image/webp",
+      "octets": 263976,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P05",
+      "placement": "Enseignant",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Amina (nom du récit fictif de la landing, compte non vérifié).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p05-r2-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/GPIma3LOdWd2",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Les élèves ne sont visibles que dans A : le test ne mesurerait pas uniquement le cadrage.",
+        "alt": "Une enseignante prépare un cours ; deux élèves sont visibles au fond.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p05-r2",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p05-r2-b",
+      "path": "originaux/kl-c01-p05-r2-b.webp",
+      "fichierSha256": "981580700fe0d8028a49d709e9b6f78feb262591190ac9a6f6c3115e5705f10f",
+      "briefSha256": "4d720ff1b97525d20d122830233f7a229558320c48e4d423ef10ecf364ba7ef5",
+      "mime": "image/webp",
+      "octets": 238712,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P05",
+      "placement": "Enseignant",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Amina (nom du récit fictif de la landing, compte non vérifié).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p05-r2-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/jl1n92glCSlE",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Les élèves ne sont visibles que dans A : le test ne mesurerait pas uniquement le cadrage.",
+        "alt": "Une enseignante écrit dans un cahier, seule dans le cadre.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p05-r2",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p06-r2-a",
+      "path": "originaux/kl-c01-p06-r2-a.webp",
+      "fichierSha256": "f1f3290a77663d32353775a6b818cc1167decba02899eeed4839031fe46c6258",
+      "briefSha256": "0ff264e0953f93022f13da494325d7462a12d4a82363e3920d31da69a0cce1d3",
+      "mime": "image/webp",
+      "octets": 254928,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P06",
+      "placement": "Parent et enseignant",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Julien Boyer (nouveau nom fictif proposé, aucun compte lié).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p06-r2-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/NOoQWJMQORYv",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Tenue et scène proches, mais les cahiers ne sont pas disposés pareil. La page actuelle raconte Sophie ; ne pas lui attribuer cette illustration.",
+        "alt": "Un adulte prépare ses notes avec plusieurs cahiers ouverts.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p06-r2",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p06-r2-b",
+      "path": "originaux/kl-c01-p06-r2-b.webp",
+      "fichierSha256": "2eac694f5391b52a2ffe10d2f7e1d8258df78bad3f440752e0b61463f9cb3554",
+      "briefSha256": "4b098fdbd4e149c118635898b26e62535d5ce0b822d8109bd8a44f15c797cfd1",
+      "mime": "image/webp",
+      "octets": 240694,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P06",
+      "placement": "Parent et enseignant",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Julien Boyer (nouveau nom fictif proposé, aucun compte lié).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p06-r2-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/EjIGEXRim2Lm",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Tenue et scène proches, mais les cahiers ne sont pas disposés pareil. La page actuelle raconte Sophie ; ne pas lui attribuer cette illustration.",
+        "alt": "Un adulte annote ses notes, cadré plus près.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p06-r2",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p07-r2-a",
+      "path": "originaux/kl-c01-p07-r2-a.webp",
+      "fichierSha256": "b8ac30f55d2f70ba2c0c9b67d3e513353205b4c3f79df772be75303d8e98a3a4",
+      "briefSha256": "3fbf6637dc323bb7959e7dec9c4d5b89abc9a8acb80bd1512d49a8b8c2848871",
+      "mime": "image/webp",
+      "octets": 250218,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P07",
+      "placement": "Solo",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Alex (nom du récit fictif de la landing, compte non vérifié).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p07-r2-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/8vMSCdunDMjl",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Les accessoires liés à l’exercice disparaissent dans B ; conserver sans inférer un métier précis.",
+        "alt": "Une jeune adulte rédige dans un cahier et manipule un petit objet.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p07-r2",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p07-r2-b",
+      "path": "originaux/kl-c01-p07-r2-b.webp",
+      "fichierSha256": "888a5b85d585895a53c60a563fdea293707300363ac577c901afa5f0d7b640c5",
+      "briefSha256": "f32d965d4dcbbbf2b3902224f85b890a65c4ce66b1461f590ea684a157fe4eac",
+      "mime": "image/webp",
+      "octets": 253274,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P07",
+      "placement": "Solo",
+      "inspiration": "Scène fictive, série complémentaire. Rapprochement éditorial seulement : Alex (nom du récit fictif de la landing, compte non vérifié).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p07-r2-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/4zwYXqb2Il83",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Les accessoires liés à l’exercice disparaissent dans B ; conserver sans inférer un métier précis.",
+        "alt": "Une jeune adulte écrit à côté d’un deuxième cahier.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p07-r2",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p11-a",
+      "path": "originaux/kl-c01-p11-a.webp",
+      "fichierSha256": "f70f8acf1ad689ad89d1ef80aca8051128544ad2813d9fcb6707a4eb9ebb782d",
+      "briefSha256": "845016b4875d1666d0c6915f72255220d9ef0ecac90fcafed8298932c36ba3bd",
+      "mime": "image/webp",
+      "octets": 253858,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P11",
+      "placement": "Discuter",
+      "inspiration": "Rapprochement éditorial seulement : Claire Pollenrive et un camarade de son groupe d’exposé (proposition ; camarade sans nom confirmé).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p11-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/GWPYMsS5z3vB",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La place des cahiers et la coiffure du camarade diffèrent ; les deux images racontent néanmoins un échange entre pairs.",
+        "alt": "Deux collégiens discutent autour de cahiers ouverts sur une varangue.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p11",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p11-b",
+      "path": "originaux/kl-c01-p11-b.webp",
+      "fichierSha256": "804bff3b2db69ecadb355c8a40a9747af2c686b23069fafa7c84c4bfbc0cbdda",
+      "briefSha256": "c6b3980a4edece9e3000dabe638d894003404fc8ce49faabe9bbe97854c415e7",
+      "mime": "image/webp",
+      "octets": 249412,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P11",
+      "placement": "Discuter",
+      "inspiration": "Rapprochement éditorial seulement : Claire Pollenrive et un camarade de son groupe d’exposé (proposition ; camarade sans nom confirmé).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p11-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/kCr8LVPAwMax",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La place des cahiers et la coiffure du camarade diffèrent ; les deux images racontent néanmoins un échange entre pairs.",
+        "alt": "Deux collégiens relisent un cahier ensemble, dans un cadrage plus serré.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p11",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p12-a",
+      "path": "originaux/kl-c01-p12-a.webp",
+      "fichierSha256": "b989cee5fe0010702c328f99b2fb061d246dab7b1cd58d708a6174217fb46db0",
+      "briefSha256": "dd6554efc96cf8a921a201b55aac124a8ad389af8d02653c23082da6986160fc",
+      "mime": "image/webp",
+      "octets": 251172,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P12",
+      "placement": "L’Atelier",
+      "inspiration": "Rapprochement éditorial seulement : Claire et Éloi Pollenrive pour un récit d’essai en famille (proposition ; le brief Gemini parle de camarades).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p12-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/ecjfRb5COd80",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. A montre une ombre sur un écran, B ne montre pas le même montage ; ce n’est pas une preuve pédagogique ni un test isolé de cadrage.",
+        "alt": "Deux enfants observent une silhouette projetée sur un petit écran avec une lampe.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p12",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p12-b",
+      "path": "originaux/kl-c01-p12-b.webp",
+      "fichierSha256": "419bd60c054c23a59081ac9214e62b60a4cfbf9ab0850cbb606b395db7b18111",
+      "briefSha256": "4850c37e775d4a12998c0a4567adfe58dd9b6d93b01ac938ed2aada2993cf0f8",
+      "mime": "image/webp",
+      "octets": 237058,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P12",
+      "placement": "L’Atelier",
+      "inspiration": "Rapprochement éditorial seulement : Claire et Éloi Pollenrive pour un récit d’essai en famille (proposition ; le brief Gemini parle de camarades).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p12-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/QiTpoKIb46eu",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. A montre une ombre sur un écran, B ne montre pas le même montage ; ce n’est pas une preuve pédagogique ni un test isolé de cadrage.",
+        "alt": "Deux enfants manipulent un objet près d’une lampe et d’une feuille.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p12",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p14-a",
+      "path": "originaux/kl-c01-p14-a.webp",
+      "fichierSha256": "b8ee28291f5a780cb79b149b545b7811b13e5d1c320f76c86b1c5d6d79b1a98f",
+      "briefSha256": "6e5a1343efff14ec84c47458e871b9af3b0016f7bdba3ae7de5d1fa0d9606bc7",
+      "mime": "image/webp",
+      "octets": 250130,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P14",
+      "placement": "Bien démarrer",
+      "inspiration": "Rapprochement éditorial seulement : Claire, Nadia et Thomas Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p14-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/azlyukq7Eb2N",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Le geste et les apparences évoluent entre A et B ; ne pas présenter la scène comme une photo de famille ou comme une preuve d’inscription.",
+        "alt": "Une fille et ses parents ouvrent un carnet ensemble sur une varangue.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p14",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p14-b",
+      "path": "originaux/kl-c01-p14-b.webp",
+      "fichierSha256": "b3b2053f0233af956d89ef73813899fc09f2ececea05742b9524cdbc0546b3a8",
+      "briefSha256": "1730dc46c75d24b5a5152cf131a693bd951f97b10fc8e3d9bcb1935c0c28d9c2",
+      "mime": "image/webp",
+      "octets": 246878,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P14",
+      "placement": "Bien démarrer",
+      "inspiration": "Rapprochement éditorial seulement : Claire, Nadia et Thomas Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p14-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/GKkSnPHUwPkN",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Le geste et les apparences évoluent entre A et B ; ne pas présenter la scène comme une photo de famille ou comme une preuve d’inscription.",
+        "alt": "Une fille suit la page du carnet, entourée de ses parents en plan rapproché.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p14",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p08-a",
+      "path": "originaux/kl-c01-p08-a.webp",
+      "fichierSha256": "fa081fdcadff2a2381f10b720566897beab122480577160f30015b80a22a16db",
+      "briefSha256": "101319b1ac9835d70cf3f6f9a9e96156769d4406a05277c26940ab0b9c60ea24",
+      "mime": "image/webp",
+      "octets": 255774,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P08",
+      "placement": "Établissement",
+      "inspiration": "Rapprochement éditorial seulement : Équipe pédagogique fictive ; Amina et Nassim comme pistes de récit, troisième rôle à préciser.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p08-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TKtGzVbVTGo0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P08-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Les lunettes, le décor et l’agencement des cahiers changent entre les variantes.",
+        "alt": "Trois adultes examinent des notes ensemble autour d’une table d’école.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p08",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p08-b",
+      "path": "originaux/kl-c01-p08-b.webp",
+      "fichierSha256": "5d3f74af773f9eea64e61744f471135a2e5abf7d69d291ae727c56b7ef74d767",
+      "briefSha256": "1f4c45c81be63c1730967a71b947e48967b73f030d8de789908bea77eecdac64",
+      "mime": "image/webp",
+      "octets": 241136,
+      "largeur": 1248,
+      "hauteur": 832,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P08",
+      "placement": "Établissement",
+      "inspiration": "Rapprochement éditorial seulement : Équipe pédagogique fictive ; Amina et Nassim comme pistes de récit, troisième rôle à préciser.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p08-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TKtGzVbVTGo0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P08-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Les lunettes, le décor et l’agencement des cahiers changent entre les variantes.",
+        "alt": "Trois adultes discutent autour de cahiers ouverts, dans un cadrage plus serré.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p08",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p09-a",
+      "path": "originaux/kl-c01-p09-a.webp",
+      "fichierSha256": "2dfa0d5753fa668f38671676f0d19d5bbacf83e551bc48f7be95968b30bd4c0f",
+      "briefSha256": "4a1da1100e4a8db7e2fe91121aa3b616a06b548d3307118c5a8c30cc2a8350ed",
+      "mime": "image/webp",
+      "octets": 248064,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P09",
+      "placement": "Mon Agenda",
+      "inspiration": "Rapprochement éditorial seulement : Éloi Pollenrive, pour une scène d’organisation de semaine (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p09-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TKtGzVbVTGo0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P09-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Le verre et la trousse ne sont plus visibles en B ; le geste de planification reste lisible.",
+        "alt": "Un adolescent repère un créneau dans un agenda papier en couleurs.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p09",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p09-b",
+      "path": "originaux/kl-c01-p09-b.webp",
+      "fichierSha256": "2faff5f3aa0c312c5c00e018f5d430e25395eec4fb6263eaf2c787600ea2d254",
+      "briefSha256": "453b753a25ee9c725f2c077c265e8a4fe7456a46afee3ad0a5f7253affaf251d",
+      "mime": "image/webp",
+      "octets": 238754,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P09",
+      "placement": "Mon Agenda",
+      "inspiration": "Rapprochement éditorial seulement : Éloi Pollenrive, pour une scène d’organisation de semaine (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p09-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TKtGzVbVTGo0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P09-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Le verre et la trousse ne sont plus visibles en B ; le geste de planification reste lisible.",
+        "alt": "Un adolescent pointe une case de son agenda, en plan rapproché.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p09",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p10-a",
+      "path": "originaux/kl-c01-p10-a.webp",
+      "fichierSha256": "7b653186ca4e9e9a34c16acc603690f05f9f701ac69840f4065a32408148d258",
+      "briefSha256": "3aa832f476108b457519ce95b2b6456b4c516728ec8c9a45ab58abec892255ca",
+      "mime": "image/webp",
+      "octets": 240678,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P10",
+      "placement": "Mon Parcours",
+      "inspiration": "Rapprochement éditorial seulement : Personnage d’élève à vérifier ; pas d’attribution sur la seule apparence.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p10-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TKtGzVbVTGo0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P10-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La manipulation des cartes dans A devient de l’écriture dans B ; les variantes ne diffèrent pas seulement par le cadrage.",
+        "alt": "Une élève relie ses notes à des cartes botaniques sur la table.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p10",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p10-b",
+      "path": "originaux/kl-c01-p10-b.webp",
+      "fichierSha256": "b9a37ad8bfb4dcb817418861854a475b5e5bfede1d679e9364acce7576393fc0",
+      "briefSha256": "bc7456e8c7da89acaa20234c1e1a9691caba7bac4a1e75d9cbd39f495e9f61d5",
+      "mime": "image/webp",
+      "octets": 229764,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P10",
+      "placement": "Mon Parcours",
+      "inspiration": "Rapprochement éditorial seulement : Personnage d’élève à vérifier ; pas d’attribution sur la seule apparence.",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p10-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible via le partage",
+        "url": "https://share.gemini.google/TKtGzVbVTGo0",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P10-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La manipulation des cartes dans A devient de l’écriture dans B ; les variantes ne diffèrent pas seulement par le cadrage.",
+        "alt": "Une élève écrit dans son cahier à côté de cartes illustrées.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p10",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p13-a",
+      "path": "originaux/kl-c01-p13-a.webp",
+      "fichierSha256": "8d97479e7d4eb48104e00c325e5536aaf521042c326e47504760249c8769b4f3",
+      "briefSha256": "4b867c243b197d303997b479ca72d0291350e7dab807d219bc9d41a3ef078bb3",
+      "mime": "image/webp",
+      "octets": 247756,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P13",
+      "placement": "Offres",
+      "inspiration": "Rapprochement éditorial seulement : Nadia et Thomas Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p13-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P13-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier.",
+        "alt": "Deux parents comparent des fiches illustrées, assis côte à côte.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p13",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p13-b",
+      "path": "originaux/kl-c01-p13-b.webp",
+      "fichierSha256": "a07735a6dfa0205c25947a6b07444b6f7aedc9b10a0e9379a635a8c030076947",
+      "briefSha256": "4b867c243b197d303997b479ca72d0291350e7dab807d219bc9d41a3ef078bb3",
+      "mime": "image/webp",
+      "octets": 246952,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P13",
+      "placement": "Offres",
+      "inspiration": "Rapprochement éditorial seulement : Nadia et Thomas Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p13-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P13-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier.",
+        "alt": "Deux parents comparent des fiches illustrées, vues de plus près.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p13",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p15-a",
+      "path": "originaux/kl-c01-p15-a.webp",
+      "fichierSha256": "f47d10e45bb61666eb9511a86b0aa9f32b72f91becbaad3c1376325ad58835cb",
+      "briefSha256": "2653fbf05a052a45c12ec7f89aa5fefa1c12b10f49a42b7ac60a9bec6de5ca8c",
+      "mime": "image/webp",
+      "octets": 264306,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P15",
+      "placement": "Confirmation",
+      "inspiration": "Rapprochement éditorial seulement : Claire et Nadia Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p15-a",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P15-A"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée.",
+        "alt": "Une collégienne écrit dans son carnet, sous le regard de sa mère.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p15",
+        "variante": "A",
+        "variable": "visuel",
+        "eligible": false
+      }
+    },
+    {
+      "id": "kl-c01-p15-b",
+      "path": "originaux/kl-c01-p15-b.webp",
+      "fichierSha256": "f7db0aedae0a01785551f0499e83c5fa74cc28c1a00f6fbfc70b4cd5183f81cd",
+      "briefSha256": "2653fbf05a052a45c12ec7f89aa5fefa1c12b10f49a42b7ac60a9bec6de5ca8c",
+      "mime": "image/webp",
+      "octets": 233956,
+      "largeur": 1344,
+      "hauteur": 756,
+      "campagne": "gemini-vitrine-2026-12",
+      "scenario": "P15",
+      "placement": "Confirmation",
+      "inspiration": "Rapprochement éditorial seulement : Claire et Nadia Pollenrive (proposition de récit).",
+      "identiteRepresentee": "aucune",
+      "briefRef": "briefs.json#kl-c01-p15-b",
+      "modele": "Gemini (modèle exact non indiqué)",
+      "route": "gemini-share",
+      "style": "gouache éditoriale mate et granuleuse",
+      "provenance": {
+        "type": "fichier WebP disponible dans le fil Gemini autorisé, lien privé non conservé",
+        "observeUtc": "2026-12-08",
+        "cout": null,
+        "latenceMs": null,
+        "graine": null,
+        "repereGalerie": "P15-B"
+      },
+      "qa": {
+        "statut": "a-revoir",
+        "motif": "Archivé sans sélection. Pas d’anomalie anatomique majeure repérée. La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée.",
+        "alt": "Une collégienne écrit dans son carnet, sa mère l’observe dans un plan rapproché.",
+        "usage": "archive et comparaison éditoriale, pas une capture"
+      },
+      "ab": {
+        "paire": "paire-vitrine-p15",
+        "variante": "B",
+        "variable": "visuel",
+        "eligible": false
+      }
     }
   ],
   "pairesAb": [
@@ -905,6 +2547,531 @@
         "graine"
       ],
       "limite": "Une génération par variante. Randomiser l’ordre et recueillir l’avis humain avant tout test en produit."
+    },
+    {
+      "id": "paire-vitrine-parents-hero-gemini",
+      "variantes": [
+        "gemini-vitrine-parents-a-pere-ocre",
+        "gemini-vitrine-parents-b-mere-terracotta"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "accueil Parents de la vitrine #521",
+        "emplacement et dimensions du cadre",
+        "texte visible et CTA",
+        "canal et période de mesure"
+      ],
+      "limite": "La composition, les personnes, les vêtements et les gestes diffèrent : le test compare les visuels complets, pas un effet de genre ni de couleur.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "recadrage mobile en contexte et performance",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p02",
+      "variantes": [
+        "kl-c01-p02-a",
+        "kl-c01-p02-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Accueil des landing pages",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Le cadrage, les accessoires et les gestes ne sont pas strictement identiques.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p03",
+      "variantes": [
+        "kl-c01-p03-a",
+        "kl-c01-p03-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Profil Parent",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Les mains et certains accessoires évoluent entre le plan large et le plan rapproché.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p04",
+      "variantes": [
+        "kl-c01-p04-a",
+        "kl-c01-p04-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Profil Élève",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "L’élève est en jaune au lieu du bleu de P01-A. Les notes volantes sont beaucoup plus explicites dans A. Garder les deux, sans prétendre à une continuité stricte.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p05",
+      "variantes": [
+        "kl-c01-p05-a",
+        "kl-c01-p05-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Enseignant",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Des élèves sont visibles en arrière-plan dans A, pas dans B ; les pages et accessoires bougent.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p06",
+      "variantes": [
+        "kl-c01-p06-a",
+        "kl-c01-p06-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Parent et enseignant",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Les deux carnets restent lisibles ; l’action passe d’une pause à la prise de notes.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p07",
+      "variantes": [
+        "kl-c01-p07-a",
+        "kl-c01-p07-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Solo",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Le petit objet de travail dans A ne se voit plus dans B ; la dimension métier est moins explicite dans B.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p02-r2",
+      "variantes": [
+        "kl-c01-p02-r2-a",
+        "kl-c01-p02-r2-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Accueil des landing pages",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Le garçon et le père changent d’apparence ; garder la paire ensemble sans mêler les autres séries.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p03-r2",
+      "variantes": [
+        "kl-c01-p03-r2-a",
+        "kl-c01-p03-r2-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Parent",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "La coiffure et le geste de l’enfant changent. La page actuelle raconte Nadia et Éloi ; ne pas substituer l’image à ce récit sans l’adapter.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p04-r2",
+      "variantes": [
+        "kl-c01-p04-r2-a",
+        "kl-c01-p04-r2-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Élève",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "La coiffure et le matériel changent. La page actuelle raconte Claire ; à réserver au récit d’Éloi, pas à une substitution automatique.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p05-r2",
+      "variantes": [
+        "kl-c01-p05-r2-a",
+        "kl-c01-p05-r2-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Enseignant",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Les élèves ne sont visibles que dans A : le test ne mesurerait pas uniquement le cadrage.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p06-r2",
+      "variantes": [
+        "kl-c01-p06-r2-a",
+        "kl-c01-p06-r2-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Parent et enseignant",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Tenue et scène proches, mais les cahiers ne sont pas disposés pareil. La page actuelle raconte Sophie ; ne pas lui attribuer cette illustration.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p07-r2",
+      "variantes": [
+        "kl-c01-p07-r2-a",
+        "kl-c01-p07-r2-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Solo",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Les accessoires liés à l’exercice disparaissent dans B ; conserver sans inférer un métier précis.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p11",
+      "variantes": [
+        "kl-c01-p11-a",
+        "kl-c01-p11-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Discuter",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "La place des cahiers et la coiffure du camarade diffèrent ; les deux images racontent néanmoins un échange entre pairs.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p12",
+      "variantes": [
+        "kl-c01-p12-a",
+        "kl-c01-p12-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "L’Atelier",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "A montre une ombre sur un écran, B ne montre pas le même montage ; ce n’est pas une preuve pédagogique ni un test isolé de cadrage.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p14",
+      "variantes": [
+        "kl-c01-p14-a",
+        "kl-c01-p14-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Bien démarrer",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Le geste et les apparences évoluent entre A et B ; ne pas présenter la scène comme une photo de famille ou comme une preuve d’inscription.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p08",
+      "variantes": [
+        "kl-c01-p08-a",
+        "kl-c01-p08-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Établissement",
+        "format 3:2",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Les lunettes, le décor et l’agencement des cahiers changent entre les variantes.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p09",
+      "variantes": [
+        "kl-c01-p09-a",
+        "kl-c01-p09-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Mon Agenda",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Le verre et la trousse ne sont plus visibles en B ; le geste de planification reste lisible.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p10",
+      "variantes": [
+        "kl-c01-p10-a",
+        "kl-c01-p10-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Mon Parcours",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "La manipulation des cartes dans A devient de l’écriture dans B ; les variantes ne diffèrent pas seulement par le cadrage.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p13",
+      "variantes": [
+        "kl-c01-p13-a",
+        "kl-c01-p13-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Offres",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "Disposition des fiches, du verre et de la tasse différente ; le test porterait sur le visuel entier.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
+    },
+    {
+      "id": "paire-vitrine-p15",
+      "variantes": [
+        "kl-c01-p15-a",
+        "kl-c01-p15-b"
+      ],
+      "variable": "visuel",
+      "pretPourPilotage": false,
+      "invariants": [
+        "Confirmation",
+        "format 16:9",
+        "texte, appel à l’action et cadre au moment du test"
+      ],
+      "limite": "La trousse et la vaisselle disparaissent en B ; aucune interface ni confirmation réelle n’est montrée.",
+      "validationAvantPilotage": {
+        "complete": false,
+        "points": [
+          "tri éditorial et continuité",
+          "lecture sur mobile en contexte",
+          "validation éditoriale et droits de diffusion",
+          "plan de mesure et feu vert"
+        ]
+      },
+      "protocole": "ab-vitrine-parents.md"
     }
   ],
   "exclusions": [
