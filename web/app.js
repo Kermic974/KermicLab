@@ -87,7 +87,8 @@ const CLE_DEFI_IA = "kermiclab:defi:ia-par-jour";
 const CLE_DEFI_COMPTE = "kermiclab:defi:ia-generations";
 const MAX_PUCES = 4;
 const TAILLE_MAX_PUCE = 120;
-const mouvementReduit = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const mouvementReduit = () => document.documentElement.dataset.confortAnimations === "reduites"
+  || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Stockage des données de l'élève : local si le cookie de mémorisation existe, sinon limité à la session (onglet). */
 function stockage() {
@@ -1624,8 +1625,18 @@ async function chargerFamille() {
   await chargerProf();
 }
 
+/** Confort de lecture réglé par le parent : posé sur la racine pour l'enfant connecté, retiré sinon. */
+function appliquerConfortEnfant(confort) {
+  const racine = document.documentElement.dataset;
+  const poser = (cle, valeur) => { if (valeur) racine[cle] = valeur; else delete racine[cle]; };
+  poser("confortTexte", ["agrandi", "tres-grand"].includes(confort?.texte) ? confort.texte : null);
+  poser("confortContraste", confort?.contraste === true ? "renforce" : null);
+  poser("confortAnimations", confort?.animations === true ? "reduites" : null);
+}
+
 function rafraichirFamilleCompte() {
   const m = familleEtat.moi;
+  appliquerConfortEnfant(m?.enfant?.confort);
   const lie = !!jetonFamille();
   $("#entree-espace-famille").hidden = !m?.parent;
   $("#accueil-famille").hidden = !m?.parent;
@@ -1973,8 +1984,11 @@ function carteEnfant(e) {
   const carte = element("article", { classe: "carte ef-enfant", attributs: { "data-enfant": e.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
   const nom = element("div", { classe: "famille-enfant-nom" });
-  nom.append(element("h4", { texte: e.prenom }), element("span", { classe: "doux petit", texte: `${t(`tranche_${e.trancheAge}`)} · ${t(e.origine === "invitation" ? "efOrigineInvitation" : "efOrigineCreation")}` }));
-  tete.append(pastilleInitiale(e.prenom), nom);
+  // Nom d'affichage dans ce foyer (réglages de l'enfant, migration 0020), sinon le prénom du profil.
+  const alias = e.reglages?.preferences?.alias || "";
+  const origine = `${t(`tranche_${e.trancheAge}`)} · ${t(e.origine === "invitation" ? "efOrigineInvitation" : "efOrigineCreation")}`;
+  nom.append(element("h4", { texte: alias || e.prenom }), element("span", { classe: "doux petit", texte: alias ? `${t("efNomDuProfil", { prenom: e.prenom })} · ${origine}` : origine }));
+  tete.append(pastilleInitiale(alias || e.prenom), nom);
   const b = e.bilan;
   const jour = progression.jourLocal();
   if (!b) tete.append(element("span", { classe: "pastille neutre", cle: "efJamaisVu" }));
@@ -2064,9 +2078,89 @@ function formulaireGestion(e, peutAutoriserRechercheWeb) {
   const boutons = element("div", { classe: "actions" });
   boutons.append(action("efDetacher", "detacher"), action("efSupprimer", "supprimer", { danger: true }));
   sortie.append(element("summary", { cle: "efLienCompte" }), boutons);
-  zone.append(web, profilEnfant, securite, sortie,
+  const reglages = sectionReglagesEnfant(e);
+  zone.append(web, profilEnfant, ...(reglages ? [reglages] : []), securite, sortie,
     element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
   return zone;
+}
+
+/**
+ * Réglages de l'enfant (refonte S00, lot 2 ; migration 0020) : préférences du parent pour ce profil et confort de
+ * lecture du compte de l'enfant. Absent tant que le Worker n'ouvre pas la fonction (tableau sans « reglages »).
+ */
+function sectionReglagesEnfant(e) {
+  const choix = familleEtat.tableau?.reglages;
+  if (!choix || !e.reglages) return null;
+  const id = e.id.slice(0, 8);
+  const ouvert = `reglages:${e.id}`;
+  const section = element("details", { classe: "ef-gestion-section ef-reglages" });
+  if (familleEtat.ouverts.has(ouvert)) section.open = true;
+  section.addEventListener("toggle", () => { if (section.open) familleEtat.ouverts.add(ouvert); else familleEtat.ouverts.delete(ouvert); });
+  section.append(element("summary", { cle: "efReglages" }));
+
+  const etiquette = (pour, cle) => element("label", { classe: "etiquette-champ", cle, attributs: { for: pour } });
+  const liste = (nom, valeurs, libelle, valeur) => {
+    const s = element("select", { attributs: { id: `ef-${nom}-${id}`, name: nom } });
+    for (const v of valeurs) s.append(option(String(v), libelle(v)));
+    s.value = String(valeur);
+    return s;
+  };
+  const statut = () => element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-reglages-message": "" } });
+
+  // Préférences du parent pour ce profil.
+  const p = e.reglages.preferences;
+  const preferences = element("form", { classe: "formulaire-profil ef-reglages-form", attributs: { "data-ef-preferences": e.id, "data-revision": String(p.revision), novalidate: "" } });
+  const rythme = choix.rythmes.includes(p.rythme) ? p.rythme : choix.rythmes[0];
+  preferences.append(element("h5", { cle: "efPreferencesTitre" }),
+    champ(`ef-alias-${id}`, "efAliasLabel", { type: "text", name: "alias", maxlength: String(profil.PSEUDO_MAX), value: p.alias, placeholder: e.prenom, autocomplete: "off" }),
+    etiquette(`ef-rythme-${id}`, "efRythmeLabel"), liste("rythme", choix.rythmes, (n) => t("efRythmeMinutes", { n }), rythme),
+    etiquette(`ef-mode-${id}`, "efModeLabel"), liste("mode", choix.modes, (m) => t(`efMode_${m}`), p.mode),
+    element("p", { classe: "doux petit", texte: t(`efModeConseil_${p.mode}`) }),
+    element("button", { classe: "secondaire petit-bouton", cle: "efEnregistrer", attributs: { type: "submit" } }), statut());
+
+  // Confort de lecture appliqué au compte de l'enfant, avec un aperçu.
+  const c = e.reglages.confort;
+  const confort = element("form", { classe: "ef-reglages-form", attributs: { "data-ef-confort": e.id, "data-revision": String(c.revision), novalidate: "" } });
+  const caseACocher = (nom, cle, aide, coche) => {
+    const label = element("label", { classe: "ef-option" });
+    const entree = element("input", { attributs: { type: "checkbox", name: nom } });
+    entree.checked = coche;
+    const textes = element("span");
+    textes.append(element("strong", { cle }), element("small", { classe: "doux", cle: aide }));
+    label.append(entree, textes);
+    return label;
+  };
+  const apercu = element("div", { classe: "ef-apercu-lecture", attributs: { "data-apercu-texte": c.texte, "data-apercu-contraste": String(c.contraste) } });
+  apercu.append(element("small", { cle: "efApercu" }), element("p", { cle: "efApercuTexte" }));
+  confort.append(element("h5", { cle: "efConfortTitre" }), element("p", { classe: "doux petit", cle: "efConfortAide" }),
+    etiquette(`ef-texte-${id}`, "efTexteLabel"), liste("texte", choix.textes, (v) => t(`efTexte_${v}`), c.texte),
+    caseACocher("contraste", "efContraste", "efContrasteAide", c.contraste),
+    caseACocher("animations", "efAnimations", "efAnimationsAide", c.animations),
+    apercu,
+    element("button", { classe: "secondaire petit-bouton", cle: "efConfortEnregistrer", attributs: { type: "submit" } }), statut());
+  confort.addEventListener("change", () => {
+    apercu.dataset.apercuTexte = confort.elements.texte.value;
+    apercu.dataset.apercuContraste = String(confort.elements.contraste.checked);
+  });
+  section.append(preferences, confort);
+  return section;
+}
+
+/** Enregistre les préférences ou le confort d'un enfant (même chemin que les autres actions sur l'enfant). */
+function enregistrerReglagesEnfant(f) {
+  const message = (texte) => { const p = f.querySelector("[data-ef-reglages-message]"); if (p) p.textContent = texte; };
+  const d = new FormData(f);
+  const revision = Number(f.dataset.revision);
+  if (f.dataset.efPreferences) {
+    const alias = String(d.get("alias") ?? "").trim();
+    const v = alias ? profil.validerPseudo(alias) : { ok: true };
+    if (!v.ok) { message(t(`pseudoErreur_${v.erreur}`, { min: profil.PSEUDO_MIN, max: profil.PSEUDO_MAX })); return; }
+    void actionEnfant(f.dataset.efPreferences, "preferences", { revision, alias, rythme: Number(d.get("rythme")), mode: String(d.get("mode")) },
+      { methode: "PUT", succes: t("efPreferencesEnregistrees"), afficher: message });
+    return;
+  }
+  void actionEnfant(f.dataset.efConfort, "confort", { revision, texte: String(d.get("texte")), contraste: d.has("contraste"), animations: d.has("animations") },
+    { methode: "PUT", succes: t("efConfortEnregistre"), afficher: message });
 }
 
 /** Une action à la fois : aucun champ de mot de passe dans le panneau, et aucun secret gardé après fermeture. */
@@ -2165,6 +2259,11 @@ function brancherEspaceFamille() {
   const zone = $("#ef-enfants");
   zone.addEventListener("submit", (ev) => {
     const f = ev.target;
+    if (f.dataset.efPreferences || f.dataset.efConfort) {
+      ev.preventDefault();
+      enregistrerReglagesEnfant(f);
+      return;
+    }
     if (!f.dataset.efModifier) return;
     ev.preventDefault();
     const donnees = Object.fromEntries(new FormData(f));

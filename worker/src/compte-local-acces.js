@@ -35,7 +35,12 @@ export async function donneesCompteLocal(env, id) {
       consommations: await liste(env, "SELECT jour, module, appels, tokens FROM familles_consommations WHERE compte_id = ? ORDER BY jour", id),
       // Activités données par le parent (ADR 0029 §8) et résultats de l'enfant : aucune réponse, seulement des compteurs.
       activites: await liste(env, "SELECT id, parent_id, enfant_id, type, parametres, echeance, statut, cree_le FROM familles_activites WHERE parent_id = ? OR enfant_id = ?", id, id),
-      resultats: await liste(env, "SELECT activite_id, reussis, total, meilleur, tentatives, duree_s, termine, debut_le, maj_le FROM familles_resultats WHERE enfant_id = ?", id)
+      resultats: await liste(env, "SELECT activite_id, reussis, total, meilleur, tentatives, duree_s, termine, debut_le, maj_le FROM familles_resultats WHERE enfant_id = ?", id),
+      // Réglages de l'enfant (migration 0020) : préférences du parent et confort de lecture, côté parent ou enfant.
+      reglages: {
+        preferences: await liste(env, "SELECT parent_id, enfant_id, revision, alias, rythme, mode FROM familles_preferences WHERE parent_id = ? OR enfant_id = ?", id, id),
+        confort: await liste(env, "SELECT parent_id, enfant_id, revision, texte, contraste, animations, ia, modifie FROM familles_controles WHERE parent_id = ? OR enfant_id = ?", id, id)
+      }
     },
     // Relecture des activités (migration 0019) : relectures reçues comme élève ou faites comme parent ou professeur.
     relectures: await liste(env, "SELECT origine, activite_id, eleve_id, auteur_id, revu_le FROM relectures_activites WHERE eleve_id = ? OR auteur_id = ? ORDER BY revu_le", id, id),
