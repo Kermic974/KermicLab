@@ -21,6 +21,7 @@ import { instructionsEffacementFamille } from "./famille-donnees.js";
 import { attributionDuCompte } from "./attributions.js";
 import { lireConfiguration } from "./configuration.js";
 import { effacementRelecturesActivite, effacementRelecturesLien, relecturesActives, relecturesDeLAuteur, relecturesDeLEleve, relireActivite } from "./relectures-activites.js";
+import { choixReglages, confortDeLEnfant, effacementReglages, enregistrerConfort, enregistrerPreferences, reglagesDesEnfants, reglagesEnfantActifs } from "./familles-reglages.js";
 import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
 import { MATIERES_PROF, parametresActivite, validerActivite, validerResultat } from "../../web/professeur.js";
@@ -242,8 +243,12 @@ async function nouveauMotDePasse(env, parentId, enfantId, corps) {
 
 async function detacherEnfant(env, parentId, enfantId) {
   if (!(await enfantDuParent(env, parentId, enfantId))) return erreur("introuvable", 404);
-  // Le compte de l'enfant redevient solo : liens, bilan, cahiers assignés et consommations sont effacés.
-  await env.DB.batch([...(await effacementRelecturesLien(env, "famille", parentId, enfantId)), ...instructionsEffacementFamille(env, enfantId)]);
+  // Le compte de l'enfant redevient solo : liens, bilan, cahiers assignés, consommations et réglages sont effacés.
+  await env.DB.batch([
+    ...(await effacementRelecturesLien(env, "famille", parentId, enfantId)),
+    ...(await effacementReglages(env, enfantId)),
+    ...instructionsEffacementFamille(env, enfantId)
+  ]);
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 }
 
@@ -285,9 +290,14 @@ async function tableau(env, parentId, { quotaCahiers }) {
     const relu = await relecturesDeLAuteur(env, "famille", parentId);
     for (const r of resultats) r.revuLe = relu.get(`${r.activite}:${r.eleve}`) ?? null;
   }
+  const reglages = reglagesEnfantActifs(env) ? choixReglages(env) : false;
+  if (reglages) {
+    const parEnfant = await reglagesDesEnfants(env, parentId);
+    for (const enfant of enfants) enfant.reglages = parEnfant.get(enfant.id) ?? null;
+  }
   return json({
     parent: parentId, enfants, maxEnfants: MAX_ENFANTS_FAMILLE, peutAutoriserRechercheWeb,
-    activites, resultats, relectures, limites: { activites: MAX_ACTIVITES_FAMILLE },
+    activites, resultats, relectures, reglages, limites: { activites: MAX_ACTIVITES_FAMILLE },
     consommations: { depuis, jours: JOURS_CONSOMMATIONS, lignes: conso ?? [] },
     cahiersIa: quotaCahiers
   });
@@ -558,7 +568,11 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
     const s = await situation(env, moi);
     return json({
       role: s.role, roles: s.roles, parent: s.parent, enfants: s.enfants,
-      enfant: s.lien ? { prenom: s.lien.prenom, trancheAge: s.lien.tranche_age, lieLe: s.lien.lie_le } : null,
+      enfant: s.lien ? {
+        prenom: s.lien.prenom, trancheAge: s.lien.tranche_age, lieLe: s.lien.lie_le,
+        // Réglages de l'enfant (migration 0020) : confort de lecture que l'application applique à l'enfant connecté.
+        ...(reglagesEnfantActifs(env) ? { confort: await confortDeLEnfant(env, moi) } : {})
+      } : null,
       invitation: s.invitation ? { expire: s.invitation.expire_a } : null
     });
   }
@@ -603,6 +617,13 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
         .bind(valeur, id, moi)
     ]);
     return resultat.meta.changes ? json({ autorise: corps.autorise }) : erreur("introuvable", 404);
+  }
+  // Réglages de l'enfant (migration 0020) : préférences du parent et confort de lecture, avec révision.
+  if (methode === "PUT" && (m = route.match(new RegExp(`^enfants/(${UUID})/(preferences|confort)$`)))) {
+    if (!reglagesEnfantActifs(env)) return erreur("introuvable", 404);
+    const [, id, quoi] = m;
+    const r = quoi === "preferences" ? await enregistrerPreferences(env, moi, id, corps) : await enregistrerConfort(env, moi, id, corps);
+    return r.ok ? json({ id, [quoi]: r[quoi] }) : erreur(r.code, r.statut);
   }
   if (methode === "POST" && (m = route.match(new RegExp(`^enfants/(${UUID})/(modifier|mot-de-passe|detacher|supprimer)$`)))) {
     const [, id, action] = m;

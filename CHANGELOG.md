@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Refonte S00 portée en production, livrée fermée** : relecture des activités par les parents et les professeurs (migration 0019, réglage `RELECTURES_ACTIVITES_ACTIVES`), puis réglages de l'enfant par son parent : préférences pour ce profil et confort de lecture appliqué à son compte, texte agrandi, contraste renforcé, animations réduites (migration 0020, réglages `REGLAGES_ENFANT_ACTIFS` et `FAMILLE_RYTHMES_MINUTES`). L'export du droit d'accès porte aussi les relectures, les réglages et les activités de la famille. / S00 redesign ported to production behind settings: activity review, child settings and reading comfort.
+
 - Recherche Web pour Lia et les professeurs sous contrôle parental, avec listes de domaines administrées, quota et liens complémentaires au catalogue (ADR 0051). L’activation reste conditionnée à la revue du fournisseur et de la liaison de service.
 
 - **Parcours UX (lots 2 à 6)** : visite sans pseudo, aide mobile intégrée, recherche par notion et classes,

@@ -21,6 +21,11 @@ crons = ["17 2 * * *"]
 LLM_ACTIF = "true"
 # WEB_RESEARCH_ACTIF = "false"
 # WEB_RESEARCH_APPELS_JOUR = "5"
+# Relecture des activités (refonte S00, lot 1 ; migration 0019) : fermée par défaut, s'ouvre dans le back-office.
+# RELECTURES_ACTIVITES_ACTIVES = "false"
+# Réglages de l'enfant par son parent (refonte S00, lot 2 ; migration 0020) : fermés par défaut, s'ouvrent dans le back-office.
+# REGLAGES_ENFANT_ACTIFS = "false"
+# FAMILLE_RYTHMES_MINUTES = "10,15,20,25,30"   # durées de séance proposées au parent (5 à 60 minutes)
 # Garde-fou du futur pilote ; la liaison reste volontairement absente.
 # WEB_RESEARCH_PILOTE_COMPTE est un identifiant privé configuré séparément, jamais committé.
 WEB_RESEARCH_MODE = "pilote-lumni"

@@ -88,3 +88,16 @@ export async function effacementRelecturesLien(env, origine, auteurId, eleveId) 
     ? [env.DB.prepare("DELETE FROM relectures_activites WHERE origine = ? AND auteur_id = ? AND eleve_id = ?").bind(origine, auteurId, eleveId)]
     : [];
 }
+
+/**
+ * Suppression d'une classe : relectures de ses activités, et celles du professeur pour les élèves de la classe, dont le
+ * lien prend fin. À placer avant les suppressions des activités et des affiliations dans le même lot.
+ */
+export async function effacementRelecturesClasse(env, profId, classeId) {
+  return (await tableRelectures(env))
+    ? [env.DB.prepare(`DELETE FROM relectures_activites WHERE origine = 'professeur' AND (
+        activite_id IN (SELECT id FROM professeurs_activites WHERE classe_id = ?)
+        OR (auteur_id = ? AND eleve_id IN (SELECT eleve_id FROM professeurs_eleves WHERE classe_id = ? AND prof_id = ?)))`)
+      .bind(classeId, profId, classeId, profId)]
+    : [];
+}

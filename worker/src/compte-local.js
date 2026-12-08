@@ -18,6 +18,7 @@ import {
   depuisBase64, egalesTempsConstant, sha256Hex, validerIdentifiant, validerMotDePasse, versBase64, versBase64Url, versHex
 } from "../../web/compte-local.js";
 import { effacementRelecturesCompte } from "./relectures-activites.js";
+import { effacementReglages } from "./familles-reglages.js";
 
 export const PREFIXE = "/api/compte-local/";
 /** PBKDF2 côté Worker : 100 000 itérations est le maximum accepté par Cloudflare Workers. */
@@ -194,7 +195,7 @@ export function genererMotDePasseProvisoire() {
   }
 }
 
-/** Efface un compte local, ses sessions, ses contributions (ADR 0023), ce qui le rattache à une famille (ADR 0029) ou à des classes (ADR 0030), et les relectures d'activités qui le désignent (migration 0019). */
+/** Efface un compte local, ses sessions, ses contributions (ADR 0023), ce qui le rattache à une famille (ADR 0029) ou à des classes (ADR 0030), les relectures d'activités qui le désignent (migration 0019) et les réglages d'enfant qui le concernent (migration 0020). */
 export async function effacerCompteLocal(env, compteId) {
   await env.DB.batch([
     ...(await effacementFamille(env, compteId)),
@@ -202,6 +203,7 @@ export async function effacerCompteLocal(env, compteId) {
     ...(await effacementContributionsLocales(env, compteId)),
     ...(await effacementRelectures(env, compteId, "local")),
     ...(await effacementRelecturesCompte(env, compteId)),
+    ...(await effacementReglages(env, compteId)),
     env.DB.prepare("DELETE FROM sessions_locales WHERE compte_id = ?").bind(compteId),
     env.DB.prepare("DELETE FROM appairages WHERE compte_id = ?").bind(compteId),
     env.DB.prepare("DELETE FROM comptes_locaux WHERE id = ?").bind(compteId)

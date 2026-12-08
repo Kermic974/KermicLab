@@ -160,6 +160,7 @@ Les numéros suivent l'ordre de livraison décidé par le propriétaire le 8 dé
 ### 0019 : relectures des activités (premier lot)
 
 **État au 8 décembre.** Portée dans le code de l'application : migration `worker/migrations/0019_relectures_activites.sql`, module `worker/src/relectures-activites.js`, routes `POST /api/famille/activites/{id}/relire` et `POST /api/professeur/activites/{id}/relire`, bouton « Marquer comme relu » dans les cartes d'activité, mention « relu par… » côté élève. Fermée par défaut par le réglage `RELECTURES_ACTIVITES_ACTIVES`, que le propriétaire active après la recette.
+Fusionnée dans `main` le 8 décembre (PR #519). Correctifs suivant la relecture automatique de la PR : la suppression d'une classe efface les relectures de ses activités et celles du professeur pour ses élèves ; l'export du droit d'accès porte les relectures, ainsi que les activités et résultats de la famille, qu'il omettait aussi.
 
 ```sql
 -- Accusé de relecture d'une activité par le parent ou le professeur. Aucun texte.
@@ -179,14 +180,18 @@ CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(a
 - À ne pas confondre avec `relectures_humaines` (relecture des notions par des adultes, ADR 0039).
 - **Registre.** Pseudonyme, jusqu'à la suppression de l'activité ou d'un compte.
 
-### 0020 : réglages de l'enfant par le parent (lot B)
+### 0020 : réglages de l'enfant par le parent (deuxième lot)
+
+**État au 8 décembre.** Portée dans le code de l'application : migration `worker/migrations/0020_familles_reglages.sql`, module `worker/src/familles-reglages.js`, routes `PUT /api/famille/enfants/{id}/preferences` et `PUT /api/famille/enfants/{id}/confort`, réglages de chaque enfant dans le tableau du parent, confort de lecture dans la situation de l'enfant (`GET /api/famille/moi`). Côté interface : section « Réglages de l'enfant » sous « Gérer le compte » (nom d'affichage, durée habituelle, façon de travailler ; taille du texte, contraste, animations, avec un aperçu), et confort appliqué à toute l'application quand l'enfant est connecté. Fermée par défaut par le réglage `REGLAGES_ENFANT_ACTIFS` ; durées proposées par `FAMILLE_RYTHMES_MINUTES` (10 à 30 minutes par défaut).
+
+Deux écarts avec le brouillon ci-dessous, reportés dans la migration : `alias` accepte `NULL` (la préproduction admet un profil sans nom d'affichage, que la contrainte `NOT NULL` aurait refusé) et `ia` vaut 0 par défaut. L'autorisation des fonctionnalités IA, liée à l'offre de l'enfant en préproduction, arrive avec le lot des offres (0023) : un interrupteur sans effet aurait trompé le parent. Le bouton « Préparer une séance de N min » attend Mon Agenda (0024).
 
 ```sql
 CREATE TABLE IF NOT EXISTS familles_preferences (
   parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
   enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
   revision INTEGER NOT NULL CHECK (revision >= 1),
-  alias TEXT NOT NULL CHECK (length(alias) BETWEEN 1 AND 30),
+  alias TEXT CHECK (alias IS NULL OR length(alias) BETWEEN 1 AND 30),
   rythme INTEGER NOT NULL CHECK (rythme > 0),
   mode TEXT NOT NULL CHECK (mode IN ('ensemble', 'autonome', 'alternance')),
   PRIMARY KEY (parent_id, enfant_id)
@@ -200,7 +205,7 @@ CREATE TABLE IF NOT EXISTS familles_controles (
   texte TEXT NOT NULL CHECK (texte IN ('standard', 'agrandi', 'tres-grand')),
   contraste INTEGER NOT NULL CHECK (contraste IN (0, 1)),
   animations INTEGER NOT NULL CHECK (animations IN (0, 1)),
-  ia INTEGER NOT NULL CHECK (ia IN (0, 1)),
+  ia INTEGER NOT NULL DEFAULT 0 CHECK (ia IN (0, 1)),
   modifie INTEGER NOT NULL,
   PRIMARY KEY (parent_id, enfant_id)
 );
@@ -208,7 +213,7 @@ CREATE INDEX IF NOT EXISTS familles_controles_enfant ON familles_controles(enfan
 ```
 
 - **Écarts.** Clés étrangères ajoutées. Le rythme, limité de 10 à 30 minutes dans la maquette, devient un paramètre du registre de configuration. L'alias suit les règles de `familles_liens.prenom` : prénom ou surnom, longueur bornée, modéré.
-- **Registre.** `familles_preferences` : donnée minimale (alias). `familles_controles` : pseudonyme. Les deux sont gardées jusqu'à la rupture du lien ou la suppression d'un compte. **Effacement** : ajout à `instructionsEffacementFamille`.
+- **Registre.** `familles_preferences` : donnée minimale (alias). `familles_controles` : pseudonyme. Les deux sont gardées jusqu'à la rupture du lien ou la suppression d'un compte. **Effacement** : au détachement de l'enfant et à l'effacement d'un compte (cascade des clés étrangères et effacement explicite, comme pour les relectures) ; les deux tables figurent dans l'export du droit d'accès.
 
 ### 0021 : accords des parents aux rattachements professeur (lot B)
 

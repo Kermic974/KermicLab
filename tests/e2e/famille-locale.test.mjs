@@ -235,6 +235,46 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
   await enfant.page.evaluate(() => { location.hash = "accueil"; });
   await enfant.page.waitForFunction(() => /relu par ta famille/.test(document.querySelector("#activites-eleve-liste")?.textContent ?? ""));
   delete env.RELECTURES_ACTIVITES_ACTIVES;
+
+  // Réglages de l'enfant (refonte S00, lot 2 ; migration 0020) : fermés, aucune section ; ouverts par le réglage, le
+  // parent choisit un nom d'affichage et le confort de lecture, que l'application applique au compte de l'enfant.
+  assert.equal(await parent.page.locator(".ef-enfant .ef-reglages").count(), 0);
+  env.REGLAGES_ENFANT_ACTIFS = "true";
+  await parent.page.click("#ef-actualiser");
+  const carteReglages = parent.page.locator(".ef-enfant").first();
+  await carteReglages.locator(".ef-reglages").waitFor({ state: "attached" });
+  if (!(await carteReglages.locator(".ef-gestion").evaluate((d) => d.open))) await carteReglages.locator(".ef-gestion > summary").click();
+  await carteReglages.locator(".ef-reglages > summary").click();
+  const preferences = carteReglages.locator("[data-ef-preferences]");
+  await preferences.locator('input[name="alias"]').fill("Petit lutin");
+  await preferences.locator('select[name="rythme"]').selectOption("20");
+  await preferences.locator('select[name="mode"]').selectOption("alternance");
+  await preferences.locator("button[type=submit]").click();
+  await parent.page.waitForFunction(() => document.querySelector(".ef-enfant h4")?.textContent === "Petit lutin");
+  assert.match(await carteReglages.locator(".famille-enfant-nom").textContent(), /Nom du profil : Noé/);
+  assert.deepEqual({ ...env.DB.sqlite.prepare("SELECT alias, rythme, mode FROM familles_preferences").get() }, { alias: "Petit lutin", rythme: 20, mode: "alternance" });
+  const confortLecture = carteReglages.locator("[data-ef-confort]");
+  await confortLecture.locator('select[name="texte"]').selectOption("tres-grand");
+  await confortLecture.locator('input[name="contraste"]').check();
+  await confortLecture.locator('input[name="animations"]').check();
+  assert.equal(await confortLecture.locator(".ef-apercu-lecture").getAttribute("data-apercu-texte"), "tres-grand");
+  await confortLecture.locator("button[type=submit]").click();
+  await parent.page.waitForFunction(() => document.querySelector("[data-ef-confort]")?.dataset.revision === "1");
+  assert.deepEqual({ ...env.DB.sqlite.prepare("SELECT texte, contraste, animations, ia FROM familles_controles").get() }, { texte: "tres-grand", contraste: 1, animations: 1, ia: 0 });
+  assert.equal(await parent.page.evaluate(() => document.documentElement.dataset.confortTexte ?? null), null, "l'affichage du parent ne change pas");
+  await capturer(parent.page, "espace-famille-reglages-enfant");
+  await enfant.page.reload();
+  await enfant.page.waitForFunction(() => document.documentElement.dataset.confortTexte === "tres-grand");
+  assert.deepEqual(await enfant.page.evaluate(() => [document.documentElement.dataset.confortContraste, document.documentElement.dataset.confortAnimations]), ["renforce", "reduites"]);
+  await capturer(enfant.page, "famille-confort-de-lecture-enfant");
+  // Refermés, les réglages ne s'appliquent plus et la carte reprend le prénom du profil.
+  delete env.REGLAGES_ENFANT_ACTIFS;
+  await enfant.page.reload();
+  await enfant.page.waitForFunction(() => /Noé/.test(document.querySelector("#famille-compte-statut")?.textContent ?? ""));
+  assert.equal(await enfant.page.evaluate(() => document.documentElement.dataset.confortTexte ?? null), null);
+  await parent.page.click("#ef-actualiser");
+  await parent.page.waitForFunction(() => document.querySelector(".ef-enfant h4")?.textContent === "Noé");
+
   assert.match(await parent.page.locator("#ef-engagement").textContent(), /enfants actifs/);
   assert.match(await parent.page.locator("#ef-comparatif").textContent(), /Noé/);
   assert.match(await parent.page.locator("#ef-performance").textContent(), /\d+ %/);
