@@ -1,0 +1,52 @@
+.offres .bar nav a[aria-current]{background:#ecebff;padding:.35rem .65rem;border-radius:8px;text-decoration:none}
+.offers-hero{margin-top:clamp(16px,4vw,36px);padding:clamp(18px,4.5vw,54px);border:1px solid #dfe4f7;border-radius:26px;background:#e6edff;display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:clamp(16px,4vw,40px)}
+.offers-hero h1{max-width:16ch}.offers-hero .lead{max-width:40ch}
+.offers-hero figure{margin:0;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 12px 30px #17254b22}
+.offers-hero img{display:block;width:100%;height:auto}.offers-hero figcaption{padding:.75rem 1rem;font-size:.92rem;color:var(--muted)}
+.offer-actions{display:flex;align-items:center;gap:.8rem 1.15rem;flex-wrap:wrap;font-weight:720}
+.offer-actions a:not(.button){display:inline-flex;align-items:center;min-height:44px}
+.offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.offer-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:#fff;padding:clamp(15px,2.4vw,25px)}
+.offer-card.focus-plan{background:#f1eeff;border-color:#a59dda}
+.offer-card .label{margin:0 0 .45rem;font-size:.86rem}.offer-card h3{margin:0}.offer-card p{margin:.5rem 0}.offer-card .price{font-size:clamp(1.7rem,4vw,2.2rem);font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.price small{font-size:.92rem;letter-spacing:normal;color:var(--muted);font-weight:650}
+.offer-card .quota{margin-top:auto;font-size:.92rem;font-weight:670;padding-top:10px;border-top:1px solid var(--line)}.offer-card .trial-label{color:#205b45;font-weight:720;font-size:.9rem}
+.offres details{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 .7rem}.offres summary{cursor:pointer;min-height:44px;padding:.55rem .1rem;color:#303598;font-size:.94rem;font-weight:730}.offres dl{margin:0 0 .7rem}.offres dl div{display:flex;justify-content:space-between;gap:.5rem}.offres dd{margin:0;font-weight:700}
+.offer-footnote{font-size:.95rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+.school,.offer-next{border-radius:18px;border:1px solid var(--line);padding:clamp(16px,3vw,30px);display:flex;justify-content:space-between;gap:1.1rem;align-items:center;background:#fff}.school>*{flex:1}.school h2,.offer-next h2{font-size:clamp(1.5rem,3vw,2.1rem)}.offer-next{background:#e8effb}.offer-next .button{flex:none}
+@media(max-width:850px){.offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.offers-hero{grid-template-columns:1fr}.school,.offer-next{flex-direction:column;align-items:stretch}.offer-next .button{align-self:start}}
+@media(max-width:480px){.offer-grid{grid-template-columns:1fr}}
+
+/* Actions de conversion et comparatif des périodes. */
+.cycles[hidden],.annual-saving[hidden]{display:none}
+.cycles{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.15rem 0 .45rem;border:0;padding:0}
+.cycles legend{padding:0 0 .45rem;font-weight:750}
+.cycles label{position:relative;display:inline-flex}
+.cycles input{opacity:0;position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.cycles span{display:inline-flex;align-items:center;min-height:44px;background:white;border:1px solid #8e9abb;color:var(--ink);border-radius:11px;padding:.45rem .8rem;font-weight:720;gap:.55rem}
+.cycles :checked + span{border-color:var(--brand);color:white;background:var(--brand)}
+.cycles input:focus-visible + span{outline:3px solid #b04702;outline-offset:3px}
+.cycles small{font-size:.875rem;background:#dff4e9;color:#184731;padding:.18rem .4rem;border-radius:6px;white-space:nowrap}
+.cycle-info{margin:.5rem 0 1rem;color:#214a39;font-weight:650}
+.annual-saving{color:#205b45;font-weight:730;font-size:.94rem}
+.offer-funnel{background:#e8effb;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,36px)}
+.funnel-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;padding-inline-start:1.6rem}
+.funnel-steps li{padding:.5rem;scroll-margin-top:1rem}
+.funnel-steps li::marker{font-weight:850;color:#303598}
+.funnel-steps :not(.button):is(a){display:inline-flex;align-items:center;min-height:44px;font-weight:720}
+@media(max-width:670px){.funnel-steps{grid-template-columns:1fr}}
+
+.school .school-contact {min-width:0} .school-form{display:block;width:100%;max-width:540px;height:565px;margin:1rem auto;border:0;border-radius:.75rem;background:#fff}.school-preview{font-size:.875rem}
+
+/* Un seul bouton principal ; détails et étapes restent accessibles à la demande. */
+.offer-intro{padding:clamp(1.2rem,4vw,2.4rem);margin:clamp(.8rem,3vw,1.8rem) 0;background:#e6edff;border:1px solid #dfe4f7;border-radius:22px}
+.offer-intro h1{font-size:clamp(2rem,5vw,3.8rem);margin:.35rem 0}.offer-intro .lead{max-width:57ch;margin:.5rem 0 1rem}
+.profil-simple label{display:block;font-weight:720;margin-bottom:.3rem}.profil-simple label[hidden],.recommandation-simple[hidden]{display:none}
+.profil-simple label span{font-size:.875rem;font-weight:450}.profil-simple select{max-width:100%;width:min(100%,21rem);min-height:44px;font:inherit;color:#192342;background:white;border:1px solid #939db9;border-radius:8px;padding:.5rem .65rem}
+.profil-simple select:focus-visible,.offres summary:focus-visible{outline:3px solid #5545b6;outline-offset:3px}
+.recommandation-simple{margin:.75rem 0;max-width:65ch}.recommandation-simple span{display:inline}
+.offre-action-principale{margin:.9rem 0 0}.offer-grid .plan-resume{margin:0 0 .65rem}
+.offer-grid .plan-details{margin-top:auto}.offer-grid .quota{padding-top:0;border-top:0}
+.offre-aide{margin:1rem 0 2.5rem}.lire-tarifs{margin:1rem 0}.school-simple{margin:1.25rem 0 0}
+.school-simple h2,.school-simple p{margin:.2rem 0}.school-simple>a{flex:none}
+.persona #formulaire-etablissement{padding:.75rem;border:1px solid #d5daec;border-radius:10px}
