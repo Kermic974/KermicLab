@@ -40,3 +40,7 @@ Une réservation du nouveau Worker expire après trois minutes ; sa libération 
 et le même identifiant de bail. Une réservation ancienne sans bail reste protégée jusqu'à la
 libération par le Worker d'origine ou la rotation au nouveau jour UTC. En cas de retour arrière,
 les anciens Workers continuent à lire et écrire le quota dans le même schéma.
+
+## 0019 : relectures des activités
+
+`0019_relectures_activites.sql` crée `relectures_activites` (refonte S00, lot 1 ; [plan du schéma](../../docs/chantiers/preprod-claude-et-schema-production.md), § 4) : un parent ou un professeur accuse la relecture d'une activité qu'un élève de son périmètre a terminée, et l'élève voit qui l'a relue. La table ne garde que l'origine, les identifiants de l'activité, de l'élève et de l'adulte, et la date ; aucun texte. La fonction reste fermée tant que le réglage `RELECTURES_ACTIVITES_ACTIVES` est désactivé (par défaut). Les relectures disparaissent avec l'activité, avec le lien de famille ou de classe, et avec le compte. En cas de retour arrière, les anciens Workers ignorent la table.

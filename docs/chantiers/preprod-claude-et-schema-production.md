@@ -1,6 +1,6 @@
 # Environnement de recette Claude et plan des transformations du schéma de production
 
-**Statut : recette de référence en place (environnement) · plan finalisé le 8 décembre, en attente des décisions du propriétaire (schéma).** Aucune migration de production n'est appliquée par ce document. La mise en production reste une décision du propriétaire.
+**Statut : recette de référence en place (environnement) · plan finalisé, décisions 1 à 5 prises le 8 décembre, portage en production en cours (schéma).** Aucune migration de production n'est appliquée par ce document. La mise en production reste une décision du propriétaire.
 
 Ce document accompagne la PR brouillon de refonte des profils, droits et offres (Kermic974/KermicLab#507). Chaque environnement a un responsable :
 - **Préproduction** (Worker `kermiclab-lia-recette`) : Dot y itère librement.
@@ -81,11 +81,11 @@ Chaque table reçoit un seul verdict. Les 24 index suivent leur table. Une table
 
 | Table de préproduction | Table de production | Lot | Migration |
 |---|---|---|---|
-| `maquette_offres_recette`, `maquette_offres_relais`, `maquette_offres_usage` | `offres_comptes`, `offres_relais`, `offres_usage` et son détail `offres_usage_acteurs` | A, offres | 0019 |
-| `maquette_foyers_coparents`, vue `maquette_foyers_liens` | `familles_coparents`, vue `familles_foyers_liens` | B, familles | 0020 |
-| `maquette_famille_preferences`, `maquette_famille_controles` | `familles_preferences`, `familles_controles` | B | 0021 |
-| `maquette_relectures` | `relectures_activites` | Relectures | 0022 |
-| `maquette_recette_accords_professeurs` | `familles_accords_professeurs` | B | 0023 |
+| `maquette_offres_recette`, `maquette_offres_relais`, `maquette_offres_usage` | `offres_comptes`, `offres_relais`, `offres_usage` et son détail `offres_usage_acteurs` | A, offres | 0023 |
+| `maquette_foyers_coparents`, vue `maquette_foyers_liens` | `familles_coparents`, vue `familles_foyers_liens` | B, familles | 0022 |
+| `maquette_famille_preferences`, `maquette_famille_controles` | `familles_preferences`, `familles_controles` | B | 0020 |
+| `maquette_relectures` | `relectures_activites` | Relectures | 0019 |
+| `maquette_recette_accords_professeurs` | `familles_accords_professeurs` | B | 0021 |
 | `maquette_agendas`, `maquette_carnets_metiers` | `agendas`, `carnets_metiers` | D, suivi de l'élève | 0024 |
 | `maquette_progres_notions` | `progres_notions` | D | 0025 |
 | `maquette_programme_activites`, `maquette_programme_accords`, `maquette_programme_resultats`, `maquette_programme_ia_usage`, `maquette_recette_programmes_parents` | `programme_activites`, `programme_accords`, `programme_resultats`, `programme_ia_usage`, `programme_regles` | D | 0026 |
@@ -133,15 +133,15 @@ Les noms sont donnés sans leur préfixe (`maquette_` ou `maquette_recette_`).
 
 Les règles de `worker/migrations/README.md` s'appliquent sans exception : des ajouts seulement, une migration par changement, et une compatibilité avec le Worker précédent, puisque le retour arrière ne restaure jamais la base. Chaque migration est reportée dans les schémas de référence `worker/schema*.sql` (test `tests/unit/migrations.test.mjs`).
 
-Les numéros suivent l'ordre prévu. Le numéro réel est attribué à la création du fichier (`npx wrangler d1 migrations create`), dans l'ordre où les conditions d'entrée sont remplies. Les dix brouillons ci-dessous ont été exécutés deux fois de suite sur les schémas de référence de production, clés étrangères actives : ils créent 19 tables et 1 vue, la suppression d'un compte efface en cascade les lignes qui le désignent sans rendre de quota à un payeur, et les contraintes refusent les valeurs invalides.
+Les numéros suivent l'ordre de livraison décidé par le propriétaire le 8 décembre, du plus sûr au plus large : les relectures, puis la famille, puis les offres et les quotas. Chaque lot fait l'objet d'une PR vers `main` avec sa migration. Il part désactivé par un réglage, est recetté sur le code porté, puis activé sur l'accord du propriétaire. Le numéro réel est attribué à la création du fichier (`npx wrangler d1 migrations create`). Les dix brouillons ci-dessous ont été exécutés deux fois de suite sur les schémas de référence de production, clés étrangères actives : ils créent 19 tables et 1 vue, la suppression d'un compte efface en cascade les lignes qui le désignent sans rendre de quota à un payeur, et les contraintes refusent les valeurs invalides.
 
 | Ordre | Migration | Tables | Condition d'entrée | Jalon de #507 |
 |---|---|---|---|---|
-| 1 | `0019_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage`, `offres_usage_acteurs` | Décisions 1 et 2 de la [fiche](decisions-mise-en-production-refonte.md) : grille des offres, unité et période des quotas | S01, S02 |
-| 2 | `0020_familles_coparents.sql` | `familles_coparents`, vue `familles_foyers_liens` | Décision 3 : texte du consentement du second parent (`coparent-v1`) | S03 |
-| 3 | `0021_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 : parcours Famille validé | S03 |
-| 4 | `0022_relectures_activites.sql` | `relectures_activites` | Décision 5 : parcours Professeur validé | S03 |
-| 5 | `0023_familles_accords_professeurs.sql` | `familles_accords_professeurs` | Décision 4 : portée de l'accord parental ; PC05 rejoué | S01, S03 |
+| 1 | `0019_relectures_activites.sql` | `relectures_activites` | Décision 5 prise le 8 décembre : parcours Famille et Professeur validés hors des écarts suivis à part | S03 |
+| 2 | `0020_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 prise le 8 décembre | S03 |
+| 3 | `0021_familles_accords_professeurs.sql` | `familles_accords_professeurs` | Décision 4 prise le 8 décembre (option B) ; PC05 rejoué sur le code porté | S01, S03 |
+| 4 | `0022_familles_coparents.sql` | `familles_coparents`, vue `familles_foyers_liens` | Décision 3 prise le 8 décembre ; relecture juridique du texte `coparent-v1` | S03 |
+| 5 | `0023_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage`, `offres_usage_acteurs` | Décisions 1 et 2 prises le 8 décembre ; ADR des quotas ; import des souscriptions actuelles comparé sur fixtures | S01, S02 |
 | 6 | `0024_agendas_carnets.sql` | `agendas`, `carnets_metiers` | Périmètre de Mon Agenda et du carnet métiers confirmé, intitulés saisis traités (ci-dessous) | S03 et suivants |
 | 7 | `0025_progres_notions.sql` | `progres_notions` | Niveaux du référentiel au-delà de la 3e | S03 et suivants |
 | 8 | `0026_programmes.sql` | `programme_activites`, `programme_accords`, `programme_resultats`, `programme_ia_usage`, `programme_regles` | Programme d'activités validé ; quota d'IA du programme déclaré dans le registre de configuration | S03 et suivants |
@@ -157,7 +157,109 @@ Les numéros suivent l'ordre prévu. Le numéro réel est attribué à la créat
 5. **Pas de migration de données au déploiement.** Les tables naissent vides. Le passage des souscriptions et des rôles actuels (`souscriptions_changements`, `attributions_roles`) vers `offres_comptes` se fait par un import idempotent et rejouable, comparé sur fixtures en recette (S01), puis basculé par un réglage. L'ancien chemin reste lisible jusqu'à la validation.
 6. **Retour arrière.** Chaque migration ne fait qu'ajouter : la version précédente du Worker ignore les nouvelles tables. L'étape 3 de la procédure le vérifie à chaque fois.
 
-### 0019 : offres des comptes (lot A)
+### 0019 : relectures des activités (premier lot)
+
+**État au 8 décembre.** Portée dans le code de l'application : migration `worker/migrations/0019_relectures_activites.sql`, module `worker/src/relectures-activites.js`, routes `POST /api/famille/activites/{id}/relire` et `POST /api/professeur/activites/{id}/relire`, bouton « Marquer comme relu » dans les cartes d'activité, mention « relu par… » côté élève. Fermée par défaut par le réglage `RELECTURES_ACTIVITES_ACTIVES`, que le propriétaire active après la recette.
+
+```sql
+-- Accusé de relecture d'une activité par le parent ou le professeur. Aucun texte.
+CREATE TABLE IF NOT EXISTS relectures_activites (
+  origine TEXT NOT NULL CHECK (origine IN ('famille', 'professeur')),
+  activite_id TEXT NOT NULL,
+  eleve_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  auteur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revu_le TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (origine, activite_id, eleve_id, auteur_id)
+);
+CREATE INDEX IF NOT EXISTS relectures_activites_eleve ON relectures_activites(eleve_id);
+CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(auteur_id);
+```
+
+- `activite_id` désigne une ligne de `familles_activites` ou de `professeurs_activites` selon `origine` : aucune clé étrangère n'est possible. La suppression d'une activité efface ses relectures dans le même lot, dans les modules famille et professeur.
+- À ne pas confondre avec `relectures_humaines` (relecture des notions par des adultes, ADR 0039).
+- **Registre.** Pseudonyme, jusqu'à la suppression de l'activité ou d'un compte.
+
+### 0020 : réglages de l'enfant par le parent (lot B)
+
+```sql
+CREATE TABLE IF NOT EXISTS familles_preferences (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  alias TEXT NOT NULL CHECK (length(alias) BETWEEN 1 AND 30),
+  rythme INTEGER NOT NULL CHECK (rythme > 0),
+  mode TEXT NOT NULL CHECK (mode IN ('ensemble', 'autonome', 'alternance')),
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS familles_preferences_enfant ON familles_preferences(enfant_id);
+
+CREATE TABLE IF NOT EXISTS familles_controles (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  texte TEXT NOT NULL CHECK (texte IN ('standard', 'agrandi', 'tres-grand')),
+  contraste INTEGER NOT NULL CHECK (contraste IN (0, 1)),
+  animations INTEGER NOT NULL CHECK (animations IN (0, 1)),
+  ia INTEGER NOT NULL CHECK (ia IN (0, 1)),
+  modifie INTEGER NOT NULL,
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS familles_controles_enfant ON familles_controles(enfant_id, modifie DESC);
+```
+
+- **Écarts.** Clés étrangères ajoutées. Le rythme, limité de 10 à 30 minutes dans la maquette, devient un paramètre du registre de configuration. L'alias suit les règles de `familles_liens.prenom` : prénom ou surnom, longueur bornée, modéré.
+- **Registre.** `familles_preferences` : donnée minimale (alias). `familles_controles` : pseudonyme. Les deux sont gardées jusqu'à la rupture du lien ou la suppression d'un compte. **Effacement** : ajout à `instructionsEffacementFamille`.
+
+### 0021 : accords des parents aux rattachements professeur (lot B)
+
+```sql
+-- Décision d'un parent habilité sur le rattachement d'un professeur humain à son enfant.
+CREATE TABLE IF NOT EXISTS familles_accords_professeurs (
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  professeur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  decision TEXT NOT NULL CHECK (decision IN ('accepte', 'refuse')),
+  decision_le TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (enfant_id, professeur_id, parent_id)
+);
+CREATE INDEX IF NOT EXISTS familles_accords_professeurs_professeur ON familles_accords_professeurs(professeur_id);
+CREATE INDEX IF NOT EXISTS familles_accords_professeurs_parent ON familles_accords_professeurs(parent_id);
+```
+
+- **Écarts.** La colonne `origine` (amorçage de démonstration ou recette) disparaît. Les clés étrangères, absentes en préproduction, sont ajoutées.
+- **Décision 4 (option B, retenue le 8 décembre).** L'accord ne conditionne que le contact individuel. Les travaux communs de la classe arrivent sans accord, ce qui règle PC05, et un élève sans parent sur la plateforme reste joignable par sa classe.
+- **Registre.** Pseudonyme, jusqu'au retrait de l'accord ou la suppression d'un compte.
+
+### 0022 : second parent (lot B)
+
+```sql
+-- Second parent rattaché à un enfant, avec la version du consentement qu'il a donné.
+CREATE TABLE IF NOT EXISTS familles_coparents (
+  enfant_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  parent_reference TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  consentement_version TEXT NOT NULL CHECK (length(consentement_version) > 0),
+  lie_le TEXT NOT NULL DEFAULT (date('now')),
+  CHECK (parent_reference <> parent_id)
+);
+CREATE INDEX IF NOT EXISTS familles_coparents_parent ON familles_coparents(parent_id);
+CREATE INDEX IF NOT EXISTS familles_coparents_reference ON familles_coparents(parent_reference);
+
+-- Liens d'un enfant avec ses parents : le parent de référence (familles_liens) et le second parent consenti.
+CREATE VIEW IF NOT EXISTS familles_foyers_liens AS
+  SELECT enfant_id, parent_id, prenom, tranche_age, consentement_version, lie_le, recherche_web FROM familles_liens
+  UNION ALL
+  SELECT f.enfant_id, c.parent_id, f.prenom, f.tranche_age, c.consentement_version, c.lie_le, 0
+  FROM familles_coparents c
+  JOIN familles_liens f ON f.enfant_id = c.enfant_id AND f.parent_id = c.parent_reference
+  WHERE length(f.consentement_version) > 0;
+```
+
+- **Écarts.** Les clés étrangères, absentes en préproduction, sont ajoutées. La version acceptée (`coparent-v1`, décision 3) est vérifiée par le Worker : un nouveau texte n'exige pas de migration, mais un nouveau consentement.
+- **Règles reprises de la recette.** Le second parent est en lecture seule (refus `foyer-relecture-seule`). Il n'hérite pas de la recherche web, qui garde son consentement distinct (migration 0015). Il voit les deux origines des travaux, école et famille (PC15, à corriger par Dot avant la validation).
+- **Registre.** Pseudonyme, jusqu'à la suppression de l'un des trois comptes ou la rupture du lien. **Effacement** : ajout à `instructionsEffacementFamille`.
+
+### 0023 : offres des comptes (lot A)
 
 ```sql
 -- Offre de chaque compte local. Le devis en attente ne garde que l'empreinte de son jeton.
@@ -211,106 +313,6 @@ CREATE INDEX IF NOT EXISTS offres_usage_acteurs_acteur ON offres_usage_acteurs(a
 - **Écarts avec la préproduction.** Le forfait, stocké en JSON en préproduction, devient trois colonnes (`offre`, `cycle`, `enfants_supplementaires`). La liste des offres, les prix et les plafonds restent dans le registre de configuration (décision 1). La borne de maquette `quota BETWEEN 1 AND 5000` cède la place au plafond de l'offre. La période suit la décision 2 : mois civil à l'heure de La Réunion, de `01` à `12`. Le compteur de la préproduction est séparé en deux : le total du payeur (`offres_usage`), qui fait foi pour le quota, et le détail par compte qui a écrit (`offres_usage_acteurs`), affiché au payeur. Le Worker incrémente les deux dans le même lot. Le cycle hebdomadaire est écarté (décision 1, option A).
 - **Registre.** Les quatre tables sont pseudonymes, avec `controle: true`. `offres_comptes` et `offres_relais` sont gardées jusqu'à la suppression du compte. `offres_usage` et `offres_usage_acteurs` ne gardent que le mois en cours et le précédent ; le cron quotidien purge le reste.
 - **Effacement.** Nouveau module `instructionsEffacementOffres` : lignes où le compte est payeur ou enfant d'un relais, et, dans le détail, lignes où il a écrit. Le total du payeur reste : supprimer un enfant ne rend pas de quota.
-
-### 0020 : second parent (lot B)
-
-```sql
--- Second parent rattaché à un enfant, avec la version du consentement qu'il a donné.
-CREATE TABLE IF NOT EXISTS familles_coparents (
-  enfant_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  parent_reference TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  consentement_version TEXT NOT NULL CHECK (length(consentement_version) > 0),
-  lie_le TEXT NOT NULL DEFAULT (date('now')),
-  CHECK (parent_reference <> parent_id)
-);
-CREATE INDEX IF NOT EXISTS familles_coparents_parent ON familles_coparents(parent_id);
-CREATE INDEX IF NOT EXISTS familles_coparents_reference ON familles_coparents(parent_reference);
-
--- Liens d'un enfant avec ses parents : le parent de référence (familles_liens) et le second parent consenti.
-CREATE VIEW IF NOT EXISTS familles_foyers_liens AS
-  SELECT enfant_id, parent_id, prenom, tranche_age, consentement_version, lie_le, recherche_web FROM familles_liens
-  UNION ALL
-  SELECT f.enfant_id, c.parent_id, f.prenom, f.tranche_age, c.consentement_version, c.lie_le, 0
-  FROM familles_coparents c
-  JOIN familles_liens f ON f.enfant_id = c.enfant_id AND f.parent_id = c.parent_reference
-  WHERE length(f.consentement_version) > 0;
-```
-
-- **Écarts.** Les clés étrangères, absentes en préproduction, sont ajoutées. La version acceptée (`coparent-v1`, décision 3) est vérifiée par le Worker : un nouveau texte n'exige pas de migration, mais un nouveau consentement.
-- **Règles reprises de la recette.** Le second parent est en lecture seule (refus `foyer-relecture-seule`). Il n'hérite pas de la recherche web, qui garde son consentement distinct (migration 0015). Il voit les deux origines des travaux, école et famille (PC15, à corriger par Dot avant la validation).
-- **Registre.** Pseudonyme, jusqu'à la suppression de l'un des trois comptes ou la rupture du lien. **Effacement** : ajout à `instructionsEffacementFamille`.
-
-### 0021 : réglages de l'enfant par le parent (lot B)
-
-```sql
-CREATE TABLE IF NOT EXISTS familles_preferences (
-  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  revision INTEGER NOT NULL CHECK (revision >= 1),
-  alias TEXT NOT NULL CHECK (length(alias) BETWEEN 1 AND 30),
-  rythme INTEGER NOT NULL CHECK (rythme > 0),
-  mode TEXT NOT NULL CHECK (mode IN ('ensemble', 'autonome', 'alternance')),
-  PRIMARY KEY (parent_id, enfant_id)
-);
-CREATE INDEX IF NOT EXISTS familles_preferences_enfant ON familles_preferences(enfant_id);
-
-CREATE TABLE IF NOT EXISTS familles_controles (
-  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  revision INTEGER NOT NULL CHECK (revision >= 1),
-  texte TEXT NOT NULL CHECK (texte IN ('standard', 'agrandi', 'tres-grand')),
-  contraste INTEGER NOT NULL CHECK (contraste IN (0, 1)),
-  animations INTEGER NOT NULL CHECK (animations IN (0, 1)),
-  ia INTEGER NOT NULL CHECK (ia IN (0, 1)),
-  modifie INTEGER NOT NULL,
-  PRIMARY KEY (parent_id, enfant_id)
-);
-CREATE INDEX IF NOT EXISTS familles_controles_enfant ON familles_controles(enfant_id, modifie DESC);
-```
-
-- **Écarts.** Clés étrangères ajoutées. Le rythme, limité de 10 à 30 minutes dans la maquette, devient un paramètre du registre de configuration. L'alias suit les règles de `familles_liens.prenom` : prénom ou surnom, longueur bornée, modéré.
-- **Registre.** `familles_preferences` : donnée minimale (alias). `familles_controles` : pseudonyme. Les deux sont gardées jusqu'à la rupture du lien ou la suppression d'un compte. **Effacement** : ajout à `instructionsEffacementFamille`.
-
-### 0022 : relectures des activités
-
-```sql
--- Accusé de relecture d'une activité par le parent ou le professeur. Aucun texte.
-CREATE TABLE IF NOT EXISTS relectures_activites (
-  origine TEXT NOT NULL CHECK (origine IN ('famille', 'professeur')),
-  activite_id TEXT NOT NULL,
-  eleve_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  auteur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  revu_le TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (origine, activite_id, eleve_id, auteur_id)
-);
-CREATE INDEX IF NOT EXISTS relectures_activites_eleve ON relectures_activites(eleve_id);
-CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(auteur_id);
-```
-
-- `activite_id` désigne une ligne de `familles_activites` ou de `professeurs_activites` selon `origine` : aucune clé étrangère n'est possible. La suppression d'une activité efface ses relectures dans le même lot, dans les modules famille et professeur.
-- À ne pas confondre avec `relectures_humaines` (relecture des notions par des adultes, ADR 0039).
-- **Registre.** Pseudonyme, jusqu'à la suppression de l'activité ou d'un compte.
-
-### 0023 : accords des parents aux rattachements professeur (lot B)
-
-```sql
--- Décision d'un parent habilité sur le rattachement d'un professeur humain à son enfant.
-CREATE TABLE IF NOT EXISTS familles_accords_professeurs (
-  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  professeur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  decision TEXT NOT NULL CHECK (decision IN ('accepte', 'refuse')),
-  decision_le TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (enfant_id, professeur_id, parent_id)
-);
-CREATE INDEX IF NOT EXISTS familles_accords_professeurs_professeur ON familles_accords_professeurs(professeur_id);
-CREATE INDEX IF NOT EXISTS familles_accords_professeurs_parent ON familles_accords_professeurs(parent_id);
-```
-
-- **Écarts.** La colonne `origine` (amorçage de démonstration ou recette) disparaît. Les clés étrangères, absentes en préproduction, sont ajoutées.
-- **Option recommandée (décision 4).** L'accord ne conditionne que le contact individuel. Les travaux communs de la classe arrivent sans accord, ce qui règle PC05, et un élève sans parent sur la plateforme reste joignable par sa classe.
-- **Registre.** Pseudonyme, jusqu'au retrait de l'accord ou la suppression d'un compte.
 
 ### 0024 : Mon Agenda et carnet métiers (lot D)
 
@@ -451,14 +453,14 @@ CREATE TABLE IF NOT EXISTS progression_defis (
 
 ## 5. Décisions attendues du propriétaire
 
-Les cinq décisions qui ouvrent les migrations 0019 à 0023 sont détaillées, avec une option recommandée, dans la [fiche de décisions](decisions-mise-en-production-refonte.md). Le chemin d'un correctif, de la préproduction à la recette puis à la production, suit la [procédure de promotion](promotion-preprod-recette-production.md).
+Les cinq décisions qui ouvrent les migrations 0019 à 0023 ont été prises le 8 décembre : le propriétaire a retenu les options recommandées de la [fiche de décisions](decisions-mise-en-production-refonte.md). Le chemin d'un correctif, de la préproduction à la recette puis à la production, suit la [procédure de promotion](promotion-preprod-recette-production.md).
 
 **Décisions qui ouvrent les migrations reprises (§ 3.1)**
-- [ ] Décision 1 : grille des offres (0019).
-- [ ] Décision 2 : unité, période et remise à zéro des quotas (0019).
-- [ ] Décision 3 : texte du consentement du second parent, version `coparent-v1` (0020).
-- [ ] Décision 4 : portée de l'accord parental des rattachements professeur (0023, PC05).
-- [ ] Décision 5 : validation des parcours Famille et Professeur sur la recette de `fa738e25` (0021, 0022).
+- [x] Décision 1 : grille des offres de la préproduction, en mensuel et en annuel (option A, 0023).
+- [x] Décision 2 : un message à Lia par unité, par mois civil à l'heure de La Réunion, avec le plafond par session de l'ADR 0016 (option A, 0023). L'ADR des deux niveaux reste à écrire.
+- [x] Décision 3 : texte de la préproduction, relu juridiquement puis figé en `coparent-v1` (option A, 0022). La relecture reste à faire.
+- [x] Décision 4 : accord parental exigé pour le contact individuel seulement (option B, 0021, PC05).
+- [x] Décision 5 : parcours Famille et Professeur validés sur la recette de `fa738e25`, hors des écarts PC15, PC05 et FER1 (option A, 0019, 0020).
 - [ ] Périmètre du lot D : intitulés saisis de Mon Agenda, carnet métiers, programmes et professeurs IA (0024 à 0027).
 - [ ] ADR : XP et résultat du Défi express côté serveur (0028).
 

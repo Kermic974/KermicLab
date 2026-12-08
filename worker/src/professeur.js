@@ -23,6 +23,7 @@ import { attributionDuCompte } from "./attributions.js";
 import { roleContributionCompteLocal } from "./contributions.js";
 import { roleRelecteurDuCompte } from "./relectures.js";
 import { lireConfiguration } from "./configuration.js";
+import { effacementRelecturesActivite, effacementRelecturesLien, relecturesActives, relecturesDeLAuteur, relecturesDeLEleve, relireActivite } from "./relectures-activites.js";
 import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
 import { reglagesDe } from "./reglages.js";
@@ -158,6 +159,7 @@ async function mesProfesseurs(env, moi) {
 async function quitter(env, moi, profId) {
   if (!(await env.DB.prepare("SELECT 1 AS ok FROM professeurs_eleves WHERE prof_id = ? AND eleve_id = ?").bind(profId, moi).first())) return erreur("introuvable", 404);
   await env.DB.batch([
+    ...(await effacementRelecturesLien(env, "professeur", profId, moi)),
     ...effacerLienActivites(env, profId, moi),
     env.DB.prepare("DELETE FROM professeurs_eleves WHERE prof_id = ? AND eleve_id = ?").bind(profId, moi)
   ]);
@@ -307,6 +309,7 @@ async function deplacerEleve(env, moi, id, corps) {
 async function retirerEleve(env, moi, id) {
   if (!(await eleveDuProf(env, moi, id))) return erreur("introuvable", 404);
   await env.DB.batch([
+    ...(await effacementRelecturesLien(env, "professeur", moi, id)),
     ...effacerLienActivites(env, moi, id),
     env.DB.prepare("DELETE FROM professeurs_eleves WHERE prof_id = ? AND eleve_id = ?").bind(moi, id),
     env.DB.prepare("DELETE FROM professeurs_bilans WHERE eleve_id = ? AND eleve_id NOT IN (SELECT eleve_id FROM professeurs_eleves)").bind(id)
@@ -400,10 +403,25 @@ async function activites(env, moi, { iaCahier }) {
     env.DB.prepare(`SELECT r.* FROM professeurs_resultats r JOIN professeurs_activites a ON a.id = r.activite_id
       JOIN professeurs_eleves e ON e.prof_id = a.prof_id AND e.eleve_id = r.eleve_id WHERE a.prof_id = ?`).bind(moi).all()
   ]);
+  const relectures = relecturesActives(env);
+  const relu = relectures ? await relecturesDeLAuteur(env, "professeur", moi) : null;
   return json({
-    activites: (lignes ?? []).map(activitePublique), resultats: (res ?? []).map(resultatPublic),
-    limites: { activites: MAX_ACTIVITES_ACTIVES }, cahiersIa: await quotaCahiersProf(env, moi, iaCahier)
+    activites: (lignes ?? []).map(activitePublique),
+    resultats: (res ?? []).map((r) => {
+      const p = resultatPublic(r);
+      return relu ? { ...p, revuLe: relu.get(`${p.activite}:${p.eleve}`) ?? null } : p;
+    }),
+    relectures, limites: { activites: MAX_ACTIVITES_ACTIVES }, cahiersIa: await quotaCahiersProf(env, moi, iaCahier)
   });
+}
+
+/** Relecture par le professeur d'une activité terminée par un de ses élèves (migration 0019). */
+async function relireActiviteProf(env, moi, activiteId, corps) {
+  if (!relecturesActives(env)) return erreur("introuvable", 404);
+  const eleve = corps?.eleve;
+  if (typeof eleve !== "string" || !new RegExp(`^${UUID}$`).test(eleve)) return erreur("corps-invalide", 400);
+  const revuLe = await relireActivite(env, "professeur", moi, activiteId, eleve);
+  return revuLe ? json({ activite: activiteId, eleve, revuLe }) : erreur("travail-non-remis-ou-hors-perimetre", 404);
 }
 
 async function changerActivite(env, moi, id, action) {
@@ -411,6 +429,7 @@ async function changerActivite(env, moi, id, action) {
   if (action === "archiver") await env.DB.prepare("UPDATE professeurs_activites SET statut = 'archivee' WHERE id = ?").bind(id).run();
   else {
     await env.DB.batch([
+      ...(await effacementRelecturesActivite(env, "professeur", id)),
       env.DB.prepare("DELETE FROM professeurs_resultats WHERE activite_id = ?").bind(id),
       env.DB.prepare("DELETE FROM professeurs_activites WHERE id = ?").bind(id)
     ]);
@@ -432,10 +451,15 @@ export async function activitesPourEleve(env, moi, { inclureContenu = true } = {
   const lignes = await lignesMesActivites(env, moi);
   const { results: res } = await env.DB.prepare("SELECT * FROM professeurs_resultats WHERE eleve_id = ?").bind(moi).all();
   const resultat = new Map((res ?? []).map((r) => [r.activite_id, resultatPublic(r)]));
+  const relu = relecturesActives(env) ? await relecturesDeLEleve(env, "professeur", moi) : null;
   return {
-    activites: lignes.map((l) => ({
-      ...activitePublique(l), professeur: l.nom_affiche ?? "", ...(inclureContenu ? { contenu: lireJson(l.contenu, null) } : {}), resultat: resultat.get(l.id) ?? null
-    }))
+    activites: lignes.map((l) => {
+      const r = resultat.get(l.id) ?? null;
+      return {
+        ...activitePublique(l), professeur: l.nom_affiche ?? "", ...(inclureContenu ? { contenu: lireJson(l.contenu, null) } : {}),
+        resultat: r && relu ? { ...r, revuLe: relu.get(l.id) ?? null } : r
+      };
+    })
   };
 }
 
@@ -523,6 +547,7 @@ export async function gererApiProfesseur(requete, env, { catalogue, iaCahier = f
   if (est("GET", "activites")) return activites(env, moi, { iaCahier });
   if (est("POST", "activites")) return creerActivite(env, moi, corps, { catalogue, iaCahier });
   if (methode === "POST" && (m = route.match(new RegExp(`^activites/(${UUID})/(archiver|supprimer)$`)))) return changerActivite(env, moi, m[1], m[2]);
+  if (methode === "POST" && (m = route.match(new RegExp(`^activites/(${UUID})/relire$`)))) return relireActiviteProf(env, moi, m[1], corps);
   if (methode === "POST" && (m = route.match(new RegExp(`^eleves/(${UUID})/(deplacer|retirer)$`)))) {
     return m[2] === "deplacer" ? deplacerEleve(env, moi, m[1], corps) : retirerEleve(env, moi, m[1]);
   }
