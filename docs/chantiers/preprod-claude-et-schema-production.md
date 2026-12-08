@@ -73,7 +73,7 @@ Chaque table reçoit un seul verdict. Les 24 index suivent leur table. Une table
 
 | Verdict | Nombre | Suite |
 |---|---|---|
-| Reprise en production | 18 tables et 1 vue | Migrations 0019 à 0028 (§ 4), chacune après sa condition d'entrée |
+| Reprise en production | 18 tables et 1 vue (19 tables et 1 vue en production) | Migrations 0019 à 0028 (§ 4), chacune après sa condition d'entrée |
 | Bloquée par une décision ou une ADR | 47 tables et 1 vue | Aucune migration avant la décision nommée |
 | Sans migration | 41 tables | Outillage, démonstration, sandbox Stripe, ou besoin déjà couvert en production |
 
@@ -81,7 +81,7 @@ Chaque table reçoit un seul verdict. Les 24 index suivent leur table. Une table
 
 | Table de préproduction | Table de production | Lot | Migration |
 |---|---|---|---|
-| `maquette_offres_recette`, `maquette_offres_relais`, `maquette_offres_usage` | `offres_comptes`, `offres_relais`, `offres_usage` | A, offres | 0019 |
+| `maquette_offres_recette`, `maquette_offres_relais`, `maquette_offres_usage` | `offres_comptes`, `offres_relais`, `offres_usage` et son détail `offres_usage_acteurs` | A, offres | 0019 |
 | `maquette_foyers_coparents`, vue `maquette_foyers_liens` | `familles_coparents`, vue `familles_foyers_liens` | B, familles | 0020 |
 | `maquette_famille_preferences`, `maquette_famille_controles` | `familles_preferences`, `familles_controles` | B | 0021 |
 | `maquette_relectures` | `relectures_activites` | Relectures | 0022 |
@@ -133,11 +133,11 @@ Les noms sont donnés sans leur préfixe (`maquette_` ou `maquette_recette_`).
 
 Les règles de `worker/migrations/README.md` s'appliquent sans exception : des ajouts seulement, une migration par changement, et une compatibilité avec le Worker précédent, puisque le retour arrière ne restaure jamais la base. Chaque migration est reportée dans les schémas de référence `worker/schema*.sql` (test `tests/unit/migrations.test.mjs`).
 
-Les numéros suivent l'ordre prévu. Le numéro réel est attribué à la création du fichier (`npx wrangler d1 migrations create`), dans l'ordre où les conditions d'entrée sont remplies. Les dix brouillons ci-dessous ont été exécutés deux fois de suite sur les schémas de référence de production, clés étrangères actives : ils créent 18 tables et 1 vue, la suppression d'un compte efface en cascade les lignes qui le désignent, et les contraintes refusent les valeurs invalides.
+Les numéros suivent l'ordre prévu. Le numéro réel est attribué à la création du fichier (`npx wrangler d1 migrations create`), dans l'ordre où les conditions d'entrée sont remplies. Les dix brouillons ci-dessous ont été exécutés deux fois de suite sur les schémas de référence de production, clés étrangères actives : ils créent 19 tables et 1 vue, la suppression d'un compte efface en cascade les lignes qui le désignent sans rendre de quota à un payeur, et les contraintes refusent les valeurs invalides.
 
 | Ordre | Migration | Tables | Condition d'entrée | Jalon de #507 |
 |---|---|---|---|---|
-| 1 | `0019_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage` | Décisions 1 et 2 de la [fiche](decisions-mise-en-production-refonte.md) : grille des offres, unité et période des quotas | S01, S02 |
+| 1 | `0019_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage`, `offres_usage_acteurs` | Décisions 1 et 2 de la [fiche](decisions-mise-en-production-refonte.md) : grille des offres, unité et période des quotas | S01, S02 |
 | 2 | `0020_familles_coparents.sql` | `familles_coparents`, vue `familles_foyers_liens` | Décision 3 : texte du consentement du second parent (`coparent-v1`) | S03 |
 | 3 | `0021_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 : parcours Famille validé | S03 |
 | 4 | `0022_relectures_activites.sql` | `relectures_activites` | Décision 5 : parcours Professeur validé | S03 |
@@ -186,21 +186,31 @@ CREATE TABLE IF NOT EXISTS offres_relais (
 );
 CREATE INDEX IF NOT EXISTS offres_relais_enfant ON offres_relais(enfant_id, perimetre);
 
--- Messages à Lia consommés, par compte payeur, périmètre, mois civil de La Réunion et compte qui a écrit.
+-- Messages à Lia consommés par compte payeur, périmètre et mois civil de La Réunion : le compteur du quota.
+-- Supprimer le compte qui a écrit ne rend pas de quota au payeur.
 CREATE TABLE IF NOT EXISTS offres_usage (
   compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
   perimetre TEXT NOT NULL CHECK (perimetre IN ('solo', 'parent', 'enseignant')),
-  periode TEXT NOT NULL CHECK (periode GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]'),
+  periode TEXT NOT NULL CHECK (periode GLOB '[0-9][0-9][0-9][0-9]-0[1-9]' OR periode GLOB '[0-9][0-9][0-9][0-9]-1[0-2]'),
+  utilise INTEGER NOT NULL CHECK (typeof(utilise) = 'integer' AND utilise > 0),
+  PRIMARY KEY (compte_id, perimetre, periode)
+);
+
+-- Détail du compteur par compte qui a écrit, affiché au payeur. Il disparaît avec ce compte.
+CREATE TABLE IF NOT EXISTS offres_usage_acteurs (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  perimetre TEXT NOT NULL CHECK (perimetre IN ('solo', 'parent', 'enseignant')),
+  periode TEXT NOT NULL CHECK (periode GLOB '[0-9][0-9][0-9][0-9]-0[1-9]' OR periode GLOB '[0-9][0-9][0-9][0-9]-1[0-2]'),
   acteur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
   utilise INTEGER NOT NULL CHECK (typeof(utilise) = 'integer' AND utilise > 0),
   PRIMARY KEY (compte_id, perimetre, periode, acteur_id)
 );
-CREATE INDEX IF NOT EXISTS offres_usage_acteur ON offres_usage(acteur_id);
+CREATE INDEX IF NOT EXISTS offres_usage_acteurs_acteur ON offres_usage_acteurs(acteur_id);
 ```
 
-- **Écarts avec la préproduction.** Le forfait, stocké en JSON en préproduction, devient trois colonnes (`offre`, `cycle`, `enfants_supplementaires`). La liste des offres, les prix et les plafonds restent dans le registre de configuration (décision 1). La borne de maquette `quota BETWEEN 1 AND 5000` cède la place au plafond de l'offre. La période suit la décision 2 : mois civil à l'heure de La Réunion. Le cycle hebdomadaire est écarté (décision 1, option A).
-- **Registre.** Les trois tables sont pseudonymes, avec `controle: true`. `offres_comptes` et `offres_relais` sont gardées jusqu'à la suppression du compte. `offres_usage` ne garde que le mois en cours et le précédent ; le cron quotidien purge le reste.
-- **Effacement.** Nouveau module `instructionsEffacementOffres` : lignes où le compte est payeur, enfant ou auteur des messages.
+- **Écarts avec la préproduction.** Le forfait, stocké en JSON en préproduction, devient trois colonnes (`offre`, `cycle`, `enfants_supplementaires`). La liste des offres, les prix et les plafonds restent dans le registre de configuration (décision 1). La borne de maquette `quota BETWEEN 1 AND 5000` cède la place au plafond de l'offre. La période suit la décision 2 : mois civil à l'heure de La Réunion, de `01` à `12`. Le compteur de la préproduction est séparé en deux : le total du payeur (`offres_usage`), qui fait foi pour le quota, et le détail par compte qui a écrit (`offres_usage_acteurs`), affiché au payeur. Le Worker incrémente les deux dans le même lot. Le cycle hebdomadaire est écarté (décision 1, option A).
+- **Registre.** Les quatre tables sont pseudonymes, avec `controle: true`. `offres_comptes` et `offres_relais` sont gardées jusqu'à la suppression du compte. `offres_usage` et `offres_usage_acteurs` ne gardent que le mois en cours et le précédent ; le cron quotidien purge le reste.
+- **Effacement.** Nouveau module `instructionsEffacementOffres` : lignes où le compte est payeur ou enfant d'un relais, et, dans le détail, lignes où il a écrit. Le total du payeur reste : supprimer un enfant ne rend pas de quota.
 
 ### 0020 : second parent (lot B)
 
