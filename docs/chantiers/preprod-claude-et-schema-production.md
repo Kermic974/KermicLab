@@ -1,6 +1,6 @@
 # Environnement de recette Claude et plan des transformations du schéma de production
 
-**Statut : recette de référence en place (environnement) · plan en revue (schéma).** Aucune migration de production n'est appliquée par ce document. La mise en production reste une décision du propriétaire.
+**Statut : recette de référence en place (environnement) · plan finalisé le 8 décembre, en attente des décisions du propriétaire (schéma).** Aucune migration de production n'est appliquée par ce document. La mise en production reste une décision du propriétaire.
 
 Ce document accompagne la PR brouillon de refonte des profils, droits et offres (Kermic974/KermicLab#507). Chaque environnement a un responsable :
 - **Préproduction** (Worker `kermiclab-lia-recette`) : Dot y itère librement.
@@ -59,98 +59,412 @@ Le cahier des 38 tests connectés de la PR 507 y a été joué le 2026-12-06 : 2
 
 Supprimer les Workers `kermiclab-lia-recette-claude` et `kermiclab-stripe-recette-claude`, la sandbox Stripe de la recette, l'application Access de la recette, la base D1 `kermiclab-lia-recette-claude` et le bucket `kermiclab-preprod-claude`. Révoquer ensuite le jeton d'API `kermiclab-preprod-claude`.
 
-## 2. État du schéma : production et recette
+## 2. État du schéma : production, recette et préproduction
 
-Comparaison de structure faite le 2026-12-06, sans lecture de données de production :
+Relevé du 8 décembre 2026 à 6 h 40 UTC, structure seule, sans lecture de données de production :
 
-- La production (`kermiclab-kpi`) a 56 tables et est à la migration **0018**.
-- La recette de Dot (`kermiclab-lia-recette`) a les 55 autres tables de production à l'identique, **mais il lui manque 0017 et 0018**, et elle n'a pas de table `d1_migrations` (écart signalé sur #507). La préproduction Claude a été réalignée.
-- Au relevé qui suit l'import de `fa738e25` (7 décembre, 10 h 15 UTC), la D1 de préproduction compte **106 tables `maquette_*`**, 24 index et 2 vues ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql), régénéré à chaque import). Ce relevé inclut des tables de versions déployées ensuite et pas encore annoncées. Ce sont les besoins de données de la refonte. Aucune n'existe en production.
+- **Production** (`kermiclab-kpi`) : 56 tables, au niveau de la migration **0018** (comparaison du 6 décembre ; aucune migration n'a été ajoutée depuis dans `worker/migrations`).
+- **Recette** (`kermiclab-lia-recette-claude`) : copie de la D1 de préproduction, remise au niveau des 18 migrations du dépôt. Sa table `d1_migrations` liste exactement ces 18 migrations (alignement du 7 décembre).
+- **Préproduction de Dot** (`kermiclab-lia-recette`, version `fa738e25`) : **106 tables `maquette_*`**, 24 index et 2 vues ([`worker/recette/d1-structure.sql`](../../worker/recette/d1-structure.sql)). Le relevé est identique à celui de l'import de `fa738e25`. Il manque toujours à la préproduction les migrations 0017 et 0018, et elle n'a pas de table `d1_migrations` (écart signalé sur #507). Aucune de ces 106 tables n'existe en production.
 
-## 3. Classement des structures de recette
+## 3. Classement des 106 tables de la préproduction
 
-| Table de recette | Rôle constaté | Décision proposée |
+Chaque table reçoit un seul verdict. Les 24 index suivent leur table. Une table créée par une version ultérieure de la préproduction est classée à l'import de cette version.
+
+| Verdict | Nombre | Suite |
 |---|---|---|
-| `maquette_lia_smoke`, `maquette_recette_execution`, `maquette_lia_autorisations` | Outillage de recette (sonde du modèle réel, rapport d'exécution, droit pilote) | **Ne pas migrer** |
-| `maquette_offres_recette` | Forfait choisi par compte, devis en attente (jeton haché, échéance) | **Lot A**, table `offres_comptes` |
-| `maquette_offres_relais` | Quota délégué par un parent ou un enseignant à un enfant | **Lot A**, table `offres_relais` |
-| `maquette_offres_usage` | Consommation par compte, périmètre, période et acteur | **Lot A**, table `offres_usage` |
-| `maquette_foyers_coparents` + vue `maquette_foyers_liens` | Second parent rattaché, avec consentement versionné | **Lot B**, table `familles_coparents` et vue `familles_foyers_liens` |
-| `maquette_famille_preferences`, `maquette_famille_controles` | Réglages d'un enfant par le parent (alias, rythme, mode, accessibilité, IA) | **Lot B**, tables `familles_preferences` et `familles_controles` |
-| `maquette_echanges_pedagogiques` | Fil parent et professeur sur un enfant, **avec le texte du message** | **Lot C, bloqué** : contraire à AGENTS.md (« ni texte de message dans D1 »). Arbitrage requis |
-| `maquette_fils_fe_messages` | Fils famille et classe sur un enfant (lot 2), **avec le texte du message** (500 caractères au plus) | **Lot C, bloqué** : même arbitrage que les échanges pédagogiques |
-| `maquette_fils_fe_ressources` | Notion partagée dans un fil famille ou classe (lot 4), sans texte | **Lot C**, avec les fils : table `fils_ressources`, clés étrangères vers `comptes_locaux` à ajouter |
-| `maquette_relectures` | Accusé de relecture d'une activité par le parent ou le professeur | **Lot C**, table `relectures_activites` |
-| `maquette_agendas`, `maquette_carnets_metiers` | Documents JSON versionnés par compte | **Lot D**, tables `agendas` et `carnets_metiers` |
-| `maquette_progres_notions` | Progression par notion. La contrainte limite `niveau` à « 3e » (maquette) | **Lot D**, table `progres_notions` avec la liste des niveaux du référentiel |
-| `maquette_programme_activites`, `maquette_programme_accords`, `maquette_programme_resultats`, `maquette_programme_ia_usage` | Programme d'activités proposé par le parent ou le professeur, accords et résultats | **Lot D**, préfixe `programme_` |
-| `maquette_experiences` | Records des jeux (2048, cercle) | **Lot D**, à confirmer : la progression des jeux est aujourd'hui locale |
-| `maquette_recette_progression_defis` | Résultat du Défi express (lot 13) : un par compte et par jour de La Réunion, score sur 5, 5 XP par bonne réponse, calculé par le Worker | **Lot D**, table `progression_defis`, après une ADR : en production, l'XP et le défi du jour restent aujourd'hui dans le navigateur (ADR 0012 et 0018). Garder l'identifiant de notion seul (le thème s'en déduit). Un résultat ponctuel ne devient pas une maîtrise, et les records de jeu ne deviennent pas de l'XP |
-| `maquette_recette_progression_evenements` | Historique Démo amorcé par la préproduction (623 entrées, provenance `demo-amorcage`), relu par Mon Agenda et Ma progression | **Ne pas migrer** : données de démonstration de la recette |
-| `maquette_recette_agenda_prive`, `maquette_recette_agenda_journal` | Journal privé du temps d'utilisation, facultatif (lot 8) : réglage, puis périodes mesurées dans l'onglet actif, 90 jours visibles par le compte seul. Ma progression (lot 13) en affiche le cumul | **Lot E, bloqué** : décision du propriétaire sur le suivi du temps des mineurs côté serveur |
-| `maquette_recette_accords_professeurs` | Accord individuel d'un parent habilité avant l'activation d'un rattachement professeur humain (`dee5d7dd`) ; sans accord, le contact et le lien de classe sont désactivés | **Lot B**, table `familles_accords_professeurs`. Clés étrangères vers `comptes_locaux` à ajouter (absentes en recette) |
-| `maquette_recette_etablissements`, `maquette_recette_etablissements_niveaux`, vue `maquette_recette_classes_etablissements` | Établissements fictifs avec agrément simulé, classes rattachées par niveau (`2bbd0fbe`) | **Lot F, à arbitrer** : modèle et source des établissements en production (référentiel officiel, agrément réel) |
-| `maquette_recette_programmes_parents` | Règles de programme d'un parent pour un enfant (`a28f5e7b`) | **Lot D**, avec `programme_*` |
-| `maquette_recette_professeurs_ia` | Professeurs IA choisis pour un enfant, par le parent ou l'enfant, avec un motif (`635dc770`) | **Lot D**, table `professeurs_ia_choisis` |
-| `maquette_recette_prospects` | Choix d'un prospect sans compte (`9dc9516f`) | **À arbitrer** : conserver ou non des choix sans compte, et combien de temps |
-| `maquette_recette_carnet_traces`, `maquette_recette_positionnements_metiers`, `maquette_recette_orientation_personnelle`, `maquette_recette_decisions_ia_demo` | Données d'orientation et de décision amorcées pour la démonstration (`ffc043b1`, `9b8e793d`, `1280e468`, `635dc770`) | **Ne pas migrer** : données de démonstration. Le parcours réel définira son propre stockage |
-| Tables des versions suivantes, non encore annoncées : `coupons`, `essais_enseignants`, `souscriptions_foyer`, `foyer_parent_*`, `identites_familles`, `foyers_demographiques`, `enfants_hors_plateforme`, `claire_*`, `privacy_*` (préfixe `maquette_recette_`) | Essais et coupons Stripe en sandbox, identité et composition des foyers, âge d'enfants hors plateforme, demandes de confidentialité | **À classer à leur import**. L'identité et la composition des foyers relèvent des mêmes règles que les données des mineurs |
-| Tables apparues dans la nuit du 6 au 7 décembre, versions non annoncées (`70b8d902`) : `video_benchmark`, `video_runs`, `video_temoins`, `ai_bench`, `lia_voix`, `finance_*`, `transitions_stripe`, `abonnements_cartes`, `coupon_commandes`, `histoires_foyers`, `histoires_membres`, `cisse_carnet`, `solo_etablissements`, `admin_agent_revision` (préfixe `maquette_` ou `maquette_recette_`) | Bancs d'essai de génération vidéo et vocale par plusieurs fournisseurs d'IA, finances et transitions Stripe en sandbox, histoires de foyers de démonstration | **À classer avec Dot**. Les bancs d'essai IA relèvent de l'outillage, **ne pas migrer**, et leurs fournisseurs demandent une ADR |
-| `hum_*` (21 tables, préfixe `maquette_recette_`, versions `b04bd7ef` à `721ecf7c`) : `hum_fils`, `hum_membres`, `hum_messages`, `hum_appareils_v1`/`_v2`, `hum_enveloppes_v1`/`_v2`, `hum_epoch_v1`/`_v2`, `hum_rotation`, `hum_pages`, `hum_page_blocs`, `hum_conseillers`, `hum_conseillers_votes` (et leurs `_v2`), `hum_camarades`, `hum_defis_v2`, `hum_favoris`, `hum_ressources`, `hum_titres` | Messagerie entre personnes chiffrée par appareil : la D1 ne garde que des messages chiffrés (vecteur d'initialisation et texte chiffré), avec une clé de fil enveloppée pour chaque appareil approuvé et une rotation des clés. S'y ajoutent la coédition de pages, les conseillers avec votes, les favoris et les ressources partagées | **Lot C, à arbitrer**. Réponse possible à l'interdiction du texte en clair en D1, à confirmer par une ADR : chiffrement de bout en bout entre mineurs, approbation et perte des appareils, conservation, modération |
-| `signalements`, `signalements_audit`, `moderateurs` (préfixe `maquette_recette_`) | Signalement d'un message (harcèlement, menace, discrimination, données, autre), suivi et journal ; modérateurs désignés par l'empreinte de leur identité | **À arbitrer avec le lot C** : qui lit un message signalé quand les échanges sont chiffrés, et comment le journal est conservé |
-| `expose_web`, `expose_sources`, `expose_groupe_budget`, `expose_groupe_recu` (préfixe `maquette_recette_`) | Recherche web de l'exposé de SVT par Brave Search : jeton par compte et scénario, sources retenues, budget du scénario de groupe | **Ne pas migrer avant l'ADR 0051** (recherche web, statut proposé) |
-| `lia_dictee_quota`, `lia_voix_quota`, `preferences_lia` (préfixe `maquette_recette_`) | Quotas de dictée et de voix de Lia, préférences de Lia par compte | **À classer avec Dot** : quotas à rapprocher de la décision sur les quotas (migration 0019) |
-| `svt_parent_demandes`, `svt_parent_votes`, `svt_prof_option` (préfixe `maquette_recette_`, versions `05de68d2` et suivantes) | Activation de Lia dans un fil de groupe de l'exposé : demande par élève, vote d'accord de chaque parent (oui ou non), option du professeur | **À classer avec le consentement IA** (lot B et décision sur l'accord parental) : même règle qu'un accord par activité |
-| `cahiers_appels`, `cahiers_exemples`, `cahiers_exemples_v2` (préfixe `maquette_recette_`) | Mes cahiers : compteur d'appels de génération par compte et par jour, cahiers d'exemple par type (sans compte associé) | **À rapprocher de l'ADR 0022** (Mes cahiers) : le compteur relève des quotas, les exemples sont du contenu |
-| `rapprochement_stripe` (préfixe `maquette_recette_`) | Rapprochement des abonnements de démonstration avec la sandbox Stripe | **Ne pas migrer** : outil de recette |
+| Reprise en production | 18 tables et 1 vue | Migrations 0019 à 0028 (§ 4), chacune après sa condition d'entrée |
+| Bloquée par une décision ou une ADR | 47 tables et 1 vue | Aucune migration avant la décision nommée |
+| Sans migration | 41 tables | Outillage, démonstration, sandbox Stripe, ou besoin déjà couvert en production |
+
+### 3.1 Tables reprises en production
+
+| Table de préproduction | Table de production | Lot | Migration |
+|---|---|---|---|
+| `maquette_offres_recette`, `maquette_offres_relais`, `maquette_offres_usage` | `offres_comptes`, `offres_relais`, `offres_usage` | A, offres | 0019 |
+| `maquette_foyers_coparents`, vue `maquette_foyers_liens` | `familles_coparents`, vue `familles_foyers_liens` | B, familles | 0020 |
+| `maquette_famille_preferences`, `maquette_famille_controles` | `familles_preferences`, `familles_controles` | B | 0021 |
+| `maquette_relectures` | `relectures_activites` | Relectures | 0022 |
+| `maquette_recette_accords_professeurs` | `familles_accords_professeurs` | B | 0023 |
+| `maquette_agendas`, `maquette_carnets_metiers` | `agendas`, `carnets_metiers` | D, suivi de l'élève | 0024 |
+| `maquette_progres_notions` | `progres_notions` | D | 0025 |
+| `maquette_programme_activites`, `maquette_programme_accords`, `maquette_programme_resultats`, `maquette_programme_ia_usage`, `maquette_recette_programmes_parents` | `programme_activites`, `programme_accords`, `programme_resultats`, `programme_ia_usage`, `programme_regles` | D | 0026 |
+| `maquette_recette_professeurs_ia` | `professeurs_ia_choisis` | D | 0027 |
+| `maquette_recette_progression_defis` | `progression_defis` | D | 0028 |
+
+### 3.2 Tables bloquées par une décision ou une ADR
+
+Les noms sont donnés sans leur préfixe (`maquette_` ou `maquette_recette_`).
+
+| Tables | Rôle constaté | Bloquées par |
+|---|---|---|
+| `echanges_pedagogiques`, `fils_fe_messages` | Fils parent–professeur et famille–classe, avec le texte des messages | Lot C. AGENTS.md interdit le texte de message en D1. Depuis `d4d7b5db`, la préproduction ne les lit ni ne les écrit plus ; il en reste 25 lignes à purger en préproduction |
+| `fils_fe_ressources` | Notion partagée dans un fil famille ou classe, sans texte | Lot C, avec les fils |
+| `hum_*` (21 tables) | Messagerie entre personnes chiffrée par appareil : messages chiffrés, clés de fil enveloppées pour chaque appareil, rotation, pages coéditées, conseillers et votes, camarades, favoris, ressources | Lot C : ADR sur le chiffrement de bout en bout entre mineurs, l'approbation et la perte des appareils, la conservation et la modération |
+| `signalements`, `signalements_audit`, `moderateurs` | Signalement d'un message, suivi, journal ; modérateurs désignés par l'empreinte de leur identité | Lot C : qui lit un message signalé quand les échanges sont chiffrés, et combien de temps le journal est gardé |
+| `svt_parent_demandes`, `svt_parent_votes`, `svt_prof_option` | Activation de Lia dans un fil de groupe de l'exposé : demande de l'élève, vote de chaque parent, option du professeur | Lot C (fils de groupe) et ADR 0051 (exposé). L'accord par activité suivra la décision 4 |
+| `agenda_prive`, `agenda_journal` | Journal privé et facultatif du temps d'utilisation, 90 jours visibles par le compte seul | Lot E : principe, consentement, conservation et effacement du suivi du temps des mineurs |
+| `etablissements`, `etablissements_niveaux`, vue `classes_etablissements`, `solo_etablissements` | Établissements fictifs avec agrément simulé, classes par niveau, rattachement proposé d'un compte solo | Lot F : modèle et source des établissements (référentiel officiel, agrément réel) |
+| `expose_web`, `expose_sources`, `expose_groupe_budget`, `expose_groupe_recu` | Recherche web de l'exposé de SVT par Brave Search | ADR 0051 (recherche web), au statut proposé |
+| `lia_dictee_quota`, `lia_voix_quota`, `preferences_lia`, `lia_voix` | Dictée et voix de Lia : quotas quotidiens, choix de voix, de palette et d'images, jetons à usage unique | ADR des fournisseurs de voix, de transcription et d'images, hors de la liste d'AGENTS.md § 4 |
+| `experiences` | Records des jeux (2048, cercle) | Décision : records locaux, comme aujourd'hui, ou en base |
+| `prospects` | Choix d'un prospect sans compte | Décision : conserver ou non ces choix, et combien de temps |
+| `privacy_requests`, `privacy_events` | Demande de suppression différée : délai de 7 jours, mode prioritaire, retrait de la demande | Lot G, nouveau : la production efface un compte immédiatement (`effacerCompteLocal`). Une suppression différée demande une ADR (délai, rétractation, information de la famille) |
+
+### 3.3 Tables sans migration
+
+| Tables (sans préfixe) | Raison |
+|---|---|
+| `lia_smoke`, `execution`, `lia_autorisations`, `rapprochement_stripe` | Outillage de recette : sonde du modèle réel, rapport d'exécution, droit pilote, rapprochement avec la sandbox Stripe |
+| `admin_agent_revision` | Réglage d'administration des budgets d'un agent. En production, il relève du registre `worker/src/configuration.js` et de la table `reglages` (ADR 0026) |
+| `finance_attribution`, `finance_benchmark`, `finance_cf` | Rapports financiers d'administration, calculés pour la préproduction |
+| `ai_bench`, `video_benchmark`, `video_runs`, `video_temoins` | Bancs d'essai de fournisseurs d'IA hors AGENTS.md § 4 : outil de préproduction, à ne pas reporter dans `worker/src` |
+| `privacy_fixtures`, `privacy_guard` | Fixture et verrou des essais de suppression |
+| `progression_evenements` | Historique Démo amorcé par la préproduction (provenance `demo-amorcage`) |
+| `carnet_traces`, `positionnements_metiers`, `orientation_personnelle`, `decisions_ia_demo` | Orientation et décisions amorcées pour la démonstration. Le parcours réel définira son propre stockage |
+| `claire_examens`, `claire_fiche`, `cisse_carnet`, `histoires_foyers`, `histoires_membres` | Fiches de personnages et histoires de foyers de démonstration |
+| `identites_familles`, `foyers_demographiques`, `enfants_hors_plateforme` | Cohorte fictive : noms de famille, composition des foyers, âge d'un enfant hors plateforme. Ces données dépassent le minimum autorisé en production (prénom ou surnom, tranche d'âge) |
+| `foyer_parent_essai`, `foyer_parent_fiches`, `foyer_parent_notions` | Foyer générique de démonstration : fiches des enfants, notions, essai |
+| `agenda_complements`, `agenda_previsions` | Créneaux et prévisionnel de classe amorcés pour la démonstration (`demo-amorcage`). Un prévisionnel de classe réel se concevra avec le lot D |
+| `coupons`, `coupon_commandes`, `essais_enseignants`, `souscriptions_foyer`, `abonnements_cartes`, `transitions_stripe` | Paiements en sandbox Stripe. Le modèle de paiement de production suivra l'ADR Stripe (§ 5) |
+| `cahiers_appels`, `cahiers_exemples`, `cahiers_exemples_v2` | Mes cahiers : la production a déjà son quota (`cahiers_llm_v2`, ADR 0022). Les cahiers d'exemple sont du contenu, à publier par le catalogue s'ils sont retenus |
 
 ## 4. Plan des migrations de production
 
-Les règles de `worker/migrations/README.md` s'appliquent sans exception : des ajouts seulement, une migration par changement, et une compatibilité avec le Worker précédent puisque le retour arrière ne restaure jamais la base. Chaque migration est reportée dans les schémas de référence `worker/schema*.sql` (test `tests/unit/migrations.test.mjs`).
+Les règles de `worker/migrations/README.md` s'appliquent sans exception : des ajouts seulement, une migration par changement, et une compatibilité avec le Worker précédent, puisque le retour arrière ne restaure jamais la base. Chaque migration est reportée dans les schémas de référence `worker/schema*.sql` (test `tests/unit/migrations.test.mjs`).
 
-| Ordre | Migration | Contenu | Jalon de #507 | Condition d'entrée |
+Les numéros suivent l'ordre prévu. Le numéro réel est attribué à la création du fichier (`npx wrangler d1 migrations create`), dans l'ordre où les conditions d'entrée sont remplies. Les dix brouillons ci-dessous ont été exécutés deux fois de suite sur les schémas de référence de production, clés étrangères actives : ils créent 18 tables et 1 vue, la suppression d'un compte efface en cascade les lignes qui le désignent, et les contraintes refusent les valeurs invalides.
+
+| Ordre | Migration | Tables | Condition d'entrée | Jalon de #507 |
 |---|---|---|---|---|
-| 1 | `0019_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage` et leurs index | S01 et S02 | Règles d'offres de S01 validées ; unité et remise à zéro des quotas arbitrées (S02) |
-| 2 | `0020_familles_foyers.sql` | `familles_coparents` et la vue `familles_foyers_liens` | S03 | Texte de consentement du second parent validé (version citée dans `consentement_version`) |
-| 3 | `0021_familles_reglages.sql` | `familles_preferences`, `familles_controles` et leurs index | S03 | Parcours Famille validé |
-| 4 | `0022_relectures_activites.sql` | `relectures_activites` | S03 | Parcours Prof validé |
-| 5 | `0023_suivi_eleve.sql` | `agendas`, `carnets_metiers`, `progres_notions`, `programme_*` | S03 et suivants | Périmètre confirmé lot par lot ; aucune donnée de jeu non validée |
-| 6 | `0024_progression_defis.sql` | `progression_defis` et son index | S03 et suivants | Nouvelle ADR : XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés, alors que les ADR 0012 et 0018 les gardent dans le navigateur. Règles de [`docs/gamification.md`](../gamification.md) inchangées |
-| — | Échanges pédagogiques et fils famille ou classe | Depuis `d4d7b5db`, la préproduction ne lit ni n'écrit plus aucun texte de message ; il en reste 25 en D1 de préproduction, à purger. Aucune migration avant une messagerie conçue avec canal, espace de revue, habilitation humaine et conservation définis (`fils_ressources` suit les fils) | — | ADR : canal, revue, habilitation, durée de conservation |
-| — | Journal du temps d'utilisation | Aucune migration avant la décision du propriétaire | — | Principe, consentement, durée de conservation et effacement décidés pour les mineurs |
+| 1 | `0019_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage` | Décisions 1 et 2 de la [fiche](decisions-mise-en-production-refonte.md) : grille des offres, unité et période des quotas | S01, S02 |
+| 2 | `0020_familles_coparents.sql` | `familles_coparents`, vue `familles_foyers_liens` | Décision 3 : texte du consentement du second parent (`coparent-v1`) | S03 |
+| 3 | `0021_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 : parcours Famille validé | S03 |
+| 4 | `0022_relectures_activites.sql` | `relectures_activites` | Décision 5 : parcours Professeur validé | S03 |
+| 5 | `0023_familles_accords_professeurs.sql` | `familles_accords_professeurs` | Décision 4 : portée de l'accord parental ; PC05 rejoué | S01, S03 |
+| 6 | `0024_agendas_carnets.sql` | `agendas`, `carnets_metiers` | Périmètre de Mon Agenda et du carnet métiers confirmé, intitulés saisis traités (ci-dessous) | S03 et suivants |
+| 7 | `0025_progres_notions.sql` | `progres_notions` | Niveaux du référentiel au-delà de la 3e | S03 et suivants |
+| 8 | `0026_programmes.sql` | `programme_activites`, `programme_accords`, `programme_resultats`, `programme_ia_usage`, `programme_regles` | Programme d'activités validé ; quota d'IA du programme déclaré dans le registre de configuration | S03 et suivants |
+| 9 | `0027_professeurs_ia_choisis.sql` | `professeurs_ia_choisis` | Agents limités à l'équipe professorale du référentiel (ADR 0047) | S03 et suivants |
+| 10 | `0028_progression_defis.sql` | `progression_defis` | Nouvelle ADR : XP et résultat du Défi express côté serveur, alors que les ADR 0012 et 0018 les gardent dans le navigateur | S03 et suivants |
 
-### Corrections obligatoires par rapport aux tables de recette
+### Règles communes à chaque nouvelle table
 
-1. **Suppression des comptes.** Plusieurs tables de recette n'ont pas de clé étrangère vers `comptes_locaux` (`offres_*`, `familles_*`, `carnets_metiers`, coparents, `fils_fe_*`). En production, chaque colonne d'identifiant de compte doit avoir `REFERENCES comptes_locaux(id) ON DELETE CASCADE`. La suppression de compte côté Worker doit être étendue et testée pour chaque nouvelle table (droit à l'effacement des mineurs).
-2. **Contraintes de maquette** : remplacer `niveau = '3e'` par la liste des niveaux et revoir les bornes fixées pour la recette (`nb BETWEEN 1 AND 3`, `quota BETWEEN 1 AND 5000`) avec les valeurs du plan d'offres.
-3. **Données sensibles** : ne garder que l'empreinte des jetons de devis (déjà le cas), sans IP ni texte libre. L'alias d'enfant (`alias`) relève des mêmes règles que `familles_liens.prenom`.
-4. **Pas de migration de données au moment du déploiement.** Les tables naissent vides. Le passage des souscriptions et rôles actuels vers `offres_comptes` se fait par un import idempotent et rejouable, comparé sur fixtures en préproduction (S01), puis basculé par un réglage. L'ancien chemin reste lisible jusqu'à la validation.
+1. **Suppression des comptes.** Chaque colonne qui désigne un compte porte `REFERENCES comptes_locaux(id) ON DELETE CASCADE`, avec un index pour que la cascade trouve ses lignes sans parcourir la table. La suppression explicite est aussi ajoutée au lot d'`effacerCompteLocal` (`worker/src/compte-local.js`), dans un module de domaine comme `instructionsEffacementFamille`, avec un test par table. Un parent supprimé n'efface pas le compte de son enfant : seules les lignes qui les relient disparaissent. La rupture d'un lien familial efface aussi les réglages et accords qui en dépendent.
+2. **Registre des données.** Chaque table entre dans `REGISTRE` (`worker/src/donnees.js`) avec sa finalité, son contenu, sa catégorie de données et sa durée de conservation ; un test l'exige. Les tables alimentées par des requêtes portent `controle: true`.
+3. **Paramètres.** Les quotas, bornes et listes appelés à évoluer (offres, niveaux, rythmes, durées, nombre d'essais) sont déclarés dans `worker/src/configuration.js` et vérifiés par le Worker. Une contrainte `CHECK` ne fige que des listes fermées, car une migration ne peut pas modifier une contrainte existante.
+4. **Données sensibles.** Ni IP ni texte de message. Un jeton n'est gardé que sous forme d'empreinte. Un texte saisi (alias, intitulé de séance) a une longueur bornée, passe par la pseudonymisation et la modération avant écriture, et entre dans le contrôle de non-conservation.
+5. **Pas de migration de données au déploiement.** Les tables naissent vides. Le passage des souscriptions et des rôles actuels (`souscriptions_changements`, `attributions_roles`) vers `offres_comptes` se fait par un import idempotent et rejouable, comparé sur fixtures en recette (S01), puis basculé par un réglage. L'ancien chemin reste lisible jusqu'à la validation.
+6. **Retour arrière.** Chaque migration ne fait qu'ajouter : la version précédente du Worker ignore les nouvelles tables. L'étape 3 de la procédure le vérifie à chaque fois.
+
+### 0019 : offres des comptes (lot A)
+
+```sql
+-- Offre de chaque compte local. Le devis en attente ne garde que l'empreinte de son jeton.
+CREATE TABLE IF NOT EXISTS offres_comptes (
+  compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL DEFAULT 0 CHECK (revision >= 0),
+  offre TEXT,
+  cycle TEXT CHECK (cycle IS NULL OR cycle IN ('mensuel', 'annuel')),
+  enfants_supplementaires INTEGER NOT NULL DEFAULT 0 CHECK (enfants_supplementaires >= 0),
+  attente_jeton_hash TEXT,
+  attente_expire INTEGER,
+  attente_devis TEXT CHECK (attente_devis IS NULL OR json_valid(attente_devis)),
+  modifie_le TEXT NOT NULL DEFAULT (datetime('now')),
+  CHECK ((attente_jeton_hash IS NULL AND attente_expire IS NULL AND attente_devis IS NULL)
+      OR (attente_jeton_hash IS NOT NULL AND attente_expire IS NOT NULL AND attente_devis IS NOT NULL))
+);
+
+-- Quota délégué par un parent ou un enseignant à un enfant.
+CREATE TABLE IF NOT EXISTS offres_relais (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  perimetre TEXT NOT NULL CHECK (perimetre IN ('parent', 'enseignant')),
+  quota INTEGER NOT NULL CHECK (typeof(quota) = 'integer' AND quota >= 1),
+  PRIMARY KEY (compte_id, enfant_id, perimetre),
+  CHECK (compte_id <> enfant_id)
+);
+CREATE INDEX IF NOT EXISTS offres_relais_enfant ON offres_relais(enfant_id, perimetre);
+
+-- Messages à Lia consommés, par compte payeur, périmètre, mois civil de La Réunion et compte qui a écrit.
+CREATE TABLE IF NOT EXISTS offres_usage (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  perimetre TEXT NOT NULL CHECK (perimetre IN ('solo', 'parent', 'enseignant')),
+  periode TEXT NOT NULL CHECK (periode GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]'),
+  acteur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  utilise INTEGER NOT NULL CHECK (typeof(utilise) = 'integer' AND utilise > 0),
+  PRIMARY KEY (compte_id, perimetre, periode, acteur_id)
+);
+CREATE INDEX IF NOT EXISTS offres_usage_acteur ON offres_usage(acteur_id);
+```
+
+- **Écarts avec la préproduction.** Le forfait, stocké en JSON en préproduction, devient trois colonnes (`offre`, `cycle`, `enfants_supplementaires`). La liste des offres, les prix et les plafonds restent dans le registre de configuration (décision 1). La borne de maquette `quota BETWEEN 1 AND 5000` cède la place au plafond de l'offre. La période suit la décision 2 : mois civil à l'heure de La Réunion. Le cycle hebdomadaire est écarté (décision 1, option A).
+- **Registre.** Les trois tables sont pseudonymes, avec `controle: true`. `offres_comptes` et `offres_relais` sont gardées jusqu'à la suppression du compte. `offres_usage` ne garde que le mois en cours et le précédent ; le cron quotidien purge le reste.
+- **Effacement.** Nouveau module `instructionsEffacementOffres` : lignes où le compte est payeur, enfant ou auteur des messages.
+
+### 0020 : second parent (lot B)
+
+```sql
+-- Second parent rattaché à un enfant, avec la version du consentement qu'il a donné.
+CREATE TABLE IF NOT EXISTS familles_coparents (
+  enfant_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  parent_reference TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  consentement_version TEXT NOT NULL CHECK (length(consentement_version) > 0),
+  lie_le TEXT NOT NULL DEFAULT (date('now')),
+  CHECK (parent_reference <> parent_id)
+);
+CREATE INDEX IF NOT EXISTS familles_coparents_parent ON familles_coparents(parent_id);
+CREATE INDEX IF NOT EXISTS familles_coparents_reference ON familles_coparents(parent_reference);
+
+-- Liens d'un enfant avec ses parents : le parent de référence (familles_liens) et le second parent consenti.
+CREATE VIEW IF NOT EXISTS familles_foyers_liens AS
+  SELECT enfant_id, parent_id, prenom, tranche_age, consentement_version, lie_le, recherche_web FROM familles_liens
+  UNION ALL
+  SELECT f.enfant_id, c.parent_id, f.prenom, f.tranche_age, c.consentement_version, c.lie_le, 0
+  FROM familles_coparents c
+  JOIN familles_liens f ON f.enfant_id = c.enfant_id AND f.parent_id = c.parent_reference
+  WHERE length(f.consentement_version) > 0;
+```
+
+- **Écarts.** Les clés étrangères, absentes en préproduction, sont ajoutées. La version acceptée (`coparent-v1`, décision 3) est vérifiée par le Worker : un nouveau texte n'exige pas de migration, mais un nouveau consentement.
+- **Règles reprises de la recette.** Le second parent est en lecture seule (refus `foyer-relecture-seule`). Il n'hérite pas de la recherche web, qui garde son consentement distinct (migration 0015). Il voit les deux origines des travaux, école et famille (PC15, à corriger par Dot avant la validation).
+- **Registre.** Pseudonyme, jusqu'à la suppression de l'un des trois comptes ou la rupture du lien. **Effacement** : ajout à `instructionsEffacementFamille`.
+
+### 0021 : réglages de l'enfant par le parent (lot B)
+
+```sql
+CREATE TABLE IF NOT EXISTS familles_preferences (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  alias TEXT NOT NULL CHECK (length(alias) BETWEEN 1 AND 30),
+  rythme INTEGER NOT NULL CHECK (rythme > 0),
+  mode TEXT NOT NULL CHECK (mode IN ('ensemble', 'autonome', 'alternance')),
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS familles_preferences_enfant ON familles_preferences(enfant_id);
+
+CREATE TABLE IF NOT EXISTS familles_controles (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  texte TEXT NOT NULL CHECK (texte IN ('standard', 'agrandi', 'tres-grand')),
+  contraste INTEGER NOT NULL CHECK (contraste IN (0, 1)),
+  animations INTEGER NOT NULL CHECK (animations IN (0, 1)),
+  ia INTEGER NOT NULL CHECK (ia IN (0, 1)),
+  modifie INTEGER NOT NULL,
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS familles_controles_enfant ON familles_controles(enfant_id, modifie DESC);
+```
+
+- **Écarts.** Clés étrangères ajoutées. Le rythme, limité de 10 à 30 minutes dans la maquette, devient un paramètre du registre de configuration. L'alias suit les règles de `familles_liens.prenom` : prénom ou surnom, longueur bornée, modéré.
+- **Registre.** `familles_preferences` : donnée minimale (alias). `familles_controles` : pseudonyme. Les deux sont gardées jusqu'à la rupture du lien ou la suppression d'un compte. **Effacement** : ajout à `instructionsEffacementFamille`.
+
+### 0022 : relectures des activités
+
+```sql
+-- Accusé de relecture d'une activité par le parent ou le professeur. Aucun texte.
+CREATE TABLE IF NOT EXISTS relectures_activites (
+  origine TEXT NOT NULL CHECK (origine IN ('famille', 'professeur')),
+  activite_id TEXT NOT NULL,
+  eleve_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  auteur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revu_le TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (origine, activite_id, eleve_id, auteur_id)
+);
+CREATE INDEX IF NOT EXISTS relectures_activites_eleve ON relectures_activites(eleve_id);
+CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(auteur_id);
+```
+
+- `activite_id` désigne une ligne de `familles_activites` ou de `professeurs_activites` selon `origine` : aucune clé étrangère n'est possible. La suppression d'une activité efface ses relectures dans le même lot, dans les modules famille et professeur.
+- À ne pas confondre avec `relectures_humaines` (relecture des notions par des adultes, ADR 0039).
+- **Registre.** Pseudonyme, jusqu'à la suppression de l'activité ou d'un compte.
+
+### 0023 : accords des parents aux rattachements professeur (lot B)
+
+```sql
+-- Décision d'un parent habilité sur le rattachement d'un professeur humain à son enfant.
+CREATE TABLE IF NOT EXISTS familles_accords_professeurs (
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  professeur_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  decision TEXT NOT NULL CHECK (decision IN ('accepte', 'refuse')),
+  decision_le TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (enfant_id, professeur_id, parent_id)
+);
+CREATE INDEX IF NOT EXISTS familles_accords_professeurs_professeur ON familles_accords_professeurs(professeur_id);
+CREATE INDEX IF NOT EXISTS familles_accords_professeurs_parent ON familles_accords_professeurs(parent_id);
+```
+
+- **Écarts.** La colonne `origine` (amorçage de démonstration ou recette) disparaît. Les clés étrangères, absentes en préproduction, sont ajoutées.
+- **Option recommandée (décision 4).** L'accord ne conditionne que le contact individuel. Les travaux communs de la classe arrivent sans accord, ce qui règle PC05, et un élève sans parent sur la plateforme reste joignable par sa classe.
+- **Registre.** Pseudonyme, jusqu'au retrait de l'accord ou la suppression d'un compte.
+
+### 0024 : Mon Agenda et carnet métiers (lot D)
+
+```sql
+CREATE TABLE IF NOT EXISTS agendas (
+  compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  document TEXT NOT NULL CHECK (json_valid(document)),
+  modifie_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS carnets_metiers (
+  compte_id TEXT PRIMARY KEY NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  document TEXT NOT NULL CHECK (json_valid(document)),
+  modifie_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+```
+
+- **Écarts.** `json_valid` est ajouté à l'agenda, et la clé étrangère au carnet.
+- **Intitulés saisis.** Le document de l'agenda contient des intitulés tapés par l'élève (90 caractères au plus). Ils passent par la pseudonymisation avant écriture, et le Worker borne la taille du document. À trancher au moment du lot : garder ces intitulés, ou les limiter à des choix fermés.
+- **Registre.** Donnée minimale, jusqu'à la suppression du compte.
+
+### 0025 : progression par notion (lot D)
+
+```sql
+CREATE TABLE IF NOT EXISTS progres_notions (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  notion_id TEXT NOT NULL,
+  niveau TEXT NOT NULL CHECK (length(niveau) > 0),
+  score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 100),
+  ouvert_le TEXT NOT NULL DEFAULT (datetime('now')),
+  valide_le TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (compte_id, notion_id)
+);
+```
+
+- **Écart.** La contrainte de maquette `niveau = '3e'` disparaît : le Worker vérifie le niveau contre le référentiel des notions.
+- La table existante `progres` tient la progression des profils `eleves` des comptes famille ; `progres_notions` tient celle des comptes locaux. Même finalité, comptes différents : à rapprocher si les deux modèles de compte fusionnent.
+- **Registre.** Pseudonyme, jusqu'à la suppression du compte.
+
+### 0026 : programmes d'activités (lot D)
+
+```sql
+CREATE TABLE IF NOT EXISTS programme_activites (
+  id TEXT PRIMARY KEY NOT NULL,
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  origine TEXT NOT NULL CHECK (origine IN ('parent', 'professeur')),
+  notion TEXT NOT NULL,
+  jour TEXT NOT NULL,
+  heure TEXT NOT NULL,
+  minutes INTEGER NOT NULL CHECK (minutes > 0),
+  ia INTEGER NOT NULL CHECK (ia IN (0, 1))
+);
+CREATE INDEX IF NOT EXISTS programme_activites_compte ON programme_activites(compte_id, jour);
+
+CREATE TABLE IF NOT EXISTS programme_accords (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  activite TEXT NOT NULL,
+  persona TEXT NOT NULL CHECK (persona IN ('parent', 'professeur')),
+  accord INTEGER NOT NULL CHECK (accord IN (0, 1)),
+  PRIMARY KEY (compte_id, activite, persona)
+);
+
+CREATE TABLE IF NOT EXISTS programme_resultats (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  notion TEXT NOT NULL,
+  prepare INTEGER NOT NULL DEFAULT 0 CHECK (prepare IN (0, 1)),
+  essais INTEGER NOT NULL DEFAULT 0 CHECK (essais >= 0),
+  meilleur INTEGER CHECK (meilleur IS NULL OR meilleur >= 0),
+  PRIMARY KEY (compte_id, notion)
+);
+
+CREATE TABLE IF NOT EXISTS programme_ia_usage (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  jour TEXT NOT NULL,
+  nb INTEGER NOT NULL CHECK (nb >= 1),
+  PRIMARY KEY (compte_id, jour)
+);
+
+CREATE TABLE IF NOT EXISTS programme_regles (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  regles TEXT NOT NULL CHECK (json_valid(regles) AND json_type(regles) = 'array'),
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS programme_regles_enfant ON programme_regles(enfant_id);
+```
+
+- **Écarts.** Les bornes de maquette (durée de 5 à 45 minutes, 20 essais, meilleur résultat sur 3, 3 appels d'IA par jour) passent dans le registre de configuration. `maquette_recette_programmes_parents` devient `programme_regles`.
+- **Registre.** Pseudonyme, jusqu'à la suppression du compte. `programme_ia_usage` est un compteur quotidien, purgé après 48 heures comme `equipe_llm_v2`.
+
+### 0027 : professeurs IA choisis (lot D)
+
+```sql
+CREATE TABLE IF NOT EXISTS professeurs_ia_choisis (
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  agent TEXT NOT NULL,
+  ajoute_par TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  origine TEXT NOT NULL CHECK (origine IN ('parent', 'enfant')),
+  motif TEXT NOT NULL CHECK (motif IN ('soutien', 'interet', 'choix')),
+  date_ajout TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (enfant_id, agent)
+);
+CREATE INDEX IF NOT EXISTS professeurs_ia_choisis_ajoute_par ON professeurs_ia_choisis(ajoute_par);
+```
+
+- **Écart.** La colonne `simulation` (démonstration) disparaît. Le Worker n'accepte que les agents de l'équipe professorale du référentiel (ADR 0047).
+- **Registre.** Pseudonyme, jusqu'au retrait du choix ou la suppression d'un compte.
+
+### 0028 : résultat du Défi express (lot D, après ADR)
+
+```sql
+CREATE TABLE IF NOT EXISTS progression_defis (
+  compte_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  jour TEXT NOT NULL,
+  notion TEXT NOT NULL,
+  score INTEGER NOT NULL CHECK (score >= 0),
+  total INTEGER NOT NULL CHECK (total >= 1),
+  xp INTEGER NOT NULL CHECK (xp >= 0),
+  PRIMARY KEY (compte_id, jour),
+  CHECK (score <= total)
+);
+```
+
+- **Écarts.** La colonne `theme` disparaît, car le thème se déduit de la notion. Les règles de la préproduction (5 questions, 5 XP par bonne réponse) passent dans le Worker et `docs/gamification.md`, pour que les changer n'exige pas de migration.
+- **Garde-fous.** Un résultat ponctuel ne devient pas une maîtrise, et les records de jeu ne deviennent pas de l'XP.
+- **Registre.** Pseudonyme ; la durée de conservation est fixée par l'ADR.
 
 ### Procédure pour chaque migration
 
-1. Écrire la migration et la reporter dans le schéma de référence. Faire passer `npm run ci`.
-2. L'appliquer sur la D1 de recette (`wrangler d1 migrations apply kermiclab-lia-recette-claude --remote -c wrangler.preprod-claude.toml`), déployer, puis rejouer la recette du jalon.
+1. Écrire la migration et la reporter dans le schéma de référence. Ajouter la table au registre des données et à l'effacement des comptes. Faire passer `npm run ci`.
+2. L'appliquer sur la D1 de recette (`wrangler d1 migrations apply kermiclab-lia-recette-claude --remote -c wrangler.preprod-claude.toml`), déployer, puis rejouer la recette du jalon. L'alignement de la D1 de recette rejoue ensuite cette migration comme les autres.
 3. Tester le retour arrière : redéployer la version précédente du Worker sur le schéma migré, puis vérifier les parcours existants.
 4. Avant la production : noter le signet D1 Time Travel de `kermiclab-kpi` (`wrangler d1 time-travel info kermiclab-kpi`), puis laisser le job « Déploiement Cloudflare » appliquer la migration après la fusion validée par le propriétaire.
 5. Après le déploiement : vérifier le schéma (structure seule) et la présence de la migration dans `d1_migrations`.
 
 ## 5. Décisions attendues du propriétaire
 
-Les décisions qui bloquent les premières migrations (0019 à 0022 et le lot B) sont détaillées, avec une option recommandée, dans la [fiche de décisions](decisions-mise-en-production-refonte.md). Le chemin d'un correctif, de la préproduction à la recette puis à la production, suit la [procédure de promotion](promotion-preprod-recette-production.md).
+Les cinq décisions qui ouvrent les migrations 0019 à 0023 sont détaillées, avec une option recommandée, dans la [fiche de décisions](decisions-mise-en-production-refonte.md). Le chemin d'un correctif, de la préproduction à la recette puis à la production, suit la [procédure de promotion](promotion-preprod-recette-production.md).
 
-- [ ] Stockage des échanges pédagogiques entre parent et professeur (texte en D1 interdit aujourd'hui).
-- [ ] Unité, période et remise à zéro des quotas d'offres (S02), avant la migration 0019.
-- [ ] Version du consentement du second parent, avant la migration 0020.
-- [ ] Messagerie entre personnes chiffrée par appareil (tables `hum_*`), et modération des signalements alors que les messages sont chiffrés : ADR avant la migration du lot C.
-- [ ] Accord parental exigé pour activer un rattachement professeur humain (`dee5d7dd`), avant la migration du lot B. Sans accord, l'élève perd aussi les travaux communs de sa classe : au point de contrôle du 7 décembre, PC05 (contrôle P0) échoue parce qu'un camarade de 5e B sans accord enregistré ne reçoit pas le devoir de classe. Un élève sans parent sur la plateforme ne peut jamais être rattaché. À trancher : accord requis pour tous les rattachements, ou seulement pour le contact individuel.
-- [ ] Les records de jeux (`maquette_experiences`) restent-ils locaux ?
-- [ ] Suivi du temps d'utilisation des mineurs côté serveur (journal privé du lot 8, cumul affiché par Ma progression au lot 13) : principe, consentement et durée de conservation, avant toute migration du journal.
-- [ ] XP et résultat du Défi express enregistrés côté serveur pour les comptes connectés (aujourd'hui locaux, ADR 0012 et 0018) : nouvelle ADR avant la migration 0024.
+**Décisions qui ouvrent les migrations reprises (§ 3.1)**
+- [ ] Décision 1 : grille des offres (0019).
+- [ ] Décision 2 : unité, période et remise à zéro des quotas (0019).
+- [ ] Décision 3 : texte du consentement du second parent, version `coparent-v1` (0020).
+- [ ] Décision 4 : portée de l'accord parental des rattachements professeur (0023, PC05).
+- [ ] Décision 5 : validation des parcours Famille et Professeur sur la recette de `fa738e25` (0021, 0022).
+- [ ] Périmètre du lot D : intitulés saisis de Mon Agenda, carnet métiers, programmes et professeurs IA (0024 à 0027).
+- [ ] ADR : XP et résultat du Défi express côté serveur (0028).
+
+**Décisions qui débloquent les tables du § 3.2**
+- [ ] ADR : messagerie entre personnes chiffrée par appareil, et modération des signalements alors que les messages sont chiffrés (lot C, 30 tables). Elle tranche aussi le stockage des échanges pédagogiques, dont le texte est interdit en D1 aujourd'hui.
+- [ ] Suivi du temps d'utilisation des mineurs côté serveur : principe, consentement, conservation et effacement (lot E).
+- [ ] Établissements : modèle et source des données, référentiel officiel et agrément (lot F).
+- [ ] ADR 0051 : recherche web de l'exposé et ses domaines initiaux.
+- [ ] ADR des fournisseurs de voix, de transcription et d'images de Lia.
+- [ ] Records de jeux : locaux ou en base.
+- [ ] Prospects sans compte : conserver ou non leurs choix, et combien de temps.
+- [ ] Suppression différée des comptes (lot G) : ADR sur le délai, la rétractation et l'information de la famille.
+
+**Autres décisions**
+- [ ] Paiement : ADR Stripe avant toute table de paiement en production. Les sandbox distinctes de la préproduction et de la recette sont en place depuis le 7 décembre (consigne du propriétaire du 6 décembre).
 - [ ] Jeton AI Gateway de la préproduction : dédié (recommandé) ou celui de production.
-- [ ] Paiement : Stripe comme fournisseur, avec des sandbox distinctes pour la préproduction et la recette (consigne du propriétaire du 6 décembre). Une ADR avant toute utilisation en production.
-- [ ] Établissements : modèle et source des données (référentiel officiel, agrément) avant toute migration du lot F.
-- [ ] Prospects sans compte : conserver ou non leurs choix, et pendant combien de temps.
-- [ ] Fournisseurs et modèles d'IA essayés en préproduction par des bancs d'essai, hors de la liste des modèles d'AGENTS.md : ADR avant tout usage.
+- [ ] Bancs d'essai IA de la préproduction, hors de la liste des modèles d'AGENTS.md : ADR avant tout usage. Ils appellent les modèles directement par la liaison IA et AI Gateway, sans `appelerWorkersAI` ni `appelerClaude` ; ce code reste un outil de préproduction.
   - Génération vidéo (nuit du 6 décembre) : xAI, Runway, Lightricks, Google Vertex AI (Veo) et Kling, facturés à la seconde.
-  - Campagne hors vidéo (7 décembre, 00:04–00:07 UTC, version non annoncée `097bb2b5`) : texte, vision, illustration, voix et transcription. Modèles : Gemini Flash Lite et Flash TTS, Qwen, Moondream, Flux, Deepgram Aura et Nova, Whisper.
-  - Ces bancs appellent les modèles directement par la liaison IA et AI Gateway, sans passer par `appelerWorkersAI` ni `appelerClaude`. AGENTS.md §4 réserve pourtant les appels aux fournisseurs à ces deux fonctions. Ce code reste un outil de préproduction : il ne doit pas être reporté dans `worker/src`.
+  - Campagne hors vidéo (7 décembre, version non annoncée `097bb2b5`) : Gemini Flash Lite et Flash TTS, Qwen, Moondream, Flux, Deepgram Aura et Nova, Whisper.
