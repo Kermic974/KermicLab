@@ -56,7 +56,7 @@ L'alignement copie l'état courant de la préproduction, qui peut avoir de l'ava
 npm run build
 PROPRIETAIRE_RECETTE=<adresse Access> \
   JETON_SERVICE_RECETTE=<identifiant client du jeton de service> EQUIPE_ACCESS=<domaine de l'équipe Access> \
-  node worker/recette/construire.mjs --hote kermiclab-recette.kermic.workers.dev --sortie recette.mjs
+  node worker/recette/construire.mjs --hote <nouvel hôte workers.dev de la recette> --sortie recette.mjs
 ```
 
 `JETON_SERVICE_RECETTE` et `EQUIPE_ACCESS` sont facultatifs. Sans eux, seule la connexion du propriétaire ouvre la recette.
