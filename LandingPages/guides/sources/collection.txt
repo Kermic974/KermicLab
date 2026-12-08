@@ -37,9 +37,9 @@ Prévoir la relance dès le départ|Annoncez comment demander de l’aide : « M
 Choisir un feedback actionnable|Écrivez un constat relié au critère, puis une action immédiate : « Ta conclusion est claire. Ajoute l’observation qui la justifie. » Réservez le commentaire individuel aux difficultés qui ne peuvent pas être traitées par un exemple partagé.
 Refaire un court essai|Au cours suivant, donnez un exercice court qui demande le même geste dans une autre situation. Si la difficulté disparaît seulement sur l’exemple corrigé, reprenez le principe et demandez à l’élève d’expliquer son choix.
 !Mesurez une reprise réussie en plus du taux de remise : déposer ne veut pas dire maîtriser.
-#3. Amina : préparer un exposé en SVT|Cas fictif. En 3e, cinq élèves préparent un oral sur l’effet d’un aménagement sur un milieu.
-Vendredi · Lancer|Amina annonce la question, le format et les deux critères : relier une affirmation à un document et distinguer observation et interprétation. L’échéance et un jalon de choix des sources vont dans l’agenda de la classe.
-À mi-parcours · Débloquer|Deux groupes accumulent des liens sans écrire. Amina propose un tableau à trois colonnes : « Ce que j’affirme », « Ce que la source montre », « Ce qu’on ne peut pas conclure ». Chaque groupe remplit une seule ligne avant le rendez-vous.
+#3. Préparer un exposé en SVT|Cas fictif. Dans cette mise en situation, un enseignant prépare sa 3e B à un oral sur les pollinisateurs de La Réunion.
+Vendredi · Lancer|Le professeur annonce la question, le format et les deux critères : relier une affirmation à un document et distinguer observation et interprétation. L’échéance et un jalon de choix des sources vont dans l’agenda de la classe.
+À mi-parcours · Débloquer|Deux groupes accumulent des liens sans écrire. Le professeur propose un tableau à trois colonnes : « Ce que j’affirme », « Ce que la source montre », « Ce qu’on ne peut pas conclure ». Chaque groupe remplit une seule ligne avant le rendez-vous.
 Après l’oral · Réinvestir|La classe reprend une phrase trop générale et la réécrit avec une limite. Cette reprise réutilise le critère annoncé. Un espace de travail peut rassembler les liens utiles ; le cours et la correction restent les références pédagogiques.
 !L’exposé oral n’est qu’une étape. La petite reprise permet de voir ce qui a été compris.
 #4. Faire de l’IA un appui, si elle est permise|Prévoyez une solution pédagogique utilisable avec la même exigence sans outil génératif.
@@ -93,9 +93,9 @@ Présente ton invitation|Explique le sujet et l’échéance. Propose un choix c
 Écris les rôles noir sur blanc|Une personne coordonne, une relit les sources, une prépare le schéma, une assemble les transitions et une organise la répétition. Ces rôles n’empêchent pas chacun de parler à l’oral. Convenez d’une échéance de relecture et d’un plan B si quelqu’un est absent.
 Partage seulement l’utile|Dans les ressources du groupe, dépose le lien de la notion, les documents validés et votre plan de travail. Ne transfère pas de conversations privées. Pour un conseiller IA, vérifie d’abord les règles du professeur et l’accord de tous les membres dans un groupe humain.
 !Demande à chacun de dire en une phrase ce qu’il fera avant le prochain point.
-#3. Claire : relier une preuve et une idée|Cas fictif. Claire, en 3e, prépare un exposé de SVT sur un aménagement et ses effets sur un milieu.
-Une affirmation trop large|Le premier brouillon dit : « Cet aménagement fait disparaître les espèces. » Claire et son groupe relisent leur document. Ils y voient seulement une comparaison entre deux lieux observés, pas une preuve qui vaut partout. Ils préparent une formulation plus précise.
-Une explication qui tient debout|Le groupe écrit : « Dans le document étudié, moins d’espèces ont été observées dans la zone aménagée. Pour connaître la cause, il faudrait aussi comparer les conditions et la manière dont on les a comptées. » Il distingue ce qui est montré et ce qui reste à vérifier.
+#3. Claire : relier une preuve et une idée|Cas fictif. Claire, en 3e, prépare un exposé de SVT sur les pollinisateurs de La Réunion.
+Une affirmation trop large|Le premier brouillon dit : « Cet insecte préfère cette plante. » Claire et son groupe relisent leurs relevés. Ils montrent des visites plus fréquentes sur un lieu et un créneau donnés, pas une préférence établie.
+Une explication qui tient debout|Le groupe écrit : « Dans nos relevés, cet insecte a visité cette plante plus souvent. Pour parler de préférence, il faudrait répéter les observations dans des conditions comparables. » Il distingue ce qui est montré et ce qui reste à vérifier.
 Une répétition utile|Un camarade écoute et pose la question : « Sur quoi vous appuyez-vous ? » Claire répond en montrant le graphique et en nommant une limite. Elle n’apprend pas une phrase par cœur : elle s’entraîne à expliquer le raisonnement.
 !Un oral solide dit d’où vient l’idée et jusqu’où la preuve permet d’aller.
 #4. Utiliser Lia comme partenaire d’entraînement|Si ton compte et l’activité le permettent, demande des questions plutôt qu’un exposé rédigé.

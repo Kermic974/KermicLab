@@ -30,7 +30,7 @@ test("les 14 pages sont copiées uniquement sur activation ; les guides restent 
     assert.ok(!fichiers.some((p) => /\.(?:md|pdf|py)$/i.test(p)));
     assert.ok(fichiers.includes(join("assets", "famille.jpg")));
     for (const nom of ["general", ...profils]) {
-      const pdf = await readFile(join(source, "guides", `KermicLab-livre-blanc-${nom}-V3.pdf`));
+      const pdf = await readFile(join(source, "guides", `KermicLab-livre-blanc-${nom}-V4.pdf`));
       assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     }
   } finally { await rm(dist, { recursive: true, force: true }); }

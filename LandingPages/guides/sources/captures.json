@@ -1,0 +1,58 @@
+{
+  "general": {
+    "fichier":"general-agenda.jpg",
+    "titre":"Repérer la prochaine échéance",
+    "chemin":"Mon Agenda › Mon planning › Prochaines échéances",
+    "observer":"L’agenda de Claire affiche le devoir de vacances sur les pollinisateurs avec son origine « École » et sa date du 29 janvier. C’est un exemple de point de départ pour le cycle : la date de remise reste visible pendant que tu organises les étapes.",
+    "essayer":"Choisis une échéance, puis prévois un créneau de préparation séparé dans ton agenda. À la fin de la séance, note un résultat concret.",
+    "limite":"La capture montre une échéance renseignée, pas une séance ajoutée ni un résultat mesuré. Le projet de Sam reste un exemple pédagogique fictif."
+  },
+  "parent": {
+    "fichier":"parent-fractions.jpg",
+    "titre":"Accompagner depuis l’espace Famille",
+    "chemin":"Mes espaces › Espace famille › Accompagner au quotidien",
+    "observer":"Le tableau de bord du compte de démonstration de Nadia distingue les échéances, l’attribution d’un travail et la relecture. Un lien ouvre Mon Agenda et un autre l’historique.",
+    "essayer":"Pour le prochain devoir de fractions, ouvre Mon Agenda, puis choisis avec ton enfant un créneau court. Au point suivant, demande-lui ce qu’il sait refaire seul.",
+    "limite":"Aucun travail n’a été attribué dans cette prise de vue. La conversation du cas pratique est fictive, pas un échange enregistré."
+  },
+  "eleve": {
+    "fichier":"eleve-svt.jpg",
+    "titre":"Retrouver les ressources de l’exposé",
+    "chemin":"Discuter › SVT · Les pollinisateurs de La Réunion › Ressources",
+    "observer":"Le groupe de démonstration de Claire affiche les liens KermicLab déjà partagés, dont « Écosystèmes et biodiversité ». L’onglet Ressources est distinct des messages.",
+    "essayer":"Avant de répéter, choisis une ressource du groupe, explique à un camarade ce qu’elle apporte et précise ce qu’elle ne permet pas de conclure.",
+    "limite":"Aucun message privé n’apparaît ici. Cette capture ne montre ni un oral réalisé ni un appel IA ou Web."
+  },
+  "enseignant": {
+    "fichier":"enseignant-planning.jpg",
+    "titre":"Préparer la progression d’une classe",
+    "chemin":"Mon Agenda › Planning annuel de mes classes › 3e B · SVT",
+    "observer":"Le planning du professeur de démonstration affiche la 3e B, trois échelles de temps et les types de séances. Les compteurs distinguent les notions du catalogue, les compléments à préparer et les évaluations prévues.",
+    "essayer":"Sélectionne ta classe et repère une évaluation prévisionnelle. Prépare à part une consigne, un critère observable et un créneau de reprise.",
+    "limite":"Le planning prévisionnel ne publie pas de devoir et ne confirme pas un emploi du temps. Le retour de classe du cas pratique n’est pas un résultat observé."
+  },
+  "parent-enseignant": {
+    "fichier":"double-role.jpg",
+    "titre":"Choisir le bon espace avant d’agir",
+    "chemin":"Mes espaces › Choisir mon espace",
+    "observer":"Sur un compte de démonstration à double rôle, deux entrées sont visibles : « Espace Famille » pour le suivi du foyer et « Espace Enseignement » pour les classes et les relectures.",
+    "essayer":"Pour suivre ton enfant, ouvre Famille. Pour une consigne ou la relecture d’une remise scolaire, passe par Enseignement et vérifie le destinataire.",
+    "limite":"La capture montre les deux entrées du même compte. Elle ne constitue pas un audit complet des droits ni des situations familiales."
+  },
+  "solo": {
+    "fichier":"solo-data-analyst.jpg",
+    "titre":"Passer d’un métier à un geste testable",
+    "chemin":"Métiers › Data Analyst › Gestes métier",
+    "observer":"La fiche ouverte sur le compte de démonstration d’Alex relie le métier à des disciplines et à des gestes concrets : requêtage SQL, nettoyage de données et visualisation.",
+    "essayer":"Choisis « Nettoyage données » et teste ce geste sur un petit tableau fictif. Garde la version de départ et celle que tu pourrais expliquer en une minute.",
+    "limite":"La fiche propose des pistes. Elle ne certifie pas une compétence et n’établit pas que le parcours d’Alex ou le mini-projet a été terminé."
+  },
+  "etablissement": {
+    "fichier":"etablissement-jalons.jpg",
+    "titre":"Rendre des jalons visibles",
+    "chemin":"Espace prof › 3e B · Préparer les brevets blancs",
+    "observer":"La vue enseignant présente deux jalons d’évaluation pour une même classe de démonstration, l’un avant Noël et l’autre avant la pause de mars. C’est un exemple de jalonnement qu’une équipe peut reprendre dans un pilote.",
+    "essayer":"Demande à deux classes pilotes d’identifier la même étape sur leur propre planning, puis mesure séparément la compréhension de la consigne et le temps de préparation.",
+    "limite":"Ce n’est pas un tableau de bord multi-établissements ni une preuve d’efficacité. Les proportions du cas pratique sont fictives."
+  }
+}

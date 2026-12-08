@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from xml.sax.saxutils import escape
 from PIL import Image, ImageOps
@@ -14,6 +15,7 @@ from reportlab.platypus import Paragraph
 base=Path(__file__).parent
 assets=base.parent.parent/'assets'
 out=base.parent
+preuves=json.loads((base/'captures.json').read_text(encoding='utf-8'))
 out.mkdir(exist_ok=True)
 W,H=A4
 M=49
@@ -135,12 +137,34 @@ def diagram(c,slug,g,y):
             c.line(x+bw+14,yy+3,x+bw+17,yy);c.line(x+bw+14,yy-3,x+bw+17,yy)
     assert top-55>67,(slug,y)
 
+def page_preuve(c,g,preuve):
+    header(c,g,'Le cas à l’écran')
+    txt(c,'CAPTURE DE PRÉPRODUCTION  /  08 DÉCEMBRE 2026',M,H-93,9,g['accent'])
+    y=par(c,preuve['titre'],M,H-109,CW,27,34,navy,'Display')
+    y=par(c,preuve['chemin'],M,y-13,CW,10.5,15,g['accent'],'Bold')-22
+    with Image.open(base/'captures'/preuve['fichier']) as img:
+        iw,ih=img.size
+    w=min(CW,282*iw/ih)
+    h=w*ih/iw
+    x=M+(CW-w)/2
+    rect(c,x-4,y-h-4,w+8,h+8,line,7)
+    c.drawImage(ImageReader(str(base/'captures'/preuve['fichier'])),x,y-h,w,h)
+    y=par(c,'Application KermicLab ouverte en préproduction · données de démonstration · cadrage resserré.',M,y-h-14,CW,8.5,12,muted)-18
+    for label,cle in [('Ce qu’on voit','observer'),('À essayer','essayer'),('Ce que cela ne démontre pas','limite')]:
+        rule(c,M,W-M,y)
+        y=par(c,label,M,y-8,CW,10.8,15.4,g['accent'],'Bold')
+        y=par(c,preuve[cle],M,y-3,CW,10.4,15.6,navy)-13
+    assert y>65,(g['slug'],y)
+
 books=read()
 for slug,g in ((s,books[s]) for s in order):
-    total=len(g['sections'])+2
-    assert total==(11 if slug=='general' else 7)
+    cas_i=5 if slug=='general' else 2
+    sections=[dict(sec,chapitre=i+1,cas=i==cas_i) for i,sec in enumerate(g['sections'])]
+    sections.insert(cas_i+1,dict(title='Le cas à l’écran',sheet=False,preuve=preuves[slug]))
+    total=len(sections)+2
+    assert total==(12 if slug=='general' else 8)
     a,b=g['accent'],g['soft']
-    c=canvas.Canvas(str(out/f'KermicLab-livre-blanc-{slug}-V3.pdf'),pagesize=A4,pageCompression=1,lang='fr')
+    c=canvas.Canvas(str(out/f'KermicLab-livre-blanc-{slug}-V4.pdf'),pagesize=A4,pageCompression=1,lang='fr')
     c.setAuthor('KermicLab')
     c.setTitle(g['title'])
     c.setSubject(g['subtitle'])
@@ -159,7 +183,7 @@ for slug,g in ((s,books[s]) for s in order):
     y=y-art_h-30
     rule(c,M,W-M,y)
     txt(c,'MÉTHODE  /  CAS PRATIQUE  /  FICHE À IMPRIMER',M,y-24,8.4,a)
-    txt(c,'ÉDITION 03',W-M,y-24,8.4,a,right=True)
+    txt(c,'ÉDITION 04',W-M,y-24,8.4,a,right=True)
     cy=par(c,quick[slug][0],M,y-48,CW,13.2,19,a,'Bold')
     assert cy>70,(slug,cy)
     footer(c,g,1,total,True);c.showPage()
@@ -173,7 +197,7 @@ for slug,g in ((s,books[s]) for s in order):
     y=par(c,body,M,y-5,CW-12,11.4,18,muted)-25
     txt(c,'DANS CE GUIDE',M,y,9,a)
     y-=17
-    for i,sec in enumerate(g['sections'],3):
+    for i,sec in enumerate(sections,3):
         rule(c,M,W-M,y)
         title=sec['title'].split('. ',1)[-1] if not sec['sheet'] else sec['title']
         z=par(c,title,M+11,y-8,CW-65,10.6,15,navy,'Bold')
@@ -185,14 +209,19 @@ for slug,g in ((s,books[s]) for s in order):
     diagram(c,slug,g,bottom-13)
     footer(c,g,2,total);c.showPage()
 
-    for i,sec in enumerate(g['sections'],3):
+    for i,sec in enumerate(sections,3):
         c.bookmarkPage(f'p{i}')
+        if 'preuve' in sec:
+            c.addOutlineEntry(sec['title'],f'p{i}',1)
+            page_preuve(c,g,sec['preuve'])
+            footer(c,g,i,total);c.showPage()
+            continue
         heading=sec['title'].split('. ',1)[-1] if not sec['sheet'] else sec['title']
         c.addOutlineEntry(heading,f'p{i}',1)
-        header(c,g,'Fiche pratique' if sec['sheet'] else f'Chapitre {i-2:02d}')
+        header(c,g,'Fiche pratique' if sec['sheet'] else f'Chapitre {sec["chapitre"]:02d}')
         y=par(c,heading,M,H-89,CW,27,34,navy,'Display')
-        case_page=8 if slug=='general' else 5
-        if i==case_page:
+        cas=sec['cas']
+        if cas:
             asset,caption=case_art[slug]
             aw,ah=230,97
             x=W-M-aw;top=y-14
@@ -209,7 +238,7 @@ for slug,g in ((s,books[s]) for s in order):
                 txt(c,f'{j:02d}',M+9,y-29,9,a)
                 start=y-13
                 y=par(c,label,M+47,start,CW-47,12.5,18.5,a,'Bold')
-                y=par(c,body,M+47,y-6,CW-47,11.1 if i==case_page else 12,17.1 if i==case_page else 19)-(17 if i==case_page else 23)
+                y=par(c,body,M+47,y-6,CW-47,11.1 if cas else 12,17.1 if cas else 19)-(17 if cas else 23)
             bottom=callout(c,g,'À RETENIR',sec['take'],y)
         else:
             for j,label in enumerate(sec['parts'],1):
