@@ -5,6 +5,7 @@ import { access, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parse } from "parse5";
 import { publierLandingPages } from "../../scripts/lib/landing-pages.mjs";
 
 const racine = fileURLToPath(new URL("../../", import.meta.url));
@@ -13,6 +14,22 @@ const checkout = "https://www.kermiclab.online/#compte";
 const rendezVous = "https://meet.brevo.com/mickael-kerbidi/kermiclab-appel-etablissements";
 const reperes = ["agenda", "discuter", "parcours", "atelier"];
 const profils = ["parent", "eleve", "enseignant", "parent-enseignant", "solo", "etablissement"];
+
+function* noeuds(noeud) {
+  if (noeud.tagName) yield noeud;
+  for (const enfant of noeud.childNodes ?? []) yield* noeuds(enfant);
+  if (noeud.content) yield* noeuds(noeud.content);
+}
+
+function attribut(noeud, nom) {
+  return noeud.attrs?.find(({ name }) => name === nom)?.value;
+}
+
+function liens(contenu, attributs = ["href", "src"]) {
+  return Array.from(noeuds(parse(contenu))).flatMap((noeud) =>
+    attributs.map((nom) => attribut(noeud, nom)).filter((valeur) => valeur !== undefined)
+  );
+}
 
 async function lire(nom) {
   return readFile(join(source, nom), "utf8");
@@ -42,18 +59,26 @@ test("liens et fragments valides ; aucune collecte ni intégration de recette", 
   const scriptsLocaux = new Set(["offres-cycle.js", "offres-profils.js", "repere-profil.js", "bien-demarrer.js", "confirmation-page.js"]);
   for (const [nom, contenu] of Object.entries(html)) {
     assert.match(contenu, /content="noindex,nofollow"/, nom);
-    assert.doesNotMatch(contenu, /sibforms|\.workers\.dev|\.chatgpt\.site|<(form|iframe)\b/i, nom);
-    for (const [balise] of contenu.matchAll(/<script\b[^>]*>/g)) {
-      const fichier = balise.match(/\bsrc="([^"]+)"/)?.[1];
-      assert.ok(scriptsLocaux.has(fichier), `${nom} : script interdit ${balise}`);
+    assert.doesNotMatch(contenu, /sibforms|\.workers\.dev|\.chatgpt\.site/i, nom);
+    const elements = Array.from(noeuds(parse(contenu)));
+    for (const balise of elements) {
+      assert.ok(!["form", "iframe"].includes(balise.tagName), `${nom} : balise interdite ${balise.tagName}`);
+      if (balise.tagName === "script") {
+        const fichier = attribut(balise, "src");
+        assert.ok(scriptsLocaux.has(fichier), `${nom} : script interdit ${fichier ?? "en ligne"}`);
+      }
     }
-    for (const [, lien] of contenu.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-      if (lien === checkout || lien === rendezVous) continue;
-      assert.doesNotMatch(lien, /^(?:[a-z][a-z+.-]*:|\/)/i, lien);
-      const [chemin, ancre] = lien.split("#");
-      const [fichier] = chemin.split("?");
-      if (fichier) await access(join(source, fichier));
-      if (ancre) assert.ok(html[fichier || nom]?.includes(`id="${ancre}"`), `${nom} : ${lien}`);
+    for (const balise of elements) {
+      for (const cle of ["href", "src"]) {
+        const lien = attribut(balise, cle);
+        if (lien === undefined) continue;
+        if (cle === "href" && (lien === checkout || lien === rendezVous)) continue;
+        assert.doesNotMatch(lien, /^(?:[a-z][a-z+.-]*:|\/)/i, lien);
+        const [chemin, ancre] = lien.split("#");
+        const [fichier] = chemin.split("?");
+        if (fichier) await access(join(source, fichier));
+        if (ancre) assert.ok(html[fichier || nom]?.includes(`id="${ancre}"`), `${nom} : ${lien}`);
+      }
     }
   }
   assert.match(html["index.html"], /<fieldset id="livre-inscription" disabled/);
@@ -76,13 +101,13 @@ test("les six profils, quatre repères et le parcours d’offre sont reliés", a
     assert.match(page, /repere-profil\.js/);
   }
   const offres = await lire("offres.html");
-  assert.doesNotMatch(offres, /https:\/\/www\.kermiclab\.online\/#compte/);
+  assert.ok(!liens(offres, ["href"]).some((lien) => lien === checkout));
   assert.match(offres, /href="bien-demarrer\.html\?offre=parent/);
   assert.match(offres, /id="comparer"/);
   const demarrer = await lire("bien-demarrer.html");
-  assert.equal(demarrer.split(checkout).length - 1, 1);
+  assert.equal(liens(demarrer, ["href"]).filter((lien) => lien === checkout).length, 1);
   assert.match(demarrer, /rien n’est transmis depuis ce comparatif/);
-  assert.ok((await lire("profil-etablissement.html")).includes(rendezVous));
+  assert.ok(liens(await lire("profil-etablissement.html"), ["href"]).some((lien) => lien === rendezVous));
 });
 test("les trois périodes changent les cartes sans afficher de gain pour le gratuit", async () => {
   const script = await readFile(join(source, "offres-cycle.js"), "utf8");
