@@ -159,6 +159,8 @@ Les numéros suivent l'ordre de livraison décidé par le propriétaire le 8 dé
 
 ### 0019 : relectures des activités (premier lot)
 
+**État au 8 décembre.** Portée dans le code de l'application : migration `worker/migrations/0019_relectures_activites.sql`, module `worker/src/relectures-activites.js`, routes `POST /api/famille/activites/{id}/relire` et `POST /api/professeur/activites/{id}/relire`, bouton « Marquer comme relu » dans les cartes d'activité, mention « relu par… » côté élève. Fermée par défaut par le réglage `RELECTURES_ACTIVITES_ACTIVES`, que le propriétaire active après la recette.
+
 ```sql
 -- Accusé de relecture d'une activité par le parent ou le professeur. Aucun texte.
 CREATE TABLE IF NOT EXISTS relectures_activites (

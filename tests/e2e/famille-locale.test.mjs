@@ -221,6 +221,20 @@ test("famille : invitation d'un compte solo, cahier assigné avec calibrage, bil
 
   await parent.page.click("#ef-actualiser");
   await parent.page.waitForFunction(() => /1 \/ 1/.test(document.querySelector("#ef-activites")?.textContent ?? ""));
+  // Relecture (refonte S00, lot 1 ; migration 0019) : fermée, aucun bouton ; ouverte par le réglage, le parent accuse
+  // la relecture du travail terminé et l'enfant la voit.
+  assert.equal(await parent.page.locator("#ef-activites [data-activite-relire]").count(), 0);
+  env.RELECTURES_ACTIVITES_ACTIVES = "true";
+  await parent.page.click("#ef-actualiser");
+  await parent.page.locator("#ef-activites [data-activite-relire]").first().waitFor({ state: "attached" });
+  await parent.page.locator("#ef-activites .activite-carte summary").first().click();
+  await parent.page.locator("#ef-activites [data-activite-relire]").first().click();
+  await parent.page.waitForFunction(() => /relu le/.test(document.querySelector("#ef-activites")?.textContent ?? ""));
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM relectures_activites WHERE origine = 'famille'").get().n, 1);
+  await enfant.page.reload();
+  await enfant.page.evaluate(() => { location.hash = "accueil"; });
+  await enfant.page.waitForFunction(() => /relu par ta famille/.test(document.querySelector("#activites-eleve-liste")?.textContent ?? ""));
+  delete env.RELECTURES_ACTIVITES_ACTIVES;
   assert.match(await parent.page.locator("#ef-engagement").textContent(), /enfants actifs/);
   assert.match(await parent.page.locator("#ef-comparatif").textContent(), /Noé/);
   assert.match(await parent.page.locator("#ef-performance").textContent(), /\d+ %/);
