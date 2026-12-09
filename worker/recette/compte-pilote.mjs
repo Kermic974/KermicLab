@@ -11,6 +11,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   const methodes = new Map([
     [local + "etat", "GET"], [local + "inscription", "POST"],
     [local + "connexion", "POST"], [local + "deconnexion", "POST"],
+    [local + "moi", "GET"], [local + "souscription", "GET"],
     ["/api/famille/moi", "GET"], ["/recette/session-compte", "GET"],
   ]);
   if (chemin === "/recette/session-compte.js" && requete.method === "GET") {
@@ -29,6 +30,10 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   entetes.set("cache-control", "no-store");
   const json = (contenu, statut = 200) => new Response(JSON.stringify(contenu), { status: statut, headers: entetes });
   if (requete.method !== methodes.get(chemin)) return json({ erreur: "methode-non-autorisee" }, 405);
+  if ((chemin === local + "moi" || chemin === local + "souscription") &&
+      !/^Bearer [A-Za-z0-9_-]{43}$/.test(requete.headers.get("authorization") ?? "")) {
+    return json({ erreur: "non-connecte" }, 401);
+  }
   if (requete.method === "POST" && requete.headers.get("origin") !== url.origin) {
     return json({ erreur: "origine-refusee" }, 403);
   }
@@ -83,20 +88,29 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
       .bind(id, courrielInscription).run();
     return inscription;
   }
-  const resultats = await Promise.all([
+  const [profil, abonnement] = await Promise.all([
     application.fetch(requeteInterne(local + "moi"), envCompte, ctx),
-    application.fetch(requeteInterne("/api/famille/moi"), envCompte, ctx),
+    application.fetch(requeteInterne(local + "souscription"), envCompte, ctx),
   ]);
-  if (resultats.some(r => r.status === 401)) return json({ connecte: false }, 401);
-  if (resultats.some(r => !r.ok)) return json({ erreur: "session-indisponible" }, 503);
-  const [compte, famille] = await Promise.all(resultats.map(r => r.json()));
-  if (typeof compte?.id !== "string" || !Array.isArray(famille?.roles)) return json({ erreur: "session-indisponible" }, 503);
+  if (profil.status === 401) return json({ connecte: false }, 401);
+  if (!profil.ok) return json({ erreur: "session-indisponible" }, 503);
+  const compte = await profil.json();
+  if (typeof compte?.id !== "string") return json({ erreur: "session-indisponible" }, 503);
+  const offre = abonnement.ok ? await abonnement.json() : null;
+  let roles = Array.isArray(offre?.roles)
+    ? offre.roles.map(r => r?.id).filter(r => typeof r === "string")
+    : [];
+  if (!roles.length && typeof compte.attribution?.role_id === "string") roles = [compte.attribution.role_id];
   const contact = await env.DB.prepare("SELECT courriel FROM comptes_contacts WHERE compte_local_id=? AND source='synthetique' AND verifie_le IS NULL")
     .bind(compte.id).first();
-  return json({ connecte: true, id: compte.id, roles: famille.roles, environnement: mode, courriel: contact?.courriel ?? null });
+  return json({ connecte: true, id: compte.id, roles, environnement: mode, courriel: contact?.courriel ?? null,
+    offre: typeof offre?.actuelle?.libelle === "string" ? offre.actuelle.libelle : null,
+    etatOffre: offre ? (offre.actuelle?.libelle ? "disponible" : "absente") : "indisponible" });
 }
 
 export function afficherSessionPilote(mode) {
+  if (window.__kermiclabComptePiloteInstalle) return;
+  window.__kermiclabComptePiloteInstalle = true;
   const decorerConnexions = () => {
     const barre = document.querySelector("#compte-options-connexion .actions");
     if (!barre || barre.dataset.qaLogos) return;
@@ -189,34 +203,97 @@ export function afficherSessionPilote(mode) {
     textes();
     afficher();
   };
+  const pageCompte = /^\/(?:maquette-parcours|new)\/compte\/?$/.test(location.pathname);
+  let requeteCourante = 0;
+  let vue = null;
+  const retirerDemo = (panneau) => {
+    for (const enfant of panneau.children) {
+      if (!enfant.classList.contains("account-card-head") && enfant.dataset.comptePilote !== "oui") enfant.hidden = true;
+    }
+  };
+  const exposer = (panneau, message) => {
+    if (!panneau) return;
+    let texte = panneau.querySelector('[data-compte-pilote="oui"]');
+    if (!texte) {
+      texte = document.createElement("p");
+      texte.dataset.comptePilote = "oui";
+      texte.setAttribute("role", "status");
+      panneau.append(texte);
+    }
+    if (texte.textContent !== message) texte.textContent = message;
+    retirerDemo(panneau);
+  };
+  const peindre = () => {
+    if (!pageCompte || !vue) return;
+    exposer(document.getElementById("session-compte"), vue.session);
+    exposer(document.getElementById("offre-compte"), vue.offre);
+  };
+  if (pageCompte && typeof MutationObserver === "function") {
+    new MutationObserver(peindre).observe(document.body, { childList: true, subtree: true });
+  }
+  const lireSession = () => {
+    try { return JSON.parse(sessionStorage.getItem("kermiclab:compte-local:session")); } catch { return null; }
+  };
   const montrer = async () => {
+    const n = ++requeteCourante;
     const ancienne = document.getElementById("compte-technique-commun");
     if (ancienne) ancienne.remove();
-    let session;
-    try { session = JSON.parse(sessionStorage.getItem("kermiclab:compte-local:session")); } catch { return; }
+    vue = null;
+    if (pageCompte) {
+      for (const cle of ["session-compte", "offre-compte"]) {
+        const panneau = document.getElementById(cle);
+        panneau?.querySelector('[data-compte-pilote="oui"]')?.remove();
+        for (const enfant of panneau?.children ?? []) enfant.hidden = false;
+      }
+    }
+    const session = lireSession();
     if (!/^test-[a-z0-9][a-z0-9._-]{1,26}$/.test(session?.identifiant ?? "")) return;
     const jeton = session?.serveur?.jeton;
     if (!/^[A-Za-z0-9_-]{43}$/.test(jeton ?? "")) return;
+    const fr = !/^en/i.test(document.documentElement.lang);
+    const choisir = (ch, en) => fr ? ch : en;
+    const erreur = choisir("Informations du compte indisponibles pour le moment.", "Account information is temporarily unavailable.");
+    const attendre = choisir("Vérification du compte…", "Checking the account…");
+    vue = { session: attendre, offre: attendre };
+    peindre();
     try {
       const r = await fetch("/recette/session-compte", {
         headers: { Authorization: "Bearer " + jeton }, credentials: "same-origin", cache: "no-store", redirect: "error",
       });
-      if (!r.ok) return;
+      if (n !== requeteCourante || lireSession()?.serveur?.jeton !== jeton) return;
+      if (r.status === 401) {
+        vue = { session: choisir("Session expirée. Reconnecte-toi au compte de recette.", "Session expired. Sign in to your test account again."), offre: erreur };
+        peindre();
+        return;
+      }
+      if (!r.ok) throw new Error("session-indisponible");
       const s = await r.json();
-      const brute = sessionStorage.getItem("kermiclab:compte-local:session");
-      if (JSON.parse(brute)?.serveur?.jeton !== jeton || !s.connecte) return;
-      const environnement = s.environnement === "preprod" ? "preprod" : "recette";
+      if (n !== requeteCourante || lireSession()?.serveur?.jeton !== jeton || !s.connecte) return;
+      const roles = s.roles.length ? s.roles.join(", ") : choisir("non renseignés", "not available");
       const p = document.createElement("p");
       p.id = "compte-technique-commun";
       p.textContent = "Compte technique KermicLab : " + session.identifiant + " · Référence : " + s.id
-        + " · Rôles : " + s.roles.join(", ") + " · Courriel de test : "
-        + (s.courriel?.endsWith("@" + environnement + ".kermiclab.online") ? s.courriel : "non renseigné");
-      if (environnement === "preprod") {
+        + " · Rôles : " + roles + " · Courriel de test : "
+        + (s.courriel?.endsWith("@" + mode + ".kermiclab.online") ? s.courriel : "non renseigné");
+      if (mode === "preprod") {
         const retour = document.querySelector("#bascule-classique a");
-        if (retour) retour.setAttribute("href", "/classique");
+        if (retour) {
+          retour.setAttribute("href", "/classique");
+          retour.textContent = choisir("Revenir à Classique", "Return to Classic");
+        }
       }
       document.body.prepend(p);
-    } catch { /* Ne pas présenter un compte non vérifié. */ }
+      vue = {
+        session: choisir("Connecté : ", "Signed in: ") + session.identifiant + choisir(" · Rôles : ", " · Roles: ") + roles,
+        offre: s.offre ? choisir("Offre actuelle : ", "Current plan: ") + s.offre
+          : s.etatOffre === "absente" ? choisir("Aucune offre n’est renseignée.", "No plan is recorded.") : erreur,
+      };
+      peindre();
+    } catch {
+      if (n !== requeteCourante || lireSession()?.serveur?.jeton !== jeton) return;
+      vue = { session: erreur, offre: erreur };
+      peindre();
+    }
   };
   const initialiser = () => { ajouterCourriel(); decorerConnexions(); void montrer(); };
   window.addEventListener("pageshow", initialiser);
@@ -275,9 +352,23 @@ export function servirPageComptePilote(requete, url, ressource, type, gzip, secu
     .pipeThrough(new DecompressionStream("gzip"));
   const headers = new Headers(securite);
   headers.set("content-type", type);
-  return new HTMLRewriter().on("head", {
+  const accueil = ressource === "/index.html" || ressource === "/maquette-parcours";
+  const classique = ressource === "/index.html";
+  let anglais = false;
+  return new HTMLRewriter().on("html", {
+    element(el) { anglais = /^en(?:-|$)/i.test(el.getAttribute("lang") ?? ""); },
+  }).on("head", {
     element(el) { el.append('<meta name="kermiclab-compte-pilote" content="' + mode + '">', { html: true }); },
   }).on("body", {
-    element(el) { el.append('<script defer src="/recette/session-compte.js"></script>', { html: true }); },
+    element(el) {
+      if (mode === "recette" && accueil) {
+        const titre = anglais ? "Choose an experience" : "Choisir une expérience";
+        const texte = classique ? (anglais ? "Switch to New" : "Passer à Nouvelle")
+          : (anglais ? "Return to Classic" : "Revenir à Classique");
+        el.prepend('<nav id="bascule-experience" aria-label="' + titre + '"><a href="'
+          + (classique ? "/new" : "/old") + '">' + texte + '</a></nav>', { html: true });
+      }
+      el.append('<script defer src="/recette/session-compte.js"></script>', { html: true });
+    },
   }).transform(new Response(html, { headers }));
 }

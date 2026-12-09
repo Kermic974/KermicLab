@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { integrerComptePilote, servirComptePilote } from "../../worker/recette/compte-pilote.mjs";
+import { gzipSync } from "node:zlib";
+import { integrerComptePilote, servirComptePilote, servirPageComptePilote } from "../../worker/recette/compte-pilote.mjs";
 const origine = "https://recette.exemple.workers.dev";
 const configRecette = { hote: new URL(origine).hostname, mode: "recette" };
 const configPreprod = { hote: "preprod.exemple.workers.dev", mode: "preprod" };
@@ -10,7 +11,9 @@ const appels = [];
 const app = { fetch(r) {
   const path = new URL(r.url).pathname; appels.push(path);
   return Response.json(path.endsWith("inscription") ? { jeton: token } : path.endsWith("compte-local/moi")
-    ? { id, donneesPrivees: 1 } : { roles: ["visiteur"], familles: 1 });
+    ? { id, donneesPrivees: 1 } : path.endsWith("compte-local/souscription")
+    ? { roles: [{ id: "visiteur" }], actuelle: { libelle: "Gratuite" }, historique: ["non exposé"] }
+    : { roles: ["visiteur"], familles: 1 });
 } };
 const courriel = "test.technique@recette.kermiclab.online";
 const db = { prepare(sql) { return { bind() { return { async run() {}, async first() { return sql.startsWith("SELECT 1") ? null : { courriel }; } }; } }; } };
@@ -52,5 +55,59 @@ test("sans jeton aucun appel applicatif ; avec jeton projection minimale", async
   assert.equal((await requete(path)).status, 401);
   assert.equal(appels.length, nb);
   assert.deepEqual(await (await requete(path, { jeton: token })).json(),
-    { connecte: true, id, roles: ["visiteur"], environnement: "recette", courriel });
+    { connecte: true, id, roles: ["visiteur"], environnement: "recette", courriel, offre: "Gratuite", etatOffre: "disponible" });
+});
+
+test("lectures du profil et de l’abonnement : session requise, aucune écriture", async () => {
+  for (const route of ["moi", "souscription"]) {
+    const chemin = "/api/compte-local/" + route;
+    const avant = appels.length;
+    const anonyme = await requete(chemin);
+    assert.equal(anonyme.status, 401);
+    assert.equal((await anonyme.json()).erreur, "non-connecte");
+    assert.equal(appels.length, avant);
+    assert.equal(await requete(chemin, { base: "https://www.kermiclab.online", jeton: token }), null);
+    assert.equal((await requete(chemin, { method: "POST", jeton: token, origin: origine })).status, 405);
+    assert.equal(appels.length, avant);
+    assert.equal((await requete(chemin, { jeton: token })).status, 200);
+    assert.equal(appels.at(-1), chemin);
+  }
+});
+
+test("liens visibles dans les deux accueils de recette uniquement", async () => {
+  const rewriter = globalThis.HTMLRewriter;
+  const cas = [
+    ["/index.html", "/new", "Passer à Nouvelle", configRecette, origine],
+    ["/maquette-parcours", "/old", "Revenir à Classique", configRecette, origine],
+    ["/maquette-parcours/compte", null, null, configRecette, origine],
+    ["/index.html", null, null, configPreprod, "https://" + configPreprod.hote],
+  ];
+  try {
+    for (const [page, destination, libelle, config, base] of cas) {
+      const insertions = [];
+      globalThis.HTMLRewriter = class {
+        on(tag, handler) {
+          if (tag === "body") handler.element({
+            prepend: (texte) => insertions.push(texte), append() {},
+          });
+          return this;
+        }
+        transform(reponse) { return reponse; }
+      };
+      const url = new URL(page, base);
+      const html = gzipSync("<html><head></head><body></body></html>").toString("base64");
+      const reponse = servirPageComptePilote(new Request(url), url, page, "text/html", html, {}, config);
+      assert.equal(reponse.status, 200);
+      await reponse.text();
+      if (destination) {
+        assert.equal(insertions.length, 1);
+        assert.ok(insertions[0].includes('href="' + destination + '">' + libelle + "</a>"));
+      } else {
+        assert.deepEqual(insertions, []);
+      }
+    }
+  } finally {
+    if (rewriter === undefined) delete globalThis.HTMLRewriter;
+    else globalThis.HTMLRewriter = rewriter;
+  }
 });
