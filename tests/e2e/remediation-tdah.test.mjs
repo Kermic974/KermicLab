@@ -126,9 +126,9 @@ test("Labo adultes : clavier, mobile et absence de débordement", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { viewport: { width: 390, height: 844 } });
   await page.goto(`${serveur.url}/labs/remediation-tdah/`);
   await page.locator("[data-tab=explication]").focus();
-  for (const bouton of await page.locator("header nav button").all()) {
+  for (const bouton of await page.locator("header nav > button").all()) {
     const taille = await bouton.boundingBox();
-    assert.ok(taille.width >= 48 && taille.height <= 80, "Navigation mobile lisible, sans mots découpés en colonnes");
+    assert.ok(taille.width >= 44 && taille.height <= 80, "Navigation mobile lisible, sans mots découpés en colonnes");
   }
   await page.keyboard.press("Enter");
   assert.equal(await page.locator("#explication").isVisible(), true);
@@ -146,13 +146,17 @@ test("Labo adultes : cibles tactiles et navigation responsive", async () => {
   await page.goto(`${serveur.url}/labs/remediation-tdah/`);
   for (const width of [320, 375, 390, 430, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
+    const nav = await page.locator('.lab-nav > button, .lab-nav > details > summary').evaluateAll(elements=>elements.map(x=>Math.round(x.getBoundingClientRect().top)));
+    assert.equal(new Set(nav).size,1,`Une seule rangée à ${width}px`);
     for (const tab of ["home", "brain", "sort", "action", "review", "journey", "explication", "mise-en-situation"]) {
       const bouton = page.locator(`[data-tab="${tab}"]`);
-      await ouvrirOnglet(page,tab);
-      assert.equal(await bouton.getAttribute("aria-current"), "page");
+      if (["brain","sort","journey","mise-en-situation"].includes(tab) && !(await bouton.isVisible())) await page.locator("#labMore summary").click();
+      const taille = await bouton.boundingBox();
+      await bouton.click();
+      const selection = await bouton.getAttribute("aria-current");
+      assert.equal(selection, "page");
       assert.equal(await page.locator(`#${tab}`).isVisible(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px : ${tab}`);
-      const taille = await bouton.boundingBox();
       assert.ok(taille.height >= 48 && taille.width >= 44, `Cible tactile ${tab} à ${width}px`);
       assert.ok(taille.height <= 80, `Libellé compact ${tab} à ${width}px`);
     }
@@ -353,7 +357,7 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
   try {
     await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
-    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.3");
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.4");
     await page.locator("#lab-dash-demo").click();
     await page.locator("#lab-dash-primary").click();
     const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
@@ -392,7 +396,7 @@ test("Tableau de bord : parcours direct sur téléphone et PC",async()=>{
     try{
       await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
       assert.equal(await page.locator("#dashboard").isVisible(),true);
-      assert.deepEqual(await page.locator('.lab-nav button').allTextContents(),["Accueil","Le plan","Aujourd’hui","Agir","Bilan"]);
+      assert.deepEqual(await page.locator('.lab-nav > button').allTextContents(),["Accueil","Le plan","Aujourd’hui","Agir","Bilan"]);
       assert.equal(await page.locator(".lab-nav [aria-current=page]").innerText(),"Accueil");
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await page.locator("#lab-dash-demo").click();

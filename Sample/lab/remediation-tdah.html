@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OeFKMxKrnEpP3/zxsUHLpafqd7pHRsHjRk7BwkeLwME='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/bDHitHOc9/6LtqW0FU3yRPE9XDlBa1ApbGzSG3MMkw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
@@ -431,8 +431,6 @@ label.check input{width:24px;height:24px;margin:0}
 #addForm .row>div{flex:1 1 180px}
 @media(max-width:750px){
  header{padding:16px}nav{padding-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
- nav button[data-tab=brain],nav button[data-tab=sort],nav button[data-tab=action],nav button[data-tab=mise-en-situation]{grid-column:1/-1}
- nav button[data-tab=brain],nav button[data-tab=sort],nav button[data-tab=action]{text-align:left;padding-inline:16px}
  main{padding:16px 12px 40px}.card{padding:16px}.hero{padding:20px}
  #addForm .row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
  #addForm button,.card .primary{width:100%}
@@ -441,11 +439,16 @@ label.check input{width:24px;height:24px;margin:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header nav{display:none!important}}
 .memo-competence code{overflow-wrap:anywhere;font-size:13px}.memo-competence{scroll-margin-top:20px}.notion-connexe{border-top:1px solid var(--line);padding:16px 0}.notion-connexe p{margin:10px 0}.notion-connexe a{color:var(--green);text-decoration:underline;overflow-wrap:anywhere}.notion-connexe details{margin-top:10px}summary{cursor:pointer} header nav button{overflow-wrap:normal;word-break:normal}@media(max-width:750px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}header nav button{font-size:14px;padding:10px 8px;min-height:52px}} </style><style>.pp-banner{padding:.75rem 1rem;margin:0 0 .85rem;border:1px solid #c7d9d4;background:#e6f4ef;border-radius:12px;color:#1c433c}.pp-direct{border-left:5px solid #2f7868;margin-bottom:1.15rem}.pp-direct h2{margin:.5rem 0}.pp-direct button,.pp-current+.tools button{min-height:44px}.pp-box,#pp-demo{margin-top:1rem}.pp-box select,.pp-box input{width:100%;margin-bottom:.55rem}.pp-direct [hidden],#pp-card[hidden],#pp-card [hidden],#importBtn[hidden]{display:none!important}.pp-current{font-size:1.1rem;overflow-wrap:anywhere}.pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#pp-note{display:block;width:100%;min-height:5rem;margin-top:.35rem}#pp-card .tools{margin:.35rem 0 .85rem}.pp-direct .tools{gap:.55rem}.pp-direct h2{overflow-wrap:anywhere}@media(max-width:480px){.pp-direct .tools button{flex:1 1 11rem}}</style><style>
-header .lab-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:16px 0 0;padding:0;border-bottom:1px solid var(--line);background:transparent}
-header .lab-nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-weight:600;min-height:48px;line-height:1.2;margin:0;padding:9px 3px;box-shadow:none;text-transform:none;touch-action:manipulation;white-space:nowrap;font-size:clamp(.75rem,2.7vw,1rem)}
-header .lab-nav button[aria-current="page"]{color:var(--green);border-bottom-color:var(--green);background:transparent;font-weight:800}
-header .lab-more{margin-top:5px;font-size:.9rem}.lab-more summary{display:flex;align-items:center;min-height:44px;width:max-content;color:var(--green);font-weight:650}.lab-more summary::after{content:"＋";margin-left:.5rem}.lab-more[open] summary::after{content:"−"}
-.lab-more-list{display:flex;gap:.45rem;flex-wrap:wrap;padding:.2rem 0 .6rem}.lab-more-list button{min-height:48px;min-width:44px}
+header .lab-nav{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 48px;grid-template-rows:48px;gap:0;align-items:stretch;margin:16px auto 0;padding:0;border-bottom:1px solid var(--line);background:transparent}
+header .lab-nav>button{grid-column:auto;grid-row:1;text-align:center;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-weight:600;min-width:0;min-height:48px;line-height:1.2;margin:0;padding:8px 2px;box-shadow:none;text-transform:none;touch-action:manipulation;white-space:nowrap;font-size:clamp(.72rem,2.7vw,1rem)}
+header .lab-nav>button[aria-current="page"]{color:var(--green);border-bottom-color:var(--green);background:transparent;font-weight:800}
+header .lab-more{grid-column:6;grid-row:1;align-self:stretch;margin:0;min-width:0;font-size:.9rem}
+.lab-more>summary{display:grid;place-items:center;min-height:48px;width:100%;list-style:none;color:var(--green);font-size:1.35rem;font-weight:750;border-radius:8px;touch-action:manipulation}
+.lab-more>summary::-webkit-details-marker{display:none}.lab-more>summary:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.lab-more[open]>summary{background:#e8f1eb}
+.lab-more-list{position:absolute;z-index:8;top:calc(100% + 6px);right:0;width:min(232px,100%);display:grid;gap:3px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 12px 26px #152d2450}
+.lab-more-list button{min-height:48px;min-width:44px;width:100%;margin:0;text-align:left;}
+@media(max-width:420px){header .lab-nav{grid-template-columns:minmax(44px,1fr) minmax(44px,1fr) minmax(62px,1.3fr) minmax(44px,1fr) minmax(44px,1fr) 44px}}
 .lab-hero{padding:clamp(20px,5.5vw,46px);background:#143c33;color:#fff;border-radius:20px;box-shadow:0 12px 30px #153d3017}.lab-hero h2{color:#fff;font-size:clamp(1.7rem,5.5vw,3rem);line-height:1.12;margin:.35rem 0 1rem}.lab-hero p{color:#dbebe4;max-width:62ch}.lab-hero .lab-kicker{font-size:.77rem;letter-spacing:.11em;font-weight:800}.lab-hero .lab-next{font-size:clamp(1rem,3vw,1.3rem);font-weight:750;color:#fff}.lab-hero button{min-height:48px;margin:6px 6px 0 0;touch-action:manipulation}.lab-hero button.primary{background:#e5f4e3;color:#13372b;border-color:#e5f4e3}.lab-hero button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .lab-glance{display:flex;flex-wrap:wrap;gap:.55rem;margin:14px 0 24px}.lab-glance span{background:#eff4ed;color:#173b30;border-radius:999px;padding:.3rem .8rem;font-size:.92rem;font-weight:700}
 .lab-plan{margin:0 0 24px;padding:14px 18px}.lab-plan h3{margin:0 0 6px}.lab-plan button{display:grid;grid-template-columns:1fr auto;gap:.45rem;align-items:center;text-align:left;width:100%;min-height:48px;margin:4px 0;padding:.45rem .65rem;border-radius:8px;touch-action:manipulation}.lab-plan small{font-weight:550;color:#486256;text-align:right}.lab-journey-title{margin:0 0 .8rem}.lab-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lab-chapters button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;text-align:left;width:100%;margin:0;min-height:73px;padding:.8rem 9px;border-radius:12px;background:#fff;color:#183a2e;touch-action:manipulation}.lab-chapters strong,.lab-chapters small{display:block}.lab-chapters small{color:#526558;font-weight:500;line-height:1.25;margin-top:3px}.lab-num{background:#e9f4ed;color:#146149;border-radius:7px;padding:4px 5px;font-variant-numeric:tabular-nums;font-size:.75rem}
@@ -453,14 +456,14 @@ header .lab-more{margin-top:5px;font-size:.9rem}.lab-more summary{display:flex;a
 @media(max-width:410px){.lab-chapters{grid-template-columns:1fr}.lab-chapters button{min-height:56px}.lab-hero button{width:100%;margin-right:0}}
 @media print{.lab-more{display:none!important}}
 </style></head><body>
-<header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="lab-version">Version 2.4.3</small><br><small id="saveStatus">Sauvegarde sur cet appareil</small><br><small id="lastSaveLine" hidden>Dernière sauvegarde : <time id="lastSaveTime"></time></small></div></div><nav class="lab-nav" aria-label="Navigation principale">
+<header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="lab-version">Version 2.4.4</small><br><small id="saveStatus">Sauvegarde sur cet appareil</small><br><small id="lastSaveLine" hidden>Dernière sauvegarde : <time id="lastSaveTime"></time></small></div></div><nav class="lab-nav" aria-label="Navigation principale">
 <button type="button" class="active" aria-current="page" data-tab="dashboard">Accueil</button>
 <button type="button" data-tab="explication">Le plan</button>
 <button type="button" data-tab="home">Aujourd’hui</button>
 <button type="button" data-tab="action">Agir</button>
 <button type="button" data-tab="review">Bilan</button>
-</nav><details class="lab-more" id="labMore"><summary>Autres espaces</summary><div class="lab-more-list" id="labMoreList">
-<button type="button" data-tab="brain">Vider la tête</button><button type="button" data-tab="sort">Classer</button><button type="button" data-tab="journey">Mon parcours</button><button type="button" data-tab="mise-en-situation">S’entraîner</button><button type="button" id="blocageRapide">Je suis bloqué·e</button></div></details></header>
+<details class="lab-more" id="labMore"><summary aria-label="Autres espaces"><span aria-hidden="true">⋯</span></summary><div class="lab-more-list" id="labMoreList">
+<button type="button" data-tab="brain">Vider la tête</button><button type="button" data-tab="sort">Classer</button><button type="button" data-tab="journey">Mon parcours</button><button type="button" data-tab="mise-en-situation">S’entraîner</button><button type="button" id="blocageRapide">Je suis bloqué·e</button></div></details></nav></header>
 <noscript><style>main>section.hidden{display:block!important}header nav,header .lab-more,header #blocageRapide,#dashboard{display:none!important}</style>
 <nav aria-label="Navigation sans JavaScript"><a href="#home">Aujourd’hui</a> · <a href="#brain">Pochette</a> · <a href="#action">Agir</a> · <a href="#aideBlocage">Blocage</a> · <a href="#repriseLocale">Reprise</a> · <a href="#explication">Stratégies</a> · <a href="#journey">Mon parcours</a> · <a href="#review">Bilan</a> · <a href="#donneesLocales">Données locales</a></nav>
 <p>Active JavaScript pour accéder à tes données enregistrées et interagir avec le labo.</p></noscript>
@@ -1365,10 +1368,17 @@ pratiquesLabo();render();ouvrirDepuisAdresse();save();
   }
   const primaryNav=document.querySelector('.lab-nav');
   primaryNav.addEventListener('click',e=>{
-    if(!e.target.closest('[data-tab]'))return;
+    const button=e.target.closest('button');
+    if(!button)return;
     $('labMore').open=false;
+    if(button.closest('.lab-more-list')){
+      const heading=$(button.dataset.tab)?.querySelector('h2,h3');
+      if(heading){heading.tabIndex=-1;heading.focus();}
+      return;
+    }
     window.scrollTo({top:0,behavior:'instant'});
   });
+  $('labMore').addEventListener('keydown',e=>{if(e.key==='Escape'){$('labMore').open=false;$('labMore').querySelector('summary').focus();}});
   document.querySelectorAll('.lab-chapters [data-go]').forEach(button=>button.addEventListener('click',()=>{
     const heading=$(button.dataset.go)?.querySelector('h2,h3');
     if(heading){heading.tabIndex=-1;heading.focus();}
