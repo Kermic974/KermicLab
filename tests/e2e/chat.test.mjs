@@ -132,10 +132,13 @@ test("recherche : une notion commune à plusieurs classes ne figure qu’une foi
       headers: { "access-control-allow-origin": "*" }
     }));
     await page.goto(`${serveur.url}/#education`);
-    await page.locator("#catalogue-chargement").waitFor({ state: "hidden" });
+    // Un parent masqué n’indique pas que le catalogue a fini de charger.
+    await page.waitForFunction(() => document.getElementById("catalogue-chargement")?.hidden === true);
     await page.fill("#recherche-notion", "fractions");
     const resultats = page.locator(".resultats-notions");
-    assert.equal(await resultats.locator("[data-notion=fractions]").count(), 1);
+    const fractions = resultats.locator("[data-notion=fractions]");
+    await fractions.first().waitFor({ state: "visible" });
+    assert.equal(await fractions.count(), 1);
     assert.match(await resultats.textContent(), /6e.*5e/);
   } finally { await contexte.close(); }
 });
