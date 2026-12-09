@@ -93,6 +93,44 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
 }
 
 export function afficherSessionPilote() {
+  const decorerConnexions = () => {
+    const barre = document.querySelector("#compte-options-connexion .actions");
+    if (!barre || barre.dataset.qaLogos) return;
+    barre.dataset.qaLogos = "1";
+    const namespace = "http://www.w3.org/2000/svg";
+    const logos = {
+      Microsoft: { vue: "0 0 24 24", dessin: '<path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M13 1h10v10H13z"/><path fill="#00a4ef" d="M1 13h10v10H1z"/><path fill="#ffb900" d="M13 13h10v10H13z"/>' },
+      Google: { vue: "0 0 48 48", dessin: '<path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.7-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.7-3.6-11.3-8.4H5.9v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.7 27.6a12 12 0 0 1 0-7.2v-5.3H5.9a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.6 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.9 15.1l6.8 5.3C14.3 15.6 18.7 12 24 12Z"/>' },
+      Apple: { vue: "0 0 24 24", dessin: '<path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.5 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09ZM12.03 7.25C11.88 5.02 13.69 3.18 15.77 3c.29 2.58-2.34 4.5-3.74 4.25Z"/>' },
+    };
+    const note = document.createElement("p");
+    note.className = "qa-provider-note doux petit";
+    barre.after(note);
+    const rendre = () => {
+      note.textContent = /^en/i.test(document.documentElement.lang) ? "External sign-in options are not active yet."
+        : "Connexions externes à venir.";
+      for (const [nom, logo] of Object.entries(logos)) {
+        const bouton = barre.querySelector('[data-i18n="connexion' + nom + '"]');
+        if (!bouton || bouton.querySelector(".qa-provider-logo")) continue;
+        const texte = bouton.textContent.trim() || nom;
+        const svg = document.createElementNS(namespace, "svg");
+        svg.setAttribute("class", "qa-provider-logo");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        svg.setAttribute("viewBox", logo.vue);
+        svg.innerHTML = logo.dessin;
+        bouton.setAttribute("aria-label", texte);
+        bouton.title = texte;
+        bouton.replaceChildren(svg);
+      }
+    };
+    if (typeof MutationObserver === "function") {
+      const obs = new MutationObserver(rendre);
+      obs.observe(barre, { childList: true, subtree: true });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
+    rendre();
+  };
   const ajouterCourriel = () => {
     const option = document.getElementById("liaison-creer-d1");
     const form = option?.closest("form");
@@ -177,7 +215,7 @@ export function afficherSessionPilote() {
       document.body.prepend(p);
     } catch { /* Ne pas présenter un compte non vérifié. */ }
   };
-  const initialiser = () => { ajouterCourriel(); void montrer(); };
+  const initialiser = () => { ajouterCourriel(); decorerConnexions(); void montrer(); };
   window.addEventListener("pageshow", initialiser);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialiser, { once: true });
   else initialiser();
@@ -204,7 +242,11 @@ export function styleComptePilote() {
 .qa-page-compte .note-locale { border-radius:12px; }
 .qa-page-compte #compte-options-connexion { padding: clamp(14px,3vw,22px); border:1px solid var(--bord); background:var(--surface-2); border-radius:16px; margin-bottom:22px; }
 .qa-page-compte #compte-options-connexion .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.qa-page-compte #compte-options-connexion .actions button { min-height:42px; }
+.qa-page-compte #compte-options-connexion .actions button { position:relative; flex:0 0 54px; width:54px; height:54px; min-height:54px; display:inline-grid; place-items:center; padding:0; border-radius:14px; border:1px solid #d5d9e3; background:#fff; color:#111; box-shadow:0 1px 3px #0001; }
+.qa-page-compte #compte-options-connexion .actions button:hover { border-color:var(--accent); background:#f6f7fb; }
+.qa-page-compte #compte-options-connexion .actions button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.qa-page-compte .qa-provider-logo { width:27px; height:27px; pointer-events:none; }
+.qa-page-compte .qa-provider-note { margin-top:10px; }
 .qa-page-compte #compte-creation > p:first-child { font-size:1.04rem; color:var(--texte); }
 .qa-page-compte .famille-points { margin-block:12px 20px; color:var(--texte-2); }
 .qa-page-compte #formulaire-compte-creer, .qa-page-compte #formulaire-compte-connexion { padding:clamp(14px,3vw,24px); border:1px solid var(--bord); background:var(--surface); border-radius:16px; gap:8px; }
@@ -215,7 +257,6 @@ export function styleComptePilote() {
 .qa-page-compte #liaison-creer input, .qa-page-compte #liaison-ouvrir input { flex:none; margin-top:4px; }
 .qa-page-compte .formulaire-profil button[type=submit] { min-height:46px; }
 .qa-page-compte #compte-ouvert .compte-bloc { border-block-start:1px solid var(--bord); padding-block-start:16px; margin-block-start:16px; }
-@media(max-width:520px) { .qa-page-compte #compte-options-connexion .actions button { flex:1 1 11rem; } }
 `;
 }
 
