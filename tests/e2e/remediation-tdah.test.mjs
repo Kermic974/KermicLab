@@ -330,3 +330,40 @@ test("Recette : créer, préparer un petit pas, faire une pause, reprendre et re
   assert.deepEqual(erreurs, []);
   await contexte.close();
 });
+
+test("Recette : version visible, durée par tâche et heure de sauvegarde persistante", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url);
+  try {
+    await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
+    await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.1");
+    await page.locator("#pp-demo").click();
+    await page.locator("#pp-primary").click();
+    const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
+    const duration = page.locator("#pp-duration");
+    const avant = await stamp();
+    await page.clock.runFor(1000);
+    await duration.fill("10");
+    await duration.press("Tab");
+    assert.notEqual(await stamp(), avant);
+    await page.locator("#startTimer").click();
+    await page.clock.runFor(6000);
+    await page.locator("#pp-pause").click();
+    await page.locator("#pp-primary").click();
+    assert.equal(await duration.inputValue(), "10.1");
+    await page.locator("#timerMode").selectOption("break");
+    await page.locator("#startTimer").click();
+    await page.clock.runFor(6000);
+    await page.locator("#startTimer").click();
+    assert.equal(await duration.inputValue(), "10.1");
+    const apres = await stamp();
+    await page.clock.runFor(1000);
+    await page.reload();
+    assert.equal(await stamp(), apres);
+    await page.locator("[data-tab=action]").click();
+    assert.equal(await duration.inputValue(), "10.1");
+    await page.locator("#taskSelect").selectOption({ label:"Ranger le bureau (démonstration)" });
+    assert.equal(await duration.inputValue(), "");
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});

@@ -1,12 +1,16 @@
 # À petits pas — Organisation et attention
 
-Version 2.4.0, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
+Version 2.4.1, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
 
 Application HTML autonome adaptée du plan de remédiation cognitive TDAH adulte fourni par le propriétaire. La source PDF personnelle n’est pas publiée. Aucun diagnostic, score clinique ni promesse de traitement. Les points et badges reconnaissent l’utilisation de l’outil.
 
 ## Parcours
 
 Le plan, dépôt des tâches, classement par énergie, trois priorités maximum, mini-étapes, initiation de cinq minutes, cycles 25/5 avec pause longue après trois cycles, aide au blocage, bilan du soir, choix de demain, mises en situation fictives et progression sur quatorze jours. Profil facultatif et objectif adaptable à l’énergie déclarée. La pause longue de quinze minutes est un réglage proposé, sa durée n’est pas fixée dans le plan.
+
+## Temps par tâche
+
+La version figure dans l’en-tête du labo. La date et l’heure de la dernière écriture locale réussie s’affichent sous le message de sauvegarde et restent inchangées en cas de rechargement sans modification. Le champ « Temps consacré à cette tâche (minutes) » permet de saisir ou corriger un cumul. Le minuteur local crédite la tâche ouverte au démarrage lors d’une pause, d’un changement de tâche ou à la fin du cycle ; les modes de pause n’ajoutent rien. Le total est stocké avec la tâche et les anciennes tâches sans durée restent utilisables.
 
 ## Données et progression
 
