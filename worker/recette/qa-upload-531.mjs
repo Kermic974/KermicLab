@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { construire } from './construire.mjs';
 
-const expectedParent = '2233327ce3e83da7be60a913adf123eb9631c0d0';
-const expectedDigest = 'd982a8eb46e1d53502a4c8e9f8afd6bc490bfd2a24e21d364f73a030ec957f99';
+const expectedParent = '268cd7c85918506abbaeb94937ffcc4be69ef95c';
+const expectedDigest = 'ee0aaf48a2e4cf0103812a51f8a7353df4dfc270c77022019f59d42a8f86d30b';
 const parent = execFileSync('git', ['cat-file', '-p', 'HEAD'], { encoding: 'utf8' }).match(/^parent ([0-9a-f]{40})$/m)?.[1];
 if (parent !== expectedParent) throw Error('Candidat inattendu');
 const settings = JSON.parse(process.env.QA531_SETTINGS ?? '{}');

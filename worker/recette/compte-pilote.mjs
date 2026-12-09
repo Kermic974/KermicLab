@@ -11,6 +11,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   const methodes = new Map([
     [local + "etat", "GET"], [local + "inscription", "POST"],
     [local + "connexion", "POST"], [local + "deconnexion", "POST"],
+    [local + "moi", "GET"], [local + "souscription", "GET"],
     ["/api/famille/moi", "GET"], ["/recette/session-compte", "GET"],
   ]);
   if (chemin === "/recette/session-compte.js" && requete.method === "GET") {
@@ -29,6 +30,10 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   entetes.set("cache-control", "no-store");
   const json = (contenu, statut = 200) => new Response(JSON.stringify(contenu), { status: statut, headers: entetes });
   if (requete.method !== methodes.get(chemin)) return json({ erreur: "methode-non-autorisee" }, 405);
+  if ((chemin === local + "moi" || chemin === local + "souscription") &&
+      !/^Bearer [A-Za-z0-9_-]{43}$/.test(requete.headers.get("authorization") ?? "")) {
+    return json({ erreur: "non-connecte" }, 401);
+  }
   if (requete.method === "POST" && requete.headers.get("origin") !== url.origin) {
     return json({ erreur: "origine-refusee" }, 403);
   }
@@ -275,9 +280,23 @@ export function servirPageComptePilote(requete, url, ressource, type, gzip, secu
     .pipeThrough(new DecompressionStream("gzip"));
   const headers = new Headers(securite);
   headers.set("content-type", type);
-  return new HTMLRewriter().on("head", {
+  const accueil = ressource === "/index.html" || ressource === "/maquette-parcours";
+  const classique = ressource === "/index.html";
+  let anglais = false;
+  return new HTMLRewriter().on("html", {
+    element(el) { anglais = /^en(?:-|$)/i.test(el.getAttribute("lang") ?? ""); },
+  }).on("head", {
     element(el) { el.append('<meta name="kermiclab-compte-pilote" content="' + mode + '">', { html: true }); },
   }).on("body", {
-    element(el) { el.append('<script defer src="/recette/session-compte.js"></script>', { html: true }); },
+    element(el) {
+      if (mode === "recette" && accueil) {
+        const titre = anglais ? "Choose an experience" : "Choisir une expérience";
+        const texte = classique ? (anglais ? "Switch to New" : "Passer à Nouvelle")
+          : (anglais ? "Return to Classic" : "Revenir à Classique");
+        el.prepend('<nav id="bascule-experience" aria-label="' + titre + '"><a href="'
+          + (classique ? "/new" : "/old") + '">' + texte + '</a></nav>', { html: true });
+      }
+      el.append('<script defer src="/recette/session-compte.js"></script>', { html: true });
+    },
   }).transform(new Response(html, { headers }));
 }
