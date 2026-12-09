@@ -490,8 +490,8 @@ function sauverCompte() {
 }
 
 async function apiCompte(route, { methode = "POST", corps, jeton } = {}) {
-  const accesTest = etat.config.apiUrl === "" &&
-    ["kermiclab-preprod.kermic.workers.dev", "kermiclab-recette.kermic.workers.dev"].includes(location.hostname);
+  const modePilote = $('meta[name="kermiclab-compte-pilote"]')?.content;
+  const accesTest = etat.config.apiUrl === "" && (modePilote === "preprod" || modePilote === "recette");
   const donneesCompte = accesTest && route === "inscription"
     ? { ...corps, courriel: $("#courriel-compte-technique")?.value.trim().toLowerCase() ?? "" } : corps;
   const r = await fetch(urlApi(`/api/compte-local/${route}`), {

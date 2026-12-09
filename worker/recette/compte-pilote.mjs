@@ -1,8 +1,12 @@
-export async function servirComptePilote(requete, url, env, ctx, application, securite) {
+export function modeComptePilote(url, config) {
+  const { hote, mode } = config ?? {};
+  return hote && url.hostname === hote && (mode === "preprod" || mode === "recette") ? mode : null;
+}
+
+export async function servirComptePilote(requete, url, env, ctx, application, securite, config) {
   const local = "/api/compte-local/";
   const chemin = url.pathname;
-  const mode = url.hostname === "kermiclab-preprod.kermic.workers.dev" ? "preprod"
-    : url.hostname === "kermiclab-recette.kermic.workers.dev" ? "recette" : null;
+  const mode = modeComptePilote(url, config);
   if (!mode) return null;
   const methodes = new Map([
     [local + "etat", "GET"], [local + "inscription", "POST"],
@@ -10,7 +14,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
     ["/api/famille/moi", "GET"], ["/recette/session-compte", "GET"],
   ]);
   if (chemin === "/recette/session-compte.js" && requete.method === "GET") {
-    return new Response(afficherSessionPilote.toString() + "\nafficherSessionPilote();", {
+    return new Response(afficherSessionPilote.toString() + "\nafficherSessionPilote(" + JSON.stringify(mode) + ");", {
       headers: { ...securite, "Content-Type": "application/javascript; charset=utf-8" },
     });
   }
@@ -92,7 +96,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   return json({ connecte: true, id: compte.id, roles: famille.roles, environnement: mode, courriel: contact?.courriel ?? null });
 }
 
-export function afficherSessionPilote() {
+export function afficherSessionPilote(mode) {
   const decorerConnexions = () => {
     const barre = document.querySelector("#compte-options-connexion .actions");
     if (!barre || barre.dataset.qaLogos) return;
@@ -144,7 +148,6 @@ export function afficherSessionPilote() {
     document.head.append(style);
     const label = document.createElement("label");
     const input = document.createElement("input");
-    const mode = location.hostname === "kermiclab-preprod.kermic.workers.dev" ? "preprod" : "recette";
     input.id = "courriel-compte-technique";
     input.type = "email";
     input.autocomplete = "off";
@@ -221,18 +224,21 @@ export function afficherSessionPilote() {
   else initialiser();
 }
 
-export function integrerComptePilote(colle) {
+export function integrerComptePilote(colle, mode = "") {
+  if (mode === "") return colle;
+  if (mode !== "preprod" && mode !== "recette") throw new Error("Mode de compte pilote invalide");
+  const config = "{hote:V8,mode:" + JSON.stringify(mode) + "}";
   const garde = 'if(n.pathname==="/admin"||n.pathname.startsWith("/admin/"))';
   const ancre = colle.indexOf(garde);
   if (ancre < 0 || !colle.slice(0, ancre).includes("accesRecetteAutorise(e,t)") || colle.split(garde).length !== 2) {
     throw new Error("Point d’insertion après Access non reconnu");
   }
-  const route = 'const comptePilote=await servirComptePilote(e,n,r,t,J2,EE); if(comptePilote)return comptePilote;';
+  const route = 'const comptePilote=await servirComptePilote(e,n,r,t,J2,EE,' + config + '); if(comptePilote)return comptePilote;';
   const statique = "let[a,c]=s;return new Response";
   if (colle.split(statique).length !== 2) throw new Error("Point d’insertion HTML non reconnu");
   return colle.replace(garde, route + garde).replace(statique,
-    'let[a,c]=s; const pageComptePilote=servirPageComptePilote(e,n,o,a,c,EE); if(pageComptePilote)return pageComptePilote; return new Response') +
-    "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + servirPageComptePilote.toString() +
+    'let[a,c]=s; const pageComptePilote=servirPageComptePilote(e,n,o,a,c,EE,' + config + '); if(pageComptePilote)return pageComptePilote; return new Response') +
+    "\n" + modeComptePilote.toString() + "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + servirPageComptePilote.toString() +
     "\n" + styleComptePilote.toString() + "\n";
 }
 
@@ -260,15 +266,18 @@ export function styleComptePilote() {
 `;
 }
 
-export function servirPageComptePilote(requete, url, ressource, type, gzip, securite) {
-  if (!["kermiclab-preprod.kermic.workers.dev", "kermiclab-recette.kermic.workers.dev"].includes(url.hostname) ||
+export function servirPageComptePilote(requete, url, ressource, type, gzip, securite, config) {
+  const mode = modeComptePilote(url, config);
+  if (!mode ||
       requete.method !== "GET" || !type.startsWith("text/html") ||
       !["/index.html", "/maquette-parcours", "/maquette-parcours/compte"].includes(ressource)) return null;
   const html = new Response(Uint8Array.from(atob(gzip), c => c.charCodeAt(0))).body
     .pipeThrough(new DecompressionStream("gzip"));
   const headers = new Headers(securite);
   headers.set("content-type", type);
-  return new HTMLRewriter().on("body", {
+  return new HTMLRewriter().on("head", {
+    element(el) { el.append('<meta name="kermiclab-compte-pilote" content="' + mode + '">', { html: true }); },
+  }).on("body", {
     element(el) { el.append('<script defer src="/recette/session-compte.js"></script>', { html: true }); },
   }).transform(new Response(html, { headers }));
 }
