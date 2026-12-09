@@ -357,7 +357,7 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
   try {
     await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
-    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.6");
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.7");
     await page.locator("#lab-dash-demo").click();
     await page.locator("#lab-dash-primary").click();
     const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
@@ -453,6 +453,38 @@ test("Le Plan : accès direct aux quatre gestes et reprise de la tâche de démo
     await ouvrirOnglet(page,"explication");
     assert.equal(await page.locator(".plan-reperes li").count(),7);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.deepEqual(erreurs,[]);
+  }finally{await contexte.close()}
+});
+
+test("Recette : prochain petit pas visible et compte-rendu PDF sans données personnelles",async()=>{
+  const {page,contexte,erreurs}=await ouvrir(nav,serveur.url,{viewport:{width:390,height:844}});
+  try{
+    await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1&demo=1`);
+    await page.locator("#lab-dash-primary").click();
+    assert.match(await page.locator("#pp-current").innerText(),/trois décisions/);
+    await page.locator("#pp-do-step").click();
+    assert.match(await page.locator("#pp-current").innerText(),/synthèse/);
+    assert.equal(await page.locator("#pp-step-count").innerText(),"2 / 3 mini-étapes cochées");
+    await page.locator("#pp-note").fill("ANNOTATION_TEST_QUI_DOIT_RESTER_PRIVEE");
+    await ouvrirOnglet(page,"journey");
+    await page.locator("#nickname").fill("IDENTITE_PRIVEE_TEST");
+    await ouvrirOnglet(page,"review");
+    assert.equal(await page.locator("#history button").count()>=4,true);
+    await page.locator("#win").fill("BILAN_PRIVE_TEST");
+    const fichier=page.waitForEvent("download");
+    await page.locator("#export-anonyme").click();
+    const recu=await fichier;
+    assert.equal(recu.suggestedFilename(),"a-petits-pas-bilan-anonyme.pdf");
+    const fs=await import("node:fs/promises");
+    const pdf=await fs.readFile(await recu.path(),"latin1");
+    assert.match(pdf,/^%PDF-1\.4/);
+    assert.match(pdf,/\/Count 2\b/);
+    const affichage=[...pdf.matchAll(/<([0-9a-f]+)> Tj/g)].map(x=>Buffer.from(x[1],"hex").toString("latin1")).join("\n");
+    for(const nom of ["Accueil","Le Plan","Aujourd'hui","Agir","Bilan","Vider la tête","Classer","Mon parcours","S'entraîner","À retenir"])assert.ok(affichage.includes(nom),nom);
+    assert.doesNotMatch(affichage,/PRIVEE|PRIVE|Préparer le dossier du projet|20\d\d[-/]\d\d|@/);
+    assert.doesNotMatch(pdf,/\/(Author|CreationDate|ModDate|Metadata|ID)\b/);
+    if(process.env.PP_PDF_CHECK)await fs.copyFile(await recu.path(),process.env.PP_PDF_CHECK);
     assert.deepEqual(erreurs,[]);
   }finally{await contexte.close()}
 });

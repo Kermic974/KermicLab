@@ -1,12 +1,12 @@
 # À petits pas — Organisation et attention
 
-Version 2.4.6, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
+Version 2.4.7, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
 
 Application HTML autonome adaptée du plan de remédiation cognitive TDAH adulte fourni par le propriétaire. La source PDF personnelle n’est pas publiée. Aucun diagnostic, score clinique ni promesse de traitement. Les points et badges reconnaissent l’utilisation de l’outil.
 
 ## Tableau de bord et navigation
 
-L’accueil propose une action immédiate : reprendre la dernière tâche, choisir une tâche ou en créer une. Le chemin Le plan → Aujourd’hui → Agir → Bilan est visible sur téléphone et PC. L’accueil allégé affiche deux jauges : priorités terminées et mini-étapes cochées sur les priorités du jour. Les jauges sans données restent masquées. La barre conserve les cinq entrées sur une seule rangée ; les espaces secondaires sont accessibles par le menu ⋯ (« Autres espaces »). Aucun parcours n’est imposé. En pré-prod, le lien `?demo=1` ouvre un exemple prérempli : quatre tâches, trois priorités, une tâche terminée, un point de reprise et deux bilans. Ce lien utilise un stockage de démonstration distinct ; il ne charge rien en production.
+L’accueil propose une action immédiate : reprendre la dernière tâche, choisir une tâche ou en créer une. Le chemin Le plan → Aujourd’hui → Agir → Bilan est visible sur téléphone et PC. L’accueil allégé affiche deux jauges : priorités terminées et mini-étapes cochées sur les priorités du jour. Les jauges sans données restent masquées. La barre conserve les cinq entrées sur une seule rangée ; les espaces secondaires sont accessibles par le menu ⋯ (« Autres espaces »). Aucun parcours n’est imposé. En pré-prod, le lien `?demo=1` ouvre un exemple prérempli : huit tâches, trois priorités du jour, des tâches terminées sur plusieurs jours, un point de reprise et cinq bilans. Ce lien utilise un stockage de démonstration distinct ; il ne charge rien en production.
 
 ## Le Plan
 
@@ -19,6 +19,10 @@ Le plan, dépôt des tâches, classement par énergie, trois priorités maximum,
 ## Temps par tâche
 
 La version figure dans l’en-tête du labo. La date et l’heure de la dernière écriture locale réussie s’affichent sous le message de sauvegarde et restent inchangées en cas de rechargement sans modification. Le champ « Temps consacré à cette tâche (minutes) » permet de saisir ou corriger un cumul. Le minuteur local crédite la tâche ouverte au démarrage lors d’une pause, d’un changement de tâche ou à la fin du cycle ; les modes de pause n’ajoutent rien. Le total est stocké avec la tâche et les anciennes tâches sans durée restent utilisables.
+
+## Export PDF anonymisé
+
+L’export résume les dix vues en deux pages. Seuls des agrégats par tranches sont générés ; aucun nom, texte libre, titre, catégorie personnelle, identifiant ni date précise ne figure dans le PDF ou ses métadonnées. Le fichier est créé localement, sans IA et sans envoi réseau. L’export de sauvegarde JSON est distinct et contient les données saisies.
 
 ## Données et progression
 
