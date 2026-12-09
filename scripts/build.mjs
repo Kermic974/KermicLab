@@ -241,7 +241,8 @@ const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".
 const GA_PAR_DEFAUT = "G-7ZGW294NN8";
 const mesureGoogle = (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
 if (mesureGoogle && !/^G-[A-Z0-9]{6,12}$/.test(mesureGoogle)) throw new Error(`KERMICLAB_GA_ID invalide : « ${mesureGoogle} » (attendu : G-XXXXXXXXXX)`);
-await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: true, mesureGoogle }, null, 2)}\n`);
+await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: true, mesureGoogle,
+  experienceNouvelleActive: process.env.KERMICLAB_EXPERIENCE_NOUVELLE === "1" }, null, 2)}\n`);
 const apiOrigine = apiUrl ? ` ${new URL(apiUrl).origin}` : "";
 const ga = mesureGoogle
   ? { script: " https://*.googletagmanager.com", img: " https://*.google-analytics.com https://*.googletagmanager.com", connect: " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" }
