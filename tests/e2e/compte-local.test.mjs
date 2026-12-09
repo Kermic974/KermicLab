@@ -491,7 +491,7 @@ test("courriel en ligne : inscription, demande des anciens comptes, annulation e
     await page.locator("#compte-courriel-erreur:not(:empty)").waitFor();
     await page.fill("#compte-courriel", "invalide");
     await page.click("#formulaire-compte-creer button[type=submit]");
-    assert.match(await page.locator("#compte-courriel-erreur").textContent(), /format/);
+    await page.locator("#compte-courriel-erreur").filter({ hasText: /format/ }).waitFor();
     await page.fill("#compte-courriel", adresse);
     await page.click("#formulaire-compte-creer button[type=submit]");
     await page.locator("#compte-ouvert").waitFor();
