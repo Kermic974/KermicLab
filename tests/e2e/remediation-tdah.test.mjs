@@ -357,7 +357,7 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
   try {
     await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
-    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.5");
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.6");
     await page.locator("#lab-dash-demo").click();
     await page.locator("#lab-dash-primary").click();
     const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
@@ -431,6 +431,28 @@ test("Recette : le lien de démonstration ouvre le plan sans écraser d’autres
     await page.goto(`${serveur.url}/labs/remediation-tdah/?demo=1`);
     assert.equal(await page.locator("#lab-dash-plan").isVisible(),false);
     assert.equal(await page.locator("#lab-dash-primary").innerText(),"Nouvelle tâche");
+    assert.deepEqual(erreurs,[]);
+  }finally{await contexte.close()}
+});
+
+test("Le Plan : accès direct aux quatre gestes et reprise de la tâche de démonstration",async()=>{
+  const {page,contexte,erreurs}=await ouvrir(nav,serveur.url,{viewport:{width:320,height:800}});
+  const url=`${serveur.url}/labs/remediation-tdah/?recette=1&demo=1#le-plan`;
+  try{
+    await page.goto(url);
+    assert.equal(await page.locator("#explication").isVisible(),true);
+    assert.equal(await page.locator(".plan-steps button").count(),4);
+    assert.match(await page.locator("#plan-next-copy").innerText(),/trois décisions/);
+    await page.locator("#plan-next-btn").click();
+    assert.equal(await page.locator("#action").isVisible(),true);
+    for(const id of ["brain","home","action","review"]){
+      await ouvrirOnglet(page,"explication");
+      await page.locator(`.plan-steps [data-go="${id}"]`).click();
+      assert.equal(await page.locator(`#${id}`).isVisible(),true);
+    }
+    await ouvrirOnglet(page,"explication");
+    assert.equal(await page.locator(".plan-reperes li").count(),7);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.deepEqual(erreurs,[]);
   }finally{await contexte.close()}
 });

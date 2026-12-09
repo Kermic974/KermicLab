@@ -1,12 +1,16 @@
 # À petits pas — Organisation et attention
 
-Version 2.4.5, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
+Version 2.4.6, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
 
 Application HTML autonome adaptée du plan de remédiation cognitive TDAH adulte fourni par le propriétaire. La source PDF personnelle n’est pas publiée. Aucun diagnostic, score clinique ni promesse de traitement. Les points et badges reconnaissent l’utilisation de l’outil.
 
 ## Tableau de bord et navigation
 
 L’accueil propose une action immédiate : reprendre la dernière tâche, choisir une tâche ou en créer une. Le chemin Le plan → Aujourd’hui → Agir → Bilan est visible sur téléphone et PC. L’accueil allégé affiche deux jauges : priorités terminées et mini-étapes cochées sur les priorités du jour. Les jauges sans données restent masquées. La barre conserve les cinq entrées sur une seule rangée ; les espaces secondaires sont accessibles par le menu ⋯ (« Autres espaces »). Aucun parcours n’est imposé. En pré-prod, le lien `?demo=1` ouvre un exemple prérempli : quatre tâches, trois priorités, une tâche terminée, un point de reprise et deux bilans. Ce lien utilise un stockage de démonstration distinct ; il ne charge rien en production.
+
+## Le Plan
+
+La méthode est présentée en quatre gestes, accessibles directement : déposer, choisir, agir et faire le point. Un repère personnalisé propose le prochain pas enregistré ou l’ouverture d’Aujourd’hui. Les sept repères, la progression et les informations de confidentialité restent disponibles dans la même page. Le lien `#le-plan` ouvre directement cette vue.
 
 ## Parcours
 
