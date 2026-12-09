@@ -16,6 +16,7 @@ import { MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, lireModule, sha256 } fr
 import { MARQUEUR_EQUIPE, MARQUEUR_JETON } from "./correctifs/acces-jeton-service.mjs";
 import { MARQUEUR_ABONNEMENT } from "./correctifs/identifiants-stripe.mjs";
 import { integrerPetitsPasAtelier } from "./atelier-petits-pas.mjs";
+import { integrerComptePilote } from "./compte-pilote.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, "../..");
@@ -56,7 +57,7 @@ export function construire({ hote, proprietaire, jetonService = "", equipeAccess
   if (derives.length && !accepterDepot) {
     throw new Error(`Ressources du dépôt modifiées depuis l'import (${derives.length}) : ${derives.slice(0, 5).join(", ")}… Relancer npm run build sur le bon commit, ou --accepter-depot.`);
   }
-  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(partie("colle")) + partie("recette");
+  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(integrerComptePilote(partie("colle"))) + partie("recette");
   return { module, empreinte: sha256(Buffer.from(module, "utf8")), modifies, derives, source: manifeste.source };
 }
 
