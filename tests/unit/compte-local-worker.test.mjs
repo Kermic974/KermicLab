@@ -282,7 +282,7 @@ test("Worker : CORS avec en-tête Authorization, origine inconnue refusée, base
 
   const sansTables = { ...env, DB: creerD1Comptes("schema.sql") };
   const r = await worker.fetch(new Request("https://api.test/api/compte-local/inscription", {
-    method: "POST", headers: { origin: ORIGINE, "content-type": "application/json" }, body: JSON.stringify({ identifiant: "lea.martin", motDePasse: MDP })
+    method: "POST", headers: { origin: ORIGINE, "content-type": "application/json" }, body: JSON.stringify({ identifiant: "lea.martin", motDePasse: MDP, courriel: "contact@example.test" })
   }), sansTables, {});
   assert.equal(r.status, 503);
   assert.deepEqual(await r.json(), { erreur: "synchro-indisponible" });
