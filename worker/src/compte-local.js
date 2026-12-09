@@ -94,7 +94,8 @@ async function contactRequisPourCompte(env, compteId) {
 
 async function ouvrirSession(env, compteId, { provisoire = false, verifierContact = true } = {}) {
   const incomplet = verifierContact && !provisoire && await contactRequisPourCompte(env, compteId);
-  const jeton = versBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  // Le préfixe n'est compris ni par les autres API, ni par une ancienne version du Worker après rollback.
+  const jeton = (incomplet ? "contact." : "") + versBase64Url(crypto.getRandomValues(new Uint8Array(32)));
   const expire = maintenant() + DUREE_SESSION_S;
   if (incomplet) {
     await env.DB.prepare("INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a, contact_requis) VALUES (?, ?, ?, 1)")
@@ -113,19 +114,20 @@ async function ouvrirSession(env, compteId, { provisoire = false, verifierContac
  * (`provisoireAccepte` : changer le mot de passe, se déconnecter, consulter ses données).
  */
 export async function compteDeSession(requete, env, { provisoireAccepte = false, contactIncompletAccepte = false } = {}) {
-  const jeton = (requete.headers.get("authorization") || "").match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
-  if (!jeton) return null;
+  const jeton = (requete.headers.get("authorization") || "").match(/^Bearer ((?:contact\.)?[A-Za-z0-9_-]{43})$/)?.[1];
+  const restreint = jeton?.startsWith("contact.");
+  if (!jeton || (restreint && !contactIncompletAccepte)) return null;
   const empreinte = await sha256Hex(jeton);
   const instant = maintenant();
   const ligne = env.COMPTE_CONTACT_PILOTE === true
     ? await env.DB.prepare(`SELECT s.compte_id, c.mdp_provisoire FROM sessions_locales s JOIN comptes_locaux c ON c.id = s.compte_id
       WHERE s.jeton_hash = ? AND s.expire_a > ?`).bind(empreinte, instant).first()
     : await env.DB.prepare(`SELECT s.compte_id, c.mdp_provisoire,
-      (s.contact_requis = 1 AND c.courriel_contact IS NULL) AS contact_incomplet
+      s.contact_requis AS contact_incomplet
       FROM sessions_locales s JOIN comptes_locaux c ON c.id = s.compte_id
       WHERE s.jeton_hash = ? AND s.expire_a > ?`).bind(empreinte, instant).first();
   if (!ligne || (ligne.mdp_provisoire === 1 && !provisoireAccepte)
-      || (ligne.contact_incomplet === 1 && !contactIncompletAccepte)) return null;
+      || (ligne.contact_incomplet === 1) !== !!restreint) return null;
   return { compteId: ligne.compte_id, jeton, provisoire: ligne.mdp_provisoire === 1,
     contactIncomplet: ligne.contact_incomplet === 1 };
 }
@@ -414,10 +416,22 @@ export async function gererApiCompteLocal(requete, env, { autoriser = () => true
     if (!ouverte.contactIncomplet) return erreur("courriel-deja-renseigne", 409);
     const contact = validerCourrielContact(corps.courriel);
     if (contact.erreur) return erreur(contact.erreur, 400);
-    // Le compte est résolu uniquement depuis le jeton. L'adresse existante n'est jamais écrasée.
-    await env.DB.prepare("UPDATE comptes_locaux SET courriel_contact = ? WHERE id = ? AND courriel_contact IS NULL")
-      .bind(contact.courriel, ouverte.compteId).run();
-    return vide();
+    // Le compte est résolu depuis le jeton. La transition est atomique : consommation du jeton limité et
+    // ouverture d'une session normale, sans écrasement du contact en cas de saisie depuis un autre appareil.
+    const empreinte = await sha256Hex(ouverte.jeton);
+    const jeton = versBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+    const expire = maintenant() + DUREE_SESSION_S;
+    const instant = maintenant();
+    const sessionLimitee = "SELECT 1 FROM sessions_locales WHERE jeton_hash = ? AND compte_id = ? AND contact_requis = 1 AND expire_a > ?";
+    const [, nouvelle] = await env.DB.batch([
+      env.DB.prepare(`UPDATE comptes_locaux SET courriel_contact = ? WHERE id = ? AND courriel_contact IS NULL AND EXISTS (${sessionLimitee})`)
+        .bind(contact.courriel, ouverte.compteId, empreinte, ouverte.compteId, instant),
+      env.DB.prepare(`INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a) SELECT ?, ?, ? WHERE EXISTS (${sessionLimitee})`)
+        .bind(await sha256Hex(jeton), ouverte.compteId, expire, empreinte, ouverte.compteId, instant),
+      env.DB.prepare("DELETE FROM sessions_locales WHERE jeton_hash = ?").bind(empreinte)
+    ]);
+    if (!nouvelle?.meta?.changes) return erreur("non-connecte", 401);
+    return json({ jeton, expire });
   }
   const session = ouverte;
 

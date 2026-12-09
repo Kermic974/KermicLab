@@ -982,7 +982,7 @@ async function finaliserContactConnexion(reponse) {
       abandonner.disabled = true;
       try {
         const r = await apiCompte("contact", { methode: "PUT", jeton, corps: { courriel: resultat.courriel } });
-        if (r.statut === 204 || (r.statut === 409 && r.donnees?.erreur === "courriel-deja-renseigne")) fermer(true);
+        if (r.statut === 200 && r.donnees?.jeton) fermer(r.donnees);
         else if (r.statut === 401) fermer(false);
         else erreurChamp(champ.id, t(erreurServeur(r)));
       } catch {
@@ -997,7 +997,7 @@ async function finaliserContactConnexion(reponse) {
     abandonner.addEventListener("click", annuler);
     dialogue.showModal();
   });
-  if (complet) return reponse;
+  if (complet) return { ...reponse, donnees: complet };
   void apiCompte("deconnexion", { jeton }).catch(() => {});
   return { statut: 401, donnees: { erreur: "contact-annule" } };
 }
