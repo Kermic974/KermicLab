@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RaYclkso9ZhTHPRWdv++3Jy5Gc2CacoRU8PvdI235yg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJsBBNPNSIOyccx+k5wvTSERx8JnSvRHP8gIrYHlrVM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
@@ -406,7 +406,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>À petits pas — Mon espace d’action</title>
 <style>
 #pasContextuel strong,#repriseLocale,#dechargePropositions{overflow-wrap:anywhere}
-#blocageRapide{margin-top:12px}
+#blocageRapide{margin-top:0}
 #dechargePropositions fieldset{min-width:0;margin:12px 0;border:1px solid var(--line);border-radius:10px}
 #dechargePropositions fieldset .check{display:flex}
 
@@ -440,13 +440,43 @@ label.check input{width:24px;height:24px;margin:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header nav{display:none!important}}
-.memo-competence code{overflow-wrap:anywhere;font-size:13px}.memo-competence{scroll-margin-top:20px}.notion-connexe{border-top:1px solid var(--line);padding:16px 0}.notion-connexe p{margin:10px 0}.notion-connexe a{color:var(--green);text-decoration:underline;overflow-wrap:anywhere}.notion-connexe details{margin-top:10px}summary{cursor:pointer} header nav button{overflow-wrap:normal;word-break:normal}@media(max-width:750px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}header nav button{font-size:14px;padding:10px 8px;min-height:52px}} </style><style>.pp-banner{padding:.75rem 1rem;margin:0 0 .85rem;border:1px solid #c7d9d4;background:#e6f4ef;border-radius:12px;color:#1c433c}.pp-direct{border-left:5px solid #2f7868;margin-bottom:1.15rem}.pp-direct h2{margin:.5rem 0}.pp-direct button,.pp-current+.tools button{min-height:44px}.pp-box,#pp-demo{margin-top:1rem}.pp-box select,.pp-box input{width:100%;margin-bottom:.55rem}.pp-direct [hidden],#pp-card[hidden],#pp-card [hidden],#importBtn[hidden]{display:none!important}.pp-current{font-size:1.1rem;overflow-wrap:anywhere}.pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#pp-note{display:block;width:100%;min-height:5rem;margin-top:.35rem}#pp-card .tools{margin:.35rem 0 .85rem}.pp-direct .tools{gap:.55rem}.pp-direct h2{overflow-wrap:anywhere}@media(max-width:480px){.pp-direct .tools button{flex:1 1 11rem}}</style></head><body>
-<header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="lab-version">Version 2.4.1</small><br><small id="saveStatus">Sauvegarde sur cet appareil</small><br><small id="lastSaveLine" hidden>Dernière sauvegarde : <time id="lastSaveTime"></time></small></div></div><nav aria-label="Navigation principale"><button data-tab="explication">Le plan</button><button data-tab="home" class="active" aria-current="page">Aujourd’hui</button><button data-tab="brain">1 · Vider la tête</button><button data-tab="sort">2 · Classer</button><button data-tab="action">3 · Agir</button><button data-tab="review">Bilan du soir</button><button data-tab="journey">✦ Mon parcours</button><button data-tab="mise-en-situation">S’entraîner</button></nav><button type="button" id="blocageRapide">Je suis bloqué·e</button></header>
-<noscript><style>main>section.hidden{display:block!important}header nav,header #blocageRapide{display:none}</style>
+.memo-competence code{overflow-wrap:anywhere;font-size:13px}.memo-competence{scroll-margin-top:20px}.notion-connexe{border-top:1px solid var(--line);padding:16px 0}.notion-connexe p{margin:10px 0}.notion-connexe a{color:var(--green);text-decoration:underline;overflow-wrap:anywhere}.notion-connexe details{margin-top:10px}summary{cursor:pointer} header nav button{overflow-wrap:normal;word-break:normal}@media(max-width:750px){header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}header nav button{font-size:14px;padding:10px 8px;min-height:52px}} </style><style>.pp-banner{padding:.75rem 1rem;margin:0 0 .85rem;border:1px solid #c7d9d4;background:#e6f4ef;border-radius:12px;color:#1c433c}.pp-direct{border-left:5px solid #2f7868;margin-bottom:1.15rem}.pp-direct h2{margin:.5rem 0}.pp-direct button,.pp-current+.tools button{min-height:44px}.pp-box,#pp-demo{margin-top:1rem}.pp-box select,.pp-box input{width:100%;margin-bottom:.55rem}.pp-direct [hidden],#pp-card[hidden],#pp-card [hidden],#importBtn[hidden]{display:none!important}.pp-current{font-size:1.1rem;overflow-wrap:anywhere}.pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#pp-note{display:block;width:100%;min-height:5rem;margin-top:.35rem}#pp-card .tools{margin:.35rem 0 .85rem}.pp-direct .tools{gap:.55rem}.pp-direct h2{overflow-wrap:anywhere}@media(max-width:480px){.pp-direct .tools button{flex:1 1 11rem}}</style><style>
+header .lab-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:16px 0 0;padding:0;border-bottom:1px solid var(--line);background:transparent}
+header .lab-nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-weight:600;min-height:48px;line-height:1.2;margin:0;padding:9px 3px;box-shadow:none;text-transform:none;touch-action:manipulation;white-space:nowrap;font-size:clamp(.75rem,2.7vw,1rem)}
+header .lab-nav button[aria-current="page"]{color:var(--green);border-bottom-color:var(--green);background:transparent;font-weight:800}
+header .lab-more{margin-top:5px;font-size:.9rem}.lab-more summary{display:flex;align-items:center;min-height:44px;width:max-content;color:var(--green);font-weight:650}.lab-more summary::after{content:"＋";margin-left:.5rem}.lab-more[open] summary::after{content:"−"}
+.lab-more-list{display:flex;gap:.45rem;flex-wrap:wrap;padding:.2rem 0 .6rem}.lab-more-list button{min-height:48px;min-width:44px}
+.lab-hero{padding:clamp(20px,5.5vw,46px);background:#143c33;color:#fff;border-radius:20px;box-shadow:0 12px 30px #153d3017}.lab-hero h2{color:#fff;font-size:clamp(1.7rem,5.5vw,3rem);line-height:1.12;margin:.35rem 0 1rem}.lab-hero p{color:#dbebe4;max-width:62ch}.lab-hero .lab-kicker{font-size:.77rem;letter-spacing:.11em;font-weight:800}.lab-hero .lab-next{font-size:clamp(1rem,3vw,1.3rem);font-weight:750;color:#fff}.lab-hero button{min-height:48px;margin:6px 6px 0 0;touch-action:manipulation}.lab-hero button.primary{background:#e5f4e3;color:#13372b;border-color:#e5f4e3}.lab-hero button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lab-glance{display:flex;flex-wrap:wrap;gap:.55rem;margin:14px 0 24px}.lab-glance span{background:#eff4ed;color:#173b30;border-radius:999px;padding:.3rem .8rem;font-size:.92rem;font-weight:700}
+.lab-journey-title{margin:0 0 .8rem}.lab-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lab-chapters button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;text-align:left;width:100%;margin:0;min-height:73px;padding:.8rem 9px;border-radius:12px;background:#fff;color:#183a2e;touch-action:manipulation}.lab-chapters strong,.lab-chapters small{display:block}.lab-chapters small{color:#526558;font-weight:500;line-height:1.25;margin-top:3px}.lab-num{background:#e9f4ed;color:#146149;border-radius:7px;padding:4px 5px;font-variant-numeric:tabular-nums;font-size:.75rem}
+@media(max-width:820px){.lab-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:410px){.lab-chapters{grid-template-columns:1fr}.lab-chapters button{min-height:56px}.lab-hero button{width:100%;margin-right:0}}
+@media print{.lab-more{display:none!important}}
+</style></head><body>
+<header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="lab-version">Version 2.4.2</small><br><small id="saveStatus">Sauvegarde sur cet appareil</small><br><small id="lastSaveLine" hidden>Dernière sauvegarde : <time id="lastSaveTime"></time></small></div></div><nav class="lab-nav" aria-label="Navigation principale">
+<button type="button" class="active" aria-current="page" data-tab="dashboard">Accueil</button>
+<button type="button" data-tab="explication">Le plan</button>
+<button type="button" data-tab="home">Aujourd’hui</button>
+<button type="button" data-tab="action">Agir</button>
+<button type="button" data-tab="review">Bilan</button>
+</nav><details class="lab-more" id="labMore"><summary>Autres espaces</summary><div class="lab-more-list" id="labMoreList">
+<button type="button" data-tab="brain">Vider la tête</button><button type="button" data-tab="sort">Classer</button><button type="button" data-tab="journey">Mon parcours</button><button type="button" data-tab="mise-en-situation">S’entraîner</button><button type="button" id="blocageRapide">Je suis bloqué·e</button></div></details></header>
+<noscript><style>main>section.hidden{display:block!important}header nav,header .lab-more,header #blocageRapide,#dashboard{display:none!important}</style>
 <nav aria-label="Navigation sans JavaScript"><a href="#home">Aujourd’hui</a> · <a href="#brain">Pochette</a> · <a href="#action">Agir</a> · <a href="#aideBlocage">Blocage</a> · <a href="#repriseLocale">Reprise</a> · <a href="#explication">Stratégies</a> · <a href="#journey">Mon parcours</a> · <a href="#review">Bilan</a> · <a href="#donneesLocales">Données locales</a></nav>
 <p>Active JavaScript pour accéder à tes données enregistrées et interagir avec le labo.</p></noscript>
-<main><section id="explication" class="hidden"><h2>Comprendre mon plan</h2><!-- petits-pas:reperes-catalogue --><p>Ce labo d’organisation s’adresse aux adultes. Il reprend le plan de remédiation fourni pour le TDAH adulte. Il ne réalise aucun diagnostic et ne mesure pas une amélioration clinique.</p><div class="card"><h3>Les sept repères</h3><ol><li><strong>Un cerveau externe :</strong> déposer les tâches, les classer selon l’énergie mentale, puis les découper en actions simples.</li><li><strong>Commencer petit :</strong> faire seulement la première étape, avec cinq minutes et le droit d’arrêter.</li><li><strong>Monotâche :</strong> un seul dossier, mails fermés, téléphone écarté. Noter les pensées qui arrivent.</li><li><strong>Un rythme :</strong> 25 minutes de travail, puis 5 minutes de pause. Après trois cycles, une pause plus longue.</li><li><strong>Observer le blocage :</strong> fatigue → pause ; flou → plan ; perfectionnisme → version imparfaite ; tâche trop grosse → redécoupage.</li><li><strong>Clore la journée :</strong> reconnaître les avancées et choisir une seule tâche en premier demain.</li><li><strong>Ne pas surcharger :</strong> trois priorités maximum. La régularité compte, même les jours moyens.</li></ol><button class="primary" data-go="home">Faire mon point de départ</button></div><div class="card soft"><h3>Comment fonctionne la progression ?</h3><p>Une mini-étape distincte donne 10 points, une tâche distincte 20 points, un démarrage de cinq minutes 5 points, un cycle de travail 15 points et une pause terminée 5 points. Les petites quêtes ajoutent 5 ou 10 points. Un niveau représente 100 points.</p><p>Décocher puis recocher une même action ne donne pas de nouveaux points. Les points déjà acquis restent conservés si tu rouvres ou supprimes une tâche. Les étoiles disponibles peuvent être échangées contre tes récompenses personnelles. Les badges restent dans ce labo, sans remontée dans les badges du site.</p><p>Les objectifs, points et conseils sont des ajouts de l’application, pas une évaluation médicale. Avec une énergie basse, la quête quotidienne se limite à une mini-étape.</p><h3>Confidentialité</h3><p>Profil facultatif, tâches, ressentis et bilans restent dans ce navigateur. Aucun envoi réseau. Utilise un pseudo et évite les informations sensibles, surtout sur un appareil partagé. L’export contient les informations que tu as saisies : garde-le dans un endroit privé.</p><p>Pour transférer ta progression du fichier local au site, exporte la sauvegarde dans le fichier puis importe-la ici : chaque origine possède son propre stockage.</p></div></section><section id="mise-en-situation" class="hidden"><h2>Un blocage, un petit pas</h2><p class="muted">Trois situations fictives pour pratiquer le plan, sans saisir de données personnelles.</p><div class="card"><label for="practiceCase">Choisis une situation</label><select id="practiceCase"><option value="flou">Je dois préparer un dossier, mais je ne sais pas par où commencer.</option><option value="perfection">Je réécris le début d’un message pour qu’il soit parfait.</option><option value="fatigue">Je suis fatigué·e après un cycle de travail.</option></select><p>Quelle première réponse essaierais-tu ?</p><div class="tools"><button data-practice="flou">Écrire un plan très simple</button><button data-practice="perfection">Faire un brouillon imparfait</button><button data-practice="fatigue">Prendre une pause courte</button></div><p id="practiceFeedback" aria-live="polite"></p><button data-go="action">Revenir à mon action</button></div></section>
-<section id="home"><div class="pp-banner" id="pp-banner" hidden><strong>Pré-prod KermicLab</strong> · Jeu de test fictif. Rien n’est envoyé vers la production.</div>
+<main><div class="pp-banner" id="pp-banner" hidden><strong>Pré-prod KermicLab</strong> · Jeu de test fictif. Rien n’est envoyé vers la production.</div>
+<section id="dashboard" aria-labelledby="lab-dashboard-title">
+<div class="lab-hero"><p class="lab-kicker">TON TABLEAU DE BORD</p><h2 id="lab-dashboard-title">Un petit pas, maintenant.</h2><p class="lab-next" id="lab-next">Choisis simplement ce que tu veux faire.</p><p id="lab-dash-step"></p><button id="lab-dash-primary" class="primary" type="button">Nouvelle tâche</button>
+<button type="button" id="lab-dash-demo" hidden>Essayer avec deux tâches fictives</button></div>
+<div class="lab-glance" aria-label="Ton avancée"><span id="lab-dash-open"></span><span id="lab-dash-done"></span></div>
+<h3 class="lab-journey-title">Ton chemin, à ton rythme</h3>
+<div class="lab-chapters">
+<button type="button" data-go="explication"><span class="lab-num">01</span><span><strong>Le plan</strong><small>Comprendre la méthode.</small></span><span aria-hidden="true">→</span></button>
+<button type="button" data-go="home"><span class="lab-num">02</span><span><strong>Aujourd’hui</strong><small>Choisir ce qui compte.</small></span><span aria-hidden="true">→</span></button>
+<button type="button" data-go="action"><span class="lab-num">03</span><span><strong>Agir</strong><small>Une tâche, une mini-étape.</small></span><span aria-hidden="true">→</span></button>
+<button type="button" data-go="review"><span class="lab-num">04</span><span><strong>Bilan</strong><small>Voir ce qui a avancé.</small></span><span aria-hidden="true">→</span></button>
+</div></section><section id="explication" class="hidden"><h2>Comprendre mon plan</h2><!-- petits-pas:reperes-catalogue --><p>Ce labo d’organisation s’adresse aux adultes. Il reprend le plan de remédiation fourni pour le TDAH adulte. Il ne réalise aucun diagnostic et ne mesure pas une amélioration clinique.</p><div class="card"><h3>Les sept repères</h3><ol><li><strong>Un cerveau externe :</strong> déposer les tâches, les classer selon l’énergie mentale, puis les découper en actions simples.</li><li><strong>Commencer petit :</strong> faire seulement la première étape, avec cinq minutes et le droit d’arrêter.</li><li><strong>Monotâche :</strong> un seul dossier, mails fermés, téléphone écarté. Noter les pensées qui arrivent.</li><li><strong>Un rythme :</strong> 25 minutes de travail, puis 5 minutes de pause. Après trois cycles, une pause plus longue.</li><li><strong>Observer le blocage :</strong> fatigue → pause ; flou → plan ; perfectionnisme → version imparfaite ; tâche trop grosse → redécoupage.</li><li><strong>Clore la journée :</strong> reconnaître les avancées et choisir une seule tâche en premier demain.</li><li><strong>Ne pas surcharger :</strong> trois priorités maximum. La régularité compte, même les jours moyens.</li></ol><button class="primary" data-go="home">Faire mon point de départ</button></div><div class="card soft"><h3>Comment fonctionne la progression ?</h3><p>Une mini-étape distincte donne 10 points, une tâche distincte 20 points, un démarrage de cinq minutes 5 points, un cycle de travail 15 points et une pause terminée 5 points. Les petites quêtes ajoutent 5 ou 10 points. Un niveau représente 100 points.</p><p>Décocher puis recocher une même action ne donne pas de nouveaux points. Les points déjà acquis restent conservés si tu rouvres ou supprimes une tâche. Les étoiles disponibles peuvent être échangées contre tes récompenses personnelles. Les badges restent dans ce labo, sans remontée dans les badges du site.</p><p>Les objectifs, points et conseils sont des ajouts de l’application, pas une évaluation médicale. Avec une énergie basse, la quête quotidienne se limite à une mini-étape.</p><h3>Confidentialité</h3><p>Profil facultatif, tâches, ressentis et bilans restent dans ce navigateur. Aucun envoi réseau. Utilise un pseudo et évite les informations sensibles, surtout sur un appareil partagé. L’export contient les informations que tu as saisies : garde-le dans un endroit privé.</p><p>Pour transférer ta progression du fichier local au site, exporte la sauvegarde dans le fichier puis importe-la ici : chaque origine possède son propre stockage.</p></div></section><section id="mise-en-situation" class="hidden"><h2>Un blocage, un petit pas</h2><p class="muted">Trois situations fictives pour pratiquer le plan, sans saisir de données personnelles.</p><div class="card"><label for="practiceCase">Choisis une situation</label><select id="practiceCase"><option value="flou">Je dois préparer un dossier, mais je ne sais pas par où commencer.</option><option value="perfection">Je réécris le début d’un message pour qu’il soit parfait.</option><option value="fatigue">Je suis fatigué·e après un cycle de travail.</option></select><p>Quelle première réponse essaierais-tu ?</p><div class="tools"><button data-practice="flou">Écrire un plan très simple</button><button data-practice="perfection">Faire un brouillon imparfait</button><button data-practice="fatigue">Prendre une pause courte</button></div><p id="practiceFeedback" aria-live="polite"></p><button data-go="action">Revenir à mon action</button></div></section>
+<section id="home" class="hidden">
 <div class="card pp-direct" id="pp-direct" hidden aria-labelledby="pp-direct-title">
  <div class="tag">Prochaine action</div>
  <h2 id="pp-direct-title">Commence par une tâche</h2><p id="pp-direct-step"></p><p class="muted" id="pp-count"></p>
@@ -501,7 +531,7 @@ const KEY=RECETTE ? 'petits-pas-preprod-sprint-v1' : 'petits-pas-v1', $=id=>docu
 const CONFIG={connexionActive:false};
 const registreOnglets=[];
 function enregistrerOnglet(onglet){if(registreOnglets.some(o=>o.id===onglet.id))throw Error('Onglet déjà déclaré');registreOnglets.push(onglet)}
-[['explication','explication','Le plan'],['home','application','Aujourd’hui'],['brain','organisation','Vider la tête'],['sort','organisation','Classer'],['action','action','Agir'],['review','bilan','Bilan du soir'],['journey','progression','Mon parcours'],['mise-en-situation','mise-en-situation','S’entraîner']].forEach(([id,type,titre])=>enregistrerOnglet({id,type,titre,rendu:()=>$(id),actif:true}));
+[['dashboard','accueil','Accueil'],['explication','explication','Le plan'],['home','application','Aujourd’hui'],['brain','organisation','Vider la tête'],['sort','organisation','Classer'],['action','action','Agir'],['review','bilan','Bilan du soir'],['journey','progression','Mon parcours'],['mise-en-situation','mise-en-situation','S’entraîner']].forEach(([id,type,titre])=>enregistrerOnglet({id,type,titre,rendu:()=>$(id),actif:true}));
 const stockage={local:{lire:cle=>localStorage.getItem(cle),ecrire:(cle,valeur)=>localStorage.setItem(cle,valeur)},distant:{lire:()=>null,ecrire:()=>false}};
 let toastTimeout;
 let extensionReady=false;let state={version:1,tasks:[],days:{},tomorrows:{}}, selected='',currentDay=day();
@@ -1087,7 +1117,7 @@ function signalerPratique(signal){
 }
 function pratiqueCeJour(m){return pratiquesLabo().some(p=>p.jour===day()&&m.signaux.includes(p.signal))}
 enregistrerOnglet({id:'memo',type:'memo',titre:'À retenir',rendu:()=>$('memo'),actif:true});
-const boutonMemo=document.createElement('button');boutonMemo.dataset.tab='memo';boutonMemo.textContent='À retenir';boutonMemo.onclick=()=>go('memo');document.querySelector('header nav').append(boutonMemo);
+const boutonMemo=document.createElement('button');boutonMemo.dataset.tab='memo';boutonMemo.textContent='À retenir';boutonMemo.onclick=()=>go('memo');$('labMoreList').append(boutonMemo);
 // Rendu par l'API DOM : les textes embarqués ne passent jamais par innerHTML.
 function noeud(tag,props={},...enfants){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='text')n.textContent=v;else if(k==='data')Object.assign(n.dataset,v);else if(k==='class')n.className=v;else n.setAttribute(k,v)}n.append(...enfants.filter(e=>e!==null&&e!==undefined&&e!==false));return n}
 function urlNotion(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:null}catch{return null}}
@@ -1100,7 +1130,7 @@ const panneauMemo=noeud('section',{id:'memo',class:'hidden'},
 $('home').before(panneauMemo);
 const contexteMicroSkills=noeud('section',{id:'contexteMicroSkills',class:'card soft'},noeud('h3',{text:'Micro-skills mobilisés ici'}),noeud('p',{class:'muted',text:'Un repère à revoir pour soutenir la prochaine petite action.'}),noeud('div',{id:'liensMicroSkills',class:'tools'}));
 document.querySelector('main').insertBefore(contexteMicroSkills,document.querySelector('main > section.card'));
-let ongletCourant='home';
+let ongletCourant='dashboard';
 function carteNotion(l){
  const n=referencesLabo.notions.find(n=>n.id===l.notion),r=n.retenir[l.niveau],url=urlNotion(n.url);
  return noeud('div',{class:'notion-connexe'},noeud('strong',{text:n.titre}),noeud('p',{class:'muted',text:l.raison}),
@@ -1183,7 +1213,17 @@ pratiquesLabo();render();ouvrirDepuisAdresse();save();
     if (active.some(t => t.id === value)) pick.value=value;
     $('pp-count').textContent = active.length ? active.length + ' en cours ou à faire dans la pochette' : 'Pochette vide';
     $('pp-demo').hidden = !RECETTE || state.tasks.length !== 0;
+    $('lab-dash-demo').hidden=$('pp-demo').hidden;
+    $('lab-next').textContent=displayed?.title ?? (active.length?'Choisis une tâche pour commencer.':'Un titre suffit pour commencer.');
+    $('lab-dash-step').textContent=displayed&&next(displayed)?'Prochain pas : '+next(displayed):'';
+    $('lab-dash-open').textContent=active.length+' à faire';
+    const done=state.tasks.filter(t=>t.done===day()).length;
+    $('lab-dash-done').textContent=done+' '+(done>1?'terminées':'terminée')+' aujourd’hui';
+    $('lab-dash-primary').textContent=primary.textContent;
+    $('lab-dash-primary').onclick=()=>{if(displayed)open(displayed);else{go('home');primary.click();}};
+
   }
+  $('lab-dash-demo').onclick=()=>{$('pp-demo').click();$('lab-dash-primary').focus();};
   $('pp-new').onclick = creation;
   $('pp-choose').onclick = () => { form.hidden = true; picker.hidden = false; pick.focus(); };
   $('pp-cancel-new').onclick = () => {form.hidden=true;$('pp-primary').focus();};
@@ -1286,6 +1326,17 @@ pratiquesLabo();render();ouvrirDepuisAdresse();save();
     $('export').title='Export désactivé sur le jeu de recette';
     $('saveStatus').textContent='Jeu de test sur ce navigateur';
   }
+  const primaryNav=document.querySelector('.lab-nav');
+  primaryNav.addEventListener('click',e=>{
+    if(!e.target.closest('[data-tab]'))return;
+    $('labMore').open=false;
+    window.scrollTo({top:0,behavior:'instant'});
+  });
+  document.querySelectorAll('.lab-chapters [data-go]').forEach(button=>button.addEventListener('click',()=>{
+    const heading=$(button.dataset.go)?.querySelector('h2,h3');
+    if(heading){heading.tabIndex=-1;heading.focus();}
+    window.scrollTo({top:0,behavior:'instant'});
+  }));
   render();
   box.hidden=false;
 })();

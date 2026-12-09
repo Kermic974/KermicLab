@@ -6,6 +6,14 @@ let serveur, nav;
 before(async () => { serveur = await servir(`${racine}dist`); nav = await navigateur(); });
 after(async () => { await nav?.close(); await serveur?.fermer(); });
 
+async function ouvrirOnglet(page,tab) {
+  const b=page.locator(`[data-tab="${tab}"]`);
+  if(["brain","sort","journey","mise-en-situation","memo"].includes(tab) && !(await b.isVisible())){
+    await page.locator("#labMore summary").click();
+  }
+  await b.click();
+}
+
 test("Labo adultes : parcours autonome, points uniques, récompenses, effacement et hors ligne", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url);
   page.on("dialog", d => d.accept());
@@ -17,8 +25,9 @@ test("Labo adultes : parcours autonome, points uniques, récompenses, effacement
   assert.deepEqual(meta.onglets.slice(0, 3), ["explication", "application", "mise-en-situation"]);
   assert.equal(await page.locator("#connexion").isVisible(), false);
   await contexte.setOffline(true);
+  await ouvrirOnglet(page,"home");
   await page.locator("#dailyEnergy").selectOption("1");
-  await page.locator("[data-tab=brain]").click();
+  await ouvrirOnglet(page,"brain");
   await page.locator("#title").fill("Une démarche fictive");
   await page.locator("#addForm button").click();
   await page.locator("#inbox [data-open]").click();
@@ -31,13 +40,13 @@ test("Labo adultes : parcours autonome, points uniques, récompenses, effacement
   await page.locator("[data-step]").check();
   assert.equal(await page.evaluate(() => totalXP()), points);
   await page.locator("#actionDetails [data-done]").click();
-  await page.locator("[data-tab=journey]").click();
+  await ouvrirOnglet(page,"journey");
   await page.locator("#rewardTitle").fill("Un moment lecture");
   await page.locator("#rewardCost").fill("20");
   await page.locator("#rewardForm button").click();
   await page.locator("[data-claim]").click();
   assert.equal(await page.evaluate(() => balance()), 25);
-  await page.locator("[data-tab=mise-en-situation]").click();
+  await ouvrirOnglet(page,"mise-en-situation");
   await page.locator("[data-practice=flou]").click();
   assert.match(await page.locator("#practiceFeedback").textContent(), /correspond au repère/);
   await contexte.setOffline(false);
@@ -70,8 +79,9 @@ test("Labo adultes : les suggestions ouvrent et modifient les tâches hors ligne
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { viewport: { width: 390, height: 844 } });
   await page.goto(`${serveur.url}/labs/remediation-tdah/`);
   await contexte.setOffline(true);
+  await ouvrirOnglet(page,"home");
   await page.locator("#dailyEnergy").selectOption("2");
-  await page.locator("[data-tab=brain]").click();
+  await ouvrirOnglet(page,"brain");
   await page.locator("#title").fill("Préparer le dossier");
   await page.locator("#addForm button").click();
   const sauvegarde = () => page.evaluate(() => localStorage.getItem("petits-pas-v1"));
@@ -104,6 +114,7 @@ test("Labo adultes : les suggestions ouvrent et modifient les tâches hors ligne
   assert.equal(await page.locator("#startTimer").innerText(), "Mettre en pause");
   await contexte.setOffline(false);
   await page.reload();
+  await ouvrirOnglet(page,"home");
   assert.match(await page.locator("#priorities").innerText(), /Préparer le dossier demain/);
   await page.locator("#priorities [data-priority]").click();
   assert.equal(await page.locator("#priorityCount").innerText(), "0 / 3");
@@ -117,12 +128,12 @@ test("Labo adultes : clavier, mobile et absence de débordement", async () => {
   await page.locator("[data-tab=explication]").focus();
   for (const bouton of await page.locator("header nav button").all()) {
     const taille = await bouton.boundingBox();
-    assert.ok(taille.width >= 90 && taille.height <= 100, "Navigation mobile lisible, sans mots découpés en colonnes");
+    assert.ok(taille.width >= 48 && taille.height <= 80, "Navigation mobile lisible, sans mots découpés en colonnes");
   }
   await page.keyboard.press("Enter");
   assert.equal(await page.locator("#explication").isVisible(), true);
   for (const tab of ["home", "brain", "sort", "action", "review", "journey", "mise-en-situation", "memo"]) {
-    await page.locator(`[data-tab="${tab}"]`).click();
+    await ouvrirOnglet(page,tab);
     assert.equal(await page.locator(`#${tab}`).isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Pas de débordement dans ${tab}`);
   }
@@ -137,7 +148,7 @@ test("Labo adultes : cibles tactiles et navigation responsive", async () => {
     await page.setViewportSize({ width, height: 844 });
     for (const tab of ["home", "brain", "sort", "action", "review", "journey", "explication", "mise-en-situation"]) {
       const bouton = page.locator(`[data-tab="${tab}"]`);
-      await bouton.click();
+      await ouvrirOnglet(page,tab);
       assert.equal(await bouton.getAttribute("aria-current"), "page");
       assert.equal(await page.locator(`#${tab}`).isVisible(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px : ${tab}`);
@@ -146,7 +157,7 @@ test("Labo adultes : cibles tactiles et navigation responsive", async () => {
       assert.ok(taille.height <= 80, `Libellé compact ${tab} à ${width}px`);
     }
   }
-  await page.locator("[data-tab=brain]").click();
+  await ouvrirOnglet(page,"brain");
   assert.ok((await page.locator("#title").boundingBox()).height >= 48);
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.matches(":focus-visible")), true);
@@ -159,7 +170,7 @@ test("Labo adultes : décharge validée, petit pas et reprise issus des données
   try {
     await page.goto(`${serveur.url}/labs/remediation-tdah/`);
     await contexte.setOffline(true);
-    await page.locator("[data-tab=brain]").click();
+    await ouvrirOnglet(page,"brain");
     await page.locator("#dechargeTexte").fill("Préparer le dossier\nIdée : faire un classeur\nPréparer le dossier");
     await page.getByRole("button", { name: "Préparer le tri" }).click();
     assert.equal(await page.evaluate(() => state.tasks.length), 0);
@@ -169,16 +180,19 @@ test("Labo adultes : décharge validée, petit pas et reprise issus des données
     assert.equal(await page.evaluate(() => state.tasks.length), 1);
     assert.match(await page.locator("#pochetteNotes").innerText(), /faire un classeur/);
     await page.locator("[data-tab=home]").click();
-    await page.locator("#dailyEnergy").selectOption("1");
+    await ouvrirOnglet(page,"home");
+  await page.locator("#dailyEnergy").selectOption("1");
     await page.locator("#tempsDisponible").selectOption("2");
     await page.locator("#suggestTask").click();
     assert.match(await page.locator("#pasSuggestion").innerText(), /Aucune tâche/);
-    await page.locator("#dailyEnergy").selectOption("2");
+    await ouvrirOnglet(page,"home");
+  await page.locator("#dailyEnergy").selectOption("2");
     assert.match(await page.locator("#pasSuggestion").innerText(), /dossier KermicLab.*2 min/);
     await page.locator("#ouvrirPetitPas").click();
     assert.equal(await page.locator("#clock").innerText(), "02:00");
     await page.locator("#stepText").fill("Ouvrir la pochette");
     await page.locator("#stepForm button").click();
+    if(!(await page.locator("#blocageRapide").isVisible())) await page.locator("#labMore summary").click();
     await page.locator("#blocageRapide").click();
     await page.locator("#feeling").selectOption("flou");
     assert.match(await page.locator("#advice").innerText(), /première ligne/);
@@ -186,12 +200,14 @@ test("Labo adultes : décharge validée, petit pas et reprise issus des données
     assert.match(await page.locator("#repriseTexte").innerText(), /Ouvrir la pochette/);
     await contexte.setOffline(false);
     await page.reload();
+    await ouvrirOnglet(page,"home");
     assert.match(await page.locator("#repriseTexte").innerText(), /Ouvrir la pochette/);
     await page.locator("#repriseOuvrir").click();
     assert.match(await page.locator("#focusName").innerText(), /dossier KermicLab/);
     await page.locator("[data-tab=home]").click();
     await page.locator("#repriseOublier").click();
     await page.reload();
+    await ouvrirOnglet(page,"home");
     assert.equal(await page.locator("#repriseLocale").isVisible(), false);
     assert.deepEqual(erreurs, []);
   } finally {
@@ -232,7 +248,7 @@ test("Labo adultes : les repères embarqués proviennent des notions publiques",
 test("Micro-skills : rebond contextualisé vers les mémos et les notions sans gain de maîtrise fictif", async () => {
   const { page, contexte, erreurs } = await ouvrir(nav, serveur.url);
   await page.goto(`${serveur.url}/labs/remediation-tdah/`);
-  await page.locator("[data-tab=brain]").click();
+  await ouvrirOnglet(page,"brain");
   await page.locator("#title").fill("Un exemple fictif à découper");
   await page.locator("#addForm button").click();
   await page.locator("#inbox [data-open]").click();
@@ -271,14 +287,15 @@ test("Micro-skills : décharge, priorité de l’assistant et démarrages courts
   try {
     await page.goto(`${serveur.url}/labs/remediation-tdah/`);
     const signaux = () => page.evaluate(() => (state.pratiquesMicroSkills || []).filter(p => p.jour === day()).map(p => p.signal).sort());
-    await page.locator("[data-tab=brain]").click();
+    await ouvrirOnglet(page,"brain");
     await page.locator("#dechargeTexte").fill("Préparer le dossier");
     await page.getByRole("button", { name: "Préparer le tri" }).click();
     await page.getByRole("button", { name: "Enregistrer la sélection" }).click();
     assert.ok((await signaux()).includes("depot"), "La décharge mentale externalise les tâches");
 
     await page.locator("[data-tab=home]").click();
-    await page.locator("#dailyEnergy").selectOption("2");
+    await ouvrirOnglet(page,"home");
+  await page.locator("#dailyEnergy").selectOption("2");
     await page.locator("#brain [data-plan], #localPlan").first().click();
     await page.locator("#localPlanResults .task").first().getByRole("button", { name: "Choisir cette priorité" }).click();
     assert.ok((await signaux()).includes("priorite"), "La priorité choisie dans l’assistant est une pratique");
@@ -301,7 +318,7 @@ test("Recette : créer, préparer un petit pas, faire une pause, reprendre et re
   await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
   assert.equal(await page.locator("#pp-banner").isVisible(), true);
   assert.equal(await page.locator("#importBtn").isVisible(), false);
-  await page.locator("#pp-primary").click();
+  await page.locator("#lab-dash-primary").click();
   await page.locator("#pp-new-title").fill("Préparer une démo fictive");
   await page.locator("#pp-new-form button[type=submit]").click();
   assert.equal(await page.locator("#action").isVisible(), true);
@@ -336,15 +353,16 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
   try {
     await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
-    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.1");
-    await page.locator("#pp-demo").click();
-    await page.locator("#pp-primary").click();
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.2");
+    await page.locator("#lab-dash-demo").click();
+    await page.locator("#lab-dash-primary").click();
     const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
     const duration = page.locator("#pp-duration");
     const avant = await stamp();
     await page.clock.runFor(1000);
-    await duration.fill("10");
-    await duration.press("Tab");
+    await duration.click();
+    await duration.pressSequentially("10");
+    await page.locator("#pp-note").click();
     assert.notEqual(await stamp(), avant);
     await page.locator("#startTimer").click();
     await page.clock.runFor(6000);
@@ -366,4 +384,27 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
     assert.equal(await duration.inputValue(), "");
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); }
+});
+
+test("Tableau de bord : parcours direct sur téléphone et PC",async()=>{
+  for(const width of [320,1280]){
+    const {page,contexte,erreurs}=await ouvrir(nav,serveur.url,{viewport:{width,height:800}});
+    try{
+      await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
+      assert.equal(await page.locator("#dashboard").isVisible(),true);
+      assert.deepEqual(await page.locator('.lab-nav button').allTextContents(),["Accueil","Le plan","Aujourd’hui","Agir","Bilan"]);
+      assert.equal(await page.locator(".lab-nav [aria-current=page]").innerText(),"Accueil");
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      await page.locator("#lab-dash-demo").click();
+      assert.equal(await page.locator("#lab-dash-primary").innerText(),"Reprendre");
+      await page.locator("#lab-dash-primary").click();
+      assert.equal(await page.getByRole("heading",{name:"Mon espace monotâche"}).isVisible(),true);
+      await ouvrirOnglet(page,"review");
+      assert.equal(await page.locator("#review").isVisible(),true);
+      await ouvrirOnglet(page,"dashboard");
+      await ouvrirOnglet(page,"brain");
+      assert.equal(await page.locator("#brain").isVisible(),true);
+      assert.deepEqual(erreurs,[]);
+    }finally{await contexte.close()}
+  }
 });
