@@ -11,11 +11,15 @@ export function servirPetitsPasAtelier(requete, url, ressources, securite) {
     headers.set("location", autonome + "?depuis=atelier");
     return new Response(null, { status: 302, headers });
   }
-  if (url.pathname !== autonome || url.searchParams.get("depuis") !== "atelier") return null;
+  const classique = ["/labs/remediation-tdah", "/labs/remediation-tdah/", "/labs/remediation-tdah/index.html"].includes(url.pathname);
+  if (!classique && (url.pathname !== autonome || url.searchParams.get("depuis") !== "atelier")) return null;
   headers.set("content-type", source[0]);
   if (requete.method === "HEAD") return new Response(null, { headers });
   const compresse = Uint8Array.from(atob(source[1]), (c) => c.charCodeAt(0));
   const contenu = new Response(compresse).body.pipeThrough(new DecompressionStream("gzip"));
+  // Le portail Classique intègre ce même document sur la même origine.
+  // Pas de redirection ni de transformation : le signal « prêt » et la sauvegarde restent inchangés.
+  if (classique) return new Response(contenu, { headers });
   return new HTMLRewriter().on("body", {
     element(el) {
       // Ne change pas le build HTML stocké ni l’origine de sauvegarde.

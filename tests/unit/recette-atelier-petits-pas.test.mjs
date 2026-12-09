@@ -24,3 +24,26 @@ test("la protection est maintenue avant redirection, et le fichier direct est pr
   assert.equal((await requete(direct)).headers.get("content-encoding"), "gzip");
   assert.equal((await requete(direct + "?depuis=atelier", "HEAD")).status, 200);
 });
+
+test("Classique intègre le même HTML 2.4.7 sur son chemin historique", async () => {
+  for (const chemin of ["/labs/remediation-tdah", "/labs/remediation-tdah/", "/labs/remediation-tdah/index.html"]) {
+    const res = await requete(chemin);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("location"), null);
+    assert.equal(res.headers.get("content-type"), ressources[direct][0]);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.equal(await res.text(), "<body>2.4.7</body>");
+  }
+});
+
+test("l’alias Classique préserve le contrôle Access et la réponse HEAD", async () => {
+  const classique = "/labs/remediation-tdah/";
+  assert.equal((await requete(classique, "GET", false)).status, 403);
+  assert.equal((await requete(classique, "HEAD", false)).status, 403);
+  assert.equal((await requete(classique, "POST")).status, 404);
+  assert.equal((await requete(classique + "autre.html")).status, 404);
+  const head = await requete(classique, "HEAD");
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(await head.text(), "");
+});
