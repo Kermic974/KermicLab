@@ -490,10 +490,14 @@ function sauverCompte() {
 }
 
 async function apiCompte(route, { methode = "POST", corps, jeton } = {}) {
+  const modePilote = $('meta[name="kermiclab-compte-pilote"]')?.content;
+  const accesTest = etat.config.apiUrl === "" && (modePilote === "preprod" || modePilote === "recette");
+  const donneesCompte = accesTest && route === "inscription"
+    ? { ...corps, courriel: $("#courriel-compte-technique")?.value.trim().toLowerCase() ?? "" } : corps;
   const r = await fetch(urlApi(`/api/compte-local/${route}`), {
-    method: methode, credentials: "omit", cache: "no-store",
-    headers: { ...(corps ? { "content-type": "application/json" } : {}), ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
-    body: corps ? JSON.stringify(corps) : undefined
+    method: methode, credentials: accesTest ? "same-origin" : "omit", cache: "no-store",
+    headers: { ...(donneesCompte ? { "content-type": "application/json" } : {}), ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
+    body: donneesCompte ? JSON.stringify(donneesCompte) : undefined
   });
   let donnees = null;
   try { donnees = await r.json(); } catch { /* réponse vide (204) */ }

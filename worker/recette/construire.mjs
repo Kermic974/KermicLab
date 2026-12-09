@@ -16,11 +16,12 @@ import { MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, lireModule, sha256 } fr
 import { MARQUEUR_EQUIPE, MARQUEUR_JETON } from "./correctifs/acces-jeton-service.mjs";
 import { MARQUEUR_ABONNEMENT } from "./correctifs/identifiants-stripe.mjs";
 import { integrerPetitsPasAtelier } from "./atelier-petits-pas.mjs";
+import { integrerComptePilote } from "./compte-pilote.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, "../..");
 
-export function construire({ hote, proprietaire, jetonService = "", equipeAccess = "", abonnementStripe = "", accepterDepot = false, lire = (chemin) => readFileSync(chemin) } = {}) {
+export function construire({ hote, proprietaire, jetonService = "", equipeAccess = "", abonnementStripe = "", comptePilote = "", accepterDepot = false, lire = (chemin) => readFileSync(chemin) } = {}) {
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(hote || "")) throw new Error("Hôte invalide (attendu : nom.compte.workers.dev).");
   if (!/^[^@\s"]+@[^@\s"]+\.[a-z]{2,}$/i.test(proprietaire || "")) throw new Error("PROPRIETAIRE_RECETTE manquant ou invalide.");
   const manifeste = JSON.parse(lire(join(ICI, "manifeste.json")).toString("utf8"));
@@ -56,7 +57,7 @@ export function construire({ hote, proprietaire, jetonService = "", equipeAccess
   if (derives.length && !accepterDepot) {
     throw new Error(`Ressources du dépôt modifiées depuis l'import (${derives.length}) : ${derives.slice(0, 5).join(", ")}… Relancer npm run build sur le bon commit, ou --accepter-depot.`);
   }
-  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(partie("colle")) + partie("recette");
+  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(integrerComptePilote(partie("colle"), comptePilote)) + partie("recette");
   return { module, empreinte: sha256(Buffer.from(module, "utf8")), modifies, derives, source: manifeste.source };
 }
 
@@ -77,7 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const option = (nom) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : undefined; };
   const sortie = option("--sortie");
   if (!sortie) throw new Error("Usage : PROPRIETAIRE_RECETTE=… node worker/recette/construire.mjs --hote <hôte> --sortie <fichier> [--accepter-depot] [--verifier <module>]");
-  const r = construire({ hote: option("--hote"), proprietaire: process.env.PROPRIETAIRE_RECETTE, jetonService: process.env.JETON_SERVICE_RECETTE || "", equipeAccess: process.env.EQUIPE_ACCESS || "", abonnementStripe: process.env.STRIPE_ABONNEMENT_FAMILLE || "", accepterDepot: args.includes("--accepter-depot") });
+  const r = construire({ hote: option("--hote"), comptePilote: process.env.COMPTE_PILOTE || "", proprietaire: process.env.PROPRIETAIRE_RECETTE, jetonService: process.env.JETON_SERVICE_RECETTE || "", equipeAccess: process.env.EQUIPE_ACCESS || "", abonnementStripe: process.env.STRIPE_ABONNEMENT_FAMILLE || "", accepterDepot: args.includes("--accepter-depot") });
   writeFileSync(sortie, r.module);
   const bilan = { sortie, empreinte: r.empreinte, versionImportee: r.source.version, modifiesDepuisImport: r.modifies, ressourcesDuDepotModifiees: r.derives.length };
   const reference = option("--verifier");
