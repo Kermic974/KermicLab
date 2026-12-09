@@ -77,6 +77,7 @@ test("compte local au rôle Professeur : menu Contributions, proposition envoyé
   await page.fill("#compte-mdp", "Grand-Hibou-77");
   await page.fill("#compte-mdp2", "Grand-Hibou-77");
   await page.check("#liaison-creer-d1");
+  await page.fill("#compte-courriel", "contact@example.test");
   await page.click("#formulaire-compte-creer button[type=submit]");
   await page.locator("#compte-ouvert").waitFor();
   await page.locator("#nav-famille").waitFor();
@@ -157,6 +158,7 @@ test("compte synchronisé par clé, sans « Lier mon compte » : ses rôles ouvr
   await page.locator("#compte-ouvert").waitFor();
   await page.fill("#synchro-mdp", "Grand-Hibou-77");
   await page.check("#synchro-compris");
+  await page.fill("#synchro-courriel", "contact@example.test");
   await page.click("#formulaire-synchro-activer button[type=submit]");
   await page.locator("#synchro-actions").waitFor();
   const id = env.DB.sqlite.prepare("SELECT id FROM comptes_locaux ORDER BY rowid DESC").get().id;

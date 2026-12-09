@@ -16,7 +16,8 @@ export const NOTE_DONNEES_SYNCHRONISEES = "Les données synchronisées sont chif
  * @returns {Promise<object | null>}
  */
 export async function donneesCompteLocal(env, id) {
-  const compte = await une(env, "SELECT id, cree_le, mdp_provisoire FROM comptes_locaux WHERE id = ?", id)
+  const compte = await une(env, "SELECT id, cree_le, mdp_provisoire, courriel_contact FROM comptes_locaux WHERE id = ?", id)
+    ?? await une(env, "SELECT id, cree_le, mdp_provisoire FROM comptes_locaux WHERE id = ?", id)
     ?? await une(env, "SELECT id, cree_le FROM comptes_locaux WHERE id = ?", id);
   if (!compte) return null;
   const profil = await profilDuCompte(env, "compte-local", id);
@@ -25,7 +26,8 @@ export async function donneesCompteLocal(env, id) {
     type: "compte-local",
     id,
     exporteLe: new Date().toISOString(),
-    compte: { id: compte.id, cree_le: compte.cree_le, mot_de_passe_provisoire: compte.mdp_provisoire === 1, sessions_actives: sessions?.n ?? 0 },
+    compte: { id: compte.id, cree_le: compte.cree_le, mot_de_passe_provisoire: compte.mdp_provisoire === 1,
+      ...(compte.courriel_contact ? { courriel_contact: compte.courriel_contact, courriel_verifie: false } : {}), sessions_actives: sessions?.n ?? 0 },
     note: NOTE_DONNEES_SYNCHRONISEES,
     // Espace famille (ADR 0029) : liens, bilans, cahiers assignés et consommations du compte.
     famille: {

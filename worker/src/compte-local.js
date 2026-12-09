@@ -1,3 +1,4 @@
+import { validerCourrielContact } from "../../web/courriel-contact.js";
 import { lireJsonWeb } from "./web-research-transport.js";
 import { AGENTS_RECHERCHE_WEB } from "./configuration.js";
 import { lireConsentementWeb, lireProfilWeb, enregistrerProfilWeb, proposerSourceWeb, retirerSourceWeb } from "./web-research-profils.js";
@@ -77,13 +78,33 @@ async function lireCorps(requete) {
   }
 }
 
-async function ouvrirSession(env, compteId, { provisoire = false } = {}) {
+async function contactRequisPourCompte(env, compteId) {
+  if (env.COMPTE_CONTACT_PILOTE === true) return false;
+  const compte = await env.DB.prepare("SELECT courriel_contact FROM comptes_locaux WHERE id = ?").bind(compteId).first();
+  if (compte?.courriel_contact) return false;
+  try {
+    const enfant = await env.DB.prepare("SELECT 1 FROM familles_liens WHERE enfant_id = ? AND origine = 'creation'").bind(compteId).first();
+    return !enfant;
+  } catch (e) {
+    // Une base historique sans module famille ne porte aucun compte enfant géré.
+    if (!String(e?.message).includes("no such table: familles_liens")) throw e;
+    return true;
+  }
+}
+
+async function ouvrirSession(env, compteId, { provisoire = false, verifierContact = true } = {}) {
+  const incomplet = verifierContact && !provisoire && await contactRequisPourCompte(env, compteId);
   const jeton = versBase64Url(crypto.getRandomValues(new Uint8Array(32)));
   const expire = maintenant() + DUREE_SESSION_S;
-  await env.DB.prepare("INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a) VALUES (?, ?, ?)")
-    .bind(await sha256Hex(jeton), compteId, expire).run();
+  if (incomplet) {
+    await env.DB.prepare("INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a, contact_requis) VALUES (?, ?, ?, 1)")
+      .bind(await sha256Hex(jeton), compteId, expire).run();
+  } else {
+    await env.DB.prepare("INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a) VALUES (?, ?, ?)")
+      .bind(await sha256Hex(jeton), compteId, expire).run();
+  }
   // `provisoire` : mot de passe donné par le back-office, à remplacer (route `mot-de-passe`) avant tout autre usage.
-  return json(provisoire ? { jeton, expire, provisoire: true } : { jeton, expire });
+  return json({ jeton, expire, ...(provisoire ? { provisoire: true } : {}), ...(incomplet ? { courrielRequis: true } : {}) });
 }
 
 /**
@@ -91,13 +112,22 @@ async function ouvrirSession(env, compteId, { provisoire = false } = {}) {
  * back-office) n'a pas de session utilisable tant qu'il ne l'a pas remplacé, sauf pour les routes qui le permettent
  * (`provisoireAccepte` : changer le mot de passe, se déconnecter, consulter ses données).
  */
-export async function compteDeSession(requete, env, { provisoireAccepte = false } = {}) {
+export async function compteDeSession(requete, env, { provisoireAccepte = false, contactIncompletAccepte = false } = {}) {
   const jeton = (requete.headers.get("authorization") || "").match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
   if (!jeton) return null;
-  const ligne = await env.DB.prepare(`SELECT s.compte_id, c.mdp_provisoire FROM sessions_locales s JOIN comptes_locaux c ON c.id = s.compte_id
-    WHERE s.jeton_hash = ? AND s.expire_a > ?`).bind(await sha256Hex(jeton), maintenant()).first();
-  if (!ligne || (ligne.mdp_provisoire === 1 && !provisoireAccepte)) return null;
-  return { compteId: ligne.compte_id, jeton, provisoire: ligne.mdp_provisoire === 1 };
+  const empreinte = await sha256Hex(jeton);
+  const instant = maintenant();
+  const ligne = env.COMPTE_CONTACT_PILOTE === true
+    ? await env.DB.prepare(`SELECT s.compte_id, c.mdp_provisoire FROM sessions_locales s JOIN comptes_locaux c ON c.id = s.compte_id
+      WHERE s.jeton_hash = ? AND s.expire_a > ?`).bind(empreinte, instant).first()
+    : await env.DB.prepare(`SELECT s.compte_id, c.mdp_provisoire,
+      (s.contact_requis = 1 AND c.courriel_contact IS NULL) AS contact_incomplet
+      FROM sessions_locales s JOIN comptes_locaux c ON c.id = s.compte_id
+      WHERE s.jeton_hash = ? AND s.expire_a > ?`).bind(empreinte, instant).first();
+  if (!ligne || (ligne.mdp_provisoire === 1 && !provisoireAccepte)
+      || (ligne.contact_incomplet === 1 && !contactIncompletAccepte)) return null;
+  return { compteId: ligne.compte_id, jeton, provisoire: ligne.mdp_provisoire === 1,
+    contactIncomplet: ligne.contact_incomplet === 1 };
 }
 
 /** Vérifie identifiant et mot de passe ; compte les échecs et bloque temporairement après trop d'essais. */
@@ -125,7 +155,7 @@ async function authentifier(env, identifiant, motDePasse) {
  * par son parent (ADR 0029).
  * @returns {Promise<{ ok: true, id: string } | { ok: false, code: string, statut: number }>}
  */
-export async function inscrireCompte(env, identifiant, motDePasse) {
+export async function inscrireCompte(env, identifiant, motDePasse, { courriel = null } = {}) {
   const m = validerMotDePasse(motDePasse, { identifiant });
   if (!m.ok) return { ok: false, code: `mot-de-passe-${m.erreur}`, statut: 400 };
   const empreinte = await empreinteIdentifiant(env, identifiant);
@@ -134,8 +164,15 @@ export async function inscrireCompte(env, identifiant, motDePasse) {
   }
   const sel = crypto.getRandomValues(new Uint8Array(16));
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES (?, ?, ?, ?, ?)")
-    .bind(id, empreinte, versBase64(sel), await hacherMotDePasse(env, motDePasse, sel), ITERATIONS_SERVEUR).run();
+  const valeurs = [id, empreinte, versBase64(sel), await hacherMotDePasse(env, motDePasse, sel), ITERATIONS_SERVEUR];
+  // Le flux parent-enfant utilise toujours la création sans contact ; pas de changement pour ce flux.
+  if (courriel === null) {
+    await env.DB.prepare("INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES (?, ?, ?, ?, ?)")
+      .bind(...valeurs).run();
+  } else {
+    await env.DB.prepare("INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations, courriel_contact) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(...valeurs, courriel).run();
+  }
   return { ok: true, id };
 }
 
@@ -249,7 +286,7 @@ async function changerMotDePasse(env, session, corps) {
   if (!v.ok) return erreur(`mot-de-passe-${v.erreur}`, 400);
   if (corps.nouveau.normalize("NFC") === String(corps.motDePasse).normalize("NFC")) return erreur("mot-de-passe-identique", 400);
   await remplacerMotDePasse(env, session.compteId, corps.nouveau);
-  return ouvrirSession(env, session.compteId);
+  return ouvrirSession(env, session.compteId, { verifierContact: session.provisoire });
 }
 
 /**
@@ -346,14 +383,20 @@ export async function gererApiCompteLocal(requete, env, { autoriser = () => true
       const a = await authentifier(env, v.identifiant, v.motDePasse);
       return a.ok ? ouvrirSession(env, a.compteId, { provisoire: a.provisoire }) : erreur(a.code, a.statut);
     }
-    const inscrit = await inscrireCompte(env, v.identifiant, v.motDePasse);
+    const contact = validerCourrielContact(corps.courriel);
+    if (contact.erreur) return erreur(contact.erreur, 400);
+    const inscrit = await inscrireCompte(env, v.identifiant, v.motDePasse,
+      { courriel: env.COMPTE_CONTACT_PILOTE === true ? null : contact.courriel });
     if (!inscrit.ok) return erreur(inscrit.code, inscrit.statut);
-    const r = await ouvrirSession(env, inscrit.id);
+    const r = await ouvrirSession(env, inscrit.id, { verifierContact: false });
     return new Response(r.body, { status: 201, headers: r.headers });
   }
 
   // Routes suivantes : session porteuse obligatoire (limite l'usage du stockage aux comptes inscrits).
-  const ouverte = await compteDeSession(requete, env, { provisoireAccepte: true });
+  const ouverte = await compteDeSession(requete, env, {
+    provisoireAccepte: true,
+    contactIncompletAccepte: route === "contact" || route === "deconnexion"
+  });
   if (!ouverte) return erreur("non-connecte", 401);
 
   if (route === "deconnexion") {
@@ -367,6 +410,15 @@ export async function gererApiCompteLocal(requete, env, { autoriser = () => true
   if (route === "mot-de-passe") return changerMotDePasse(env, ouverte, corps);
   // Mot de passe provisoire (back-office) : rien d'autre tant qu'il n'est pas remplacé.
   if (ouverte.provisoire) return erreur("mot-de-passe-provisoire", 403);
+  if (route === "contact" && methode === "PUT") {
+    if (!ouverte.contactIncomplet) return erreur("courriel-deja-renseigne", 409);
+    const contact = validerCourrielContact(corps.courriel);
+    if (contact.erreur) return erreur(contact.erreur, 400);
+    // Le compte est résolu uniquement depuis le jeton. L'adresse existante n'est jamais écrasée.
+    await env.DB.prepare("UPDATE comptes_locaux SET courriel_contact = ? WHERE id = ? AND courriel_contact IS NULL")
+      .bind(contact.courriel, ouverte.compteId).run();
+    return vide();
+  }
   const session = ouverte;
 
   if (route === "appairage" && methode === "PUT") return deposerAppairage(env, session, corps);

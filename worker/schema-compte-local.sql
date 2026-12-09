@@ -1,6 +1,6 @@
 -- Compte local et synchronisation pseudonymisée (ADR 0024). À appliquer sur la base D1 `kermiclab-kpi` :
 --   cd worker && npx wrangler d1 execute kermiclab-kpi --remote --file=schema-compte-local.sql
--- Aucune IP, aucun email, aucun identifiant en clair, aucun horodatage précis.
+-- Aucune IP, aucun identifiant en clair, aucun horodatage précis. Le nouveau compte en ligne a un contact non vérifié.
 
 -- Identifiants de connexion : empreinte HMAC de l'identifiant (secret COMPTES_LOCAUX_SECRET) et mot de passe haché
 -- (PBKDF2-SHA256 salé, après un HMAC du même secret). Date de création au jour près.
@@ -14,14 +14,16 @@ CREATE TABLE IF NOT EXISTS comptes_locaux (
   bloque_jusqua     INTEGER NOT NULL DEFAULT 0,
   cree_le           TEXT NOT NULL DEFAULT (date('now')),
   -- Mot de passe provisoire donné par le back-office (migration 0008) : à changer avant tout autre usage du compte.
-  mdp_provisoire    INTEGER NOT NULL DEFAULT 0
+  mdp_provisoire    INTEGER NOT NULL DEFAULT 0,
+  courriel_contact  TEXT
 );
 
 -- Sessions de synchronisation (jeton porteur, 12 h). Seule l'empreinte SHA-256 du jeton est gardée.
 CREATE TABLE IF NOT EXISTS sessions_locales (
   jeton_hash  TEXT PRIMARY KEY,
   compte_id   TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
-  expire_a    INTEGER NOT NULL
+  expire_a    INTEGER NOT NULL,
+  contact_requis INTEGER NOT NULL DEFAULT 0 CHECK (contact_requis IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_locales_compte ON sessions_locales (compte_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_locales_expiration ON sessions_locales (expire_a);
