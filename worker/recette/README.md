@@ -154,3 +154,7 @@ Les correctifs de recette sont réappliqués après chaque import, tant que la p
 
 - Les deux fragments minifiés sont générés hors du dépôt. Le commit de base (`dae56c17`, branche `feat/web-knowledge-v2-v3`) ne contient ni le code de recette ni le script d'assemblage. Le fragment d'application contient aussi du code serveur propre à la préproduction : le lot 3 y modifie l'index des notions de recette. Reconstruire ce fragment depuis `worker/src` perdrait ces ajouts. Il faudra d'abord les reporter dans le dépôt.
 - Les données fictives (comptes, classes, cohortes, historique Démo amorcé) vivent dans la D1 de recette. Les scripts SQL rejouables qui les créeraient restent à écrire.
+
+### Comptes techniques de test
+
+Le module est désactivé par défaut. Pour le build d’un environnement de test protégé, définir COMPTE_PILOTE à « preprod » ou « recette » et utiliser son propre --hote. Le module n’accepte que l’hôte exact du build, après le contrôle Cloudflare Access. Ne pas configurer ce mode en production.
