@@ -357,7 +357,7 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
   try {
     await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
-    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.4");
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.5");
     await page.locator("#lab-dash-demo").click();
     await page.locator("#lab-dash-primary").click();
     const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
@@ -418,6 +418,9 @@ test("Recette : le lien de démonstration ouvre le plan sans écraser d’autres
   try{
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1&demo=1`);
     assert.equal(await page.locator("#lab-dash-plan-list button").count(),3);
+    assert.equal(await page.locator("#lab-priority-ratio").innerText(),"1 / 3");
+    assert.equal(await page.locator("#lab-step-ratio").innerText(),"3 / 7");
+    assert.equal(await page.locator("#lab-step-progress").getAttribute("max"),"7");
     assert.equal(await page.locator("#lab-dash-primary").innerText(),"Reprendre");
     await page.reload();
     assert.equal(await page.locator("#lab-dash-plan-list button").count(),3);
