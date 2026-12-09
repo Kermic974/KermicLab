@@ -15,6 +15,7 @@ import { gzipSync } from "node:zlib";
 import { MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, lireModule, sha256 } from "./importer.mjs";
 import { MARQUEUR_EQUIPE, MARQUEUR_JETON } from "./correctifs/acces-jeton-service.mjs";
 import { MARQUEUR_ABONNEMENT } from "./correctifs/identifiants-stripe.mjs";
+import { integrerPetitsPasAtelier } from "./atelier-petits-pas.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, "../..");
@@ -39,7 +40,10 @@ export function construire({ hote, proprietaire, jetonService = "", equipeAccess
   };
   const entrees = manifeste.ressources.map((r) => {
     let contenu;
-    if (r.depot) {
+    if (r.chemin === "/maquette-parcours/contenu-remediation-tdah.html") {
+      // Même artefact autonome que le candidat de pré-prod ; jamais l’ancien instantané de la maquette.
+      contenu = lire(join(RACINE, "dist/labs/remediation-tdah/index.html"));
+    } else if (r.depot) {
       contenu = lire(join(RACINE, r.depot));
       if (sha256(contenu) !== r.sha256) derives.push(r.depot);
     } else {
@@ -52,7 +56,7 @@ export function construire({ hote, proprietaire, jetonService = "", equipeAccess
   if (derives.length && !accepterDepot) {
     throw new Error(`Ressources du dépôt modifiées depuis l'import (${derives.length}) : ${derives.slice(0, 5).join(", ")}… Relancer npm run build sur le bon commit, ou --accepter-depot.`);
   }
-  const module = partie("application") + entrees.join(",") + partie("colle") + partie("recette");
+  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(partie("colle")) + partie("recette");
   return { module, empreinte: sha256(Buffer.from(module, "utf8")), modifies, derives, source: manifeste.source };
 }
 
