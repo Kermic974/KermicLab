@@ -353,7 +353,7 @@ test("Recette : version visible, durée par tâche et heure de sauvegarde persis
   try {
     await page.clock.install({ time:new Date("2026-12-09T10:00:00Z") });
     await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
-    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.2");
+    assert.equal(await page.locator("#lab-version").innerText(), "Version 2.4.3");
     await page.locator("#lab-dash-demo").click();
     await page.locator("#lab-dash-primary").click();
     const stamp = () => page.locator("#lastSaveTime").getAttribute("datetime");
@@ -407,4 +407,23 @@ test("Tableau de bord : parcours direct sur téléphone et PC",async()=>{
       assert.deepEqual(erreurs,[]);
     }finally{await contexte.close()}
   }
+});
+
+test("Recette : le lien de démonstration ouvre le plan sans écraser d’autres données",async()=>{
+  const {page,contexte,erreurs}=await ouvrir(nav,serveur.url);
+  try{
+    await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1&demo=1`);
+    assert.equal(await page.locator("#lab-dash-plan-list button").count(),3);
+    assert.equal(await page.locator("#lab-dash-primary").innerText(),"Reprendre");
+    await page.reload();
+    assert.equal(await page.locator("#lab-dash-plan-list button").count(),3);
+    await page.locator("#lab-dash-primary").click();
+    assert.equal(await page.locator("#pp-step-count").innerText(),"1 / 3 mini-étapes cochées");
+    await ouvrirOnglet(page,"review");
+    assert.match(await page.locator("#win").inputValue(),/rassemblé les documents/);
+    await page.goto(`${serveur.url}/labs/remediation-tdah/?demo=1`);
+    assert.equal(await page.locator("#lab-dash-plan").isVisible(),false);
+    assert.equal(await page.locator("#lab-dash-primary").innerText(),"Nouvelle tâche");
+    assert.deepEqual(erreurs,[]);
+  }finally{await contexte.close()}
 });

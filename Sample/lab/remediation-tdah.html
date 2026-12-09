@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJsBBNPNSIOyccx+k5wvTSERx8JnSvRHP8gIrYHlrVM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OeFKMxKrnEpP3/zxsUHLpafqd7pHRsHjRk7BwkeLwME='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Un labo pour adultes : organiser ses tâches, avancer par mini-étapes, adapter ses efforts à son énergie et suivre sa progression localement."><script type="application/json" id="kermiclab-meta">{
   "id": "remediation-tdah",
   "titre": "À petits pas — Organisation et attention",
   "sujet": "organisation/remediation-tdah-adulte",
@@ -448,12 +448,12 @@ header .lab-more{margin-top:5px;font-size:.9rem}.lab-more summary{display:flex;a
 .lab-more-list{display:flex;gap:.45rem;flex-wrap:wrap;padding:.2rem 0 .6rem}.lab-more-list button{min-height:48px;min-width:44px}
 .lab-hero{padding:clamp(20px,5.5vw,46px);background:#143c33;color:#fff;border-radius:20px;box-shadow:0 12px 30px #153d3017}.lab-hero h2{color:#fff;font-size:clamp(1.7rem,5.5vw,3rem);line-height:1.12;margin:.35rem 0 1rem}.lab-hero p{color:#dbebe4;max-width:62ch}.lab-hero .lab-kicker{font-size:.77rem;letter-spacing:.11em;font-weight:800}.lab-hero .lab-next{font-size:clamp(1rem,3vw,1.3rem);font-weight:750;color:#fff}.lab-hero button{min-height:48px;margin:6px 6px 0 0;touch-action:manipulation}.lab-hero button.primary{background:#e5f4e3;color:#13372b;border-color:#e5f4e3}.lab-hero button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .lab-glance{display:flex;flex-wrap:wrap;gap:.55rem;margin:14px 0 24px}.lab-glance span{background:#eff4ed;color:#173b30;border-radius:999px;padding:.3rem .8rem;font-size:.92rem;font-weight:700}
-.lab-journey-title{margin:0 0 .8rem}.lab-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lab-chapters button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;text-align:left;width:100%;margin:0;min-height:73px;padding:.8rem 9px;border-radius:12px;background:#fff;color:#183a2e;touch-action:manipulation}.lab-chapters strong,.lab-chapters small{display:block}.lab-chapters small{color:#526558;font-weight:500;line-height:1.25;margin-top:3px}.lab-num{background:#e9f4ed;color:#146149;border-radius:7px;padding:4px 5px;font-variant-numeric:tabular-nums;font-size:.75rem}
+.lab-plan{margin:0 0 24px;padding:14px 18px}.lab-plan h3{margin:0 0 6px}.lab-plan button{display:grid;grid-template-columns:1fr auto;gap:.45rem;align-items:center;text-align:left;width:100%;min-height:48px;margin:4px 0;padding:.45rem .65rem;border-radius:8px;touch-action:manipulation}.lab-plan small{font-weight:550;color:#486256;text-align:right}.lab-journey-title{margin:0 0 .8rem}.lab-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lab-chapters button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;text-align:left;width:100%;margin:0;min-height:73px;padding:.8rem 9px;border-radius:12px;background:#fff;color:#183a2e;touch-action:manipulation}.lab-chapters strong,.lab-chapters small{display:block}.lab-chapters small{color:#526558;font-weight:500;line-height:1.25;margin-top:3px}.lab-num{background:#e9f4ed;color:#146149;border-radius:7px;padding:4px 5px;font-variant-numeric:tabular-nums;font-size:.75rem}
 @media(max-width:820px){.lab-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:410px){.lab-chapters{grid-template-columns:1fr}.lab-chapters button{min-height:56px}.lab-hero button{width:100%;margin-right:0}}
 @media print{.lab-more{display:none!important}}
 </style></head><body>
-<header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="lab-version">Version 2.4.2</small><br><small id="saveStatus">Sauvegarde sur cet appareil</small><br><small id="lastSaveLine" hidden>Dernière sauvegarde : <time id="lastSaveTime"></time></small></div></div><nav class="lab-nav" aria-label="Navigation principale">
+<header><div class="top"><div><div class="tag">Remédiation cognitive · TDAH adulte</div><h1>À petits pas<span style="color:#9ab29a">.</span></h1></div><div><div id="today"></div><small id="lab-version">Version 2.4.3</small><br><small id="saveStatus">Sauvegarde sur cet appareil</small><br><small id="lastSaveLine" hidden>Dernière sauvegarde : <time id="lastSaveTime"></time></small></div></div><nav class="lab-nav" aria-label="Navigation principale">
 <button type="button" class="active" aria-current="page" data-tab="dashboard">Accueil</button>
 <button type="button" data-tab="explication">Le plan</button>
 <button type="button" data-tab="home">Aujourd’hui</button>
@@ -469,6 +469,8 @@ header .lab-more{margin-top:5px;font-size:.9rem}.lab-more summary{display:flex;a
 <div class="lab-hero"><p class="lab-kicker">TON TABLEAU DE BORD</p><h2 id="lab-dashboard-title">Un petit pas, maintenant.</h2><p class="lab-next" id="lab-next">Choisis simplement ce que tu veux faire.</p><p id="lab-dash-step"></p><button id="lab-dash-primary" class="primary" type="button">Nouvelle tâche</button>
 <button type="button" id="lab-dash-demo" hidden>Essayer avec deux tâches fictives</button></div>
 <div class="lab-glance" aria-label="Ton avancée"><span id="lab-dash-open"></span><span id="lab-dash-done"></span></div>
+<section class="lab-plan card" id="lab-dash-plan" hidden aria-labelledby="lab-dash-plan-title">
+<h3 id="lab-dash-plan-title">Mon plan du jour</h3><div id="lab-dash-plan-list"></div></section>
 <h3 class="lab-journey-title">Ton chemin, à ton rythme</h3>
 <div class="lab-chapters">
 <button type="button" data-go="explication"><span class="lab-num">01</span><span><strong>Le plan</strong><small>Comprendre la méthode.</small></span><span aria-hidden="true">→</span></button>
@@ -527,7 +529,8 @@ header .lab-more{margin-top:5px;font-size:.9rem}.lab-more summary{display:flex;a
 <script>
 'use strict';
 const RECETTE = /[.]kermiclab[.]pages[.]dev$/.test(location.hostname) || (['localhost','127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('recette')==='1');
-const KEY=RECETTE ? 'petits-pas-preprod-sprint-v1' : 'petits-pas-v1', $=id=>document.getElementById(id), day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEMO=RECETTE && new URLSearchParams(location.search).get('demo')==='1';
+const KEY=DEMO ? 'petits-pas-preprod-demo-v1' : RECETTE ? 'petits-pas-preprod-sprint-v1' : 'petits-pas-v1', $=id=>document.getElementById(id), day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CONFIG={connexionActive:false};
 const registreOnglets=[];
 function enregistrerOnglet(onglet){if(registreOnglets.some(o=>o.id===onglet.id))throw Error('Onglet déjà déclaré');registreOnglets.push(onglet)}
@@ -1195,6 +1198,33 @@ pratiquesLabo();render();ouvrirDepuisAdresse();save();
   const creation = () => {
     picker.hidden = true; form.hidden = false; $('pp-new-title').focus();
   };
+  function textContentStatus(t,node){
+    node.textContent=t.done?'Terminée':state.reprise?.tache===t.id?'À reprendre':'À faire';
+  }
+  function seedDay() {
+    if(!DEMO||state.tasks.length||state.ppDemoSeeded)return;
+    const j=day(), dateHier=new Date();dateHier.setDate(dateHier.getDate()-1);
+    const h=[dateHier.getFullYear(),dateHier.getMonth()+1,dateHier.getDate()].map((v,i)=>i?String(v).padStart(2,'0'):String(v)).join('-');
+    const creer=(title,domain,energy,steps,{priority=false,done=false,seconds=0}={})=>{
+      const t=creerTache(title,domain,energy);
+      t.steps=steps.map(([text,fait])=>({id:uid(),text,done:fait?j:null}));
+      t.priorities=priority?[j]:[];t.done=done?j:null;
+      if(seconds)t.ppSeconds=seconds;
+      return t;
+    };
+    const plan=creer('Préparer le dossier du projet', 'Pro',2,[['Rassembler les documents',true],['Noter les trois décisions à prendre',false],['Préparer une synthèse',false]],{priority:true,seconds:720});
+    const reunion=creer('Préparer la réunion de demain','Pro',1,[['Écrire le sujet',false],['Lister deux points à discuter',false]],{priority:true});
+    const bureau=creer('Ranger le bureau','Maison',1,[['Trier les papiers',true],['Libérer le plan de travail',true]],{priority:true,done:true,seconds:480});
+    const idee=creer('Noter une idée pour le prochain atelier','Autre',1,[['Écrire l’idée en une phrase',false]]);
+    bureau.ppNote='Le bureau est prêt pour reprendre le dossier demain.';
+    state.tasks.push(plan,reunion,bureau,idee);
+    state.reprise={tache:plan.id,etape:plan.steps[1].id};
+    state.ppLastTask=plan.id;state.ppDemoSeeded=true;
+    Object.assign(daily(j),{win:'J’ai rassemblé les documents du projet et libéré mon espace de travail.',note:'La prochaine étape est de noter les trois décisions à prendre.'});
+    Object.assign(daily(h),{win:'J’ai choisi une seule priorité pour démarrer.',note:'Les idées secondaires restent dans la pochette.'});
+    state.tomorrows[tomorrowDate()]=reunion.id;
+    save();
+  }
   function renderDirect() {
     const active = state.tasks.filter(t => !t.done);
     const resumed = active.find(t => t.id === state.reprise?.tache);
@@ -1218,7 +1248,14 @@ pratiquesLabo();render();ouvrirDepuisAdresse();save();
     $('lab-dash-step').textContent=displayed&&next(displayed)?'Prochain pas : '+next(displayed):'';
     $('lab-dash-open').textContent=active.length+' à faire';
     const done=state.tasks.filter(t=>t.done===day()).length;
-    $('lab-dash-done').textContent=done+' '+(done>1?'terminées':'terminée')+' aujourd’hui';
+    $('lab-dash-done').textContent=done?(done+' '+(done>1?'terminées':'terminée')+' aujourd’hui'):'Rien de terminé aujourd’hui';
+    const todayTasks=state.tasks.filter(t=>t.priorities.includes(day()));
+    $('lab-dash-plan').hidden=!todayTasks.length;
+    $('lab-dash-plan-list').replaceChildren(...todayTasks.map(t=>{
+      const b=document.createElement('button'), title=document.createElement('span'), status=document.createElement('small');
+      b.type='button';title.textContent=t.title;textContentStatus(t,status);
+      b.append(title,status);b.onclick=()=>open(t);return b;
+    }));
     $('lab-dash-primary').textContent=primary.textContent;
     $('lab-dash-primary').onclick=()=>{if(displayed)open(displayed);else{go('home');primary.click();}};
 
@@ -1337,6 +1374,7 @@ pratiquesLabo();render();ouvrirDepuisAdresse();save();
     if(heading){heading.tabIndex=-1;heading.focus();}
     window.scrollTo({top:0,behavior:'instant'});
   }));
+  seedDay();
   render();
   box.hidden=false;
 })();
