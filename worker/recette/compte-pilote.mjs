@@ -135,6 +135,10 @@ export function afficherSessionPilote() {
       p.textContent = "Compte technique KermicLab : " + session.identifiant + " · Référence : " + s.id
         + " · Rôles : " + s.roles.join(", ") + " · Courriel de test : "
         + (s.courriel?.endsWith("@" + environnement + ".kermiclab.online") ? s.courriel : "non renseigné");
+      if (environnement === "preprod") {
+        const retour = document.querySelector("#bascule-classique a");
+        if (retour) retour.setAttribute("href", "/classique");
+      }
       document.body.prepend(p);
     } catch { /* Ne pas présenter un compte non vérifié. */ }
   };
