@@ -294,3 +294,39 @@ test("Micro-skills : décharge, priorité de l’assistant et démarrages courts
     await contexte.close();
   }
 });
+
+test("Recette : créer, préparer un petit pas, faire une pause, reprendre et retrouver le bilan", async () => {
+  const { page, contexte, erreurs } = await ouvrir(nav, serveur.url, { viewport: { width: 390, height: 844 } });
+  page.on("dialog", dialog => dialog.accept());
+  await page.goto(`${serveur.url}/labs/remediation-tdah/?recette=1`);
+  assert.equal(await page.locator("#pp-banner").isVisible(), true);
+  assert.equal(await page.locator("#importBtn").isVisible(), false);
+  await page.locator("#pp-primary").click();
+  await page.locator("#pp-new-title").fill("Préparer une démo fictive");
+  await page.locator("#pp-new-form button[type=submit]").click();
+  assert.equal(await page.locator("#action").isVisible(), true);
+  assert.equal(await page.getByRole("heading", { name: "Mon espace monotâche" }).isVisible(), true);
+  assert.equal(await page.locator("#startTimer").innerText(), "Démarrer");
+  await page.locator("#pp-smaller").click();
+  assert.equal(await page.locator("#stepText").evaluate(element => element === document.activeElement), true);
+  await page.locator("#stepText").fill("Relire le scénario");
+  await page.locator("#stepForm button").click();
+  await page.locator("#startTimer").click();
+  await page.locator("#pp-pause").click();
+  assert.equal(await page.locator("#home").isVisible(), true);
+  assert.match(await page.locator("#pp-direct-step").innerText(), /Relire le scénario/);
+  assert.equal(await page.locator("#pp-primary").innerText(), "Reprendre");
+  await page.locator("#pp-primary").click();
+  assert.equal(await page.locator("#startTimer").innerText(), "Démarrer");
+  await page.locator("[data-step]").check();
+  await page.locator("#actionDetails [data-done]").click();
+  await page.locator("#pp-note").fill("Scénario relu, réalisable sans aide.");
+  await page.reload();
+  await page.locator("[data-tab=action]").click();
+  assert.equal(await page.locator("#pp-note").inputValue(), "Scénario relu, réalisable sans aide.");
+  assert.equal(await page.locator("#pp-card-state").innerText(), "Terminée");
+  assert.equal(await page.evaluate(() => localStorage.getItem("petits-pas-v1")), null);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("petits-pas-preprod-sprint-v1")).tasks.length), 1);
+  assert.deepEqual(erreurs, []);
+  await contexte.close();
+});
