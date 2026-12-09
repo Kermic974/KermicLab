@@ -14,6 +14,11 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
       headers: { ...securite, "Content-Type": "application/javascript; charset=utf-8" },
     });
   }
+  if (chemin === "/recette/session-compte.css" && requete.method === "GET") {
+    return new Response(styleComptePilote(), {
+      headers: { ...securite, "Content-Type": "text/css; charset=utf-8" },
+    });
+  }
   if (!methodes.has(chemin)) return null;
   const entetes = new Headers(securite);
   entetes.set("content-type", "application/json; charset=utf-8");
@@ -90,8 +95,15 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
 export function afficherSessionPilote() {
   const ajouterCourriel = () => {
     const option = document.getElementById("liaison-creer-d1");
-    if (!option || document.getElementById("courriel-compte-technique")) return;
-    const zone = document.createElement("p");
+    const form = option?.closest("form");
+    const ancre = document.getElementById("compte-identifiant-erreur");
+    const panneau = document.getElementById("compte");
+    if (!option || !form || !ancre || !panneau || document.getElementById("courriel-compte-technique")) return;
+    panneau.classList.add("qa-page-compte");
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "/recette/session-compte.css";
+    document.head.append(style);
     const label = document.createElement("label");
     const input = document.createElement("input");
     const mode = location.hostname === "kermiclab-preprod.kermic.workers.dev" ? "preprod" : "recette";
@@ -102,15 +114,38 @@ export function afficherSessionPilote() {
     input.maxLength = 100;
     input.placeholder = "prenom.nom@" + mode + ".kermiclab.online";
     label.htmlFor = input.id;
-    label.textContent = "Courriel de test (aucun envoi) ";
-    zone.append(label, input);
-    option.closest("form")?.querySelector('button[type="submit"]')?.before(zone);
+    label.className = "etiquette-champ";
+    input.autocapitalize = "none";
+    input.spellcheck = false;
+    const aide = document.createElement("p");
+    aide.id = "courriel-compte-technique-aide";
+    aide.className = "doux petit";
+    input.setAttribute("aria-describedby", aide.id);
+    const textes = () => {
+      const fr = !/^en/i.test(document.documentElement.lang);
+      label.textContent = fr ? "Courriel de test" : "Test email";
+      aide.textContent = fr ? "Adresse fictive enregistrée avec le compte. Aucun courriel ne sera envoyé."
+        : "A synthetic address is saved with the account. No email will be sent.";
+    };
+    ancre.after(label, input, aide);
     const afficher = () => {
-      zone.hidden = !option.checked;
+      for (const e of [label, input, aide]) e.hidden = !option.checked;
       input.required = option.checked;
       input.disabled = !option.checked;
     };
     option.addEventListener("change", afficher);
+    form.addEventListener("reset", () => queueMicrotask(afficher));
+    form.addEventListener("submit", (ev) => {
+      if (option.checked && !input.checkValidity()) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        input.reportValidity();
+      }
+    }, true);
+    if (typeof MutationObserver === "function") {
+      new MutationObserver(textes).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
+    textes();
     afficher();
   };
   const montrer = async () => {
@@ -159,7 +194,29 @@ export function integrerComptePilote(colle) {
   if (colle.split(statique).length !== 2) throw new Error("Point d’insertion HTML non reconnu");
   return colle.replace(garde, route + garde).replace(statique,
     'let[a,c]=s; const pageComptePilote=servirPageComptePilote(e,n,o,a,c,EE); if(pageComptePilote)return pageComptePilote; return new Response') +
-    "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + servirPageComptePilote.toString() + "\n";
+    "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + servirPageComptePilote.toString() +
+    "\n" + styleComptePilote.toString() + "\n";
+}
+
+export function styleComptePilote() {
+  return `
+.qa-page-compte { width:100%; max-width:790px; margin-inline:auto; padding:clamp(16px,4vw,36px); }
+.qa-page-compte .note-locale { border-radius:12px; }
+.qa-page-compte #compte-options-connexion { padding: clamp(14px,3vw,22px); border:1px solid var(--bord); background:var(--surface-2); border-radius:16px; margin-bottom:22px; }
+.qa-page-compte #compte-options-connexion .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.qa-page-compte #compte-options-connexion .actions button { min-height:42px; }
+.qa-page-compte #compte-creation > p:first-child { font-size:1.04rem; color:var(--texte); }
+.qa-page-compte .famille-points { margin-block:12px 20px; color:var(--texte-2); }
+.qa-page-compte #formulaire-compte-creer, .qa-page-compte #formulaire-compte-connexion { padding:clamp(14px,3vw,24px); border:1px solid var(--bord); background:var(--surface); border-radius:16px; gap:8px; }
+.qa-page-compte .formulaire-profil input:is([type=text],[type=email],[type=password]) { width:100%; min-width:0; min-height:48px; font-size:1rem; box-sizing:border-box; }
+.qa-page-compte .formulaire-profil input[hidden], .qa-page-compte .formulaire-profil label[hidden], .qa-page-compte .formulaire-profil p[hidden] { display:none !important; }
+.qa-page-compte .erreur-champ:empty { display:none; }
+.qa-page-compte #liaison-creer, .qa-page-compte #liaison-ouvrir { background:var(--accent-doux); color:var(--texte); padding:12px 14px; border-radius:12px; display:flex; gap:8px; align-items:flex-start; }
+.qa-page-compte #liaison-creer input, .qa-page-compte #liaison-ouvrir input { flex:none; margin-top:4px; }
+.qa-page-compte .formulaire-profil button[type=submit] { min-height:46px; }
+.qa-page-compte #compte-ouvert .compte-bloc { border-block-start:1px solid var(--bord); padding-block-start:16px; margin-block-start:16px; }
+@media(max-width:520px) { .qa-page-compte #compte-options-connexion .actions button { flex:1 1 11rem; } }
+`;
 }
 
 export function servirPageComptePilote(requete, url, ressource, type, gzip, securite) {
