@@ -73,7 +73,7 @@ const appel = (route, { methode = "POST", corps, jeton } = {}) => gererApiCompte
   headers: { "content-type": "application/json", ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
   body: corps === undefined ? undefined : JSON.stringify(corps)
 }), env);
-const inscrire = async () => (await (await appel("inscription", { corps: { identifiant: "lea.martin", motDePasse: "Correct-Cheval-9" } })).json()).jeton;
+const inscrire = async () => (await (await appel("inscription", { corps: { identifiant: "lea.martin", motDePasse: "Correct-Cheval-9", courriel: "contact@example.test" } })).json()).jeton;
 
 test("mon abonnement : niveau, rôles et offres, sans coût ni marge ; changement immédiat en phase de développement", async () => {
   const jeton = await inscrire();

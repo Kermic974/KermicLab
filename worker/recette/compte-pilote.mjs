@@ -68,7 +68,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
     }
   }
   // Conserver les protections et le limiteur du service de comptes ; base et secrets du Worker courant uniquement.
-  const envCompte = { DB: env.DB, COMPTES_LOCAUX_SECRET: env.COMPTES_LOCAUX_SECRET, ORIGINES_AUTORISEES: url.origin };
+  const envCompte = { DB: env.DB, COMPTES_LOCAUX_SECRET: env.COMPTES_LOCAUX_SECRET, ORIGINES_AUTORISEES: url.origin, COMPTE_CONTACT_PILOTE: true };
   if (chemin !== "/recette/session-compte" && chemin !== local + "inscription") return application.fetch(requete, envCompte, ctx);
   const inscription = chemin === local + "inscription"
     ? await application.fetch(requete, envCompte, ctx) : null;

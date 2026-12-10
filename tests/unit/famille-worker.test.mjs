@@ -56,7 +56,7 @@ async function appeler(chemin, { methode = "POST", corps, jeton, ip = "1.2.3.4" 
 }
 const famille = (route, options) => appeler(`/api/famille/${route}`, options);
 async function inscrire(identifiant, motDePasse = MDP) {
-  const r = await appeler("/api/compte-local/inscription", { corps: { identifiant, motDePasse }, ip: `ip-${identifiant}` });
+  const r = await appeler("/api/compte-local/inscription", { corps: { identifiant, motDePasse, courriel: "contact@example.test" }, ip: `ip-${identifiant}` });
   assert.equal(r.statut, 201, JSON.stringify(r.donnees));
   return r.donnees.jeton;
 }

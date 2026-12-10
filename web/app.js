@@ -5,6 +5,7 @@ import * as progression from "./progression.js";
 import * as profil from "./profil.js";
 import * as comptes from "./comptes.js";
 import * as compteLocal from "./compte-local.js";
+import { validerCourrielContact } from "./courriel-contact.js";
 import * as familleModule from "./famille.js";
 import * as demoFamille from "./demo-famille.js";
 import * as professeur from "./professeur.js";
@@ -489,9 +490,13 @@ function sauverCompte() {
   else effacerCle(sessionPreferences(), compteLocal.CLE_SESSION);
 }
 
+function accesComptePilote() {
+  const mode = $('meta[name="kermiclab-compte-pilote"]')?.content;
+  return etat.config?.apiUrl === "" && (mode === "preprod" || mode === "recette");
+}
+
 async function apiCompte(route, { methode = "POST", corps, jeton } = {}) {
-  const modePilote = $('meta[name="kermiclab-compte-pilote"]')?.content;
-  const accesTest = etat.config.apiUrl === "" && (modePilote === "preprod" || modePilote === "recette");
+  const accesTest = accesComptePilote();
   const donneesCompte = accesTest && route === "inscription"
     ? { ...corps, courriel: $("#courriel-compte-technique")?.value.trim().toLowerCase() ?? "" } : corps;
   const r = await fetch(urlApi(`/api/compte-local/${route}`), {
@@ -557,6 +562,7 @@ function rafraichirCompte() {
   $("#compte-mdp-regles [data-regle=longueur]").textContent = t("compteRegleLongueur", { min: compteLocal.MOT_DE_PASSE_MIN });
   $("#compte-memoire").hidden = etat.memoire;
   const lie = estLie(e);
+  rafraichirCourrielsInscription();
   $("#ouvrir-connexion").dataset.i18n = s ? "compteTitre" : "compteSeConnecter";
   $("#ouvrir-connexion").textContent = t($("#ouvrir-connexion").dataset.i18n);
   $("#compte-options-connexion").hidden = !!s || !!provisoire;
@@ -606,16 +612,43 @@ function rafraichirCompte() {
  * donné par le support, à remplacer avant tout autre usage.
  * @returns {Promise<{ jeton: string, expire: number, provisoire: boolean } | null>}
  */
-async function verifierCompteEnLigne(identifiant, motDePasse, { inscrire, cible }) {
+function rafraichirCourrielsInscription() {
+  const lie = estLie(compteEtat.enregistrement);
+  for (const [prefixe, affiche] of [
+    ["compte", $("#liaison-creer-d1").checked], ["liaison", !lie && $("#liaison-ouvrir-d1").checked], ["synchro", !lie]
+  ]) {
+    const groupe = $(`#${prefixe}-courriel-groupe`);
+    const visible = !accesComptePilote() && affiche;
+    groupe.hidden = !visible;
+    const champ = $(`#${prefixe}-courriel`);
+    champ.disabled = !visible;
+    if (!visible) { champ.value = ""; erreurChamp(champ.id, ""); }
+  }
+}
+
+function courrielPourInscription(id) {
+  const champ = $(`#${id}`);
+  if (champ.disabled || !champ.value.trim()) { erreurChamp(id, ""); return undefined; }
+  const contact = validerCourrielContact(champ.value);
+  if (!erreurChamp(id, contact.erreur ? t("compteCourrielFormat") : "")) return null;
+  return contact.courriel;
+}
+
+async function verifierCompteEnLigne(identifiant, motDePasse, { inscrire, cible, champCourriel }) {
+  const courriel = inscrire && champCourriel ? courrielPourInscription(champCourriel) : undefined;
+  if (courriel === null) return null;
   const statut = $(cible);
   statut.textContent = t("synchroEnCours");
   try {
-    const r = await ouvrirSessionServeur(identifiant, motDePasse, { inscrire });
+    const r = await ouvrirSessionServeur(identifiant, motDePasse, { inscrire, courriel });
     if (r.donnees?.jeton) {
       statut.textContent = "";
       return { jeton: r.donnees.jeton, expire: r.donnees.expire, provisoire: r.donnees.provisoire === true };
     }
-    statut.textContent = t(r.statut === 409 ? "synchroIdentifiantPris" : erreurServeur(r));
+    if (champCourriel && r.donnees?.erreur === "courriel-requis") {
+      statut.textContent = "";
+      erreurChamp(champCourriel, t("compteCourrielRequis"));
+    } else statut.textContent = t(r.statut === 409 ? "synchroIdentifiantPris" : erreurServeur(r));
   } catch {
     statut.textContent = t("synchroErreur");
   }
@@ -644,7 +677,7 @@ async function creerCompteLocal(ev) {
     const enregistrement = await compteLocal.creerEnregistrement(id.identifiant, mdp);
     let serveur = null;
     if ($("#liaison-creer-d1").checked) {
-      serveur = await verifierCompteEnLigne(id.identifiant, mdp, { inscrire: true, cible: "#liaison-creer-etat" });
+      serveur = await verifierCompteEnLigne(id.identifiant, mdp, { inscrire: true, cible: "#liaison-creer-etat", champCourriel: "compte-courriel" });
       if (!serveur) return;
       if (serveur.provisoire) {
         // Nouvel appareil d'un compte réinitialisé par le support : le compte de l'appareil sera créé avec le
@@ -694,7 +727,7 @@ async function connecterCompteLocal(ev) {
       Object.assign(e, { verificateur: nouveau.verificateur, sel: nouveau.sel, iterations: nouveau.iterations });
       if (modeCle(e) && !await compteLocal.ouvrirEnveloppe(e.synchro.enveloppe, mdp, e.identifiant)) e.synchro.enveloppe = null;
     } else if (lie || $("#liaison-ouvrir-d1").checked) {
-      serveur = await verifierCompteEnLigne(e.identifiant, mdp, { inscrire: !lie, cible: "#liaison-ouvrir-etat" });
+      serveur = await verifierCompteEnLigne(e.identifiant, mdp, { inscrire: !lie, cible: "#liaison-ouvrir-etat", champCourriel: "liaison-courriel" });
       if (!serveur) return;
       if (serveur.provisoire) {
         $("#formulaire-compte-connexion").reset();
@@ -723,7 +756,8 @@ async function connecterCompteLocal(ev) {
  * est ouverte. @returns {Promise<{ jeton: string, expire: number } | string>} la session, ou la clé du message d'erreur.
  */
 async function changerMotDePasseServeur(jeton, identifiant, actuel, nouveau) {
-  const r = await apiCompte("mot-de-passe", { jeton, corps: { identifiant, motDePasse: actuel, nouveau } });
+  const r = await finaliserContactConnexion(await apiCompte("mot-de-passe", { jeton, corps: { identifiant, motDePasse: actuel, nouveau } }));
+  if (r.donnees?.erreur === "contact-annule") return "compteCourrielConnexionAnnulee";
   if (r.statut === 200 && r.donnees?.jeton) return { jeton: r.donnees.jeton, expire: r.donnees.expire };
   if (r.statut === 400 && r.donnees?.erreur === "mot-de-passe-identique") return "compteMdpIdentique";
   if (r.statut === 400) return "efErreur_motDePasse";
@@ -741,6 +775,14 @@ async function remplacerMdpProvisoire(ev) {
   compteEtat.occupe = true;
   try {
     const r = await changerMotDePasseServeur(p.jeton, p.identifiant, p.motDePasse, nouveau);
+    if (r === "compteCourrielConnexionAnnulee") {
+      // Le serveur a déjà remplacé le mot de passe provisoire. Reprendre par une connexion avec le nouveau.
+      compteEtat.provisoire = null;
+      $("#formulaire-compte-provisoire").reset();
+      rafraichirCompte();
+      notifier(t("compteCourrielMdpChange"), "🔐");
+      return;
+    }
     if (typeof r === "string") { erreurChamp("provisoire-mdp", t(r, { min: compteLocal.MOT_DE_PASSE_MIN })); return; }
     const nouvel = await compteLocal.creerEnregistrement(p.identifiant, nouveau);
     const e = compteEtat.enregistrement?.identifiant === p.identifiant ? compteEtat.enregistrement : nouvel;
@@ -830,7 +872,10 @@ function erreurServeur({ statut, donnees }) {
     rafraichirCompte();
     return "synchroSessionExpiree";
   }
+  if (statut === 401 && donnees?.erreur === "contact-annule") return "compteCourrielConnexionAnnulee";
   if (statut === 401) return "synchroIdentifiantsInvalides";
+  if (statut === 400 && donnees?.erreur === "courriel-requis") return "compteCourrielRequis";
+  if (statut === 400 && donnees?.erreur === "courriel-format") return "compteCourrielFormat";
   if (statut === 403 && donnees?.erreur === "mot-de-passe-provisoire") return "compteProvisoireRequis";
   if (statut === 429) return "synchroTropDeTentatives";
   if (statut === 503) return "synchroIndisponible";
@@ -905,16 +950,73 @@ async function envoyerInstantane() {
   return [erreurServeur(r)];
 }
 
+// Le jeton limité ne rejoint ni l'état du compte ni le stockage. Annuler ferme sa session côté Worker.
+async function finaliserContactConnexion(reponse) {
+  const jeton = reponse.donnees?.courrielRequis === true && reponse.donnees.jeton;
+  if (!jeton) return reponse;
+  const dialogue = $("#dialogue-contact-requis");
+  const formulaire = $("#formulaire-contact-requis");
+  const envoyer = formulaire.querySelector('button[type="submit"]');
+  const abandonner = $("#contact-requis-annuler");
+  const champ = $("#contact-requis-courriel");
+  const complet = await new Promise((resoudre) => {
+    let termine = false;
+    const fermer = (succes) => {
+      if (termine) return;
+      termine = true;
+      dialogue.close();
+      dialogue.removeEventListener("cancel", annuler);
+      formulaire.removeEventListener("submit", valider);
+      abandonner.removeEventListener("click", annuler);
+      formulaire.reset();
+      erreurChamp(champ.id, "");
+      resoudre(succes);
+    };
+    const annuler = (ev) => { ev.preventDefault(); if (!envoyer.disabled) fermer(false); };
+    const valider = async (ev) => {
+      ev.preventDefault();
+      if (envoyer.disabled) return;
+      const resultat = validerCourrielContact(champ.value);
+      if (resultat.erreur) { erreurChamp(champ.id, t(resultat.erreur === "courriel-requis" ? "compteCourrielRequis" : "compteCourrielFormat")); return; }
+      envoyer.disabled = true;
+      abandonner.disabled = true;
+      try {
+        const r = await apiCompte("contact", { methode: "PUT", jeton, corps: { courriel: resultat.courriel } });
+        if (r.statut === 200 && r.donnees?.jeton) fermer(r.donnees);
+        else if (r.statut === 401) fermer(false);
+        else erreurChamp(champ.id, t(erreurServeur(r)));
+      } catch {
+        erreurChamp(champ.id, t("synchroErreur"));
+      } finally {
+        envoyer.disabled = false;
+        abandonner.disabled = false;
+      }
+    };
+    dialogue.addEventListener("cancel", annuler);
+    formulaire.addEventListener("submit", valider);
+    abandonner.addEventListener("click", annuler);
+    dialogue.showModal();
+  });
+  if (complet) return { ...reponse, donnees: complet };
+  void apiCompte("deconnexion", { jeton }).catch(() => {});
+  return { statut: 401, donnees: { erreur: "contact-annule" } };
+}
+
 /** Connexion au serveur : inscription au premier usage, sinon connexion (même identifiant et mot de passe). */
-async function ouvrirSessionServeur(identifiant, motDePasse, { inscrire }) {
+async function ouvrirSessionServeur(identifiant, motDePasse, { inscrire, courriel } = {}) {
+  if (inscrire && !courriel && !accesComptePilote()) {
+    // Conserver l'accès sur un nouvel appareil aux comptes plus anciens sans courriel enregistré.
+    const r = await apiCompte("connexion", { corps: { identifiant, motDePasse } });
+    return r.statut === 401 ? { statut: 400, donnees: { erreur: "courriel-requis" } } : finaliserContactConnexion({ ...r, nouveau: false });
+  }
   if (inscrire) {
-    const r = await apiCompte("inscription", { corps: { identifiant, motDePasse } });
+    const r = await apiCompte("inscription", { corps: { identifiant, motDePasse, courriel } });
     if (r.statut === 201) return { ...r, nouveau: true };
     if (r.statut !== 409) return r;
   }
   const r = await apiCompte("connexion", { corps: { identifiant, motDePasse } });
   if (inscrire && r.statut === 401) return { statut: 409, donnees: { erreur: "identifiant-pris" } };
-  return { ...r, nouveau: false };
+  return finaliserContactConnexion({ ...r, nouveau: false });
 }
 
 /** Activation : une clé de synchronisation neuve est créée sur l'appareil, puis le kit de récupération est affiché. */
@@ -932,7 +1034,15 @@ async function activerSynchro(ev) {
   try {
     const dispo = await apiCompte("etat", { methode: "GET" });
     if (!dispo.donnees?.disponible) { messageSynchro("synchroIndisponible"); return; }
-    const s = await ouvrirSessionServeur(e.identifiant, mdp, { inscrire: true });
+    const inscrire = !estLie(e);
+    const courriel = inscrire ? courrielPourInscription("synchro-courriel") : undefined;
+    if (courriel === null) { messageSynchro(""); return; }
+    const s = await ouvrirSessionServeur(e.identifiant, mdp, { inscrire, courriel });
+    if (s.donnees?.erreur === "courriel-requis") {
+      messageSynchro("");
+      erreurChamp("synchro-courriel", t("compteCourrielRequis"));
+      return;
+    }
     if (s.statut === 409) { messageSynchro("synchroIdentifiantPris"); return; }
     if (!s.donnees?.jeton) { messageSynchro(erreurServeur(s)); return; }
     const cle = compteLocal.genererCleSynchro();
@@ -1519,6 +1629,9 @@ function brancherCompte() {
   $("#compte-recherche-web").addEventListener("toggle", (ev) => {
     if (ev.target.open) void chargerProfilWeb();
   });
+  for (const id of ["liaison-creer-d1", "liaison-ouvrir-d1"]) {
+    $(`#${id}`).addEventListener("change", rafraichirCourrielsInscription);
+  }
   $("#formulaire-compte-creer").addEventListener("submit", creerCompteLocal);
   $("#compte-mdp").addEventListener("input", marquerReglesMdp);
   $("#formulaire-compte-connexion").addEventListener("submit", connecterCompteLocal);

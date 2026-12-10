@@ -142,6 +142,7 @@ test("synchronisation par clé : rien à mémoriser, appairage chiffré de bout 
   await a.page.click("#formulaire-synchro-activer button[type=submit]");
   assert.match(await a.page.locator("#synchro-compris-erreur").textContent(), /Coche la case/);
   await a.page.check("#synchro-compris");
+  await a.page.fill("#synchro-courriel", "contact@example.test");
   await a.page.click("#formulaire-synchro-activer button[type=submit]");
   await a.page.locator("#synchro-actions").waitFor();
   assert.match(await a.page.locator("#synchro-message").textContent(), /Synchronisation activée/);
@@ -222,7 +223,7 @@ test("phrase secrète (ancienne méthode) : données retrouvées, puis remplacé
   const appelApi = async (route, corps, jeton) => (await gererApiCompteLocal(new Request(`https://api.test/api/compte-local/${route}`, {
     method: route === "donnees" ? "PUT" : "POST", headers: { "content-type": "application/json", ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) }, body: JSON.stringify(corps)
   }), env)).json();
-  const { jeton } = await appelApi("inscription", { identifiant, motDePasse: MDP });
+  const { jeton } = await appelApi("inscription", { identifiant, motDePasse: MDP, courriel: "contact@example.test" });
   const s = await deriverSecrets(PHRASE, identifiant);
   const boite = await chiffrer(s.cle, s.pseudonyme, { v: 1, donnees: { "kermiclab:pseudo": "Ancien" } });
   await appelApi("donnees", { pseudonyme: s.pseudonyme, jeton: s.jeton, versionAttendue: 0, ...boite }, jeton);
@@ -269,6 +270,7 @@ test("support : mot de passe provisoire à remplacer, identifiant unique dans «
     await page.fill("#compte-mdp", MDP);
     await page.fill("#compte-mdp2", MDP);
     await page.check("#liaison-creer-d1");
+    await page.fill("#compte-courriel", "contact@example.test");
     await page.click("#formulaire-compte-creer button[type=submit]");
     await page.locator("#compte-ouvert").waitFor();
 
@@ -327,6 +329,7 @@ test("connexion en ligne : fournisseurs en attente, identité D1 stable sans syn
     await page.fill("#compte-mdp", MDP);
     await page.fill("#compte-mdp2", MDP);
     await page.check("#liaison-creer-d1");
+    await page.fill("#compte-courriel", "contact@example.test");
     await page.click("#formulaire-compte-creer button[type=submit]");
     await page.getByText(`Connecté au compte en ligne : ${identifiant}.`, { exact: true }).waitFor();
     const ids = () => env.DB.sqlite.prepare("SELECT id FROM comptes_locaux ORDER BY id").all().map((c) => c.id);
@@ -355,6 +358,7 @@ test("mon abonnement : niveau et rôles affichés, changement de niveau à la de
     await page.fill("#compte-mdp", MDP);
     await page.fill("#compte-mdp2", MDP);
     await page.check("#liaison-creer-d1");
+    await page.fill("#compte-courriel", "contact@example.test");
     await page.click("#formulaire-compte-creer button[type=submit]");
     await page.locator("#compte-souscription").waitFor();
     await page.locator("#souscription-actuelle:not(:empty)").waitFor();
@@ -390,6 +394,7 @@ test("nouvel appareil : un compte en ligne existant se retrouve avec son identif
     await a.page.fill("#compte-mdp", MDP);
     await a.page.fill("#compte-mdp2", MDP);
     await a.page.check("#liaison-creer-d1");
+    await a.page.fill("#compte-courriel", "contact@example.test");
     await a.page.click("#formulaire-compte-creer button[type=submit]");
     await a.page.getByText(`Connecté au compte en ligne : ${identifiant}.`, { exact: true }).waitFor();
   } finally {
@@ -403,6 +408,7 @@ test("nouvel appareil : un compte en ligne existant se retrouve avec son identif
     await b.page.fill("#compte-mdp", MDP);
     await b.page.fill("#compte-mdp2", MDP);
     await b.page.check("#liaison-creer-d1");
+    await b.page.fill("#compte-courriel", "contact@example.test");
     await b.page.click("#formulaire-compte-creer button[type=submit]");
     await b.page.getByText(`Connecté au compte en ligne : ${identifiant}.`, { exact: true }).waitFor({ timeout: 5000 });
   } finally {
@@ -450,6 +456,7 @@ test("recherche Web : le profil respecte le consentement et permet de proposer p
     await page.fill("#compte-mdp", MDP);
     await page.fill("#compte-mdp2", MDP);
     await page.check("#liaison-creer-d1");
+    await page.fill("#compte-courriel", "contact@example.test");
     await page.click("#formulaire-compte-creer button[type=submit]");
     const recherche = page.locator("#compte-recherche-web");
     await recherche.locator("summary").click();
@@ -464,5 +471,60 @@ test("recherche Web : le profil respecte le consentement et permet de proposer p
     await ligne.getByRole("button", { name: "Retirer" }).click();
     await ligne.waitFor({ state: "detached" });
     assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM web_research_sources WHERE domaine = 'lumni.fr'").get().n, 0);
+  } finally { await contexte.close(); }
+});
+
+
+test("courriel en ligne : inscription, demande des anciens comptes, annulation et reprise", async () => {
+  const { page, contexte } = await appareil("Pilote");
+  const identifiant = "contact.pilote";
+  const adresse = "Foyer+pilote@example.test";
+  try {
+    await page.goto(`${serveur.url}/#compte`);
+    await page.locator("#compte-creation").waitFor();
+    assert.equal(await page.locator("#compte-courriel").isHidden(), true);
+    await page.fill("#compte-identifiant", identifiant);
+    await page.fill("#compte-mdp", MDP);
+    await page.fill("#compte-mdp2", MDP);
+    await page.check("#liaison-creer-d1");
+    await page.click("#formulaire-compte-creer button[type=submit]");
+    await page.locator("#compte-courriel-erreur:not(:empty)").waitFor();
+    await page.fill("#compte-courriel", "contact@localhost");
+    await page.click("#formulaire-compte-creer button[type=submit]");
+    await page.locator("#compte-courriel-erreur").filter({ hasText: /format/ }).waitFor();
+    await page.fill("#compte-courriel", adresse);
+    await page.click("#formulaire-compte-creer button[type=submit]");
+    await page.locator("#compte-ouvert").waitFor();
+    const id = env.DB.sqlite.prepare("SELECT id FROM comptes_locaux WHERE courriel_contact = ?").get(adresse).id;
+    const contact = () => env.DB.sqlite.prepare("SELECT courriel_contact FROM comptes_locaux WHERE id = ?").get(id).courriel_contact;
+    const connecter = async () => {
+      await page.fill("#compte-connexion-mdp", MDP);
+      await page.click("#formulaire-compte-connexion button[type=submit]");
+    };
+    env.DB.sqlite.prepare("UPDATE comptes_locaux SET courriel_contact = NULL WHERE id = ?").run(id);
+    await page.click("#compte-deconnexion");
+    await connecter();
+    await page.locator("#dialogue-contact-requis[open]").waitFor();
+    await page.click("#contact-requis-annuler");
+    await page.locator("#dialogue-contact-requis").waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#compte-ouvert").isHidden(), true);
+    assert.equal(contact(), null);
+    await page.reload();
+    await connecter();
+    await page.locator("#dialogue-contact-requis[open]").waitFor();
+    await page.fill("#contact-requis-courriel", "contact@localhost");
+    await page.click("#formulaire-contact-requis button[type=submit]");
+    await page.locator("#contact-requis-courriel-erreur").filter({ hasText: /format/ }).waitFor();
+    await page.fill("#contact-requis-courriel", adresse);
+    await page.click("#formulaire-contact-requis button[type=submit]");
+    await page.locator("#compte-ouvert").waitFor();
+    assert.equal(contact(), adresse);
+    assert.equal(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])).then((texte) => texte.includes(adresse)), false);
+    await page.reload();
+    await page.locator("#compte-ouvert").waitFor();
+    await page.click("#compte-deconnexion");
+    await connecter();
+    await page.locator("#compte-ouvert").waitFor();
+    assert.equal(await page.locator("#dialogue-contact-requis").isHidden(), true);
   } finally { await contexte.close(); }
 });

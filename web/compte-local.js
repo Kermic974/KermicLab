@@ -1,4 +1,4 @@
-// Compte local (ADR 0024) : identifiant + mot de passe, sans email ni réinitialisation en libre-service.
+// Compte local (ADR 0024) : identifiant + mot de passe sans réinitialisation en libre-service ; contact distinct pour le compte en ligne.
 // Logique pure (aucun accès au DOM), testable sous Node et partagée avec le Worker (mêmes règles des deux côtés).
 //
 // - Le compte est créé sur l'appareil : rien n'est envoyé à Kermiclab tant que la synchronisation n'est pas activée.

@@ -906,6 +906,12 @@
       <p id="compte-mdp2-erreur" class="erreur-champ" aria-live="assertive"></p>
       <p class="note-locale" data-i18n="compteAvertissementOubli"></p>
       <label id="liaison-creer"><input type="checkbox" id="liaison-creer-d1"> <span data-i18n="connexionLier"></span></label>
+      <div id="compte-courriel-groupe" hidden>
+        <label for="compte-courriel" class="etiquette-champ" data-i18n="compteCourrielLabel"></label>
+        <input id="compte-courriel" type="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="compte-courriel-aide compte-courriel-erreur" disabled>
+        <p id="compte-courriel-aide" class="doux petit" data-i18n="compteCourrielAide"></p>
+        <p id="compte-courriel-erreur" class="erreur-champ" aria-live="polite"></p>
+      </div>
       <p id="liaison-creer-etat" class="erreur-champ" role="status"></p>
       <button type="submit" class="bouton" data-i18n="compteCreer"></button>
     </form>
@@ -919,6 +925,12 @@
       <input id="compte-connexion-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="compte-connexion-erreur">
       <p id="compte-connexion-erreur" class="erreur-champ" aria-live="assertive"></p>
       <label id="liaison-ouvrir"><input type="checkbox" id="liaison-ouvrir-d1"> <span data-i18n="connexionLier"></span></label>
+      <div id="liaison-courriel-groupe" hidden>
+        <label for="liaison-courriel" class="etiquette-champ" data-i18n="compteCourrielLabel"></label>
+        <input id="liaison-courriel" type="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="liaison-courriel-aide liaison-courriel-erreur" disabled>
+        <p id="liaison-courriel-aide" class="doux petit" data-i18n="compteCourrielAide"></p>
+        <p id="liaison-courriel-erreur" class="erreur-champ" aria-live="polite"></p>
+      </div>
       <p id="liaison-ouvrir-etat" class="erreur-champ" role="status"></p>
       <button type="submit" class="bouton" data-i18n="compteSeConnecter"></button>
     </form>
@@ -954,6 +966,12 @@
           <label for="synchro-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
           <input id="synchro-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="synchro-mdp-erreur">
           <p id="synchro-mdp-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <div id="synchro-courriel-groupe" hidden>
+            <label for="synchro-courriel" class="etiquette-champ" data-i18n="compteCourrielLabel"></label>
+            <input id="synchro-courriel" type="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="synchro-courriel-aide synchro-courriel-erreur" disabled>
+            <p id="synchro-courriel-aide" class="doux petit" data-i18n="compteCourrielAide"></p>
+            <p id="synchro-courriel-erreur" class="erreur-champ" aria-live="polite"></p>
+          </div>
           <label class="case-memoire">
             <input type="checkbox" id="synchro-compris" aria-describedby="synchro-compris-erreur">
             <span><strong data-i18n="synchroComprisTitre"></strong><span class="doux petit" data-i18n="synchroComprisTexte"></span></span>
@@ -2114,5 +2132,18 @@
 <!-- Cloudflare Web Analytics : mesure d'audience sans cookie ni donnée personnelle (voir confidentialite.html).
      Jeton public du site, non secret. Absent de /cercle/, qui ne fait aucun appel réseau. -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6cfdbc8f1c9b4998bdfe36686babe04d"}'></script>
+<dialog id="dialogue-contact-requis" aria-labelledby="contact-requis-titre">
+  <h2 id="contact-requis-titre" data-i18n="compteCourrielConnexionTitre"></h2>
+  <form id="formulaire-contact-requis" class="formulaire-profil" novalidate>
+    <p id="contact-requis-aide" data-i18n="compteCourrielConnexionAide"></p>
+    <label for="contact-requis-courriel" class="etiquette-champ" data-i18n="compteCourrielLabel"></label>
+    <input id="contact-requis-courriel" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="contact-requis-aide contact-requis-courriel-erreur">
+    <p id="contact-requis-courriel-erreur" class="erreur-champ" aria-live="polite"></p>
+    <div class="actions">
+      <button type="submit" class="bouton" data-i18n="compteCourrielContinuer"></button>
+      <button type="button" class="secondaire" id="contact-requis-annuler" data-i18n="compteCourrielQuitter"></button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

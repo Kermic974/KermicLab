@@ -22,7 +22,7 @@ const appel = (route, { methode = "POST", corps, jeton, options } = {}) => gerer
   headers: { "content-type": "application/json", ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
   body: corps === undefined ? undefined : JSON.stringify(corps)
 }), env, options);
-const inscrire = async (identifiant = "lea.martin", motDePasse = MDP) => appel("inscription", { corps: { identifiant, motDePasse } });
+const inscrire = async (identifiant = "lea.martin", motDePasse = MDP) => appel("inscription", { corps: { identifiant, motDePasse, courriel: "contact@example.test" } });
 const sqlite = () => env.DB.sqlite;
 const secretsRapides = (phrase = "le chat dort sur le toit", identifiant = "lea.martin") => deriverSecrets(phrase, identifiant, { iterations: 100000 });
 
@@ -53,6 +53,59 @@ test("inscription : règles partagées, identifiant et mot de passe jamais stock
   const doublon = await inscrire("lea.martin");
   assert.equal(doublon.status, 409);
   assert.deepEqual(await doublon.json(), { erreur: "identifiant-pris" });
+});
+
+test("inscription : courriel requis, format partagé et contact non unique", async () => {
+  const appeler = (courriel, identifiant = "nouveau.compte") => appel("inscription", { corps: { identifiant, motDePasse: MDP, courriel } });
+  for (const [adresse, erreur] of [[undefined, "courriel-requis"], [" ", "courriel-requis"],
+    ["mauvais", "courriel-format"], ["a..b@example.test", "courriel-format"], ["a@-example.test", "courriel-format"],
+    ["a".repeat(65) + "@example.test", "courriel-format"]]) {
+    const r = await appeler(adresse);
+    assert.equal(r.status, 400);
+    assert.deepEqual(await r.json(), { erreur });
+  }
+  assert.equal(sqlite().prepare("SELECT count(*) AS n FROM comptes_locaux").get().n, 0);
+  const a = await appeler("  Foyer+étiquette@example.test  ");
+  assert.equal(a.status, 400, "syntaxe ASCII simple, sans recherche de fournisseur");
+  const b = await appeler("  Foyer+test@Example.TEST  ");
+  assert.equal(b.status, 201);
+  assert.equal(JSON.stringify(await b.json()).includes("Foyer+test"), false, "pas de courriel dans la réponse de session");
+  assert.equal((await appeler("Foyer+test@example.test", "deuxieme.compte")).status, 201);
+  assert.equal(sqlite().prepare("SELECT count(*) AS n FROM comptes_locaux WHERE courriel_contact = ?").get("Foyer+test@example.test").n, 2);
+});
+
+test("un compte ancien authentifie son mot de passe puis complète uniquement son propre contact", async () => {
+  const ancien = await (await inscrire()).json();
+  const id = sqlite().prepare("SELECT id FROM comptes_locaux").get().id;
+  await inscrire("autre.compte");
+  const autre = sqlite().prepare("SELECT id FROM comptes_locaux WHERE id <> ?").get(id).id;
+  sqlite().prepare("UPDATE comptes_locaux SET courriel_contact = NULL WHERE id = ?").run(id);
+  const connexion = (motDePasse = MDP) => appel("connexion", { corps: { identifiant: "lea.martin", motDePasse } });
+  const valider = (jeton, courriel) => appel("contact", { methode: "PUT", jeton, corps: { courriel, id: autre } });
+  assert.equal((await valider(undefined, "prive@example.test")).status, 401);
+  assert.deepEqual(await (await connexion("incorrect")).json(), { erreur: "identifiants-invalides" });
+  assert.equal((await appel("moi", { methode: "GET", jeton: ancien.jeton })).status, 200, "les sessions antérieures ne sont pas coupées");
+  const { jeton, courrielRequis } = await (await connexion()).json();
+  assert.equal(courrielRequis, true);
+  assert.match(jeton, /^contact\.[A-Za-z0-9_-]{43}$/);
+  assert.doesNotMatch(`Bearer ${jeton}`, /^Bearer [A-Za-z0-9_-]{43}$/, "un ancien Worker doit refuser ce jeton en cas de rollback");
+  assert.equal((await appel("moi", { methode: "GET", jeton })).status, 401);
+  assert.equal((await appel("souscription", { methode: "GET", jeton })).status, 401);
+  assert.equal(await compteDeSession(new Request("https://api.test/", { headers: { authorization: `Bearer ${jeton}` } }), env), null);
+  assert.equal((await valider(jeton, "malforme")).status, 400);
+  const complet = await valider(jeton, "prive@example.test");
+  assert.equal(complet.status, 200);
+  const { jeton: sessionValide } = await complet.json();
+  assert.match(sessionValide, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal((await valider(jeton, "remplacement@example.test")).status, 401);
+  assert.equal((await valider(sessionValide, "remplacement@example.test")).status, 409);
+  assert.equal(sqlite().prepare("SELECT courriel_contact FROM comptes_locaux WHERE id = ?").get(autre).courriel_contact, "contact@example.test");
+  assert.equal((await (await appel("moi", { methode: "GET", jeton: sessionValide })).json()).compte.courriel_contact, "prive@example.test");
+  assert.equal((await (await connexion()).json()).courrielRequis, undefined, "pas de seconde demande");
+  sqlite().prepare("UPDATE comptes_locaux SET courriel_contact = NULL WHERE id = ?").run(id);
+  const jetonSortie = (await (await connexion()).json()).jeton;
+  assert.equal((await appel("deconnexion", { jeton: jetonSortie })).status, 204);
+  assert.equal((await valider(jetonSortie, "prive@example.test")).status, 401);
 });
 
 test("connexion : identifiants vérifiés, réponse identique pour un compte inconnu, blocage après trop d'échecs", async () => {
@@ -181,7 +234,7 @@ test("moi : identifiant unique et données du compte, sans secret ni identifiant
   const moi = await (await appel("moi", { methode: "GET", jeton })).json();
   const { id, cree_le: creeLe } = sqlite().prepare("SELECT id, cree_le FROM comptes_locaux").get();
   assert.equal(moi.id, id);
-  assert.deepEqual(moi.compte, { id, cree_le: creeLe, mot_de_passe_provisoire: false, sessions_actives: 1 });
+  assert.deepEqual(moi.compte, { id, cree_le: creeLe, mot_de_passe_provisoire: false, courriel_contact: "contact@example.test", courriel_verifie: false, sessions_actives: 1 });
   assert.match(moi.note, /chiffrées dans le navigateur/);
   assert.doesNotMatch(JSON.stringify(moi), /lea|identifiant_hmac|mdp_hash|mdp_sel/, "ni identifiant de connexion ni secret");
 });
@@ -229,7 +282,7 @@ test("Worker : CORS avec en-tête Authorization, origine inconnue refusée, base
 
   const sansTables = { ...env, DB: creerD1Comptes("schema.sql") };
   const r = await worker.fetch(new Request("https://api.test/api/compte-local/inscription", {
-    method: "POST", headers: { origin: ORIGINE, "content-type": "application/json" }, body: JSON.stringify({ identifiant: "lea.martin", motDePasse: MDP })
+    method: "POST", headers: { origin: ORIGINE, "content-type": "application/json" }, body: JSON.stringify({ identifiant: "lea.martin", motDePasse: MDP, courriel: "contact@example.test" })
   }), sansTables, {});
   assert.equal(r.status, 503);
   assert.deepEqual(await r.json(), { erreur: "synchro-indisponible" });

@@ -12,6 +12,8 @@
 
 ## Décision
 
+Mise à jour : le compte sur cet appareil garde un identifiant et un mot de passe sans courriel. Une inscription en ligne demande une adresse de contact distincte de l’identifiant ; une nouvelle session d’un compte en ligne ancien sans contact attend sa saisie après authentification. Contrôle du format seulement, pas d’envoi, pas de réinitialisation par courriel, pas d’unicité ni de mise à jour en masse. Les sessions déjà ouvertes avant migration restent valables jusqu’à leur expiration. Un compte enfant créé par son parent ne fournit pas d’adresse personnelle. L’adresse est privée, incluse dans l’export authentifié du compte et effacée avec lui.
+
 ### 1. Compte sur l'appareil
 
 - Écran « Mon compte » (`#compte`), ouvert depuis le Profil (bouton « Mon compte (facultatif) »). Aucun écran ne l'impose.

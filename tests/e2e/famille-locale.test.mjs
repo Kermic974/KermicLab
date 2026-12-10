@@ -53,6 +53,7 @@ async function creerCompteLie(page, identifiant, mdp) {
   await page.fill("#compte-mdp", mdp);
   await page.fill("#compte-mdp2", mdp);
   await page.check("#liaison-creer-d1");
+  await page.fill("#compte-courriel", "contact@example.test");
   await page.click("#formulaire-compte-creer button[type=submit]");
   await page.locator("#compte-ouvert").waitFor();
 }
