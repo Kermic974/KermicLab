@@ -1,0 +1,73 @@
+name: Candidat recette et pré-prod
+on:
+  workflow_run:
+    workflows: ["CI/CD"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Numéro de la PR interne
+        type: string
+        required: true
+      ci_run_id:
+        description: Numéro du run CI à revérifier
+        type: string
+        required: true
+      empreinte_recette:
+        description: Empreinte SHA-256 exacte du build retenu en recette
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  candidat:
+    if: >-
+      github.repository == 'Kermic974/KermicLab' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Lire seulement le code de contrôle de main
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Établir le reçu du candidat, sans publier
+        uses: actions/github-script@v8
+        env:
+          RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.ci_run_id }}
+          NUMERO_PR: ${{ inputs.pr }}
+          EMPREINTE: ${{ inputs.empreinte_recette }}
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const path = require('node:path');
+            const fs = require('node:fs/promises');
+            const { selectionnerCandidat } = await import(pathToFileURL(path.resolve('scripts/selectionner-candidat-qa.mjs')));
+            const estPromotion = context.eventName === 'workflow_dispatch';
+            if (estPromotion && !/^sha256:[a-f0-9]{64}$/.test(process.env.EMPREINTE ?? '')) {
+              core.setFailed('Empreinte exacte de recette obligatoire');
+              return;
+            }
+            const recu = await selectionnerCandidat({ github, ...context.repo,
+              runId: process.env.RUN_ID, numero: process.env.NUMERO_PR,
+              attendu: estPromotion ? process.env.EMPREINTE : null });
+            await fs.writeFile('candidat-qa.json', JSON.stringify(recu, null, 2) + '\n');
+            await core.summary.addHeading(estPromotion ? 'Pré-prod : contrôle à blanc' : 'Candidat recette')
+              .addCodeBlock(JSON.stringify(recu, null, 2), 'json')
+              .addRaw('Aucune version Cloudflare n’a été téléversée ni activée.').write();
+      - name: Conserver le reçu
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidat-qa
+          path: candidat-qa.json
+          if-no-files-found: error
+          retention-days: 7
