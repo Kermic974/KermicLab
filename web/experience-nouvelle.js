@@ -1,8 +1,9 @@
 // Garde d'interface : elle ne confère aucun droit. Le Worker authentifie encore chaque requête.
 export function sessionPourNouvelle({
-  active, api, environnementTest, demo, lie, provisoire, identifiant, serveur, synchro, maintenant = Date.now() / 1000
+  active, api, environnementTest, recettePilote = false, demo, lie, provisoire, identifiant, serveur, synchro, maintenant = Date.now() / 1000
 }) {
-  if (active !== true || typeof api !== "string" || !api || environnementTest || demo || !lie || provisoire
+  const apiValide = environnementTest ? recettePilote === true && api === "" : typeof api === "string" && api.length > 0;
+  if (active !== true || !apiValide || demo || !lie || provisoire
       || typeof identifiant !== "string" || !identifiant) return null;
   for (const { jeton, expire } of [serveur ?? {}, { jeton: synchro?.jetonServeur, expire: synchro?.expire }]) {
     if (typeof jeton === "string" && jeton && Number.isFinite(expire) && expire > maintenant) {

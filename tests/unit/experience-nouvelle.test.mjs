@@ -16,6 +16,17 @@ test("Nouvelle est opt-in, liée à une session serveur non provisoire et hors d
   assert.equal(sessionPourNouvelle({ ...valide, maintenant: 101 }).jeton, "synchro");
 });
 
+test("la recette privée préserve la même session en origine locale seulement sur opt-in explicite", () => {
+  const contexte = { ...valide, api: "", environnementTest: true };
+  assert.equal(sessionPourNouvelle(contexte), null);
+  const pilote = { ...contexte, recettePilote: true };
+  assert.equal(sessionPourNouvelle(pilote)?.jeton, "local");
+  for (const options of [{ api: "https://api.example.test" }, { environnementTest: false },
+    { active: false }, { demo: true }, { lie: false }, { provisoire: true }, { maintenant: 102 }]) {
+    assert.equal(sessionPourNouvelle({ ...pilote, ...options }), null);
+  }
+});
+
 test("l’offre et les rôles ne sont affichés qu’après validation du même compte et jeton par le Worker", () => {
   const origine = sessionPourNouvelle(valide);
   const reponse = { statut: 200, donnees: { actuelle: { libelle: "Gratuite" }, roles: [{ libelle: "Visiteur" }], offres: [] } };

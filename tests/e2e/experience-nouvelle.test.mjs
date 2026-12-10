@@ -14,12 +14,19 @@ before(async () => {
 });
 after(async () => { await nav?.close(); await serveur?.fermer(); env?.DB.sqlite.close(); });
 
-async function appareil(active) {
+async function appareil(active, recette = false) {
   const { page, contexte } = await ouvrir(nav, serveur.url, { locale: "fr-FR", viewport: { width: 1280, height: 900 } });
-  await simulerApiKermiclab(page, { origine: serveur.url, api, htmlMaquette: "", llmActif: false });
-  if (active) await surchargerConfig(page, serveur.url, { experienceNouvelleActive: true });
+  const apiCompte = recette ? serveur.url : api;
+  await simulerApiKermiclab(page, { origine: serveur.url, api: apiCompte, htmlMaquette: "", llmActif: false });
+  if (recette) await page.route(`${serveur.url}/`, async (route) => {
+    const reponse = await route.fetch();
+    const html = (await reponse.text()).replace("</head>", '<meta name="kermiclab-compte-pilote" content="recette"></head>');
+    await route.fulfill({ response: reponse, body: html });
+  });
+  if (active) await surchargerConfig(page, serveur.url, { experienceNouvelleActive: true,
+    ...(recette ? { apiUrl: "", experienceNouvelleRecetteActive: true } : {}) });
   const demandes = [];
-  await page.route(`${api}/api/compte-local/**`, async (route) => {
+  await page.route(`${apiCompte}/api/compte-local/**`, async (route) => {
     const req = route.request();
     const cors = { "access-control-allow-origin": serveur.url,
       "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "GET, POST" };
@@ -45,12 +52,13 @@ test("un lien direct ne contourne ni la désactivation par défaut ni la connexi
   }
 });
 
-test("la bascule opt-in utilise la vraie API du compte, permet le retour direct et refuse une session révoquée", async () => {
-  const { page, contexte, demandes } = await appareil(true);
+for (const recette of [false, true]) test(`la bascule opt-in utilise la vraie API du compte, retour direct et refus après révocation (${recette ? "recette privée" : "standard"})`, async () => {
+  const { page, contexte, demandes } = await appareil(true, recette);
   try {
     await page.goto(`${serveur.url}/#compte`);
     await page.locator("#compte-creation").waitFor();
-    await page.fill("#compte-identifiant", "pilote.nouvelle");
+    const identifiant = recette ? "pilote.recette" : "pilote.nouvelle";
+    await page.fill("#compte-identifiant", identifiant);
     await page.fill("#compte-mdp", "Grand-Hibou-77");
     await page.fill("#compte-mdp2", "Grand-Hibou-77");
     await page.check("#liaison-creer-d1");
@@ -61,7 +69,7 @@ test("la bascule opt-in utilise la vraie API du compte, permet le retour direct 
     const rolesClassique = await page.locator("#souscription-roles").textContent();
     await page.click("#bascule-experience-nouvelle");
     await page.locator("#nouvelle-details").waitFor();
-    assert.equal(await page.locator("#nouvelle-identifiant").textContent(), "pilote.nouvelle");
+    assert.equal(await page.locator("#nouvelle-identifiant").textContent(), identifiant);
     assert.ok(offreClassique.includes(await page.locator("#nouvelle-offre").textContent()));
     assert.ok(rolesClassique.includes(await page.locator("#nouvelle-roles").textContent()));
     assert.equal(new URL(page.url()).hash, "#nouvelle");

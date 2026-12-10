@@ -8711,10 +8711,12 @@ const vueNouvelle = { operation: null, minuteur: null };
 
 function sessionNouvelle() {
   const { enregistrement, session, provisoire } = compteEtat;
+  const modeTest = $('meta[name="kermiclab-compte-pilote"]')?.content;
   return sessionPourNouvelle({
     active: etat.config?.experienceNouvelleActive,
     api: etat.config?.apiUrl,
-    environnementTest: !!$('meta[name="kermiclab-compte-pilote"]'),
+    environnementTest: !!modeTest,
+    recettePilote: modeTest === "recette" && etat.config?.experienceNouvelleRecetteActive === true,
     demo: demoActive() || demoContribActive(),
     lie: estLie(enregistrement),
     provisoire: !!provisoire,
