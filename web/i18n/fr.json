@@ -2499,5 +2499,15 @@
   "entretienSuivi": "Suivi",
   "entretienOuvrirCarnet": "Ouvrir mon carnet",
   "entretienAvis": "Que penses-tu de mes choix ?",
-  "entretienJournal": "Entretien guidé d'orientation"
+  "entretienJournal": "Entretien guidé d'orientation",
+  "nouvelleTitre": "Nouvelle · Accès pilote",
+  "nouvelleIntro": "Retrouve ton compte et accède aux espaces existants. Certains écrans restent dans Classique.",
+  "nouvelleOuvrir": "Passer à Nouvelle",
+  "nouvelleRetour": "Revenir à Classique",
+  "nouvelleVerification": "Vérification de la session et des droits…",
+  "nouvelleLibelleIdentifiant": "Nom d’utilisateur",
+  "nouvelleLibelleRoles": "Rôles du compte",
+  "nouvelleCompteClassique": "Gérer le compte dans Classique",
+  "nouvelleNotionsClassique": "Ouvrir les notions dans Classique",
+  "nouvelleAtelierClassique": "Ouvrir l’atelier dans Classique"
 }

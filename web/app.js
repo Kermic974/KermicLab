@@ -31,6 +31,7 @@ import { creerMoteurTemps } from "./temps-actif.js";
 import * as charte from "./theme.js";
 import * as parcours from "./parcours.js";
 import * as navigation from "./navigation.js";
+import { sessionPourNouvelle, vueCompteNouvelle } from "./experience-nouvelle.js";
 import * as metiers from "./metiers.js";
 import * as grapheRef from "./graphe-referentiel.js";
 import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe-vue.js";
@@ -552,6 +553,7 @@ function masquerZonesSynchro() {
 }
 
 function rafraichirCompte() {
+  rafraichirBasculeNouvelle();
   const { enregistrement: e, session: s, provisoire } = compteEtat;
   $("#compte-identifiant-aide").textContent = t("compteIdentifiantAide", bornesCompte);
   $("#compte-mdp-regles [data-regle=longueur]").textContent = t("compteRegleLongueur", { min: compteLocal.MOT_DE_PASSE_MIN });
@@ -1516,6 +1518,10 @@ async function supprimerCompteLocal(ev) {
 
 function brancherCompte() {
   chargerCompte();
+  window.addEventListener("focus", () => {
+    rafraichirBasculeNouvelle();
+    if (etat.ecran === "nouvelle") void afficherCompteNouvelle();
+  });
   $("#compte-recherche-web").addEventListener("toggle", (ev) => {
     if (ev.target.open) void chargerProfilWeb();
   });
@@ -8699,12 +8705,77 @@ function rafraichirTheme() {
   bouton.querySelector("use")?.setAttribute("href", sombre ? "#i-soleil" : "#i-lune");
 }
 
+/* ---------- Nouvelle : accès pilote aux espaces existants ---------- */
+
+const vueNouvelle = { operation: null, minuteur: null };
+
+function sessionNouvelle() {
+  const { enregistrement, session, provisoire } = compteEtat;
+  const modeTest = $('meta[name="kermiclab-compte-pilote"]')?.content;
+  return sessionPourNouvelle({
+    active: etat.config?.experienceNouvelleActive,
+    api: etat.config?.apiUrl,
+    environnementTest: !!modeTest,
+    recettePilote: modeTest === "recette" && etat.config?.experienceNouvelleRecetteActive === true,
+    demo: demoActive() || demoContribActive(),
+    lie: estLie(enregistrement),
+    provisoire: !!provisoire,
+    identifiant: enregistrement?.identifiant,
+    serveur: session?.serveur,
+    synchro: session?.synchro
+  });
+}
+
+function viderCompteNouvelle() {
+  vueNouvelle.operation = null;
+  clearTimeout(vueNouvelle.minuteur);
+  $("#nouvelle-details").hidden = true;
+  for (const id of ["identifiant", "offre", "roles"]) $(`#nouvelle-${id}`).textContent = "";
+}
+
+function retourClassiqueNouvelle({ focus = true } = {}) {
+  viderCompteNouvelle();
+  history.replaceState(null, "", "#accueil");
+  afficherEcran("accueil", { focus });
+}
+
+function rafraichirBasculeNouvelle() {
+  const session = sessionNouvelle();
+  $("#bascule-experience-nouvelle").hidden = !session || etat.ecran === "nouvelle";
+  if (!session && etat.ecran === "nouvelle") retourClassiqueNouvelle();
+}
+
+async function afficherCompteNouvelle() {
+  const session = sessionNouvelle();
+  if (!session) { retourClassiqueNouvelle(); return; }
+  // Deux événements de navigation peuvent ouvrir la même vue avant que la vérification soit terminée.
+  if (vueNouvelle.operation?.session.jeton === session.jeton) return;
+  viderCompteNouvelle();
+  const operation = { session };
+  vueNouvelle.operation = operation;
+  $("#nouvelle-charge").hidden = false;
+  let resultat;
+  try { resultat = await apiCompte("souscription", { methode: "GET", jeton: session.jeton }); }
+  catch { /* En cas d'indisponibilité, rester dans l'expérience de référence. */ }
+  if (vueNouvelle.operation !== operation || etat.ecran !== "nouvelle") return;
+  vueNouvelle.operation = null;
+  const compte = vueCompteNouvelle(resultat, session, sessionNouvelle());
+  if (!compte) { retourClassiqueNouvelle(); return; }
+  for (const [id, valeur] of Object.entries(compte)) $(`#nouvelle-${id}`).textContent = valeur;
+  $("#nouvelle-charge").hidden = true;
+  $("#nouvelle-details").hidden = false;
+  vueNouvelle.minuteur = setTimeout(() => {
+    rafraichirBasculeNouvelle();
+    if (etat.ecran === "nouvelle") void afficherCompteNouvelle();
+  }, Math.max(0, Math.min(2147483647, Math.ceil(session.expire * 1000 - Date.now()))));
+}
+
 /* ---------- Navigation ---------- */
 
 /** Les destinations de la navigation, puis les sous-écrans (rattachés à une destination). */
 const DESTINATIONS = ["accueil", "education", "labs", "metiers", "jeux", "progression", "profil"];
 /** « tableau-de-bord » n'est pas un écran : il ouvre l'une de ses vues (web/navigation.js, vueTableauDeBord). */
-const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours"];
+const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours", "nouvelle"];
 const PARENTS = {
   defi: "education", positionnement: "education", apropos: "profil",
   // Vues de « Mon tableau de bord » : l'entrée de navigation est marquée page courante quand l'une d'elles est affichée.
@@ -8722,7 +8793,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "navDiscussions", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "navDiscussions", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", nouvelle: "nouvelleTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -8742,8 +8813,11 @@ function afficherEcran(cle, { focus = true } = {}) {
   const adresseLabo = labos.lireAdresseLabo(`#${cle}`);
   const demande = resoudreTableauDeBord(adresseLabo ? "labs" : ALIAS_ECRANS[cle] ?? cle);
   const ecran = ECRANS.includes(demande) && (demande !== "contributions" || contributionsActives()) ? demande : "accueil";
+  if (ecran === "nouvelle" && !sessionNouvelle()) { retourClassiqueNouvelle({ focus }); return; }
   const changement = ecran !== etat.ecran;
   etat.ecran = ecran;
+  if (ecran !== "nouvelle") viderCompteNouvelle();
+  rafraichirBasculeNouvelle();
   if (sectionDe(ecran) === "tableau-de-bord" && ecran !== "connexion-en-cours") etat.vueTableauDeBord = ecran;
   if (changement && $("#bulle-lab").open) $("#bulle-lab").close();
   document.querySelectorAll("[data-ecrans]").forEach((zone) => {
@@ -8792,6 +8866,7 @@ function afficherEcran(cle, { focus = true } = {}) {
   }
   if (etat.ecran === "contributions" && changement) void ouvrirContributions();
   if (etat.ecran === "compte") rafraichirCompte();
+  if (etat.ecran === "nouvelle" && changement) void afficherCompteNouvelle();
   if (etat.ecran === "espace-famille" && changement) void ouvrirEspaceFamille();
   if (etat.ecran === "profil" && changement) remplirProfil();
   if (etat.ecran === "suivi" && changement) void ouvrirTableauProf();
