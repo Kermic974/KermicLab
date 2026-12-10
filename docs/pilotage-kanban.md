@@ -2,7 +2,7 @@
 # Kanban de pilotage KermicLab
 
 > **Source de vérité :** issues et labels GitHub de [Kermic974/KermicLab](https://github.com/Kermic974/KermicLab/issues).
-> **Généré le :** 2026-11-30T17:32:16.838Z (UTC) · **Ouvertes :** 57 · **Fermées :** 84.
+> **Généré le :** 2026-12-09T16:03:03.018Z (UTC) · **Ouvertes :** 60 · **Fermées :** 84.
 > Les horizons sont des priorités, pas des statuts d'avancement. Le statut reste « à qualifier » tant qu'aucun label `statut:*` ou `status:*` n'est défini sur l'issue.
 
 ## Synthèse
@@ -13,8 +13,8 @@
 | À faire ensuite | 6 |
 | Sous condition | 17 |
 | Plus tard | 7 |
-| À classer | 11 |
-| **Total** | **57** |
+| À classer | 14 |
+| **Total** | **60** |
 
 ## Tableau Kanban
 
@@ -88,8 +88,11 @@ _Évolutions différées._
 - [#294 — [SEO] Développer l’autorité du domaine et les backlinks qualifiés](https://github.com/Kermic974/KermicLab/issues/294) · à qualifier (pas de statut explicite) · socle · responsable : non assignée
 
 
-### À classer — 11
+### À classer — 14
 
+- [#535 — Nouvelle · « Mon compte » reste en mode démo malgré une session KermicLab active](https://github.com/Kermic974/KermicLab/issues/535) · à qualifier (pas de statut explicite) · non classé · responsable : non assignée
+- [#498 — [traduction-manquante] fractions (en)](https://github.com/Kermic974/KermicLab/issues/498) · à qualifier (pas de statut explicite) · non classé · responsable : non assignée
+- [#483 — [traduction-manquante] reproduction-humaine (en)](https://github.com/Kermic974/KermicLab/issues/483) · à qualifier (pas de statut explicite) · non classé · responsable : non assignée
 - [#466 — [idee] index.html 2026-11-30T17:31](https://github.com/Kermic974/KermicLab/issues/466) · à qualifier (pas de statut explicite) · non classé · responsable : non assignée
 - [#445 — [idee] index.html 2026-11-27T05:40](https://github.com/Kermic974/KermicLab/issues/445) · à qualifier (pas de statut explicite) · non classé · responsable : non assignée
 - [#444 — [idee] index.html 2026-11-26T15:47](https://github.com/Kermic974/KermicLab/issues/444) · à qualifier (pas de statut explicite) · non classé · responsable : non assignée
