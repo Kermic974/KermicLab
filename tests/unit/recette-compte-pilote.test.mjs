@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
+import vm from "node:vm";
 import { integrerComptePilote, servirComptePilote, servirPageComptePilote } from "../../worker/recette/compte-pilote.mjs";
 const origine = "https://recette.exemple.workers.dev";
 const configRecette = { hote: new URL(origine).hostname, mode: "recette" };
@@ -110,4 +111,45 @@ test("liens visibles dans les deux accueils de recette uniquement", async () => 
     if (rewriter === undefined) delete globalThis.HTMLRewriter;
     else globalThis.HTMLRewriter = rewriter;
   }
+});
+
+test("Nouvelle ajoute le formulaire sans toucher au compte existant ni à la production", async () => {
+  const script = (await (await requete("/recette/session-compte.js")).text()).trimEnd();
+  function inspect(mode, path, local, session) {
+    const champs = [];
+    let ajout = null;
+    const ancre = { before: (n) => { ajout = n; }, querySelector: () => null };
+    const titreScenario = { textContent: 'Créer mon compte' };
+    vm.runInNewContext(script.replace(/afficherSessionPilote\("recette"\);$/, "afficherSessionPilote(mode);"), {
+      mode,
+      location: { pathname: path },
+      window: { addEventListener() {} },
+      sessionStorage: { getItem: () => session },
+      localStorage: { getItem: () => local },
+      document: {
+        readyState: "complete", documentElement: { lang: "fr" },
+        querySelector: () => null,
+        getElementById: (key) => key === "creer-un-compte" ? ancre : key === "kp-titre" ? titreScenario : null,
+        createElement(tag) {
+          const n = { tag, enfants: [], append(...enfants) { this.enfants.push(...enfants); }, setAttribute() {}, addEventListener() {} };
+          if (tag === "input") champs.push(n);
+          return n;
+        },
+      },
+    });
+    return { ajout, champs, titreScenario };
+  }
+  for (const mode of ["preprod", "recette"]) {
+    const r = inspect(mode, "/maquette-parcours/compte", null, null);
+    assert.equal(r.ajout?.id, "inscription-serveur-nouvelle");
+    assert.equal(r.ajout.tag, "section");
+    assert.equal(r.ajout.enfants[0].textContent, "Créer mon compte ou me connecter");
+    assert.deepEqual(Array.from(r.ajout.enfants[2].enfants, n => n.tag), ["form", "form"]);
+    assert.equal(r.titreScenario.textContent, "Tester mon compte");
+    assert.equal(r.champs.find((c) => c.name === "courriel")?.placeholder, "prenom.nom@" + mode + ".kermiclab.online");
+    assert.equal(inspect(mode, "/maquette-parcours/compte", "compte-existant", null).ajout, null);
+    assert.equal(inspect(mode, "/maquette-parcours/compte", null, "{}").ajout, null);
+    assert.equal(inspect(mode, "/maquette-parcours/agenda", null, null).ajout, null);
+  }
+  assert.equal(inspect("production", "/maquette-parcours/compte", null, null).ajout, null);
 });

@@ -21,7 +21,7 @@ La recette lit les versions de la préproduction en lecture seule. Elle n'écrit
 | `generated/colle.js.fragment` | Colle minifiée : métadonnées, hôte attendu, IA simulée, point d'entrée et contrôle de l'identité Access. Fichier généré. |
 | `importer.mjs`, `construire.mjs` | Import d'une version de la préproduction et construction du module déployable. |
 
-Les ressources identiques au site construit (`dist/`, `npm run build`) ne sont pas recopiées : le manifeste les désigne par leur chemin et leur empreinte.
+Les ressources identiques au site construit (`dist/`, `npm run build`) ne sont pas recopiées : le manifeste les désigne par leur chemin et leur empreinte. Les empreintes de ces ressources sont celles du build commun retenu pour le candidat ; le bloc `source` conserve séparément la provenance de l’instantané importé. Le labo À petits pas est lui aussi épinglé à l’artefact autonome du build.
 
 L'hôte de la préproduction et l'adresse du propriétaire ne sont pas versionnés. Ils sont remplacés par les marqueurs `__HOTE_RECETTE__` et `__PROPRIETAIRE_RECETTE__`, que la construction réinjecte.
 

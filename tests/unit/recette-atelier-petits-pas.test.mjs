@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { Script } from "node:vm";
 import { gzipSync } from "node:zlib";
-import { integrerPetitsPasAtelier } from "../../worker/recette/atelier-petits-pas.mjs";
+import { integrerPetitsPasAtelier, servirPetitsPasAtelier } from "../../worker/recette/atelier-petits-pas.mjs";
 const ressources = { "/maquette-parcours/contenu-remediation-tdah.html": ["text/html; charset=utf-8", gzipSync("<body>2.4.7</body>").toString("base64")] };
 const fragment = readFileSync(new URL("../../worker/recette/generated/colle.js.fragment", import.meta.url), "utf8").replace("__HOTE_RECETTE__", "recette.example");
 const source = "const K2=" + JSON.stringify(ressources).slice(0, -1) + integrerPetitsPasAtelier(fragment) +
@@ -10,12 +12,18 @@ const source = "const K2=" + JSON.stringify(ressources).slice(0, -1) + integrerP
 const worker = (await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"))).default;
 const entree = "/maquette-parcours/labo-remediation-tdah";
 const direct = "/maquette-parcours/contenu-remediation-tdah.html";
-const requete = (path, method = "GET", access = true) => worker.fetch(new Request("https://recette.example" + path, { method }), {}, { access });
+const requete = (path, method = "GET", access = true, env = {}) => worker.fetch(new Request("https://recette.example" + path, { method }), env, { access });
 test("l’Atelier ouvre le labo autonome sans transférer de paramètres", async () => {
   const res = await requete(entree + "?externe=https://example.com");
   assert.equal(res.status, 302);
   assert.equal(res.headers.get("location"), direct + "?depuis=atelier");
   assert.equal(res.headers.get("cache-control"), "no-store");
+});
+test("la démo dépend d’un réglage explicite, sans affaiblir Access", async () => {
+  const env = { PETITS_PAS_DEMO_ATELIER: "true" };
+  assert.equal((await requete(entree, "GET", true, env)).headers.get("location"), direct + "?depuis=atelier&demo=1");
+  assert.equal((await requete(entree, "GET", false, env)).status, 403);
+  assert.equal((await requete(entree, "GET", true, { PETITS_PAS_DEMO_ATELIER: "false" })).headers.get("location"), direct + "?depuis=atelier");
 });
 test("la protection est maintenue avant redirection, et le fichier direct est préservé", async () => {
   assert.equal((await requete(entree, "GET", false)).status, 403);
@@ -46,4 +54,31 @@ test("l’alias Classique préserve le contrôle Access et la réponse HEAD", as
   assert.equal(head.status, 200);
   assert.equal(head.headers.get("x-content-type-options"), "nosniff");
   assert.equal(await head.text(), "");
+});
+
+test("pré-prod : ouvrir le labo en démo par défaut, espace personnel seulement sur choix explicite", () => {
+  const origine="https://qa.example";
+  const servir=path=>servirPetitsPasAtelier(new Request(origine+path),new URL(path,origine),ressources,{},true);
+  assert.equal(servir(entree).headers.get("location"),direct+"?depuis=atelier&demo=1");
+  assert.equal(servir(entree+"?mode=personnel").headers.get("location"),direct+"?depuis=atelier");
+});
+
+test("pré-prod : démo volatile, authentique CSP et aucun repli sur le stockage personnel", async () => {
+  const html=readFileSync(new URL("../../Sample/lab/remediation-tdah.html",import.meta.url),"utf8");
+  const source={ [direct]:["text/html; charset=utf-8",gzipSync(html).toString("base64")]};
+  const origine="https://qa.example";
+  const servir=(path,assets=source)=>servirPetitsPasAtelier(new Request(origine+path),new URL(path,origine),assets,{},true);
+  const dem=await servir(direct+"?depuis=atelier&demo=1");
+  assert.equal(dem.status,200);
+  const doc=await dem.text();
+  assert.match(doc,/Mode démo[\s\S]*Un rechargement efface tes changements/);
+  const script=[...doc.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("const DEMO=true"))?.[1];
+  assert.ok(script);
+  assert.doesNotThrow(()=>new Script(script));
+  assert.ok(doc.includes("sha256-"+createHash("sha256").update(script).digest("base64")));
+  assert.doesNotMatch(script,/localStorage\.|sessionStorage\./);
+  assert.match(script,/importFile'\)\.disabled=true/);
+  const personal=await (await servir("/labs/remediation-tdah/")).text();
+  assert.equal(personal,html);
+  assert.equal((await servir(direct+"?depuis=atelier&demo=1",ressources)).status,503);
 });

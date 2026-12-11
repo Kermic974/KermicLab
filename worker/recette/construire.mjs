@@ -41,10 +41,7 @@ export function construire({ hote, proprietaire, jetonService = "", equipeAccess
   };
   const entrees = manifeste.ressources.map((r) => {
     let contenu;
-    if (r.chemin === "/maquette-parcours/contenu-remediation-tdah.html") {
-      // Même artefact autonome que le candidat de pré-prod ; jamais l’ancien instantané de la maquette.
-      contenu = lire(join(RACINE, "dist/labs/remediation-tdah/index.html"));
-    } else if (r.depot) {
+    if (r.depot) {
       contenu = lire(join(RACINE, r.depot));
       if (sha256(contenu) !== r.sha256) derives.push(r.depot);
     } else {
