@@ -36,6 +36,50 @@ jobs:
           KERMICLAB_SITE_URL: ${{ vars.KERMICLAB_SITE_URL || 'https://kermiclab.pages.dev' }}
         run: node scripts/blog-programme.mjs
 
+  verifier:
+    name: Lint, build, tests
+    needs: [programme, preparer, playwright]
+    # Préserver le nom du contrôle de branche et échouer si un lot manque ou échoue.
+    if: always() && (github.event_name != 'schedule' || needs.programme.outputs.a_publier == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exiger le build et les deux lots réussis
+        env:
+          BUILD: ${{ needs.preparer.result }}
+          E2E: ${{ needs.playwright.result }}
+        run: test "$BUILD" = success && test "$E2E" = success
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-lot-*
+          path: rapports
+          merge-multiple: false
+      - name: Vérifier les deux rapports et consolider les preuves
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p captures
+          for lot in 1 2; do
+            d="rapports/playwright-lot-$lot"
+            test -s "$d/preuves/resultats.tap"
+            test -s "$d/preuves/duree-ms.txt"
+            grep -Eq '^# tests [1-9][0-9]*$' "$d/preuves/resultats.tap"
+            grep -qx '# fail 0' "$d/preuves/resultats.tap"
+            grep -qx '# cancelled 0' "$d/preuves/resultats.tap"
+            if [[ -d "$d/captures" ]]; then
+              mkdir -p "captures/lot-$lot"
+              cp -a "$d/captures/." "captures/lot-$lot/"
+            fi
+            printf 'Lot %s : %s ms\n' "$lot" "$(cat "$d/preuves/duree-ms.txt")" >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^# (tests|pass|fail|skipped) ' "$d/preuves/resultats.tap" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: captures
+          path: captures/
+          if-no-files-found: ignore
+          retention-days: 14
+
   preparer:
     name: Lint, build, tests unitaires
     needs: programme
@@ -185,50 +229,6 @@ jobs:
             preuves/
             captures/
           if-no-files-found: error
-          retention-days: 14
-
-  verifier:
-    name: Lint, build, tests
-    needs: [programme, preparer, playwright]
-    # Préserver le nom du contrôle de branche et échouer si un lot manque ou échoue.
-    if: always() && (github.event_name != 'schedule' || needs.programme.outputs.a_publier == 'true')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Exiger le build et les deux lots réussis
-        env:
-          BUILD: ${{ needs.preparer.result }}
-          E2E: ${{ needs.playwright.result }}
-        run: test "$BUILD" = success && test "$E2E" = success
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: playwright-lot-*
-          path: rapports
-          merge-multiple: false
-      - name: Vérifier les deux rapports et consolider les preuves
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p captures
-          for lot in 1 2; do
-            d="rapports/playwright-lot-$lot"
-            test -s "$d/preuves/resultats.tap"
-            test -s "$d/preuves/duree-ms.txt"
-            grep -Eq '^# tests [1-9][0-9]*$' "$d/preuves/resultats.tap"
-            grep -qx '# fail 0' "$d/preuves/resultats.tap"
-            grep -qx '# cancelled 0' "$d/preuves/resultats.tap"
-            if [[ -d "$d/captures" ]]; then
-              mkdir -p "captures/lot-$lot"
-              cp -a "$d/captures/." "captures/lot-$lot/"
-            fi
-            printf 'Lot %s : %s ms\n' "$lot" "$(cat "$d/preuves/duree-ms.txt")" >> "$GITHUB_STEP_SUMMARY"
-            grep -E '^# (tests|pass|fail|skipped) ' "$d/preuves/resultats.tap" >> "$GITHUB_STEP_SUMMARY"
-          done
-      - uses: actions/upload-artifact@v7
-        with:
-          name: captures
-          path: captures/
-          if-no-files-found: ignore
           retention-days: 14
 
   deployer:
