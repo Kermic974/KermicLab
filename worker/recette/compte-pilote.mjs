@@ -766,6 +766,7 @@ export function afficherSessionPilote(mode) {
     try {
       const r = await fetch("/recette/session-compte", {
         headers: { Authorization: "Bearer " + jeton }, credentials: "same-origin", cache: "no-store", redirect: "error",
+        ...(mode === "recette" ? { signal: AbortSignal.timeout(30000) } : {}),
       });
       if (n !== requeteCourante || lireSession()?.serveur?.jeton !== jeton) return;
       if (r.status === 401) {
@@ -861,7 +862,7 @@ export function afficherSessionPilote(mode) {
         try {
           const r = await fetch("/api/compte-local/deconnexion", {
             method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
-            headers: { Authorization: "Bearer " + jeton }, signal: AbortSignal.timeout(15000)
+            headers: { Authorization: "Bearer " + jeton }, signal: AbortSignal.timeout(mode === "recette" ? 30000 : 15000)
           });
           if (r.status !== 204 && r.status !== 401) throw new Error("deconnexion-indisponible");
           if (lireSession()?.serveur?.jeton !== jeton) return;
@@ -882,7 +883,7 @@ export function afficherSessionPilote(mode) {
           method: data ? "POST" : "GET",
           headers: { Authorization: "Bearer " + jeton, ...(data ? { "content-type": "application/json" } : {}) },
           body: data ? JSON.stringify(data) : undefined,
-          credentials: "same-origin", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000)
+          credentials: "same-origin", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(mode === "recette" ? 30000 : 15000)
         });
         const formEl = (tag, texte) => {
           const el = document.createElement(tag);
@@ -938,7 +939,7 @@ export function afficherSessionPilote(mode) {
             method: data ? "POST" : "GET",
             headers: { Authorization: "Bearer " + jeton, ...(data ? { "content-type": "application/json" } : {}) },
             body: data ? JSON.stringify(data) : undefined, credentials: "same-origin", redirect: "error", cache: "no-store",
-            signal: AbortSignal.timeout(45000),
+            signal: AbortSignal.timeout(mode === "recette" ? 30000 : 45000),
           });
           void (async () => {
             try {
@@ -1004,7 +1005,7 @@ export function afficherSessionPilote(mode) {
                   occupe = false;
                   if (courant()) {
                     rendu();
-                    if (erreur) statut.textContent = "Stripe Sandbox n’a pas confirmé cette action. Ne recrée pas de compte pour la relancer." + (detail ? " Diagnostic : " + detail + "." : "");
+                    if (erreur) statut.textContent = (mode === "recette" ? "Stripe Sandbox n’a pas confirmé cette action. Vérifie son état avant de réessayer la même commande." : "Stripe Sandbox n’a pas confirmé cette action. Ne recrée pas de compte pour la relancer.") + (detail ? " Diagnostic : " + detail + "." : "");
                   }
                 }
               };
@@ -1031,7 +1032,7 @@ export function afficherSessionPilote(mode) {
               method:a?"POST":"GET", credentials:"same-origin", cache:"no-store", redirect:"error",
               headers:{Authorization:"Bearer "+jeton,...(a?{"content-type":"application/json"}:{})},
               body:a?JSON.stringify({action:a,confirmation:"SOLO-SANDBOX-"+a.toUpperCase()}):undefined,
-              signal:AbortSignal.timeout(55000),
+              signal:AbortSignal.timeout(mode === "recette" ? 30000 : 55000),
             });
             try {
               const initial=await appeler(); if(!courant())return;
@@ -1067,7 +1068,7 @@ export function afficherSessionPilote(mode) {
                       : [b.erreur,b.diagnostic,b.phase].filter(Boolean).join(" · ");
                     const lecture=await appeler();if(lecture.ok)vueAchat=await lecture.json();
                   }
-                }catch{echec="réponse de test indisponible";}
+                }catch{echec=mode==="recette"?"réponse de test indisponible ; vérifie l’état avant de réessayer la même commande":"réponse de test indisponible";}
                 finally{
                   occupe=false;
                   if(courant()){rendre();if(echec)statut.textContent+=" Sandbox non confirmé : "+echec+".";}
@@ -1214,7 +1215,7 @@ export function afficherSessionPilote(mode) {
           method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ identifiant, motDePasse: mdpConnexion.value }),
-          signal: AbortSignal.timeout(15000)
+          signal: AbortSignal.timeout(mode === "recette" ? 30000 : 15000)
         });
         if (!r.ok) {
           retourConnexion.textContent = r.status === 429 ? "Trop de tentatives. Réessaie plus tard." : "Connexion non confirmée. Vérifie tes identifiants.";
@@ -1254,7 +1255,7 @@ export function afficherSessionPilote(mode) {
           method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ identifiant: id, courriel, motDePasse: mot.value, ...(optionJetable.checked ? { jetableQa: true } : {}) }),
-          signal: AbortSignal.timeout(15000)
+          signal: AbortSignal.timeout(mode === "recette" ? 30000 : 15000)
         });
         if (r.status !== 201) {
           retour.textContent = r.status === 409 ? "Un compte utilise déjà cet identifiant ou ce courriel."
@@ -1382,9 +1383,8 @@ export function afficherModulesComptePilote(mode) {
     method:corps?"POST":"GET", credentials:"same-origin", redirect:"error", cache:"no-store",
     headers:{Authorization:"Bearer "+jeton,...(corps?{"content-type":"application/json"}:{})},
     ...(corps?{body:JSON.stringify(corps)}:{}),
-    // Le seul chargement Bureau de la recette distante suit le délai du runner ; les autres requêtes ne changent pas.
-    signal:AbortSignal.timeout(mode === "recette" && page === "bureau" &&
-      chemin === "/recette/modules-compte?vue=bureau" && !corps ? 30000 : 12000),
+    // Le délai de recette s’applique à chaque action, sans toucher à la pré-prod.
+    signal:AbortSignal.timeout(mode === "recette" ? 30000 : 12000),
   });
   const courant = () => jetonCourant() === jeton;
   function indisponible(expire) {

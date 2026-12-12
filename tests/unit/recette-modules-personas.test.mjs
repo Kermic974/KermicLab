@@ -202,12 +202,12 @@ test("Mon Bureau : rendu séparé Foyer, Classe et Travaux reçus ; la démo ne 
     setAttribute(k,v){ this.attributs[k]=v; }
     before(n){ this.precedent=n; }
   }
-  async function rendre(connecte, devoirsQa=false, mode="preprod"){
+  async function rendre(connecte, devoirsQa=false, mode="preprod", page="bureau"){
     const principal=new Noeud("div");
     let appels=0;
     const delais=[];
     runInNewContext("("+afficherModulesComptePilote.toString()+")("+JSON.stringify(mode)+")",{
-      location:{pathname:"/maquette-parcours/bureau"}, window:{addEventListener(){}},
+      location:{pathname:"/maquette-parcours/"+page}, window:{addEventListener(){}},
       sessionStorage:{getItem:()=>connecte?JSON.stringify({identifiant:"test-qa-bureau",serveur:{jeton:"x".repeat(43)}}):null},
       document:{querySelector:()=>principal, querySelectorAll:()=>[],createElement:tag=>new Noeud(tag)},
       AbortSignal:{timeout:ms=>ms}, async fetch(path, options){
@@ -238,7 +238,11 @@ test("Mon Bureau : rendu séparé Foyer, Classe et Travaux reçus ; la démo ne 
   assert.equal(inscrit.appels,2);
   assert.deepEqual(inscrit.delais,[12000,12000]);
   const recette = await rendre(true,true,"recette");
-  assert.deepEqual(recette.delais,[30000,12000]);
+  assert.deepEqual(recette.delais,[30000,30000]);
+  for (const page of ["agenda","espaces","progression"]) {
+    assert.deepEqual((await rendre(true,false,"recette",page)).delais,[30000],page+" recette");
+    assert.deepEqual((await rendre(true,false,"preprod",page)).delais,[12000],page+" pré-prod");
+  }
   assert(inscrit.panneau.children.some(n=>n.children[0]?.textContent==="Attribuer un devoir de test · Foyer"));
   assert.deepEqual(await rendre(false,true,"recette"),{appels:0,delais:[],panneau:undefined});
 });
