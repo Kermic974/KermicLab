@@ -83,3 +83,25 @@ test("le constructeur actualise seulement le bloc de contrôle d’accès", () =
   assert.doesNotMatch(actualise, /ancienne-valeur/);
   assert.throws(() => actualiserAccesRecette("sans fonction"), /absent ou ambigu/);
 });
+
+test("navigation QA : seuls les écrans, ressources et lectures de compte listés, en GET", async () => {
+  const { autorise, signer } = await contexte({ clientQA: QA_CLIENT });
+  const jwt = await signer(charge({ common_name: QA_CLIENT }));
+  const r = (url, method = "GET", headers = true) => new Request("https://" + QA_HOST + url, {
+    method, headers: headers ? { "cf-access-jwt-assertion": jwt } : {},
+  });
+  for (const chemin of ["/maquette-parcours", "/new/compte", "/maquette-parcours/agenda",
+    "/maquette-parcours/bureau", "/maquette-parcours/espaces", "/maquette-parcours/progression",
+    "/maquette-parcours/compte-module.js?v=test", "/api/compte-local/moi", "/recette/session-compte.css"]) {
+    assert.equal(await autorise(r(chemin), ctx()), true, chemin);
+    assert.equal(await autorise(r(chemin, "POST"), ctx()), false, chemin + " POST");
+    assert.equal(await autorise(r(chemin, "GET", false), ctx()), false, chemin + " sans identité");
+  }
+  for (const chemin of ["/", "/old", "/index.html", "/admin", "/api/admin/comptes", "/maquette-parcours/admin.js",
+    "/maquette-parcours/discuter", "/api/discussions", "/recette/discussions-compte", "/api/compte-local/inscription",
+    "/recette/stripe-achat-qa", "/api/stripe/checkout", "/recette/gestion-compte-qa", "/api/compte-local/moi/autre",
+    "/maquette-parcours/%63ompte-module.js", "/maquette-parcours/nope.css"]) {
+    assert.equal(await autorise(r(chemin), ctx()), false, chemin);
+  }
+  assert.equal(await autorise(r("/maquette-parcours/compte", "PUT"), ctx()), false);
+});

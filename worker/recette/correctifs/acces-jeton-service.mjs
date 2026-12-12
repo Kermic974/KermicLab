@@ -27,6 +27,84 @@ const DEBUT = "// --- Correctif de recette : accès du propriétaire ou du jeton
 const FIN = "// --- Fin du correctif d'accès ---";
 
 export const FONCTION = `${DEBUT}
+// Lecture navigateur QA : six écrans Nouveaux, leurs références statiques explicites et le statut du compte.
+const lecturesNavigateurQA = new Set([
+  "/maquette-parcours",
+  "/maquette-parcours/compte",
+  "/maquette-parcours/agenda",
+  "/maquette-parcours/bureau",
+  "/maquette-parcours/espaces",
+  "/maquette-parcours/progression",
+  "/new/compte",
+  "/new/agenda",
+  "/new/bureau",
+  "/new/espaces",
+  "/new/progression",
+  "/api/compte-local/etat",
+  "/api/compte-local/moi",
+  "/api/compte-local/souscription",
+  "/recette/modules-compte.js",
+  "/recette/session-compte.js",
+  "/recette/session-compte.css",
+  "/maquette-parcours.css",
+  "/maquette-parcours.js",
+  "/maquette-parcours/accueil.css",
+  "/maquette-parcours/agenda-accompagnement.js",
+  "/maquette-parcours/agenda-module.js",
+  "/maquette-parcours/agenda.css",
+  "/maquette-parcours/bureau-cahiers.css",
+  "/maquette-parcours/bureau-cahiers.js",
+  "/maquette-parcours/bureau-connexion.js",
+  "/maquette-parcours/bureau-module.js",
+  "/maquette-parcours/bureau-tuteur.js",
+  "/maquette-parcours/bureau.css",
+  "/maquette-parcours/cahiers-navigation-v2.css",
+  "/maquette-parcours/cahiers-navigation-v2.js",
+  "/maquette-parcours/carnet-index.js",
+  "/maquette-parcours/carnet-metiers.css",
+  "/maquette-parcours/carnet-metiers.js",
+  "/maquette-parcours/cartes-titre-v2.css",
+  "/maquette-parcours/changement-essai.js",
+  "/maquette-parcours/claire-recette.js",
+  "/maquette-parcours/coach-agenda.js",
+  "/maquette-parcours/compte-connexion.js",
+  "/maquette-parcours/compte-mix.js",
+  "/maquette-parcours/compte-module.js",
+  "/maquette-parcours/compte.css",
+  "/maquette-parcours/connexion.js",
+  "/maquette-parcours/cta-commandes.js",
+  "/maquette-parcours/demographie-recette.js",
+  "/maquette-parcours/espaces.css",
+  "/maquette-parcours/espaces.js",
+  "/maquette-parcours/essai-enseignant.js",
+  "/maquette-parcours/foyer-cisse.js",
+  "/maquette-parcours/foyer-de-parent.js",
+  "/maquette-parcours/histoires-foyers.js",
+  "/maquette-parcours/lecture-enfant.css",
+  "/maquette-parcours/lecture-enfant.js",
+  "/maquette-parcours/modules.css",
+  "/maquette-parcours/offres-choix.js",
+  "/maquette-parcours/offres-cible.css",
+  "/maquette-parcours/personal-wayfinding.css",
+  "/maquette-parcours/planning-commun.js",
+  "/maquette-parcours/professeurs-notions.js",
+  "/maquette-parcours/profile-options.css",
+  "/maquette-parcours/progression.css",
+  "/maquette-parcours/progression.js",
+  "/maquette-parcours/prospect.css",
+  "/maquette-parcours/prospect.js",
+  "/maquette-parcours/travaux.css",
+  "/maquette-parcours/visuel-accueil-agenda-v1.webp",
+  "/maquette-parcours/visuel-accueil-atelier-v1.webp",
+  "/maquette-parcours/visuel-accueil-discuter-v1.webp",
+  "/maquette-parcours/visuel-accueil-parcours-v1.webp",
+  "/maquette-parcours/visuel-espace-bureau-v1.webp",
+  "/maquette-parcours/visuel-espace-espaces-v1.webp",
+  "/maquette-parcours/visuel-espace-famille-v1.webp",
+  "/maquette-parcours/visuel-espace-nouveautes-v1.webp",
+  "/maquette-parcours/visuel-page-compte-v1.webp",
+  "/maquette-parcours/visuel-page-progression-v1.webp",
+]);
 let accesRecetteCles = null;
 const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
 async function accesRecetteAutorise(requete, ctx) {
@@ -51,7 +129,7 @@ async function accesRecetteAutorise(requete, ctx) {
       const url = new URL(requete.url);
       const hote = "__HOTE_RECETTE__";
       if (url.protocol !== "https:" || url.hostname !== hote || !/^kermiclab-(?:preprod|recette)[.]kermic[.]workers[.]dev$/.test(hote)) return false;
-      const lecture = requete.method === "GET" && ["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname);
+      const lecture = requete.method === "GET" && (["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname) || lecturesNavigateurQA.has(url.pathname));
       const action = requete.method === "POST" && ["/api/compte-local/connexion", "/api/compte-local/deconnexion", "/recette/devoirs-qa"].includes(url.pathname);
       if (!lecture && !action) return false;
     }
