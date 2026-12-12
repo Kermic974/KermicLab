@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { MARQUEUR_HOTE, MARQUEUR_PROPRIETAIRE, decouper, lireModule, sha256 } from "./importer.mjs";
-import { MARQUEUR_EQUIPE, MARQUEUR_JETON } from "./correctifs/acces-jeton-service.mjs";
+import { MARQUEUR_EQUIPE, MARQUEUR_JETON, MARQUEUR_JETON_QA, actualiserAccesRecette } from "./correctifs/acces-jeton-service.mjs";
 import { MARQUEUR_ABONNEMENT } from "./correctifs/identifiants-stripe.mjs";
 import { integrerPetitsPasAtelier } from "./atelier-petits-pas.mjs";
 import { integrerComptePilote } from "./compte-pilote.mjs";
@@ -21,23 +21,26 @@ import { integrerComptePilote } from "./compte-pilote.mjs";
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, "../..");
 
-export function construire({ hote, proprietaire, jetonService = "", equipeAccess = "", abonnementStripe = "", comptePilote = "", accepterDepot = false, lire = (chemin) => readFileSync(chemin) } = {}) {
+export function construire({ hote, proprietaire, jetonService = "", jetonServiceQA = "", equipeAccess = "", abonnementStripe = "", comptePilote = "", accepterDepot = false, lire = (chemin) => readFileSync(chemin) } = {}) {
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(hote || "")) throw new Error("Hôte invalide (attendu : nom.compte.workers.dev).");
   if (!/^[^@\s"]+@[^@\s"]+\.[a-z]{2,}$/i.test(proprietaire || "")) throw new Error("PROPRIETAIRE_RECETTE manquant ou invalide.");
   const manifeste = JSON.parse(lire(join(ICI, "manifeste.json")).toString("utf8"));
   // Jeton de service des contrôles automatiques (correctif acces-jeton-service.mjs) : facultatif ; absent, sa voie reste fermée.
   if (jetonService && !/^[a-f0-9]{32}\.access$/.test(jetonService)) throw new Error("JETON_SERVICE_RECETTE invalide (attendu : identifiant client d'un jeton de service Access).");
   if (equipeAccess && !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(equipeAccess)) throw new Error("EQUIPE_ACCESS invalide (attendu : le domaine de l'équipe Access).");
+  if (jetonServiceQA && (!/^[a-f0-9]{32}[.]access$/.test(jetonServiceQA) || !equipeAccess ||
+      !["preprod", "recette"].includes(comptePilote) || hote !== "kermiclab-" + comptePilote + ".kermic.workers.dev" ||
+      jetonServiceQA === jetonService)) throw new Error("JETON_SERVICE_QA invalide ou hors environnement de test.");
   // Abonnement familial de la sandbox Stripe de la recette (correctif identifiants-stripe.mjs) : facultatif.
   if (abonnementStripe && !/^sub_[A-Za-z0-9]+$/.test(abonnementStripe)) throw new Error("STRIPE_ABONNEMENT_FAMILLE invalide (attendu : sub_…).");
   const rendre = (t) => t.split(MARQUEUR_HOTE).join(hote).split(MARQUEUR_PROPRIETAIRE).join(proprietaire).split(MARQUEUR_ABONNEMENT).join(abonnementStripe)
-    .split(MARQUEUR_JETON).join(jetonService && equipeAccess ? jetonService : "").split(MARQUEUR_EQUIPE).join(jetonService && equipeAccess ? equipeAccess : "");
+    .split(MARQUEUR_JETON).join(jetonService && equipeAccess ? jetonService : "").split(MARQUEUR_JETON_QA).join(jetonServiceQA).split(MARQUEUR_EQUIPE).join((jetonService || jetonServiceQA) && equipeAccess ? equipeAccess : "");
   const modifies = [], derives = [];
-  const partie = (nom) => {
+  const partie = (nom, adapter = (t) => t) => {
     const { fichier, sha256: attendu } = manifeste.parties[nom];
     const contenu = lire(join(ICI, fichier));
     if (sha256(contenu) !== attendu) modifies.push(fichier);
-    return rendre(contenu.toString("utf8"));
+    return rendre(adapter(contenu.toString("utf8")));
   };
   const entrees = manifeste.ressources.map((r) => {
     let contenu;
@@ -54,7 +57,7 @@ export function construire({ hote, proprietaire, jetonService = "", equipeAccess
   if (derives.length && !accepterDepot) {
     throw new Error(`Ressources du dépôt modifiées depuis l'import (${derives.length}) : ${derives.slice(0, 5).join(", ")}… Relancer npm run build sur le bon commit, ou --accepter-depot.`);
   }
-  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(integrerComptePilote(partie("colle"), comptePilote)) + partie("recette");
+  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(integrerComptePilote(partie("colle"), comptePilote)) + partie("recette", actualiserAccesRecette);
   return { module, empreinte: sha256(Buffer.from(module, "utf8")), modifies, derives, source: manifeste.source };
 }
 
@@ -75,7 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const option = (nom) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : undefined; };
   const sortie = option("--sortie");
   if (!sortie) throw new Error("Usage : PROPRIETAIRE_RECETTE=… node worker/recette/construire.mjs --hote <hôte> --sortie <fichier> [--accepter-depot] [--verifier <module>]");
-  const r = construire({ hote: option("--hote"), comptePilote: process.env.COMPTE_PILOTE || "", proprietaire: process.env.PROPRIETAIRE_RECETTE, jetonService: process.env.JETON_SERVICE_RECETTE || "", equipeAccess: process.env.EQUIPE_ACCESS || "", abonnementStripe: process.env.STRIPE_ABONNEMENT_FAMILLE || "", accepterDepot: args.includes("--accepter-depot") });
+  const r = construire({ hote: option("--hote"), comptePilote: process.env.COMPTE_PILOTE || "", proprietaire: process.env.PROPRIETAIRE_RECETTE, jetonService: process.env.JETON_SERVICE_RECETTE || "", jetonServiceQA: process.env.JETON_SERVICE_QA || "", equipeAccess: process.env.EQUIPE_ACCESS || "", abonnementStripe: process.env.STRIPE_ABONNEMENT_FAMILLE || "", accepterDepot: args.includes("--accepter-depot") });
   writeFileSync(sortie, r.module);
   const bilan = { sortie, empreinte: r.empreinte, versionImportee: r.source.version, modifiesDepuisImport: r.modifies, ressourcesDuDepotModifiees: r.derives.length };
   const reference = option("--verifier");

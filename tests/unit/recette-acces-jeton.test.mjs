@@ -1,18 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { FONCTION, corrigerColle, corrigerRecette } from "../../worker/recette/correctifs/acces-jeton-service.mjs";
+import { FONCTION, actualiserAccesRecette, corrigerColle, corrigerRecette } from "../../worker/recette/correctifs/acces-jeton-service.mjs";
 
 // Correctif d'accès de la recette (worker/recette/README.md) : propriétaire ou jeton de service vérifié.
 const CLIENT = "0123456789abcdef0123456789abcdef.access", EQUIPE = "equipe-test.cloudflareaccess.com", AUD = "aud-recette";
 const b64 = (o) => Buffer.from(typeof o === "string" ? o : JSON.stringify(o)).toString("base64url");
 
-async function contexte({ client = CLIENT, equipe = EQUIPE } = {}) {
+const QA_CLIENT = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.access", QA_HOST = "kermiclab-recette.kermic.workers.dev";
+async function contexte({ client = CLIENT, clientQA = "", equipe = EQUIPE, hote = QA_HOST } = {}) {
   const paire = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const jwk = { ...(await webcrypto.subtle.exportKey("jwk", paire.publicKey)), kid: "cle-1" };
   const appels = [];
   const faux = async (url, options = {}) => { if (!["follow", "manual"].includes(options.redirect)) throw new TypeError("Invalid redirect value"); appels.push(url); return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 }); };
-  const source = FONCTION.replaceAll("__JETON_SERVICE_RECETTE__", client).replaceAll("__EQUIPE_ACCESS__", equipe).replaceAll("__PROPRIETAIRE_RECETTE__", "proprietaire@example.org");
+  const source = FONCTION.replaceAll("__JETON_SERVICE_RECETTE__", client).replaceAll("__JETON_SERVICE_QA__", clientQA).replaceAll("__HOTE_RECETTE__", hote).replaceAll("__EQUIPE_ACCESS__", equipe).replaceAll("__PROPRIETAIRE_RECETTE__", "proprietaire@example.org");
   const autorise = new Function("fetch", source + "\nreturn accesRecetteAutorise;")(faux);
   const signer = async (charge, entete = { alg: "RS256", kid: "cle-1" }) => {
     const corps = b64(entete) + "." + b64(charge);
@@ -60,4 +61,25 @@ test("sans identifiant de jeton ou sans équipe à la construction, la voie du j
     const { autorise, signer } = await contexte(options);
     assert.equal(await autorise(requete(await signer(charge())), ctx()), false, JSON.stringify(options));
   }
+});
+
+test("le jeton QA signé reste limité à son hôte de test et au parcours autorisé", async () => {
+  const { autorise, signer } = await contexte({ clientQA: QA_CLIENT });
+  const jwt = await signer(charge({ common_name: QA_CLIENT }));
+  const r = (url, method = "GET") => new Request(url, { method, headers: { "cf-access-jwt-assertion": jwt } });
+  assert.equal(await autorise(r("https://" + QA_HOST + "/new"), ctx()), true);
+  assert.equal(await autorise(r("https://" + QA_HOST + "/recette/devoirs-qa", "POST"), ctx()), true);
+  assert.equal(await autorise(r("https://" + QA_HOST + "/api/admin/comptes"), ctx()), false);
+  assert.equal(await autorise(r("https://" + QA_HOST + "/recette/modules-compte", "POST"), ctx()), false);
+  assert.equal(await autorise(r("https://kermiclab-preprod.kermic.workers.dev/new"), ctx()), false);
+  assert.equal(await autorise(r("https://" + QA_HOST + "/new"), ctx(null, "autre-app")), false);
+});
+
+test("le constructeur actualise seulement le bloc de contrôle d’accès", () => {
+  const r = "const anterieur = 1;\n" + FONCTION.replace("__JETON_SERVICE_QA__", "ancienne-valeur") + "\nconst suivant = 2;";
+  const actualise = actualiserAccesRecette(r);
+  assert.ok(actualise.startsWith("const anterieur = 1;") && actualise.endsWith("const suivant = 2;"));
+  assert.match(actualise, /__JETON_SERVICE_QA__/);
+  assert.doesNotMatch(actualise, /ancienne-valeur/);
+  assert.throws(() => actualiserAccesRecette("sans fonction"), /absent ou ambigu/);
 });

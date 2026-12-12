@@ -7,13 +7,15 @@
 // Un jeton de service n'a pas d'adresse : sans ce correctif, la recette ne peut être contrôlée que par une connexion
 // par code envoyé par e-mail. Le correctif remplace ce contrôle par accesRecetteAutorise(), qui accepte :
 //   - le propriétaire, exactement comme avant ;
-//   - le seul jeton de service dont l'identifiant est fourni à la construction (marqueur __JETON_SERVICE_RECETTE__),
+//   - le jeton de service historique dont l'identifiant est fourni à la construction (marqueur __JETON_SERVICE_RECETTE__),
 //     après vérification du jeton Access signé (en-tête cf-access-jwt-assertion) : signature RS256 avec les clés
 //     publiques de l'équipe Access (marqueur __EQUIPE_ACCESS__), émetteur, audience de l'application, expiration.
+//   - un jeton QA facultatif propre à l’hôte de test, limité aux routes de rejeu déclarées.
 // Tout autre cas est refusé. Sans identifiant de jeton ou sans équipe à la construction, la voie du jeton est fermée.
 import { readFileSync, writeFileSync } from "node:fs";
 
 export const MARQUEUR_JETON = "__JETON_SERVICE_RECETTE__";
+export const MARQUEUR_JETON_QA = "__JETON_SERVICE_QA__";
 export const MARQUEUR_EQUIPE = "__EQUIPE_ACCESS__";
 const ICI = new URL("../", import.meta.url);
 export const COLLE = new URL("generated/colle.js.fragment", ICI);
@@ -32,8 +34,9 @@ async function accesRecetteAutorise(requete, ctx) {
     if (!ctx || !ctx.access) return false;
     const identite = await ctx.access.getIdentity().catch(() => null);
     if (identite?.email && identite.email.toLowerCase() === "__PROPRIETAIRE_RECETTE__") return true;
-    const client = "${MARQUEUR_JETON}", equipe = "${MARQUEUR_EQUIPE}";
-    if (!client || client.startsWith("__") || !equipe || equipe.startsWith("__")) return false;
+    const client = "${MARQUEUR_JETON}", clientQA = "${MARQUEUR_JETON_QA}", equipe = "${MARQUEUR_EQUIPE}";
+    const clientValide = (x) => /^[a-f0-9]{32}[.]access$/.test(x);
+    if ((!clientValide(client) && !clientValide(clientQA)) || !equipe || equipe.startsWith("__")) return false;
     const jwt = requete.headers.get("cf-access-jwt-assertion") || "";
     const parties = jwt.split(".");
     if (parties.length !== 3) return false;
@@ -41,7 +44,17 @@ async function accesRecetteAutorise(requete, ctx) {
     const charge = JSON.parse(new TextDecoder().decode(accesRecetteB64(parties[1])));
     const maintenant = Math.floor(Date.now() / 1000);
     const audiences = Array.isArray(charge.aud) ? charge.aud : [charge.aud];
-    if (entete.alg !== "RS256" || charge.common_name !== client || charge.iss !== "https://" + equipe) return false;
+    const historique = clientValide(client) && charge.common_name === client;
+    const qa = clientValide(clientQA) && charge.common_name === clientQA;
+    if (entete.alg !== "RS256" || (!historique && !qa) || charge.iss !== "https://" + equipe) return false;
+    if (qa) {
+      const url = new URL(requete.url);
+      const hote = "__HOTE_RECETTE__";
+      if (url.protocol !== "https:" || url.hostname !== hote || !/^kermiclab-(?:preprod|recette)[.]kermic[.]workers[.]dev$/.test(hote)) return false;
+      const lecture = requete.method === "GET" && ["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname);
+      const action = requete.method === "POST" && ["/api/compte-local/connexion", "/api/compte-local/deconnexion", "/recette/devoirs-qa"].includes(url.pathname);
+      if (!lecture && !action) return false;
+    }
     if (!ctx.access.aud || !audiences.includes(ctx.access.aud)) return false;
     if (!Number.isFinite(charge.exp) || charge.exp <= maintenant || (Number.isFinite(charge.nbf) && charge.nbf > maintenant + 60)) return false;
     if (!accesRecetteCles || accesRecetteCles.expire < Date.now() || !accesRecetteCles.cles.some((k) => k.kid === entete.kid)) {
@@ -66,6 +79,14 @@ export function corrigerColle(colle) {
   const n = colle.split(CONTROLE).length - 1;
   if (n !== 1) throw new Error(`contrôle d'identité : ${n} occurrence(s) au lieu d'une`);
   return colle.replace(CONTROLE, REMPLACEMENT);
+}
+
+// Le fichier importé garde son empreinte historique : appliquer le garde courant à la construction.
+export function actualiserAccesRecette(recette) {
+  const debut = recette.indexOf(DEBUT), fin = recette.indexOf(FIN);
+  if (debut < 0 || fin < debut || recette.indexOf(DEBUT, debut + DEBUT.length) >= 0 ||
+      recette.indexOf(FIN, fin + FIN.length) >= 0) throw new Error("Bloc d’accès recette absent ou ambigu");
+  return recette.slice(0, debut) + FONCTION.trimEnd() + recette.slice(fin + FIN.length);
 }
 
 export function corrigerRecette(recette) {
