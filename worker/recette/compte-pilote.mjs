@@ -564,6 +564,9 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   if (!roles.length && typeof compte.attribution?.role_id === "string") roles = [compte.attribution.role_id];
   const contact = await env.DB.prepare("SELECT courriel FROM comptes_contacts WHERE compte_local_id=? AND source='synthetique' AND verifie_le IS NULL")
     .bind(compte.id).first();
+  if (config?.lectureSessionCompteQA && (mode !== "recette" || !/^qa\.[a-z0-9-]+@recette\.kermiclab\.online$/.test(contact?.courriel ?? ""))) {
+    return json({ erreur: "profil-hors-qa" }, 403);
+  }
   return json({ connecte: true, id: compte.id, roles, environnement: mode, courriel: contact?.courriel ?? null,
     offre: typeof offre?.actuelle?.libelle === "string" ? offre.actuelle.libelle : null,
     etatOffre: offre ? (offre.actuelle?.libelle ? "disponible" : "absente") : "indisponible" });
@@ -1298,7 +1301,7 @@ export function integrerComptePilote(colle, mode = "") {
   if (ancre < 0 || !colle.slice(0, ancre).includes("accesRecetteAutorise(e,t)") || colle.split(garde).length !== 2) {
     throw new Error("Point d’insertion après Access non reconnu");
   }
-  const route = 'const comptePilote=await servirComptePilote(e,n,r,t,J2,EE,' + config + '); if(comptePilote)return comptePilote;';
+  const route = 'const comptePilote=await servirComptePilote(e,n,r,t,J2,EE,{...' + config + ',lectureSessionCompteQA:lecturesSessionCompteQA.has(e)}); if(comptePilote)return comptePilote;';
   const statique = "let[a,c]=s;return new Response";
   if (colle.split(statique).length !== 2) throw new Error("Point d’insertion HTML non reconnu");
   return colle.replace(garde, route + garde).replace(statique,

@@ -105,6 +105,7 @@ const lecturesNavigateurQA = new Set([
   "/maquette-parcours/visuel-page-compte-v1.webp",
   "/maquette-parcours/visuel-page-progression-v1.webp",
 ]);
+const lecturesSessionCompteQA = new WeakSet();
 let accesRecetteCles = null;
 const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
 async function accesRecetteAutorise(requete, ctx) {
@@ -125,11 +126,13 @@ async function accesRecetteAutorise(requete, ctx) {
     const historique = clientValide(client) && charge.common_name === client;
     const qa = clientValide(clientQA) && charge.common_name === clientQA;
     if (entete.alg !== "RS256" || (!historique && !qa) || charge.iss !== "https://" + equipe) return false;
+    let lectureSessionCompteQA = false;
     if (qa) {
       const url = new URL(requete.url);
       const hote = "__HOTE_RECETTE__";
       if (url.protocol !== "https:" || url.hostname !== hote || !/^kermiclab-(?:preprod|recette)[.]kermic[.]workers[.]dev$/.test(hote)) return false;
-      const lecture = requete.method === "GET" && (["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname) || lecturesNavigateurQA.has(url.pathname));
+      lectureSessionCompteQA = /^kermiclab-recette[.]kermic[.]workers[.]dev$/.test(hote) && requete.method === "GET" && url.pathname === "/recette/session-compte";
+      const lecture = lectureSessionCompteQA || requete.method === "GET" && (["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname) || lecturesNavigateurQA.has(url.pathname));
       const action = requete.method === "POST" && ["/api/compte-local/connexion", "/api/compte-local/deconnexion", "/recette/devoirs-qa"].includes(url.pathname);
       if (!lecture && !action) return false;
     }
@@ -144,7 +147,9 @@ async function accesRecetteAutorise(requete, ctx) {
     const jwk = accesRecetteCles.cles.find((k) => k.kid === entete.kid);
     if (!jwk) return false;
     const cle = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cle, accesRecetteB64(parties[2]), new TextEncoder().encode(parties[0] + "." + parties[1]));
+    const verifie = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cle, accesRecetteB64(parties[2]), new TextEncoder().encode(parties[0] + "." + parties[1]));
+    if (verifie && lectureSessionCompteQA) lecturesSessionCompteQA.add(requete);
+    return verifie;
   } catch {
     return false;
   }

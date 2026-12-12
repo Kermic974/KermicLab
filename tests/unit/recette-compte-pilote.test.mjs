@@ -18,13 +18,13 @@ const app = { fetch(r) {
 } };
 const courriel = "test.technique@recette.kermiclab.online";
 const db = { prepare(sql) { return { bind() { return { async run() {}, async first() { return sql.startsWith("SELECT 1") ? null : { courriel }; } }; } }; } };
-function requete(path, { base = origine, identifiant, method = "GET", origin, jeton, email = courriel, config = configRecette } = {}) {
+function requete(path, { base = origine, identifiant, method = "GET", origin, jeton, email = courriel, config = configRecette, baseQa = db } = {}) {
   const url = new URL(path, base), headers = new Headers();
   if (origin) headers.set("origin", origin);
   if (jeton) headers.set("authorization", "Bearer " + jeton);
   if (identifiant) headers.set("content-type", "application/json");
   const r = new Request(url, { method, headers, body: identifiant ? JSON.stringify({ identifiant, courriel: email }) : undefined });
-  return servirComptePilote(r, url, { DB: db }, {}, app, {}, config);
+  return servirComptePilote(r, url, { DB: baseQa }, {}, app, {}, config);
 }
 test("fermé hors pré-prod/recette ou hors liste exacte", async () => {
   assert.equal(await requete("/api/compte-local/etat", { base: "https://www.kermiclab.online" }), null);
@@ -174,4 +174,17 @@ test("la carte sépare l’accès applicatif du cycle réel de la souscription d
   assert.match(navigateur, /function libelleSouscriptionSandbox/);
   assert.match(navigateur, /Offre applicative : /);
   assert.match(navigateur, /les droits du compte ne changent pas/);
+});
+
+test("Mon compte QA exige une session et un contact fictif du miroir recette", async () => {
+  const path = "/recette/session-compte";
+  const config = { ...configRecette, lectureSessionCompteQA: true };
+  assert.equal((await requete(path, { config })).status, 401);
+  assert.equal((await requete(path, { config, jeton: token })).status, 403);
+  const baseQa = { prepare() { return { bind() { return { async first() {
+    return { courriel: "qa.pv12b-solo@recette.kermiclab.online" };
+  } }; } }; } };
+  const rep = await requete(path, { config, jeton: token, baseQa });
+  assert.equal(rep.status, 200);
+  assert.equal((await rep.json()).offre, "Gratuite");
 });

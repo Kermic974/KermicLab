@@ -105,3 +105,19 @@ test("navigation QA : seuls les écrans, ressources et lectures de compte listé
   }
   assert.equal(await autorise(r("/maquette-parcours/compte", "PUT"), ctx()), false);
 });
+
+
+test("la lecture Mon compte QA exige un jeton vérifié et reste propre à la recette", async () => {
+  const cible = "/recette/session-compte";
+  const { autorise, signer } = await contexte({ clientQA: QA_CLIENT });
+  const jwt = await signer(charge({ common_name: QA_CLIENT }));
+  const r = (hote, method, assertion) => new Request("https://" + hote + cible, {
+    method, headers: assertion ? { "cf-access-jwt-assertion": assertion } : {},
+  });
+  assert.equal(await autorise(r(QA_HOST, "GET", jwt), ctx()), true);
+  assert.equal(await autorise(r(QA_HOST, "POST", jwt), ctx()), false);
+  assert.equal(await autorise(r(QA_HOST, "GET"), ctx()), false);
+  const preprod = "kermiclab-preprod.kermic.workers.dev";
+  const pre = await contexte({ clientQA: QA_CLIENT, hote: preprod });
+  assert.equal(await pre.autorise(r(preprod, "GET", await pre.signer(charge({ common_name: QA_CLIENT }))), ctx()), false);
+});

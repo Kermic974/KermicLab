@@ -73,7 +73,7 @@ test("la construction réinjecte l'hôte et le propriétaire et reste équivalen
   assert.ok(r.module.includes('var V8="recette.exemple.workers.dev"'));
   assert.ok(!r.module.includes("function servirComptePilote("), "aucun compte pilote sans activation");
   const pilote = construire({ ...options, comptePilote: "recette" });
-  assert.ok(pilote.module.includes('servirComptePilote(e,n,r,t,J2,EE,{hote:V8,mode:"recette"})'));
+  assert.ok(pilote.module.includes('servirComptePilote(e,n,r,t,J2,EE,{...{hote:V8,mode:"recette"},lectureSessionCompteQA:lecturesSessionCompteQA.has(e)})'));
   assert.ok(pilote.module.includes('kermiclab-compte-pilote'));
 
   const proprietaires = manifeste.ressources.filter((x) => x.fichier).map((x) => x.fichier).concat(Object.values(manifeste.parties).map((x) => x.fichier));
