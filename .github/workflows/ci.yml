@@ -36,12 +36,14 @@ jobs:
           KERMICLAB_SITE_URL: ${{ vars.KERMICLAB_SITE_URL || 'https://kermiclab.pages.dev' }}
         run: node scripts/blog-programme.mjs
 
-  verifier:
-    name: Lint, build, tests
+  preparer:
+    name: Lint, build, tests unitaires
     needs: programme
     # « programme » est ignoré hors exécution quotidienne : always() évite que ce job le soit aussi.
     if: always() && (github.event_name != 'schedule' || needs.programme.outputs.a_publier == 'true')
     runs-on: ubuntu-latest
+    outputs:
+      catalogue_sha: ${{ steps.catalogue.outputs.sha }}
     env:
       CATALOGUE_TOKEN: ${{ secrets.CATALOGUE_TOKEN }}
     steps:
@@ -64,6 +66,11 @@ jobs:
           repository: ${{ vars.CATALOGUE_REPO || 'kermic974/maquettes-catalogue' }}
           token: ${{ secrets.CATALOGUE_TOKEN }}
           path: catalogue-prive
+          persist-credentials: false
+      - name: Épingler le catalogue utilisé par le build
+        id: catalogue
+        if: ${{ env.CATALOGUE_TOKEN != '' }}
+        run: echo "sha=$(git -C catalogue-prive rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: npm run lint
       - run: npm run build
       - run: npm run check:pages
@@ -107,21 +114,6 @@ jobs:
       - name: Les hashes CSP des pages sont à jour
         run: git diff --exit-code -- catalogue/ index.html
       - run: npm test
-      - name: Installer Chromium pour Playwright
-        run: |
-          npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-        env:
-          # Captures d'écran des parcours clés (documentation), publiées dans l'artefact « captures ».
-          KERMICLAB_CAPTURES: captures
-      - uses: actions/upload-artifact@v7
-        if: ${{ always() }}
-        with:
-          name: captures
-          path: captures/
-          if-no-files-found: ignore
-          retention-days: 14
       - uses: actions/upload-artifact@v7
         with:
           name: build
@@ -129,6 +121,115 @@ jobs:
             dist/
             worker/src/generated/
           retention-days: 7
+
+  playwright:
+    name: Playwright · lot ${{ matrix.lot }}
+    needs: preparer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [1, 2]
+    env:
+      CATALOGUE_TOKEN: ${{ secrets.CATALOGUE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # La suite UX compare au commit de référence dans l’historique.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix worker
+      - name: Utiliser le catalogue exact du build
+        if: ${{ needs.preparer.outputs.catalogue_sha != '' }}
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.CATALOGUE_REPO || 'kermic974/maquettes-catalogue' }}
+          token: ${{ secrets.CATALOGUE_TOKEN }}
+          ref: ${{ needs.preparer.outputs.catalogue_sha }}
+          path: catalogue-prive
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: .
+      - name: Installer Chromium pour Playwright
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Exécuter et chronométrer le lot
+        shell: bash
+        env:
+          LOT: ${{ matrix.lot }}
+          KERMICLAB_CAPTURES: captures
+        run: |
+          set -o pipefail
+          mkdir -p preuves
+          debut=$(date +%s%3N)
+          code=0
+          node --test --test-reporter=tap --test-concurrency=1 --test-shard="$LOT/2" "tests/e2e/*.test.mjs" | tee preuves/resultats.tap || code=$?
+          fin=$(date +%s%3N)
+          printf '%s\n' "$((fin-debut))" > preuves/duree-ms.txt
+          exit "$code"
+      - name: Conserver les rapports et captures de ce lot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-lot-${{ matrix.lot }}
+          path: |
+            preuves/
+            captures/
+          if-no-files-found: error
+          retention-days: 14
+
+  verifier:
+    name: Lint, build, tests
+    needs: [programme, preparer, playwright]
+    # Préserver le nom du contrôle de branche et échouer si un lot manque ou échoue.
+    if: always() && (github.event_name != 'schedule' || needs.programme.outputs.a_publier == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exiger le build et les deux lots réussis
+        env:
+          BUILD: ${{ needs.preparer.result }}
+          E2E: ${{ needs.playwright.result }}
+        run: test "$BUILD" = success && test "$E2E" = success
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-lot-*
+          path: rapports
+          merge-multiple: false
+      - name: Vérifier les deux rapports et consolider les preuves
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p captures
+          for lot in 1 2; do
+            d="rapports/playwright-lot-$lot"
+            test -s "$d/preuves/resultats.tap"
+            test -s "$d/preuves/duree-ms.txt"
+            grep -Eq '^# tests [1-9][0-9]*$' "$d/preuves/resultats.tap"
+            grep -qx '# fail 0' "$d/preuves/resultats.tap"
+            grep -qx '# cancelled 0' "$d/preuves/resultats.tap"
+            if [[ -d "$d/captures" ]]; then
+              mkdir -p "captures/lot-$lot"
+              cp -a "$d/captures/." "captures/lot-$lot/"
+            fi
+            printf 'Lot %s : %s ms\n' "$lot" "$(cat "$d/preuves/duree-ms.txt")" >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^# (tests|pass|fail|skipped) ' "$d/preuves/resultats.tap" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: captures
+          path: captures/
+          if-no-files-found: ignore
+          retention-days: 14
 
   deployer:
     name: Déploiement Cloudflare
