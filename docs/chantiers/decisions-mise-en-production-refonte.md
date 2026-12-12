@@ -7,7 +7,7 @@ Fiche pour le propriétaire, établie le 7 décembre 2026 et mise à jour le 8 d
 | Décision | Débloque | Option recommandée | Décision du 8 décembre |
 |---|---|---|---|
 | 1. Grille des offres | Migration 0023 (offres) | Reprendre la grille de la préproduction, en mensuel et en annuel | Option A retenue |
-| 2. Unité et période des quotas | Migration 0023 (offres) | Un message à Lia par unité, par mois civil, avec une ADR qui garde le plafond par session de l'ADR 0016 | Option A retenue ; l'ADR reste à écrire |
+| 2. Unité et période des quotas | Migration 0023 (offres) | Un message à Lia par unité, par mois civil, avec une ADR qui garde le plafond par session de l'ADR 0016 | Option A retenue ; [ADR 0054](../decisions/0054-quotas-offres-messages-lia.md) rédigée le 12 décembre, à valider |
 | 3. Consentement du second parent | Migration 0022 (foyers) | Texte de la préproduction relu, version `coparent-v1` | Option A retenue ; la relecture juridique reste à faire |
 | 4. Accord parental des rattachements professeur | Migration 0021 (accords) | Accord exigé pour le contact individuel seulement | Option B retenue |
 | 5. Validation des parcours Famille et Professeur | Migrations 0019 et 0020 | Valider les parcours sur la recette de `fa738e25`, hors des trois écarts suivis à part | Option A retenue |
@@ -47,7 +47,7 @@ L'usage de Stripe en production demande aussi l'ADR déjà notée au plan (« St
 - B. Compter en tokens plutôt qu'en messages : plus juste pour les coûts, mais moins lisible pour une famille.
 - C. Compter sur 30 jours glissants plutôt que par mois civil.
 
-**Décision du 8 décembre : option A retenue.** L'ADR qui décrit les deux niveaux de quota est à écrire avant la migration 0023.
+**Décision du 8 décembre : option A retenue.** L'ADR qui décrit les deux niveaux de quota, condition de la migration 0023, est rédigée le 12 décembre : [ADR 0054](../decisions/0054-quotas-offres-messages-lia.md), au statut « proposé » jusqu'à sa validation.
 
 ## 3. Consentement du second parent (migration 0022)
 

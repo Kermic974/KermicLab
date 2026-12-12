@@ -141,7 +141,7 @@ Les numéros suivent l'ordre de livraison décidé par le propriétaire le 8 dé
 | 2 | `0020_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 prise le 8 décembre | S03 |
 | 3 | `0021_familles_accords_professeurs.sql` | `familles_accords_professeurs` | Décision 4 prise le 8 décembre (option B) ; PC05 rejoué sur le code porté | S01, S03 |
 | 4 | `0022_familles_coparents.sql` | `familles_coparents`, vue `familles_foyers_liens` | Décision 3 prise le 8 décembre ; relecture juridique du texte `coparent-v1` | S03 |
-| 5 | `0023_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage`, `offres_usage_acteurs` | Décisions 1 et 2 prises le 8 décembre ; ADR des quotas ; import des souscriptions actuelles comparé sur fixtures | S01, S02 |
+| 5 | `0023_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage`, `offres_usage_acteurs` | Décisions 1 et 2 prises le 8 décembre ; [ADR 0054](../decisions/0054-quotas-offres-messages-lia.md) des quotas acceptée ; import des souscriptions actuelles comparé sur fixtures | S01, S02 |
 | 6 | `0024_agendas_carnets.sql` | `agendas`, `carnets_metiers` | Périmètre de Mon Agenda et du carnet métiers confirmé, intitulés saisis traités (ci-dessous) | S03 et suivants |
 | 7 | `0025_progres_notions.sql` | `progres_notions` | Niveaux du référentiel au-delà de la 3e | S03 et suivants |
 | 8 | `0026_programmes.sql` | `programme_activites`, `programme_accords`, `programme_resultats`, `programme_ia_usage`, `programme_regles` | Programme d'activités validé ; quota d'IA du programme déclaré dans le registre de configuration | S03 et suivants |
@@ -462,7 +462,7 @@ Les cinq décisions qui ouvrent les migrations 0019 à 0023 ont été prises le 
 
 **Décisions qui ouvrent les migrations reprises (§ 3.1)**
 - [x] Décision 1 : grille des offres de la préproduction, en mensuel et en annuel (option A, 0023).
-- [x] Décision 2 : un message à Lia par unité, par mois civil à l'heure de La Réunion, avec le plafond par session de l'ADR 0016 (option A, 0023). L'ADR des deux niveaux reste à écrire.
+- [x] Décision 2 : un message à Lia par unité, par mois civil à l'heure de La Réunion, avec le plafond par session de l'ADR 0016 (option A, 0023). L'ADR des deux niveaux est rédigée ([ADR 0054](../decisions/0054-quotas-offres-messages-lia.md)), à valider.
 - [x] Décision 3 : texte de la préproduction, relu juridiquement puis figé en `coparent-v1` (option A, 0022). La relecture reste à faire.
 - [x] Décision 4 : accord parental exigé pour le contact individuel seulement (option B, 0021, PC05).
 - [x] Décision 5 : parcours Famille et Professeur validés sur la recette de `fa738e25`, hors des écarts PC15, PC05 et FER1 (option A, 0019, 0020).
