@@ -169,6 +169,8 @@ jobs:
   playwright:
     name: Playwright · lot ${{ matrix.lot }}
     needs: preparer
+    # Le job Blog est ignoré sur les PR : ne pas hériter de son état.
+    if: ${{ !cancelled() && needs.preparer.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
