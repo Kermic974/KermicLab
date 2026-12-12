@@ -202,14 +202,16 @@ test("Mon Bureau : rendu séparé Foyer, Classe et Travaux reçus ; la démo ne 
     setAttribute(k,v){ this.attributs[k]=v; }
     before(n){ this.precedent=n; }
   }
-  async function rendre(connecte, devoirsQa=false){
+  async function rendre(connecte, devoirsQa=false, mode="preprod"){
     const principal=new Noeud("div");
     let appels=0;
-    runInNewContext("("+afficherModulesComptePilote.toString()+")()",{
+    const delais=[];
+    runInNewContext("("+afficherModulesComptePilote.toString()+")("+JSON.stringify(mode)+")",{
       location:{pathname:"/maquette-parcours/bureau"}, window:{addEventListener(){}},
       sessionStorage:{getItem:()=>connecte?JSON.stringify({identifiant:"test-qa-bureau",serveur:{jeton:"x".repeat(43)}}):null},
       document:{querySelector:()=>principal, querySelectorAll:()=>[],createElement:tag=>new Noeud(tag)},
-      AbortSignal, async fetch(path){
+      AbortSignal:{timeout:ms=>ms}, async fetch(path, options){
+        delais.push(options.signal);
         appels++;
         if(path==="/recette/devoirs-qa") return {ok:true,json:async()=>({espaces:[{id:"foyer",cibles:[]}],relectureActive:false})};
         return {ok:true,json:async()=>({connecte:true,roles:["parent","prof"],offre:"Gratuit",activitesDisponibles:true,devoirsQa,
@@ -221,10 +223,11 @@ test("Mon Bureau : rendu séparé Foyer, Classe et Travaux reçus ; la démo ne 
       }
     });
     await new Promise(resolve=>setImmediate(resolve));
-    return {appels,panneau:principal.precedent};
+    return {appels,delais,panneau:principal.precedent};
   }
   const v=await rendre(true);
   assert.equal(v.appels,1);
+  assert.deepEqual(v.delais,[12000]);
   const [foyer,classe]=v.panneau.children.filter(n=>n.tag==="section");
   assert.equal(foyer.children[0].textContent,"Travaux que j’ai attribués · Foyer");
   assert.equal(foyer.children[1].children[0].textContent,"À faire au foyer · 1 remise");
@@ -233,6 +236,20 @@ test("Mon Bureau : rendu séparé Foyer, Classe et Travaux reçus ; la démo ne 
   assert.equal(v.panneau.children.find(n=>n.tag==="h2").textContent,"Travaux reçus");
   const inscrit = await rendre(true,true);
   assert.equal(inscrit.appels,2);
+  assert.deepEqual(inscrit.delais,[12000,12000]);
+  const recette = await rendre(true,true,"recette");
+  assert.deepEqual(recette.delais,[30000,12000]);
   assert(inscrit.panneau.children.some(n=>n.children[0]?.textContent==="Attribuer un devoir de test · Foyer"));
-  assert.deepEqual(await rendre(false,true),{appels:0,panneau:undefined});
+  assert.deepEqual(await rendre(false,true,"recette"),{appels:0,delais:[],panneau:undefined});
+});
+
+test("script des modules : seul le mode vérifié de l’hôte est transmis", async () => {
+  const url = new URL("https://qa.example.invalid/recette/modules-compte.js");
+  const req = new Request(url);
+  for (const mode of ["preprod","recette"]) {
+    const rep = await servirComptePilote(req,url,{},null,null,{}, {hote:url.hostname,mode});
+    assert.equal(rep.status,200);
+    assert.ok((await rep.text()).endsWith("afficherModulesComptePilote("+JSON.stringify(mode)+");"));
+  }
+  assert.equal(await servirComptePilote(req,url,{},null,null,{}, {hote:"ailleurs.example.invalid",mode:"recette"}),null);
 });

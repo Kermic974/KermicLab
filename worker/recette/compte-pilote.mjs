@@ -18,7 +18,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
     ["/recette/stripe-achat-qa", requete.method === "GET" ? "GET" : "POST"],
   ]);
   if (chemin === "/recette/modules-compte.js" && requete.method === "GET") {
-    return new Response(afficherModulesComptePilote.toString() + "\nafficherModulesComptePilote();", {
+    return new Response(afficherModulesComptePilote.toString() + "\nafficherModulesComptePilote(" + JSON.stringify(mode) + ");", {
       headers: { ...securite, "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" },
     });
   }
@@ -1340,7 +1340,7 @@ export function styleComptePilote() {
 `;
 }
 
-export function afficherModulesComptePilote() {
+export function afficherModulesComptePilote(mode) {
   const page = location.pathname.replace(/\/$/, "").split("/").at(-1);
   const cibles = {agenda:"#module-body",bureau:"#module-body",espaces:"#sp-content",progression:"#progression-contenu"};
   if (!Object.hasOwn(cibles, page)) return;
@@ -1378,7 +1378,10 @@ export function afficherModulesComptePilote() {
   const requete = (chemin, corps) => fetch(chemin,{
     method:corps?"POST":"GET", credentials:"same-origin", redirect:"error", cache:"no-store",
     headers:{Authorization:"Bearer "+jeton,...(corps?{"content-type":"application/json"}:{})},
-    ...(corps?{body:JSON.stringify(corps)}:{}),signal:AbortSignal.timeout(12000),
+    ...(corps?{body:JSON.stringify(corps)}:{}),
+    // Le seul chargement Bureau de la recette distante suit le délai du runner ; les autres requêtes ne changent pas.
+    signal:AbortSignal.timeout(mode === "recette" && page === "bureau" &&
+      chemin === "/recette/modules-compte?vue=bureau" && !corps ? 30000 : 12000),
   });
   const courant = () => jetonCourant() === jeton;
   function indisponible(expire) {
