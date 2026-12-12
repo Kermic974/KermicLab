@@ -1,0 +1,120 @@
+name: Pilote Playwright · série contre deux lots
+
+on:
+  push:
+    branches: [dot/pilote-playwright-2-lots]
+    paths: [.github/workflows/pilote-playwright.yml, scripts/comparer-pilote-playwright.mjs]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilote-playwright-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compiler une fois (catalogue public)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix worker
+      - run: npm run build
+      - run: git diff --exit-code -- catalogue/ index.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pilote-playwright-build
+          path: |
+            dist/
+            worker/src/generated/
+          if-no-files-found: error
+          retention-days: 7
+
+  tests:
+    name: E2E · ${{ matrix.run.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - { name: serie, shard: "0" }
+          - { name: lot-1, shard: "1/2" }
+          - { name: lot-2, shard: "2/2" }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix worker
+      - uses: actions/download-artifact@v8
+        with:
+          name: pilote-playwright-build
+          path: .
+      - name: Installer Chromium (identique à la CI de livraison)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Mesurer et enregistrer toutes les preuves
+        shell: bash
+        env:
+          PILOTE_SHARD: ${{ matrix.run.shard }}
+          KERMICLAB_CAPTURES: captures
+        run: |
+          set -o pipefail
+          mkdir -p preuves
+          debut=$(date +%s%3N)
+          code=0
+          if [[ "$PILOTE_SHARD" == 0 ]]; then
+            node --test --test-reporter=tap --test-concurrency=1 "tests/e2e/*.test.mjs" | tee preuves/resultats.tap || code=$?
+          else
+            node --test --test-reporter=tap --test-concurrency=1 --test-shard="$PILOTE_SHARD" "tests/e2e/*.test.mjs" | tee preuves/resultats.tap || code=$?
+          fi
+          fin=$(date +%s%3N)
+          printf '%s\n' "$((fin-debut))" > preuves/duree-ms.txt
+          exit "$code"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pilote-playwright-${{ matrix.run.name }}
+          path: |
+            preuves/
+            captures/
+          if-no-files-found: error
+          retention-days: 14
+
+  comparer:
+    name: Vérifier la couverture et comparer les durées
+    if: always()
+    needs: [build, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: pilote-playwright-*
+          path: rapports
+          merge-multiple: false
+      - shell: bash
+        run: |
+          set -o pipefail
+          node scripts/comparer-pilote-playwright.mjs rapports | tee -a "$GITHUB_STEP_SUMMARY"
