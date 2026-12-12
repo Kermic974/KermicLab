@@ -431,7 +431,13 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
           const now = Math.floor(Date.now()/1000);
           if(a === "acheter"){
             if(!r){
-              await env.DB.prepare("INSERT INTO stripe_achat_qa (ref,compte_id) VALUES(?,?) ON CONFLICT(compte_id) DO NOTHING").bind(crypto.randomUUID(),compte.id).run();
+              try {
+                await env.DB.prepare("INSERT INTO stripe_achat_qa (ref,compte_id) VALUES(?,?) ON CONFLICT(compte_id) DO NOTHING").bind(crypto.randomUUID(),compte.id).run();
+              } catch (e) {
+                if (String(e?.message).includes("qa-achats-plafond"))
+                  return json({ erreur: "plafond-achats-qa-atteint" }, 429);
+                throw e;
+              }
               r = await reg();
             }
             if(r?.etat==="mensuel")return recuAchat(r);
@@ -1053,7 +1059,9 @@ export function afficherSessionPilote(mode) {
                   const rep=await appeler(a), b=await rep.json();
                   if(rep.ok&&b.sandbox===true)vueAchat=b;
                   else {
-                    echec=[b.erreur,b.diagnostic,b.phase].filter(Boolean).join(" · ");
+                    echec=rep.status===429 && b.erreur==="plafond-achats-qa-atteint"
+                      ? "plafond d’achats de test atteint (trois sur 24 h ou trois achats ouverts). Aucun nouvel achat lancé. Réessaie quand une place est disponible"
+                      : [b.erreur,b.diagnostic,b.phase].filter(Boolean).join(" · ");
                     const lecture=await appeler();if(lecture.ok)vueAchat=await lecture.json();
                   }
                 }catch{echec="réponse de test indisponible";}

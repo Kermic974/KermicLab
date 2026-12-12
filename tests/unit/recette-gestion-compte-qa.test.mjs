@@ -226,6 +226,27 @@ test("Stripe achat QA : compte neuf, même abonnement, cycle après reconnexion,
   assert.ok(traces.every(x=>x.ref===traces[0].ref));
 });
 
+test("Stripe achat QA : plafond D1 explicite sans appel Stripe ; l’historique est conservé", async t => {
+  const { DB, env, inscrire, envoyer, action } = montage(t, true, async () => {
+    assert.fail("Un achat plafonné ne doit jamais appeler Stripe");
+  });
+  env.STRIPE_ACHAT_PREPROD=env.STRIPE_RECETTE;
+  DB.sqlite.exec(lire("stripe-achat-qa.sql"));
+  const compte = await (await inscrire("test-qacycle-plafon", "cycle.plafon", true)).json();
+  const ligne=DB.sqlite.prepare("INSERT INTO stripe_achat_qa (ref,etat) VALUES (?, 'annule')");
+  for (const ref of ["t-1","t-2","t-3"]) ligne.run(ref);
+  const route="/recette/stripe-achat-qa";
+  const r=await envoyer(route,"POST",{action:"acheter",confirmation:"SOLO-SANDBOX-ACHETER"},compte.jeton);
+  assert.equal(r.status,429);
+  assert.deepEqual(await r.json(),{erreur:"plafond-achats-qa-atteint"});
+  const lecture=await (await envoyer(route,"GET",undefined,compte.jeton)).json();
+  assert.equal(lecture.etat,"disponible");
+  assert.equal((await action(supprimer(),compte.jeton)).status,204);
+  assert.equal(DB.sqlite.prepare("SELECT count(*) n FROM stripe_achat_qa").get().n,3);
+  const js=await (await envoyer("/recette/session-compte.js","GET")).text();
+  assert.match(js,/Aucun nouvel achat lancé/);
+});
+
 test("modules Nouvelle : session Worker, données du compte et préférences distinctes", async t => {
   const traces = [];
   let jetonAutorise;
