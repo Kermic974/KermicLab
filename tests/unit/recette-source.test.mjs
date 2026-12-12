@@ -67,13 +67,13 @@ test("la découpe sépare application, ressources, colle et code de recette", ()
 });
 
 test("la construction réinjecte l'hôte et le propriétaire et reste équivalente à elle-même", { skip: !existsSync(join(racine, "dist/index.html")) && "dist/ absent : lancer npm run build" }, () => {
-  const options = { hote: "recette.exemple.workers.dev", proprietaire: "proprietaire@example.org", accepterDepot: true };
+  const options = { hote: "recette.exemple.workers.dev", proprietaire: "proprietaire@example.org" };
   const r = construire(options);
   assert.ok(!r.module.includes(MARQUEUR_HOTE) && !r.module.includes(MARQUEUR_PROPRIETAIRE));
   assert.ok(r.module.includes('var V8="recette.exemple.workers.dev"'));
   assert.ok(!r.module.includes("function servirComptePilote("), "aucun compte pilote sans activation");
   const pilote = construire({ ...options, comptePilote: "recette" });
-  assert.ok(pilote.module.includes('servirComptePilote(e,n,r,t,J2,EE,{hote:V8,mode:"recette"})'));
+  assert.ok(pilote.module.includes('servirComptePilote(e,n,r,t,J2,EE,{...{hote:V8,mode:"recette"},lectureSessionCompteQA:lecturesSessionCompteQA.has(e)})'));
   assert.ok(pilote.module.includes('kermiclab-compte-pilote'));
 
   const proprietaires = manifeste.ressources.filter((x) => x.fichier).map((x) => x.fichier).concat(Object.values(manifeste.parties).map((x) => x.fichier));
@@ -82,6 +82,11 @@ test("la construction réinjecte l'hôte et le propriétaire et reste équivalen
   assert.equal(servies.size, manifeste.ressources.length);
   for (const x of manifeste.ressources.filter((y) => y.binaire)) assert.ok(servies.get(x.chemin).equals(readFileSync(join(dossier, x.fichier))), `${x.chemin} reconstruite à l'octet près`);
   assert.deepEqual(comparer(r.module, construire(options).module), []);
+  assert.deepEqual(decouper(r.module).ressources, decouper(pilote.module).ressources,
+    "les mêmes fichiers ne prouvent pas la parité du Worker");
+  assert.ok(comparer(r.module, pilote.module).includes("colle"),
+    "la comparaison doit refuser un écart de code même si les fichiers sont identiques");
+
   assert.equal(r.empreinte, sha256(Buffer.from(r.module, "utf8")));
   assert.throws(() => construire({ ...options, proprietaire: "" }), /PROPRIETAIRE_RECETTE/);
 });
@@ -91,4 +96,36 @@ test("un chemin de ressource ne peut pas sortir de worker/recette à l'import", 
   assert.equal(rangement("/maquette-parcours/bureau-cahiers.js"), "ressources/maquette-parcours/bureau-cahiers.js");
   for (const piege of ["/../.github/workflows/x.yml", "/maquette/../../package.json", "/a\\b.js", "relatif/a.js", "/a b.js", "/./a.js", "/a/%2e%2e/b"])
     assert.throws(() => rangement(piege), /Chemin de ressource refusé/, piege);
+});
+
+test("pré-prod et recette partagent les mêmes fichiers et le même code hors paramètres de cible", {
+  skip: !existsSync(join(racine, "dist/index.html")) && "dist/ absent : lancer npm run build",
+}, () => {
+  const fabriquer = (mode) => {
+    const hote = `${mode}.exemple.workers.dev`;
+    const r = construire({ hote, proprietaire: "proprietaire@example.org", comptePilote: mode });
+    assert.deepEqual(r.derives, []);
+    const d = decouper(r.module);
+    const normaliser = (t) => t.replaceAll(hote, "__HOTE_TEST__")
+      .replaceAll(`{hote:V8,mode:"${mode}"}`, "{hote:V8,mode:__MODE_TEST__}");
+    const commun = {
+      application: normaliser(d.application),
+      colle: normaliser(d.colle),
+      recette: normaliser(d.recette),
+      ressources: d.ressources.map(({ chemin, type, contenu }) =>
+        [chemin, type, estTexte(contenu) ? sha256(Buffer.from(normaliser(contenu.toString("utf8")))) : sha256(contenu)]),
+    };
+    return { commun, d };
+  };
+  const recette = fabriquer("recette"), preprod = fabriquer("preprod");
+  assert.deepEqual(recette.commun, preprod.commun);
+  const lab = manifeste.ressources.find((r) => r.chemin === "/maquette-parcours/contenu-remediation-tdah.html");
+  assert.equal(lab.depot, "dist/labs/remediation-tdah/index.html");
+  assert.equal(sha256(recette.d.ressources.find((r) => r.chemin === lab.chemin).contenu), lab.sha256);
+  for (const cible of ["dist/app.js", lab.depot]) {
+    assert.throws(() => construire({
+      hote: "recette.exemple.workers.dev", proprietaire: "proprietaire@example.org",
+      lire: (chemin) => chemin === join(racine, cible) ? Buffer.from("ressource locale différente") : readFileSync(chemin),
+    }), /Ressources du dépôt modifiées/);
+  }
 });

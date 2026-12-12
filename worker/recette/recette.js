@@ -2891,19 +2891,91 @@ async function klGroupLiaReplay(env,actor,key,x,request){
  return personaJson(found);
 }
 
-async function klHumanThreads(request,db,key,url,env){
- const who=Object.hasOwn(personas,key)?personas[key]:null;
- if(!who||!klHumanUuid(who.id)||url.hostname!=='__HOTE_RECETTE__')return klHumanErr('fils-hors-recette',404);
- const actor=who.id,role=familleKid(key)?'eleve':mixParentRole(key)?'parent':mixProfRole(key)?'professeur':'';
+// Cohorte QA explicitement provisionnée dans le D1 de cet environnement.
+const klHumanQaCte = `
+WITH roster AS (
+ SELECT q.compte_id AS id, q.role, q.libelle
+ FROM maquette_qa_discussion_comptes q
+ JOIN comptes_contacts c ON c.compte_local_id=q.compte_id
+ WHERE c.source='synthetique' AND c.verifie_le IS NULL
+ AND substr(c.courriel,instr(c.courriel,'@')+1)=q.environnement||'.kermiclab.online'
+ AND q.environnement=/*mode-qa*/
+),
+edge(a,b) AS (
+ SELECT l.a,l.b FROM maquette_qa_discussion_liens l JOIN roster a ON a.id=l.a JOIN roster b ON b.id=l.b
+ UNION ALL
+ SELECT l.b,l.a FROM maquette_qa_discussion_liens l JOIN roster a ON a.id=l.a JOIN roster b ON b.id=l.b
+)
+`;
+async function klDiscussionsCompteQa(request,env,url,mode,actor){
+ if(!klHumanUuid(actor)||(mode!=='preprod'&&mode!=='recette'))return klHumanErr('fils-hors-recette',404);
+ // Le mode est constant et issu de l'environnement du Worker, jamais de la requête.
+ const cte=klHumanQaCte.replace('/*mode-qa*/',mode==='preprod'?"'preprod'":"'recette'");
+ const raw=env.DB;
+ const db={
+  prepare(sql){return raw.prepare(sql.startsWith(klHumanFixtureCte)?cte+sql.slice(klHumanFixtureCte.length):sql);},
+  batch(operations){return raw.batch(operations);}
+ };
+ try {
+  const who=await klHumanQuery(db,' SELECT id,role,libelle FROM roster WHERE id=?',actor).first();
+  if(!who)return klHumanErr('fils-hors-recette',404);
+  const links=await klHumanQuery(db,' SELECT r.id,r.libelle FROM edge e JOIN roster r ON r.id=e.b WHERE e.a=?',actor).all();
+  const names=new Map([[actor,who.libelle],...(links.results||[]).map(r=>[r.id,r.libelle])]);
+  return await klHumanThreads(request,db,'',url,env,{who,names});
+ }catch{return klHumanErr('discussion-qa-indisponible',503);}
+}
+// These QA receipts never use the legacy moderator queue and hold no excerpts.
+async function klDossiersCompteQa(db,actor,at,x){
+ const Q=(sql,...args)=>klHumanQuery(db,sql,...args);
+ if(x.action==='signalement-test'){
+  if(!klHumanExact(x,'action','fil','message')||!klHumanHex(x.fil)||!klHumanUuid(x.message))return klHumanErr('signalement-test-invalide',400);
+  const recu=crypto.randomUUID();
+  const written=await Q(` INSERT INTO maquette_qa_signalements_test(id,auteur_id,fil_id,message_id,cree_a)
+   SELECT ?5,?2,?1,?3,?6 FROM maquette_recette_hum_messages m JOIN maquette_recette_hum_fils f ON f.id=m.fil
+   WHERE m.fil=?1 AND m.id=?3 AND m.acteur<>?2 AND m.epoch=f.epoch AND m.created>=?4
+   AND EXISTS(SELECT 1 FROM roster WHERE id=m.acteur) AND EXISTS(${klHumanRoomAccess})
+   AND (SELECT COUNT(*) FROM maquette_qa_signalements_test WHERE auteur_id=?2 AND cree_a>?7)<6
+   ON CONFLICT(auteur_id,fil_id,message_id) DO NOTHING`,x.fil,actor,x.message,at-klHumanLife,recu,at,at-klHumanDay).run();
+  if(written.meta?.changes===1)return personaJson({id:recu,etat:'recu-test',notification:false},201);
+  const existing=await Q(` SELECT s.id FROM maquette_qa_signalements_test s JOIN maquette_recette_hum_messages m ON m.fil=s.fil_id AND m.id=s.message_id
+   JOIN maquette_recette_hum_fils f ON f.id=m.fil WHERE s.fil_id=?1 AND s.auteur_id=?2 AND s.message_id=?3
+   AND m.epoch=f.epoch AND m.created>=?4 AND EXISTS(SELECT 1 FROM roster WHERE id=m.acteur) AND EXISTS(${klHumanRoomAccess})`,
+   x.fil,actor,x.message,at-klHumanLife).first();
+  return existing?personaJson({id:existing.id,etat:'recu-test',notification:false}):klHumanErr('signalement-test-indisponible',404);
+ }
+ if(x.action==='effacement-test-etat'){
+  if(!klHumanExact(x,'action'))return klHumanErr('effacement-test-invalide',400);
+  const state=await Q(` SELECT d.id FROM maquette_qa_effacement_jetables j JOIN roster r ON r.id=j.compte_id
+   LEFT JOIN maquette_qa_demandes_effacement d ON d.compte_id=j.compte_id WHERE j.compte_id=?`,actor).first();
+  return personaJson({eligible:!!state,id:state?.id??null,etat:state?.id?'recu-test':'aucune-demande',effacement:false});
+ }
+ if(x.action==='effacement-test-demander'){
+  if(!klHumanExact(x,'action'))return klHumanErr('effacement-test-invalide',400);
+  const recu=crypto.randomUUID();
+  const written=await Q(` INSERT INTO maquette_qa_demandes_effacement(id,compte_id,cree_a)
+   SELECT ?1,j.compte_id,?3 FROM maquette_qa_effacement_jetables j JOIN roster r ON r.id=j.compte_id
+   WHERE j.compte_id=?2 ON CONFLICT(compte_id) DO NOTHING`,recu,actor,at).run();
+  if(written.meta?.changes===1)return personaJson({id:recu,etat:'recu-test',effacement:false},201);
+  const existing=await Q(` SELECT d.id FROM maquette_qa_demandes_effacement d JOIN roster r ON r.id=d.compte_id
+   JOIN maquette_qa_effacement_jetables j ON j.compte_id=d.compte_id WHERE d.compte_id=?`,actor).first();
+  return existing?personaJson({id:existing.id,etat:'recu-test',effacement:false}):klHumanErr('effacement-test-hors-perimetre',404);
+ }
+ return klHumanErr('dossier-qa-invalide',400);
+}
+
+async function klHumanThreads(request,db,key,url,env,qa=null){
+ const who=qa?.who||(Object.hasOwn(personas,key)?personas[key]:null);
+ if(!who||!klHumanUuid(who.id)||(!qa&&url.hostname!=='__HOTE_RECETTE__'))return klHumanErr('fils-hors-recette',404);
+ const actor=who.id,role=qa?who.role:familleKid(key)?'eleve':mixParentRole(key)?'parent':mixProfRole(key)?'professeur':'';
  const scope=role&&await klHumanQuery(db,' SELECT 1 AS ok FROM roster WHERE id=? AND role=?',actor,role).first();
  if(!scope?.ok)return klHumanErr('fils-hors-recette',404);
- const names=new Map();
- for(const p of Object.values(personas))if(!names.has(p.id))names.set(p.id,klHumanMemberName(p));
+ const names=qa?.names||new Map();
+ if(!qa)for(const p of Object.values(personas))if(!names.has(p.id))names.set(p.id,klHumanMemberName(p));
  const named=id=>({id,nom:names.get(id)||'Profil de recette'});
  const at=Math.floor(Date.now()/1000);
  const listRooms=async (cursor,fav=false)=>{
   const selected=await klHumanQuery(db,` SELECT t.id,t.type,t.owner,t.epoch,t.created,(SELECT h.titre FROM maquette_recette_hum_titres h WHERE h.fil=t.id) titre,
-   (SELECT q.acteur FROM maquette_recette_hum_membres q WHERE q.fil=t.id AND q.etat='actif' AND q.acteur<>m.acteur ORDER BY q.acteur LIMIT 1) peer, ${klGroupFavoriteField}, ${klGroupAdvisorsUnreadSql}
+   (SELECT q.acteur FROM maquette_recette_hum_membres q WHERE q.fil=t.id AND q.etat='actif' AND q.acteur<>m.acteur ORDER BY q.acteur LIMIT 1) peer, ${klGroupFavoriteField}, ${qa?'0 conseillers_en_attente':klGroupAdvisorsUnreadSql}
   FROM maquette_recette_hum_membres m JOIN maquette_recette_hum_fils t ON t.id=m.fil
   WHERE m.acteur=?1 AND m.etat='actif' AND (?2 IS NULL OR t.created<?2 OR (t.created=?2 AND t.id<?3))
   AND ((t.type='groupe' AND t.owner=m.acteur) OR
@@ -2924,11 +2996,17 @@ async function klHumanThreads(request,db,key,url,env){
     ORDER BY t.created DESC,t.id LIMIT 40`,actor,at-7*klHumanDay).all(),listRooms(null,true)
   ]);
   const contacts=(ro.results||[]).filter(r=>names.has(r.id)).map(r=>named(r.id));
-  return personaJson({moi:actor,contacts,...rooms,favoris:favorites.fils,invitations:(invs.results||[]).map(t=>({fil:t.id,owner:named(t.owner).nom}))});
+  return personaJson({moi:actor,contacts,...rooms,...(qa&&env.QA_DOSSIERS_TEST==='1'?{dossiersTest:true}:{}),favoris:favorites.fils,invitations:(invs.results||[]).map(t=>({fil:t.id,owner:named(t.owner).nom}))});
  }
  if(request.method!=='POST')return klHumanErr('fils-methode',405);
  const x=await lirePetitJson(request,4200).catch(()=>null);
  if(!x||typeof x.action!=='string')return klHumanErr('fils-requete-invalide',400);
+ if(qa&&(x.action.startsWith('conseillers-')||x.action.startsWith('expose-groupe-')))return klHumanErr('hors-perimetre-qa',404);
+ if(qa&&(x.action==='signalement-test'||x.action.startsWith('effacement-test-'))){
+  if(env.QA_DOSSIERS_TEST!=='1')return klHumanErr('dossier-qa-indisponible',404);
+  return klDossiersCompteQa(db,actor,at,x);
+ }
+
  if(x.action.startsWith('appareils-')||x.action.startsWith('cles2-'))return klHumanTrust(db,actor,x);
  if(x.action.startsWith('cles-'))return klHumanErr('navigateur-recharger',409);
  if(x.action==='liste'){
@@ -4119,22 +4197,20 @@ const ProspectKermic=(()=>{
  return Object.freeze({roles,plans,cycles,tarif});
 })();
 
-async function prospectCreateRecette(request,env,url){
+async function prospectCreateRecette(request,_env,url){
  if(request.method!=="POST")return personaJson({erreur:"methode-non-autorisee"},405);
  if(request.headers.get("origin")!==url.origin||!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))return personaJson({erreur:"requete-non-autorisee"},403);
  const x=await lirePetitJson(request,512).catch(()=>null);
  if(!x||Object.keys(x).sort().join()!=="cycle,enfants,offre,profil,requete"||!/^[-a-f0-9]{36}$/.test(x.requete??""))return personaJson({erreur:"scenario-invalide"},400);
  const prix=ProspectKermic.tarif(x.profil,x.offre,x.cycle,x.enfants);
  if(!prix||!Number.isInteger(x.enfants)||x.enfants!==(ProspectKermic.plans[x.offre].famille?x.enfants:0))return personaJson({erreur:"scenario-invalide"},400);
- const key=JSON.stringify([x.profil,x.offre,x.cycle,x.enfants]), uuid=crypto.randomUUID();
- const row=await env.DB.prepare("INSERT INTO maquette_recette_prospects(requete,reference,choix,cree_le) VALUES(?,?,?,datetime('now')) ON CONFLICT(requete) DO NOTHING RETURNING reference,choix,unixepoch(cree_le) AS cree_epoch").bind(x.requete,uuid,key).first()
-  ||await env.DB.prepare("SELECT reference,choix,unixepoch(cree_le) AS cree_epoch FROM maquette_recette_prospects WHERE requete=?").bind(x.requete).first();
- if(!row||row.choix!==key)return personaJson({erreur:"scenario-deja-utilise"},409);
- const start=Number(row.cree_epoch);
- if(prix.essai && (!Number.isSafeInteger(start)||start<1))return personaJson({erreur:"date-essai-invalide"},500);
- const end=start+prix.essai*86400;
- const essai=prix.essai?{jours:prix.essai,etat:Date.now()<end*1000?"en-cours":"expire",debut:new Date(start*1000).toISOString(),fin:new Date(end*1000).toISOString(),prelevement:false}:null;
- return personaJson({reference:row.reference,prix,simulation:true,essai});
+ // Démo : calcul à la demande, sans lecture ni écriture de stockage.
+ const start=Date.now();
+ const end=start+prix.essai*86400000;
+ const essai=prix.essai?{jours:prix.essai,etat:"en-cours",debut:new Date(start).toISOString(),fin:new Date(end).toISOString(),prelevement:false}:null;
+ const reponse=personaJson({reference:x.requete,prix,simulation:true,conserve:false,essai});
+ reponse.headers.set("Cache-Control","no-store");
+ return reponse;
 }
 
 async function adminStripeRecette(env){
