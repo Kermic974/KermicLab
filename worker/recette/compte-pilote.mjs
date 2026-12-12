@@ -25,7 +25,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   if (chemin === "/recette/modules-compte") methodes.set(chemin, "GET");
   if (chemin === "/recette/devoirs-qa") methodes.set(chemin, requete.method === "GET" ? "GET" : "POST");
   if (chemin === "/recette/session-compte.js" && requete.method === "GET") {
-    return new Response(afficherSessionPilote.toString() + "\nafficherSessionPilote(" + JSON.stringify(mode) + ");", {
+    return new Response(libelleSouscriptionSandbox.toString() + "\n" + afficherSessionPilote.toString() + "\nafficherSessionPilote(" + JSON.stringify(mode) + ");", {
       headers: { ...securite, "Content-Type": "application/javascript; charset=utf-8" },
     });
   }
@@ -563,6 +563,32 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
     etatOffre: offre ? (offre.actuelle?.libelle ? "disponible" : "absente") : "indisponible" });
 }
 
+// Le registre Sandbox renseigne la carte, sans redéfinir l’offre applicative.
+export function libelleSouscriptionSandbox({ achat, essai }, fr = true) {
+  const t = (a, b) => fr ? a : b;
+  const plans = {
+    "solo-base": t("Solo sans IA", "Solo without AI"), "solo-ia": t("Solo avec IA", "Solo with AI"),
+    parent: t("Parent", "Parent"), enseignant: t("Enseignant", "Teacher"),
+    "parent-prof": t("Parent et enseignant", "Parent and teacher"),
+  };
+  const cycles = { week:t("hebdomadaire","weekly"), month:t("mensuel","monthly"), year:t("annuel","annual") };
+  if (achat?.etat === "mensuel" || achat?.etat === "annuel") {
+    const cycle = cycles[achat.etat === "annuel" ? "year" : "month"];
+    return t("Souscription Stripe Sandbox active : Solo sans IA · ", "Active Stripe Sandbox subscription: Solo without AI · ") + cycle;
+  }
+  if (essai?.etat === "essai") {
+    const formule = [plans[essai.offre], cycles[essai.cycle]].filter(x => typeof x === "string").join(" · ");
+    return t("Essai Stripe Sandbox actif", "Active Stripe Sandbox trial") + (formule ? " : " + formule : "");
+  }
+  if (achat?.etat === "changement") return t("Stripe Sandbox : passage à l’annuel non confirmé", "Stripe Sandbox: annual change not confirmed");
+  if (achat?.etat === "demande" || essai?.etat === "demande") return t("Stripe Sandbox : souscription non confirmée", "Stripe Sandbox: subscription not confirmed");
+  if (achat?.etat === "indisponible" || essai?.etat === "indisponible") return t("Statut Stripe Sandbox indisponible", "Stripe Sandbox status unavailable");
+  if (!achat || !essai) return t("Vérification de la souscription Stripe Sandbox…", "Checking Stripe Sandbox subscription…");
+  if (achat.etat === "annule") return t("Souscription Stripe Sandbox annulée", "Stripe Sandbox subscription canceled");
+  if (essai.etat === "annule") return t("Essai Stripe Sandbox annulé", "Stripe Sandbox trial canceled");
+  return t("Aucune souscription Stripe Sandbox active", "No active Stripe Sandbox subscription");
+}
+
 export function afficherSessionPilote(mode) {
   if (window.__kermiclabComptePiloteInstalle) return;
   window.__kermiclabComptePiloteInstalle = true;
@@ -661,17 +687,26 @@ export function afficherSessionPilote(mode) {
   const pageCompte = /^\/(?:maquette-parcours|new)\/compte\/?$/.test(location.pathname);
   let requeteCourante = 0;
   let vue = null;
+  let sandbox = null;
+  const actualiserSandbox = (jeton, source, etat) => {
+    if (lireSession()?.serveur?.jeton !== jeton) return;
+    if (sandbox?.jeton !== jeton) sandbox = { jeton };
+    if (source) sandbox[source] = etat?.sandbox === true ? etat : { etat: "indisponible" };
+    peindre();
+  };
   const retirerDemo = (panneau) => {
     for (const enfant of panneau.children) {
       if (!enfant.classList.contains("account-card-head") && enfant.dataset.comptePilote !== "oui") enfant.hidden = true;
     }
   };
-  const exposer = (panneau, message) => {
+  const exposer = (panneau, message, nature = "compte") => {
     if (!panneau) return;
-    let texte = panneau.querySelector('[data-compte-pilote="oui"]');
+    let texte = panneau.querySelector('[data-compte-pilote="oui"][data-nature="' + nature + '"]');
+    if (!message) { texte?.remove(); return; }
     if (!texte) {
       texte = document.createElement("p");
       texte.dataset.comptePilote = "oui";
+      texte.dataset.nature = nature;
       texte.setAttribute("role", "status");
       panneau.append(texte);
     }
@@ -681,7 +716,14 @@ export function afficherSessionPilote(mode) {
   const peindre = () => {
     if (!pageCompte || !vue) return;
     exposer(document.getElementById("session-compte"), vue.session);
-    exposer(document.getElementById("offre-compte"), vue.offre);
+    const carte = document.getElementById("offre-compte");
+    exposer(carte, vue.offre);
+    const fr = !/^en/i.test(document.documentElement.lang);
+    const statut = vue.connecte && sandbox && sandbox.jeton === lireSession()?.serveur?.jeton
+      ? libelleSouscriptionSandbox(sandbox, fr) : null;
+    exposer(carte, statut, "sandbox");
+    exposer(carte, statut ? (fr ? "Simulation uniquement : les droits du compte ne changent pas." :
+      "Test only: account access is unchanged.") : null, "note-sandbox");
   };
   if (pageCompte && typeof MutationObserver === "function") {
     new MutationObserver(peindre).observe(document.body, { childList: true, subtree: true });
@@ -697,13 +739,14 @@ export function afficherSessionPilote(mode) {
     if (pageCompte) {
       for (const cle of ["session-compte", "offre-compte"]) {
         const panneau = document.getElementById(cle);
-        panneau?.querySelector('[data-compte-pilote="oui"]')?.remove();
+        for (const texte of panneau?.querySelectorAll('[data-compte-pilote="oui"]') ?? []) texte.remove();
         for (const enfant of panneau?.children ?? []) enfant.hidden = false;
       }
     }
     const session = lireSession();
     if (!/^test-[a-z0-9][a-z0-9._-]{1,26}$/.test(session?.identifiant ?? "")) return;
     const jeton = session?.serveur?.jeton;
+    if (sandbox?.jeton !== jeton) sandbox = null;
     if (!/^[A-Za-z0-9_-]{43}$/.test(jeton ?? "")) return;
     const fr = !/^en/i.test(document.documentElement.lang);
     const choisir = (ch, en) => fr ? ch : en;
@@ -740,7 +783,8 @@ export function afficherSessionPilote(mode) {
       document.body.prepend(p);
       vue = {
         session: choisir("Connecté : ", "Signed in: ") + session.identifiant + choisir(" · Rôles : ", " · Roles: ") + roles,
-        offre: s.offre ? choisir("Offre actuelle : ", "Current plan: ") + s.offre
+        connecte: true,
+        offre: s.offre ? choisir("Offre applicative : ", "Application plan: ") + s.offre
           : s.etatOffre === "absente" ? choisir("Aucune offre n’est renseignée.", "No plan is recorded.") : erreur,
       };
       peindre();
@@ -880,6 +924,7 @@ export function afficherSessionPilote(mode) {
         });
         cont.append(profil);
         if (donnees.jetable) {
+          actualiserSandbox(jeton);
           const appelStripe = (data) => fetch("/recette/stripe-compte-qa", {
             method: data ? "POST" : "GET",
             headers: { Authorization: "Bearer " + jeton, ...(data ? { "content-type": "application/json" } : {}) },
@@ -889,9 +934,11 @@ export function afficherSessionPilote(mode) {
           void (async () => {
             try {
               const disponible = await appelStripe();
-              if (!disponible.ok || !courant()) return;
+              if (!courant()) return;
+              if (!disponible.ok) { actualiserSandbox(jeton, "essai"); return; }
               const initial = await disponible.json();
-              if (initial.sandbox !== true || !courant()) return;
+              if (!courant()) return;
+              if (initial.sandbox !== true) { actualiserSandbox(jeton, "essai"); return; }
               const section = formEl("form");
               const offre = formEl("select");
               for (const [val, titre] of [["solo-base","Solo sans IA"],["solo-ia","Solo avec IA"],["parent","Parent"],["enseignant","Enseignant"],["parent-prof","Parent et enseignant"]]) {
@@ -917,6 +964,7 @@ export function afficherSessionPilote(mode) {
               statut.setAttribute("role", "status");
               let vue = initial, occupe = false;
               const rendu = () => {
+                actualiserSandbox(jeton, "essai", vue);
                 if (vue.offre) offre.value = vue.offre;
                 if (vue.cycle) cycle.value = vue.cycle;
                 offre.disabled = cycle.disabled = occupe || vue.etat !== "disponible";
@@ -967,7 +1015,7 @@ export function afficherSessionPilote(mode) {
                 lo, lc, lancer, annuler, statut);
               rendu();
               cont.append(section);
-            } catch { /* Pas de carte d’essai si Stripe n’est pas disponible. */ }
+            } catch { if (courant()) actualiserSandbox(jeton, "essai"); }
           })();
           void (async () => {
             const appeler = a => fetch("/recette/stripe-achat-qa", {
@@ -977,13 +1025,16 @@ export function afficherSessionPilote(mode) {
               signal:AbortSignal.timeout(55000),
             });
             try {
-              const initial=await appeler(); if(!initial.ok||!courant())return;
-              let vueAchat=await initial.json(), occupe=false; if(vueAchat.sandbox!==true||!courant())return;
+              const initial=await appeler(); if(!courant())return;
+              if(!initial.ok){actualiserSandbox(jeton, "achat");return;}
+              let vueAchat=await initial.json(), occupe=false; if(!courant())return;
+              if(vueAchat.sandbox!==true){actualiserSandbox(jeton, "achat");return;}
               const section=formEl("section"), statut=formEl("p"); statut.setAttribute("role","status");
               const achat=formEl("button","Acheter Solo sans essai (test)");
               const bascule=formEl("button","Passer Solo à l’annuel (test)");
               const fin=formEl("button","Annuler l’achat Sandbox");
               const rendre=()=>{
+                actualiserSandbox(jeton, "achat", vueAchat);
                 const e=vueAchat.etat;
                 achat.hidden=!["disponible","demande"].includes(e);
                 bascule.hidden=!["mensuel","changement"].includes(e);
@@ -1018,7 +1069,7 @@ export function afficherSessionPilote(mode) {
                 formEl("p","Solo sans IA : mensuel 0,99 €, annuel 9,90 €. Carte de test, aucun débit réel ni droit de production."),
                 achat,bascule,fin,statut);
               rendre();cont.append(section);
-            } catch { /* Fonction de recette absente ou indisponible. */ }
+            } catch { if (courant()) actualiserSandbox(jeton, "achat"); }
           })();
           const eff = formEl("form");
           const mdp = formEl("input");
@@ -1244,7 +1295,7 @@ export function integrerComptePilote(colle, mode = "") {
   if (colle.split(statique).length !== 2) throw new Error("Point d’insertion HTML non reconnu");
   return colle.replace(garde, route + garde).replace(statique,
     'let[a,c]=s; const pageComptePilote=servirPageComptePilote(e,n,o,a,c,EE,' + config + '); if(pageComptePilote)return pageComptePilote; return new Response') +
-    "\n" + modeComptePilote.toString() + "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + servirPageComptePilote.toString() +
+    "\n" + modeComptePilote.toString() + "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + libelleSouscriptionSandbox.toString() + "\n" + servirPageComptePilote.toString() +
     "\n" + styleComptePilote.toString() + "\n" + afficherModulesComptePilote.toString() + "\n";
 }
 

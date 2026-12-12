@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import vm from "node:vm";
-import { integrerComptePilote, servirComptePilote, servirPageComptePilote } from "../../worker/recette/compte-pilote.mjs";
+import { libelleSouscriptionSandbox, integrerComptePilote, servirComptePilote, servirPageComptePilote } from "../../worker/recette/compte-pilote.mjs";
 const origine = "https://recette.exemple.workers.dev";
 const configRecette = { hote: new URL(origine).hostname, mode: "recette" };
 const configPreprod = { hote: "preprod.exemple.workers.dev", mode: "preprod" };
@@ -152,4 +152,26 @@ test("Nouvelle ajoute le formulaire sans toucher au compte existant ni à la pro
     assert.equal(inspect(mode, "/maquette-parcours/agenda", null, null).ajout, null);
   }
   assert.equal(inspect("production", "/maquette-parcours/compte", null, null).ajout, null);
+});
+
+
+test("la carte sépare l’accès applicatif du cycle réel de la souscription de test", async () => {
+  const etat = (etat) => ({ etat });
+  const disponible = etat("disponible");
+  const montrer = (achat, essai = disponible) => libelleSouscriptionSandbox({ achat, essai });
+  assert.match(montrer(etat("mensuel")), /active : Solo sans IA · mensuel/);
+  assert.match(montrer(etat("annuel")), /active : Solo sans IA · annuel/);
+  assert.match(montrer(etat("changement")), /annuel non confirmé/);
+  assert.match(montrer(etat("demande")), /souscription non confirmée/);
+  assert.match(montrer(etat("annule")), /souscription Stripe Sandbox annulée/i);
+  assert.match(montrer(disponible, { etat: "essai", offre: "parent", cycle: "year" }), /actif : Parent · annuel/);
+  assert.match(montrer(disponible, etat("annule")), /essai Stripe Sandbox annulé/i);
+  assert.match(montrer(disponible), /aucune souscription Stripe Sandbox active/i);
+  assert.match(montrer(etat("indisponible")), /statut Stripe Sandbox indisponible/i);
+  assert.match(montrer(undefined), /vérification/i);
+  assert.match(libelleSouscriptionSandbox({ achat: etat("annuel") }, false), /Stripe Sandbox subscription: Solo without AI · annual/);
+  const navigateur = (await (await requete("/recette/session-compte.js")).text()).trimEnd();
+  assert.match(navigateur, /function libelleSouscriptionSandbox/);
+  assert.match(navigateur, /Offre applicative : /);
+  assert.match(navigateur, /les droits du compte ne changent pas/);
 });
