@@ -72,7 +72,7 @@ test("pré-prod : démo volatile, authentique CSP et aucun repli sur le stockage
   assert.equal(dem.status,200);
   const doc=await dem.text();
   assert.match(doc,/Mode démo[\s\S]*Un rechargement efface tes changements/);
-  const script=[...doc.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("const DEMO=true"))?.[1];
+  const script=[...doc.matchAll(/<script>([\s\S]*?)<\/script>/gi)].find(m=>m[1].includes("const DEMO=true"))?.[1];
   assert.ok(script);
   assert.doesNotThrow(()=>new Script(script));
   assert.ok(doc.includes("sha256-"+createHash("sha256").update(script).digest("base64")));
@@ -81,4 +81,18 @@ test("pré-prod : démo volatile, authentique CSP et aucun repli sur le stockage
   const personal=await (await servir("/labs/remediation-tdah/")).text();
   assert.equal(personal,html);
   assert.equal((await servir(direct+"?depuis=atelier&demo=1",ressources)).status,503);
+});
+
+test("la démo reconnaît les balises script de casse mixte et recalcule la CSP", async () => {
+  const html = readFileSync(new URL("../../Sample/lab/remediation-tdah.html", import.meta.url), "utf8")
+    .replaceAll("<script>", "<ScRiPt>").replaceAll("</script>", "</sCrIpT>");
+  const assets = { [direct]: ["text/html; charset=utf-8", gzipSync(html).toString("base64")] };
+  const url = new URL(direct + "?depuis=atelier&demo=1", "https://qa.example");
+  const res = await servirPetitsPasAtelier(new Request(url), url, assets, {}, true);
+  assert.equal(res.status, 200);
+  const doc = await res.text();
+  const script = [...doc.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
+    .find((match) => match[1].includes("const DEMO=true"))?.[1];
+  assert.ok(script);
+  assert.ok(doc.includes("sha256-" + createHash("sha256").update(script).digest("base64")));
 });

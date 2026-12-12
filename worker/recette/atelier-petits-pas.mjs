@@ -24,7 +24,8 @@ export function servirPetitsPasAtelier(requete, url, ressources, securite, demoA
     return (async () => {
       try {
         const original=await new Response(contenu).text();
-        const scripts=[...original.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+        // Le document est un artefact du build, pas une entrée HTML à assainir.
+        const scripts=[...original.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
         const principale=scripts.filter(x=>x[1].includes("const RECETTE =")&&x[1].includes("const DEMO=RECETTE"));
         if(principale.length!==1)throw Error("script de démo absent");
         const ancienne=principale[0][1];
