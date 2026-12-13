@@ -51,3 +51,82 @@ jobs:
             worker/src/generated/
           if-no-files-found: error
           retention-days: 7
+      - name: Préparer le paquet Worker à blanc, sans publication
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          cat > worker/preprod/entree-preview-eu-dry.js <<'WORKER'
+          // Point d'entrée de la préproduction « Claude » : l'application de production
+          // (worker/src/index.js et le site construit) derrière Cloudflare Access.
+          // Défense en profondeur : en plus de l'application Access attachée au Worker,
+          // chaque requête, site compris, doit venir de
+          // l'hôte attendu et porter l'identité Access du propriétaire de la recette.
+          import application from "../src/index.js";
+          
+          
+          const ENTETES = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff" };
+          
+          export async function identiteAutorisee(requete, env, ctx) {
+            const attendu = env.ORIGINE_RECETTE && new URL(env.ORIGINE_RECETTE);
+            const proprietaire = String(env.PROPRIETAIRE_RECETTE ?? "").trim().toLowerCase();
+            if (!attendu || !proprietaire || new URL(requete.url).host !== attendu.host) return false;
+            if (typeof ctx?.access?.getIdentity !== "function") return false;
+            const identite = await ctx.access.getIdentity().catch(() => null);
+            return typeof identite?.email === "string" && identite.email.toLowerCase() === proprietaire;
+          }
+          
+          export default {
+            async fetch(requete, env, ctx) {
+              if (!await identiteAutorisee(requete, env, ctx)) {
+                return new Response("Accès Cloudflare requis pour la préproduction.", { status: 403, headers: ENTETES });
+              }
+              if (!env.DB || !env.ASSETS) return new Response("Preview non configurée.", { status: 503, headers: ENTETES });
+              const reponse = new URL(requete.url).pathname.startsWith("/api/")
+                ? await application.fetch(requete, env, ctx)
+                : await env.ASSETS.fetch(requete);
+              const entetes = new Headers(reponse.headers);
+              entetes.set("x-robots-tag", "noindex, nofollow");
+              entetes.set("cache-control", "no-store");
+              return new Response(reponse.body, { status: reponse.status, statusText: reponse.statusText, headers: entetes, encodeBody: entetes.has("content-encoding") ? "manual" : "automatic" });
+            }
+          };
+          WORKER
+          cat > preview-eu.dry.toml <<'WRANGLER'
+          name = "kermiclab-nouvelle-repetition"
+          main = "worker/preprod/entree-preview-eu-dry.js"
+          compatibility_date = "2026-10-01"
+          compatibility_flags = ["nodejs_compat"]
+          workers_dev = false
+          preview_urls = false
+          
+          [assets]
+          directory = "./dist"
+          binding = "ASSETS"
+          run_worker_first = true
+          
+          [observability]
+          enabled = false
+          
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "kermiclab-nouvelle-repetition-eu"
+          database_id = "561409cc-7349-4112-9c34-2fae0cc12ee7"
+          
+          [vars]
+          LLM_ACTIF = "false"
+          LIA_IA_ACTIVE = "false"
+          WEB_RESEARCH_ACTIF = "false"
+          SOUSCRIPTIONS_LIBRE_CHOIX = "false"
+          CONTROLE_ACCES_ACTIF = "true"
+          WRANGLER
+          node --test tests/unit/migrations.test.mjs tests/unit/compte-local-worker.test.mjs tests/unit/experience-nouvelle.test.mjs tests/unit/roles-cumulatifs.test.mjs
+          npx --no-install wrangler deploy --dry-run --config preview-eu.dry.toml --outdir paquet-preview
+          printf '%s\n' "$CANDIDAT_SHA" > paquet-preview/commit-source.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nouvelle-ue-worker-a-blanc
+          path: paquet-preview/
+          if-no-files-found: error
+          retention-days: 7
