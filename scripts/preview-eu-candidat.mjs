@@ -37,10 +37,10 @@ export default {
     if (target.origin !== origin || typeof identity?.email !== 'string' || !identity.email)
       return new Response('Accès privé requis.', {status:403,headers});
     if (!env.DB || !env.ASSETS) return new Response('Preview non configurée.', {status:503,headers});
-    // Aucun service de paiement, d'IA ou d'administration n'est activé dans ce premier lot.
-    if (target.pathname === '/admin' || target.pathname.startsWith('/admin/') ||
-        target.pathname.startsWith('/api/admin') || target.pathname.includes('/stripe') ||
-        target.pathname.startsWith('/api/compte-local/')) {
+    // Premier lot : lecture statique et santé uniquement. Aucun compte ni paiement.
+    if (!['GET','HEAD'].includes(request.method) || target.pathname === '/admin' ||
+        target.pathname.startsWith('/admin/') || (target.pathname.startsWith('/api/') &&
+        !['/api/sante','/api/llm/status'].includes(target.pathname))) {
       return new Response('Hors du prévol de preview.', {status:403,headers});
     }
     const response = target.pathname.startsWith('/api/')
