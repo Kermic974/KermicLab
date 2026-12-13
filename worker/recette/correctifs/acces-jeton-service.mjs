@@ -30,6 +30,9 @@ export const FONCTION = `${DEBUT}
 // Lecture navigateur QA : six écrans Nouveaux, leurs références statiques explicites et le statut du compte.
 const lecturesNavigateurQA = new Set([
   "/maquette-parcours",
+  "/maquette-parcours/atelier",
+  "/maquette-parcours/apprendre",
+  "/maquette-parcours/modules.js",
   "/maquette-parcours/compte",
   "/maquette-parcours/agenda",
   "/maquette-parcours/bureau",
@@ -106,6 +109,7 @@ const lecturesNavigateurQA = new Set([
   "/maquette-parcours/visuel-page-progression-v1.webp",
 ]);
 const lecturesSessionCompteQA = new WeakSet();
+const lecturesPetitsPasDemoQA = new WeakSet();
 let accesRecetteCles = null;
 const accesRecetteB64 = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((x.length + 3) % 4)), (c) => c.charCodeAt(0));
 async function accesRecetteAutorise(requete, ctx) {
@@ -127,12 +131,18 @@ async function accesRecetteAutorise(requete, ctx) {
     const qa = clientValide(clientQA) && charge.common_name === clientQA;
     if (entete.alg !== "RS256" || (!historique && !qa) || charge.iss !== "https://" + equipe) return false;
     let lectureSessionCompteQA = false;
+    let lecturePetitsPasDemoQA = false;
     if (qa) {
       const url = new URL(requete.url);
       const hote = "__HOTE_RECETTE__";
       if (url.protocol !== "https:" || url.hostname !== hote || !/^kermiclab-(?:preprod|recette)[.]kermic[.]workers[.]dev$/.test(hote)) return false;
       lectureSessionCompteQA = /^kermiclab-recette[.]kermic[.]workers[.]dev$/.test(hote) && requete.method === "GET" && url.pathname === "/recette/session-compte";
-      const lecture = lectureSessionCompteQA || requete.method === "GET" && (["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname) || lecturesNavigateurQA.has(url.pathname));
+      // Démo seulement : rejet des paramètres supplémentaires ou du mode personnel.
+      lecturePetitsPasDemoQA = requete.method === "GET" && (
+        url.pathname === "/maquette-parcours/labo-remediation-tdah" && url.search === "" ||
+        url.pathname === "/maquette-parcours/contenu-remediation-tdah.html" && url.search === "?depuis=atelier&demo=1"
+      );
+      const lecture = lectureSessionCompteQA || lecturePetitsPasDemoQA || requete.method === "GET" && (["/new", "/recette/modules-compte", "/recette/devoirs-qa"].includes(url.pathname) || lecturesNavigateurQA.has(url.pathname));
       const action = requete.method === "POST" && ["/api/compte-local/connexion", "/api/compte-local/deconnexion", "/recette/devoirs-qa"].includes(url.pathname);
       if (!lecture && !action) return false;
     }
@@ -149,6 +159,7 @@ async function accesRecetteAutorise(requete, ctx) {
     const cle = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     const verifie = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cle, accesRecetteB64(parties[2]), new TextEncoder().encode(parties[0] + "." + parties[1]));
     if (verifie && lectureSessionCompteQA) lecturesSessionCompteQA.add(requete);
+    if (verifie && lecturePetitsPasDemoQA) lecturesPetitsPasDemoQA.add(requete);
     return verifie;
   } catch {
     return false;

@@ -8,7 +8,7 @@ import { integrerPetitsPasAtelier, servirPetitsPasAtelier } from "../../worker/r
 const ressources = { "/maquette-parcours/contenu-remediation-tdah.html": ["text/html; charset=utf-8", gzipSync("<body>2.4.7</body>").toString("base64")] };
 const fragment = readFileSync(new URL("../../worker/recette/generated/colle.js.fragment", import.meta.url), "utf8").replace("__HOTE_RECETTE__", "recette.example");
 const source = "const K2=" + JSON.stringify(ressources).slice(0, -1) + integrerPetitsPasAtelier(fragment) +
-  "\nasync function accesRecetteAutorise(_r, t) { return t.access === true; }";
+  "\nconst lecturesPetitsPasDemoQA = new WeakSet();\nasync function accesRecetteAutorise(_r, t) { return t.access === true; }";
 const worker = (await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"))).default;
 const entree = "/maquette-parcours/labo-remediation-tdah";
 const direct = "/maquette-parcours/contenu-remediation-tdah.html";
@@ -95,4 +95,20 @@ test("la démo reconnaît les balises script de casse mixte et recalcule la CSP"
     .find((match) => match[1].includes("const DEMO=true"))?.[1];
   assert.ok(script);
   assert.ok(doc.includes("sha256-" + createHash("sha256").update(script).digest("base64")));
+});
+
+test("QA : le labo refuse tout repli personnel ou toute ressource non disponible", () => {
+  const origine = "https://qa.example";
+  const servir = (path, active, assets = ressources) => {
+    const url = new URL(path, origine);
+    return servirPetitsPasAtelier(new Request(url), url, assets, {}, active, true);
+  };
+  assert.equal(servir(entree, true).headers.get("location"), direct + "?depuis=atelier&demo=1");
+  for (const chemin of [entree + "?mode=personnel", direct, direct + "?depuis=atelier", "/labs/remediation-tdah/"]) {
+    assert.equal(servir(chemin, true).status, 403);
+  }
+  for (const chemin of [entree, direct + "?depuis=atelier&demo=1"]) {
+    assert.equal(servir(chemin, false).status, 403);
+    assert.equal(servir(chemin, true, {}).status, 503);
+  }
 });

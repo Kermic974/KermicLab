@@ -1,9 +1,19 @@
 /** Ouverture autonome derrière le contrôle Access existant. Ne pas modifier le sandbox de l’Atelier. */
-export function servirPetitsPasAtelier(requete, url, ressources, securite, demoAtelier = false) {
+export function servirPetitsPasAtelier(requete, url, ressources, securite, demoAtelier = false, lectureDemoQA = false) {
   if (!["GET", "HEAD"].includes(requete.method)) return null;
   const entree = "/maquette-parcours/labo-remediation-tdah";
   const autonome = "/maquette-parcours/contenu-remediation-tdah.html";
+  if (lectureDemoQA) {
+    const entreeDemo = url.pathname === entree && url.search === "";
+    const documentDemo = url.pathname === autonome && url.search === "?depuis=atelier&demo=1";
+    if (!demoAtelier || requete.method !== "GET" || (!entreeDemo && !documentDemo)) {
+      return new Response(null, { status: 403, headers: securite });
+    }
+  }
   const source = ressources[autonome];
+  if (lectureDemoQA && (!Array.isArray(source) || !source[0].startsWith("text/html"))) {
+    return new Response(null, { status: 503, headers: securite });
+  }
   if (!Array.isArray(source) || !source[0].startsWith("text/html")) return null;
   const headers = new Headers(securite);
   headers.set("cache-control", "no-store");
@@ -74,6 +84,6 @@ export function integrerPetitsPasAtelier(colle) {
     throw new Error("Impossible de placer la route À petits pas après Cloudflare Access.");
   }
   return colle.replace(garde, garde +
-    "\nconst petitsPasAtelier=servirPetitsPasAtelier(e,n,K2,EE,r?.PETITS_PAS_DEMO_ATELIER === \"true\"); if(petitsPasAtelier)return petitsPasAtelier;\n") +
+    "\nconst petitsPasAtelier=servirPetitsPasAtelier(e,n,K2,EE,r?.PETITS_PAS_DEMO_ATELIER === \"true\",lecturesPetitsPasDemoQA.has(e)); if(petitsPasAtelier)return petitsPasAtelier;\n") +
     "\n" + servirPetitsPasAtelier.toString() + "\n";
 }
