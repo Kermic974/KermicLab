@@ -34,7 +34,11 @@ export async function donneesCompteLocal(env, id) {
       cahiers: await liste(env, "SELECT id, parent_id, enfant_id, demande, statut, calibrage, reussis, total, cree_le, maj_le FROM familles_cahiers WHERE enfant_id = ? OR parent_id = ?", id, id),
       consommations: await liste(env, "SELECT jour, module, appels, tokens FROM familles_consommations WHERE compte_id = ? ORDER BY jour", id),
       // Activités données par le parent (ADR 0029 §8) et résultats de l'enfant : aucune réponse, seulement des compteurs.
-      activites: await liste(env, "SELECT id, parent_id, enfant_id, type, parametres, echeance, statut, cree_le FROM familles_activites WHERE parent_id = ? OR enfant_id = ?", id, id),
+      // Côté enfant : les activités qui lui sont données, celles de toute sa famille et celles de ses résultats.
+      activites: await liste(env, `SELECT id, parent_id, enfant_id, type, parametres, echeance, statut, cree_le FROM familles_activites
+        WHERE parent_id = ? OR enfant_id = ?
+          OR (enfant_id IS NULL AND parent_id IN (SELECT parent_id FROM familles_liens WHERE enfant_id = ?))
+          OR id IN (SELECT activite_id FROM familles_resultats WHERE enfant_id = ?)`, id, id, id, id),
       resultats: await liste(env, "SELECT activite_id, reussis, total, meilleur, tentatives, duree_s, termine, debut_le, maj_le FROM familles_resultats WHERE enfant_id = ?", id),
       // Réglages de l'enfant (migration 0020) : préférences du parent et confort de lecture, côté parent ou enfant.
       reglages: {
@@ -56,7 +60,11 @@ export async function donneesCompteLocal(env, id) {
       classes: await liste(env, "SELECT id, nom, matiere, niveau, cree_le FROM professeurs_classes WHERE prof_id = ?", id),
       affiliations: await liste(env, "SELECT prof_id, eleve_id, classe_id, pseudo, accord_version, rejoint_le FROM professeurs_eleves WHERE prof_id = ? OR eleve_id = ?", id, id),
       bilan: await une(env, "SELECT bilan, maj_le FROM professeurs_bilans WHERE eleve_id = ?", id),
-      activites: await liste(env, "SELECT id, type, classe_id, eleve_id, parametres, echeance, statut, cree_le FROM professeurs_activites WHERE prof_id = ? OR eleve_id = ?", id, id),
+      // Côté élève : les activités qui lui sont données, celles de sa classe et celles de ses résultats.
+      activites: await liste(env, `SELECT id, type, classe_id, eleve_id, parametres, echeance, statut, cree_le FROM professeurs_activites
+        WHERE prof_id = ? OR eleve_id = ?
+          OR (classe_id IS NOT NULL AND classe_id IN (SELECT classe_id FROM professeurs_eleves WHERE eleve_id = ?))
+          OR id IN (SELECT activite_id FROM professeurs_resultats WHERE eleve_id = ?)`, id, id, id, id),
       resultats: await liste(env, "SELECT activite_id, reussis, total, meilleur, tentatives, duree_s, termine, debut_le, maj_le FROM professeurs_resultats WHERE eleve_id = ?", id)
     },
     // Contributions au contenu (ADR 0023 §6 ter).
