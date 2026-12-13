@@ -1,0 +1,53 @@
+name: Prévol build Nouvelle UE
+on:
+  push:
+    branches: [dot/preview-eu-ci]
+    paths: [.github/workflows/preview-eu-preflight.yml]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'Kermic974/KermicLab' && github.ref == 'refs/heads/dot/preview-eu-ci'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CANDIDAT_SHA: 297a1b9198ba7ad4e3bccc3d3a485b944151793f
+      KERMICLAB_API_URL: https://nouvelle-kermiclab-nouvelle-repetition.kermic.workers.dev
+      KERMICLAB_GA_ID: ''
+      KERMICLAB_EXPERIENCE_NOUVELLE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CANDIDAT_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Construire et vérifier sans secrets de déploiement
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDAT_SHA"
+          npm ci
+          npm run build
+          npm run check:pages
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const config = JSON.parse(readFileSync('dist/config.json', 'utf8'));
+          assert.equal(config.apiUrl, process.env.KERMICLAB_API_URL);
+          assert.equal(config.mesureGoogle, '');
+          assert.equal(config.experienceNouvelleActive, true);
+          assert.ok(!readFileSync('dist/_headers', 'utf8').includes('kermiclab-api.kermic.workers.dev'));
+          JS
+          printf 'Candidat source : %s\nBuild statique de prévol uniquement. Pas de Worker ni déploiement.\n' "$CANDIDAT_SHA" > "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nouvelle-ue-preflight
+          path: |
+            dist/
+            worker/src/generated/
+          if-no-files-found: error
+          retention-days: 7
