@@ -12,3 +12,9 @@ CREATE TABLE IF NOT EXISTS stripe_droits_qa (
     OR (stripe_ref IS NOT NULL AND facture_ref IS NOT NULL AND debut_a IS NOT NULL AND fin_a IS NOT NULL AND fin_a>debut_a)
   )
 );
+-- Le journal d'achat historique conserve sa ligne non attribuée pour les quotas ;
+-- les références de droit/facture sont supprimées dès le nettoyage du jetable.
+CREATE TRIGGER IF NOT EXISTS stripe_droits_qa_detacher
+AFTER UPDATE OF compte_id ON stripe_achat_qa
+WHEN OLD.compte_id IS NOT NULL AND NEW.compte_id IS NULL
+BEGIN DELETE FROM stripe_droits_qa WHERE ref=OLD.ref; END;

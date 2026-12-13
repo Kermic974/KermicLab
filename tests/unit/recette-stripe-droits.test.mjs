@@ -82,6 +82,7 @@ for (const offre of ["solo-base","solo-ia"]) test("droit "+offre+" : facture à 
   faux.expire();
   assert.equal((await app("annuler-renouvellement")).v.etat,"annule");
   sqlite.prepare("DELETE FROM comptes_locaux WHERE id=?").run("jetable");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM stripe_droits_qa").get().n,0);
   assert.equal(await droitsStripeQa(env,"compte-local","jetable",vraiDebut+20),null);
 });
 

@@ -189,3 +189,10 @@ de l’horloge avec la clé restreinte. L’avancer après confirmation de l’a
 renouvellement sur les comptes de ce run, puis rapprocher la clôture avant de
 supprimer les comptes. Le test local utilise une horloge injectée et n’est pas
 une preuve hébergée.
+
+Registre de traitement propre à la D1 de recette, hors schéma de production :
+`stripe_droits_qa` ne conserve que la référence de dossier, les références
+facture/abonnement Sandbox, la formule, la période UTC et l'indicateur d'arrêt
+du renouvellement. Aucun texte libre ni moyen de paiement. La ligne de droits
+est supprimée à la suppression du jetable ; la ligne d'achat anonyme reste pour
+le quota de sécurité.

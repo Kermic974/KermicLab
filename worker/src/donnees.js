@@ -12,7 +12,6 @@ export const LONGUEUR_SUSPECTE = 160;
  * `controle` : la table est alimentée par des requêtes d'utilisateurs et ne doit contenir aucun texte libre.
  */
 export const REGISTRE = Object.freeze([
-  { table: "stripe_droits_qa", finalite: "Preuve Sandbox pour comptes jetables de recette", contenu: "Références aléatoires de dossier, facture et abonnement Sandbox, formule, borne UTC et indicateur d’annulation ; aucun moyen de paiement ni texte libre", donnees: "pseudonyme", conservation: "Jusqu’au nettoyage des références QA ; aucun droit après l’échéance", controle: false },
   { table: "evenements", finalite: "Mesure d'usage anonyme (KPI)", contenu: "Type d'événement, notion, langue, routage", donnees: "aucune", conservation: "Sans limite (compteurs anonymes), sauvegarde quotidienne chiffrée dans R2", controle: true },
   { table: "telemetrie_llm", finalite: "Coûts et qualité des modèles", contenu: "Appels, tokens entrants et sortants, durée, par heure, module et modèle ; compteurs de qualité des réponses (valide, citation refusée, sortie invalide, repli)", donnees: "aucune", conservation: "CONSERVATION_TELEMETRIE_JOURS", controle: true },
   { table: "executions_agents", finalite: "Agents versionnés et observés (ADR 0050)", contenu: "Appels par heure, agent, version, modèle et statut ; tokens sortants et durée", donnees: "aucune", conservation: "CONSERVATION_TELEMETRIE_JOURS", controle: true },
