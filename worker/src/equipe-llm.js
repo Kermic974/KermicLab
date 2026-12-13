@@ -220,7 +220,7 @@ export async function purgerEquipeLlm(env, maintenant = Date.now()) {
 async function offreDuCompte(env, compteId, { attributionDuCompte, chargerReglages }) {
   const reglages = await chargerReglages(env);
   const attribution = await attributionDuCompte(env, TYPE_COMPTE, compteId, { reglages });
-  return { attribution, offre: reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? null, reglages };
+  return { attribution, offre: attribution.offreSandbox ?? reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? null, reglages };
 }
 
 /**
@@ -260,7 +260,7 @@ export async function traiterEquipe(requete, env, outils) {
     let decision;
     try {
       const [roles, strategies, reglages] = await Promise.all([listerRoles(env), listerStrategies(env), chargerReglages(env)]);
-      decision = accesAutorise(env, { fonctionnalite: FONCTIONNALITE_EQUIPE, roles: attribution.roles, niveau: attribution.niveau }, { roles, strategies, souscriptions: reglages.souscriptions });
+      decision = accesAutorise(env, { fonctionnalite: FONCTIONNALITE_EQUIPE, roles: attribution.roles, niveau: attribution.niveau }, { roles, strategies, souscriptions: attribution.offreSandbox ? [...reglages.souscriptions, attribution.offreSandbox] : reglages.souscriptions });
     } catch {
       decision = { autorise: false };
     }

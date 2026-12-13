@@ -158,3 +158,34 @@ Les correctifs de recette sont réappliqués après chaque import, tant que la p
 ### Comptes techniques de test
 
 Le module est désactivé par défaut. Pour le build d’un environnement de test protégé, définir COMPTE_PILOTE à « preprod » ou « recette » et utiliser son propre --hote. Le module n’accepte que l’hôte exact du build, après le contrôle Cloudflare Access. Ne pas configurer ce mode en production.
+
+### Pilote droits Solo Stripe (recette uniquement)
+
+La preuve d'achat est dérivée d'une facture payée du même abonnement et de la
+ligne qui couvre la période de l'item Stripe (Basil). Le rapprochement n'utilise
+ni le retour du navigateur ni l'écriture d'un rôle permanent. Le droit de test
+expire à la borne exclusive de cette période. La demande d'annulation arrête le
+renouvellement ; la résiliation immédiate reste réservée au vieux banc d'achat.
+
+Préparer un nouveau candidat sans activer de production : appliquer
+`stripe-droits-qa.sql` **dans la seule D1 recette**, après les migrations des
+comptes jetables et des achats QA ; publier le service d'achat isolé et le
+candidat recette, garder les versions de repli, les routes Access et les
+plafonds. Activer explicitement `QA_STRIPE_DROITS_V1=1` dans ces deux Workers
+seulement. Sans cette variable, l'ancien banc est inchangé. Utiliser uniquement
+des comptes jetables, les prix mensuels Solo configurés (sans IA 0,99 €, avec
+IA 4,99 € dans le Sandbox existant), et aucune vraie carte. Les six essais et
+le banc historique mensuel→annuel ne sont pas modifiés. Ce lot ne règle ni les
+renouvellements, ni les remboursements, ni la mise en service des paiements
+réels. Aucun client réel ne doit jamais prendre ses droits de ce registre QA.
+
+Vérifier après achat puis reconnexion : libellé et capacité IA effective (pas
+seulement la carte Mon compte). Annuler, vérifier que les droits restent actifs
+et que la date est visible. À l'échéance, le calcul côté Worker retire l'offre et
+le rapprochement confirme la fermeture Stripe avant nettoyage. Pour un rejeu
+accéléré, lier `STRIPE_DROITS_TEST_CLOCK` à une horloge Sandbox fraîche et prête dans
+le service d’achat avant de créer les clients. Vérifier la capacité de lecture
+de l’horloge avec la clé restreinte. L’avancer après confirmation de l’arrêt du
+renouvellement sur les comptes de ce run, puis rapprocher la clôture avant de
+supprimer les comptes. Le test local utilise une horloge injectée et n’est pas
+une preuve hébergée.

@@ -17,6 +17,7 @@ import { MARQUEUR_EQUIPE, MARQUEUR_JETON, MARQUEUR_JETON_QA, actualiserAccesRece
 import { MARQUEUR_ABONNEMENT } from "./correctifs/identifiants-stripe.mjs";
 import { integrerPetitsPasAtelier } from "./atelier-petits-pas.mjs";
 import { integrerComptePilote } from "./compte-pilote.mjs";
+import { integrerDroitsStripeApplication } from "./correctifs/droits-stripe-application.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const RACINE = join(ICI, "../..");
@@ -57,7 +58,7 @@ export function construire({ hote, proprietaire, jetonService = "", jetonService
   if (derives.length && !accepterDepot) {
     throw new Error(`Ressources du dépôt modifiées depuis l'import (${derives.length}) : ${derives.slice(0, 5).join(", ")}… Relancer npm run build sur le bon commit, ou --accepter-depot.`);
   }
-  const module = partie("application") + entrees.join(",") + integrerPetitsPasAtelier(integrerComptePilote(partie("colle"), comptePilote)) + partie("recette", actualiserAccesRecette);
+  const module = partie("application", comptePilote ? integrerDroitsStripeApplication : undefined) + entrees.join(",") + integrerPetitsPasAtelier(integrerComptePilote(partie("colle"), comptePilote)) + partie("recette", actualiserAccesRecette);
   return { module, empreinte: sha256(Buffer.from(module, "utf8")), modifies, derives, source: manifeste.source };
 }
 

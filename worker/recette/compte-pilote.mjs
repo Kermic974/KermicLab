@@ -3,6 +3,77 @@ export function modeComptePilote(url, config) {
   return hote && url.hostname === hote && (mode === "preprod" || mode === "recette") ? mode : null;
 }
 
+export async function servirDroitsStripeQa(env, compteId, corps, methode, envoyer, json, horloge = () => Math.floor(Date.now()/1000)) {
+  let maintenant = horloge();
+  const plans = { "solo-base": ["Solo sans IA",99], "solo-ia": ["Solo avec IA",499] };
+  const lire = () => env.DB.prepare(`SELECT a.ref,a.etat,a.cree_le,a.stripe_ref,a.facture_centimes,
+    d.offre,d.facture_ref,d.debut_a,d.fin_a,d.annulation_programmee FROM stripe_achat_qa a
+    LEFT JOIN stripe_droits_qa d ON d.ref=a.ref WHERE a.compte_id=?`).bind(compteId).first();
+  const recu = (r) => {
+    const actif = r?.etat==="mensuel" && r.debut_a<=maintenant && r.fin_a>maintenant;
+    const etat = actif ? r.annulation_programmee===1?"annulation-programmee":"mensuel"
+      : r?.etat==="mensuel"?"echeance":r?.etat??"disponible";
+    return json({sandbox:true,piloteDroits:true,etat,plan:r?.offre??null,offre:actif?plans[r.offre]?.[0]+" · mensuel":null,
+      factureCentimes:r?.facture_centimes??null,fin:r?.fin_a??null,droitsDeTest:{ai:actif&&r.offre==="solo-ia"},droitsReelsModifies:false});
+  };
+  let r = await lire();
+  if (r && !r.offre) return null; // Les achats historiques ne deviennent jamais une preuve de droit.
+  if (methode==="GET") return recu(r);
+  const a=corps?.action, acheter=a==="acheter-droits";
+  if ((!acheter&&a!=="annuler-renouvellement") ||
+      Object.keys(corps??{}).sort().join()!==(acheter?"action,confirmation,offre":"action,confirmation") ||
+      corps.confirmation!=="SOLO-SANDBOX-"+a.toUpperCase() ||
+      (acheter&&!Object.hasOwn(plans,corps.offre))) return json({erreur:"confirmation-qa-invalide"},400);
+  if (acheter && !r) {
+    if(await env.DB.prepare("SELECT 1 FROM stripe_qa_v02 WHERE compte_id=?").bind(compteId).first())
+      return json({erreur:"cycle-essai-existant"},409);
+    const ref=crypto.randomUUID();
+    try {
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO stripe_achat_qa (ref,compte_id) VALUES(?,?) ON CONFLICT(compte_id) DO NOTHING").bind(ref,compteId),
+        env.DB.prepare("INSERT INTO stripe_droits_qa(ref,offre) SELECT ref,? FROM stripe_achat_qa WHERE ref=? AND compte_id=?").bind(corps.offre,ref,compteId)
+      ]);
+    }catch(e){
+      if(String(e?.message).includes("qa-achats-plafond"))return json({erreur:"plafond-achats-qa-atteint"},429);
+      throw e;
+    }
+    r=await lire();
+  }
+  if(!r?.offre||!Object.hasOwn(plans,r.offre))return json({erreur:"achat-initial-non-confirme"},409);
+  if(acheter&&r.offre!==corps.offre)return json({erreur:"rapprochement-sandbox-requis"},409);
+  if((acheter&&r.etat==="mensuel")||(!acheter&&r.etat==="annule"))return recu(r);
+  if(acheter ? r.etat!=="demande"||maintenant-r.cree_le>72000 : r.etat!=="mensuel"||!r.stripe_ref)
+    return json({erreur:"rapprochement-sandbox-requis"},409);
+  const b=await envoyer("/solo-achat-qa",{action:a,ref:r.ref,offre:r.offre,...(!acheter?{stripe:r.stripe_ref}:{})});
+  maintenant = horloge();
+  const invalide=()=>json({erreur:"preuve-stripe-invalide",diagnostic:b?.diagnostic??null},503);
+  if(b?.offre!==r.offre||b.facture!==plans[r.offre][1]||!/^sub_[A-Za-z0-9]+$/.test(b.stripe??"")||
+     !/^in_[A-Za-z0-9]+$/.test(b.factureRef??"")||!Number.isSafeInteger(b.debut)||!Number.isSafeInteger(b.fin)||
+     b.fin<=b.debut||b.fin-b.debut>32*86400)return invalide();
+  if(acheter){
+    if(b.etat!=="mensuel"||b.debut>maintenant||b.fin<=maintenant||b.annulationProgrammee!==false)return invalide();
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE stripe_droits_qa SET stripe_ref=?,facture_ref=?,debut_a=?,fin_a=?
+        WHERE ref=? AND offre=? AND stripe_ref IS NULL AND EXISTS (SELECT 1 FROM stripe_achat_qa a WHERE a.ref=stripe_droits_qa.ref AND a.compte_id=? AND a.etat='demande')`)
+        .bind(b.stripe,b.factureRef,b.debut,b.fin,r.ref,r.offre,compteId),
+      env.DB.prepare(`UPDATE stripe_achat_qa SET etat='mensuel',stripe_ref=?,facture_centimes=? WHERE ref=? AND compte_id=? AND etat='demande'
+        AND EXISTS(SELECT 1 FROM stripe_droits_qa d WHERE d.ref=stripe_achat_qa.ref AND d.facture_ref=? AND d.stripe_ref=?)`)
+        .bind(b.stripe,b.facture,r.ref,compteId,b.factureRef,b.stripe)
+    ]);
+  }else{
+    if(b.stripe!==r.stripe_ref||b.factureRef!==r.facture_ref||b.debut!==r.debut_a||b.fin!==r.fin_a)return invalide();
+    if(b.etat==="annulation-programmee"&&b.annulationProgrammee===true){
+      await env.DB.prepare("UPDATE stripe_droits_qa SET annulation_programmee=1 WHERE ref=? AND facture_ref=? AND fin_a=?").bind(r.ref,r.facture_ref,r.fin_a).run();
+    }else if(b.etat==="annule"&&Number.isSafeInteger(b.annuleLe)&&b.annuleLe>=r.fin_a){
+      await env.DB.prepare("UPDATE stripe_achat_qa SET etat='annule',annule_le=? WHERE ref=? AND compte_id=? AND etat='mensuel'").bind(b.annuleLe,r.ref,compteId).run();
+    }else return invalide();
+  }
+  const apres=await lire();
+  if(acheter ? apres?.etat!=="mensuel"||apres.facture_ref!==b.factureRef
+    : b.etat==="annule" ? apres?.etat!=="annule" : apres?.annulation_programmee!==1)return invalide();
+  return recu(apres);
+}
+
 export async function servirComptePilote(requete, url, env, ctx, application, securite, config) {
   const local = "/api/compte-local/";
   const chemin = url.pathname;
@@ -106,6 +177,7 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   }
   // Conserver les protections et le limiteur du service de comptes ; base et secrets du Worker courant uniquement.
   const envCompte = { DB: env.DB, COMPTES_LOCAUX_SECRET: env.COMPTES_LOCAUX_SECRET, ORIGINES_AUTORISEES: url.origin,
+    ...(mode === "recette" && env.QA_STRIPE_DROITS_V1 === "1" ? { QA_STRIPE_DROITS_V1: "1" } : {}),
     ...(env.RELECTURES_ACTIVITES_ACTIVES==="true" ? {RELECTURES_ACTIVITES_ACTIVES:"true"} : {}) };
   if (chemin !== "/recette/session-compte" && chemin !== "/recette/modules-compte" && chemin !== "/recette/devoirs-qa" && chemin !== "/recette/gestion-compte-qa" && chemin !== "/recette/stripe-compte-qa" && chemin !== "/recette/stripe-achat-qa" && chemin !== local + "inscription") {
     return application.fetch(requete, envCompte, ctx);
@@ -416,6 +488,11 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
           } catch { return { diagnostic: "liaison-sandbox-indisponible" }; }
         };
         if (chemin === "/recette/stripe-achat-qa") {
+          if (mode === "recette" && env.QA_STRIPE_DROITS_V1 === "1") {
+            const droits = await servirDroitsStripeQa(env, compte.id, corps, requete.method, envoyer, json);
+            if (droits) return droits;
+          }
+          if (["acheter-droits","annuler-renouvellement"].includes(corps.action)) return json({erreur:"droits-sandbox-desactives"},409);
           const reg = () => env.DB.prepare("SELECT ref,etat,stripe_ref,facture_centimes,cree_le,change_le FROM stripe_achat_qa WHERE compte_id=?").bind(compte.id).first();
           const recuAchat = r => json({sandbox:true, etat:r?.etat ?? "disponible", factureCentimes:r?.facture_centimes ?? null,
             offre:r && ["mensuel","changement","annuel"].includes(r.etat) ? "Solo sans IA · " + (r.etat === "annuel" ? "annuel" : "mensuel") : null,
@@ -569,7 +646,8 @@ export async function servirComptePilote(requete, url, env, ctx, application, se
   }
   return json({ connecte: true, id: compte.id, roles, environnement: mode, courriel: contact?.courriel ?? null,
     offre: typeof offre?.actuelle?.libelle === "string" ? offre.actuelle.libelle : null,
-    etatOffre: offre ? (offre.actuelle?.libelle ? "disponible" : "absente") : "indisponible" });
+    etatOffre: offre ? (offre.actuelle?.libelle ? "disponible" : "absente") : "indisponible",
+    ...(offre?.periodePayeeFin && { periodePayeeFin: offre.periodePayeeFin, annulationProgrammee: offre.annulationProgrammee }) });
 }
 
 // Le registre Sandbox renseigne la carte, sans redéfinir l’offre applicative.
@@ -581,6 +659,12 @@ export function libelleSouscriptionSandbox({ achat, essai }, fr = true) {
     "parent-prof": t("Parent et enseignant", "Parent and teacher"),
   };
   const cycles = { week:t("hebdomadaire","weekly"), month:t("mensuel","monthly"), year:t("annuel","annual") };
+  if (achat?.etat === "annulation-programmee" && Number.isSafeInteger(achat.fin)) {
+    return t("Renouvellement Sandbox arrêté · accès jusqu’au ", "Sandbox renewal stopped · access until ") + new Date(achat.fin*1000).toLocaleString(fr?"fr-FR":"en-GB");
+  }
+  if (achat?.etat === "mensuel" && achat.piloteDroits && achat.offre) {
+    return t("Souscription Stripe Sandbox active : ", "Active Stripe Sandbox subscription: ") + achat.offre;
+  }
   if (achat?.etat === "mensuel" || achat?.etat === "annuel") {
     const cycle = cycles[achat.etat === "annuel" ? "year" : "month"];
     return t("Souscription Stripe Sandbox active : Solo sans IA · ", "Active Stripe Sandbox subscription: Solo without AI · ") + cycle;
@@ -794,7 +878,7 @@ export function afficherSessionPilote(mode) {
       vue = {
         session: choisir("Connecté : ", "Signed in: ") + session.identifiant + choisir(" · Rôles : ", " · Roles: ") + roles,
         connecte: true,
-        offre: s.offre ? choisir("Offre applicative : ", "Application plan: ") + s.offre
+        offre: s.offre ? choisir("Offre applicative : ", "Application plan: ") + s.offre + (s.annulationProgrammee && Number.isSafeInteger(s.periodePayeeFin) ? choisir(" · Actif jusqu’au ", " · Active until ") + new Date(s.periodePayeeFin*1000).toLocaleString(fr?"fr-FR":"en-GB") : "")
           : s.etatOffre === "absente" ? choisir("Aucune offre n’est renseignée.", "No plan is recorded.") : erreur,
       };
       peindre();
@@ -1028,10 +1112,10 @@ export function afficherSessionPilote(mode) {
             } catch { if (courant()) actualiserSandbox(jeton, "essai"); }
           })();
           void (async () => {
-            const appeler = a => fetch("/recette/stripe-achat-qa", {
+            const appeler = (a, offre) => fetch("/recette/stripe-achat-qa", {
               method:a?"POST":"GET", credentials:"same-origin", cache:"no-store", redirect:"error",
               headers:{Authorization:"Bearer "+jeton,...(a?{"content-type":"application/json"}:{})},
-              body:a?JSON.stringify({action:a,confirmation:"SOLO-SANDBOX-"+a.toUpperCase()}):undefined,
+              body:a?JSON.stringify({action:a,confirmation:"SOLO-SANDBOX-"+a.toUpperCase(),...(offre?{offre}:{})}):undefined,
               signal:AbortSignal.timeout(mode === "recette" ? 30000 : 55000),
             });
             try {
@@ -1042,26 +1126,33 @@ export function afficherSessionPilote(mode) {
               const section=formEl("section"), statut=formEl("p"); statut.setAttribute("role","status");
               const achat=formEl("button","Acheter Solo sans essai (test)");
               const bascule=formEl("button","Passer Solo à l’annuel (test)");
-              const fin=formEl("button","Annuler l’achat Sandbox");
+              const pilote=vueAchat.piloteDroits===true;
+              const achatIa=formEl("button","Acheter Solo avec IA (test)");
+              const fin=formEl("button",pilote?"Arrêter le renouvellement (test)":"Annuler l’achat Sandbox");
               const rendre=()=>{
                 actualiserSandbox(jeton, "achat", vueAchat);
                 const e=vueAchat.etat;
                 achat.hidden=!["disponible","demande"].includes(e);
-                bascule.hidden=!["mensuel","changement"].includes(e);
-                fin.hidden=!["mensuel","annuel"].includes(e);
-                achat.disabled=bascule.disabled=fin.disabled=occupe;
+                achatIa.hidden=!pilote||achat.hidden||e==="demande"&&vueAchat.plan!=="solo-ia";
+                if(pilote&&e==="demande"&&vueAchat.plan==="solo-ia")achat.hidden=true;
+                bascule.hidden=pilote||!["mensuel","changement"].includes(e);
+                fin.hidden=pilote?!["mensuel","annulation-programmee","echeance"].includes(e):!["mensuel","annuel"].includes(e);
+                if(pilote&&e==="echeance")fin.textContent="Confirmer la clôture (test)";
+                achat.disabled=achatIa.disabled=bascule.disabled=fin.disabled=occupe;
                 statut.textContent= e==="annule" ? "Achat Stripe Sandbox annulé."
-                  : vueAchat.offre ? "Offre Sandbox active : "+vueAchat.offre+" · IA désactivée."
+                  : e==="annulation-programmee" ? "Renouvellement arrêté. Accès de test jusqu’au "+new Date(vueAchat.fin*1000).toLocaleString("fr-FR")+"."
+                  : e==="echeance" ? "Période de test terminée. Aucun droit payant actif."
+                  : vueAchat.offre ? "Offre Sandbox active : "+vueAchat.offre+(vueAchat.droitsDeTest?.ai?" · IA incluse.":" · IA désactivée.")
                   : e==="demande" ? "Achat non confirmé. Reprendre la même demande uniquement." : "";
                 if(vueAchat.factureCentimes!==null)statut.textContent+=" Dernière facture test : "+(vueAchat.factureCentimes/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+".";
               };
-              const traiter=async(a,message)=>{
+              const traiter=async(a,message,offre)=>{
                 if(occupe||!courant()||!window.confirm(message))return;
                 occupe=true;rendre();statut.textContent="Vérification Stripe Sandbox…";
                 let echec="";
                 try{
-                  const rep=await appeler(a), b=await rep.json();
-                  if(rep.ok&&b.sandbox===true)vueAchat=b;
+                  const rep=await appeler(a,offre), b=await rep.json();
+                  if(rep.ok&&b.sandbox===true){vueAchat=b;if(pilote)void montrer();}
                   else {
                     echec=rep.status===429 && b.erreur==="plafond-achats-qa-atteint"
                       ? "plafond d’achats de test atteint (trois sur 24 h ou trois achats ouverts). Aucun nouvel achat lancé. Réessaie quand une place est disponible"
@@ -1074,12 +1165,13 @@ export function afficherSessionPilote(mode) {
                   if(courant()){rendre();if(echec)statut.textContent+=" Sandbox non confirmé : "+echec+".";}
                 }
               };
-              achat.onclick=()=>void traiter("acheter","Acheter Solo sans IA à 0,99 € dans Stripe Sandbox, sans essai ni débit réel ?");
+              achat.onclick=()=>void traiter(pilote?"acheter-droits":"acheter","Acheter Solo sans IA à 0,99 € dans Stripe Sandbox, sans essai ni débit réel ?",pilote?"solo-base":undefined);
+              achatIa.onclick=()=>void traiter("acheter-droits","Acheter Solo avec IA à 4,99 € dans Stripe Sandbox, sans essai ni débit réel ?","solo-ia");
               bascule.onclick=()=>void traiter("annualiser","Passer ce même abonnement Sandbox au tarif annuel de 9,90 €, sans prorata ?");
-              fin.onclick=()=>void traiter("annuler","Annuler ce seul abonnement Sandbox, sans nouvelle facture ?");
+              fin.onclick=()=>void traiter(pilote?"annuler-renouvellement":"annuler",pilote?"Arrêter le renouvellement de ce seul abonnement de test ?":"Annuler ce seul abonnement Sandbox, sans nouvelle facture ?");
               section.append(formEl("h3","Achat et changement d’offre · Stripe Sandbox"),
-                formEl("p","Solo sans IA : mensuel 0,99 €, annuel 9,90 €. Carte de test, aucun débit réel ni droit de production."),
-                achat,bascule,fin,statut);
+                formEl("p",pilote?"Solo mensuel : 0,99 € sans IA, 4,99 € avec IA. Droits sur ce compte jetable de recette seulement, aucun débit réel.":"Solo sans IA : mensuel 0,99 €, annuel 9,90 €. Carte de test, aucun débit réel ni droit de production."),
+                achat,achatIa,bascule,fin,statut);
               rendre();cont.append(section);
             } catch { if (courant()) actualiserSandbox(jeton, "achat"); }
           })();
@@ -1307,7 +1399,7 @@ export function integrerComptePilote(colle, mode = "") {
   if (colle.split(statique).length !== 2) throw new Error("Point d’insertion HTML non reconnu");
   return colle.replace(garde, route + garde).replace(statique,
     'let[a,c]=s; const pageComptePilote=servirPageComptePilote(e,n,o,a,c,EE,' + config + '); if(pageComptePilote)return pageComptePilote; return new Response') +
-    "\n" + modeComptePilote.toString() + "\n" + servirComptePilote.toString() + "\n" + afficherSessionPilote.toString() + "\n" + libelleSouscriptionSandbox.toString() + "\n" + servirPageComptePilote.toString() +
+    "\n" + modeComptePilote.toString() + "\n" + servirComptePilote.toString() + "\n" + servirDroitsStripeQa.toString() + "\n" + afficherSessionPilote.toString() + "\n" + libelleSouscriptionSandbox.toString() + "\n" + servirPageComptePilote.toString() +
     "\n" + styleComptePilote.toString() + "\n" + afficherModulesComptePilote.toString() + "\n";
 }
 

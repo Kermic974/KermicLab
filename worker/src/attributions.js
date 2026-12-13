@@ -2,6 +2,7 @@
 // (back-office) ; sa souscription y ajoute son propre rôle. Les permissions effectives sont l'union des permissions de
 // ces rôles. Une seule lecture pour tous les modules (Espace famille, Professeur, contributions, back-office).
 import { ROLES_SYSTEME, ROLE_PAR_DEFAUT, listerRoles } from "./roles.js";
+import { droitsStripeQa, offreStripeQa } from "./droits-stripe-qa.js";
 import { NIVEAU_PAR_DEFAUT, chargerReglages } from "./reglages.js";
 
 const FORMAT_ROLE = /^[a-z][a-z0-9-]{1,30}$/;
@@ -47,14 +48,18 @@ export async function attributionDuCompte(env, type, compteId, { reglages } = {}
     catch { ligne = null; }
   }
   const manuels = rolesManuels(ligne);
-  const niveau = typeof ligne?.niveau === "string" ? ligne.niveau : NIVEAU_PAR_DEFAUT;
+  let niveau = typeof ligne?.niveau === "string" ? ligne.niveau : NIVEAU_PAR_DEFAUT;
   let souscriptions = [];
   try { souscriptions = (reglages ?? await chargerReglages(env)).souscriptions; } catch { souscriptions = []; }
-  const roleOffre = souscriptions.find((s) => s.id === niveau)?.role ?? null;
+  const droitsSandbox = await droitsStripeQa(env, type, compteId);
+  const offreSandbox = offreStripeQa(droitsSandbox, souscriptions);
+  if (offreSandbox) niveau = offreSandbox.id;
+  const roleOffre = offreSandbox?.role ?? souscriptions.find((s) => s.id === niveau)?.role ?? null;
   const roles = cumulerRoles(manuels, roleOffre);
   let definitions = null;
   try { definitions = await listerRoles(env); } catch { definitions = null; }
-  return { manuels, niveau, roleOffre, roles, permissions: permissionsCumulees(roles, definitions) };
+  const permissions = permissionsCumulees(roles, definitions);
+  return { manuels, niveau, roleOffre, roles, permissions: offreSandbox?.id === "solo-base" ? permissions.filter(p => !p.startsWith("ia.")) : permissions, ...(offreSandbox ? { offreSandbox, droitsSandbox } : {}) };
 }
 
 /** Le compte local a-t-il la permission demandée, par l'un de ses rôles cumulés ? */
