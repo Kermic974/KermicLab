@@ -772,7 +772,7 @@
    "chemin": "/maquette-parcours/agenda",
    "type": "text/html; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda/index.html",
-   "sha256": "e2d8395aab7a54756a3e71d64d83f8573c62698414165ae665e70882dc860c6a"
+   "sha256": "05dee5196636084b5f290e67acc5b664ceda61666e48f41f1b9f2fd8f142712a"
   },
   {
    "chemin": "/maquette-parcours/bureau",
@@ -1516,7 +1516,7 @@
    "chemin": "/maquette-parcours/agenda-module.js",
    "type": "text/javascript; charset=utf-8",
    "fichier": "ressources/maquette-parcours/agenda-module.js",
-   "sha256": "1c39f9ef92d605b6287c6d330f696c7f296eb85485d3a378f4f224fd6ce7a79a"
+   "sha256": "3516f0ead3d34cedb603f829d150b16829550d714a609711855bf7e938cb0c38"
   },
   {
    "chemin": "/maquette-parcours/coach-agenda.js",
