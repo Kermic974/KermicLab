@@ -10,7 +10,7 @@ Brouillon de la future vitrine. Public prioritaire : les parents. Les autres pro
 
 ## Blog (`/blog/`)
 
-- La vitrine publie la série **Village volcanique** (5 articles, du 16 au 20 décembre 2026) sous `/blog/` : une liste, une page par article, la page des auteurs et `/blog/images/`. La liste des articles repris est `SERIE_VITRINE` dans `vitrine/blog.mjs`.
+- La vitrine publie la série **Village volcanique** (5 articles, du 16 au 20 décembre 2026) sous `/blog/` : une liste, une page par article, la page des auteurs et `/blog/images/`. La liste des articles repris est `SERIE_VITRINE`, définie dans `scripts/lib/blog.mjs` et réexportée par `vitrine/blog.mjs`. La série est réservée à la vitrine : le blog de kermiclab.online l'exclut (`horsSerieVitrine`).
 - Le moteur est celui du blog du dépôt (`scripts/lib/blog.mjs`), sans copie : seuls les articles `statut: validé` sont générés, chacun à sa date (heure de La Réunion), images contrôlées (texte alternatif obligatoire, fichiers locaux de `blog/images/`, 300 Ko au plus). Les pages gardent la mention « Auteur IA » et le pied du moteur ; seuls l’en-tête et les couleurs viennent de la vitrine (`vitrine/blog-vitrine.css`, ajoutée à `blog/blog.css`).
 - Pas de script, de style en ligne ni de ressource externe : les images sont servies par la vitrine elle-même.
 - Un build fait avant le 16 décembre affiche « Aucun article publié pour le moment ». Pour relire la série complète, imposer le jour de publication :
