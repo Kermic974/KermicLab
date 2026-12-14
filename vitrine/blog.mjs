@@ -27,7 +27,7 @@ export const ACCUEIL_VITRINE = {
   titreVillage: "Dans le village",
   vignettes: [
     { episode: 1, image: "images/v1-b-sac.jpg", legende: "Le sac de Noa" },
-    { episode: 2, image: "images/v2-c-lisiere-lila.jpg", legende: "Lila, à la lisière de la forêt" },
+    { episode: 2, image: "images/v2-c-lisiere-lila.jpg", legende: "Lila, à la lisière de la forêt", cadrage: "cadrage-gauche" },
     { episode: 5, image: "images/v5-b-anglais.jpg", legende: "Aussi en anglais" }
   ],
   encadre: {

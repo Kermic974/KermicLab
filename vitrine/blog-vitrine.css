@@ -61,6 +61,8 @@ main.blog .carte-badge { position: absolute; left: 12px; top: 12px; margin: 0; p
 .village { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
 .vignette { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--bord); border-radius: 16px; overflow: hidden; color: var(--texte); text-decoration: none; }
 .vignette img { aspect-ratio: 4 / 3; object-fit: cover; }
+/* Vignette panoramique de Lila (1280 × 404) : recadrée vers la gauche pour que le panneau « Observatoire » reste entier. */
+.vignette img.cadrage-gauche { object-position: 20% 50%; }
 .vignette-episode { padding: 10px 14px 0; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-2); }
 .vignette-legende { padding: 2px 14px 14px; font-weight: 700; }
 a.vignette:hover { box-shadow: 0 10px 24px #20443826; border-color: #b9cbbf; }

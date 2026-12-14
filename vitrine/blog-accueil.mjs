@@ -16,10 +16,10 @@ function textesAlternatifs(articles) {
 }
 
 /** Balise <img> : dimensions réelles (pas de saut de mise en page), chargement différé sauf pour l'image du bandeau. */
-function img(src, { alt = "", dimensions, prioritaire = false }) {
+function img(src, { alt = "", dimensions, prioritaire = false, classe }) {
   const taille = dimensions ? ` width="${dimensions.largeur}" height="${dimensions.hauteur}"` : "";
   const chargement = prioritaire ? ' fetchpriority="high"' : ' loading="lazy"';
-  return `<img src="/blog/${echapper(src)}" alt="${echapper(alt)}"${chargement} decoding="async"${taille}>`;
+  return `<img${classe ? ` class="${echapper(classe)}"` : ""} src="/blog/${echapper(src)}" alt="${echapper(alt)}"${chargement} decoding="async"${taille}>`;
 }
 
 /** Fabrique la fonction `accueil` attendue par le gabarit de la vitrine (voir GABARIT_SITE dans scripts/lib/blog.mjs). */
@@ -87,7 +87,7 @@ ${texte}
       const src = imageEntree(cheminImage(v.image));
       const alt = alts.get(src);
       if (!alt) throw new Error(`blog : pas de texte alternatif pour la vignette « ${src} » (image absente des articles)`);
-      const contenu = `${img(src, { alt, dimensions: dimensions(src) })}<span class="vignette-episode">Épisode ${v.episode}${a && !paru(a) ? ` · paraît le ${jjmm(a.date)}` : ""}</span><span class="vignette-legende">${echapper(v.legende)}</span>`;
+      const contenu = `${img(src, { alt, dimensions: dimensions(src), classe: v.cadrage })}<span class="vignette-episode">Épisode ${v.episode}${a && !paru(a) ? ` · paraît le ${jjmm(a.date)}` : ""}</span><span class="vignette-legende">${echapper(v.legende)}</span>`;
       return a && paru(a)
         ? `<li><a class="vignette" href="/blog/${a.slug}/">${contenu}</a></li>`
         : `<li><div class="vignette vignette-attente">${contenu}</div></li>`;
