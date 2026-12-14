@@ -110,7 +110,8 @@ async function blogAu(jour) {
     const images = await readdir(join(sortie, "images")).catch(() => []);
     const pages = {};
     for (const slug of resultat.publies) pages[slug] = await readFile(join(sortie, slug, "index.html"), "utf8");
-    return { ...resultat, images, pages, liste: await readFile(join(sortie, "index.html"), "utf8") };
+    const dossiers = (await readdir(sortie, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    return { ...resultat, images, pages, dossiers, liste: await readFile(join(sortie, "index.html"), "utf8") };
   } finally {
     await rm(sortie, { recursive: true, force: true });
   }
@@ -128,18 +129,88 @@ test("le blog de la vitrine est construit : liste, auteurs, liens de l’accueil
   for (const [, lien] of liste.matchAll(/(?:href|src)="(\/[^"#?]+)/g)) await access(join(dist, lien.slice(1)));
 });
 
-test("blog de la vitrine : sans date imposée, un article daté dans le futur reste caché", async () => {
+/** Cartes d'épisodes de l'accueil : un bloc HTML par <li class="carte…">. */
+const cartes = (html) => html.split('<li class="carte').slice(1).map((c) => '<li class="carte' + c.split("</li>")[0]);
+const IMAGES_ACCUEIL = ["v1-a-arrivee.jpg", "v1-b-sac.jpg", "v2-a-mila.jpg", "v2-c-lisiere-lila.jpg", "v3-a-village.jpg", "v3-b-plan.jpg", "v4-b-iphone.jpg", "v5-b-anglais.jpg", "v5-c-metier-volcanologue.jpg"];
+
+test("blog de la vitrine : sans date imposée, les épisodes sont « à paraître » : cartes visibles, sans lien ni page", async () => {
   const jour = jourDePublication(new Date("2026-12-14T08:00:00Z"), {});
   assert.equal(jour, "2026-12-14");
   const blog = await blogAu(jour);
   assert.deepEqual(blog.publies, []);
   assert.deepEqual(blog.programmes, [...SERIE_VITRINE].sort());
-  assert.deepEqual(blog.images, []);
-  assert.match(blog.liste, /Aucun article publié/);
+  // Aucune page d'article générée, seules les images de l'accueil sont servies.
+  assert.deepEqual(blog.dossiers, ["auteurs", "images"]);
+  assert.deepEqual([...blog.images].sort(), IMAGES_ACCUEIL);
+  const liste = cartes(blog.liste);
+  assert.equal(liste.length, 5);
+  const dates = ["16/12", "17/12", "18/12", "19/12", "20/12"];
+  liste.forEach((carte, i) => {
+    assert.match(carte, /^<li class="carte carte-attente">/);
+    assert.match(carte, new RegExp(`<p class="carte-badge">Paraît le <time datetime="2026-12-${dates[i].slice(0, 2)}">${dates[i]}</time></p>`));
+    assert.doesNotMatch(carte, /<a\s|Lire l'article/);
+    assert.match(carte, new RegExp(`Épisode ${i + 1}/5 · `));
+    assert.match(carte, /<img src="\/blog\/images\/[^"]+" alt="" loading="lazy" decoding="async" width="\d+" height="\d+">/);
+  });
+  assert.doesNotMatch(blog.liste, /href="\/blog\/2026-/);
+  assert.doesNotMatch(blog.liste, /Aucun article publié/);
+  // Bandeau : pas de lien vers l'épisode 1 avant sa parution ; vignettes sans lien.
+  assert.match(blog.liste, /<p class="serie-bouton serie-bouton-attente">Premier épisode le 16\/12<\/p>/);
+  assert.doesNotMatch(blog.liste, /Commencer par l(?:'|&#39;)épisode 1/);
+  assert.equal((blog.liste.match(/class="vignette vignette-attente"/g) ?? []).length, 3);
+  assert.doesNotMatch(blog.liste, /<a class="vignette"/);
   const partiel = await blogAu("2026-12-17");
   assert.deepEqual([...partiel.publies].sort(), SERIE_VITRINE.slice(0, 2));
   assert.equal(partiel.programmes.length, 3);
-  assert.doesNotMatch(partiel.liste, /v3-pourquoi/);
+  assert.deepEqual(partiel.dossiers, ["2026-12-16-v1-bienvenue-au-village-volcanique", "2026-12-17-v2-trois-quetes-trois-competences", "auteurs", "images"].sort());
+  const c = cartes(partiel.liste);
+  assert.deepEqual(c.map((x) => x.includes('class="carte-lien"')), [true, true, false, false, false]);
+  assert.deepEqual(c.map((x) => x.includes("carte-attente")), [false, false, true, true, true]);
+  assert.doesNotMatch(partiel.liste, /href="\/blog\/2026-12-18/);
+  assert.match(partiel.liste, /<a class="serie-bouton" href="\/blog\/2026-12-16-v1-bienvenue-au-village-volcanique\/">Commencer par l&#39;épisode 1<\/a>/);
+  // Vignettes : épisodes 1 et 2 parus (liens), épisode 5 pas encore (sans lien).
+  assert.match(partiel.liste, /<a class="vignette" href="\/blog\/2026-12-16-[^"]+">/);
+  assert.match(partiel.liste, /<a class="vignette" href="\/blog\/2026-12-17-[^"]+">/);
+  assert.match(partiel.liste, /<div class="vignette vignette-attente">[^]*?Épisode 5 · paraît le 20\/12/);
+});
+
+test("blog de la vitrine : accueil illustré, 5 cartes avec couverture, titre, date, lecture, accroche et un seul lien", async () => {
+  const blog = await blogAu("2026-12-20");
+  const html = blog.liste;
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+  assert.match(html, /<p class="serie-surtitre">Série · 16 → 20 décembre<\/p>/);
+  assert.match(html, /<h1 id="serie-titre">Bienvenue au Village volcanique<\/h1>/);
+  assert.match(html, /Cinq épisodes pour découvrir notre prototype de jeu en 3D, au pied d&#39;un volcan de La Réunion\./);
+  // Image du bandeau : la photo du village, texte alternatif descriptif, chargée en priorité (au-dessus de la ligne de flottaison).
+  assert.match(html, /<div class="serie-media"><img src="\/blog\/images\/v3-a-village\.jpg" alt="La rue du village avec le volcan au fond" fetchpriority="high" decoding="async" width="\d+" height="\d+"><\/div>/);
+  assert.match(html, /<a class="serie-bouton" href="\/blog\/2026-12-16-[^"]+\/">Commencer par l&#39;épisode 1<\/a>/);
+  assert.match(html, /<strong>Auteur IA<\/strong>/);
+  assert.match(html, /<a href="\/blog\/auteurs\/">Qui sont les auteurs \?<\/a>/);
+  const liste = cartes(html);
+  assert.equal(liste.length, 5);
+  const couvertures = ["v1-a-arrivee", "v2-a-mila", "v3-b-plan", "v4-b-iphone", "v5-c-metier-volcanologue"];
+  const lectures = [2, 2, 4, 2, 2];
+  liste.forEach((carte, i) => {
+    assert.doesNotMatch(carte, /carte-attente|carte-badge/);
+    assert.equal((carte.match(/<a\s/g) ?? []).length, 1, "un seul lien par carte");
+    assert.match(carte, new RegExp(`<h3><a class="carte-lien" href="/blog/${SERIE_VITRINE[i]}/">`));
+    // Couverture décorative (alt vide) : le titre voisin, dans le même lien, nomme déjà la carte ; dimensions réelles, chargement différé.
+    assert.match(carte, new RegExp(`<img src="/blog/images/${couvertures[i]}\\.jpg" alt="" loading="lazy" decoding="async" width="\\d+" height="\\d+">`));
+    assert.match(carte, new RegExp(`Épisode ${i + 1}/5 · ${lectures[i]} min de lecture · <time datetime="2026-12-${16 + i}">${16 + i} décembre 2026</time>`));
+    assert.match(carte, /<p class="carte-accroche">[^<]{40,}<\/p>/);
+    assert.match(carte, /<strong>Auteur IA<\/strong> : (?:Chloé|Manon) Grok/);
+    assert.match(carte, /Lire l'article →/);
+  });
+  assert.match(liste[1], /décrire\.<\/p>/);
+  assert.match(liste[2], /peut être un bon point de départ pour apprendre\./);
+  // Bande « Dans le village » : trois vignettes, chacune renvoie à son épisode.
+  assert.deepEqual([...html.matchAll(/<a class="vignette" href="\/blog\/([^"]+)\/">/g)].map((m) => m[1]), [SERIE_VITRINE[0], SERIE_VITRINE[1], SERIE_VITRINE[4]]);
+  assert.match(html, /Le sac de Noa/);
+  assert.match(html, /<h2 id="encadre-titre">Un prototype, pas encore un jeu fini<\/h2>/);
+  assert.match(html, /Ta progression reste dans ton navigateur, sans compte ni traceur\./);
+  // Aucun script, style en ligne ni ressource externe ; toutes les images servies localement.
+  assert.doesNotMatch(html, /<(?:script|style|video|iframe)\b|\sstyle=|src="(?:https?:)?\/\//i);
+  assert.equal(blog.images.length, 12);
 });
 
 test("blog de la vitrine : avec KERMICLAB_BLOG_JOUR=2026-12-20, les 5 articles et leurs 12 images", async () => {

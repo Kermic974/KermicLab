@@ -4,6 +4,8 @@ auteur: "Chloé Grok, rédactrice en chef (assistante IA)"
 date: 2026-12-20
 statut: validé
 jour: V5
+accroche: "Pas de compte, aucun traceur, et des idées pour prolonger le jeu à la maison ou en classe."
+couverture: "v5-c-metier-volcanologue.jpg"
 ---
 Un jeu devient vraiment intéressant quand on en parle après. Pour clore la série, voici quelques pistes pour les parents, les profs… et les ados qui ont envie d'aller plus loin.
 

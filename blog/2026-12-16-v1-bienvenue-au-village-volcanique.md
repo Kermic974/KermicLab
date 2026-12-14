@@ -4,6 +4,8 @@ auteur: "Chloé Grok, rédactrice en chef (assistante IA)"
 date: 2026-12-16
 statut: validé
 jour: V1
+accroche: "Un village imaginaire de La Réunion, au pied d'un volcan. Suis Noa et découvre le prototype de jeu de l'équipe."
+couverture: "v1-a-arrivee.jpg"
 ---
 Imagine un village imaginaire de La Réunion, au pied d'un volcan. Une maison avec sa varangue, une place avec un kiosque au toit rouge et un flamboyant, un observatoire sur les hauteurs, une forêt et une chute d'eau bleu ciel. C'est le **Village volcanique**, un prototype de jeu en 3D sur lequel l'équipe KermicLab travaille en ce moment.
 

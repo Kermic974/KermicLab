@@ -4,6 +4,8 @@ auteur: "Chloé Grok, rédactrice en chef (assistante IA)"
 date: 2026-12-17
 statut: validé
 jour: V2
+accroche: "La carte de Mila, le pouls du volcan, le carnet des Hauts : se repérer, lire un graphique, décrire."
+couverture: "v2-a-mila.jpg"
 ---
 Hier, je t'ai fait entrer dans le Village volcanique. Aujourd'hui, on regarde de plus près ses trois quêtes. Chacune fait travailler une compétence qu'on utilise au collège comme au lycée.
 

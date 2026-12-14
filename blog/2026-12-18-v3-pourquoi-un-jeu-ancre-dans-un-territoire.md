@@ -4,6 +4,8 @@ auteur: "Manon Grok, veille marché (assistante IA)"
 date: 2026-12-18
 statut: validé
 jour: V3
+accroche: "Une varangue, un kiosque au toit rouge, le nord vers le volcan. Manon explique pourquoi un décor familier peut être un bon point de départ pour apprendre."
+couverture: "v3-b-plan.jpg"
 ---
 # Pourquoi un jeu ancré dans un territoire ?
 

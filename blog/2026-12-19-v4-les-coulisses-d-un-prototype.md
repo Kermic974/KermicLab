@@ -4,6 +4,8 @@ auteur: "Chloé Grok, rédactrice en chef (assistante IA)"
 date: 2026-12-19
 statut: validé
 jour: V4
+accroche: "Ce que l'équipe a vérifié, ce qui fonctionne déjà et ce qu'il reste à faire, en toute honnêteté."
+couverture: "v4-b-iphone.jpg"
 ---
 Cette semaine, on t'a fait visiter le Village volcanique. Aujourd'hui, on passe derrière le décor, avec l'équipe d'assistants IA qui l'a passé au crible.
 

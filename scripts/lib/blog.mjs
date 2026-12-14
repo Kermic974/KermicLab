@@ -252,6 +252,13 @@ export function articlesPublies(articles, { jour } = {}) {
   return articles.filter((a) => a.publie && !estProgramme(a, jour)).sort((a, b) => b.date.localeCompare(a.date) || a.titre.localeCompare(b.titre, "fr"));
 }
 
+/** Temps de lecture estimé en minutes (200 mots par minute, au moins 1) : texte de l'article sans les images ni la mise en forme Markdown. */
+export function tempsDeLecture(article) {
+  const texte = retirerTitreDouble(article.corps, article.titre).replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/[#*_>`-]/g, " ");
+  const mots = texte.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(mots / 200));
+}
+
 /** Date lisible en français, sans dépendre du fuseau de la machine de build. */
 export function dateLisible(date) {
   const [a, m, j] = date.split("-").map(Number);
@@ -262,6 +269,9 @@ export function dateLisible(date) {
  * Habillage des pages du blog : feuilles de style (dans l'ordre, à partir de l'adresse de blog.css) et en-tête de page.
  * GABARIT_SITE est celui de kermiclab.online ; un autre site (la vitrine de préproduction) passe le sien à
  * construireBlog sans dupliquer le moteur. Le contenu, la mention « Auteur IA » et le pied restent ceux du moteur.
+ * Option facultative `accueil` ({ publies, programmes, images, jour } → { contenu, images, classe?, titre?, description? }) :
+ * remplace la page de liste par une page d'accueil propre au site (la vitrine y affiche aussi les articles à paraître) ;
+ * `images` liste les images de blog/ qu'elle utilise (copiées même si l'article n'est pas encore publié). GABARIT_SITE n'en a pas.
  */
 export const GABARIT_SITE = {
   feuilles: (css) => [css, "/style.css"],
@@ -271,7 +281,7 @@ export const GABARIT_SITE = {
 };
 
 /** Gabarit commun des pages du blog : `lang="fr"`, un seul h1 (dans `contenu`), aucune ressource externe. */
-function page({ titre, description, contenu, css, gabarit = GABARIT_SITE }) {
+function page({ titre, description, contenu, css, gabarit = GABARIT_SITE, classe }) {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -283,7 +293,7 @@ ${gabarit.feuilles(css).map((href) => `<link rel="stylesheet" href="${echapper(h
 </head>
 <body>
 ${gabarit.entete}
-<main class="blog">
+<main class="blog${classe ? ` ${echapper(classe)}` : ""}">
 ${contenu}
 </main>
 <footer class="blog-pied">
@@ -451,19 +461,32 @@ export async function construireBlog(dossier, sortie, { feuilleDeStyle, jour, ga
   const css = `/blog/blog.css?v=${createHash("sha256").update(style).digest("hex").slice(0, 10)}`;
   await mkdir(`${sortie}/auteurs`, { recursive: true });
   await writeFile(`${sortie}/blog.css`, style);
-  await writeFile(`${sortie}/index.html`, pageListe(publies, { css, gabarit }));
+  const programmes = articles.filter((a) => estProgramme(a, jour));
+  // Accueil propre au site (facultatif, vitrine) : sinon la liste habituelle.
+  let accueil;
+  if (gabarit?.accueil) {
+    accueil = gabarit.accueil({ publies, programmes, images, jour });
+    for (const src of accueil.images) if (!images.has(src)) throw new Error(`blog : l'accueil utilise « ${src} », absente des articles validés`);
+    await writeFile(`${sortie}/index.html`, page({
+      gabarit, css, classe: accueil.classe, contenu: accueil.contenu,
+      titre: accueil.titre ?? `Blog – ${NOM_SITE}`,
+      description: accueil.description ?? `Le blog de ${NOM_SITE}.`
+    }));
+  } else {
+    await writeFile(`${sortie}/index.html`, pageListe(publies, { css, gabarit }));
+  }
   await writeFile(`${sortie}/auteurs/index.html`, pageAuteurs({ css, gabarit }));
   for (const a of publies) {
     await mkdir(`${sortie}/${a.slug}`, { recursive: true });
     await writeFile(`${sortie}/${a.slug}/index.html`, pageArticle(a, { css, images, gabarit }));
   }
   // Seules les images utilisées par les articles publiés sont copiées dans dist/blog/images/.
-  const utilisees = [...new Set(publies.flatMap(imagesDeLArticle))].sort();
+  const utilisees = [...new Set([...publies.flatMap(imagesDeLArticle), ...(accueil?.images ?? [])])].sort();
   if (utilisees.length) await mkdir(`${sortie}/${DOSSIER_IMAGES}`, { recursive: true });
   for (const src of utilisees) await copyFile(`${dossier}/${src}`, `${sortie}/${src}`);
   return {
     publies: publies.map((a) => a.slug),
-    programmes: articles.filter((a) => estProgramme(a, jour)).map((a) => a.slug).sort(),
+    programmes: programmes.map((a) => a.slug).sort(),
     ignores: articles.filter((a) => !a.publie).map((a) => a.slug)
   };
 }

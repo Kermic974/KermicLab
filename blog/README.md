@@ -35,6 +35,8 @@ resume: "Une phrase qui présente l'article (facultatif)."
 | `statut` | oui | `brouillon` ou `validé` (validé par Mickael). **Seuls les articles `validé` sont générés** ; tout autre statut reste hors du site |
 | `jour` | non | repère du calendrier éditorial (`J1`, `J2`…) affiché au-dessus du titre |
 | `resume` | non | description de la page et chapeau dans la liste |
+| `accroche` | non | phrase d'accroche de la carte sur l'accueil du blog de la vitrine de préproduction (sinon `resume`) |
+| `couverture` | non | image de couverture de la carte, nom d'un fichier de `blog/images/` (sinon la première image de l'article) ; ignorés par le blog de kermiclab.online |
 
 L'adresse de l'article vient du nom du fichier : minuscules, chiffres et tirets (`/blog/2026-11-16-pourquoi-kermiclab/`).
 Si le texte commence par un titre `# …` identique au `titre`, il n'est pas affiché deux fois. Écrire les intertitres
