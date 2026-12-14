@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/pro
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publierLandingPages } from "../scripts/lib/landing-pages.mjs";
+import { construireBlogVitrine } from "./blog.mjs";
 
 const dossier = dirname(fileURLToPath(import.meta.url));
 const depot = resolve(dossier, "..");
@@ -38,6 +39,9 @@ try {
     }
     await writeFile(chemin, raccorde);
   }
+  // Blog : la série Village volcanique, mêmes règles que kermiclab.online (KERMICLAB_BLOG_JOUR=AAAA-MM-JJ pour un aperçu).
+  const blog = await construireBlogVitrine(depot, join(dist, "blog"));
+  console.log(`Blog : ${blog.publies.length} article(s) publié(s) sous /blog/ au ${blog.jour}${blog.programmes.length ? `, ${blog.programmes.length} programmé(s)` : ""}.`);
   console.log(`Vitrine construite dans ${relative(depot, dist)} : accueil et ${pages.length} pages reprises.`);
 } catch (error) {
   await rm(dist, { recursive: true, force: true });

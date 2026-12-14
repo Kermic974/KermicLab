@@ -243,8 +243,20 @@ export function dateLisible(date) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(a, m - 1, j)));
 }
 
+/**
+ * Habillage des pages du blog : feuilles de style (dans l'ordre, à partir de l'adresse de blog.css) et en-tête de page.
+ * GABARIT_SITE est celui de kermiclab.online ; un autre site (la vitrine de préproduction) passe le sien à
+ * construireBlog sans dupliquer le moteur. Le contenu, la mention « Auteur IA » et le pied restent ceux du moteur.
+ */
+export const GABARIT_SITE = {
+  feuilles: (css) => [css, "/style.css"],
+  entete: `<header class="blog-entete">
+<nav class="editorial-nav" aria-label="KermicLab"><a class="editorial-marque" href="/">${NOM_SITE}</a><a href="/#education">Explorer les activités</a><a href="/blog/">Blog</a><a href="/equipe.html">Équipe</a><a href="/feuille-de-route.html">Feuille de route</a><a href="/blog/auteurs/">Les auteurs</a></nav>
+</header>`
+};
+
 /** Gabarit commun des pages du blog : `lang="fr"`, un seul h1 (dans `contenu`), aucune ressource externe. */
-function page({ titre, description, contenu, css }) {
+function page({ titre, description, contenu, css, gabarit = GABARIT_SITE }) {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -252,13 +264,10 @@ function page({ titre, description, contenu, css }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${echapper(titre)}</title>
 <meta name="description" content="${echapper(description)}">
-<link rel="stylesheet" href="${css}">
-<link rel="stylesheet" href="/style.css">
+${gabarit.feuilles(css).map((href) => `<link rel="stylesheet" href="${echapper(href)}">`).join("\n")}
 </head>
 <body>
-<header class="blog-entete">
-<nav class="editorial-nav" aria-label="KermicLab"><a class="editorial-marque" href="/">${NOM_SITE}</a><a href="/#education">Explorer les activités</a><a href="/blog/">Blog</a><a href="/equipe.html">Équipe</a><a href="/feuille-de-route.html">Feuille de route</a><a href="/blog/auteurs/">Les auteurs</a></nav>
-</header>
+${gabarit.entete}
 <main class="blog">
 ${contenu}
 </main>
@@ -341,10 +350,11 @@ export async function verifierFichierImage(dossier, src, fichierArticle = "artic
 }
 
 /** Page d'un article. `images` : Map chemin → { largeur, hauteur } (fournie par `construireBlog`). */
-export function pageArticle(article, { css = "/blog/blog.css", images } = {}) {
+export function pageArticle(article, { css = "/blog/blog.css", images, gabarit } = {}) {
   const corps = corpsHtml(article, { images });
   const jour = article.jour ? `<p class="blog-jour">${echapper(article.jour)}</p>\n` : "";
   return page({
+    gabarit,
     titre: `${article.titre} – Blog ${NOM_SITE}`,
     description: article.resume || article.titre,
     css,
@@ -358,13 +368,14 @@ ${corps}
 }
 
 /** Page de liste : les articles publiés, du plus récent au plus ancien. */
-export function pageListe(articles, { css = "/blog/blog.css" } = {}) {
+export function pageListe(articles, { css = "/blog/blog.css", gabarit } = {}) {
   const publies = articlesPublies(articles);
   const elements = publies.map((a) => `<li>
 <h2><a href="/blog/${a.slug}/">${enLigne(a.titre)}</a></h2>
 ${mentionIa(a)}
 ${a.resume ? `<p>${enLigne(a.resume)}</p>\n` : ""}</li>`).join("\n");
   return page({
+    gabarit,
     titre: `Blog – ${NOM_SITE}`,
     description: `Le blog de ${NOM_SITE} : la vie du projet, écrite par des assistants IA et validée par un humain.`,
     css,
@@ -375,9 +386,10 @@ ${publies.length ? `<ul class="blog-liste">\n${elements}\n</ul>` : "<p>Aucun art
 }
 
 /** Page des auteurs : tous sont des assistants IA, supervisés par le propriétaire du projet. */
-export function pageAuteurs({ css = "/blog/blog.css" } = {}) {
+export function pageAuteurs({ css = "/blog/blog.css", gabarit } = {}) {
   const liste = AUTEURS.map((a) => `<li><strong>${echapper(a.nom)}</strong> (${a.ia}) : ${echapper(a.role)}</li>`).join("\n");
   return page({
+    gabarit,
     titre: `Les auteurs – Blog ${NOM_SITE}`,
     description: `Les auteurs du blog ${NOM_SITE} sont des assistants IA supervisés par ${SUPERVISEUR}.`,
     css,
@@ -408,10 +420,12 @@ export async function chargerArticles(dossier) {
  * Construit le blog dans `sortie` : `index.html` (liste), `<slug>/index.html` (un dossier par article, servi à
  * `/blog/<slug>/` sans réécriture `_redirects`), `auteurs/index.html`, `blog.css` et `images/` (images des articles publiés). Seuls les articles validés
  * sont écrits ; avec `jour`, ceux datés après ce jour restent hors du site (`programmes`). Renvoie les adresses
- * publiées, programmées et ignorées.
+ * publiées, programmées et ignorées. `gabarit` (voir GABARIT_SITE) habille les pages pour un autre site ; `garder`
+ * (article → booléen) limite les articles repris.
  */
-export async function construireBlog(dossier, sortie, { feuilleDeStyle, jour } = {}) {
-  const articles = await chargerArticles(dossier);
+export async function construireBlog(dossier, sortie, { feuilleDeStyle, jour, gabarit, garder } = {}) {
+  // `garder` (facultatif) restreint les articles repris, par exemple une série pour la vitrine ; les règles restent les mêmes.
+  const articles = (await chargerArticles(dossier)).filter((a) => !garder || garder(a));
   const publies = articlesPublies(articles, { jour });
   // Images : contrôlées pour tout article validé, même programmé, pour qu'une erreur fasse échouer la PR et non le déploiement du jour J.
   const images = new Map();
@@ -422,11 +436,11 @@ export async function construireBlog(dossier, sortie, { feuilleDeStyle, jour } =
   const css = `/blog/blog.css?v=${createHash("sha256").update(style).digest("hex").slice(0, 10)}`;
   await mkdir(`${sortie}/auteurs`, { recursive: true });
   await writeFile(`${sortie}/blog.css`, style);
-  await writeFile(`${sortie}/index.html`, pageListe(publies, { css }));
-  await writeFile(`${sortie}/auteurs/index.html`, pageAuteurs({ css }));
+  await writeFile(`${sortie}/index.html`, pageListe(publies, { css, gabarit }));
+  await writeFile(`${sortie}/auteurs/index.html`, pageAuteurs({ css, gabarit }));
   for (const a of publies) {
     await mkdir(`${sortie}/${a.slug}`, { recursive: true });
-    await writeFile(`${sortie}/${a.slug}/index.html`, pageArticle(a, { css, images }));
+    await writeFile(`${sortie}/${a.slug}/index.html`, pageArticle(a, { css, images, gabarit }));
   }
   // Seules les images utilisées par les articles publiés sont copiées dans dist/blog/images/.
   const utilisees = [...new Set(publies.flatMap(imagesDeLArticle))].sort();

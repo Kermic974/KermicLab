@@ -1,0 +1,12 @@
+/* Vitrine de préproduction : la feuille du blog (blog/blog.css) reprend la palette et les titres de vitrine.css.
+   Ajoutée après blog.css par vitrine/blog.mjs. Clair seulement, comme la vitrine. */
+:root {
+  --fond: #fcfaf5; --surface: #ffffff; --texte: #172d2a; --texte-2: #4b625d; --bord: #d6e0d9;
+  --accent: #214d3e; --ia-fond: #f6edcc; --ia-texte: #3a3212;
+  color-scheme: light;
+}
+main.blog h1, main.blog h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.02em; }
+main.blog { margin-top: 24px; }
+main.blog figure img { width: auto; max-width: 100%; margin-inline: auto; }
+.top nav a[href="/blog/"] { font-weight: 700; }
+footer.blog-pied { background: none; }

@@ -8,6 +8,17 @@ Brouillon de la future vitrine. Public prioritaire : les parents. Les autres pro
 - La vitrine est statique, sans base, authentification, envoi de formulaire, Stripe, Brevo ou analytics. « Créer mon compte » ouvre la page d’explication du parcours de la collection. Sa sortie mène à l’application; on ne crée ni compte ni commande dans la vitrine. L’extrait du guide est lisible sans formulaire; les PDF et les sources éditoriales ne sont pas exposés.
 - Le Worker `kermiclab-vitrine-preprod` est indépendant de l’application et de sa recette. Ni `.com`, ni `.online`, ni les autres Workers ne sont changés par ce build. Wix peut continuer à servir la vitrine existante pendant la relecture.
 
+## Blog (`/blog/`)
+
+- La vitrine publie la série **Village volcanique** (5 articles, du 16 au 20 décembre 2026) sous `/blog/` : une liste, une page par article, la page des auteurs et `/blog/images/`. La liste des articles repris est `SERIE_VITRINE` dans `vitrine/blog.mjs`.
+- Le moteur est celui du blog du dépôt (`scripts/lib/blog.mjs`), sans copie : seuls les articles `statut: validé` sont générés, chacun à sa date (heure de La Réunion), images contrôlées (texte alternatif obligatoire, fichiers locaux de `blog/images/`, 300 Ko au plus). Les pages gardent la mention « Auteur IA » et le pied du moteur ; seuls l’en-tête et les couleurs viennent de la vitrine (`vitrine/blog-vitrine.css`, ajoutée à `blog/blog.css`).
+- Pas de script, de style en ligne ni de ressource externe : les images sont servies par la vitrine elle-même.
+- Un build fait avant le 16 décembre affiche « Aucun article publié pour le moment ». Pour relire la série complète, imposer le jour de publication :
+
+```sh
+KERMICLAB_BLOG_JOUR=2026-12-20 node vitrine/build.mjs
+```
+
 ## Construire et vérifier
 
 Depuis la racine du dépôt :
@@ -18,7 +29,7 @@ node --test vitrine/test.mjs
 python3 -m http.server 4173 --bind 127.0.0.1 --directory vitrine/dist
 ```
 
-Ouvrir http://127.0.0.1:4173/ ; vérifier les parcours Parents, les quatre repères, Offres et « Créer mon compte ».
+Ouvrir http://127.0.0.1:4173/ ; vérifier les parcours Parents, les quatre repères, Offres, « Créer mon compte » et le lien « Blog » (http://127.0.0.1:4173/blog/).
 
 ## Ouvrir la préproduction, séparément
 
