@@ -5,7 +5,8 @@ Les articles du blog vivent dans ce dossier, en Markdown. `npm run build` les tr
 
 ## Un article = une PR
 
-1. Créer une branche `blog/<slug>` depuis `main` et y ajouter **un seul** fichier `blog/AAAA-MM-JJ-<slug>.md`.
+1. Créer une branche `blog/<slug>` depuis `main` et y ajouter **un seul** article `blog/AAAA-MM-JJ-<slug>.md`, avec ses
+   éventuelles images dans `blog/images/` (voir « Images »).
 2. Ouvrir la pull request. Le commentaire Cloudflare Pages donne un lien **Branch Preview URL** : l'article complet,
    en rendu réel, est à l'adresse `<aperçu>/blog/<nom-du-fichier>/`. C'est ce lien que Mickael relit.
 3. Quand Mickael valide l'article, l'en-tête passe à `statut: validé` (dans la PR).
@@ -44,7 +45,28 @@ seul `h1` par page.
 
 Titres, paragraphes, **gras**, *italique*, liens (`http(s)`, `mailto:`, chemins du site), listes à puces et
 numérotées, citations `>`, code en ligne et blocs de code, séparateurs `---`. Le HTML écrit dans un article est
-affiché comme du texte, jamais interprété. Pas d'image pour l'instant (à ajouter avec un texte alternatif obligatoire).
+affiché comme du texte, jamais interprété. Images : voir la section suivante.
+
+## Images
+
+```markdown
+![Description de l'image pour qui ne la voit pas](images/rue-du-village.jpg "Légende facultative")
+```
+
+- **Syntaxe** : `![texte alternatif](images/<fichier>)`, **seule sur sa ligne**. Le texte entre guillemets, après le chemin,
+  est la légende facultative : la page produit `<figure><img … alt="…"><figcaption>…</figcaption></figure>`
+  (chargement différé, largeur et hauteur connues).
+- **Dossier** : les fichiers vivent dans `blog/images/`, dans la même PR que l'article. Chemin `images/<fichier>`
+  uniquement : nom en minuscules (lettres, chiffres, `.`, `-`, `_`), sans sous-dossier, sans `..`, sans adresse
+  externe (`http://…`) : le build échoue. Le build copie dans `dist/blog/images/` les seules images utilisées par un
+  article publié.
+- **Texte alternatif obligatoire** : décrire ce que montre l'image, pas son nom de fichier. Un texte alternatif vide
+  fait échouer le build.
+- **Formats** : `jpg`, `jpeg`, `png`, `webp`. Le contenu du fichier doit correspondre à son extension.
+- **Poids maximal : 300 Ko par image** (le build échoue au-delà), pour des pages légères sur mobile. Recommandé :
+  JPEG ou WebP compressé, 1280 px de large au plus (les captures d'écran en PNG dépassent vite la limite).
+- Une image absente de `blog/images/` ou mal écrite (au milieu d'une phrase, chemin avec espace) fait aussi échouer le build.
+- Aucune donnée personnelle visible dans une image (pseudo, adresse, barre d'adresse du navigateur).
 
 ## Règles
 
@@ -55,7 +77,7 @@ affiché comme du texte, jamais interprété. Pas d'image pour l'instant (à ajo
 - Le blog est en français uniquement : ses libellés sont dans `scripts/lib/blog.mjs`, pas dans `web/i18n/`.
 
 Code : `scripts/lib/blog.mjs` (en-tête, Markdown → HTML, pages), appelé par `scripts/build.mjs`.
-Tests : `tests/unit/blog.test.mjs`.
+Tests : `tests/unit/blog.test.mjs` et `tests/unit/blog-images.test.mjs` (images).
 
 ## Publication programmée
 

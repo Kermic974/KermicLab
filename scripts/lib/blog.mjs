@@ -2,9 +2,10 @@
 // Aucune dépendance : en-tête et Markdown sont lus par un convertisseur volontairement restreint, qui échappe
 // tout le HTML de la source (aucune balise brute n'est recopiée). Pages sans script ni style en ligne : la CSP
 // du site (default-src 'self' ; style-src 'self') s'applique telle quelle, la feuille de style est blog/blog.css,
-// copiée dans dist/blog/.
+// copiée dans dist/blog/. Images : seuls des fichiers locaux de blog/images/ sont acceptés (jamais d'adresse externe,
+// CSP `img-src 'self'`), avec texte alternatif obligatoire ; le build échoue sinon.
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 
 /** Seul statut publié : l'article a été validé par Mickael. Tout autre statut (brouillon…) reste hors de dist/. */
 export const STATUT_PUBLIE = "validé";
@@ -22,6 +23,17 @@ export const AUTEURS = [
 ];
 
 const NOM_SITE = "KermicLab";
+
+/** Images d'article : dossier source (blog/images/), formats acceptés et poids maximal par fichier (pages légères sur mobile). */
+export const DOSSIER_IMAGES = "images";
+export const FORMATS_IMAGE = ["jpg", "jpeg", "png", "webp"];
+export const TAILLE_MAX_IMAGE = 300 * 1024;
+/** Chemin d'image autorisé : `images/<fichier>`, nom en minuscules, sans sous-dossier ni « .. ». */
+const CHEMIN_IMAGE = /^images\/[a-z0-9][a-z0-9._-]*\.(?:jpe?g|png|webp)$/;
+/** Une ligne qui est une image seule : `![texte alternatif](images/fichier.jpg "Légende facultative")`. */
+const LIGNE_IMAGE = /^!\[([^\]]*)\]\(\s*(\S+?)(?:\s+"([^"]*)")?\s*\)$/;
+/** Début d'une image Markdown, où qu'elle soit dans une ligne. */
+const DEBUT_IMAGE = /!\[[^\]]*\]\(/;
 
 /** Échappe le texte pour l'insérer dans du HTML (contenu ou valeur d'attribut entre guillemets). */
 export function echapper(texte) {
@@ -91,6 +103,8 @@ export function enLigne(texte) {
   const reserves = [];
   const reserver = (html) => `\u0000${reserves.push(html) - 1}\u0000`;
   let html = String(texte).replace(/\u0000/g, "").replace(/`([^`]+)`/g, (_, code) => reserver(`<code>${echapper(code)}</code>`));
+  // Une image n'est acceptée que seule sur sa ligne (elle devient une figure) ; en plein texte, mieux vaut échouer que l'afficher de travers.
+  if (DEBUT_IMAGE.test(html)) throw new Error(`blog : image mal placée ou mal écrite dans « ${String(texte).trim().slice(0, 80)} » : écrire \`![texte alternatif](images/fichier.jpg "Légende")\` seule sur sa ligne, avec un chemin sans espace`);
   html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (tout, libelle, url) => {
     if (!lienSur(url)) return libelle;
     const externe = /^https?:\/\//i.test(url) ? ' rel="noopener"' : "";
@@ -103,14 +117,34 @@ export function enLigne(texte) {
 }
 
 /**
- * Markdown → HTML (sous-ensemble) : titres, paragraphes, listes à puces et numérotées, citations, blocs de code,
- * séparateurs, gras, italique, liens, code en ligne. Les titres sont décalés de `decalage` niveaux (plafonnés à h6).
+ * Vérifie une image Markdown (texte alternatif, chemin local autorisé). Erreur en français sinon : le build échoue,
+ * aucune image sans description ni venue d'ailleurs que de blog/images/ n'est publiée.
  */
-export function markdownEnHtml(markdown, { decalage = 0 } = {}) {
+export function verifierImage(alt, src) {
+  if (!CHEMIN_IMAGE.test(src) || src.includes("..")) {
+    throw new Error(`blog : image « ${src} » refusée : seuls les fichiers du dossier blog/images/ sont acceptés (chemin \`images/<fichier>\` en minuscules, formats ${FORMATS_IMAGE.join(", ")}), sans adresse externe, sans « .. » ni sous-dossier`);
+  }
+  if (!alt.trim()) throw new Error(`blog : image « ${src} » sans texte alternatif : écrire \`![description de l'image](${src})\` (le texte alternatif est obligatoire)`);
+}
+
+/** Figure accessible : `<figure><img …><figcaption>…</figcaption></figure>`. `dimensions` ({ largeur, hauteur }) évite le saut de mise en page. */
+function figureImage(alt, src, legende, dimensions) {
+  const taille = dimensions ? ` width="${dimensions.largeur}" height="${dimensions.hauteur}"` : "";
+  const img = `<img src="/blog/${echapper(src)}" alt="${echapper(alt.trim())}" loading="lazy" decoding="async"${taille}>`;
+  return `<figure>${img}${legende ? `<figcaption>${enLigne(legende)}</figcaption>` : ""}</figure>`;
+}
+
+/**
+ * Markdown → HTML (sous-ensemble) : titres, paragraphes, listes à puces et numérotées, citations, blocs de code,
+ * séparateurs, images seules sur leur ligne, gras, italique, liens, code en ligne. Les titres sont décalés de `decalage`
+ * niveaux (plafonnés à h6). Images : `collecte` (tableau) reçoit les chemins rencontrés ; `images` (Map chemin →
+ * { largeur, hauteur }) fournit les dimensions, connues après lecture des fichiers par `construireBlog`.
+ */
+export function markdownEnHtml(markdown, { decalage = 0, images, collecte } = {}) {
   const lignes = String(markdown).replace(/\r\n?/g, "\n").split("\n");
   const sortie = [];
   let i = 0;
-  const debutBloc = (l) => /^(#{1,6})\s|^```|^\s*([-*+]|\d+[.)])\s|^>|^(\*\s*){3,}$|^(-\s*){3,}$/.test(l);
+  const debutBloc = (l) => /^(#{1,6})\s|^```|^\s*([-*+]|\d+[.)])\s|^>|^(\*\s*){3,}$|^(-\s*){3,}$|^!\[[^\]]*\]\(/.test(l);
   while (i < lignes.length) {
     const ligne = lignes[i];
     if (!ligne.trim()) { i++; continue; }
@@ -131,7 +165,13 @@ export function markdownEnHtml(markdown, { decalage = 0 } = {}) {
     } else if (/^>/.test(ligne)) {
       const cite = [];
       while (i < lignes.length && /^>/.test(lignes[i])) cite.push(lignes[i++].replace(/^>\s?/, ""));
-      sortie.push(`<blockquote>${markdownEnHtml(cite.join("\n"), { decalage })}</blockquote>`);
+      sortie.push(`<blockquote>${markdownEnHtml(cite.join("\n"), { decalage, images, collecte })}</blockquote>`);
+    } else if ((m = ligne.trim().match(LIGNE_IMAGE))) {
+      const [, alt, src, legende] = m;
+      verifierImage(alt, src);
+      collecte?.push(src);
+      sortie.push(figureImage(alt, src, legende?.trim(), images?.get(src)));
+      i++;
     } else if ((m = ligne.match(/^\s*([-*+]|\d+[.)])\s+/))) {
       const ordonnee = /\d/.test(m[1]);
       const motif = ordonnee ? /^\s*\d+[.)]\s+(.*)$/ : /^\s*[-*+]\s+(.*)$/;
@@ -233,12 +273,76 @@ ${contenu}
 // Mention « auteur IA » visible sur chaque article et dans la liste (exigence de relecture d'Inès).
 const mentionIa = (a) => `<p class="blog-auteur"><strong>Auteur IA</strong> : ${echapper(a.auteur)} · relu et validé par ${SUPERVISEUR} · <time datetime="${echapper(a.date)}">${dateLisible(a.date)}</time></p>`;
 
-/** Page d'un article. */
-export function pageArticle(article, { css = "/blog/blog.css" } = {}) {
+/** Corps de l'article en HTML ; une erreur de Markdown (image refusée…) nomme le fichier de l'article. */
+function corpsHtml(article, options = {}) {
   const texte = retirerTitreDouble(article.corps, article.titre);
   // Un seul h1 par page (le titre) : si le texte contient encore des titres « # », tous ses titres descendent d'un niveau.
   const decalage = /^#\s/m.test(texte.replace(/^```[^]*?^```/gm, "")) ? 1 : 0;
-  const corps = markdownEnHtml(texte, { decalage });
+  try {
+    return markdownEnHtml(texte, { decalage, ...options });
+  } catch (e) {
+    throw new Error(`${e.message} (article ${article.fichier})`);
+  }
+}
+
+/** Chemins des images d'un article (vérifiés : texte alternatif et chemin autorisés), sans doublon, dans l'ordre du texte. */
+export function imagesDeLArticle(article) {
+  const collecte = [];
+  corpsHtml(article, { collecte });
+  return [...new Set(collecte)];
+}
+
+/** Dimensions d'une image (Buffer) lues dans son en-tête, selon son format (png, jpg, jpeg, webp). Renvoie `null` si le contenu ne correspond pas au format. */
+export function dimensionsImage(octets, format) {
+  const b = octets;
+  const be16 = (i) => (b[i] << 8) | b[i + 1], le16 = (i) => b[i] | (b[i + 1] << 8), le24 = (i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+  const ascii = (i, n) => String.fromCharCode(...b.subarray(i, i + n));
+  let largeur, hauteur;
+  if (format === "png") {
+    if (b.length < 24 || b.readUInt32BE(0) !== 0x89504e47 || ascii(12, 4) !== "IHDR") return null;
+    largeur = b.readUInt32BE(16); hauteur = b.readUInt32BE(20);
+  } else if (format === "jpg" || format === "jpeg") {
+    if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) return null;
+      const marqueur = b[i + 1];
+      if (marqueur === 0xff) { i++; continue; }
+      if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marqueur)) { hauteur = be16(i + 5); largeur = be16(i + 7); break; }
+      i += marqueur === 0x01 || (marqueur >= 0xd0 && marqueur <= 0xd8) ? 2 : 2 + be16(i + 2);
+    }
+  } else if (format === "webp") {
+    if (b.length < 30 || ascii(0, 4) !== "RIFF" || ascii(8, 4) !== "WEBP") return null;
+    const bloc = ascii(12, 4);
+    if (bloc === "VP8X") { largeur = 1 + le24(24); hauteur = 1 + le24(27); }
+    else if (bloc === "VP8 ") { largeur = le16(26) & 0x3fff; hauteur = le16(28) & 0x3fff; }
+    else if (bloc === "VP8L" && b[20] === 0x2f) { largeur = 1 + (b[21] | ((b[22] & 0x3f) << 8)); hauteur = 1 + ((b[22] >> 6) | (b[23] << 2) | ((b[24] & 0x0f) << 10)); }
+  }
+  return largeur > 0 && hauteur > 0 ? { largeur, hauteur } : null;
+}
+
+/**
+ * Contrôle un fichier de `dossier`/`src` (déjà validé par `verifierImage`) : présent, fichier ordinaire (pas de lien
+ * symbolique), pas plus de TAILLE_MAX_IMAGE octets, contenu conforme à son extension. Renvoie ses dimensions.
+ */
+export async function verifierFichierImage(dossier, src, fichierArticle = "article") {
+  const nom = `blog/${src}`;
+  let infos;
+  try { infos = await lstat(`${dossier}/${src}`); } catch (e) {
+    if (e.code === "ENOENT") throw new Error(`blog : image « ${src} » introuvable (${fichierArticle}) : déposer le fichier dans ${nom} ou corriger le chemin`);
+    throw e;
+  }
+  if (!infos.isFile()) throw new Error(`blog : ${nom} n'est pas un fichier ordinaire (${fichierArticle}) : lien symbolique ou dossier refusé`);
+  if (infos.size > TAILLE_MAX_IMAGE) {
+    throw new Error(`blog : ${nom} pèse ${Math.ceil(infos.size / 1024)} Ko, au-delà de la limite de ${TAILLE_MAX_IMAGE / 1024} Ko (${fichierArticle}) : compresser l'image (JPEG ou WebP, 1280 px de large au plus)`);
+  }
+  const dimensions = dimensionsImage(await readFile(`${dossier}/${src}`), src.slice(src.lastIndexOf(".") + 1));
+  if (!dimensions) throw new Error(`blog : ${nom} n'est pas une image ${src.slice(src.lastIndexOf(".") + 1)} lisible (${fichierArticle}) : le contenu ne correspond pas à l'extension`);
+  return dimensions;
+}
+
+/** Page d'un article. `images` : Map chemin → { largeur, hauteur } (fournie par `construireBlog`). */
+export function pageArticle(article, { css = "/blog/blog.css", images } = {}) {
+  const corps = corpsHtml(article, { images });
   const jour = article.jour ? `<p class="blog-jour">${echapper(article.jour)}</p>\n` : "";
   return page({
     titre: `${article.titre} – Blog ${NOM_SITE}`,
@@ -302,13 +406,18 @@ export async function chargerArticles(dossier) {
 
 /**
  * Construit le blog dans `sortie` : `index.html` (liste), `<slug>/index.html` (un dossier par article, servi à
- * `/blog/<slug>/` sans réécriture `_redirects`), `auteurs/index.html` et `blog.css`. Seuls les articles validés
+ * `/blog/<slug>/` sans réécriture `_redirects`), `auteurs/index.html`, `blog.css` et `images/` (images des articles publiés). Seuls les articles validés
  * sont écrits ; avec `jour`, ceux datés après ce jour restent hors du site (`programmes`). Renvoie les adresses
  * publiées, programmées et ignorées.
  */
 export async function construireBlog(dossier, sortie, { feuilleDeStyle, jour } = {}) {
   const articles = await chargerArticles(dossier);
   const publies = articlesPublies(articles, { jour });
+  // Images : contrôlées pour tout article validé, même programmé, pour qu'une erreur fasse échouer la PR et non le déploiement du jour J.
+  const images = new Map();
+  for (const a of articles.filter((x) => x.publie)) {
+    for (const src of imagesDeLArticle(a)) if (!images.has(src)) images.set(src, await verifierFichierImage(dossier, src, a.fichier));
+  }
   const style = feuilleDeStyle ?? await readFile(`${dossier}/blog.css`, "utf8");
   const css = `/blog/blog.css?v=${createHash("sha256").update(style).digest("hex").slice(0, 10)}`;
   await mkdir(`${sortie}/auteurs`, { recursive: true });
@@ -317,8 +426,12 @@ export async function construireBlog(dossier, sortie, { feuilleDeStyle, jour } =
   await writeFile(`${sortie}/auteurs/index.html`, pageAuteurs({ css }));
   for (const a of publies) {
     await mkdir(`${sortie}/${a.slug}`, { recursive: true });
-    await writeFile(`${sortie}/${a.slug}/index.html`, pageArticle(a, { css }));
+    await writeFile(`${sortie}/${a.slug}/index.html`, pageArticle(a, { css, images }));
   }
+  // Seules les images utilisées par les articles publiés sont copiées dans dist/blog/images/.
+  const utilisees = [...new Set(publies.flatMap(imagesDeLArticle))].sort();
+  if (utilisees.length) await mkdir(`${sortie}/${DOSSIER_IMAGES}`, { recursive: true });
+  for (const src of utilisees) await copyFile(`${dossier}/${src}`, `${sortie}/${src}`);
   return {
     publies: publies.map((a) => a.slug),
     programmes: articles.filter((a) => estProgramme(a, jour)).map((a) => a.slug).sort(),
