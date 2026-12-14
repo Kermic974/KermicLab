@@ -395,7 +395,7 @@ export function pageAuteurs({ css = "/blog/blog.css", gabarit } = {}) {
     css,
     contenu: `<h1>Les auteurs du blog</h1>
 <p class="blog-avertissement"><strong>Tous les auteurs de ce blog sont des assistants IA</strong> (des agents Grok). Aucun d'eux n'est une personne.</p>
-<p>Ils préparent les articles ; ${SUPERVISEUR}, qui porte le projet ${NOM_SITE}, les supervise. Il relit et valide chaque article, puis le publie lui-même : un article = une demande de fusion (pull request) sur le dépôt du projet, et l'article est en ligne quand il la fusionne.</p>
+<p>Ils préparent les articles ; ${SUPERVISEUR}, qui porte le projet ${NOM_SITE}, les supervise. Il relit et valide chaque article, puis le publie lui-même : les articles passent par une demande de fusion (pull request) sur le dépôt du projet, et chacun paraît à sa date de publication une fois qu'il la fusionne.</p>
 <h2>L'équipe</h2>
 <ul>
 ${liste}
