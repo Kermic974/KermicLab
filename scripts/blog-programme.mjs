@@ -6,7 +6,7 @@
 // et son retour arrière, est sans effet si rien n'a changé.
 import { appendFile } from "node:fs/promises";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { articlesPublies, chargerArticles, jourDePublication } from "./lib/blog.mjs";
+import { articlesPublies, chargerArticles, horsSerieVitrine, jourDePublication } from "./lib/blog.mjs";
 
 /** Adresses présentes d'un seul côté : à ajouter au site, ou à en retirer (article dépublié ou renommé). */
 export function ecartPublication(locaux, enLigne) {
@@ -27,7 +27,8 @@ export async function articlesEnLigne(site, { fetch: f = fetch } = {}) {
 
 /** Décision du jour : faut-il construire et déployer ? Renvoie aussi le motif, affiché dans le journal. */
 export async function deciderPublication({ dossier, site, jour, fetch: f }) {
-  const locaux = articlesPublies(await chargerArticles(dossier), { jour }).map((a) => a.slug);
+  // Même périmètre que le build principal : la série réservée à la vitrine ne déclenche pas de déploiement.
+  const locaux = articlesPublies((await chargerArticles(dossier)).filter(horsSerieVitrine), { jour }).map((a) => a.slug);
   const enLigne = await articlesEnLigne(site, { fetch: f });
   if (!enLigne) return { aPublier: true, motif: `liste des articles en ligne illisible (${site}/blog/index.json) : déploiement par précaution` };
   const { aAjouter, aRetirer } = ecartPublication(locaux, enLigne);

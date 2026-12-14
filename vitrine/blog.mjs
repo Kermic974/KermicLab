@@ -2,16 +2,10 @@
 // (statut « validé », date de publication, KERMICLAB_BLOG_JOUR, contrôle des images), habillé aux couleurs de la vitrine.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { construireBlog, jourDePublication } from "../scripts/lib/blog.mjs";
+import { SERIE_VITRINE, construireBlog, jourDePublication } from "../scripts/lib/blog.mjs";
 
-/** Articles repris par la vitrine : la série « Village volcanique », du 16 au 20 décembre 2026. */
-export const SERIE_VITRINE = [
-  "2026-12-16-v1-bienvenue-au-village-volcanique",
-  "2026-12-17-v2-trois-quetes-trois-competences",
-  "2026-12-18-v3-pourquoi-un-jeu-ancre-dans-un-territoire",
-  "2026-12-19-v4-les-coulisses-d-un-prototype",
-  "2026-12-20-v5-le-village-volcanique-pour-les-parents-et-les-profs"
-];
+/** Articles repris par la vitrine : la série « Village volcanique », du 16 au 20 décembre 2026 (liste dans scripts/lib/blog.mjs). */
+export { SERIE_VITRINE };
 
 /** En-tête des pages du blog : celui de la vitrine (logo vers /showcase/), sobre. */
 export const GABARIT_VITRINE = {

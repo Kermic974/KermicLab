@@ -9,7 +9,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { appliquerCsp, chargerCatalogue, indicateurReferentiel, indicateurRelecture } from "./lib/catalogue.mjs";
 import { collectionTrophees } from "./lib/trophees.mjs";
 import { ajouterBoiteIdees } from "./lib/idees.mjs";
-import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
+import { articlesPublies, chargerArticles, construireBlog, horsSerieVitrine, jourDePublication } from "./lib/blog.mjs";
 import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
 import { publierLandingPages } from "./lib/landing-pages.mjs";
 
@@ -208,10 +208,11 @@ await versionnerRessources(`${racine}dist`);
 // de dist/. Une page par dossier (blog/<slug>/index.html) : Pages la sert à /blog/<slug>/ sans réécriture.
 // Publication programmée (issue #312) : un article validé daté dans le futur attend sa date (heure de La Réunion).
 const jourBlog = jourDePublication();
-const blog = await construireBlog(`${racine}blog`, `${racine}dist/blog`, { jour: jourBlog });
+// Série « Village volcanique » réservée à la vitrine de préproduction : hors du blog principal (pages, liste, images).
+const blog = await construireBlog(`${racine}blog`, `${racine}dist/blog`, { jour: jourBlog, garder: horsSerieVitrine });
 // Inventaire des articles publiés, lu par le back-office (ADR 0026) : titre, auteur et date, déjà publics.
 await writeFile(`${racine}dist/blog/index.json`, `${JSON.stringify({
-  articles: articlesPublies(await chargerArticles(`${racine}blog`), { jour: jourBlog }).map(({ slug, titre, auteur, date }) => ({ slug, titre, auteur, date }))
+  articles: articlesPublies((await chargerArticles(`${racine}blog`)).filter(horsSerieVitrine), { jour: jourBlog }).map(({ slug, titre, auteur, date }) => ({ slug, titre, auteur, date }))
 })}\n`);
 // Back-office : même empreinte de contenu que le site pour ses propres fichiers (cache du navigateur). Les modules
 // importés par admin.js passent d'abord, pour que l'empreinte d'admin.js change aussi quand seul un module change.

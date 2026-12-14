@@ -25,6 +25,21 @@ export const AUTEURS = [
 const NOM_SITE = "KermicLab";
 
 /** Images d'article : dossier source (blog/images/), formats acceptés et poids maximal par fichier (pages légères sur mobile). */
+/**
+ * Série « Village volcanique » (du 16 au 20 décembre 2026) : réservée au blog de la vitrine de préproduction
+ * (`vitrine/blog.mjs`), exclue du blog principal de kermiclab.online. Liste unique, partagée par les deux builds.
+ */
+export const SERIE_VITRINE = [
+  "2026-12-16-v1-bienvenue-au-village-volcanique",
+  "2026-12-17-v2-trois-quetes-trois-competences",
+  "2026-12-18-v3-pourquoi-un-jeu-ancre-dans-un-territoire",
+  "2026-12-19-v4-les-coulisses-d-un-prototype",
+  "2026-12-20-v5-le-village-volcanique-pour-les-parents-et-les-profs"
+];
+const SLUGS_SERIE_VITRINE = new Set(SERIE_VITRINE);
+/** Filtre `garder` du blog principal : tous les articles, sauf ceux de la série réservée à la vitrine. */
+export const horsSerieVitrine = (article) => !SLUGS_SERIE_VITRINE.has(article.slug);
+
 export const DOSSIER_IMAGES = "images";
 export const FORMATS_IMAGE = ["jpg", "jpeg", "png", "webp"];
 export const TAILLE_MAX_IMAGE = 300 * 1024;
