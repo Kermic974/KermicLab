@@ -1,6 +1,7 @@
 import { lireLabosPublies, publierHtmlLabo, verifierTextesLabos } from "./lib/labs-publication.mjs";
 import { LABOS_RETIRES } from "../web/labos.js";
 import { lierReferencesRemediation } from "./lib/remediation-tdah.mjs";
+import { lierPilotageKermicLab } from "./lib/petits-pas-pilotage.mjs";
 import { fileURLToPath } from "node:url";
 // Construit : 1) l'index du catalogue + pages pour le Worker, 2) le site statique dist/ publié sur Cloudflare Pages :
 //    le tableau de bord élève (avec le chat) à la racine et l'application autonome du cercle trigonométrique sous /cercle/.
@@ -293,7 +294,7 @@ for (const lab of labos) {
   const autonome = appliquerCsp(source, { styles: lab.id === "cercle" });
   if (source !== autonome) await writeFile(fichier, autonome);
   const page = lab.id === "remediation-tdah"
-    ? autonome.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`)
+    ? lierPilotageKermicLab(autonome.replace("<!-- petits-pas:reperes-catalogue -->", `<div class="card"><h3>Repères du catalogue KermicLab</h3><ul>${reperesPetitsPas.join("")}</ul></div>`), process.env.KERMICLAB_PILOTAGE_URL)
     : autonome;
   await writeFile(`${dossier}index.html`, publierHtmlLabo(page, { cercle: lab.id === "cercle" }));
 }
