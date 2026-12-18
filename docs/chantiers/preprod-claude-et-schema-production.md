@@ -186,6 +186,8 @@ CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(a
 
 Deux écarts avec le brouillon ci-dessous, reportés dans la migration : `alias` accepte `NULL` (la préproduction admet un profil sans nom d'affichage, que la contrainte `NOT NULL` aurait refusé) et `ia` vaut 0 par défaut. L'autorisation des fonctionnalités IA, liée à l'offre de l'enfant en préproduction, arrive avec le lot des offres (0023) : un interrupteur sans effet aurait trompé le parent. Le bouton « Préparer une séance de N min » attend Mon Agenda (0024).
 
+Fusionné dans `main` le 8 décembre (PR #526). Correctifs suivant la relecture automatique de la PR : l'export du droit d'accès d'un enfant porte aussi les activités données à toute sa famille, et celui d'un élève les activités de sa classe ; une panne réseau ne retire plus le confort de lecture de l'enfant (seule une réponse du serveur le change).
+
 ```sql
 CREATE TABLE IF NOT EXISTS familles_preferences (
   parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,

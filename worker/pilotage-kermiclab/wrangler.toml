@@ -1,0 +1,13 @@
+name = "kermiclab-pilotage-recette"
+main = "index.js"
+compatibility_date = "2026-12-15"
+workers_dev = false
+preview_urls = false
+
+# Recette uniquement. Remplacer l’identifiant fictif par celui de la base dédiée
+# avant toute configuration d’un environnement distant.
+[[d1_databases]]
+binding = "PILOTAGE"
+database_name = "kermiclab-pilotage-recette"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "migrations"

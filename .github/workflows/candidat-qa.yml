@@ -41,7 +41,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Établir le reçu du candidat, sans publier
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.ci_run_id }}
           NUMERO_PR: ${{ inputs.pr }}
