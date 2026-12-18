@@ -156,6 +156,9 @@ export async function testerFumee({ api, site, fetch: f = fetch, rapport = [], h
     return d && typeof d === "object" && Object.keys(d).length > 0 ? null : "textes absents";
   });
   await verifier("Blog", `${site}/blog/`, async (r) => (/<h1>/.test(await r.text()) ? null : "titre absent"));
+  // Vitrine : sans ces contrôles, un déploiement sans /showcase/ passait au vert (18 déc. 2026).
+  await verifier("Vitrine", `${site}/showcase/`, async (r) => ((await r.text()).includes("Créer mon compte") ? null : "marqueur vitrine absent"));
+  await verifier("Landing bien-demarrer", `${site}/landing/bien-demarrer.html?profil=parent`, async (r) => ((await r.text()).trim() ? null : "page vide"));
   return echecs;
 }
 
