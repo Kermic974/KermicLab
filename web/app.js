@@ -1594,6 +1594,7 @@ async function apiFamilleLocale(route, { methode = "GET", corps, signal } = {}) 
 
 function oublierFamille() {
   Object.assign(familleEtat, { moi: null, tableau: null, mesCahiers: [] });
+  appliquerConfortEnfant(null);
   familleEtat.enfantsMasques.clear();
   clearTimeout(familleEtat.minuteurBilan);
   rafraichirFamilleCompte();
@@ -1621,12 +1622,17 @@ function messageFamille(r) {
 /** Situation du compte dans sa famille ; charge ensuite les cahiers assignés (enfant) et envoie le bilan. */
 async function chargerFamille() {
   if (!jetonFamille()) { oublierFamille(); return; }
+  let statut = 0;
   try {
     const r = await apiFamilleLocale("moi");
+    statut = r.statut;
     familleEtat.moi = r.statut === 200 ? r.donnees : null;
   } catch {
     familleEtat.moi = null;
   }
+  // Confort de lecture de l'enfant : une panne passagère garde l'affichage en cours (familleModule.confortApresSituation).
+  const confort = familleModule.confortApresSituation(statut, familleEtat.moi);
+  if (confort !== undefined) appliquerConfortEnfant(confort);
   rafraichirFamilleCompte();
   if (familleEtat.moi?.enfant) {
     await chargerMesCahiers();
@@ -1646,7 +1652,6 @@ function appliquerConfortEnfant(confort) {
 
 function rafraichirFamilleCompte() {
   const m = familleEtat.moi;
-  appliquerConfortEnfant(m?.enfant?.confort);
   const lie = !!jetonFamille();
   $("#entree-espace-famille").hidden = !m?.parent;
   $("#accueil-famille").hidden = !m?.parent;

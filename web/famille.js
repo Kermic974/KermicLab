@@ -258,3 +258,15 @@ export function pointsDeLiaison(bilan, aujourdhui, limite = 3) {
   if (!points.length) points.push({ code: "curiosite" });
   return points.slice(0, limite);
 }
+
+/**
+ * Confort de lecture à appliquer après la lecture de la situation familiale (réglages de l'enfant, migration 0020).
+ * Seule une réponse du serveur fait foi : `null` retire le confort (pas d'enfant rattaché, fonction fermée ou session
+ * refusée) ; une panne passagère (réseau, erreur serveur) renvoie `undefined` : l'affichage en cours ne change pas.
+ * @returns {{ texte: string, contraste: boolean, animations: boolean } | null | undefined}
+ */
+export function confortApresSituation(statut, donnees) {
+  if (statut === 200) return donnees?.enfant?.confort ?? null;
+  if (statut === 401 || statut === 403) return null;
+  return undefined;
+}

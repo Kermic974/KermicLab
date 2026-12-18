@@ -188,4 +188,21 @@ test("droit d'accès : l'export du compte porte les relectures, côté élève c
   assert.deepEqual(duParent.famille.activites.map((a) => a.id), [activite]);
   assert.deepEqual(deLEnfant.famille.resultats.map((x) => [x.activite_id, x.reussis, x.total, x.termine]), [[activite, 4, 5, 1]]);
   assert.deepEqual(duParent.famille.resultats, [], "le parent n'a pas de résultat à lui");
+
+  // Une activité donnée à toute la famille figure aussi dans l'export de l'enfant, même avant tout résultat.
+  const commune = await famille("activites", { jeton: parent, corps: { type: "defi", cible: { famille: true }, notions: NOTIONS } });
+  assert.equal(commune.statut, 201, JSON.stringify(commune.donnees));
+  assert.deepEqual((await exporter(enfant)).famille.activites.map((a) => a.id).sort(), [activite, commune.donnees.id].sort());
+  const autre = await inscrire("autre.famille");
+  assert.deepEqual((await exporter(autre)).famille.activites, [], "rien d'une autre famille");
+});
+
+test("droit d'accès : l'export d'un élève porte les activités données à sa classe", async () => {
+  const { jeton, alix, activite } = await classeAvecDefi();
+  const exporter = async (j) => (await appeler("/api/compte-local/moi", { methode: "GET", jeton: j })).donnees.professeur.activites;
+  assert.deepEqual((await exporter(alix)).map((a) => a.id), [activite], "avant tout résultat");
+  await terminer(alix, activite, prof);
+  assert.deepEqual((await exporter(alix)).map((a) => a.id), [activite], "sans doublon après le résultat");
+  assert.deepEqual((await exporter(jeton)).map((a) => a.id), [activite], "le professeur garde ses activités");
+  assert.deepEqual(await exporter(await inscrire("eleve.isole")), [], "rien pour un élève d'une autre classe");
 });
