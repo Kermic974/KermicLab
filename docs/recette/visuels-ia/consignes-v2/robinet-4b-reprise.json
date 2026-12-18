@@ -1,0 +1,21 @@
+{
+  "id": "bench-example-v2-robinet-4b-reprise",
+  "brief": "cas.json#robinet",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "route": "workers-ai-direct",
+  "seed_requested": 217,
+  "format": "image/jpeg",
+  "width": 640,
+  "height": 480,
+  "seconds": 7.909,
+  "bytes": 264210,
+  "sha256": "43d385a40bd18cf142b077bfb28f2b0754f56365f4afeac449af2190bfbd2ec5",
+  "technical_status": "ok",
+  "editorial_status": "ecarte",
+  "editorial_reason": "Le bec de l’arrosoir est raccordé au robinet mural. Le jet visible ne naît pas de la sortie du robinet.",
+  "ab_eligible": false,
+  "cost_usd": null,
+  "source": "préproduction",
+  "generated_at_utc": "2026-12-06T23:08:25.006Z",
+  "path": "robinet-4b-reprise.jpg"
+}

@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#f5f7fc"><title>KermicLab · Feuille de route</title><link rel="stylesheet" href="/maquette-parcours.css?v=layout-entete-v1"><link rel="stylesheet" href="/maquette-parcours/aide-agents.css?v=3"><link rel="stylesheet" href="/maquette-parcours/articles.css?v=1"><link rel="stylesheet" href="/maquette-parcours/lecture-enfant.css?v=1"><script defer src="/maquette-parcours/lecture-enfant.js?v=1"></script></head>
+<body data-view="feuille-de-route"><a class="skip" href="#main">Aller au contenu</a>
+<header><div class="wrap top"><a class="brand" href="/maquette-parcours" aria-label="KermicLab, accueil de la maquette"><svg aria-hidden="true" viewBox="0 0 42 42" width="42" height="42"><rect width="42" height="42" rx="12" fill="#121d3b"/><circle cx="21" cy="21" r="13" fill="none" stroke="#90c2ff" stroke-width="1.5"/><path d="M8 21h26M21 8v26m0-13 9-9" stroke="#90c2ff" stroke-width="1.5"/><circle cx="30" cy="12" r="3" fill="#fff"/></svg><span>KermicLab<small>Apprendre en explorant</small></span></a><nav aria-label="Navigation principale"><a href="/maquette-parcours/agenda">Mon Agenda</a><a href="/maquette-parcours/discuter" data-discussion>Discuter</a><a href="/maquette-parcours/metiers" data-nav="metiers">Métiers</a><a href="/maquette-parcours/parcours" data-nav="parcours">Mon parcours</a><a href="/maquette-parcours/bureau">Mon Bureau</a> <a href="/maquette-parcours/progression">Ma progression</a><a href="/maquette-parcours/atelier" data-nav="atelier">L’atelier</a><a href="/maquette-parcours/espaces" data-nav="espaces">Mes espaces</a><a href="/maquette-parcours/nouveautes" data-nav="nouveautes">Nouveautés</a></nav><div class="top-tools"><a class="secondary compte-entry" href="/maquette-parcours/compte">Mon compte</a><span class="preview">MAQUETTE · PRÉPROD</span></div></div></header>
+<main id="main" class="wrap"><aside id="recette-connexion" class="recette-connexion" aria-label="Connexion à la recette" hidden></aside><p class="page-crumb"><a href="/maquette-parcours">Accueil</a> <span aria-hidden="true">/</span> Feuille de route</p><div class="page-head"><p class="kicker">KERMICLAB · MAQUETTE</p><h1>Feuille de route</h1><p>Documentation et participation · préproduction privée.</p></div><p class="actions"><a class="secondary" href="/maquette-parcours/aide">Retour à À propos et aide</a><a class="secondary" href="/maquette-parcours/nouveautes">Voir les nouveautés en préprod</a></p><article class="agmap-panel local-editorial"><p class="tag">Copie de référence · 6 décembre 2026</p><p>Texte publié sur le site officiel, reproduit ici pour la recette. Ce document ne décrit pas les réglages ni le stockage de cet environnement de test.</p><header class="fr-entete">
+  <p class="fr-surtitre">trigoLab → KermicLab · version 4.0 · <time datetime="2026-11-18">18 novembre 2026</time></p>
+  
+  <p class="fr-chapeau">Transformer un laboratoire de trigonométrie en une plateforme d'apprentissage multi-matières,
+    personnalisée et familiale, <strong>sans renoncer à ce qui fait KermicLab</strong> : des pages déterministes,
+    servies sans token, et aucune donnée personnelle par défaut.</p>
+  <ul class="fr-etiquettes" aria-label="Thèmes">
+    <li>Local d'abord</li><li>Explicable</li><li>Sans IA obligatoire</li><li>Public mineur</li><li>Zéro budget au départ</li>
+  </ul>
+</header>
+
+<nav class="fr-sommaire" aria-label="Sommaire">
+  <ol>
+    <li><a href="#synthese">Synthèse</a></li>
+    <li><a href="#livraisons">Livraisons récentes</a></li>
+    <li><a href="#suivi-automatique">Suivi automatique</a></li>
+    <li><a href="#acquis">Où en est-on vraiment</a></li>
+    <li><a href="#planning">Gantt simplifié</a></li>
+    <li><a href="#principes">Principes directeurs</a></li>
+    <li><a href="#phases">Les phases</a></li>
+    <li><a href="#pedagogie">Modèle pédagogique</a></li>
+    <li><a href="#tuteur">Tuteur IA</a></li>
+    <li><a href="#familles">Familles et données</a></li>
+    <li><a href="#technique">Architecture et données</a></li>
+    <li><a href="#mesure">Comment on mesure</a></li>
+    <li><a href="#risques">Risques</a></li>
+    <li><a href="#non">Ce qu'on ne fait pas</a></li>
+    <li><a href="#revision">Notes de révision</a></li>
+  </ol>
+</nav>
+
+<section id="synthese" aria-labelledby="t-synthese">
+<h2 id="t-synthese">Synthèse</h2>
+<p>Depuis la version 3.3 du 8 novembre, le dépôt a beaucoup avancé, mais pas dans l'ordre prévu. Trois blocs
+  ont été livrés : le <strong>référentiel canonique S4 à S6</strong> (1 873 objets en release candidate, validation
+  bloquante en CI, prérequis renseignés pour les 165 notions publiques), les <strong>comptes locaux et leurs rôles</strong>
+  (synchronisation chiffrée, Espace famille, expérience Professeur, contributions, back-office et souscriptions) et une
+  <strong>refonte de l'expérience</strong> (question au centre de l'accueil, « Mon tableau de bord », section Labs,
+  gamification unifiée).</p>
+<p>Deux conditions restent ouvertes, et elles sont désormais <strong>les vraies priorités</strong>. La relecture humaine
+  n'a pas commencé : <strong>0 notion relue sur 165, 0 jeu sur 9</strong>, alors que c'est la condition de sortie de la
+  phase 0. Et le code des familles a <strong>devancé son point de contrôle juridique</strong> : les comptes locaux,
+  l'Espace famille et l'expérience Professeur sont en ligne en bêta, mais la préparation juridique
+  (<a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/195">#195</a>) et la validation de leurs ADR restent à faire.
+  La suite consiste donc à <strong>consolider</strong> plutôt qu'à ouvrir de nouveaux chantiers.</p>
+<dl class="fr-chiffres" aria-label="Repères au 18 novembre 2026">
+  <div><dt>Jeux intégrés à main</dt><dd>9</dd></div>
+  <div><dt>Notions avec prérequis</dt><dd>165 <span>sur 165 publiques (36 le 8 novembre)</span></dd></div>
+  <div><dt>Objets canoniques S4</dt><dd>1 873 <span>release candidate, 9 matières</span></dd></div>
+  <div><dt>Notions relues par un humain</dt><dd>0 <span>sur 165 · condition de la phase 0</span></dd></div>
+  <div><dt>Compte requis pour jouer</dt><dd>0</dd></div>
+</dl>
+<ol class="fr-cartes">
+  <li><strong>Relire</strong><span>Lever la seule condition ouverte de la phase 0 : relecture humaine des notions les plus servies et des neuf jeux.</span></li>
+  <li><strong>Régulariser</strong><span>Valider les ADR des comptes (0024, 0029, 0031, 0032, 0034) et mener la préparation juridique avant toute ouverture large.</span></li>
+  <li><strong>Migrer</strong><span>Brancher les expériences sur les contrats S6 (#384) sans réécrire les contenus.</span></li>
+  <li><strong>Accompagner</strong><span>Indices complets, puis tuteur IA dans le cadre budgétaire des souscriptions.</span></li>
+</ol>
+<p class="fr-encadre"><strong>Principe directeur.</strong> KermicLab doit rester entièrement utilisable sans IA et
+  sans compte. L'IA améliore l'accompagnement ; le compte permet de retrouver sa progression ailleurs et d'être suivi
+  par un parent ou un professeur. Aucun des deux n'est indispensable pour apprendre.</p>
+</section>
+
+<section id="livraisons" aria-labelledby="t-livraisons">
+<h2 id="t-livraisons">Livraisons récentes</h2>
+<p>État vérifié sur <code>main</code> et les PR au <time datetime="2026-11-18">18 novembre 2026</time>.
+  « Fusionné » signifie intégré au dépôt, pas validation pédagogique complète, ni validation juridique, ni vérification
+  du déploiement en production.</p>
+<ol class="fr-jalons">
+  <li>
+    <p class="fr-date"><time datetime="2026-11-03">3 novembre</time> · accueil</p>
+    <h3>Le tableau de bord devient l'entrée</h3>
+    <p>Chat intégré, pseudo et progression de session, ouverture des notions dans une bulle, roadmap accessible.
+      PR <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/80">#80</a>,
+      <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/81">#81</a>,
+      <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/82">#82</a>,
+      <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/83">#83</a>,
+      <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/84">#84</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-04">4 novembre</time> · jeux et apprentissage</p>
+    <h3>Premiers jeux et Académie commune</h3>
+    <p>Démineur <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/86">#86</a>,
+      Échecs <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/88">#88</a>,
+      Académie des Échecs <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/90">#90</a>,
+      Académie du Démineur et modules partagés <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/92">#92</a>,
+      Belote <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/94">#94</a>,
+      Sudoku <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/95">#95</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-05">5 novembre</time> · catalogue ludique</p>
+    <h3>Neuf jeux intégrés</h3>
+    <p>Poker Texas Hold'em à jetons fictifs <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/96">#96</a>,
+      Mots croisés <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/97">#97</a>,
+      Mots fléchés <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/98">#98</a>,
+      2048 <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/99">#99</a>,
+      Pendu <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/100">#100</a> (cinq niveaux de 100 mots).</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-07">7 novembre</time> · socle et référentiel</p>
+    <h3>Phases 0 et 1 livrées côté technique</h3>
+    <p>Tests navigateur de toutes les pages servies <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/213">#213</a>,
+      migrations D1, test de fumée et retour arrière <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/217">#217</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/218">#218</a>,
+      grille de relecture et statut « relue » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/215">#215</a>,
+      référentiel et graphe des prérequis <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/214">#214</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/216">#216</a>,
+      contrat d'événements (ADR 0025) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/220">#220</a>,
+      erreurs fréquentes <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/221">#221</a>, cercle de référence <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/222">#222</a>,
+      activité dans « Mes trophées » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/223">#223</a>,
+      compte local facultatif (ADR 0024) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/209">#209</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-08">8 novembre</time> · parcours sans compte</p>
+    <h3>Phase 2 livrée</h3>
+    <p>Référentiel des 36 notions de maths <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/233">#233</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/234">#234</a>,
+      maîtrise par notion <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/235">#235</a>, recommandation expliquée <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/236">#236</a>,
+      révisions dans le défi express <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/237">#237</a>, export et import de la progression <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/238">#238</a>,
+      cahier de vacances <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/239">#239</a>, indices gradués sans IA <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/240">#240</a>,
+      grille de relecture exigée dans les PR de notion <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/241">#241</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-11">10 et 11 novembre</time> · pilotage</p>
+    <h3>Kanban, gouvernance des IA et équipe</h3>
+    <p>Kanban de pilotage synchronisé <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/265">#265</a>,
+      issues qualité (SEO, fumée, WCAG, évaluation IA) rattachées aux projets <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/264">#264</a>,
+      revue du contrat de répartition des rôles IA V0.9 <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/270">#270</a>,
+      page L'équipe <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/274">#274</a>,
+      garde-fou contre la publication d'une racine non construite <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/285">#285</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-16">16 novembre</time> · exploitation et accueil</p>
+    <h3>Back-office, blog et SEO</h3>
+    <p>Back-office : utilisateurs, sécurité, données, contenus, charte, harness (ADR 0026) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/310">#310</a>,
+      question au centre de l'accueil <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/309">#309</a>,
+      « À la une », parcours publiés et « Ma classe » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/317">#317</a>,
+      blog <code>/blog</code> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/307">#307</a> et publication programmée, test de fumée complété <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/323">#323</a>,
+      socle SEO <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/318">#318</a>,
+      profil en un écran et « À propos » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/324">#324</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-17">17 novembre</time> · référentiel et rôles</p>
+    <h3>Référentiel S4 sur neuf matières, familles et professeurs</h3>
+    <p>Contrats S4 adoptés (ADR 0028) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/327">#327</a>, schémas <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/328">#328</a>,
+      validation bloquante en CI <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/332">#332</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/333">#333</a>,
+      activation par matière <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/349">#349</a> à <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/364">#364</a>,
+      1 873 objets canoniques en release candidate <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/368">#368</a> ;
+      Espace famille des comptes locaux (ADR 0029) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/352">#352</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/372">#372</a>,
+      expérience Professeur (ADR 0030, acceptée) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/355">#355</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/365">#365</a>,
+      suivi des contributions <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/354">#354</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/370">#370</a> ;
+      section Labs <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/335">#335</a> et lab « Le système solaire » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/338">#338</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/351">#351</a>,
+      cahiers en plein cadre <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/331">#331</a>, réponse incrustée sous la question <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/334">#334</a>.</p>
+  </li>
+  <li>
+    <p class="fr-date"><time datetime="2026-11-18">18 novembre</time> · consolidation</p>
+    <h3>S5 qualifié, S6 adopté, gamification unifiée, souscriptions</h3>
+    <p>Artefacts S5 vérifiés et reproductibles sous Windows et Linux <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/374">#374</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/375">#375</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/377">#377</a>,
+      contrats S6 adoptés (ADR 0033) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/385">#385</a> et schémas des onze familles d'expériences <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/389">#389</a> ;
+      gamification unifiée (ADR 0032) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/380">#380</a> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/383">#383</a>,
+      « Mon tableau de bord » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/378">#378</a>,
+      clé de synchronisation, appairage et « Ce que Kermiclab sait de moi » <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/386">#386</a>,
+      souscriptions et estimation des coûts (ADR 0031) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/379">#379</a>, rôles cumulatifs et « Mon abonnement » (ADR 0034) <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/391">#391</a>.</p>
+  </li>
+</ol>
+<div class="fr-deux">
+  <div><h3>Acquis réutilisable</h3><p>Référentiel canonique validé en CI, contrat d'événements, maîtrise par notion,
+    révisions Leitner, recommandation expliquée et cahier de vacances locaux ; côté serveur, un seul Worker avec comptes
+    locaux, rôles cumulatifs, back-office et télémétrie sans texte ni IP.</p></div>
+  <div><h3>Ce qui n'est pas acquis</h3><p>Aucune relecture humaine des contenus. Huit ADR déjà en ligne (0024, 0026, 0027, 0029, les deux 0031, 0032
+    et 0034) sont encore « proposées ». Le contrôle d'accès par rôle et les garde-fous sont <strong>préparés mais non
+    appliqués</strong>, et aucune souscription n'est facturée : la plateforme reste une bêta ouverte.</p></div>
+</div>
+</section>
+
+<!-- roadmap:auto:debut -->
+<section id="suivi-automatique" aria-labelledby="t-suivi-automatique" data-roadmap-empreinte="3e6d77a6c706c59a8256487bbe93e94869022bb2ed79188d402591e25251927e">
+<h2 id="t-suivi-automatique">Suivi automatique après validation</h2>
+<p>État du catalogue public au commit <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/commit/9dc22247c8a7feec2f1bbd9ca5d13379c23c1577"><code>9dc2224</code></a> :
+  <strong>486 pages, dont 9 jeux</strong>. Ce suivi factuel complète le bilan éditorial daté ;
+  il ne clôt aucune phase et ne certifie ni la relecture pédagogique ni un déploiement effectif.</p>
+<p>Validations du même commit sur <code>main</code> :
+  <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/actions/runs/46425122819">CI/CD</a> · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/actions/runs/46425122821">Validation de l&#39;application autonome</a> · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/actions/runs/46425122777">Sécurité des contributions</a>.</p>
+<div class="fr-tableau" role="region" aria-label="PR fusionnées, défilement horizontal" tabindex="0">
+<table>
+<caption>Jusqu'à 20 PR récentes fusionnées et incluses dans ce commit validé (parmi les 100 PR fermées les plus récemment mises à jour, hors PR de cet automate)</caption>
+<thead><tr><th scope="col">Fusion (UTC)</th><th scope="col">PR</th><th scope="col">Livraison</th></tr></thead>
+<tbody>
+<tr><td><time datetime="2026-11-30T13:06:52Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/462">#462</a></td><td>Assistant du chat : Lia, guide d&#39;expédition (V1 à V5, ADR 0046)</td></tr>
+<tr><td><time datetime="2026-11-30T12:46:10Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/461">#461</a></td><td>Relecture/2026 11 30 complete</td></tr>
+<tr><td><time datetime="2026-11-30T09:15:52Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/442">#442</a></td><td>Relier le labo À petits pas à huit micro-skills et six notions du catalogue</td></tr>
+<tr><td><time datetime="2026-11-30T06:54:14Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/440">#440</a></td><td>Ouvrir chaque laboratoire directement et relier les notions associées</td></tr>
+<tr><td><time datetime="2026-11-30T05:01:30Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/390">#390</a></td><td>docs: synchroniser le Kanban de pilotage</td></tr>
+<tr><td><time datetime="2026-11-30T04:44:31Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/457">#457</a></td><td>build(deps-dev): bump wrangler from 4.164.0 to 4.168.0</td></tr>
+<tr><td><time datetime="2026-11-30T04:44:15Z">2026-11-30</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/456">#456</a></td><td>build(deps): bump @anthropic-ai/sdk from 1.10.0 to 1.14.0</td></tr>
+<tr><td><time datetime="2026-11-28T06:28:10Z">2026-11-28</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/455">#455</a></td><td>feat(metiers): perspectives de recrutement (BMO) étendues à 888 métiers par famille ROME (ADR 0045, lot 9)</td></tr>
+<tr><td><time datetime="2026-11-27T18:36:00Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/452">#452</a></td><td>feat(metiers): données du ROME 4.0 de France Travail et plan d&#39;intégration (ADR 0043)</td></tr>
+<tr><td><time datetime="2026-11-27T16:24:56Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/453">#453</a></td><td>Sources ouvertes de l&#39;Éducation nationale : évaluations nationales, programmes, calendrier scolaire (ADR 0044)</td></tr>
+<tr><td><time datetime="2026-11-27T10:55:47Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/454">#454</a></td><td>Chantier Métiers, vagues 2 à 11 : 1 020 métiers ONISEP (1 131 au total)</td></tr>
+<tr><td><time datetime="2026-11-27T08:35:46Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/451">#451</a></td><td>feat(lab): À petits pas V2.2 — assistance IA contextuelle (reprise Codex)</td></tr>
+<tr><td><time datetime="2026-11-27T08:05:46Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/450">#450</a></td><td>feat(lab): agir sur les tâches depuis les suggestions locales</td></tr>
+<tr><td><time datetime="2026-11-27T07:41:18Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/449">#449</a></td><td>feat(admin): profils Haiku et Opus pour À petits pas</td></tr>
+<tr><td><time datetime="2026-11-27T07:13:23Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/448">#448</a></td><td>feat(lab): intégrer le harness local À petits pas</td></tr>
+<tr><td><time datetime="2026-11-27T06:12:20Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/447">#447</a></td><td>feat(lab): cadrage et socle du harness À petits pas</td></tr>
+<tr><td><time datetime="2026-11-27T06:10:26Z">2026-11-27</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/446">#446</a></td><td>fix(lab): À petits pas 1.0.1 — UX mobile et accessibilité</td></tr>
+<tr><td><time datetime="2026-11-25T15:29:03Z">2026-11-25</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/439">#439</a></td><td>Ajouter le labo adulte À petits pas à la section Labs</td></tr>
+<tr><td><time datetime="2026-11-25T09:41:21Z">2026-11-25</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/438">#438</a></td><td>Ajouter les laboratoires de sciences et SES</td></tr>
+<tr><td><time datetime="2026-11-25T07:53:16Z">2026-11-25</time></td><td><a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/pull/436">#436</a></td><td>Ajouter le Lab Business Plan au site et au graphe des métiers</td></tr>
+</tbody>
+</table>
+</div>
+<p>Les PR ouvertes, fermées sans fusion et les changements absents de ce commit sont exclus.
+  Les titres décrivent les PR, pas une validation automatique de leurs objectifs.</p>
+</section>
+<!-- roadmap:auto:fin -->
+
+<section id="acquis" aria-labelledby="t-acquis">
+<h2 id="t-acquis">Où en est-on vraiment</h2>
+<p>État des capacités au 18 novembre, chiffres tirés du build (<code>npm run build</code>) et des issues GitHub.
+  « En ligne » ne vaut pas validation pédagogique ou juridique.</p>
+<div class="fr-tableau">
+<table>
+  <thead><tr><th scope="col">Capacité</th><th scope="col">État</th><th scope="col">Ce qu'il reste</th></tr></thead>
+  <tbody>
+    <tr><td>Catalogue multi-matières</td><td><span class="fr-etat fait">En ligne</span> 174 pages publiques : 165 notions (maths, physique-chimie, SVT, histoire, géographie, EMC, philosophie, français, SES) et 9 jeux ; lab « Le système solaire »</td><td>Relecture pédagogique : 0 notion relue sur 165 (#176) ; relecture scientifique du lab</td></tr>
+    <tr><td>Référentiel canonique S4 → S6</td><td><span class="fr-etat fait">Release candidate</span> 1 873 objets S4 sur 9 matières, validation bloquante en CI, projection sur les fiches ; artefacts S5 qualifiés ; contrats S6 adoptés et schémas fusionnés (ADR 0028, 0033)</td><td>Validateur et migration des expériences S6 en statut <code>review</code> (#384) ; relecture des 51 prérequis ajoutés hors mathématiques</td></tr>
+    <tr><td>Gabarit de notion et exercices</td><td><span class="fr-etat fait">En ligne</span> contrat d'événements (ADR 0025), exercices notés, erreurs fréquentes ; indices : 789 exercices sur 1 331 en ont au moins un, 20 en ont trois</td><td>Compléter les indices par lots relus ; faire émettre les événements par les pages écrites à la main</td></tr>
+    <tr><td>Parcours sans compte</td><td><span class="fr-etat fait">En ligne</span> maîtrise par notion, recommandation expliquée, révisions, cahier de vacances, export en fichier ; gamification unifiée (ADR 0032, proposée) : l'XP récompense la réussite</td><td>Valider l'ADR 0032 ; diagnostic au-delà des QCM</td></tr>
+    <tr><td>Cercle trigonométrique</td><td><span class="fr-etat fait">v1.4</span> 3 méthodes, modes Explorer / Apprendre / Jouer, page de référence du contrat</td><td>Mode Comparer (v1.5), hors ligne (v2.0)</td></tr>
+    <tr><td>Routage déterministe, chat et IA</td><td><span class="fr-etat fait">En ligne</span> zéro token sur le catalogue ; chat Workers AI sous quota, défi express et « Mes cahiers » générés via AI Gateway, pseudonymisation imposée</td><td>Tuteur socratique (#191 à #194), plafond de dépense global</td></tr>
+    <tr><td>Catalogue de jeux autonomes</td><td><span class="fr-etat fait">Fusionné</span> 9 jeux, 6 Académies (« points de jeu »), 4 jeux reliés à des notions</td><td>Relecture humaine des règles : 0 jeu relu sur 9 (#175)</td></tr>
+    <tr><td>Comptes locaux et synchronisation</td><td><span class="fr-etat partiel">Bêta</span> identifiant + mot de passe sans email, synchronisation chiffrée par une clé de l'appareil, appairage, kit de récupération, « Ce que Kermiclab sait de moi » (ADR 0024, proposée)</td><td>Valider l'ADR 0024 et la procédure de vérification d'identité avant réinitialisation (#387)</td></tr>
+    <tr><td>Espace famille et Professeur</td><td><span class="fr-etat partiel">Bêta</span> parent qui gère jusqu'à 6 enfants avec consentement versionné, activités et tableau de bord (ADR 0029, proposée) ; classes, invitations, activités et suivi des élèves (ADR 0030, acceptée)</td><td>Préparation juridique (#195), AIPD, validation de l'ADR 0029 avant une ouverture au-delà de la bêta</td></tr>
+    <tr><td>Comptes OAuth (Google, Microsoft, Apple)</td><td><span class="fr-etat partiel">En attente</span> code en place (ADR 0010, 0017), écran d'attente</td><td>Inscription des applications chez les fournisseurs, validation juridique</td></tr>
+    <tr><td>Back-office, rôles et souscriptions</td><td><span class="fr-etat partiel">Préparé</span> back-office (ADR 0026), rôles cumulatifs, offres Gratuit / Solo / Parent / Professeur et estimation des coûts (ADR 0031, 0034) ; contrôle d'accès et garde-fous <strong>non appliqués</strong>, aucun paiement</td><td>Valider les ADR, créer le secret <code>BACKOFFICE_JETON</code>, décider de l'activation des garde-fous</td></tr>
+    <tr><td>Contrôle qualité et exploitation</td><td><span class="fr-etat fait">Technique : fait</span> CI bloquante, tests navigateur de toutes les pages, versions vérifiées, grille exigée dans les PR de notion, test de fumée en onze contrôles et retour arrière, SEO, Kanban</td><td>Rendre le contrôle « Grille de relecture » obligatoire dans la protection de <code>main</code></td></tr>
+    <tr><td>KPI, audience, sauvegardes</td><td><span class="fr-etat fait">En ligne</span> KPI D1 + R2 sans IP ni texte, télémétrie des modèles agrégée ; Google Analytics seulement après accord (ADR 0027, proposée)</td><td>Valider l'ADR 0027 et le texte de confidentialité ; indicateurs pédagogiques agrégés</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Conséquence :</strong> le risque principal n'est plus le manque de fonctionnalités mais leur
+  <strong>avance sur les points de contrôle humains</strong>. Le catalogue s'adresse à des mineurs sans avoir été relu,
+  et des données de comptes d'enfants existent en bêta avant la validation juridique. Les deux prochaines semaines
+  doivent servir à lever ces deux conditions, pas à élargir le périmètre.</p>
+</section>
+
+<section id="planning" aria-labelledby="t-planning">
+<h2 id="t-planning">Gantt simplifié : l'ordre, pas des dates promises</h2>
+<p id="aide-gantt">Les colonnes sont des horizons de dépendance, pas des durées. Acquis au 18 novembre. Une barre indique où se situe
+  le travail ; elle ne représente pas un pourcentage d'avancement. Les phases 1 et 2 sont livrées ; la phase 0 attend
+  la relecture humaine ; la phase 4 a été construite en bêta avant son point de contrôle juridique.</p>
+<ul class="fr-legende" aria-label="Légende du Gantt">
+  <li><span class="fr-barre fait">✓ Acquis</span></li>
+  <li><span class="fr-barre priorite">→ Priorité</span></li>
+  <li><span class="fr-barre suite">○ À construire</span></li>
+  <li><span class="fr-barre controle">◇ Sous condition</span></li>
+</ul>
+<div class="fr-tableau fr-gantt" role="region" aria-label="Gantt des chantiers, défilement horizontal" tabindex="0">
+<table aria-describedby="aide-gantt">
+  <caption>Du socle livré aux options conditionnelles</caption>
+  <thead><tr><th scope="col">Chantier</th><th scope="col">Acquis au 18/11</th><th scope="col">Maintenant</th><th scope="col">Après le socle</th><th scope="col">Après validation</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><a href="#livraisons">Catalogue, accueil, jeux</a></th><td><span class="fr-barre fait">✓ 174 pages, Labs, accueil refondu</span></td><td colspan="3">Consolidation continue, sans nouvelle dépendance aux comptes</td></tr>
+    <tr><th scope="row"><a href="#phase-0">0 · Qualité</a></th><td><span class="fr-barre fait">✓ CI, fumée, retour arrière</span></td><td colspan="2"><span class="fr-barre priorite">→ Relire notions et jeux (0/165, 0/9)</span></td><td>Contrôle continu</td></tr>
+    <tr><th scope="row"><a href="#phase-1">1 · Référentiel et événements</a></th><td><span class="fr-barre fait">✓ S4 release candidate, S5, contrats S6</span></td><td colspan="2"><span class="fr-barre priorite">→ Migration S6 des expériences (#384)</span></td><td>S4 et S6 en <code>validated</code></td></tr>
+    <tr><th scope="row"><a href="#phase-2">2 · Parcours locaux</a></th><td><span class="fr-barre fait">✓ Maîtrise, révisions, cahier, XP unifiée</span></td><td colspan="2">Diagnostic élargi, cahiers par matière</td><td>Sans compte</td></tr>
+    <tr><th scope="row"><a href="#phase-3">3 · Tuteur borné</a></th><td>Indices : 789/1 331 exercices ; IA de chat sous quota</td><td colspan="2">Indices complets, par lots</td><td><span class="fr-barre controle">◇ Tuteur IA : budget + évaluations</span></td></tr>
+    <tr><th scope="row"><a href="#phase-4">4 · Familles</a></th><td>Comptes locaux, famille, professeur en bêta</td><td colspan="2"><span class="fr-barre priorite">→ Préparation juridique (#195), ADR à valider</span></td><td><span class="fr-barre controle">◇ AIPD + ouverture large, OAuth</span></td></tr>
+    <tr><th scope="row"><a href="#phase-5">5 · Fabrique</a></th><td>Contributions suivies, back-office des contenus, grille dans les PR</td><td>Mesurer le délai demande → notion</td><td colspan="2"><span class="fr-barre suite">○ Notions candidates par IA après relecture en place</span></td></tr>
+    <tr><th scope="row"><a href="#phase-6">6 · Options</a></th><td colspan="3">Espace enseignant livré en avance ; hors ligne, recherche sémantique : pas d'engagement</td><td><span class="fr-barre controle">◇ Besoin mesuré</span></td></tr>
+  </tbody>
+</table>
+</div>
+<ol class="fr-flux" aria-label="Chemin critique avant toute ouverture large">
+  <li><a href="#livraisons"><strong>Acquis</strong><span>Pages, référentiel, comptes en bêta</span></a></li>
+  <li><a href="#phase-0"><strong>0 · Relire</strong><span>Notions les plus servies, jeux</span></a></li>
+  <li><a href="#phase-4"><strong>4 · Régulariser</strong><span>Juridique, ADR, contrôle d'accès</span></a></li>
+  <li><a href="#phase-3"><strong>3 · Accompagner</strong><span>Indices puis tuteur sous budget</span></a></li>
+</ol>
+<p class="fr-encadre"><strong>Priorité immédiate :</strong> la relecture humaine des 20 notions les plus servies
+  (<a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/176">#176</a>) et des neuf jeux (<a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/175">#175</a>),
+  puis la validation des ADR des comptes et la préparation juridique (#195). En attendant, aucune nouvelle fonction
+  qui collecte des données d'enfants, et aucune ouverture des comptes au-delà de la bêta. Le travail technique peut
+  continuer sur la migration S6 (#384) et les indices, qui ne touchent pas aux données.</p>
+<p id="suivi-projets">Chaque ligne du Gantt est suivie par un projet GitHub : une épique, des sous-issues et un label
+  <code>projet:…</code>, ordonnés par priorité dans le <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/blob/main/docs/projets.md">registre des projets</a>
+  (<a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+is%3Aopen+label%3Aepic">épiques ouvertes</a>).
+  Les épiques des phases 1 (#165) et 2 (#166) sont fermées.</p>
+<p class="fr-suivi" data-projet="catalogue-jeux"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/172">épique #172</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Acatalogue-jeux">tickets <code>projet:catalogue-jeux</code></a></p>
+</section>
+
+<section id="principes" aria-labelledby="t-principes">
+<h2 id="t-principes">Principes directeurs</h2>
+<ul class="fr-liste">
+  <li><strong>Déterminisme d'abord.</strong> Une question couverte par le catalogue donne toujours la même page, sans
+    appel à un modèle. Les recommandations suivent la même règle : mêmes données, même proposition, avec la raison affichée.</li>
+  <li><strong>Local d'abord.</strong> Tout ce qui peut fonctionner dans le navigateur (progression, maîtrise, parcours,
+    cahier de vacances) y fonctionne. Le serveur ne sert qu'à synchroniser, chiffré, et seulement avec un compte.</li>
+  <li><strong>Points de contrôle humains.</strong> Juridique avant les comptes, budget avant l'IA, relecture avant
+    publication d'une notion. Du code peut être prêt avant son point de contrôle ; il reste alors en bêta, désactivé ou
+    non appliqué, jusqu'à ce que le point soit levé.</li>
+  <li><strong>Une phase = une condition de sortie mesurable.</strong> Pas de date imposée : l'ordre et les critères
+    comptent plus que le calendrier.</li>
+  <li><strong>Pas de complexité anticipée.</strong> Un seul Worker, D1 et R2 tant que le besoin ne prouve pas le contraire.</li>
+</ul>
+</section>
+
+<section id="phases" aria-labelledby="t-phases">
+<h2 id="t-phases">Les phases</h2>
+<p>Les phases sont ordonnées par dépendance. Les phases 1 et 2 sont livrées ; la phase 0 attend sa relecture humaine ;
+  la phase 4 a été construite en bêta et attend sa validation juridique.</p>
+
+<ol class="fr-phases">
+<li class="fr-phase" id="phase-0">
+  <details open>
+  <summary><span class="fr-num">0</span><span class="fr-titre-phase">Socle fiable</span><span class="fr-horizon maintenant">Priorité · relecture humaine</span></summary>
+  <div class="fr-corps">
+  <p><span class="fr-etat fait">Technique livrée</span> CI bloquante, tests navigateur de toutes les pages servies,
+    migrations D1 (9 à ce jour), test de fumée en onze contrôles et retour arrière automatique, versions séparées et
+    vérifiées, grilles de relecture <code>v1</code> et <code>jeux-v1</code>.
+    <span class="fr-etat partiel">Ouvert</span> relecture humaine : 0 notion sur 165 et 0 jeu sur 9.</p>
+  <p><strong>Objectif :</strong> pouvoir tout faire évoluer sans casser ce qui est en ligne, et ne servir à des enfants
+    que des contenus relus.</p>
+  <ul>
+    <li>Relire les 20 notions les plus servies avec la grille v1 et tracer la relecture dans <code>fiche.md</code> (#176).</li>
+    <li>Relire les règles, les Académies et les conseils des neuf jeux avec la grille <code>jeux-v1</code> (#175).</li>
+    <li>Rendre le contrôle « Grille de relecture » obligatoire dans la protection de <code>main</code>.</li>
+    <li>Audits ouverts : accessibilité WCAG 2.2 AA (#263), indexation (#260).</li>
+  </ul>
+  <p class="fr-sortie"><strong>Condition de sortie :</strong> une PR qui casse une page du catalogue est bloquée par la CI ;
+    un déploiement raté est détecté et annulé automatiquement ; les notions les plus consultées et les neuf jeux sont marqués « relus ».</p>
+  <p class="fr-suivi" data-projet="socle"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/164">épique #164</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Asocle">tickets <code>projet:socle</code></a></p>
+  </div>
+  </details>
+</li>
+
+<li class="fr-phase" id="phase-1">
+  <details open>
+  <summary><span class="fr-num">1</span><span class="fr-titre-phase">Référentiel et contrat des labs</span><span class="fr-horizon maintenant">Livrée · prolongée par S4 à S6</span></summary>
+  <div class="fr-corps">
+  <p><span class="fr-etat fait">Livré le 7 novembre</span> champs du référentiel, graphe des prérequis vérifié à chaque
+    build, contrat d'événements v1 (ADR 0025), exercices notés avec erreurs fréquentes, cercle conforme de bout en bout.</p>
+  <p><span class="fr-etat fait">Prolongé les 17 et 18 novembre</span> référentiel canonique <strong>S4 v0.5</strong> :
+    contrats adoptés (ADR 0028), schémas JSON, validation des références, de l'historique et des graphes bloquante en CI,
+    activation dans les neuf matières et 1 873 objets en release candidate ; prérequis projetés sur les 165 notions.
+    <strong>S5</strong> : artefacts normatifs vérifiés, reproductibles sous Windows et Linux.
+    <strong>S6</strong> : contrats des expériences adoptés (ADR 0033) et schémas des onze familles fusionnés.</p>
+  <p><strong>Objectif :</strong> décrire chaque notion et chaque expérience de façon structurée, pour qu'un programme
+    puisse raisonner dessus sans réécrire les contenus.</p>
+  <ul>
+    <li>Validateur métier S6, puis migration des 165 notions, 9 jeux et du lab en statut <code>review</code> (#384).</li>
+    <li>Faire relire par une personne compétente les 51 chaînes de prérequis ajoutées hors mathématiques.</li>
+    <li>Passer S4 puis S6 de <code>review</code> à <code>validated</code> seulement après revue humaine (ADR 0033, D6-3 et D6-7).</li>
+  </ul>
+  <p class="fr-sortie"><strong>Condition de sortie :</strong> ajouter une notion, avec ses prérequis et ses exercices notés,
+    se fait par un dossier et une CI verte, sans toucher au code de la plateforme. Remplie ; la migration S6 en est le prolongement.</p>
+  <p class="fr-suivi" data-projet="referentiel"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/165">épique #165</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Areferentiel">tickets <code>projet:referentiel</code></a></p>
+  </div>
+  </details>
+</li>
+
+<li class="fr-phase" id="phase-2">
+  <details open>
+  <summary><span class="fr-num">2</span><span class="fr-titre-phase">Parcours et cahier de vacances, sans compte</span><span class="fr-horizon plus-tard">Livrée</span></summary>
+  <div class="fr-corps">
+  <p><strong>Objectif :</strong> une vraie personnalisation, entièrement dans le navigateur, donc sans enjeu de données.</p>
+  <p><span class="fr-etat fait">Livré le 8 novembre</span> maîtrise par notion (#185), recommandation expliquée
+    (#186), révisions Leitner des exercices dans le défi express (#187), export et import de la progression (#189),
+    cahier de vacances avec diagnostic et planning (#188). Épique fermée le 11 novembre.</p>
+  <p><span class="fr-etat fait">Complété le 18 novembre</span> gamification unifiée (ADR 0032, proposée) : l'XP
+    récompense la réussite d'un exercice ou d'une notion plutôt que l'ouverture d'une page ; les jeux déclarent les
+    notions qu'ils font travailler ; les Académies parlent de « points de jeu », distincts de l'XP d'apprentissage.</p>
+  <ul>
+    <li>Les prérequis couvrent désormais toutes les matières : le cahier de vacances et la recommandation peuvent les utiliser au-delà des mathématiques.</li>
+    <li>Diagnostic au-delà des QCM, badge de fin de cahier.</li>
+  </ul>
+  <p class="fr-sortie"><strong>Condition de sortie :</strong> un élève peut suivre un cahier de vacances complet sur
+    une matière et un niveau, sans compte et sans qu'aucune donnée le concernant ne quitte son navigateur. Remplie.</p>
+  <div class="fr-tableau">
+  <table>
+    <caption>Une journée type du cahier de vacances (20 à 30 minutes)</caption>
+    <thead><tr><th scope="col">Étape</th><th scope="col">Activité</th><th scope="col">But</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Révision courte (2 à 3 questions dues)</td><td>Rappel actif</td></tr>
+      <tr><td>2</td><td>Notion du jour, niveau adapté</td><td>Comprendre</td></tr>
+      <tr><td>3</td><td>Manipulation dans la page interactive</td><td>Expérimenter</td></tr>
+      <tr><td>4</td><td>Exercices notés</td><td>Appliquer</td></tr>
+      <tr><td>5</td><td>Mini-bilan et badge</td><td>Valider, se motiver</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fr-suivi" data-projet="parcours"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/166">épique #166</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Aparcours">tickets <code>projet:parcours</code></a></p>
+  </div>
+  </details>
+</li>
+
+<li class="fr-phase" id="phase-3">
+  <details>
+  <summary><span class="fr-num">3</span><span class="fr-titre-phase">Tuteur borné</span><span class="fr-horizon ensuite">Indices en cours · tuteur IA après budget</span></summary>
+  <div class="fr-corps">
+  <p><span class="fr-etat partiel">En cours</span> indices gradués sans IA (#190) : 789 exercices sur 1 331 ont au
+    moins un indice, 20 en ont trois. L'IA existe déjà ailleurs, sous quota et pseudonymisée (chat Workers AI, défi
+    express, « Mes cahiers ») ; le <strong>tuteur socratique</strong> (#191 à #194) n'est pas commencé. Le module
+    Souscriptions (ADR 0031, 0034) donne désormais un cadre pour chiffrer son coût par abonné.</p>
+  <p><strong>Objectif :</strong> aider l'élève bloqué, sans lui donner la réponse et sans devenir la source de vérité.</p>
+  <ul>
+    <li><strong>D'abord sans IA :</strong> trois indices par exercice dans <code>contenu.json</code>, par lots relus.
+      Ils restent la réponse par défaut et le repli quand l'IA est indisponible.</li>
+    <li><strong>Puis avec IA</strong>, une fois le plafond de dépense en place : reformulation et dialogue
+      socratique, avec le contexte de la notion, de l'exercice, de l'erreur et des indices déjà donnés.</li>
+    <li>Actions limitées : reformuler, questionner, donner l'indice suivant, ouvrir une page du catalogue.</li>
+    <li>Jeu de dialogues de référence évalué automatiquement (#193, #262).</li>
+    <li>Budget quotidien global, coupe-circuit, aucun texte de conversation conservé (#194).</li>
+  </ul>
+  <p class="fr-sortie"><strong>Condition de sortie :</strong> le jeu d'évaluation passe en CI, le coût par session aidée
+    est mesuré et sous le plafond, et couper l'IA ne casse aucun parcours.</p>
+  <p class="fr-suivi" data-projet="tuteur"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/167">épique #167</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Atuteur">tickets <code>projet:tuteur</code></a></p>
+  </div>
+  </details>
+</li>
+
+<li class="fr-phase" id="phase-4">
+  <details open>
+  <summary><span class="fr-num">4</span><span class="fr-titre-phase">Comptes et familles</span><span class="fr-horizon maintenant">Bêta en ligne · validation juridique ouverte</span></summary>
+  <div class="fr-corps">
+  <p><span class="fr-etat partiel">Bêta livrée du 7 au 18 novembre</span> les comptes OAuth attendant les
+    fournisseurs, le propriétaire a choisi des <strong>comptes locaux</strong> (identifiant + mot de passe, sans email) :
+    synchronisation chiffrée par une clé gardée sur l'appareil, appairage et kit de récupération (ADR 0024) ; Espace
+    famille avec consentement parental versionné, jusqu'à 6 enfants, activités et tableau de bord (ADR 0029) ; expérience
+    Professeur (ADR 0030) ; rôles cumulatifs et « Mon abonnement » (ADR 0034) ; « Ce que Kermiclab sait de moi » et
+    suppression du compte.</p>
+  <p><span class="fr-etat partiel">Ouvert</span> la préparation juridique (#195) n'est pas faite, aucune AIPD n'est
+    validée et les ADR 0024, 0029 et 0034 sont encore « proposées ». Les sous-issues #196 à #200, écrites pour le
+    parcours OAuth, sont à réconcilier avec ce qui a été livré.</p>
+  <p><strong>Objectif :</strong> retrouver sa progression sur plusieurs appareils et permettre au parent ou au
+    professeur d'accompagner, dans un cadre juridique validé.</p>
+  <ul>
+    <li>Préparation juridique : RGPD, AIPD, texte de consentement parental pour les moins de 15 ans, base légale du suivi par un professeur.</li>
+    <li>Valider les ADR 0024, 0029 et 0034, et la procédure de vérification d'identité avant une réinitialisation de mot de passe (#387).</li>
+    <li>Réconcilier les sous-issues #196 à #200 avec les comptes locaux, et fermer celles déjà couvertes.</li>
+    <li>Activer le contrôle d'accès par rôle (<code>CONTROLE_ACCES_ACTIF</code>) une fois les rôles attribués et testés.</li>
+    <li>Plus tard : comptes OAuth, quand les applications des fournisseurs sont inscrites.</li>
+  </ul>
+  <p class="fr-sortie"><strong>Condition de sortie :</strong> AIPD validée, parcours complet testé (création, consentement,
+    synchronisation, export, suppression) et aucune donnée d'enfant accessible sans le compte parent. Jusque-là, les
+    comptes restent une bêta.</p>
+  <p class="fr-suivi" data-projet="familles"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/168">épique #168</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Afamilles">tickets <code>projet:familles</code></a></p>
+  </div>
+  </details>
+</li>
+
+<li class="fr-phase" id="phase-5">
+  <details>
+  <summary><span class="fr-num">5</span><span class="fr-titre-phase">Fabrique de contenus</span><span class="fr-horizon plus-tard">Amorcée</span></summary>
+  <div class="fr-corps">
+  <p><span class="fr-etat partiel">Amorcé</span> chaque PR a son aperçu Cloudflare Pages et une PR de notion ne passe
+    la CI qu'avec sa grille cochée (#202). Les contributions des contributeurs et professeurs ont un suivi complet
+    (Envoyée → Relue → Validée → Publiée) et le back-office gère les contenus à chaud (masquage, mise en avant, parcours,
+    brouillons envoyés en revue).</p>
+  <p><strong>Objectif :</strong> produire et maintenir des notions de qualité plus vite que le catalogue ne grandit.</p>
+  <ul>
+    <li>Préparation de notions candidates par IA à partir des issues <code>maquette-manquante</code>, relecture humaine obligatoire.</li>
+    <li>Traductions (anglais d'abord) avec le même circuit de validation.</li>
+    <li>Indicateurs pédagogiques agrégés : où les élèves bloquent, quels indices servent, quelles notions sont abandonnées.</li>
+  </ul>
+  <p class="fr-sortie"><strong>Condition de sortie :</strong> le délai entre une demande non couverte et une notion
+    publiée et relue est mesuré, et il diminue.</p>
+  <p class="fr-suivi" data-projet="fabrique"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/169">épique #169</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Afabrique">tickets <code>projet:fabrique</code></a></p>
+  </div>
+  </details>
+</li>
+
+<li class="fr-phase" id="phase-6">
+  <details>
+  <summary><span class="fr-num">6</span><span class="fr-titre-phase">Options conditionnelles</span><span class="fr-horizon plus-tard">Si le besoin est prouvé</span></summary>
+  <div class="fr-corps">
+  <p>Chaque option a un <strong>déclencheur</strong> : on ne la lance pas avant.</p>
+  <ul>
+    <li><strong>Espace enseignant et classes</strong> — <span class="fr-etat partiel">livré en avance</span> avec
+      l'expérience Professeur (ADR 0030) ; il partage la condition juridique de la phase 4.</li>
+    <li><strong>Application hors ligne (PWA)</strong> — quand une part significative des visites vient du mobile avec
+      reprise de session. Déjà prévue pour le cercle (v2.0).</li>
+    <li><strong>Recherche sémantique</strong> — quand le routage par mots-clés laisse trop de questions sans page
+      alors qu'une notion existe.</li>
+    <li><strong>Personnalisation statistique</strong> — seulement si les données agrégées montrent un gain sur le moteur déterministe.</li>
+    <li><strong>Application native</strong> — seulement si la PWA ne suffit pas.</li>
+  </ul>
+  <p class="fr-suivi" data-projet="options"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/170">épique #170</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Aoptions">tickets <code>projet:options</code></a></p>
+  </div>
+  </details>
+</li>
+</ol>
+
+<div class="fr-encadre" id="piste-cercle">
+<p><strong>Piste parallèle — cercle trigonométrique.</strong> v1.5 : mode Comparer (deux méthodes
+  côte à côte, résultat commun vérifié). v2.0 : hors ligne. Le cercle est désormais rangé dans la section Labs, à côté
+  du lab « Le système solaire ».</p>
+  <p class="fr-suivi" data-projet="cercle"><strong>Suivi :</strong> <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues/171">épique #171</a>
+    · <a referrerpolicy="no-referrer" href="https://github.com/Kermic974/KermicLab/issues?q=is%3Aissue+label%3Aprojet%3Acercle">tickets <code>projet:cercle</code></a></p>
+</div>
+</section>
+
+<section id="pedagogie" aria-labelledby="t-pedagogie">
+<h2 id="t-pedagogie">Modèle pédagogique</h2>
+<pre class="fr-schema" aria-label="Arborescence du référentiel">Matière
+└── Domaine
+    └── Notion (objet canonique S4 ; une fiche, collège → lycée)
+        ├── niveaux dépliables (intuition → formel)
+        ├── prérequis        → autres notions
+        ├── compétences
+        ├── exercices notés  → erreurs fréquentes → indices gradués
+        ├── expériences S6   → page interactive, jeu, lab (événements postMessage)
+        └── mise en situation</pre>
+<p>La notion reste l'unité. Depuis S4, « Notion » désigne l'objet canonique de <code>referentiel/</code> et « Fiche »
+  la page du catalogue qui en reçoit la projection (ADR 0028, D8). On n'introduit pas de niveau « chapitre » tant
+  qu'il n'apporte rien au parcours.</p>
+<p><strong>Exemple de fiche enrichie</strong> (les champs du référentiel sont projetés par le build et vérifiés par la CI) :</p>
+<pre class="fr-code"><code>id: fractions
+titre: Les fractions
+sujet: maths/nombres
+version: 1.2.0
+niveaux: [cycle-3, cycle-4]
+prerequis: [nombres-decimaux]
+competences: [comparer-fractions, simplifier, additionner-fractions]
+duree: 20</code></pre>
+</section>
+
+<section id="tuteur" aria-labelledby="t-tuteur">
+<h2 id="t-tuteur">Tuteur IA : les garde-fous</h2>
+<div class="fr-deux">
+  <div>
+    <h3>Ce qu'il reçoit</h3>
+    <ul>
+      <li>La notion, l'exercice et le niveau visé</li>
+      <li>Le contenu validé de la page</li>
+      <li>L'erreur commise et les indices déjà donnés</li>
+      <li>Une tranche d'âge, jamais d'identité ; tout texte de l'élève passe par la pseudonymisation</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Ce qu'il ne fait jamais</h3>
+    <ul>
+      <li>Noter ou valider seul une maîtrise</li>
+      <li>Demander ou retenir une donnée personnelle</li>
+      <li>Poser un diagnostic médical ou psychologique</li>
+      <li>Conserver le texte de la conversation</li>
+    </ul>
+  </div>
+</div>
+<p>Modèle utilisé : celui du chat (Workers AI, rapide et économique), avec analyse des requêtes en entrée, modération en
+  sortie, plafond de dépense global et coupe-circuit. Le choix d'un modèle plus puissant ne se fait que sur mesure, à
+  partir du jeu d'évaluation et du coût estimé par le module Souscriptions.</p>
+</section>
+
+<section id="familles" aria-labelledby="t-familles">
+<h2 id="t-familles">Familles et données</h2>
+<ul class="fr-liste">
+  <li><strong>Collecter le minimum :</strong> identifiant sans email, prénom ou surnom choisi par le parent, tranche
+    d'âge. Pas de nom de famille, pas de date de naissance, pas d'école.</li>
+  <li><strong>Chiffré par défaut :</strong> la progression synchronisée est chiffrée par une clé qui ne quitte pas les
+    appareils de l'utilisateur. Seul le bilan famille, choisi par le propriétaire, est lisible par le parent.</li>
+  <li><strong>Privé,</strong> sans publicité ni revente, sans classement entre enfants.</li>
+  <li><strong>Le parent et le professeur voient des tendances, pas une surveillance :</strong> notions travaillées,
+    difficultés, compteurs d'activités ; le professeur ne voit que les notions de sa matière, et l'élève peut quitter une classe à tout moment.</li>
+  <li><strong>Consentement versionné et révocable ;</strong> « Ce que Kermiclab sait de moi », export et suppression accessibles en un geste.</li>
+  <li><strong>Séparation stricte</strong> entre KPI anonymes et données de compte : aucune clé ne relie les deux.</li>
+</ul>
+</section>
+
+<section id="technique" aria-labelledby="t-technique">
+<h2 id="t-technique">Architecture et données</h2>
+<p>Un seul Worker Cloudflare, organisé en modules, reste la cible. Les pages restent des fichiers autonomes servis tels quels.</p>
+<pre class="fr-schema" aria-label="Schéma d'architecture">Navigateur : tableau de bord + pages autonomes (iframe isolée)
+   │  progression, maîtrise, parcours  → stockage local
+   │  événements des pages             → postMessage → tableau de bord
+   │  synchronisation (facultative)    → chiffrée sur l'appareil
+   ▼
+Worker unique : catalogue · routage · chat · comptes locaux · famille · professeur · back-office · KPI
+   │
+   ├── Git    référentiel S4–S6, sources des notions, schémas, historique
+   ├── R2     pages publiées, sauvegardes, exports
+   └── D1     KPI anonymes · comptes, rôles, familles, classes, souscriptions, télémétrie agrégée</pre>
+<div class="fr-tableau">
+<table>
+  <caption>Migrations D1 appliquées au déploiement (noms en français)</caption>
+  <thead><tr><th scope="col">Migration</th><th scope="col">Tables</th></tr></thead>
+  <tbody>
+    <tr><td>0001 — schéma initial</td><td>KPI, sessions et quotas des modèles, comptes OAuth (désactivés), comptes locaux, données pseudonymisées</td></tr>
+    <tr><td>0002 — back-office</td><td><code>roles</code>, <code>attributions_roles</code>, <code>strategies_acces</code>, <code>reglages</code>, <code>journal_admin</code>, <code>telemetrie_llm</code>, <code>signaux_securite</code>, <code>profils_securite</code>, contenus</td></tr>
+    <tr><td>0003, 0007 — famille</td><td><code>familles_liens</code>, invitations, bilans, cahiers, consommations, activités et résultats</td></tr>
+    <tr><td>0004, 0005 — professeur</td><td>profils, classes, invitations, élèves, bilans, activités, résultats, consommations</td></tr>
+    <tr><td>0006, 0008, 0009</td><td><code>contributions_locales</code>, <code>appairages</code>, rôles cumulés et <code>souscriptions_changements</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Toute nouvelle table est décrite dans le registre de <code>worker/src/donnees.js</code> ; un test vérifie qu'aucun
+  texte de message ni aucune IP n'y est conservé.</p>
+</section>
+
+<section id="mesure" aria-labelledby="t-mesure">
+<h2 id="t-mesure">Comment on mesure</h2>
+<p>Des indicateurs agrégés et anonymes uniquement, déjà compatibles avec les KPI actuels.</p>
+<div class="fr-tableau">
+<table>
+  <thead><tr><th scope="col">Indicateur</th><th scope="col">Pourquoi</th><th scope="col">Au 18 novembre</th></tr></thead>
+  <tbody>
+    <tr><td>Part des questions servies par le catalogue</td><td>Couverture, coût en tokens</td><td>Mesuré (KPI D1)</td></tr>
+    <tr><td>Notions et jeux marqués « relus »</td><td>Qualité du contenu</td><td>0/165 · 0/9</td></tr>
+    <tr><td>Notions avec prérequis renseignés</td><td>Structure du référentiel</td><td>165/165</td></tr>
+    <tr><td>Exercices avec au moins un indice</td><td>Préparation du tuteur</td><td>789/1 331 (20 avec 3 indices)</td></tr>
+    <tr><td>Exercices réussis après un indice</td><td>Efficacité des indices</td><td>Compté localement, pas encore agrégé</td></tr>
+    <tr><td>Coût IA par session et par abonné</td><td>Soutenabilité</td><td>Télémétrie horaire ; estimation dans le back-office</td></tr>
+    <tr><td>Délai demande → notion publiée</td><td>Capacité de production</td><td>Non mesuré</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section id="risques" aria-labelledby="t-risques">
+<h2 id="t-risques">Risques</h2>
+<div class="fr-tableau">
+<table>
+  <thead><tr><th scope="col">Risque</th><th scope="col">Effet</th><th scope="col">Parade</th></tr></thead>
+  <tbody>
+    <tr><td>Erreur de contenu dans une notion jamais relue</td><td>Un enfant apprend une chose fausse</td><td>Relecture des 20 notions les plus servies en priorité, signalement en un clic, version corrigeable vite</td></tr>
+    <tr><td>Comptes d'enfants ouverts avant la validation juridique</td><td>Non-conformité, perte de confiance</td><td>Bêta assumée, données chiffrées, collecte minimale ; préparation juridique (#195) avant toute ouverture large</td></tr>
+    <tr><td>Fonctionnalités livrées plus vite que leurs décisions</td><td>Huit ADR « proposées » déjà en ligne</td><td>Revue des ADR par le propriétaire avant de nouveaux chantiers sur les comptes</td></tr>
+    <tr><td>Réinitialisation de mot de passe sans vérification d'identité</td><td>Prise de contrôle d'un compte</td><td>Procédure de vérification à définir (#387) ; données synchronisées restées chiffrées</td></tr>
+    <tr><td>Coût de l'IA hors de contrôle</td><td>Arrêt du service</td><td>Quotas par session, télémétrie, estimation par souscription, coupe-circuit, repli déterministe</td></tr>
+    <tr><td>Tuteur qui donne la réponse ou dérive</td><td>Apprentissage court-circuité</td><td>Jeu d'évaluation en CI, actions limitées</td></tr>
+    <tr><td>Catalogue et référentiel qui grandissent plus vite que la relecture</td><td>Qualité inégale</td><td>S4 et S6 restent en <code>review</code> sans revue humaine ; priorité à la qualité sur le volume</td></tr>
+    <tr><td>Recommandations opaques</td><td>Élève ou parent perdu</td><td>Raison affichée pour chaque proposition</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section id="non" aria-labelledby="t-non">
+<h2 id="t-non">Ce qu'on ne fait pas</h2>
+<ul class="fr-liste fr-non">
+  <li>Pas de microservices ni de base vectorielle avant un besoin démontré.</li>
+  <li>Pas d'application native avant que la version web hors ligne ait montré ses limites.</li>
+  <li>Pas d'apprentissage automatique sur les données des enfants pour personnaliser.</li>
+  <li>Pas de classement entre élèves, pas de notifications culpabilisantes.</li>
+  <li>Pas de paiement tant que les offres et le cadre juridique ne sont pas validés.</li>
+  <li>Pas de publicité.</li>
+</ul>
+</section>
+
+<section id="revision" aria-labelledby="t-revision">
+<h2 id="t-revision">Notes de révision</h2>
+<h3>Version 4.0 · 18 novembre 2026</h3>
+<ul class="fr-liste">
+  <li>Réécriture à partir des PR fusionnées du 10 au 18 novembre (#264 à #391) et des chiffres du build : synthèse,
+    repères, quatre nouveaux jalons, état des lieux, Gantt, chemin critique, phases, architecture, mesure, risques et
+    résumé anglais.</li>
+  <li>Phase 1 prolongée par le référentiel S4 à S6 ; phase 4 passée en « bêta en ligne, validation juridique
+    ouverte » ; espace enseignant noté « livré en avance » dans les options ; le compte enfant autonome, désormais
+    possible sous un parent, sort de « Ce qu'on ne fait pas ».</li>
+  <li>Priorités recentrées sur les points de contrôle humains : relecture (#175, #176), ADR des comptes et préparation juridique (#195).</li>
+</ul>
+<h3>Version 3.3 · 8 novembre 2026</h3>
+<ul class="fr-liste">
+  <li>Phase 2 livrée (PR #233 à #239) ; phase 3 commencée avec les indices gradués sans IA (#240) ; phase 5 amorcée
+    avec la grille de relecture vérifiée dans les PR de notion (#202).</li>
+</ul>
+<h3>Version 3.2 · 7 novembre 2026</h3>
+<ul class="fr-liste">
+  <li>Phase 1 livrée (épique #165 fermée) et phase 0 livrée côté technique ; seule la relecture humaine des notions
+    les plus consultées reste ouverte (#176).</li>
+</ul>
+<h3>Version 3.1 · 7 novembre 2026</h3>
+<ul class="fr-liste">
+  <li>Le pendu (#100) compté parmi les neuf jeux intégrés ; chaque phase reliée à une épique GitHub (#164 à #172) par
+    <code>.github/projets.json</code>.</li>
+</ul>
+<h3>Version 3 · 5 novembre 2026</h3>
+<ul class="fr-liste">
+  <li>Repères chiffrés, frise des livraisons, Gantt par horizons et chemin critique, sans calendrier ni pourcentage inventé.</li>
+</ul>
+<h3>Version 2 · 3 novembre 2026</h3>
+<p>La révision précédente corrigeait la proposition initiale « trigoLab → KermicLab » sur les points suivants.</p>
+<div class="fr-tableau">
+<table>
+  <thead><tr><th scope="col">Proposition initiale</th><th scope="col">Version révisée</th></tr></thead>
+  <tbody>
+    <tr><td>Audit d'un projet « centré sur la trigonométrie »</td><td>Audit à jour : 170+ notions, gabarit, progression locale et comptes déjà amorcés</td></tr>
+    <tr><td>Progression locale et catalogue multi-matières prévus au MVP</td><td>Déjà livrés : retirés des phases à venir</td></tr>
+    <tr><td>Cahier de vacances après le graphe de prérequis, comptes juste après</td><td>Cahier de vacances entièrement local, avant les comptes : forte valeur, aucun enjeu de données</td></tr>
+    <tr><td>Phases sans condition de sortie pour la plupart</td><td>Une condition mesurable et un point de contrôle humain par phase</td></tr>
+    <tr><td>Labs qui émettent des événements, sans dire comment</td><td>Contrat <code>postMessage</code> versionné, compatible avec la CSP sans réseau des pages</td></tr>
+    <tr><td>Tables et API en anglais</td><td>Noms en français, alignés sur l'ADR 0010</td></tr>
+    <tr><td>Qualité du contenu peu présente</td><td>Phase 0 dédiée : relecture pédagogique tracée ; les tests techniques existants deviennent bloquants</td></tr>
+    <tr><td>Coût et mode zéro budget absents</td><td>IA conditionnée à un plafond de dépense, repli sans IA garanti</td></tr>
+    <tr><td>Options long terme sans critère</td><td>Chaque option a un déclencheur explicite</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<hr>
+<section lang="en" aria-labelledby="t-en">
+<h2 id="t-en">Roadmap (English summary)</h2>
+<p>As of November 18, 2026 (version 4.0), the public catalogue has 174 pages: 165 concepts across nine subjects and
+  nine games, plus a solar-system lab. Phases 1 and 2 are delivered. Phase 1 has been extended by a canonical knowledge
+  base (S4: 1,873 objects in release candidate, CI-enforced validation, prerequisites for all 165 concepts), qualified
+  S5 artefacts and adopted S6 experience contracts; migrating experiences to S6 is next (#384). Learning paths, spaced
+  review and the holiday workbook still run entirely in the browser, and XP now rewards solved exercises rather than
+  page visits.</p>
+<p>Two human checkpoints are now the real priorities. No concept or game has been reviewed by a person yet (0/165,
+  0/9), which is phase 0's exit condition. Local accounts with encrypted sync, a family space, a teacher experience,
+  cumulative roles and subscriptions have shipped as a beta ahead of their legal checkpoint: the legal preparation
+  (#195), a DPIA and the related ADRs are still pending, so accounts stay in beta, role-based access control is
+  prepared but not enforced, and nothing is billed. Graded hints cover 789 of 1,331 exercises; the Socratic AI tutor
+  has not started and remains conditional on a spending cap. KermicLab must always work without AI and without an
+  account. The simplified Gantt shows dependencies, not delivery dates or completion percentages.</p>
+</section>
+</article><p class="actions"><a class="secondary" href="/maquette-parcours/aide">Retour à À propos et aide</a><a class="secondary" href="/maquette-parcours/nouveautes">Voir les nouveautés en préprod</a></p><p id="status" role="status" class="sr"></p></main>
+<footer><div class="wrap footer"><div><strong>KermicLab · Maquette de parcours</strong><p id="mode-recette-pied">Les listes de contenus publiés proviennent de KermicLab. Les comptes, devoirs et discussions de la maquette sont fictifs. Aucun appel Web ou IA.</p></div><div class="actions"><a class="secondary" id="persona-recipe" href="/maquette-parcours/comptes-recette?maquette=feuille-de-route" hidden>Recette des 4 profils</a><a class="text-btn" href="/maquette-parcours/aide">À propos et aide</a><button id="reset-demo" class="secondary" type="button">Réinitialiser la démo</button></div></div></footer>
+<script defer src="/maquette-parcours/connexion.js?v=recette-andriamanga-profils-20261207"></script><script src="/maquette-parcours.js?v=17" defer></script></body></html>

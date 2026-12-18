@@ -11,6 +11,7 @@ import { collectionTrophees } from "./lib/trophees.mjs";
 import { ajouterBoiteIdees } from "./lib/idees.mjs";
 import { articlesPublies, chargerArticles, construireBlog, jourDePublication } from "./lib/blog.mjs";
 import { echapperXml, genererSeoStatique } from "./lib/seo.mjs";
+import { publierLandingPages } from "./lib/landing-pages.mjs";
 
 import { synchroniserProjectionV0 } from "./lib/referentiel-projection.mjs";
 import { compacter, construireGraphe, disposer } from "../web/graphe-referentiel.js";
@@ -240,7 +241,8 @@ const langues = (await readdir(`${racine}web/i18n`)).filter((f) => f.endsWith(".
 const GA_PAR_DEFAUT = "G-7ZGW294NN8";
 const mesureGoogle = (process.env.KERMICLAB_GA_ID ?? GA_PAR_DEFAUT).trim();
 if (mesureGoogle && !/^G-[A-Z0-9]{6,12}$/.test(mesureGoogle)) throw new Error(`KERMICLAB_GA_ID invalide : « ${mesureGoogle} » (attendu : G-XXXXXXXXXX)`);
-await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: true, mesureGoogle }, null, 2)}\n`);
+await writeFile(`${racine}dist/config.json`, `${JSON.stringify({ apiUrl, langues, connexionActive: false, testRolesTemporaire: true, mesureGoogle,
+  experienceNouvelleActive: process.env.KERMICLAB_EXPERIENCE_NOUVELLE === "1" }, null, 2)}\n`);
 const apiOrigine = apiUrl ? ` ${new URL(apiUrl).origin}` : "";
 const ga = mesureGoogle
   ? { script: " https://*.googletagmanager.com", img: " https://*.google-analytics.com https://*.googletagmanager.com", connect: " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" }
@@ -298,6 +300,8 @@ for (const lab of labos) {
 
 // Génère les métadonnées des pages publiées, le fichier robots.txt et le sitemap XML.
 await genererSeoStatique(`${racine}dist`);
+// Les aperçus marketing restent hors du sitemap et du déploiement standard.
+await publierLandingPages(racine, `${racine}dist`, process.env.KERMICLAB_PUBLISH_LANDING_PAGES === "1");
 
 console.log(`Catalogue : ${catalogue.index.maquettes.map((m) => `${m.id}@${m.version}`).join(", ")}`);
 const referentiel = indicateurReferentiel(catalogue.index.maquettes);

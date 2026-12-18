@@ -1,0 +1,21 @@
+.kl-prospect{scroll-margin-top:6rem;margin:1.15rem auto;padding:clamp(1rem,3vw,2rem);background:linear-gradient(125deg,#f3f8ff,#fff 60%);color:#152e50;border:1px solid #b9c9e6;border-radius:1.4rem}
+.kl-prospect p{margin-block:.45rem .8rem}.kl-prospect h2,.kl-prospect h3{margin-block:.45rem}
+.kl-prospect .kp-nav{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.45rem;color:#31517b;font-weight:650}
+.kl-prospect .kp-nav li{border-radius:1rem;background:#e8effb;padding:.25rem .65rem}
+.kl-prospect .kp-nav li[aria-current]{background:#1b3d73;color:white}
+.kl-prospect fieldset{margin:.8rem 0;padding:0;border:0;min-width:0}
+.kl-prospect legend{font-weight:700;margin-bottom:.6rem}
+.kl-prospect .kp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem}
+.kl-prospect .kp-card{display:grid;grid-template-columns:1.25rem 1fr;gap:.55rem;align-items:start;padding:.8rem;border:1px solid #bacee8;border-radius:.85rem;background:white;color:#1b3d61;min-width:0;cursor:pointer}
+.kl-prospect .kp-card:has(input:checked){outline:2px solid #2c58a2;background:#f3f8ff}
+.kl-prospect .kp-card strong,.kl-prospect .kp-card small{display:block;overflow-wrap:anywhere}
+.kl-prospect .kp-card span span{display:block;margin-top:.25rem}
+.kl-prospect .kp-actions,.kl-prospect .kp-radios{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin-top:.85rem}
+.kl-prospect .kp-summary{background:#e8f1ff;border-radius:.8rem;margin-block:.6rem;padding:.7rem 1rem;font-weight:650}
+.kl-prospect .kp-fields{display:grid;gap:.65rem;max-width:38rem}.kl-prospect .kp-fields label:not(.kp-check){display:grid;gap:.2rem}
+.kl-prospect input:not([type=checkbox],[type=radio]){width:100%;box-sizing:border-box;min-width:0}
+.kl-prospect [aria-live]{color:#173e6f}.kl-prospect .kp-status{min-height:1.1em}
+#offres-cible[hidden]{display:none!important}
+.kl-prospect [hidden]{display:none!important}
+.kl-prospect .kp-fixture{margin-top:1rem;padding:.8rem;border:1px solid #c5d5ef;border-radius:.75rem}
+.kl-prospect .kp-fixture summary{cursor:pointer;font-weight:650}

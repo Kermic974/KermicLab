@@ -1,0 +1,36 @@
+/* Gouache intégrée au panneau du titre. Le texte et les actions restent des éléments natifs. */
+:where(main) :where(div, section, header):has(> .kl-title-art){
+  --kl-art-width:clamp(7.5rem,23%,17rem);
+  position:relative; isolation:isolate; min-width:0;
+
+}
+.kl-title-art{
+  display:block;position:absolute;inset-inline-end:0;inset-block-start:50%;transform:translateY(-50%);
+  width:var(--kl-art-width,10rem);max-height:calc(100% - .1rem);aspect-ratio:2/1;
+  margin:0;overflow:hidden;border-radius:.9rem;isolation:isolate;pointer-events:none;
+  background:#e9f1ef;box-shadow:0 6px 16px rgba(30,53,70,.15);
+}
+.kl-title-art::after{
+  position:absolute;inset:0;content:"";border:1px solid rgba(32,59,80,.11);border-radius:inherit;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;
+}
+.kl-title-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.module-intro:not(.atelier-hero) > div:has(> .kl-title-art){width:100%;max-width:100%}
+:where(main) .kl-title-art--compact{box-shadow:0 3px 12px rgba(30,53,70,.12)}
+:where(main) :where(div,section):has(> .kl-title-art--compact){--kl-art-width:clamp(5.5rem,17%,11rem)}
+/* Une composition déjà partagée en deux colonnes n’a pas besoin d’une vignette géante. */
+:where(.career-hero,.atelier-hero,.route-hero,.gp-cover) > div:has(> .kl-title-art){--kl-art-width:clamp(5.2rem,30%,11.2rem)}
+/* Les panneaux de chargement/erreur peuvent avoir le titre directement dans la carte. */
+.gp-panel:has(> .kl-title-art){--kl-art-width:clamp(5.7rem,22%,12rem)}
+@media(min-width:681px){
+ :where(main) :where(div, section, header):has(> .kl-title-art){padding-inline-end:calc(var(--kl-art-width) + 1.1rem)}
+ .gp-panel:has(> .kl-title-art){padding-inline-end:calc(var(--kl-art-width) + 1.9rem)}
+}
+.gp-panel > .kl-title-art{inset-inline-end:.8rem}
+@media(max-width:680px){
+  :where(main) :where(div,section,header):has(> .kl-title-art){--kl-art-width:clamp(4.5rem,22vw,6.8rem)}
+  .kl-title-art{position:relative;float:inline-end;inset:auto;transform:none;width:var(--kl-art-width,5.5rem);max-height:none;aspect-ratio:4/3;margin:.1rem 0 .4rem .7rem;border-radius:.6rem;box-shadow:none}
+  :where(.career-hero,.atelier-hero,.route-hero,.gp-cover) > div:has(> .kl-title-art),.gp-panel:has(> .kl-title-art){--kl-art-width:clamp(4.3rem,20vw,6.1rem)}
+  .gp-panel > .kl-title-art{inset:auto}
+}
+@media(max-width:365px){.kl-title-art{max-width:4.7rem}}

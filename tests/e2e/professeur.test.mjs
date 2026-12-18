@@ -436,6 +436,19 @@ test("activités : le professeur donne une évaluation à la classe, l'élève l
   assert.match(await prof.page.locator("#suivi-engagement").textContent(), /0 \/ 1.*élèves actifs.*100 %.*activités terminées/s);
   assert.match(await prof.page.locator("#suivi-performance").textContent(), /\d+ %.*score moyen aux évaluations/s);
   await capturer(prof.page, "professeur-tableau-de-bord", { pleinePage: true });
+  // Relecture (refonte S00, lot 1 ; migration 0019) : fermée, aucun bouton ; ouverte par le réglage, le professeur
+  // accuse la relecture de l'évaluation terminée et l'élève la voit.
+  assert.equal(await prof.page.locator("[data-activite-relire]").count(), 0);
+  env.RELECTURES_ACTIVITES_ACTIVES = "true";
+  await prof.page.click("#suivi-actualiser");
+  await prof.page.locator("[data-activite-relire]").first().waitFor({ state: "attached" });
+  await activite.locator("summary").first().click();
+  await prof.page.locator("[data-activite-relire]").first().click();
+  await prof.page.waitForFunction(() => /relu le/.test(document.querySelector("#suivi-activites")?.textContent ?? ""));
+  assert.equal(env.DB.sqlite.prepare("SELECT count(*) AS n FROM relectures_activites WHERE origine = 'professeur'").get().n, 1);
+  await eleve.page.reload();
+  await eleve.page.waitForFunction(() => /relu par ton professeur/.test(document.querySelector("#activites-eleve-liste")?.textContent ?? ""));
+  delete env.RELECTURES_ACTIVITES_ACTIVES;
   for (const p of [prof, eleve]) {
     assert.deepEqual(p.erreurs, []);
     await p.contexte.close();

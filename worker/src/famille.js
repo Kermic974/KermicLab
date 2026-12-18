@@ -20,6 +20,8 @@ import { compteDeSession, effacerCompteLocal, inscrireCompte, motDePasseDuCompte
 import { instructionsEffacementFamille } from "./famille-donnees.js";
 import { attributionDuCompte } from "./attributions.js";
 import { lireConfiguration } from "./configuration.js";
+import { effacementRelecturesActivite, effacementRelecturesLien, relecturesActives, relecturesDeLAuteur, relecturesDeLEleve, relireActivite } from "./relectures-activites.js";
+import { choixReglages, confortDeLEnfant, effacementReglages, enregistrerConfort, enregistrerPreferences, reglagesDesEnfants, reglagesEnfantActifs } from "./familles-reglages.js";
 import { appelerAliasGateway } from "./llm.js";
 import { SCHEMA_CAHIER, lireDemandeCahier, messageCahier, normaliserCahier, promptCahier } from "./cahier-llm.js";
 import { MATIERES_PROF, parametresActivite, validerActivite, validerResultat } from "../../web/professeur.js";
@@ -241,8 +243,12 @@ async function nouveauMotDePasse(env, parentId, enfantId, corps) {
 
 async function detacherEnfant(env, parentId, enfantId) {
   if (!(await enfantDuParent(env, parentId, enfantId))) return erreur("introuvable", 404);
-  // Le compte de l'enfant redevient solo : liens, bilan, cahiers assignés et consommations sont effacés.
-  await env.DB.batch(instructionsEffacementFamille(env, enfantId));
+  // Le compte de l'enfant redevient solo : liens, bilan, cahiers assignés, consommations et réglages sont effacés.
+  await env.DB.batch([
+    ...(await effacementRelecturesLien(env, "famille", parentId, enfantId)),
+    ...(await effacementReglages(env, enfantId)),
+    ...instructionsEffacementFamille(env, enfantId)
+  ]);
   return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 }
 
@@ -279,9 +285,19 @@ async function tableau(env, parentId, { quotaCahiers }) {
      WHERE jour >= ? AND compte_id IN (${membres.map(() => "?").join(", ")}) ORDER BY jour`
   ).bind(depuis, ...membres).all();
   const { activites, resultats } = await activitesDuParent(env, parentId);
+  const relectures = relecturesActives(env);
+  if (relectures) {
+    const relu = await relecturesDeLAuteur(env, "famille", parentId);
+    for (const r of resultats) r.revuLe = relu.get(`${r.activite}:${r.eleve}`) ?? null;
+  }
+  const reglages = reglagesEnfantActifs(env) ? choixReglages(env) : false;
+  if (reglages) {
+    const parEnfant = await reglagesDesEnfants(env, parentId);
+    for (const enfant of enfants) enfant.reglages = parEnfant.get(enfant.id) ?? null;
+  }
   return json({
     parent: parentId, enfants, maxEnfants: MAX_ENFANTS_FAMILLE, peutAutoriserRechercheWeb,
-    activites, resultats, limites: { activites: MAX_ACTIVITES_FAMILLE },
+    activites, resultats, relectures, reglages, limites: { activites: MAX_ACTIVITES_FAMILLE },
     consommations: { depuis, jours: JOURS_CONSOMMATIONS, lignes: conso ?? [] },
     cahiersIa: quotaCahiers
   });
@@ -466,11 +482,21 @@ async function activitesDuParent(env, parentId) {
   return { activites: (lignes ?? []).map(activiteFamillePublique), resultats: (res ?? []).map(resultatFamillePublic) };
 }
 
+/** Relecture par le parent d'une activité terminée par un de ses enfants (migration 0019). */
+async function relireActiviteFamille(env, parentId, activiteId, corps) {
+  if (!relecturesActives(env)) return erreur("introuvable", 404);
+  const enfant = corps?.enfant;
+  if (typeof enfant !== "string" || !new RegExp(`^${UUID}$`).test(enfant)) return erreur("corps-invalide", 400);
+  const revuLe = await relireActivite(env, "famille", parentId, activiteId, enfant);
+  return revuLe ? json({ activite: activiteId, enfant, revuLe }) : erreur("travail-non-remis-ou-hors-perimetre", 404);
+}
+
 async function changerActiviteFamille(env, parentId, id, action) {
   if (!(await env.DB.prepare("SELECT id FROM familles_activites WHERE id = ? AND parent_id = ?").bind(id, parentId).first())) return erreur("introuvable", 404);
   if (action === "archiver") await env.DB.prepare("UPDATE familles_activites SET statut = 'archivee' WHERE id = ?").bind(id).run();
   else {
     await env.DB.batch([
+      ...(await effacementRelecturesActivite(env, "famille", id)),
       env.DB.prepare("DELETE FROM familles_resultats WHERE activite_id = ?").bind(id),
       env.DB.prepare("DELETE FROM familles_activites WHERE id = ?").bind(id)
     ]);
@@ -491,7 +517,13 @@ async function mesActivitesFamille(env, enfantId) {
   const lignes = await lignesActivitesEnfant(env, enfantId);
   const { results: res } = await env.DB.prepare("SELECT * FROM familles_resultats WHERE enfant_id = ?").bind(enfantId).all();
   const resultat = new Map((res ?? []).map((r) => [r.activite_id, resultatFamillePublic(r)]));
-  return json({ activites: lignes.map((l) => ({ ...activiteFamillePublique(l), resultat: resultat.get(l.id) ?? null })) });
+  const relu = relecturesActives(env) ? await relecturesDeLEleve(env, "famille", enfantId) : null;
+  return json({
+    activites: lignes.map((l) => {
+      const r = resultat.get(l.id) ?? null;
+      return { ...activiteFamillePublique(l), resultat: r && relu ? { ...r, revuLe: relu.get(l.id) ?? null } : r };
+    })
+  });
 }
 
 async function enregistrerResultatsFamille(env, enfantId, corps) {
@@ -536,7 +568,11 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
     const s = await situation(env, moi);
     return json({
       role: s.role, roles: s.roles, parent: s.parent, enfants: s.enfants,
-      enfant: s.lien ? { prenom: s.lien.prenom, trancheAge: s.lien.tranche_age, lieLe: s.lien.lie_le } : null,
+      enfant: s.lien ? {
+        prenom: s.lien.prenom, trancheAge: s.lien.tranche_age, lieLe: s.lien.lie_le,
+        // Réglages de l'enfant (migration 0020) : confort de lecture que l'application applique à l'enfant connecté.
+        ...(reglagesEnfantActifs(env) ? { confort: await confortDeLEnfant(env, moi) } : {})
+      } : null,
       invitation: s.invitation ? { expire: s.invitation.expire_a } : null
     });
   }
@@ -582,6 +618,13 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
     ]);
     return resultat.meta.changes ? json({ autorise: corps.autorise }) : erreur("introuvable", 404);
   }
+  // Réglages de l'enfant (migration 0020) : préférences du parent et confort de lecture, avec révision.
+  if (methode === "PUT" && (m = route.match(new RegExp(`^enfants/(${UUID})/(preferences|confort)$`)))) {
+    if (!reglagesEnfantActifs(env)) return erreur("introuvable", 404);
+    const [, id, quoi] = m;
+    const r = quoi === "preferences" ? await enregistrerPreferences(env, moi, id, corps) : await enregistrerConfort(env, moi, id, corps);
+    return r.ok ? json({ id, [quoi]: r[quoi] }) : erreur(r.code, r.statut);
+  }
   if (methode === "POST" && (m = route.match(new RegExp(`^enfants/(${UUID})/(modifier|mot-de-passe|detacher|supprimer)$`)))) {
     const [, id, action] = m;
     if (action === "modifier") return modifierEnfant(env, moi, id, corps);
@@ -591,6 +634,7 @@ export async function gererApiFamille(requete, env, { catalogue, iaCahier = fals
   }
   if (est("POST", "cahiers")) return assignerCahier(env, moi, corps, { catalogue, iaCahier });
   if (est("POST", "activites")) return creerActiviteFamille(env, moi, corps, { catalogue });
+  if (methode === "POST" && (m = route.match(new RegExp(`^activites/(${UUID})/relire$`)))) return relireActiviteFamille(env, moi, m[1], corps);
   if (methode === "POST" && (m = route.match(new RegExp(`^activites/(${UUID})/(archiver|supprimer)$`)))) return changerActiviteFamille(env, moi, m[1], m[2]);
   if (methode === "POST" && (m = route.match(new RegExp(`^cahiers/(${UUID})/(archiver|supprimer)$`)))) return changerCahier(env, moi, m[1], m[2]);
   return erreur("introuvable", 404);

@@ -1,0 +1,8 @@
+# Expérience Nouvelle en production : accès pilote
+
+Cette étape ne publie pas la maquette de recette. Elle propose un écran pilote sur le même site et dans le même onglet que Classique. L’écran affiche une synthèse « Mon compte » et des raccourcis vers le compte, les notions et l’atelier existants dans Classique. Elle ne porte pas encore Mon agenda, Mon bureau, l’atelier ou la contribution dans Nouvelle. Suivi : [#531](https://github.com/Kermic974/KermicLab/pull/531), [#535](https://github.com/Kermic974/KermicLab/issues/535) et [#507](https://github.com/Kermic974/KermicLab/pull/507).
+
+- Classique reste l’accueil par défaut. Aucun changement de cookie, de stockage, de lab 2.4.7 ni de configuration Cloudflare. Pas de compte fictif, ni de jeton dans le lien.
+- L’écran n’est disponible que lorsque la configuration de build active explicitement `KERMICLAB_EXPERIENCE_NOUVELLE=1`. Une session locale non liée, provisoire, expirée ou démo est insuffisante. Le Worker existant doit accepter le jeton et renvoyer l’offre et les rôles. L’écran ne peut ni accorder des droits, ni modifier l’abonnement.
+- Le retour direct ouvre Classique dans le même onglet. Un refus serveur ou un échec réseau renvoie aussi à Classique, sans afficher de profil de repli.
+- L’intégration est destinée à une PR en brouillon. Avant toute activation : terminer le portage des écrans retenus, valider avec les profils réels de QA sur un build isolé (visiteur, élève, parent, professeur ; contrôle des refus), confirmer l’ouverture et le rechargement du labo 2.4.7 sans changer son espace de stockage, puis valider la procédure de retour arrière. Le build normal n’active pas l’entrée. Aucun déploiement ne fait partie de cette PR.

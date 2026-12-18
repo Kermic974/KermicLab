@@ -1,0 +1,2130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f1f" media="(prefers-color-scheme: dark)">
+<title>KermicLab · Profil de recette</title>
+<meta name="description" content="Découvrez des notions, des jeux et des activités interactives pour apprendre en explorant, à votre rythme.">
+<link rel="stylesheet" href="style.css?v=f79b57fae8">
+<script type="module" src="app.js?v=96dc76621d"></script>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KermicLab — apprendre par l’interaction">
+<meta property="og:description" content="Découvrez des notions, des jeux et des activités interactives pour apprendre en explorant, à votre rythme.">
+<meta property="og:url" content="https://www.kermiclab.online/">
+<meta name="twitter:title" content="KermicLab — apprendre par l’interaction">
+<meta name="twitter:description" content="Découvrez des notions, des jeux et des activités interactives pour apprendre en explorant, à votre rythme.">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-5.5h4v5.5"/></symbol>
+  <symbol id="i-boussole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-jeu" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M8 9v5M5.5 11.5h5"/><circle cx="15.5" cy="10" r=".8"/><circle cx="18" cy="13" r=".8"/></symbol>
+  <symbol id="i-eclair" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-graphique" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></symbol>
+  <symbol id="i-tableau" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-trophee" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M11 17h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="i-aide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .9-1 1.6v.5"/><path d="M12 17v.1"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-lune" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-metiers" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17M12 11.5v2"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-fiole" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.4 9.4A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3.1L14 9V3"/><path d="M7.2 15h9.6"/></symbol>
+  <symbol id="i-etincelle" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-bulle" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-8l-4.5 4v-4h-2.5z"/></symbol>
+  <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M20.2 8.8c0 4.4-8.2 10-8.2 10s-8.2-5.6-8.2-10a4.3 4.3 0 0 1 8.2-1.7 4.3 4.3 0 0 1 8.2 1.7z"/></symbol>
+  <symbol id="i-utilisateur" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-equipe" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.2"/><circle cx="15.5" cy="8.5" r="1.8"/><path d="M3.8 18.5a4.7 4.7 0 0 1 9.2 0M13.2 18.5a3.8 3.8 0 0 1 7-2"/></symbol>
+  <symbol id="i-cercle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 17.5 6.5"/><circle cx="17.5" cy="6.5" r="1.6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24"><path d="M12 5v15M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z"/></symbol>
+  <symbol id="i-famille" viewBox="0 0 24 24"><circle cx="7" cy="6.5" r="2.2"/><circle cx="17" cy="6.5" r="2.2"/><circle cx="12" cy="12.5" r="1.7"/><path d="M3 19.5v-4a4 4 0 0 1 7-2.6M21 19.5v-4a4 4 0 0 0-7-2.6M9 20.5v-1.5a3 3 0 0 1 6 0v1.5"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+</svg>
+
+<a class="evitement" href="#contenu" data-i18n="allerAuContenu"></a>
+
+<div class="app">
+  <aside class="barre-laterale" data-i18n-aria="navigationPrincipale">
+    <a class="marque" href="./">
+      <span class="marque-logo" aria-hidden="true">
+        <svg viewBox="0 0 26 26" fill="none" stroke-linecap="round"><circle cx="13" cy="13" r="9" stroke="#fff" stroke-opacity=".55" stroke-width="1.8"/><path d="M13 13 19.4 6.6" stroke="#fff" stroke-width="2"/><path d="M19.4 6.6V13" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="1.6 2"/><circle cx="19.4" cy="6.6" r="2.6" fill="#fff"/></svg>
+      </span>
+      <span class="marque-textes">
+        <span class="marque-nom">Kermic<span>Lab</span></span>
+        <span class="marque-slogan" data-i18n="slogan"></span>
+      </span>
+    </a>
+    <!-- Ordre des entrées : clé « navigation » de config.json (web/navigation.js). -->
+    <nav class="nav" data-nav-groupe="barre" data-i18n-aria="sections">
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="accueil" data-nav="accueil" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-maison"/></svg><span class="nav-texte" data-i18n="navAccueil"></span></button>
+      <!-- Discussions (ADR 0050 §8) : la question à Lia, l'équipe disponible et le journal des conversations. -->
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="discussions" data-nav="conversations"><svg class="ico" aria-hidden="true"><use href="#i-bulle"/></svg><span class="nav-texte" data-i18n="navDiscussions"></span></button>
+      <!-- Mon tableau de bord : profil, compte, famille, contributions et espace professeur, en vues filtrables. -->
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="tableau-de-bord" data-nav="tableau-de-bord"><svg class="ico" aria-hidden="true"><use href="#i-tableau"/></svg><span class="nav-texte" data-i18n="navTableauDeBord"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="education" data-nav="education" id="ouvrir-catalogue"><svg class="ico" aria-hidden="true"><use href="#i-livre"/></svg><span class="nav-texte" data-i18n="navEducation"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="labs" data-nav="labs"><svg class="ico" aria-hidden="true"><use href="#i-fiole"/></svg><span class="nav-texte" data-i18n="navLabs"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="metiers" data-nav="metiers"><svg class="ico" aria-hidden="true"><use href="#i-metiers"/></svg><span class="nav-texte" data-i18n="navMetiers"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="jeux" data-nav="jeux"><svg class="ico" aria-hidden="true"><use href="#i-jeu"/></svg><span class="nav-texte" data-i18n="navJeux"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="progression" data-nav="progression"><svg class="ico" aria-hidden="true"><use href="#i-graphique"/></svg><span class="nav-texte" data-i18n="navProgression"></span></button>
+      <!-- Lien rapide « Ma famille » : compte local lié ; parent → Espace famille, sinon le bloc Famille de Mon compte. -->
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="famille" data-nav="compte" id="nav-famille" hidden><svg class="ico" aria-hidden="true"><use href="#i-famille"/></svg><span class="nav-texte" data-i18n="navFamille"></span></button>
+      <!-- Contributions (ADR 0023) : visible seulement pour un rôle contributeur, prof ou admin. -->
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="contributions" data-nav="contributions" id="nav-contributions" hidden><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg><span class="nav-texte" data-i18n="navContributions"></span></button>
+      <!-- Expérience Professeur (ADR 0030) : visible seulement pour le rôle Professeur. -->
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="suivi" data-nav="suivi" id="nav-suivi" hidden><svg class="ico" aria-hidden="true"><use href="#i-boussole"/></svg><span class="nav-texte" data-i18n="navSuivi"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="classes" data-nav="classes" id="nav-classes" hidden><svg class="ico" aria-hidden="true"><use href="#i-equipe"/></svg><span class="nav-texte" data-i18n="navClasses"></span></button>
+      <button type="button" class="nav-bouton" data-nav-groupe="barre" data-nav-id="eleves" data-nav="eleves" id="nav-eleves" hidden><svg class="ico" aria-hidden="true"><use href="#i-utilisateur"/></svg><span class="nav-texte" data-i18n="navEleves"></span></button>
+    </nav>
+    <!-- Accès rapides (menu « Mes espaces ») : espaces liés au compte et au rôle, chaque enfant, chaque classe et les
+         actions principales. Affiché seulement s'il y a au moins un espace (web/navigation.js, sectionsEspaces). -->
+    <button type="button" class="nav-bouton nav-espaces" id="nav-espaces" aria-expanded="false" aria-controls="menu-espaces" aria-haspopup="true" hidden><svg class="ico" aria-hidden="true"><use href="#i-tableau"/></svg><span class="nav-texte" data-i18n="navEspaces"></span><svg class="ico petit-ico nav-espaces-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    <div class="barre-pied">
+      <div class="nav-idees" data-boite-idees-hote></div>
+      <button type="button" class="nav-bouton" data-nav="apropos"><svg class="ico" aria-hidden="true"><use href="#i-aide"/></svg><span class="nav-texte" data-i18n="navAPropos"></span></button>
+      <a class="nav-bouton nav-participer" href="https://www.onparticipe.fr/c/yDvp6lpc" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-coeur"/></svg><span class="nav-texte" data-i18n="navParticiper"></span></a>
+      <button type="button" class="profil-carte" data-action="profil" data-i18n-aria="monEspace">
+        <span class="avatar-profil" data-profil="initiale" aria-hidden="true"></span>
+        <span class="profil-textes"><span class="profil-nom" data-profil="pseudo"></span><span class="profil-meta" data-profil="niveau"></span></span>
+      </button>
+    </div>
+  </aside>
+
+  <main id="contenu" class="principal" tabindex="-1">
+    <div class="enveloppe">
+<p class="carte"><strong>Préproduction · compte fictif</strong> · <a href="/recette/personas">Changer de profil</a> · Pas de recherche Web ni d’IA réelle.</p>
+      <div class="bandeau-demo" id="bandeau-demo" role="status" hidden>
+        <span class="bandeau-demo-pastille" aria-hidden="true" data-i18n="demoPastille"></span>
+        <span id="bandeau-demo-texte" data-i18n="demoBandeau"></span>
+        <button type="button" class="secondaire petit-bouton" id="quitter-demo" data-i18n="demoQuitter"></button>
+      </div>
+      <header class="entete" id="haut">
+        <div class="salut">
+          <h1 id="salut" tabindex="-1">Apprendre en explorant</h1>
+          <p id="accroche"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="bouton" id="ouvrir-connexion" data-nav="compte" data-i18n="compteSeConnecter"></button>
+          <button id="ouvrir-progres" type="button" class="pastille-progres" aria-controls="progres">
+            <span class="visuellement-cache" data-i18n="monProgres"></span>
+            <span class="pastille-serie" aria-hidden="true"><span class="icone-flamme">🔥</span><span id="pastille-serie"></span></span>
+            <span class="pastille-niveau" aria-hidden="true">
+              <span id="pastille-niveau"></span>
+              <progress id="pastille-xp" max="100" value="0"></progress>
+            </span>
+          </button>
+          <button type="button" class="bouton-icone" id="bascule-theme" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-lune"/></svg></button>
+          <button type="button" class="profil-carte profil-mobile" data-action="profil" data-i18n-aria="monEspace"><span class="avatar-profil" data-profil="initiale" aria-hidden="true"></span></button>
+          <button type="button" class="secondaire" id="choisir-pseudo" data-i18n="pseudoChoisir" hidden></button>
+          <label class="langue"><span class="visuellement-cache" data-i18n="langue"></span>
+            <select id="langue"></select>
+          </label>
+        </div>
+      </header>
+      <div class="aide-mobile" id="aide-mobile" data-i18n-aria="aideMobile" role="group">
+        <div data-boite-idees-hote></div>
+      </div>
+
+      <p class="avertissement" role="note" data-i18n="avertissement"></p>
+
+      <!-- Mon tableau de bord : une barre de filtres commune à toutes ses vues ; chaque vue n'apparaît que si le compte
+           ou le rôle y donne accès (Espace famille : parent ; Contributions : contributeur ; vues Professeur : prof). -->
+      <nav id="navigation-personnelle" class="navigation-personnelle actions" data-ecrans="profil compte famille espace-famille contributions suivi classes eleves connexion-en-cours" data-i18n-aria="tdbVues" hidden>
+        <button type="button" class="secondaire" data-nav="profil" data-i18n="navProfil"></button>
+        <button id="entree-compte" type="button" class="secondaire" data-nav="compte" data-i18n="compteTitre"></button>
+        <button id="entree-espace-famille" type="button" class="secondaire" data-nav="espace-famille" data-i18n="efTitre" hidden></button>
+        <button type="button" class="secondaire" data-nav="contributions" data-tdb-contrib data-i18n="navContributions" hidden></button>
+        <button type="button" class="secondaire" data-nav="suivi" data-tdb-prof data-i18n="navSuivi" hidden></button>
+        <button type="button" class="secondaire" data-nav="classes" data-tdb-prof data-i18n="navClasses" hidden></button>
+        <button type="button" class="secondaire" data-nav="eleves" data-tdb-prof data-i18n="navEleves" hidden></button>
+      </nav>
+
+      <section class="accueil-depart" id="accueil" data-ecrans="accueil" aria-labelledby="depart-titre">
+        <h2 id="depart-titre" class="visuellement-cache" data-i18n="departTitre"></h2>
+        <div class="accueil-espaces">
+          <!-- Cartes de rôle : l'Espace famille pour un parent, le suivi de classe pour un professeur. -->
+          <section class="carte carte-role" id="accueil-famille" data-espace-carte="famille" aria-labelledby="accueil-famille-titre" hidden>
+            <h3 id="accueil-famille-titre" data-i18n="accueilFamilleTitre"></h3>
+            <p class="doux" data-i18n="accueilFamilleTexte"></p>
+            <button type="button" class="bouton" data-nav="espace-famille" data-i18n="accueilFamilleBouton"></button>
+          </section>
+          <section class="carte carte-role" id="accueil-prof" data-espace-carte="professeur" aria-labelledby="accueil-prof-titre" hidden>
+            <h3 id="accueil-prof-titre" data-i18n="accueilProfTitre"></h3>
+            <p class="doux" data-i18n="accueilProfTexte"></p>
+            <button type="button" class="bouton" data-nav="classes" data-i18n="navClasses"></button>
+          </section>
+          <div class="accueil-suivi">
+            <section class="carte reprendre" id="reprendre" aria-labelledby="reprendre-titre" hidden>
+              <span class="pastille lab"><svg class="ico petit-ico" aria-hidden="true"><use href="#i-lecture"/></svg><span id="reprendre-titre" data-i18n="reprendreTitre"></span></span>
+              <div id="reprendre-contenu" class="reprendre-contenu"></div>
+            </section>
+            <!-- Travail donné par les professeurs (ADR 0030 §9) : visible seulement pour un élève qui a des activités. -->
+            <section class="carte activites-eleve" id="activites-eleve" aria-labelledby="activites-eleve-titre" hidden>
+              <h3 id="activites-eleve-titre" data-i18n="actEleveTitre"></h3>
+              <ul id="activites-eleve-liste" class="prof-invitations"></ul>
+            </section>
+            <section class="chiffres-accueil" id="chiffres-accueil" aria-labelledby="chiffres-accueil-titre" hidden>
+              <h3 id="chiffres-accueil-titre" class="visuellement-cache" data-i18n="accueilChiffresTitre"></h3>
+              <dl class="compteurs">
+                <div class="compteur"><dt data-i18n="accueilXp"></dt><dd id="accueil-xp"></dd><span class="doux petit" id="accueil-xp-aide"></span></div>
+                <div class="compteur"><dt data-i18n="accueilNotions"></dt><dd id="accueil-notions"></dd><span class="doux petit" id="accueil-notions-aide"></span></div>
+                <div class="compteur"><dt data-i18n="accueilSerie"></dt><dd id="accueil-serie"></dd><span class="doux petit" id="accueil-serie-aide"></span></div>
+              </dl>
+            </section>
+            <section class="carte accueil-indicateurs" id="accueil-indicateurs" aria-labelledby="accueil-indicateurs-titre" hidden>
+              <h3 id="accueil-indicateurs-titre" data-i18n="accueilIndicateursTitre"></h3>
+              <dl class="stats stats-accueil">
+                <div><dt data-i18n="kpiXp30Jours"></dt><dd id="accueil-xp-30-jours"></dd></div>
+                <div><dt data-i18n="kpiJoursActifs30Jours"></dt><dd id="accueil-jours-actifs-30-jours"></dd></div>
+                <div><dt data-i18n="kpiMeilleureJournee30Jours"></dt><dd id="accueil-meilleure-journee-30-jours"></dd></div>
+              </dl>
+            </section>
+          </div>
+        </div>
+        <div class="accueil-activites">
+          <section class="carte suggestion" id="suggestion" aria-labelledby="suggestion-titre">
+            <div class="suggestion-entete">
+              <span class="badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-boussole"/></svg></span>
+              <h3 id="suggestion-titre" data-i18n="suggestionTitre"></h3>
+            </div>
+            <div id="suggestion-contenu" class="suggestion-contenu"></div>
+          </section>
+          <div class="entrees-accueil">
+            <button type="button" class="carte entree" data-nav="education">
+              <span class="entree-ico" aria-hidden="true"><svg class="ico"><use href="#i-livre"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilExplorerNotions"></strong><span class="doux" id="entree-education"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+            <button type="button" class="carte entree" data-nav="jeux">
+              <span class="entree-ico jeux" aria-hidden="true"><svg class="ico"><use href="#i-jeu"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilJouer"></strong><span class="doux" id="entree-jeux"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+            <button type="button" class="carte entree" data-nav="labs">
+              <span class="entree-ico labs" aria-hidden="true"><svg class="ico"><use href="#i-fiole"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilEssayerLab"></strong><span class="doux" data-i18n="entreeLabsAide"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+            <button type="button" class="carte entree" data-nav="defi">
+              <span class="entree-ico defi" aria-hidden="true"><svg class="ico"><use href="#i-eclair"/></svg></span>
+              <span class="entree-textes"><strong data-i18n="accueilFaireDefi"></strong><span class="doux" data-i18n="entreeDefiAide"></span></span>
+              <svg class="ico entree-fleche" aria-hidden="true"><use href="#i-fleche"/></svg>
+            </button>
+          </div>
+          <section class="entree-discussions" id="entree-discussions" aria-labelledby="entree-discussions-titre">
+            <div class="entree-discussions-textes">
+              <h3 id="entree-discussions-titre" data-i18n="accueilBesoinAide"></h3>
+              <p class="doux" data-i18n="discussionsAccroche"></p>
+            </div>
+            <button type="button" class="secondaire" data-nav="conversations" id="ouvrir-discussions" data-i18n="discussionsOuvrir"></button>
+          </section>
+        </div>
+        <div class="accueil-progression">
+          <section class="carte journal-accueil" id="journal-accueil" aria-labelledby="journal-titre" hidden>
+            <h3 id="journal-titre" data-i18n="journalTitre"></h3>
+            <ul id="journal-liste" class="journal-liste"></ul>
+            <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="journalVoirTout"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+          </section>
+          <!-- Mon cap (ADR 0048) : expéditions, test ou plan de positionnement en cours, défi du jour. -->
+          <section class="carte mon-cap" id="mon-cap" aria-labelledby="mon-cap-titre" hidden>
+            <h3 id="mon-cap-titre" data-i18n="monCapTitre"></h3>
+            <ul id="mon-cap-liste" class="mon-cap-liste"></ul>
+          </section>
+        </div>
+        <!-- Pilotés depuis le back-office (ADR 0026) : contenus mis en avant et parcours publiés. Masqués s'il n'y en a pas. -->
+        <section class="carte a-la-une" id="a-la-une" aria-labelledby="une-titre" hidden>
+          <h3 id="une-titre" data-i18n="uneTitre"></h3>
+          <ul id="une-liste" class="une-liste"></ul>
+        </section>
+        <!-- Boussole découverte (ADR 0050, branche A) : classe, objectif et confort de lecture, choisis sur l'appareil. -->
+        <section class="carte boussole" id="boussole" aria-labelledby="boussole-titre" hidden>
+          <h3 id="boussole-titre" data-i18n="boussoleTitre"></h3>
+          <p class="doux" data-i18n="boussoleIntro"></p>
+          <form id="formulaire-boussole" class="boussole-formulaire">
+            <label class="etiquette-champ" for="boussole-classe" data-i18n="boussoleClasse"></label>
+            <select id="boussole-classe"></select>
+            <label class="etiquette-champ" for="boussole-objectif" data-i18n="boussoleObjectif"></label>
+            <select id="boussole-objectif"></select>
+            <label class="case-memoire"><input type="checkbox" id="boussole-lecture"><span data-i18n="lectureFaciliteeLabel"></span></label>
+            <label class="case-memoire"><input type="checkbox" id="boussole-vocal"><span data-i18n="lecteurVocalLabel"></span></label>
+            <div class="actions-ligne">
+              <button type="submit" class="bouton" data-i18n="boussoleValider"></button>
+              <button type="button" class="secondaire" id="boussole-plus-tard" data-i18n="boussolePlusTard"></button>
+            </div>
+          </form>
+        </section>
+        <section class="carte parcours" id="parcours" aria-labelledby="parcours-titre" hidden>
+          <h3 id="parcours-titre" data-i18n="parcoursTitre"></h3>
+          <div id="parcours-liste" class="parcours-liste"></div>
+        </section>
+        <!-- Les 12 univers de KermicLab (ADR 0050, lot G) : accès rapides vers les écrans réels. -->
+        <section class="univers-accueil" id="univers-accueil" aria-labelledby="univers-titre" hidden>
+          <details>
+            <summary id="univers-titre" data-i18n="universTitre"></summary>
+            <div class="univers-grille" id="univers-grille"></div>
+          </details>
+        </section>
+        <p class="apercu-progression" id="apercu-progression" hidden>
+          <span id="apercu-progression-texte"></span>
+          <button type="button" class="lien-fleche" data-nav="progression"><span data-i18n="apercuVoir"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+        </p>
+      </section>
+
+      <section id="catalogue" class="ecran education" data-ecrans="education" aria-labelledby="catalogue-titre" hidden>
+        <!-- Lot 4 (ADR 0039) : grand écran en deux colonnes, notions à gauche, « Pour s'entraîner » à droite. -->
+        <div class="education-colonnes">
+        <div class="education-principal">
+        <div class="tete-section">
+          <h2 id="catalogue-titre" data-i18n="educationNotions"></h2>
+          <p class="catalogue-compteur" id="catalogue-compteur" role="status"></p>
+        </div>
+        <div class="recherche-education">
+          <svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg>
+          <label class="visuellement-cache" for="recherche-notion" data-i18n="rechercherNotion"></label>
+          <input id="recherche-notion" type="search" autocomplete="off" data-i18n-placeholder="rechercherNotion">
+        </div>
+        <!-- Ma classe : le niveau choisi s'ouvre directement, ici et aux visites suivantes. -->
+        <div class="ma-classe" id="ma-classe" role="group" data-i18n-aria="maClasseTitre" hidden></div>
+        <div id="catalogue-liste" class="arbre"></div>
+        <p id="catalogue-chargement" class="doux" role="status" data-i18n="catalogueChargement"></p>
+        <p id="catalogue-vide" class="doux" data-i18n="aucuneNotion" hidden></p>
+        <p id="catalogue-indisponible" class="doux" data-i18n="catalogueIndisponible" hidden></p>
+        </div>
+
+        <section class="outils-education" aria-labelledby="outils-titre">
+          <h2 id="outils-titre" data-i18n="educationOutils"></h2>
+          <div class="liste-outils">
+            <article class="carte outil" data-espace-carte="education">
+              <h3 data-i18n="activiteDefi"></h3>
+              <p class="doux" data-i18n="activiteDefiTexte"></p>
+              <p class="meta"><span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-horloge"/></svg><span data-i18n="activiteDefiDuree"></span></span><span class="xp" id="meta-defi"></span></p>
+              <button type="button" class="bouton" data-nav="defi" id="lancer-defi"><svg class="ico" aria-hidden="true"><use href="#i-eclair"/></svg><span data-i18n="activiteDefiBouton"></span></button>
+            </article>
+            <article class="carte outil" data-espace-carte="education">
+              <h3 data-i18n="positionnementOutilTitre"></h3>
+              <p class="doux" data-i18n="positionnementOutilTexte"></p>
+              <button type="button" class="bouton" data-nav="positionnement" id="lancer-positionnement"><svg class="ico" aria-hidden="true"><use href="#i-graphique"/></svg><span data-i18n="positionnementOutilBouton"></span></button>
+            </article>
+            <article class="carte outil" data-espace-carte="labs">
+              <h3 data-i18n="educationLabsTitre"></h3>
+              <p class="doux" data-i18n="educationLabsTexte"></p>
+              <div class="outil-actions">
+                <button type="button" class="bouton lab" data-nav="labs" id="rebond-labs"><span data-i18n="labsRebond"></span><svg class="ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+              </div>
+            </article>
+            <article class="carte outil" data-espace-carte="cahiers">
+              <h3 data-i18n="navCahiers"></h3>
+              <p class="doux" data-i18n="cahiersIntro"></p>
+              <div class="outil-actions">
+                <button type="button" class="accordeon-bouton secondaire" data-accordeon-fixe aria-expanded="false" aria-controls="ecran-cahiers"><svg class="ico chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span data-i18n="cahiersOuvrir"></span></button>
+              </div>
+            </article>
+          </div>
+        </section>
+        </div>
+          <section id="ecran-cahiers" class="cahiers" aria-labelledby="cahiers-titre" hidden>
+            <h3 id="cahiers-titre" data-i18n="cahiersDisponibles"></h3>
+            <div class="grille-types-cahier">
+              <article class="carte type-cahier">
+                <h4 data-i18n="cahier_brouillon"></h4>
+                <p data-i18n="cahierBrouillonAide"></p>
+                <button type="button" class="bouton" data-cahier-type="brouillon" data-i18n="cahierCreer"></button>
+              </article>
+              <article class="carte type-cahier">
+                <h4 data-i18n="cahier_fiches"></h4>
+                <p data-i18n="cahierFichesAide"></p>
+                <button type="button" class="bouton" data-cahier-type="fiches" data-i18n="cahierCreer"></button>
+              </article>
+              <article class="carte type-cahier">
+                <h4 data-i18n="cahier_vacances"></h4>
+                <p data-i18n="cahierVacancesAide"></p>
+                <button type="button" class="bouton" data-cahier-type="vacances" data-i18n="cahierCreer"></button>
+              </article>
+              <article class="carte type-cahier">
+                <h4 data-i18n="cahier_exercices"></h4>
+                <p data-i18n="cahierExercicesAide"></p>
+                <button type="button" class="bouton" data-cahier-type="exercices" data-i18n="cahierCreer"></button>
+              </article>
+            </div>
+            <section class="cahiers-enregistres" aria-labelledby="cahiers-personnels-titre">
+              <h4 id="cahiers-personnels-titre" data-i18n="cahiersPersonnels"></h4>
+              <p class="doux petit" data-i18n="cahiersStockage"></p>
+              <div id="cahiers-famille" class="cahiers-famille" hidden>
+                <h5 data-i18n="cfTitre"></h5>
+                <div id="liste-cahiers-famille" class="grille-cahiers" aria-live="polite"></div>
+              </div>
+              <p id="cahiers-vide" class="doux" data-i18n="cahiersVides"></p>
+              <div id="liste-cahiers" class="grille-cahiers" aria-live="polite"></div>
+            </section>
+          </section>
+      </section>
+
+      <!-- Après le catalogue : les professeurs numériques et les notions liées à leurs fiches (ADR 0047). -->
+      <section id="equipe-professorale" class="ecran education equipe-education" data-ecrans="education" aria-labelledby="equipe-education-titre" data-vide hidden>
+        <div class="tete-section">
+          <h2 id="equipe-education-titre" data-i18n="equipeTitre"></h2>
+        </div>
+        <p class="doux"><span data-i18n="equipePresentation"></span> <span id="equipe-mention"></span></p>
+        <div id="equipe-groupes"></div>
+        <div id="equipe-fiche" class="carte equipe-fiche" role="region" aria-labelledby="equipe-fiche-titre" tabindex="-1" hidden></div>
+      </section>
+
+      <section id="ecran-labs" class="ecran" data-ecrans="labs" aria-labelledby="labs-titre" hidden>
+        <div id="labos-catalogue">
+          <div class="tete-section">
+            <h2 id="labs-titre" tabindex="-1" data-i18n="labsDisponibles"></h2>
+            <button type="button" class="lien-fleche" data-nav="education"><span data-i18n="labsVoirNotions"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+          </div>
+          <p id="labos-etat" class="doux" role="status" hidden></p>
+          <div id="labos-categories">
+        <article class="carte outil" id="lab-cercle" data-espace-carte="labs">
+          <h4 data-i18n="labCercleTitre"></h4>
+          <span class="etiquette-niveau" data-i18n="labCercleNiveaux"></span>
+          <p class="doux" data-i18n="labCercleDescription"></p>
+          <p class="petit doux" data-progression-labo hidden></p>
+          <div class="outil-actions">
+            <a class="bouton lab" href="#labs/cercle" data-i18n="parcoursV3Action"></a>
+            <details class="metiers-options">
+              <summary data-i18n="labAutresModes"></summary>
+            <a class="lien-mode" href="#labs/cercle?mode=learn" data-i18n="parcoursV3Manipuler"></a>
+            <a class="lien-mode" href="#labs/cercle?mode=play" data-i18n="parcoursV3Entrainement"></a>
+            </details>
+            <button type="button" class="accordeon-bouton secondaire" data-accordeon-fixe aria-expanded="false" aria-controls="minilab"><svg class="ico chevron" aria-hidden="true"><use href="#i-chevron"/></svg><span data-i18n="minilabTitre"></span></button>
+          </div>
+          <section class="minilab" id="minilab" aria-labelledby="minilab-titre" hidden>
+            <div class="minilab-tete">
+              <span class="sur-titre" id="minilab-titre" data-i18n="minilabTitre"></span>
+              <span class="doux petit" data-i18n="minilabAide"></span>
+            </div>
+            <div class="cercle-hote" data-cercle></div>
+            <div class="curseur-ligne">
+              <label for="angle-minilab"><span data-i18n="minilabAngle"></span><span class="math"><span data-sortie="deg"></span>°</span></label>
+              <input type="range" id="angle-minilab" min="0" max="360" step="1" value="40">
+              <div class="angles" role="group" data-i18n-aria="minilabRemarquables" data-angles></div>
+            </div>
+            <dl class="lectures" aria-live="polite">
+              <div class="lecture"><dt><i class="puce-couleur lab"></i>θ =</dt><dd data-sortie="theta"></dd><span class="exacte" data-sortie="rad"></span></div>
+              <div class="lecture"><dt><i class="puce-couleur sin"></i>sin(θ) =</dt><dd data-sortie="sin"></dd><span class="exacte" data-sortie="sinx"></span></div>
+              <div class="lecture"><dt><i class="puce-couleur cos"></i>cos(θ) =</dt><dd data-sortie="cos"></dd><span class="exacte" data-sortie="cosx"></span></div>
+            </dl>
+            <button type="button" class="bouton secondaire-bouton" id="minilab-page"><span data-i18n="minilabPage"></span><svg class="ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+          </section>
+        </article>
+          </div>
+        </div>
+        <section id="labo-vue" aria-labelledby="labo-titre" hidden>
+          <div class="labo-entete">
+            <div class="labo-navigation">
+              <a class="lien-bouton" href="#labs"><span aria-hidden="true">←</span> <span data-i18n="labRetourCatalogue"></span></a>
+              <span id="labo-categorie" class="etiquette-niveau"></span>
+            </div>
+            <div class="tete-section">
+              <h2 id="labo-titre" tabindex="-1"></h2>
+              <div id="labo-modes" class="outil-actions" hidden></div>
+            </div>
+            <div id="labo-notions" class="outil-actions" hidden></div>
+            <details id="labo-mission" open>
+              <summary>
+                <span data-i18n="labDefis"></span>
+                <span id="labo-avancement" class="petit doux" aria-live="polite"></span>
+              </summary>
+              <ul id="labo-jalons"></ul>
+            </details>
+          </div>
+          <p id="labo-chargement" class="petit doux" role="status" data-i18n="labChargement" hidden></p>
+          <div id="labo-simulation"></div>
+          <div id="labo-quiz" hidden></div>
+        </section>
+      </section>
+
+      <!-- Espace Métiers (ADR 0041) : des notions KermicLab aux gestes professionnels, en quatre anneaux reliés. -->
+      <section id="ecran-metiers" class="ecran" data-ecrans="metiers" aria-labelledby="metiers-titre" hidden>
+        <div class="tete-section">
+          <h2 id="metiers-titre" data-i18n="metiersTitre"></h2>
+          <button type="button" class="secondaire petit-bouton" id="ouvrir-carnet" data-i18n="carnetOuvrir"></button>
+        </div>
+        <p class="doux" data-i18n="metiersSeparation"></p>
+        <div class="recherche-education">
+          <svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg>
+          <label class="visuellement-cache" for="metiers-recherche" data-i18n="metiersRecherche"></label>
+          <input id="metiers-recherche" type="search" autocomplete="off" data-i18n-placeholder="metiersRecherche">
+        </div>
+        <details class="metiers-options">
+        <summary data-i18n="metiersFiltres"></summary>
+        <div class="puces-niveau" id="metiers-categories" role="group" data-i18n-aria="metiersCategories"></div>
+        <div class="metiers-filtres">
+          <label for="metiers-niveau" data-i18n="metiersNiveau"></label>
+          <select id="metiers-niveau"></select>
+        </div>
+        </details>
+        <p class="doux petit" id="metiers-etat" role="status" aria-live="polite"></p>
+        <div class="metiers-espace">
+          <div class="carte metiers-liste">
+            <h3 data-i18n="metiersListe"></h3>
+            <ul id="metiers-liste"></ul>
+          </div>
+          <details class="metiers-options">
+          <summary data-i18n="metiersVoirRelations"></summary>
+          <figure class="carte metiers-scene">
+            <svg id="metiers-anneaux" viewBox="0 0 1000 1000" role="img" data-i18n-aria="metiersAnneauxAria"></svg>
+            <figcaption class="metiers-legende">
+              <span><i class="metiers-puce notion" aria-hidden="true"></i><span data-i18n="metiersAnneauNotions"></span></span>
+              <span><i class="metiers-puce discipline" aria-hidden="true"></i><span data-i18n="metiersAnneauDisciplines"></span></span>
+              <span><i class="metiers-puce metier" aria-hidden="true"></i><span data-i18n="metiersAnneauMetiers"></span></span>
+              <span><i class="metiers-puce geste" aria-hidden="true"></i><span data-i18n="metiersAnneauGestes"></span></span>
+            </figcaption>
+          </figure>
+          </details>
+        </div>
+        <section class="carte metiers-detail" id="metiers-detail" aria-labelledby="metiers-detail-titre" hidden></section>
+        <p class="doux petit" id="metiers-sources" hidden></p>
+      </section>
+
+      <section id="ecran-jeux" class="ecran" data-ecrans="jeux" aria-labelledby="jeux-titre" hidden>
+        <div class="tete-section">
+          <h2 id="jeux-titre" data-i18n="jeuxDisponibles"></h2>
+          <p id="jeux-compteur" role="status"></p>
+        </div>
+        <label for="recherche-jeu" class="visuellement-cache" data-i18n="rechercherJeu"></label>
+        <input id="recherche-jeu" type="search" autocomplete="off" data-i18n-placeholder="rechercherJeu">
+        <!-- Filtre par catégorie (ADR 0039, D7), proposé dès que deux catégories sont présentes. -->
+        <div class="puces-niveau" id="filtre-categorie-jeux" role="group" data-i18n-aria="filtreCategorieJeux" hidden></div>
+        <div id="grille-jeux" class="grille-jeux"></div>
+        <p id="jeux-vide" class="doux" hidden></p>
+      </section>
+
+      <section id="ecran-progression" class="ecran" data-ecrans="progression" aria-labelledby="ensemble-titre" hidden>
+        <!-- Parent ou professeur : passer de sa progression à celle d'un compte suivi, en lecture seule (ADR 0039, lot 3). -->
+        <div class="progression-compte" id="progression-compte" hidden>
+          <label for="progression-compte-choix" data-i18n="progressionDe"></label>
+          <select id="progression-compte-choix"></select>
+        </div>
+        <section id="progression-suivie" class="progression-suivie" aria-labelledby="progression-suivie-titre" hidden>
+          <h2 id="progression-suivie-titre" class="visuellement-cache"></h2>
+          <p class="cadre-suivi" id="progression-suivie-cadre"></p>
+          <p class="doux" id="progression-suivie-vide" data-i18n="progressionSuiviSansBilan" hidden></p>
+          <dl class="compteurs" id="progression-suivie-chiffres"></dl>
+          <div class="progression-suivie-grille" id="progression-suivie-grille">
+            <section class="carte" aria-labelledby="progression-suivie-jours-titre"><h3 id="progression-suivie-jours-titre" data-i18n="progressionSuiviJours"></h3><div id="progression-suivie-jours"></div></section>
+            <section class="carte" aria-labelledby="progression-suivie-notions-titre"><h3 id="progression-suivie-notions-titre" data-i18n="progressionSuiviNotions"></h3>
+              <p id="progression-suivie-repartition"></p>
+              <h4 id="progression-suivie-a-revoir-titre" data-i18n="progressionSuiviARevoir" hidden></h4>
+              <ul id="progression-suivie-a-revoir" class="liste-a-revoir" aria-labelledby="progression-suivie-a-revoir-titre"></ul>
+            </section>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondaire" id="progression-revenir" data-i18n="progressionRevenir"></button>
+            <button type="button" class="secondaire" id="progression-ouvrir-suivi"></button>
+          </div>
+        </section>
+        <div class="carte progression-vide" id="progression-vide" hidden>
+          <p data-i18n="progressionVide"></p>
+          <div class="actions">
+            <button type="button" class="bouton" data-nav="education" data-i18n="progressionVideEducation"></button>
+            <button type="button" class="secondaire" data-nav="jeux" data-i18n="progressionVideJeux"></button>
+          </div>
+        </div>
+        <section id="vue-ensemble" aria-labelledby="ensemble-titre">
+          <h2 id="ensemble-titre" data-i18n="progressionEnsemble"></h2>
+          <dl id="compteurs" class="compteurs"></dl>
+          <p class="doux petit" data-i18n="tempsActifAide"></p>
+        </section>
+        <section id="progression-prochaine" class="carte progression-vide" aria-labelledby="progression-prochaine-titre" hidden>
+          <h2 id="progression-prochaine-titre" data-i18n="progressionProchaine"></h2>
+          <div id="progression-prochaine-action"></div>
+        </section>
+        <section id="bloc-matieres" class="carte" aria-labelledby="matieres-progression-titre" hidden>
+          <h2 id="matieres-progression-titre" data-i18n="progressionMatieres"></h2>
+          <!-- Filtre par niveau (ADR 0039, lot 3) : proposé dès que deux groupes de niveaux ont des notions explorées. -->
+          <div class="puces-niveau" id="filtre-niveau-matieres" role="group" data-i18n-aria="filtreNiveauMatieres" hidden></div>
+          <ul id="progression-matieres" class="progression-matieres"></ul>
+        </section>
+        <section class="carte semaine" aria-labelledby="semaine-titre" id="semaine" hidden>
+          <div class="tete-section">
+            <div>
+              <h2 id="semaine-titre" data-i18n="semaineTitre"></h2>
+              <p id="semaine-periode"></p>
+            </div>
+          </div>
+          <div class="graphique-tete">
+            <h3 data-i18n="progressionKpiTitre"></h3>
+            <span class="doux petit" data-i18n="progressionKpiPeriode"></span>
+          </div>
+          <dl class="stats stats-progression">
+            <div><dt data-i18n="kpiXpTotal"></dt><dd id="kpi-xp-total"></dd></div>
+            <div><dt data-i18n="kpiXp30Jours"></dt><dd id="kpi-xp-30-jours"></dd></div>
+            <div><dt data-i18n="kpiJoursActifs30Jours"></dt><dd id="kpi-jours-actifs-30-jours"></dd></div>
+            <div><dt data-i18n="kpiMeilleureJournee30Jours"></dt><dd id="kpi-meilleure-journee-30-jours"></dd></div>
+          </dl>
+          <dl class="chiffres" id="chiffres-semaine"></dl>
+          <div class="graphique-tete">
+            <h3 data-i18n="graphiqueTitre"></h3>
+            <span class="doux petit" data-i18n="graphiqueUnite"></span>
+          </div>
+          <div class="graphique" id="graphique-semaine" role="img"></div>
+          <p class="doux petit" id="semaine-vide" data-i18n="semaineVide" hidden></p>
+        </section>
+        <!-- Rétention (ADR 0050, lot E3) : radar par matière et passeport imprimable, calculés sur l'appareil. -->
+        <section id="bloc-radar" class="carte" aria-labelledby="bloc-radar-titre" hidden>
+          <h3 id="bloc-radar-titre" data-i18n="radarTitre"></h3>
+          <p class="doux petit" data-i18n="radarAide"></p>
+          <div id="radar-matieres" class="radar-matieres"></div>
+          <button type="button" class="secondaire petit-bouton" id="ouvrir-passeport" data-i18n="passeportOuvrir"></button>
+        </section>
+        <section id="bloc-positionnement" class="carte" aria-labelledby="bloc-positionnement-titre" hidden>
+          <h3 id="bloc-positionnement-titre" data-i18n="positionnementHistorique"></h3>
+          <ul id="historique-positionnement" class="historique-positionnement"></ul>
+        </section>
+        <section id="decouvertes" class="carte" aria-labelledby="decouvertes-titre" hidden>
+          <h2 id="decouvertes-titre" data-i18n="progressionDecouvertes"></h2>
+          <div id="decouvertes-liste" class="arbre"></div>
+        </section>
+        <details class="carte fichier-progression" id="fichier-progression">
+          <summary id="fichier-titre" data-i18n="fichierTitre"></summary>
+          <p class="doux petit" data-i18n="fichierAide"></p>
+          <div class="fichier-actions">
+            <button type="button" class="bouton secondaire-bouton" id="exporter-progression" data-i18n="fichierExporter"></button>
+            <label class="bouton secondaire-bouton" for="importer-progression"><span data-i18n="fichierImporter"></span></label>
+            <input type="file" id="importer-progression" class="visuellement-cache" accept=".json,application/json">
+          </div>
+          <p id="fichier-etat" class="petit" role="status"></p>
+          <button type="button" class="bouton" id="confirmer-import" data-i18n="fichierRemplacer" hidden></button>
+        </details>
+      </section>
+
+      <footer class="pied">
+        <a href="#labs/cercle" data-i18n="application"></a>
+        <a href="confidentialite.html" data-i18n="confidentialite"></a>
+        <a href="mentions-legales.html" data-i18n="mentionsLegales"></a>
+        <a href="feuille-de-route.html" data-i18n="navFeuilleDeRoute"></a>
+        <a href="equipe.html" data-i18n="navEquipe"></a>
+        <button type="button" class="lien" data-nav="apropos" data-i18n="navAPropos"></button>
+        <button type="button" id="ouvrir-signalement" class="lien" data-i18n="signaler"></button>
+        <button type="button" class="lien" data-audience-gerer data-i18n="audienceGerer" hidden></button>
+        <span class="pied-version" id="version-site">v0.2.0</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<button type="button" class="ouvrir-chat" id="ouvrir-chat" aria-controls="panneau-chat" aria-expanded="false" aria-haspopup="dialog" data-i18n-aria="chatOuvrir">
+  <svg class="avatar-robot" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 13V7m-4 0h8M12 30H7v12h5m40-12h5v12h-5"/>
+    <rect x="12" y="17" width="40" height="36" rx="13" fill="currentColor" fill-opacity=".12"/>
+    <circle cx="24" cy="32" r="3" fill="currentColor" stroke="none"/>
+    <circle cx="40" cy="32" r="3" fill="currentColor" stroke="none"/>
+    <path d="M24 42q8 8 16 0"/>
+  </svg>
+  <span data-i18n="chatTitre"></span>
+</button>
+
+<section class="carte chat" id="panneau-chat" role="dialog" aria-modal="false" aria-labelledby="chat-titre" hidden>
+  <div class="chat-entete">
+    <span class="chat-icone" aria-hidden="true"><svg class="ico"><use href="#i-bulle"/></svg></span>
+    <div class="chat-titres">
+      <h2 id="chat-titre" data-i18n="chatTitre"></h2>
+      <p class="doux petit" data-i18n="sousTitre"></p>
+    </div>
+    <button type="button" class="bouton-icone nouvelle-conversation" id="nouvelle-conversation" data-i18n-aria="chatNouvelle" data-i18n-title="chatNouvelle">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h8M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <span class="nouvelle-conversation-texte" data-i18n="chatNouvelleCourt"></span>
+    </button>
+    <button type="button" class="bouton-icone" id="ouvrir-conversations" data-i18n-aria="conversationsToutes" data-i18n-title="conversationsToutes">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v8H8l-3 3v-3H3zM9 16v1h7l3 3v-3h2V9h-3"/></svg>
+    </button>
+    <button type="button" class="bouton-icone" id="plein-ecran-chat" aria-pressed="false" data-i18n-aria="chatPleinEcran" data-i18n-title="chatPleinEcran">
+      <svg class="ico ico-agrandir" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="ico ico-reduire" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <button type="button" class="bouton-icone fermer-croix" id="fermer-chat" data-i18n-aria="chatFermer"></button>
+  </div>
+  <!-- La saisie reste au-dessus des réponses : le fil défile dessous (sprint « Lia, cap et positionnement », lot A). -->
+  <div class="zone-saisie">
+    <form id="formulaire" autocomplete="off">
+      <label for="question" class="visuellement-cache" data-i18n="placeholder"></label>
+      <textarea id="question" rows="1" required data-i18n-placeholder="placeholder"></textarea>
+      <button type="submit" data-i18n="envoyer"></button>
+    </form>
+  </div>
+  <ol id="fil" aria-live="polite"></ol>
+</section>
+
+<nav class="nav-mobile" data-nav-groupe="mobile" data-i18n-aria="navigationMobile">
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="accueil" data-nav="accueil" aria-current="page"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-maison"/></svg></span><span data-i18n="navAccueil"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="tableau-de-bord" data-nav="tableau-de-bord"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-tableau"/></svg></span><span data-i18n="navTableauDeBordCourt"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="education" data-nav="education"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-livre"/></svg></span><span data-i18n="navEducation"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="labs" data-nav="labs"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-fiole"/></svg></span><span data-i18n="navLabs"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="metiers" data-nav="metiers"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-metiers"/></svg></span><span data-i18n="navMetiers"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="jeux" data-nav="jeux"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-jeu"/></svg></span><span data-i18n="navJeux"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="progression" data-nav="progression"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-graphique"/></svg></span><span data-i18n="navProgressionCourt"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="profil" data-nav="profil"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-utilisateur"/></svg></span><span data-i18n="navProfil"></span></button>
+  <!-- Entrées liées au compte ou au rôle (Ma famille, Contributions, Suivi) : dans la barre s'il y en a une seule, sinon
+       regroupées sous « Plus » pour garder 7 entrées tactiles de 44 px à 320 px de large (web/app.js, agencerNavMobile). -->
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="discussions" data-nav="conversations" id="nav-mobile-discussions"><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-bulle"/></svg></span><span data-i18n="navDiscussionsCourt"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="famille" data-nav="compte" id="nav-mobile-famille" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-famille"/></svg></span><span data-i18n="navFamilleCourt"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="contributions" data-nav="contributions" id="nav-mobile-contributions" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg></span><span data-i18n="navContributionsCourt"></span></button>
+  <button type="button" class="nav-mobile-bouton" data-nav-groupe="mobile" data-nav-id="suivi" data-nav="suivi" id="nav-mobile-suivi" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-equipe"/></svg></span><span data-i18n="navSuiviCourt"></span></button>
+  <button type="button" class="nav-mobile-bouton" id="nav-mobile-plus" aria-expanded="false" aria-controls="nav-mobile-autres" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></span><span data-i18n="navPlus"></span></button>
+  <button type="button" class="nav-mobile-bouton nav-espaces" id="nav-mobile-espaces" aria-expanded="false" aria-controls="menu-espaces" aria-haspopup="true" hidden><span class="nav-mobile-ico"><svg class="ico" aria-hidden="true"><use href="#i-tableau"/></svg></span><span data-i18n="navEspacesCourt"></span></button>
+</nav>
+<!-- Menu « Mes espaces » : un seul panneau, ouvert par le bouton de la barre latérale ou celui de la barre du bas. -->
+<div id="menu-espaces" class="menu-espaces" role="region" data-i18n-aria="navEspaces" hidden>
+  <div id="menu-espaces-sections" class="menu-espaces-sections"></div>
+</div>
+<div id="nav-mobile-autres" class="nav-mobile-autres" data-i18n-aria="navPlusTitre" role="group" hidden></div>
+<!-- Entrées retirées de la navigation par la configuration : conservées (le code les met à jour), jamais affichées. -->
+<div id="nav-reserve" hidden></div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Premier lancement : choix du pseudo et de la mémorisation (ADR 0012) -->
+<dialog id="carnet-orientation" class="dialogue passeport imprimable" aria-labelledby="carnet-titre">
+  <div class="dialogue-entete">
+    <h2 id="carnet-titre" data-i18n="carnetTitre"></h2>
+    <button type="button" class="bouton-icone fermer-croix" id="fermer-carnet" data-i18n-aria="fermer"></button>
+  </div>
+  <div id="carnet-corps"></div>
+  <!-- Carnet modifiable (ADR 0050 §9) : lecture (imprimable) ou modification ; entretien guidé avec Clara. -->
+  <div class="actions-ligne" id="carnet-actions-lecture">
+    <button type="button" class="bouton" id="modifier-carnet" data-i18n="carnetModifier"></button>
+    <button type="button" class="secondaire" id="entretien-clara" data-i18n="carnetParlerClara"></button>
+    <button type="button" class="secondaire" id="imprimer-carnet" data-i18n="passeportImprimer"></button>
+  </div>
+  <div class="actions-ligne" id="carnet-actions-edition" hidden>
+    <button type="button" class="bouton" id="enregistrer-carnet" data-i18n="carnetEnregistrer"></button>
+    <button type="button" class="secondaire" id="annuler-carnet" data-i18n="carnetAnnuler"></button>
+  </div>
+</dialog>
+
+<dialog id="passeport" class="dialogue passeport imprimable" aria-labelledby="passeport-titre">
+  <div class="dialogue-entete">
+    <h2 id="passeport-titre" data-i18n="passeportTitre"></h2>
+    <button type="button" class="bouton-icone fermer-croix" id="fermer-passeport" data-i18n-aria="fermer"></button>
+  </div>
+  <div id="passeport-corps"></div>
+  <div class="actions-ligne">
+    <button type="button" class="bouton" id="imprimer-passeport" data-i18n="passeportImprimer"></button>
+  </div>
+</dialog>
+
+<dialog id="dialogue-pseudo" aria-labelledby="pseudo-titre" aria-describedby="pseudo-aide">
+  <form id="formulaire-pseudo" class="formulaire-profil" novalidate>
+    <span class="marque-logo grand" aria-hidden="true">
+      <svg viewBox="0 0 26 26" fill="none" stroke-linecap="round"><circle cx="13" cy="13" r="9" stroke="#fff" stroke-opacity=".55" stroke-width="1.8"/><path d="M13 13 19.4 6.6" stroke="#fff" stroke-width="2"/><circle cx="19.4" cy="6.6" r="2.6" fill="#fff"/></svg>
+    </span>
+    <h2 id="pseudo-titre" data-i18n="pseudoTitre"></h2>
+    <p id="pseudo-aide" class="doux" data-i18n="pseudoAide"></p>
+    <p id="pseudo-reprise" class="note-reprise" data-i18n="pseudoReprise" hidden></p>
+    <label for="pseudo" class="etiquette-champ" data-i18n="pseudoLabel"></label>
+    <input id="pseudo" name="pseudo" type="text" maxlength="20" autocomplete="off" spellcheck="false" required aria-describedby="pseudo-conseil pseudo-erreur">
+    <p id="pseudo-conseil" class="doux petit" data-i18n="pseudoConseil"></p>
+    <p id="pseudo-erreur" class="erreur-champ" aria-live="assertive"></p>
+    <label class="case-memoire">
+      <input type="checkbox" id="pseudo-memoriser">
+      <span><strong data-i18n="memoriserLabel"></strong><span class="doux petit" data-i18n="memoriserAide"></span></span>
+    </label>
+    <button type="submit" class="bouton grand-bouton"><span data-i18n="pseudoValider"></span><svg class="ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+  </form>
+</dialog>
+
+<!-- Configuration : la route #profil reste compatible. -->
+<!-- Écran Profil : tout ce qui concerne l'élève se modifie ici, sans fenêtre séparée. Ce qui parle du site est dans « À propos ». -->
+<section id="profil" class="carte ecran-personnel" data-ecrans="profil" aria-labelledby="identite-titre" hidden>
+  <section class="profil-identite" aria-labelledby="identite-titre">
+    <h2 id="identite-titre" data-i18n="profilIdentite"></h2>
+    <div class="identite-ligne">
+      <span class="avatar-profil grand" data-profil="initiale" aria-hidden="true"></span>
+      <span class="identite-textes"><strong data-profil="pseudo"></strong><span class="doux" data-profil="niveau"></span></span>
+    </div>
+    <form id="formulaire-profil" class="formulaire-profil" novalidate>
+      <label for="profil-pseudo" class="etiquette-champ" data-i18n="pseudoLabel"></label>
+      <div class="champ-ligne">
+        <input id="profil-pseudo" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="profil-erreur">
+        <button type="submit" class="bouton" data-i18n="enregistrer"></button>
+      </div>
+      <p id="profil-erreur" class="erreur-champ" aria-live="assertive"></p>
+    </form>
+    <label class="case-memoire">
+      <input type="checkbox" id="profil-memoriser">
+      <span><strong data-i18n="memoriserLabel"></strong><span class="doux petit" data-i18n="memoriserAide"></span></span>
+    </label>
+    <p class="doux petit" id="profil-etat-memoire"></p>
+    <section class="type-profil" id="type-profil" aria-labelledby="type-profil-titre" hidden>
+      <h3 id="type-profil-titre" data-i18n="typeProfilTitre"></h3>
+      <p><strong id="type-profil-nom"></strong></p>
+      <p class="doux petit" id="type-profil-aide"></p>
+      <button type="button" class="secondaire" id="ouvrir-famille" data-i18n="familleOuvrir"></button>
+    </section>
+  </section>
+  <section class="profil-bloc" aria-labelledby="profil-compte-titre">
+    <h2 id="profil-compte-titre" data-i18n="profilCompte"></h2>
+    <div class="actions">
+      <button id="entree-famille" type="button" class="secondaire" data-nav="famille" data-i18n="familleEntree" hidden></button>
+      <button id="entree-contributions" type="button" class="secondaire" data-nav="contributions" data-i18n="contribEntree" hidden></button>
+      <!-- Back-office (ADR 0026) : lien affiché seulement si le rôle du compte connecté a une permission d'administration
+           (réponse du Worker). Le lien n'ouvre aucun droit : le back-office demande toujours sa clé. -->
+      <a id="entree-backoffice" class="bouton-lien" href="admin/" data-i18n="profilBackOffice" hidden></a>
+    </div>
+    <!-- TEMPORAIRE (issue #160) : rôles contributeur / prof simulés dans le navigateur pour tester les écrans, en attendant
+         la gestion des comptes. Affiché seulement si config.testRolesTemporaire ; aucun rôle n'est attribué côté serveur. -->
+    <div id="test-roles" class="test-roles" hidden>
+      <label for="test-roles-choix" class="etiquette-champ" data-i18n="testRolesLabel"></label>
+      <select id="test-roles-choix" aria-describedby="test-roles-aide">
+        <option value="" data-i18n="testRolesAucun"></option>
+        <option value="contributeur" data-i18n="contribRole_contributeur"></option>
+        <option value="prof" data-i18n="contribRole_prof"></option>
+      </select>
+      <p id="test-roles-aide" class="doux petit" data-i18n="testRolesAide"></p>
+    </div>
+  </section>
+  <!-- Profil du professeur (ADR 0030) : nom affiché aux élèves, matières et niveaux enseignés. Rôle Professeur seulement. -->
+  <section class="profil-bloc" id="profil-prof" aria-labelledby="profil-prof-titre" hidden>
+    <h2 id="profil-prof-titre" data-i18n="profProfilTitre"></h2>
+    <p class="doux petit" data-i18n="profProfilAide"></p>
+    <form id="formulaire-profil-prof" class="formulaire-profil formulaire-prof" novalidate>
+      <label for="prof-nom" class="etiquette-champ" data-i18n="profNomLabel"></label>
+      <input id="prof-nom" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="prof-nom-aide">
+      <p id="prof-nom-aide" class="doux petit" data-i18n="profNomAide"></p>
+      <fieldset class="prof-cases" id="prof-matieres">
+        <legend class="etiquette-champ" data-i18n="profMatieresLabel"></legend>
+      </fieldset>
+      <fieldset class="prof-cases" id="prof-niveaux">
+        <legend class="etiquette-champ" data-i18n="profNiveauxLabel"></legend>
+      </fieldset>
+      <p id="prof-profil-erreur" class="erreur-champ" role="status" aria-live="polite"></p>
+      <button type="submit" class="bouton" data-i18n="enregistrer"></button>
+    </form>
+  </section>
+  <section class="profil-bloc" aria-labelledby="configuration-titre">
+    <h2 id="configuration-titre" data-i18n="configurationTitre"></h2>
+    <div class="llm-controle">
+      <label class="llm-interrupteur" for="llm-actif">
+        <span data-i18n="llmToggleLabel"></span>
+        <input id="llm-actif" type="checkbox" role="switch" aria-describedby="llm-etat" disabled>
+        <span class="llm-piste" aria-hidden="true"></span>
+      </label>
+      <span id="llm-etat" class="doux petit" aria-live="polite" data-i18n="llmStatutChargement"></span>
+    </div>
+    <!-- Accessibilité (ADR 0050, branche A) : réglages de cet appareil, rien n'est envoyé. -->
+    <label class="case-memoire lia-reglage">
+      <input type="checkbox" id="lecture-facilitee">
+      <span><strong data-i18n="lectureFaciliteeLabel"></strong><span class="doux petit" data-i18n="lectureFaciliteeAide"></span></span>
+    </label>
+    <label class="case-memoire lia-reglage">
+      <input type="checkbox" id="lecteur-vocal">
+      <span><strong data-i18n="lecteurVocalLabel"></strong><span class="doux petit" data-i18n="lecteurVocalAide"></span></span>
+    </label>
+    <label class="case-memoire lia-reglage">
+      <input type="checkbox" id="lia-adulte">
+      <span><strong data-i18n="liaAdulteLabel"></strong><span class="doux petit" data-i18n="liaAdulteAide"></span></span>
+    </label>
+    <div class="defi-reglage">
+      <h3 data-i18n="defiIaTitre"></h3>
+      <label for="defi-ia-par-jour" class="etiquette-champ" data-i18n="defiIaReglage"></label>
+      <select id="defi-ia-par-jour" aria-describedby="defi-ia-etat" disabled></select>
+      <span id="defi-ia-etat" class="doux petit" aria-live="polite"></span>
+    </div>
+  </section>
+  <section class="profil-bloc" aria-labelledby="profil-donnees-titre">
+    <h2 id="profil-donnees-titre" data-i18n="profilDonnees"></h2>
+    <p><button type="button" class="secondaire" data-audience-gerer data-i18n="audienceGerer" hidden></button></p>
+    <div class="zone-effacement">
+      <button type="button" class="danger" id="effacer-donnees" data-i18n="effacerDonnees"></button>
+      <p class="doux petit" id="effacer-aide" data-i18n="effacerAide"></p>
+    </div>
+  </section>
+  <p class="profil-apropos"><button type="button" class="lien-fleche" data-nav="apropos"><span data-i18n="aproposTitre"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button></p>
+</section>
+
+<!-- À propos : ce qui concerne le site et non l'élève. Sous-écran de Profil, ouvert depuis la barre latérale et le pied de page. -->
+<section id="apropos" class="carte ecran-personnel" data-ecrans="apropos" aria-labelledby="apropos-titre" hidden>
+  <div class="dialogue-entete">
+    <h2 id="apropos-titre" data-i18n="aproposTitre"></h2>
+    <button type="button" class="secondaire" data-nav="profil" data-i18n="retourProfil"></button>
+  </div>
+  <ul class="liens-profil">
+    <li><a class="lien-profil" href="feuille-de-route.html"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg><span data-i18n="navFeuilleDeRoute"></span></a></li>
+    <li><a class="lien-profil" href="equipe.html"><svg class="ico" aria-hidden="true"><use href="#i-equipe"/></svg><span data-i18n="navEquipe"></span></a></li>
+    <li><a class="lien-profil" href="blog/"><svg class="ico" aria-hidden="true"><use href="#i-livre"/></svg><span data-i18n="navBlog"></span></a></li>
+    <li><a class="lien-profil" href="https://www.onparticipe.fr/c/yDvp6lpc" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-coeur"/></svg><span data-i18n="navParticiper"></span></a></li>
+    <li><a class="lien-profil" href="confidentialite.html"><svg class="ico" aria-hidden="true"><use href="#i-aide"/></svg><span data-i18n="confidentialite"></span></a></li>
+    <li><a class="lien-profil" href="mentions-legales.html"><svg class="ico" aria-hidden="true"><use href="#i-aide"/></svg><span data-i18n="mentionsLegales"></span></a></li>
+    <li><button type="button" class="lien-profil" data-nav="aide"><svg class="ico" aria-hidden="true"><use href="#i-aide"/></svg><span data-i18n="signaler"></span></button></li>
+  </ul>
+  <!-- Paramètres du site (ADR 0019) : vue en lecture seule de la configuration centralisée du Worker. -->
+  <!-- Repliés par défaut : ces réglages techniques se gèrent dans le back-office (ADR 0026), pas dans le profil. -->
+  <details class="config-serveur" id="config-serveur">
+    <summary id="config-serveur-titre" data-i18n="configServeurTitre"></summary>
+    <p class="doux petit" data-i18n="configServeurAide"></p>
+    <div id="config-modules" class="config-modules"></div>
+    <p id="config-serveur-etat" class="doux petit" aria-live="polite" data-i18n="llmStatutChargement"></p>
+  </details>
+</section>
+
+<!-- Mon compte (ADR 0024) : facultatif, créé sur l'appareil (identifiant + mot de passe, sans email ; réinitialisation
+     par le support seulement, sur l'identifiant unique du compte). Synchronisation sur demande : données pseudonymisées et
+     chiffrées avec une clé de synchronisation créée sur l'appareil, jamais envoyée en clair. -->
+<section id="compte" class="carte ecran-personnel" data-ecrans="compte" aria-labelledby="salut" hidden>
+  <p id="compte-memoire" class="note-locale" data-i18n="compteMemoireSession" hidden></p>
+  <!-- Lien d'invitation d'un professeur ouvert sans compte lié (ADR 0030) : l'adhésion reprend après la connexion. -->
+  <p id="prof-compte-attente" class="note-locale" data-i18n="mesProfsAttente" hidden></p>
+
+  <div id="compte-options-connexion">
+    <p data-i18n="connexionInvitation"></p>
+    <nav class="actions" data-i18n-aria="connexionAutres">
+      <button type="button" class="secondaire" data-nav="connexion-en-cours" data-i18n="connexionMicrosoft"></button>
+      <button type="button" class="secondaire" data-nav="connexion-en-cours" data-i18n="connexionGoogle"></button>
+      <button type="button" class="secondaire" data-nav="connexion-en-cours" data-i18n="connexionApple"></button>
+    </nav>
+  </div>
+  <div id="compte-creation" hidden>
+    <p data-i18n="compteExplication"></p>
+    <ul class="famille-points">
+      <li data-i18n="comptePoint1"></li>
+      <li data-i18n="comptePoint2"></li>
+      <li data-i18n="comptePoint3"></li>
+    </ul>
+    <form id="formulaire-compte-creer" class="formulaire-profil" novalidate>
+      <label for="compte-identifiant" class="etiquette-champ" data-i18n="compteIdentifiantLabel"></label>
+      <input id="compte-identifiant" type="text" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="compte-identifiant-aide compte-identifiant-erreur">
+      <p id="compte-identifiant-aide" class="doux petit" data-i18n="compteIdentifiantAide"></p>
+      <p id="compte-identifiant-erreur" class="erreur-champ" aria-live="assertive"></p>
+      <label for="compte-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+      <input id="compte-mdp" type="password" maxlength="128" autocomplete="new-password" aria-describedby="compte-mdp-regles compte-mdp-erreur">
+      <ul id="compte-mdp-regles" class="regles-mdp doux petit">
+        <li data-regle="longueur" data-i18n="compteRegleLongueur"></li>
+        <li data-regle="minuscule" data-i18n="compteRegleMinuscule"></li>
+        <li data-regle="majuscule" data-i18n="compteRegleMajuscule"></li>
+        <li data-regle="chiffre" data-i18n="compteRegleChiffre"></li>
+        <li data-regle="special" data-i18n="compteRegleSpecial"></li>
+      </ul>
+      <p id="compte-mdp-erreur" class="erreur-champ" aria-live="assertive"></p>
+      <label for="compte-mdp2" class="etiquette-champ" data-i18n="compteMdpConfirmation"></label>
+      <input id="compte-mdp2" type="password" maxlength="128" autocomplete="new-password" aria-describedby="compte-mdp2-erreur">
+      <p id="compte-mdp2-erreur" class="erreur-champ" aria-live="assertive"></p>
+      <p class="note-locale" data-i18n="compteAvertissementOubli"></p>
+      <label id="liaison-creer"><input type="checkbox" id="liaison-creer-d1"> <span data-i18n="connexionLier"></span></label>
+      <p id="liaison-creer-etat" class="erreur-champ" role="status"></p>
+      <button type="submit" class="bouton" data-i18n="compteCreer"></button>
+    </form>
+    <p class="doux petit" data-i18n="compteAutreAppareil"></p>
+  </div>
+
+  <div id="compte-connexion" hidden>
+    <p id="compte-connexion-texte"></p>
+    <form id="formulaire-compte-connexion" class="formulaire-profil" novalidate>
+      <label for="compte-connexion-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+      <input id="compte-connexion-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="compte-connexion-erreur">
+      <p id="compte-connexion-erreur" class="erreur-champ" aria-live="assertive"></p>
+      <label id="liaison-ouvrir"><input type="checkbox" id="liaison-ouvrir-d1"> <span data-i18n="connexionLier"></span></label>
+      <p id="liaison-ouvrir-etat" class="erreur-champ" role="status"></p>
+      <button type="submit" class="bouton" data-i18n="compteSeConnecter"></button>
+    </form>
+  </div>
+
+  <!-- Mot de passe provisoire donné par le support (ADR 0024 §3 bis) : à remplacer avant tout autre usage du compte. -->
+  <div id="compte-provisoire" hidden>
+    <p class="note-locale" data-i18n="compteProvisoireTexte"></p>
+    <form id="formulaire-compte-provisoire" class="formulaire-profil" novalidate>
+      <label for="provisoire-mdp" class="etiquette-champ" data-i18n="compteMdpNouveau"></label>
+      <input id="provisoire-mdp" type="password" maxlength="128" autocomplete="new-password" aria-describedby="provisoire-mdp-erreur">
+      <p id="provisoire-mdp-erreur" class="erreur-champ" aria-live="assertive"></p>
+      <label for="provisoire-mdp2" class="etiquette-champ" data-i18n="compteMdpConfirmation"></label>
+      <input id="provisoire-mdp2" type="password" maxlength="128" autocomplete="new-password" aria-describedby="provisoire-mdp2-erreur">
+      <p id="provisoire-mdp2-erreur" class="erreur-champ" aria-live="assertive"></p>
+      <button type="submit" class="bouton" data-i18n="compteMdpChanger"></button>
+    </form>
+  </div>
+
+  <div id="compte-ouvert" hidden>
+    <p id="compte-ouvert-texte"></p>
+    <section class="compte-bloc" aria-labelledby="synchro-titre">
+      <h3 id="synchro-titre" data-i18n="synchroTitre"></h3>
+      <p id="synchro-statut" class="doux"></p>
+      <div id="synchro-activation" hidden>
+        <ul class="famille-points">
+          <li data-i18n="synchroPoint1"></li>
+          <li data-i18n="synchroPoint2"></li>
+          <li data-i18n="synchroPoint3"></li>
+        </ul>
+        <!-- Clé de synchronisation (ADR 0024 §2 bis) : secret aléatoire de 256 bits créé ici, rien à mémoriser. -->
+        <form id="formulaire-synchro-activer" class="formulaire-profil" novalidate>
+          <label for="synchro-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+          <input id="synchro-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="synchro-mdp-erreur">
+          <p id="synchro-mdp-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <label class="case-memoire">
+            <input type="checkbox" id="synchro-compris" aria-describedby="synchro-compris-erreur">
+            <span><strong data-i18n="synchroComprisTitre"></strong><span class="doux petit" data-i18n="synchroComprisTexte"></span></span>
+          </label>
+          <p id="synchro-compris-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <button type="submit" class="bouton" data-i18n="synchroActiver"></button>
+        </form>
+        <details id="synchro-retrouver" class="famille-ajout">
+          <summary data-i18n="synchroRetrouverTitre"></summary>
+          <p class="doux petit" data-i18n="synchroRetrouverAide"></p>
+          <form id="formulaire-synchro-retrouver" class="formulaire-profil" novalidate>
+            <label for="synchro-rt-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+            <input id="synchro-rt-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="synchro-rt-erreur">
+            <label for="synchro-rt-secret" class="etiquette-champ" data-i18n="synchroSecretLabel"></label>
+            <input id="synchro-rt-secret" type="password" maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="synchro-rt-aide synchro-rt-erreur">
+            <p id="synchro-rt-aide" class="doux petit" data-i18n="synchroSecretAide"></p>
+            <p id="synchro-rt-erreur" class="erreur-champ" aria-live="assertive"></p>
+            <button type="submit" class="bouton" data-i18n="synchroRetrouver"></button>
+          </form>
+        </details>
+      </div>
+      <div id="synchro-deverrouillage" hidden>
+        <p id="synchro-dv-aide" class="doux petit"></p>
+        <form id="formulaire-synchro-deverrouiller" class="formulaire-profil" novalidate>
+          <label for="synchro-dv-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+          <input id="synchro-dv-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="synchro-dv-erreur">
+          <div id="synchro-dv-secret">
+            <label for="synchro-dv-phrase" class="etiquette-champ" id="synchro-dv-phrase-label"></label>
+            <input id="synchro-dv-phrase" type="password" maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="synchro-dv-erreur">
+          </div>
+          <p id="synchro-dv-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <button type="submit" class="bouton" data-i18n="synchroDeverrouiller"></button>
+        </form>
+      </div>
+      <div id="synchro-actions" hidden>
+        <div class="actions">
+          <button type="button" class="bouton" id="synchro-envoyer" data-i18n="synchroEnvoyer"></button>
+          <button type="button" class="secondaire" id="synchro-recuperer" data-i18n="synchroRecuperer"></button>
+        </div>
+        <div class="actions" id="synchro-actions-cle">
+          <button type="button" class="secondaire" id="synchro-appairer" data-i18n="synchroAppairer"></button>
+          <button type="button" class="secondaire" id="synchro-kit" data-i18n="synchroKit"></button>
+        </div>
+        <!-- Code d'appairage : la clé part chiffrée de bout en bout vers l'autre appareil, le serveur ne voit pas le code. -->
+        <div id="synchro-appairage-zone" hidden>
+          <p class="code-invitation" id="synchro-code" aria-live="polite"></p>
+          <p class="doux petit" id="synchro-code-aide"></p>
+        </div>
+        <div id="synchro-kit-zone" hidden>
+          <p class="note-locale" data-i18n="synchroKitAide"></p>
+          <p class="code-invitation code-cle" id="synchro-cle-recuperation"></p>
+          <div class="actions">
+            <button type="button" class="secondaire petit-bouton" id="synchro-kit-copier" data-i18n="synchroKitCopier"></button>
+            <button type="button" class="secondaire petit-bouton" id="synchro-kit-telecharger" data-i18n="synchroKitTelecharger"></button>
+          </div>
+        </div>
+        <!-- Ancienne méthode (phrase secrète, protocole v1) : passage à la clé, données reprises puis l'ancienne copie effacée. -->
+        <details id="synchro-migration" class="famille-ajout" hidden>
+          <summary data-i18n="synchroMigrerTitre"></summary>
+          <form id="formulaire-synchro-migrer" class="formulaire-profil" novalidate>
+            <p class="doux petit" data-i18n="synchroMigrerAide"></p>
+            <label for="synchro-mg-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+            <input id="synchro-mg-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="synchro-mg-mdp-erreur">
+            <p id="synchro-mg-mdp-erreur" class="erreur-champ" aria-live="assertive"></p>
+            <button type="submit" class="bouton" data-i18n="synchroMigrer"></button>
+          </form>
+        </details>
+      </div>
+      <p id="synchro-message" class="doux" role="status" aria-live="polite"></p>
+    </section>
+    <!-- Famille (ADR 0029) : un compte solo invite son parent ; un parent ouvre l'Espace famille. -->
+    <section class="compte-bloc" id="famille-compte" aria-labelledby="famille-compte-titre">
+      <h3 id="famille-compte-titre" data-i18n="fcTitre"></h3>
+      <p id="famille-compte-statut" class="doux"></p>
+      <div id="famille-compte-solo" hidden>
+        <p class="doux petit" data-i18n="fcInviterAide"></p>
+        <button type="button" class="secondaire" id="famille-inviter" data-i18n="fcInviter"></button>
+        <div id="famille-code-zone" hidden>
+          <p class="code-invitation" id="famille-code" aria-live="polite"></p>
+          <p class="doux petit" id="famille-code-aide"></p>
+          <button type="button" class="secondaire petit-bouton" id="famille-annuler-invitation" data-i18n="fcAnnulerInvitation"></button>
+        </div>
+      </div>
+      <button type="button" class="bouton" id="famille-ouvrir-espace" data-nav="espace-famille" data-i18n="fcOuvrirEspace" hidden></button>
+      <p id="famille-compte-message" class="doux" role="status" aria-live="polite"></p>
+    </section>
+    <!-- Mes professeurs (ADR 0030) : rejoindre une classe ou des cours particuliers par un lien ou un code, quitter. -->
+    <section class="compte-bloc" id="prof-compte" aria-labelledby="prof-compte-titre">
+      <h3 id="prof-compte-titre" data-i18n="mesProfsTitre"></h3>
+      <ul id="mes-profs" class="prof-invitations"></ul>
+      <p id="mes-profs-vide" class="doux petit" data-i18n="mesProfsVide"></p>
+      <form id="formulaire-code-prof" class="formulaire-profil" novalidate>
+        <label for="code-prof" class="etiquette-champ" data-i18n="mesProfsCodeLabel"></label>
+        <div class="champ-ligne">
+          <input id="code-prof" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-prof-erreur">
+          <button type="submit" class="secondaire" data-i18n="mesProfsRejoindre"></button>
+        </div>
+        <p id="code-prof-erreur" class="erreur-champ" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <!-- Mon abonnement (ADR 0034) : niveau de souscription du compte en ligne, rôles cumulés, changement à la demande.
+         Phase de développement : le paiement est considéré comme acquis. Rien n'est demandé avant l'ouverture du bloc. -->
+    <section class="compte-bloc" id="compte-souscription" aria-labelledby="souscription-titre" hidden>
+      <h3 id="souscription-titre" data-i18n="abonnementTitre"></h3>
+      <p id="souscription-actuelle" class="doux"></p>
+      <p id="souscription-roles" class="doux petit"></p>
+      <p id="souscription-dev" class="note-locale" data-i18n="abonnementDev" hidden></p>
+      <details id="souscription-changer" class="famille-ajout">
+        <summary data-i18n="abonnementChanger"></summary>
+        <ul id="souscription-offres" class="offres-souscription"></ul>
+      </details>
+      <p id="souscription-message" class="doux" role="status" aria-live="polite"></p>
+    </section>
+    <details class="compte-bloc" id="compte-recherche-web" hidden>
+      <summary data-i18n="rechercheWebTitre"></summary>
+      <p class="doux petit" data-i18n="rechercheWebAide"></p>
+      <div id="recherche-web-reglages"></div>
+      <p id="recherche-web-message" role="status"></p>
+    </details>
+    <!-- Ce que Kermiclab sait de moi (ADR 0024 §3 ter) : droit d'accès en libre-service et identifiant unique du compte,
+         à donner au support pour toute demande. Rien n'est demandé au serveur tant que le bouton n'est pas utilisé. -->
+    <section class="compte-bloc" id="compte-moi" aria-labelledby="moi-titre">
+      <h3 id="moi-titre" data-i18n="moiTitre"></h3>
+      <p class="doux petit" data-i18n="moiAide"></p>
+      <button type="button" class="secondaire" id="moi-afficher" data-i18n="moiAfficher"></button>
+      <div id="moi-zone" hidden>
+        <dl class="moi-liste">
+          <dt data-i18n="moiId"></dt>
+          <dd><code id="moi-id"></code> <button type="button" class="secondaire petit-bouton" id="moi-copier" data-i18n="moiCopier" hidden></button></dd>
+          <dt data-i18n="moiIdentifiant"></dt>
+          <dd id="moi-identifiant"></dd>
+          <dt data-i18n="moiCree"></dt>
+          <dd id="moi-cree"></dd>
+          <dt data-i18n="moiRole"></dt>
+          <dd id="moi-role"></dd>
+          <dt data-i18n="moiSessions"></dt>
+          <dd id="moi-sessions"></dd>
+          <dt data-i18n="moiSynchro"></dt>
+          <dd id="moi-synchro"></dd>
+        </dl>
+        <details id="moi-details" class="famille-ajout" hidden>
+          <summary data-i18n="moiToutVoir"></summary>
+          <pre id="moi-json" class="moi-json"></pre>
+          <button type="button" class="secondaire petit-bouton" id="moi-telecharger" data-i18n="moiTelecharger"></button>
+        </details>
+      </div>
+      <p id="moi-message" class="doux" role="status" aria-live="polite"></p>
+    </section>
+    <div class="zone-effacement">
+      <button type="button" class="secondaire" id="compte-deconnexion" data-i18n="compteDeconnexion"></button>
+      <details id="compte-changer-mdp" class="famille-ajout">
+        <summary data-i18n="compteMdpChangerTitre"></summary>
+        <form id="formulaire-compte-mdp" class="formulaire-profil" novalidate>
+          <label for="compte-mdp-actuel" class="etiquette-champ" data-i18n="compteMdpActuel"></label>
+          <input id="compte-mdp-actuel" type="password" maxlength="128" autocomplete="current-password" aria-describedby="compte-mdp-actuel-erreur">
+          <p id="compte-mdp-actuel-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <label for="compte-mdp-nouveau" class="etiquette-champ" data-i18n="compteMdpNouveau"></label>
+          <input id="compte-mdp-nouveau" type="password" maxlength="128" autocomplete="new-password" aria-describedby="compte-mdp-nouveau-erreur">
+          <p id="compte-mdp-nouveau-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <label for="compte-mdp-nouveau2" class="etiquette-champ" data-i18n="compteMdpConfirmation"></label>
+          <input id="compte-mdp-nouveau2" type="password" maxlength="128" autocomplete="new-password" aria-describedby="compte-mdp-nouveau2-erreur">
+          <p id="compte-mdp-nouveau2-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <button type="submit" class="bouton" data-i18n="compteMdpChanger"></button>
+        </form>
+      </details>
+      <details id="compte-suppression" class="famille-ajout">
+        <summary data-i18n="compteSupprimer"></summary>
+        <form id="formulaire-compte-supprimer" class="formulaire-profil" novalidate>
+          <p class="doux petit" id="compte-suppression-aide"></p>
+          <label for="compte-suppr-mdp" class="etiquette-champ" data-i18n="compteMdpLabel"></label>
+          <input id="compte-suppr-mdp" type="password" maxlength="128" autocomplete="current-password" aria-describedby="compte-suppr-erreur">
+          <p id="compte-suppr-erreur" class="erreur-champ" aria-live="assertive"></p>
+          <button type="submit" class="danger" data-i18n="compteSupprimerConfirmer"></button>
+        </form>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="connexion-en-cours" class="carte ecran-personnel" data-ecrans="connexion-en-cours" aria-labelledby="connexion-en-cours-titre" hidden>
+  <h2 id="connexion-en-cours-titre" data-i18n="connexionEnCours"></h2>
+  <button type="button" class="bouton" data-nav="compte" data-i18n="connexionRetour"></button>
+</section>
+
+<!-- Espace famille (ADR 0017) : accessible seulement si connexionActive ; un compte parent crée les profils enfants. -->
+<section id="famille" class="carte ecran-personnel" data-ecrans="famille" aria-labelledby="famille-titre" hidden>
+  <div class="dialogue-entete">
+    <h2 id="famille-titre" data-i18n="familleTitre"></h2>
+    <button type="button" class="secondaire" data-nav="profil" data-i18n="retourProfil"></button>
+  </div>
+  <p id="famille-etat" class="doux" role="status"></p>
+  <div id="famille-invite" hidden>
+    <p data-i18n="familleInviteIntro"></p>
+    <ul class="famille-points">
+      <li data-i18n="familleInvitePoint1"></li>
+      <li data-i18n="familleInvitePoint2"></li>
+      <li data-i18n="familleInvitePoint3"></li>
+    </ul>
+    <div class="actions">
+      <button type="button" class="bouton" id="connexion-google" data-i18n="connexionGoogle"></button>
+      <button type="button" class="bouton" id="connexion-microsoft" data-i18n="connexionMicrosoft"></button>
+      <button type="button" class="bouton" data-nav="connexion-en-cours" data-i18n="connexionApple"></button>
+    </div>
+    <p class="doux petit" id="famille-demo-note" data-i18n="demoInviteNote" hidden></p>
+    <p class="note-locale" data-i18n="familleInviteLocal"></p>
+    <button type="button" class="secondaire" id="essayer-demo" data-i18n="demoEssayer"></button>
+  </div>
+  <div id="famille-parent" hidden>
+    <h3 data-i18n="familleEnfantsTitre"></h3>
+    <p id="famille-vide" class="doux" data-i18n="familleAucunEnfant" hidden></p>
+    <ul id="famille-enfants" class="famille-enfants"></ul>
+    <details id="famille-ajout" class="famille-ajout">
+      <summary data-i18n="familleAjouter"></summary>
+      <form id="formulaire-enfant" class="formulaire-profil" novalidate>
+        <label for="enfant-prenom" class="etiquette-champ" data-i18n="enfantPrenomLabel"></label>
+        <input id="enfant-prenom" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="enfant-prenom-aide enfant-prenom-erreur">
+        <p id="enfant-prenom-aide" class="doux petit" data-i18n="enfantPrenomAide"></p>
+        <p id="enfant-prenom-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <fieldset class="tranches" aria-describedby="enfant-tranche-erreur">
+          <legend class="etiquette-champ" data-i18n="enfantTrancheLabel"></legend>
+          <label><input type="radio" name="enfant-tranche" value="6-10"> <span data-i18n="tranche_6-10"></span></label>
+          <label><input type="radio" name="enfant-tranche" value="11-14"> <span data-i18n="tranche_11-14"></span></label>
+          <label><input type="radio" name="enfant-tranche" value="15-17"> <span data-i18n="tranche_15-17"></span></label>
+        </fieldset>
+        <p id="enfant-tranche-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label class="case-memoire">
+          <input type="checkbox" id="enfant-consentement" aria-describedby="enfant-consentement-erreur">
+          <span><strong data-i18n="consentementTitre"></strong><span class="doux petit" data-i18n="consentementTexte"></span></span>
+        </label>
+        <p id="enfant-consentement-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label class="case-memoire" id="enfant-reprise-ligne" hidden>
+          <input type="checkbox" id="enfant-reprise" checked>
+          <span><strong id="enfant-reprise-texte"></strong><span class="doux petit" data-i18n="enfantRepriseAide"></span></span>
+        </label>
+        <p id="enfant-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <button type="submit" class="bouton" id="creer-enfant" data-i18n="enfantCreer"></button>
+      </form>
+    </details>
+    <div class="zone-effacement">
+      <button type="button" class="secondaire" id="deconnexion" data-i18n="familleDeconnexion"></button>
+    </div>
+  </div>
+  <div id="famille-enfant" hidden>
+    <p id="famille-enfant-texte"></p>
+    <p class="doux petit" data-i18n="familleEnfantAide"></p>
+    <button type="button" class="secondaire" id="quitter-mode-enfant" data-i18n="quitterModeEnfant"></button>
+  </div>
+</section>
+
+<!-- Espace famille des comptes locaux (ADR 0029) : tableau de bord du parent, gestion des enfants, cahiers assignés,
+     consommations. Données lues par l'API /api/famille/ avec la session du compte local. -->
+<section id="espace-famille" class="carte ecran-personnel espace-role" data-ecrans="espace-famille" aria-labelledby="ef-titre" hidden>
+  <!-- Lot 9 (ADR 0039) : le bandeau porte déjà le titre ; l'en-tête garde les actions principales. Deux colonnes sur
+       grand écran : les enfants et leurs activités à gauche, les indicateurs et les consommations à droite. -->
+  <div class="espace-entete">
+    <h2 id="ef-titre" class="visuellement-cache" data-i18n="efTitre"></h2>
+    <div class="actions espace-actions">
+      <button type="button" class="bouton" id="ef-donner-activite" data-i18n="actDonner"></button>
+      <button type="button" class="secondaire" id="ef-ajouter-enfant" data-i18n="efAjouter"></button>
+      <button type="button" class="secondaire" id="ef-actualiser" data-i18n="efActualiser"></button>
+    </div>
+  </div>
+  <p id="ef-etat" class="doux" role="status" aria-live="polite"></p>
+  <div id="ef-contenu" hidden>
+    <div class="espace-colonnes">
+      <div class="espace-principal">
+        <section class="ef-bloc" aria-labelledby="ef-enfants-titre">
+          <h3 id="ef-enfants-titre" data-i18n="efEnfants"></h3>
+          <p id="ef-vide" class="doux" data-i18n="efAucunEnfant" hidden></p>
+          <div id="ef-enfants" class="ef-enfants"></div>
+          <fieldset class="ef-bloc ef-vue" id="ef-vue-enfants">
+            <legend data-i18n="efViewAs"></legend>
+            <p class="doux petit" data-i18n="efViewAsAide"></p>
+            <div id="ef-selection-enfants" class="actions"></div>
+            <p id="ef-selection-vide" class="doux" data-i18n="efSelectionVide" hidden></p>
+          </fieldset>
+          <details id="ef-ajout" class="famille-ajout">
+            <summary data-i18n="efAjouter"></summary>
+            <p class="doux petit" data-i18n="efAjouterAide"></p>
+            <fieldset class="ef-mode">
+              <legend class="etiquette-champ" data-i18n="efAjoutMode"></legend>
+              <label><input type="radio" name="ef-mode" value="code" checked> <span data-i18n="efModeCode"></span></label>
+              <label><input type="radio" name="ef-mode" value="creation"> <span data-i18n="efModeCreation"></span></label>
+            </fieldset>
+            <form id="ef-formulaire-ajout" class="formulaire-profil" novalidate>
+              <div id="ef-ajout-code">
+                <label for="ef-code" class="etiquette-champ" data-i18n="efCodeLabel"></label>
+                <input id="ef-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ef-code-aide">
+                <p id="ef-code-aide" class="doux petit" data-i18n="efCodeAide"></p>
+              </div>
+              <div id="ef-ajout-creation" hidden>
+                <label for="ef-identifiant" class="etiquette-champ" data-i18n="compteIdentifiantLabel"></label>
+                <input id="ef-identifiant" type="text" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ef-identifiant-aide">
+                <p id="ef-identifiant-aide" class="doux petit" data-i18n="efIdentifiantAide"></p>
+                <label for="ef-mdp" class="etiquette-champ" data-i18n="efMdpEnfant"></label>
+                <input id="ef-mdp" type="password" maxlength="128" autocomplete="new-password" aria-describedby="ef-mdp-aide">
+                <p id="ef-mdp-aide" class="doux petit" data-i18n="efMdpAide"></p>
+              </div>
+              <label for="ef-prenom" class="etiquette-champ" data-i18n="enfantPrenomLabel"></label>
+              <input id="ef-prenom" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="ef-prenom-aide">
+              <p id="ef-prenom-aide" class="doux petit" data-i18n="enfantPrenomAide"></p>
+              <fieldset class="tranches">
+                <legend class="etiquette-champ" data-i18n="enfantTrancheLabel"></legend>
+                <label><input type="radio" name="ef-tranche" value="6-10"> <span data-i18n="tranche_6-10"></span></label>
+                <label><input type="radio" name="ef-tranche" value="11-14"> <span data-i18n="tranche_11-14"></span></label>
+                <label><input type="radio" name="ef-tranche" value="15-17"> <span data-i18n="tranche_15-17"></span></label>
+              </fieldset>
+              <label class="case-memoire">
+                <input type="checkbox" id="ef-consentement">
+                <span><strong data-i18n="consentementTitre"></strong><span class="doux petit" data-i18n="consentementTexte"></span></span>
+              </label>
+              <p id="ef-ajout-erreur" class="erreur-champ" aria-live="assertive"></p>
+              <button type="submit" class="bouton" id="ef-ajouter-bouton" data-i18n="efAjouterBouton"></button>
+            </form>
+          </details>
+        </section>
+        <section class="ef-bloc" aria-labelledby="ef-activites-titre">
+          <h3 id="ef-activites-titre" data-i18n="efActivites"></h3>
+          <p id="ef-activites-vide" class="doux" data-i18n="efAucuneActivite"></p>
+          <div id="ef-activites" class="ef-enfants"></div>
+        </section>
+        <section class="ef-bloc" aria-labelledby="ef-professeurs-titre">
+          <h3 id="ef-professeurs-titre" data-i18n="efDonneProfesseur"></h3>
+          <p id="ef-professeurs-vide" class="doux" data-i18n="efProfesseursVide"></p>
+          <div id="ef-professeurs" class="ef-enfants"></div>
+        </section>
+        <section class="ef-bloc" aria-labelledby="ef-comparatif-titre">
+          <h3 id="ef-comparatif-titre" data-i18n="efComparatif"></h3>
+          <div class="ef-tableau-defilant"><table id="ef-comparatif" class="ef-conso"></table></div>
+        </section>
+      </div>
+      <aside class="espace-cote" data-i18n-aria="efIndicateurs">
+        <section class="ef-bloc" aria-labelledby="ef-synthese-titre">
+          <h3 id="ef-synthese-titre" data-i18n="efSynthese"></h3>
+          <dl id="ef-chiffres" class="chiffres"></dl>
+          <ul id="ef-alertes" class="ef-alertes"></ul>
+        </section>
+        <section class="ef-bloc" aria-labelledby="ef-engagement-titre">
+          <h3 id="ef-engagement-titre" data-i18n="suiviEngagement"></h3>
+          <dl id="ef-engagement" class="chiffres"></dl>
+        </section>
+        <section class="ef-bloc" aria-labelledby="ef-performance-titre">
+          <h3 id="ef-performance-titre" data-i18n="suiviPerformance"></h3>
+          <dl id="ef-performance" class="chiffres"></dl>
+          <p id="ef-a-revoir" class="doux petit"></p>
+        </section>
+        <section class="ef-bloc" aria-labelledby="ef-conso-titre">
+          <h3 id="ef-conso-titre" data-i18n="efConsommations"></h3>
+          <p class="doux petit" id="ef-conso-aide"></p>
+          <div class="ef-tableau-defilant"><table id="ef-conso" class="ef-conso"></table></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Expérience Professeur (ADR 0030 §9) : tableau de bord du professeur, indicateurs d'engagement et de performance,
+     activités données (défis, évaluations, cahiers, objectifs) et élèves à suivre. -->
+<section id="suivi" class="carte ecran-personnel espace-role" data-ecrans="suivi" aria-labelledby="suivi-titre" hidden>
+  <div class="espace-entete">
+    <h2 id="suivi-titre" class="visuellement-cache" data-i18n="navSuivi"></h2>
+    <div class="actions espace-actions">
+      <button type="button" class="secondaire" id="suivi-visuel" data-i18n="profVisuelOuvrir"></button>
+      <button type="button" class="bouton" id="suivi-activite" data-i18n="actDonner"></button>
+      <button type="button" class="secondaire" id="suivi-actualiser" data-i18n="efActualiser"></button>
+    </div>
+  </div>
+  <p id="suivi-etat" class="doux" role="status" aria-live="polite"></p>
+  <div id="suivi-contenu" hidden>
+    <label class="prof-filtre"><span class="etiquette-champ" data-i18n="profFiltreClasse"></span>
+      <select id="suivi-filtre"></select></label>
+    <div class="espace-colonnes">
+      <div class="espace-principal">
+        <section class="ef-bloc" aria-labelledby="suivi-classes-titre">
+          <h3 id="suivi-classes-titre" data-i18n="suiviParClasse"></h3>
+          <div class="ef-tableau-defilant"><table id="suivi-classes" class="ef-conso"></table></div>
+        </section>
+        <section class="ef-bloc" aria-labelledby="suivi-activites-titre">
+          <h3 id="suivi-activites-titre" data-i18n="suiviActivites"></h3>
+          <p id="suivi-activites-vide" class="doux" data-i18n="suiviAucuneActivite" hidden></p>
+          <div id="suivi-activites" class="ef-enfants"></div>
+        </section>
+      </div>
+      <aside class="espace-cote" data-i18n-aria="efIndicateurs">
+        <section class="ef-bloc" aria-labelledby="suivi-engagement-titre">
+          <h3 id="suivi-engagement-titre" data-i18n="suiviEngagement"></h3>
+          <dl id="suivi-engagement" class="chiffres"></dl>
+        </section>
+        <section class="ef-bloc" aria-labelledby="suivi-performance-titre">
+          <h3 id="suivi-performance-titre" data-i18n="suiviPerformance"></h3>
+          <dl id="suivi-performance" class="chiffres"></dl>
+          <p id="suivi-a-revoir" class="petit"></p>
+        </section>
+        <section class="ef-bloc" aria-labelledby="suivi-a-suivre-titre">
+          <h3 id="suivi-a-suivre-titre" data-i18n="suiviASuivre"></h3>
+          <p id="suivi-a-suivre-vide" class="doux" data-i18n="suiviPersonneASuivre" hidden></p>
+          <ul id="suivi-a-suivre" class="ef-alertes"></ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Générateur local de visuels pédagogiques simples : schémas, relations et graphiques, sans appel distant. -->
+<dialog id="visuel-prof" class="dialogue-visuel-prof" data-sans-idees aria-labelledby="visuel-prof-titre">
+  <form id="formulaire-visuel-prof" method="dialog">
+    <div class="dialogue-entete">
+      <h2 id="visuel-prof-titre" data-i18n="profVisuelTitre"></h2>
+      <button type="button" class="bouton-icone" data-fermer-dialogue aria-label="Fermer">✕</button>
+    </div>
+    <p class="doux" data-i18n="profVisuelAide"></p>
+    <div class="visuel-prof-editeur">
+      <div class="visuel-prof-champs">
+        <label for="visuel-prof-type" data-i18n="profVisuelType"></label>
+        <select id="visuel-prof-type"></select>
+        <label for="visuel-prof-titre-champ" data-i18n="profVisuelNom"></label>
+        <input id="visuel-prof-titre-champ" type="text" maxlength="80" autocomplete="off">
+        <label for="visuel-prof-contenu" id="visuel-prof-contenu-libelle"></label>
+        <textarea id="visuel-prof-contenu" rows="8" maxlength="1200"></textarea>
+        <p class="doux petit" id="visuel-prof-format"></p>
+        <p id="visuel-prof-erreur" class="erreur-champ" role="status" aria-live="polite"></p>
+      </div>
+      <figure class="visuel-prof-preview">
+        <div id="visuel-prof-preview" aria-live="polite"></div>
+        <figcaption data-i18n="profVisuelApercu"></figcaption>
+      </figure>
+    </div>
+    <div class="actions dialogue-actions">
+      <button type="button" class="secondaire" id="visuel-prof-png" data-i18n="profVisuelPng"></button>
+      <button type="button" class="bouton" id="visuel-prof-svg" data-i18n="profVisuelSvg"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Expérience Professeur (ADR 0030) : « Mes classes ». Données lues par l'API /api/professeur/ avec la session du compte
+     local, ou par le double de démonstration (« Tester les rôles → Professeur »). -->
+<section id="classes" class="carte ecran-personnel espace-role" data-ecrans="classes" aria-labelledby="classes-titre" hidden>
+  <div class="espace-entete">
+    <h2 id="classes-titre" class="visuellement-cache" data-i18n="navClasses"></h2>
+    <div class="actions espace-actions">
+      <button type="button" class="bouton" id="classes-nouvelle" data-i18n="profNouvelleClasse"></button>
+      <button type="button" class="secondaire" id="classes-actualiser" data-i18n="efActualiser"></button>
+    </div>
+  </div>
+  <p id="classes-etat" class="doux" role="status" aria-live="polite"></p>
+  <div id="classes-contenu" hidden>
+    <div class="prof-resume">
+      <p id="classes-profil" class="doux"></p>
+      <button type="button" class="lien-fleche" data-nav="profil"><span data-i18n="profModifierProfil"></span><svg class="ico petit-ico" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+    </div>
+    <div id="classes-lien" class="prof-lien carte" role="region" aria-labelledby="classes-lien-titre" hidden>
+      <h3 id="classes-lien-titre" data-i18n="profLienTitre"></h3>
+      <p class="doux petit" id="classes-lien-aide"></p>
+      <div class="champ-ligne">
+        <input id="classes-lien-url" type="text" readonly aria-labelledby="classes-lien-titre">
+        <button type="button" class="bouton" id="classes-lien-copier" data-i18n="profCopier"></button>
+      </div>
+      <p class="code-invitation" id="classes-lien-code"></p>
+      <p class="doux petit" data-i18n="profLienUneFois"></p>
+      <div class="actions">
+        <button type="button" class="secondaire petit-bouton" id="classes-lien-simuler" data-i18n="profDemoSimuler" hidden></button>
+        <button type="button" class="secondaire petit-bouton" id="classes-lien-fermer" data-i18n="fermer"></button>
+      </div>
+    </div>
+    <div class="espace-colonnes">
+      <div class="espace-principal">
+        <section class="ef-bloc" aria-labelledby="classes-liste-titre">
+          <h3 id="classes-liste-titre" data-i18n="profMesClasses"></h3>
+          <p id="classes-vide" class="doux" data-i18n="profAucuneClasse" hidden></p>
+          <div id="classes-liste" class="ef-enfants grille-cartes"></div>
+          <!-- Équipe professorale, phase 3 (ADR 0047) : lien vers un professeur numérique, à donner à la classe ; aucun suivi des conversations. -->
+          <section id="classes-equipe" class="prof-lien carte" aria-labelledby="classes-equipe-titre" hidden>
+            <h4 id="classes-equipe-titre" data-i18n="equipeRecommanderTitre"></h4>
+            <p class="doux petit" data-i18n="equipeRecommanderAide"></p>
+            <label for="classes-equipe-choix" class="etiquette-champ" data-i18n="equipeRecommanderChoix"></label>
+            <select id="classes-equipe-choix"></select>
+            <div class="champ-ligne">
+              <input id="classes-equipe-url" type="text" readonly aria-labelledby="classes-equipe-titre">
+              <button type="button" class="bouton" id="classes-equipe-copier" data-i18n="profCopier"></button>
+            </div>
+            <p class="doux petit" id="classes-equipe-etat" role="status"></p>
+          </section>
+          <details id="classes-ajout" class="famille-ajout">
+            <summary data-i18n="profNouvelleClasse"></summary>
+            <form id="formulaire-classe" class="formulaire-profil formulaire-prof" novalidate>
+              <label for="classe-nom" class="etiquette-champ" data-i18n="profClasseNom"></label>
+              <input id="classe-nom" type="text" maxlength="30" autocomplete="off" spellcheck="false" aria-describedby="classe-nom-aide">
+              <p id="classe-nom-aide" class="doux petit" data-i18n="profClasseNomAide"></p>
+              <label for="classe-matiere" class="etiquette-champ" data-i18n="profMatiere"></label>
+              <select id="classe-matiere"></select>
+              <label for="classe-niveau" class="etiquette-champ" data-i18n="profNiveau"></label>
+              <select id="classe-niveau"></select>
+              <p id="classe-erreur" class="erreur-champ" role="status" aria-live="polite"></p>
+              <button type="submit" class="bouton" data-i18n="profCreerClasse"></button>
+            </form>
+          </details>
+        </section>
+      </div>
+      <aside class="espace-cote" data-i18n-aria="profParticuliers">
+        <section class="ef-bloc" aria-labelledby="classes-particuliers-titre">
+          <h3 id="classes-particuliers-titre" data-i18n="profParticuliers"></h3>
+          <p class="doux" id="classes-particuliers"></p>
+          <div class="actions">
+            <label class="prof-duree"><span class="visuellement-cache" data-i18n="profDuree"></span>
+              <select id="particulier-duree" data-prof-duree></select></label>
+            <button type="button" class="bouton petit-bouton" id="particulier-lien" data-i18n="profLienParticulier"></button>
+          </div>
+          <ul id="particulier-invitations" class="prof-invitations"></ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Expérience Professeur (ADR 0030) : « Mes élèves », suivi des élèves affiliés (classes et cours particuliers). -->
+<section id="eleves" class="carte ecran-personnel espace-role" data-ecrans="eleves" aria-labelledby="eleves-titre" hidden>
+  <div class="espace-entete">
+    <h2 id="eleves-titre" class="visuellement-cache" data-i18n="navEleves"></h2>
+    <div class="actions espace-actions">
+      <button type="button" class="bouton" id="eleves-activite" data-i18n="actDonner"></button>
+      <button type="button" class="secondaire" id="eleves-actualiser" data-i18n="efActualiser"></button>
+    </div>
+  </div>
+  <p id="eleves-etat" class="doux" role="status" aria-live="polite"></p>
+  <div id="eleves-contenu" hidden>
+    <label class="prof-filtre"><span class="etiquette-champ" data-i18n="profFiltreClasse"></span>
+      <select id="eleves-filtre"></select></label>
+    <section class="ef-bloc" aria-labelledby="eleves-synthese-titre">
+      <h3 id="eleves-synthese-titre" data-i18n="efSynthese"></h3>
+      <dl id="eleves-chiffres" class="chiffres"></dl>
+      <p id="eleves-a-revoir" class="petit"></p>
+      <ul id="eleves-alertes" class="ef-alertes"></ul>
+    </section>
+    <section class="ef-bloc copilote" id="eleves-copilote" aria-labelledby="eleves-copilote-titre">
+      <h3 id="eleves-copilote-titre" data-i18n="copiloteTitre"></h3>
+      <p class="doux petit" data-i18n="copiloteAide"></p>
+      <ul id="copilote-constats" class="copilote-constats"></ul>
+      <h4 data-i18n="copiloteGroupes"></h4>
+      <p id="copilote-groupes-vide" class="doux petit" data-i18n="copiloteGroupesVide" hidden></p>
+      <ul id="copilote-groupes" class="copilote-groupes"></ul>
+      <details class="famille-ajout" id="classement-bloc">
+        <summary data-i18n="classementTitre"></summary>
+        <label class="case"><input type="checkbox" id="classement-actif"> <span data-i18n="classementActiver"></span></label>
+        <p class="doux petit" data-i18n="classementAide"></p>
+        <ol id="classement-liste" class="classement-liste" hidden></ol>
+      </details>
+    </section>
+    <section class="ef-bloc" aria-labelledby="eleves-liste-titre">
+      <h3 id="eleves-liste-titre" data-i18n="profListeEleves"></h3>
+      <p id="eleves-vide" class="doux" data-i18n="profAucunEleve" hidden></p>
+      <div id="eleves-liste" class="ef-enfants grille-cartes"></div>
+    </section>
+  </div>
+</section>
+
+<!-- Contributions au contenu des notions (ADR 0023) : rôles contributeur et prof, scénario sans IA.
+     Accessible seulement si connexionActive (ou en démonstration ?demo=contributions). -->
+<section id="contributions" class="carte ecran-personnel" data-ecrans="contributions" aria-labelledby="contrib-titre" hidden>
+  <div class="dialogue-entete">
+    <h2 id="contrib-titre" data-i18n="contribTitre"></h2>
+  </div>
+  <p id="contrib-etat" class="doux" role="status"></p>
+  <div id="contrib-invite" hidden>
+    <p data-i18n="contribInviteIntro"></p>
+    <ul class="famille-points">
+      <li data-i18n="contribInvitePoint1"></li>
+      <li data-i18n="contribInvitePoint2"></li>
+      <li data-i18n="contribInvitePoint3"></li>
+    </ul>
+    <p id="contrib-role-requis" class="note-locale" data-i18n="contribRoleRequis" hidden></p>
+    <div class="actions" id="contrib-demo-roles" hidden>
+      <button type="button" class="bouton" id="contrib-demo-contributeur" data-i18n="contribDemoContributeur"></button>
+      <button type="button" class="bouton" id="contrib-demo-prof" data-i18n="contribDemoProf"></button>
+    </div>
+    <button type="button" class="secondaire" id="essayer-demo-contrib" data-i18n="contribDemoEssayer"></button>
+  </div>
+  <div id="contrib-espace" hidden>
+    <div class="contrib-role">
+      <p><strong id="contrib-role-nom"></strong><span class="doux petit" id="contrib-role-aide"></span></p>
+      <button type="button" class="secondaire" id="contrib-deconnexion" data-i18n="familleDeconnexion"></button>
+    </div>
+
+    <section id="contrib-tableau" class="contrib-bloc" aria-labelledby="contrib-tableau-titre" hidden>
+      <h3 id="contrib-tableau-titre" data-i18n="contribTableauTitre"></h3>
+      <p class="doux petit" data-i18n="contribTableauAide"></p>
+      <ul id="contrib-compteurs" class="contrib-compteurs"></ul>
+      <details id="contrib-par-matiere" class="famille-ajout contrib-matieres" open>
+        <summary data-i18n="contribParMatiere"></summary>
+        <p class="doux petit" data-i18n="contribParMatiereAide"></p>
+        <ul id="contrib-matieres" class="contrib-matieres-liste"></ul>
+        <p id="contrib-matieres-vide" class="doux" data-i18n="contribRelectureVide" hidden></p>
+      </details>
+      <div class="contrib-filtres">
+        <label><span class="etiquette-champ" data-i18n="contribFiltreMatiere"></span>
+          <select id="contrib-filtre-matiere"></select></label>
+        <label><span class="etiquette-champ" data-i18n="contribFiltreStatut"></span>
+          <select id="contrib-filtre-statut"></select></label>
+        <label><span class="etiquette-champ" data-i18n="contribFiltreNotion"></span>
+          <select id="contrib-filtre-notion"></select></label>
+      </div>
+      <ol id="contrib-relecture" class="contrib-liste"></ol>
+      <p id="contrib-relecture-vide" class="doux" data-i18n="contribRelectureVide" hidden></p>
+    </section>
+
+    <details id="contrib-proposer" class="famille-ajout contrib-bloc">
+      <summary id="contrib-proposer-titre" data-i18n="contribProposer"></summary>
+      <form id="formulaire-contribution" class="formulaire-profil" novalidate>
+        <p id="contrib-edition" class="note-locale" hidden></p>
+        <label for="contrib-notion" class="etiquette-champ" data-i18n="contribNotionLabel"></label>
+        <select id="contrib-notion" aria-describedby="contrib-notion-erreur"></select>
+        <p id="contrib-notion-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label for="contrib-champ" class="etiquette-champ" data-i18n="contribChampLabel"></label>
+        <select id="contrib-champ" aria-describedby="contrib-champ-erreur" disabled></select>
+        <p id="contrib-champ-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <div id="contrib-actuel-bloc" hidden>
+          <p class="etiquette-champ" data-i18n="contribTexteActuel"></p>
+          <blockquote id="contrib-actuel" class="contrib-citation"></blockquote>
+        </div>
+        <fieldset class="tranches">
+          <legend class="etiquette-champ" data-i18n="contribNatureLabel"></legend>
+          <label><input type="radio" name="contrib-nature" value="modification" checked> <span data-i18n="contribNature_modification"></span></label>
+          <label><input type="radio" name="contrib-nature" value="ajout" id="contrib-nature-ajout" disabled> <span data-i18n="contribNature_ajout"></span></label>
+        </fieldset>
+        <p id="contrib-nature-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label for="contrib-type" class="etiquette-champ" data-i18n="contribTypeLabel"></label>
+        <select id="contrib-type"></select>
+        <p id="contrib-type-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label for="contrib-texte" class="etiquette-champ" data-i18n="contribTexteLabel"></label>
+        <textarea id="contrib-texte" rows="5" maxlength="2000" aria-describedby="contrib-texte-aide contrib-texte-erreur"></textarea>
+        <p id="contrib-texte-aide" class="doux petit" data-i18n="contribTexteAide"></p>
+        <!-- Aperçu Avant / Après (lot 6, ADR 0039) : mis à jour pendant la saisie. -->
+        <div class="contrib-avant-apres" id="contrib-avant-apres" hidden>
+          <div class="contrib-avant"><p class="etiquette-champ" data-i18n="contribAvant"></p><p id="contrib-apercu-avant"></p></div>
+          <div class="contrib-apres"><p class="etiquette-champ" data-i18n="contribApres"></p><p id="contrib-apercu-apres"></p></div>
+        </div>
+        <p id="contrib-texte-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label for="contrib-motif" class="etiquette-champ" data-i18n="contribMotifLabel"></label>
+        <textarea id="contrib-motif" rows="2" maxlength="500" aria-describedby="contrib-motif-erreur"></textarea>
+        <p id="contrib-motif-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label class="case-memoire">
+          <input type="checkbox" id="contrib-charte" aria-describedby="contrib-charte-erreur">
+          <span><strong data-i18n="contribCharteTitre"></strong><span class="doux petit" data-i18n="contribCharteTexte"></span></span>
+        </label>
+        <p id="contrib-charte-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <p id="contrib-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <div class="actions">
+          <button type="submit" class="bouton" id="contrib-envoyer" data-i18n="contribEnvoyer"></button>
+          <button type="button" class="secondaire" id="contrib-annuler-edition" data-i18n="contribAnnulerEdition" hidden></button>
+        </div>
+      </form>
+    </details>
+
+    <section id="contrib-suivi" class="contrib-bloc" aria-labelledby="contrib-miennes-titre">
+      <h3 id="contrib-miennes-titre" data-i18n="contribMiennesTitre"></h3>
+      <p class="doux petit" data-i18n="contribSuiviAide"></p>
+      <!-- Synthèse du suivi : en cours (quota), à corriger, acceptées, taux d'acceptation. -->
+      <div id="contrib-suivi-outils">
+      <dl id="contrib-suivi-synthese" class="contrib-suivi-synthese"></dl>
+      <p id="contrib-suivi-alerte" class="note-locale contrib-suivi-alerte" hidden>
+        <span id="contrib-suivi-alerte-texte"></span>
+        <button type="button" class="bouton petit-bouton" id="contrib-suivi-alerte-voir" data-i18n="contribSuiviAlerteVoir"></button>
+      </p>
+      <ul id="contrib-suivi-compteurs" class="contrib-compteurs"></ul>
+      <div class="contrib-filtres">
+        <label><span class="etiquette-champ" data-i18n="contribFiltreNotion"></span>
+          <select id="contrib-suivi-notion"></select></label>
+      </div>
+      </div>
+      <ol id="contrib-miennes" class="contrib-liste"></ol>
+      <p id="contrib-miennes-vide" class="doux" data-i18n="contribMiennesVide" hidden></p>
+      <p id="contrib-miennes-filtre-vide" class="doux" data-i18n="contribSuiviFiltreVide" hidden></p>
+    </section>
+  </div>
+  <section id="relecture-suivi" class="contrib-bloc" aria-labelledby="relecture-suivi-titre" hidden>
+    <h3 id="relecture-suivi-titre" data-i18n="relectureSuiviTitre"></h3>
+    <p class="doux petit" data-i18n="relectureSuiviAide"></p>
+    <dl id="relecture-synthese" class="contrib-suivi-synthese"></dl>
+    <div class="contrib-filtres">
+      <label><span class="etiquette-champ" data-i18n="contribFiltreNotion"></span>
+        <select id="relecture-filtre-notion"></select></label>
+    </div>
+    <ol id="relecture-liste" class="contrib-liste"></ol>
+    <p id="relecture-vide" class="doux" data-i18n="relectureSuiviVide" hidden></p>
+    <p id="relecture-etat" class="doux" role="status"></p>
+  </section>
+</section>
+
+
+<!-- Bulle : page interactive ouverte depuis le tableau de bord (hors du fil du chat) -->
+<dialog id="bulle-lab" class="bulle-lab" aria-labelledby="bulle-titre">
+  <div class="bulle-entete">
+    <div class="bulle-titres">
+      <p class="sur-titre" id="bulle-contexte"></p>
+      <h2 id="bulle-titre"></h2>
+      <div id="bulle-labs-associes" class="outil-actions" hidden></div>
+      <button type="button" class="secondaire petit-bouton bulle-professeur" id="bulle-professeur" hidden><span data-i18n="equipeDemanderProfesseur"></span></button>
+      <p id="bulle-relecture-badge" class="relecture-badge" hidden></p>
+      <!-- Navigation entre notions sans quitter la bulle : retour, ce qui vient avant, ce qui vient après. -->
+      <nav id="bulle-navigation" class="bulle-navigation" data-i18n-aria="bulleNavigationAria" hidden></nav>
+    </div>
+    <div class="bulle-actions">
+      <button type="button" class="secondaire petit-bouton" id="bulle-relecture-ouvrir" aria-controls="bulle-relecture" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span data-i18n="relectureBouton"></span></button>
+      <button type="button" class="secondaire petit-bouton" id="bulle-editer" aria-controls="bulle-edition" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-crayon"/></svg><span data-i18n="editionBouton"></span><span class="edition-compteur" id="bulle-editer-compteur" hidden></span></button>
+      <!-- La page reste dans KermicLab : « Agrandir » occupe tout l'écran, sans nouvel onglet. -->
+      <button type="button" class="secondaire petit-bouton" id="bulle-plein-ecran" aria-pressed="false" data-i18n-title="ouvrirPage"><span data-i18n="pleinEcran"></span></button>
+      <button type="button" class="fermer-croix" id="fermer-bulle"><span class="visuellement-cache" data-i18n="fermer"></span></button>
+    </div>
+  </div>
+  <div class="bulle-corps">
+    <iframe id="bulle-cadre" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title=""></iframe>
+    <!-- Édition ciblée (ADR 0023) : rôle contributeur ou prof ; champs de la notion regroupés par onglet. -->
+    <aside id="bulle-edition" class="bulle-edition" aria-labelledby="edition-titre" hidden>
+      <div class="edition-entete">
+        <div>
+          <h3 id="edition-titre" data-i18n="editionTitre"></h3>
+          <p class="doux petit" id="edition-resume" aria-live="polite"></p>
+        </div>
+        <button type="button" class="fermer-croix" id="edition-fermer" aria-controls="bulle-edition"><span class="visuellement-cache" data-i18n="editionFermer"></span></button>
+      </div>
+      <p class="doux petit" data-i18n="editionAide"></p>
+      <!-- Suivi des propositions sur cette notion (les siennes ; toutes pour un prof). -->
+      <details id="edition-suivi" class="edition-section edition-suivi" hidden>
+        <summary><span data-i18n="editionSuiviTitre"></span><span class="doux petit" id="edition-suivi-resume"></span></summary>
+        <ol id="edition-suivi-liste" class="edition-suivi-liste"></ol>
+      </details>
+      <div id="edition-sections"></div>
+      <form id="edition-formulaire" class="formulaire-profil edition-formulaire" novalidate hidden>
+        <p class="etiquette-champ" id="edition-cible"></p>
+        <blockquote id="edition-actuel" class="contrib-citation"></blockquote>
+        <fieldset class="tranches">
+          <legend class="etiquette-champ" data-i18n="contribNatureLabel"></legend>
+          <label><input type="radio" name="edition-nature" value="modification" checked> <span data-i18n="contribNature_modification"></span></label>
+          <label><input type="radio" name="edition-nature" value="ajout" id="edition-nature-ajout"> <span data-i18n="contribNature_ajout"></span></label>
+        </fieldset>
+        <label for="edition-type" class="etiquette-champ" data-i18n="contribTypeLabel"></label>
+        <select id="edition-type"></select>
+        <label for="edition-texte" class="etiquette-champ" data-i18n="contribTexteLabel"></label>
+        <textarea id="edition-texte" rows="6" maxlength="2000" aria-describedby="edition-texte-erreur"></textarea>
+        <p id="edition-texte-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <p class="etiquette-champ" data-i18n="editionApercu"></p>
+        <p id="edition-apercu" class="contrib-diff"></p>
+        <label for="edition-motif" class="etiquette-champ" data-i18n="contribMotifLabel"></label>
+        <textarea id="edition-motif" rows="2" maxlength="500" aria-describedby="edition-motif-erreur"></textarea>
+        <p id="edition-motif-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <label class="case-memoire">
+          <input type="checkbox" id="edition-charte" aria-describedby="edition-charte-erreur">
+          <span><strong data-i18n="contribCharteTitre"></strong><span class="doux petit" data-i18n="contribCharteTexte"></span></span>
+        </label>
+        <p id="edition-charte-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <p id="edition-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <div class="actions">
+          <button type="submit" class="bouton" data-i18n="contribEnvoyer"></button>
+          <button type="button" class="secondaire" id="edition-annuler" data-i18n="contribAnnulerEdition"></button>
+        </div>
+      </form>
+      <button type="button" class="secondaire" id="edition-vers-contributions" data-i18n="editionVoirToutes"></button>
+    </aside>
+    <!-- Relecture humaine (ADR 0039) : rôle prof ou admin attribué à la main. Le panneau est hors de la page isolée. -->
+    <aside id="bulle-relecture" class="bulle-edition" aria-labelledby="relecture-titre" hidden>
+      <div class="edition-entete">
+        <div>
+          <h3 id="relecture-titre" data-i18n="relectureTitre"></h3>
+          <p class="doux petit" id="relecture-grille"></p>
+        </div>
+        <button type="button" class="fermer-croix" id="relecture-fermer" aria-controls="bulle-relecture"><span class="visuellement-cache" data-i18n="relectureAnnuler"></span></button>
+      </div>
+      <p class="doux petit" data-i18n="relectureAide"></p>
+      <form id="relecture-formulaire" class="formulaire-profil" novalidate>
+        <fieldset class="relecture-criteres">
+          <legend class="etiquette-champ" data-i18n="relectureCriteres"></legend>
+          <div id="relecture-criteres"></div>
+        </fieldset>
+        <fieldset class="tranches">
+          <legend class="etiquette-champ" data-i18n="relectureDecision"></legend>
+          <label><input type="radio" name="relecture-decision" value="conforme" checked> <span data-i18n="relectureDecision_conforme"></span></label>
+          <label><input type="radio" name="relecture-decision" value="a_corriger"> <span data-i18n="relectureDecision_a_corriger"></span></label>
+        </fieldset>
+        <label for="relecture-commentaire" class="etiquette-champ" data-i18n="relectureCommentaire"></label>
+        <textarea id="relecture-commentaire" rows="3" maxlength="1000" aria-describedby="relecture-commentaire-aide"></textarea>
+        <p id="relecture-commentaire-aide" class="doux petit" data-i18n="relectureCommentaireAide"></p>
+        <p id="relecture-erreur" class="erreur-champ" aria-live="assertive"></p>
+        <div class="actions">
+          <button type="submit" class="bouton" data-i18n="relectureEnvoyer"></button>
+        </div>
+      </form>
+      <button type="button" class="secondaire" id="relecture-vers-suivi" data-i18n="relectureVoirSuivi"></button>
+    </aside>
+  </div>
+  <div class="bulle-pied">
+    <span class="doux petit" data-i18n="bulleAide"></span>
+    <button type="button" class="bouton doux-bouton" id="bulle-question"><span data-i18n="bulleQuestion"></span></button>
+  </div>
+</dialog>
+
+<!-- Défi express -->
+<section id="defi" class="carte ecran-personnel" data-ecrans="defi" aria-labelledby="defi-titre" hidden>
+  <div class="dialogue-entete">
+    <div>
+      <p class="sur-titre chaud" id="defi-sur-titre"></p>
+      <h2 id="defi-titre" data-i18n="defiTitre"></h2>
+    </div>
+    <button type="button" class="secondaire" id="fermer-defi" data-nav="education" data-i18n="retourEducation"></button>
+  </div>
+  <p id="defi-source" class="doux petit"></p>
+  <div id="defi-corps"></div>
+</section>
+
+<section id="positionnement" class="carte ecran-personnel" data-ecrans="positionnement" aria-labelledby="positionnement-titre" hidden>
+  <div class="dialogue-entete">
+    <div>
+      <p class="sur-titre" data-i18n="positionnementSurTitre"></p>
+      <h2 id="positionnement-titre" data-i18n="positionnementTitre"></h2>
+    </div>
+    <button type="button" class="secondaire" data-nav="education" data-i18n="retourEducation"></button>
+  </div>
+  <div id="positionnement-corps"></div>
+</section>
+
+<!-- Discussions (ADR 0050 §8) : la liste des fils, l'échange et les ressources citées. -->
+<section id="conversations" class="messagerie" data-ecrans="conversations" data-i18n-aria="navDiscussions" hidden>
+  <aside class="messagerie-fils" id="messagerie-fils" aria-labelledby="conversations-titre">
+    <header class="messagerie-fils-entete">
+      <h2 id="conversations-titre" data-i18n="navDiscussions"></h2>
+      <button type="button" class="secondaire" id="nouvelle-conversation-accueil" data-i18n-aria="chatNouvelle" data-i18n-title="chatNouvelle"><span aria-hidden="true">+</span></button>
+    </header>
+    <button type="button" class="secondaire messagerie-retour" id="messagerie-ouvrir" data-i18n="discussionsOuvrir"></button>
+    <div id="conversations-corps"></div>
+    <details class="hub-lia" id="hub-lia" hidden>
+      <summary id="hub-lia-titre" data-i18n="hubEquipeTitre"></summary>
+      <div class="hub-equipe" id="hub-equipe"></div>
+    </details>
+  </aside>
+<section class="discussions-tete" id="discussions-tete" aria-labelledby="question-accueil-titre">
+  <!-- Mode immersif (ADR 0050 §9) : l'agent choisi, à son image (portrait, rôle, ce qu'il sait faire, suggestions). -->
+  <section class="carte agent-immersif" id="agent-immersif" aria-live="polite" hidden></section>
+  <!-- La question au centre : même fil que le chat, incrusté ici sous le champ (le panneau flottant ne s'ouvre pas). -->
+  <section class="carte question-accueil" aria-labelledby="question-accueil-titre">
+    <header class="messagerie-entete">
+      <button type="button" class="secondaire messagerie-retour" id="messagerie-retour" aria-controls="messagerie-fils" data-i18n="conversationsTitre"></button>
+      <div class="messagerie-identite">
+        <span id="discussions-avatar" aria-hidden="true"></span>
+        <h3 id="question-accueil-titre" tabindex="-1"></h3>
+      </div>
+      <div class="messagerie-onglets" role="tablist" data-i18n-aria="discussionsOnglets">
+        <button type="button" role="tab" id="discussions-onglet-echange" aria-controls="discussions-echange" aria-selected="true" tabindex="0" data-i18n="discussionsOngletEchange"></button>
+        <button type="button" role="tab" id="discussions-onglet-ressources" aria-controls="discussions-ressources" aria-selected="false" tabindex="-1" data-i18n="discussionsOngletRessources"></button>
+      </div>
+      <output id="discussions-quota" class="discussions-quota" aria-live="polite" hidden></output>
+    </header>
+    <div class="messagerie-echange" id="discussions-echange" role="tabpanel" aria-labelledby="discussions-onglet-echange">
+      <div class="messagerie-messages">
+        <div id="messagerie-historique"></div>
+        <div class="fil-accueil" id="fil-accueil" hidden></div>
+      </div>
+      <div class="puces" id="puces-accueil"></div>
+      <form id="formulaire-accueil" autocomplete="off">
+        <label for="question-accueil" class="visuellement-cache" data-i18n="placeholder"></label>
+        <input id="question-accueil" type="text" maxlength="500" required data-i18n-placeholder="placeholder" aria-describedby="discussions-confidentialite">
+        <button type="button" class="secondaire" id="discussions-mention" data-i18n-aria="discussionsMention" data-i18n-title="discussionsMention"><span aria-hidden="true">@</span></button>
+        <button type="submit" data-i18n="envoyer"></button>
+      </form>
+      <p class="doux petit discussions-confidentialite" id="discussions-confidentialite">
+        <span aria-hidden="true">🛡️</span><span data-i18n="avertissement"></span>
+      </p>
+    </div>
+    <div class="messagerie-ressources" id="discussions-ressources" role="tabpanel" aria-labelledby="discussions-onglet-ressources" tabindex="0" hidden>
+      <div id="discussions-ressources-corps"></div>
+    </div>
+  </section>
+</section>
+</section>
+
+<section id="progres" class="carte ecran-personnel" data-ecrans="progression" aria-labelledby="progres-titre" hidden>
+  <h2 id="progres-titre" data-i18n="mesBadges"></h2>
+  <div class="niveau-carte">
+    <span class="niveau-rond" id="progres-niveau-num" aria-hidden="true"></span>
+    <div class="niveau-details">
+      <strong id="progres-niveau"></strong>
+      <progress id="progres-xp" max="100" value="0"></progress>
+      <span class="doux" id="progres-xp-texte"></span>
+    </div>
+    <p class="doux petit" id="stat-serie-max"></p>
+  </div>
+  <p id="trophees-resume" role="status"></p>
+  <h3 id="badges-obtenus-titre" data-i18n="badgesObtenus" hidden></h3>
+  <ul id="liste-badges" class="badges" aria-labelledby="badges-obtenus-titre"></ul>
+  <h3 id="badges-portee-titre" data-i18n="badgesAPortee" hidden></h3>
+  <ul id="badges-portee" class="badges" aria-labelledby="badges-portee-titre"></ul>
+  <div id="trophees-modules" hidden>
+    <h3 data-i18n="badgesModules"></h3>
+    <details class="trophees-categorie" data-trophees-categorie="notions" open>
+      <summary data-i18n="tropheesNotions"></summary>
+      <div id="trophees-notions"></div>
+    </details>
+    <details class="trophees-categorie" data-trophees-categorie="labs" open>
+      <summary data-i18n="tropheesLabs"></summary>
+      <div id="trophees-labs"></div>
+    </details>
+    <details class="trophees-categorie" data-trophees-categorie="jeux" open>
+      <summary data-i18n="tropheesJeux"></summary>
+      <div id="trophees-jeux"></div>
+    </details>
+  </div>
+  <p class="note-locale" id="note-memoire"></p>
+</section>
+<dialog id="signalement" data-sans-idees>
+  <form id="formulaire-signalement" method="dialog">
+    <h2 data-i18n="signalerTitre"></h2>
+    <label for="texte-signalement" data-i18n="signalerAide"></label>
+    <textarea id="texte-signalement" rows="4" maxlength="2000" required></textarea>
+    <p id="retour-signalement" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="fermer-signalement" data-i18n="fermer"></button>
+      <button type="submit" data-i18n="signalerEnvoyer"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialogue-idee" data-sans-idees aria-labelledby="idee-titre">
+  <form id="formulaire-idee" method="dialog">
+    <h2 id="idee-titre" class="idee-titre"><span class="idee-titre-icone" id="idee-icone" aria-hidden="true"></span><span data-i18n="ideeAction"></span></h2>
+    <label for="texte-idee" data-i18n="ideeAide"></label>
+    <textarea id="texte-idee" rows="4" maxlength="2000" required data-i18n-placeholder="ideeExemple"></textarea>
+    <div class="idee-ia">
+      <button type="button" class="secondaire petit-bouton" id="preparer-idee"><span aria-hidden="true">✨ </span><span data-i18n="ideeIa"></span></button>
+      <span class="doux petit" id="idee-ia-aide" data-i18n="ideeIaAide"></span>
+    </div>
+    <section class="idee-cadrage" id="idee-cadrage" aria-labelledby="idee-cadrage-titre" hidden>
+      <h3 id="idee-cadrage-titre" data-i18n="ideeCadrageTitre"></h3>
+      <p class="idee-cadrage-nom" id="idee-cadrage-nom"></p>
+      <p id="idee-cadrage-besoin"></p>
+      <p class="puces-titre" data-i18n="ideeCadrageCriteres"></p>
+      <ul id="idee-cadrage-criteres"></ul>
+      <p class="doux petit" id="idee-cadrage-zones"></p>
+      <div id="idee-cadrage-questions-bloc"><p class="puces-titre" data-i18n="ideeCadrageQuestions"></p><ul id="idee-cadrage-questions"></ul></div>
+      <details class="details-llm"><summary data-i18n="llmDetails"></summary><p class="doux petit" id="idee-cadrage-llm"></p></details>
+      <label class="idee-joindre"><input type="checkbox" id="idee-joindre" checked> <span data-i18n="ideeCadrageJoindre"></span></label>
+    </section>
+    <p class="doux petit idee-contexte" id="idee-contexte"></p>
+    <p class="doux petit" data-i18n="ideeConfidentialite"></p>
+    <p id="retour-idee" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="fermer-idee" data-i18n="fermer"></button>
+      <button type="submit" data-i18n="ideeEnvoyer"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="constructeur-cahier" data-sans-idees aria-labelledby="constructeur-titre" aria-describedby="constructeur-aide">
+  <form id="formulaire-cahier" class="formulaire-cahier" method="dialog">
+    <h2 id="constructeur-titre"></h2>
+    <p class="doux" id="constructeur-aide"></p>
+    <div id="cahier-famille-zone" hidden>
+      <p class="note-locale" id="cahier-famille-pour"></p>
+      <label for="cahier-type-famille" data-i18n="efCahierType"></label>
+      <select id="cahier-type-famille"></select>
+    </div>
+    <div id="cahier-titre-zone">
+      <label for="cahier-titre" data-i18n="cahierTitreChamp"></label>
+      <input id="cahier-titre" type="text" maxlength="60" autocomplete="off">
+    </div>
+    <div class="constructeur-ligne">
+      <div><label for="cahier-matiere" data-i18n="cahierMatiereChamp"></label><select id="cahier-matiere"></select></div>
+      <div><label for="cahier-niveau" data-i18n="cahierNiveauChamp"></label><select id="cahier-niveau"></select></div>
+    </div>
+    <fieldset class="cahier-notions-bloc">
+      <legend data-i18n="cahierNotionsChamp"></legend>
+      <p class="doux petit" id="cahier-notions-aide"></p>
+      <div id="cahier-notions" class="cahier-notions"></div>
+    </fieldset>
+    <div class="constructeur-ligne">
+      <div><label for="cahier-univers" data-i18n="cahierUniversChamp"></label><select id="cahier-univers"></select></div>
+      <div><label for="cahier-objectif" data-i18n="cahierObjectifChamp"></label><select id="cahier-objectif"></select></div>
+      <div><label for="cahier-longueur" data-i18n="cahierLongueurChamp"></label><select id="cahier-longueur"></select></div>
+    </div>
+    <label class="cahier-ia"><input type="checkbox" id="cahier-ia"> <span><span aria-hidden="true">✨ </span><span data-i18n="cahierIa"></span></span></label>
+    <p class="doux petit" id="cahier-ia-etat"></p>
+    <p id="retour-cahier" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="fermer-constructeur" data-i18n="fermer"></button>
+      <button type="submit" id="construire-cahier" data-i18n="cahierConstruire"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Donner une activité (ADR 0030 §9) : défi, évaluation (5 à 40 questions), cahier ou objectif, à un élève ou à une classe. -->
+<dialog id="dialogue-activite" data-sans-idees aria-labelledby="activite-titre">
+  <form id="formulaire-activite" class="formulaire-cahier formulaire-prof" method="dialog" novalidate>
+    <h2 id="activite-titre" data-i18n="actDonner"></h2>
+    <label for="activite-cible" class="etiquette-champ" data-i18n="actPour"></label>
+    <select id="activite-cible"></select>
+    <fieldset class="ef-mode" id="activite-types">
+      <legend class="etiquette-champ" data-i18n="actType"></legend>
+      <label><input type="radio" name="activite-type" value="defi" checked> <span data-i18n="actType_defi"></span></label>
+      <label><input type="radio" name="activite-type" value="evaluation"> <span data-i18n="actType_evaluation"></span></label>
+      <label><input type="radio" name="activite-type" value="cahier"> <span data-i18n="actType_cahier"></span></label>
+      <label><input type="radio" name="activite-type" value="objectif"> <span data-i18n="actType_objectif"></span></label>
+    </fieldset>
+    <p id="activite-type-aide" class="doux petit"></p>
+    <div id="activite-zone-evaluation" hidden>
+      <label for="activite-nb" class="etiquette-champ" data-i18n="actNbQuestions"></label>
+      <input id="activite-nb" type="number" min="5" max="40" step="1" value="10" inputmode="numeric">
+    </div>
+    <div id="activite-zone-cahier" hidden>
+      <label for="activite-cahier-type" class="etiquette-champ" data-i18n="efCahierType"></label>
+      <select id="activite-cahier-type"></select>
+      <label for="activite-cahier-longueur" class="etiquette-champ" data-i18n="cahierLongueurChamp"></label>
+      <select id="activite-cahier-longueur"></select>
+      <label for="activite-cahier-univers" class="etiquette-champ" data-i18n="cahierUniversChamp"></label>
+      <select id="activite-cahier-univers"></select>
+      <label for="activite-cahier-objectif" class="etiquette-champ" data-i18n="cahierObjectifChamp"></label>
+      <select id="activite-cahier-objectif"></select>
+      <label class="case-memoire"><input type="checkbox" id="activite-cahier-ia"><span><strong data-i18n="actCahierIa"></strong><span class="doux petit" id="activite-cahier-ia-aide"></span></span></label>
+    </div>
+    <div id="activite-zone-objectif" hidden>
+      <label for="activite-mesure" class="etiquette-champ" data-i18n="actMesure"></label>
+      <select id="activite-mesure"></select>
+      <div id="activite-zone-valeur">
+        <label for="activite-valeur" class="etiquette-champ" id="activite-valeur-label"></label>
+        <input id="activite-valeur" type="number" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <div id="activite-zone-notions">
+      <label for="activite-matiere" class="etiquette-champ" data-i18n="actNotions"></label>
+      <select id="activite-matiere"></select>
+      <p id="activite-notions-aide" class="doux petit"></p>
+      <div id="activite-notions" class="activite-notions"></div>
+    </div>
+    <label for="activite-libelle" class="etiquette-champ" data-i18n="actLibelle"></label>
+    <input id="activite-libelle" type="text" maxlength="60" autocomplete="off" spellcheck="false">
+    <label for="activite-echeance" class="etiquette-champ" data-i18n="actEcheance"></label>
+    <input id="activite-echeance" type="date">
+    <p id="activite-erreur" class="erreur-champ" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="activite-annuler" data-i18n="profAnnuler"></button>
+      <button type="submit" class="bouton" id="activite-valider" data-i18n="actDonnerBouton"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Défi ou évaluation donné par un professeur (ADR 0030 §9) : QCM publiés du catalogue ; seul le score est envoyé. -->
+<dialog id="dialogue-quiz" data-sans-idees aria-labelledby="quiz-titre" aria-describedby="quiz-aide">
+  <form id="formulaire-quiz" class="formulaire-cahier" method="dialog" novalidate>
+    <h2 id="quiz-titre"></h2>
+    <p class="doux" id="quiz-aide"></p>
+    <div id="quiz-questions" class="vacances-questions"></div>
+    <p id="quiz-retour" class="quiz-retour" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="quiz-fermer" data-i18n="fermer"></button>
+      <button type="submit" class="bouton" id="quiz-valider" data-i18n="quizValider"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Rejoindre un professeur (ADR 0030) : l'élève voit qui l'invite et ce qui est partagé, choisit son pseudo et accepte. -->
+<dialog id="dialogue-rejoindre" data-sans-idees aria-labelledby="rejoindre-titre" aria-describedby="rejoindre-resume">
+  <form id="formulaire-rejoindre" class="formulaire-profil" method="dialog" novalidate>
+    <h2 id="rejoindre-titre" data-i18n="rejoindreTitre"></h2>
+    <p id="rejoindre-resume"></p>
+    <p class="doux petit" data-i18n="rejoindrePartage"></p>
+    <label for="rejoindre-pseudo" class="etiquette-champ" data-i18n="rejoindrePseudo"></label>
+    <input id="rejoindre-pseudo" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="rejoindre-pseudo-aide">
+    <p id="rejoindre-pseudo-aide" class="doux petit" data-i18n="rejoindrePseudoAide"></p>
+    <label class="case-memoire">
+      <input type="checkbox" id="rejoindre-accord">
+      <span><strong data-i18n="rejoindreAccordTitre"></strong><span class="doux petit" data-i18n="rejoindreAccordTexte"></span></span>
+    </label>
+    <p id="rejoindre-erreur" class="erreur-champ" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="rejoindre-annuler" data-i18n="profAnnuler"></button>
+      <button type="submit" class="bouton" id="rejoindre-valider" data-i18n="mesProfsRejoindre"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Questionnaire de calibrage d'un cahier assigné par la famille (ADR 0029) : une question par notion. -->
+<dialog id="calibrage-cahier" data-sans-idees aria-labelledby="calibrage-titre" aria-describedby="calibrage-aide">
+  <form id="formulaire-calibrage" class="formulaire-cahier" method="dialog" novalidate>
+    <h2 id="calibrage-titre" data-i18n="calibrageTitre"></h2>
+    <p class="doux" id="calibrage-aide" data-i18n="calibrageAide"></p>
+    <div id="calibrage-questions" class="vacances-questions"></div>
+    <p id="calibrage-retour" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="fermer-calibrage" data-i18n="fermer"></button>
+      <button type="submit" id="calibrage-valider" data-i18n="calibrageValider"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="constructeur-vacances" data-sans-idees aria-labelledby="vacances-titre" aria-describedby="vacances-aide">
+  <form id="formulaire-vacances" class="formulaire-cahier" method="dialog" novalidate>
+    <h2 id="vacances-titre" data-i18n="vacancesTitre"></h2>
+    <p class="doux" id="vacances-aide" data-i18n="vacancesAide"></p>
+    <div id="vacances-reglages">
+      <label for="vacances-nom" data-i18n="cahierTitreChamp"></label>
+      <input id="vacances-nom" type="text" maxlength="60" autocomplete="off">
+      <div class="constructeur-ligne">
+        <div><label for="vacances-matiere" data-i18n="cahierMatiereChamp"></label><select id="vacances-matiere"></select></div>
+        <div><label for="vacances-niveau" data-i18n="vacancesNiveau"></label><select id="vacances-niveau"></select></div>
+      </div>
+      <label for="vacances-zone" data-i18n="vacancesZone"></label>
+      <select id="vacances-zone"></select>
+      <p class="doux petit" id="vacances-zone-periode" role="status"></p>
+      <div class="constructeur-ligne">
+        <div><label for="vacances-debut" data-i18n="vacancesDebut"></label><input id="vacances-debut" type="date"></div>
+        <div><label for="vacances-fin" data-i18n="vacancesFin"></label><input id="vacances-fin" type="date"></div>
+        <div><label for="vacances-rythme" data-i18n="vacancesRythme"></label><select id="vacances-rythme"></select></div>
+      </div>
+      <p class="doux petit" id="vacances-resume" role="status"></p>
+      <p class="doux petit"><button type="button" class="lien" id="vacances-libre" data-i18n="vacancesLibre"></button></p>
+    </div>
+    <div id="vacances-diagnostic" hidden>
+      <p data-i18n="vacancesDiagnosticIntro"></p>
+      <div id="vacances-questions" class="vacances-questions"></div>
+    </div>
+    <p id="vacances-retour" class="erreur-champ" aria-live="assertive"></p>
+    <div class="actions">
+      <button type="button" class="secondaire" id="fermer-vacances" data-i18n="fermer"></button>
+      <button type="submit" id="vacances-suivant" data-i18n="vacancesContinuer"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Lecture d'un cahier : vue plein cadre, une étape à la fois (chapitres en haut, navigation en bas). -->
+<dialog id="lecture-cahier" class="lecture-cahier" data-sans-idees aria-labelledby="lecture-titre">
+  <header class="lecture-entete">
+    <div class="lecture-titres">
+      <h2 id="lecture-titre"></h2>
+      <p class="doux petit" id="lecture-meta"></p>
+    </div>
+    <button type="button" class="secondaire" id="fermer-lecture" data-i18n="fermer"></button>
+    <p class="progression-cahier" id="lecture-progression" hidden><span></span><progress value="0" max="1"></progress></p>
+  </header>
+  <nav id="lecture-chapitres" class="lecture-chapitres" data-i18n-aria="cahierChapitres" hidden></nav>
+  <div id="lecture-corps" class="lecture-corps"></div>
+  <footer id="lecture-pied" class="lecture-pied" hidden>
+    <button type="button" class="secondaire" id="lecture-precedent" data-i18n="cahierEtapePrecedente"></button>
+    <div class="lecture-position">
+      <span id="lecture-position" class="petit" aria-live="polite"></span>
+      <progress id="lecture-avancee" value="0" max="1" aria-hidden="true"></progress>
+    </div>
+    <button type="button" id="lecture-suivant" data-i18n="cahierEtapeSuivante"></button>
+  </footer>
+</dialog>
+
+<!-- Google Analytics 4 : chargé seulement après accord dans ce bandeau (ADR 0027, voir confidentialite.html). -->
+<aside id="bandeau-audience" class="bandeau-audience" data-sans-idees aria-labelledby="audience-titre" hidden>
+  <h2 id="audience-titre" data-i18n="audienceTitre"></h2>
+  <p data-i18n="audienceTexte"></p>
+  <p class="petit"><a href="confidentialite.html#mesure-audience" data-i18n="audienceEnSavoirPlus"></a></p>
+  <div class="bandeau-audience-actions">
+    <button type="button" class="bouton" data-audience-choix="refuse" data-i18n="audienceRefuser"></button>
+    <button type="button" class="bouton" data-audience-choix="accepte" data-i18n="audienceAccepter"></button>
+  </div>
+</aside>
+<script type="module" src="audience.js?v=96dc76621d"></script>
+
+<!-- Cloudflare Web Analytics : mesure d'audience sans cookie ni donnée personnelle (voir confidentialite.html).
+     Jeton public du site, non secret. Absent de /cercle/, qui ne fait aucun appel réseau. -->
+
+<script type="application/json" id="boite-idees-config">{"page":"index.html","version":"0.2.0","textes":{"en":{"ideeAction":"Idea box","ideeAvertissement":"Suggest an improvement to KermicLab: your idea goes to the team, no account and no personal data needed."},"fr":{"ideeAction":"Boîte à idées","ideeAvertissement":"Propose une amélioration de KermicLab : ton idée est envoyée à l’équipe, sans compte ni donnée personnelle."}}}</script>
+<link rel="stylesheet" href="boite-idees.css?v=e5768adb75">
+<script type="module" src="boite-idees.js?v=03a24264c6"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65244d1b80ae811',t:'MTc5NjQ2NTUwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65244d1b80ae811',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

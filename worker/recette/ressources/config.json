@@ -1,0 +1,10 @@
+{
+  "apiUrl": "",
+  "langues": [
+    "en",
+    "fr"
+  ],
+  "connexionActive": false,
+  "testRolesTemporaire": true,
+  "mesureGoogle": ""
+}

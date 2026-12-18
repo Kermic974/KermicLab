@@ -1,0 +1,19 @@
+/* Raccourcis après la tâche principale : les pages gardent leur propre contenu et navigation. */
+.personal-next{margin:clamp(1.5rem,4vw,2.4rem) 0 1.3rem;padding:clamp(1rem,3vw,1.45rem);border:1px solid #d5e0ef;border-radius:1.2rem;background:linear-gradient(125deg,#f0f5ff,#f7fcfc);color:#203956}
+.personal-next h2{margin:.16rem 0 .28rem;font-size:clamp(1.26rem,2.7vw,1.65rem);letter-spacing:-.03em}
+.personal-next p{margin:0;color:#3e566f}
+.personal-next .personal-tag{color:#254d79;font-weight:780;letter-spacing:.11em;font-size:.73rem}
+.personal-next ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.66rem;margin:.75rem 0 0;padding:0;list-style:none}
+.personal-next li{min-width:0}
+.personal-next a{display:grid;grid-template-columns:2.55rem minmax(0,1fr);align-items:center;gap:.55rem;background:white;border:1px solid #ccd9ed;border-radius:.85rem;padding:.57rem .7rem;box-sizing:border-box;min-height:4.2rem;height:100%;text-decoration:none;color:#203956;overflow-wrap:anywhere}
+.personal-next a:hover{background:#e8f4ff;border-color:#6484ae}.personal-next a:focus-visible{outline:3px solid #215e82;outline-offset:3px}
+.personal-next svg{width:2.55rem;height:2.55rem;background:#e5edfc;color:#254d79;border-radius:.65rem;padding:.44rem;box-sizing:border-box}
+.personal-next li:nth-child(2) svg{background:#def4ee;color:#1a6157}.personal-next li:nth-child(3) svg{background:#efe8ff;color:#5a3f86}
+.personal-next strong,.personal-next small{display:block;line-height:1.3}
+.personal-next small{margin-top:.13rem;font-size:.78rem;color:#405971}
+body[data-module=famille] .module-intro.family-intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:clamp(.65rem,2vw,1.1rem);gap:.65rem;border-radius:1rem;margin-bottom:.75rem;background:#f6fafc;box-shadow:none}
+body[data-module=famille] .family-intro h1{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.035em;margin:0;line-height:1.12}
+body[data-module=famille] .family-intro .module-context{width:auto;padding:.45rem .65rem}
+body[data-module=famille] .family-intro #scenario-persona,body[data-module=famille] .family-intro #sandbox-info{margin:.18rem 0 0}
+body[data-module=famille] .family-intro #sandbox-info{display:none}
+@media(max-width:680px){.personal-next ul{grid-template-columns:1fr}.personal-next a{min-height:3.75rem}}

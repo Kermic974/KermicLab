@@ -31,6 +31,7 @@ import { creerMoteurTemps } from "./temps-actif.js";
 import * as charte from "./theme.js";
 import * as parcours from "./parcours.js";
 import * as navigation from "./navigation.js";
+import { sessionPourNouvelle, vueCompteNouvelle } from "./experience-nouvelle.js";
 import * as metiers from "./metiers.js";
 import * as grapheRef from "./graphe-referentiel.js";
 import { couleurs as couleursGraphe, creerVue as creerVueGraphe } from "./graphe-vue.js";
@@ -87,7 +88,8 @@ const CLE_DEFI_IA = "kermiclab:defi:ia-par-jour";
 const CLE_DEFI_COMPTE = "kermiclab:defi:ia-generations";
 const MAX_PUCES = 4;
 const TAILLE_MAX_PUCE = 120;
-const mouvementReduit = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const mouvementReduit = () => document.documentElement.dataset.confortAnimations === "reduites"
+  || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Stockage des données de l'élève : local si le cookie de mémorisation existe, sinon limité à la session (onglet). */
 function stockage() {
@@ -489,10 +491,14 @@ function sauverCompte() {
 }
 
 async function apiCompte(route, { methode = "POST", corps, jeton } = {}) {
+  const modePilote = $('meta[name="kermiclab-compte-pilote"]')?.content;
+  const accesTest = etat.config.apiUrl === "" && (modePilote === "preprod" || modePilote === "recette");
+  const donneesCompte = accesTest && route === "inscription"
+    ? { ...corps, courriel: $("#courriel-compte-technique")?.value.trim().toLowerCase() ?? "" } : corps;
   const r = await fetch(urlApi(`/api/compte-local/${route}`), {
-    method: methode, credentials: "omit", cache: "no-store",
-    headers: { ...(corps ? { "content-type": "application/json" } : {}), ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
-    body: corps ? JSON.stringify(corps) : undefined
+    method: methode, credentials: accesTest ? "same-origin" : "omit", cache: "no-store",
+    headers: { ...(donneesCompte ? { "content-type": "application/json" } : {}), ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
+    body: donneesCompte ? JSON.stringify(donneesCompte) : undefined
   });
   let donnees = null;
   try { donnees = await r.json(); } catch { /* réponse vide (204) */ }
@@ -547,6 +553,7 @@ function masquerZonesSynchro() {
 }
 
 function rafraichirCompte() {
+  rafraichirBasculeNouvelle();
   const { enregistrement: e, session: s, provisoire } = compteEtat;
   $("#compte-identifiant-aide").textContent = t("compteIdentifiantAide", bornesCompte);
   $("#compte-mdp-regles [data-regle=longueur]").textContent = t("compteRegleLongueur", { min: compteLocal.MOT_DE_PASSE_MIN });
@@ -1511,6 +1518,10 @@ async function supprimerCompteLocal(ev) {
 
 function brancherCompte() {
   chargerCompte();
+  window.addEventListener("focus", () => {
+    rafraichirBasculeNouvelle();
+    if (etat.ecran === "nouvelle") void afficherCompteNouvelle();
+  });
   $("#compte-recherche-web").addEventListener("toggle", (ev) => {
     if (ev.target.open) void chargerProfilWeb();
   });
@@ -1624,8 +1635,18 @@ async function chargerFamille() {
   await chargerProf();
 }
 
+/** Confort de lecture réglé par le parent : posé sur la racine pour l'enfant connecté, retiré sinon. */
+function appliquerConfortEnfant(confort) {
+  const racine = document.documentElement.dataset;
+  const poser = (cle, valeur) => { if (valeur) racine[cle] = valeur; else delete racine[cle]; };
+  poser("confortTexte", ["agrandi", "tres-grand"].includes(confort?.texte) ? confort.texte : null);
+  poser("confortContraste", confort?.contraste === true ? "renforce" : null);
+  poser("confortAnimations", confort?.animations === true ? "reduites" : null);
+}
+
 function rafraichirFamilleCompte() {
   const m = familleEtat.moi;
+  appliquerConfortEnfant(m?.enfant?.confort);
   const lie = !!jetonFamille();
   $("#entree-espace-famille").hidden = !m?.parent;
   $("#accueil-famille").hidden = !m?.parent;
@@ -1973,8 +1994,11 @@ function carteEnfant(e) {
   const carte = element("article", { classe: "carte ef-enfant", attributs: { "data-enfant": e.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
   const nom = element("div", { classe: "famille-enfant-nom" });
-  nom.append(element("h4", { texte: e.prenom }), element("span", { classe: "doux petit", texte: `${t(`tranche_${e.trancheAge}`)} · ${t(e.origine === "invitation" ? "efOrigineInvitation" : "efOrigineCreation")}` }));
-  tete.append(pastilleInitiale(e.prenom), nom);
+  // Nom d'affichage dans ce foyer (réglages de l'enfant, migration 0020), sinon le prénom du profil.
+  const alias = e.reglages?.preferences?.alias || "";
+  const origine = `${t(`tranche_${e.trancheAge}`)} · ${t(e.origine === "invitation" ? "efOrigineInvitation" : "efOrigineCreation")}`;
+  nom.append(element("h4", { texte: alias || e.prenom }), element("span", { classe: "doux petit", texte: alias ? `${t("efNomDuProfil", { prenom: e.prenom })} · ${origine}` : origine }));
+  tete.append(pastilleInitiale(alias || e.prenom), nom);
   const b = e.bilan;
   const jour = progression.jourLocal();
   if (!b) tete.append(element("span", { classe: "pastille neutre", cle: "efJamaisVu" }));
@@ -2064,9 +2088,89 @@ function formulaireGestion(e, peutAutoriserRechercheWeb) {
   const boutons = element("div", { classe: "actions" });
   boutons.append(action("efDetacher", "detacher"), action("efSupprimer", "supprimer", { danger: true }));
   sortie.append(element("summary", { cle: "efLienCompte" }), boutons);
-  zone.append(web, profilEnfant, securite, sortie,
+  const reglages = sectionReglagesEnfant(e);
+  zone.append(web, profilEnfant, ...(reglages ? [reglages] : []), securite, sortie,
     element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-message": e.id } }));
   return zone;
+}
+
+/**
+ * Réglages de l'enfant (refonte S00, lot 2 ; migration 0020) : préférences du parent pour ce profil et confort de
+ * lecture du compte de l'enfant. Absent tant que le Worker n'ouvre pas la fonction (tableau sans « reglages »).
+ */
+function sectionReglagesEnfant(e) {
+  const choix = familleEtat.tableau?.reglages;
+  if (!choix || !e.reglages) return null;
+  const id = e.id.slice(0, 8);
+  const ouvert = `reglages:${e.id}`;
+  const section = element("details", { classe: "ef-gestion-section ef-reglages" });
+  if (familleEtat.ouverts.has(ouvert)) section.open = true;
+  section.addEventListener("toggle", () => { if (section.open) familleEtat.ouverts.add(ouvert); else familleEtat.ouverts.delete(ouvert); });
+  section.append(element("summary", { cle: "efReglages" }));
+
+  const etiquette = (pour, cle) => element("label", { classe: "etiquette-champ", cle, attributs: { for: pour } });
+  const liste = (nom, valeurs, libelle, valeur) => {
+    const s = element("select", { attributs: { id: `ef-${nom}-${id}`, name: nom } });
+    for (const v of valeurs) s.append(option(String(v), libelle(v)));
+    s.value = String(valeur);
+    return s;
+  };
+  const statut = () => element("p", { classe: "erreur-champ", attributs: { role: "status", "data-ef-reglages-message": "" } });
+
+  // Préférences du parent pour ce profil.
+  const p = e.reglages.preferences;
+  const preferences = element("form", { classe: "formulaire-profil ef-reglages-form", attributs: { "data-ef-preferences": e.id, "data-revision": String(p.revision), novalidate: "" } });
+  const rythme = choix.rythmes.includes(p.rythme) ? p.rythme : choix.rythmes[0];
+  preferences.append(element("h5", { cle: "efPreferencesTitre" }),
+    champ(`ef-alias-${id}`, "efAliasLabel", { type: "text", name: "alias", maxlength: String(profil.PSEUDO_MAX), value: p.alias, placeholder: e.prenom, autocomplete: "off" }),
+    etiquette(`ef-rythme-${id}`, "efRythmeLabel"), liste("rythme", choix.rythmes, (n) => t("efRythmeMinutes", { n }), rythme),
+    etiquette(`ef-mode-${id}`, "efModeLabel"), liste("mode", choix.modes, (m) => t(`efMode_${m}`), p.mode),
+    element("p", { classe: "doux petit", texte: t(`efModeConseil_${p.mode}`) }),
+    element("button", { classe: "secondaire petit-bouton", cle: "efEnregistrer", attributs: { type: "submit" } }), statut());
+
+  // Confort de lecture appliqué au compte de l'enfant, avec un aperçu.
+  const c = e.reglages.confort;
+  const confort = element("form", { classe: "ef-reglages-form", attributs: { "data-ef-confort": e.id, "data-revision": String(c.revision), novalidate: "" } });
+  const caseACocher = (nom, cle, aide, coche) => {
+    const label = element("label", { classe: "ef-option" });
+    const entree = element("input", { attributs: { type: "checkbox", name: nom } });
+    entree.checked = coche;
+    const textes = element("span");
+    textes.append(element("strong", { cle }), element("small", { classe: "doux", cle: aide }));
+    label.append(entree, textes);
+    return label;
+  };
+  const apercu = element("div", { classe: "ef-apercu-lecture", attributs: { "data-apercu-texte": c.texte, "data-apercu-contraste": String(c.contraste) } });
+  apercu.append(element("small", { cle: "efApercu" }), element("p", { cle: "efApercuTexte" }));
+  confort.append(element("h5", { cle: "efConfortTitre" }), element("p", { classe: "doux petit", cle: "efConfortAide" }),
+    etiquette(`ef-texte-${id}`, "efTexteLabel"), liste("texte", choix.textes, (v) => t(`efTexte_${v}`), c.texte),
+    caseACocher("contraste", "efContraste", "efContrasteAide", c.contraste),
+    caseACocher("animations", "efAnimations", "efAnimationsAide", c.animations),
+    apercu,
+    element("button", { classe: "secondaire petit-bouton", cle: "efConfortEnregistrer", attributs: { type: "submit" } }), statut());
+  confort.addEventListener("change", () => {
+    apercu.dataset.apercuTexte = confort.elements.texte.value;
+    apercu.dataset.apercuContraste = String(confort.elements.contraste.checked);
+  });
+  section.append(preferences, confort);
+  return section;
+}
+
+/** Enregistre les préférences ou le confort d'un enfant (même chemin que les autres actions sur l'enfant). */
+function enregistrerReglagesEnfant(f) {
+  const message = (texte) => { const p = f.querySelector("[data-ef-reglages-message]"); if (p) p.textContent = texte; };
+  const d = new FormData(f);
+  const revision = Number(f.dataset.revision);
+  if (f.dataset.efPreferences) {
+    const alias = String(d.get("alias") ?? "").trim();
+    const v = alias ? profil.validerPseudo(alias) : { ok: true };
+    if (!v.ok) { message(t(`pseudoErreur_${v.erreur}`, { min: profil.PSEUDO_MIN, max: profil.PSEUDO_MAX })); return; }
+    void actionEnfant(f.dataset.efPreferences, "preferences", { revision, alias, rythme: Number(d.get("rythme")), mode: String(d.get("mode")) },
+      { methode: "PUT", succes: t("efPreferencesEnregistrees"), afficher: message });
+    return;
+  }
+  void actionEnfant(f.dataset.efConfort, "confort", { revision, texte: String(d.get("texte")), contraste: d.has("contraste"), animations: d.has("animations") },
+    { methode: "PUT", succes: t("efConfortEnregistre"), afficher: message });
 }
 
 /** Une action à la fois : aucun champ de mot de passe dans le panneau, et aucun secret gardé après fermeture. */
@@ -2165,6 +2269,11 @@ function brancherEspaceFamille() {
   const zone = $("#ef-enfants");
   zone.addEventListener("submit", (ev) => {
     const f = ev.target;
+    if (f.dataset.efPreferences || f.dataset.efConfort) {
+      ev.preventDefault();
+      enregistrerReglagesEnfant(f);
+      return;
+    }
     if (!f.dataset.efModifier) return;
     ev.preventDefault();
     const donnees = Object.fromEntries(new FormData(f));
@@ -3028,7 +3137,7 @@ function rendreTableauProf() {
   $("#suivi-classes").replaceChildren(element("caption", { classe: "visuellement-cache", cle: "suiviParClasse" }), thead, tbody);
   // Activités.
   $("#suivi-activites-vide").hidden = tb.activites.length > 0;
-  $("#suivi-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: d.classes, jour })));
+  $("#suivi-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: d.classes, jour, relectures: !!profEtat.activites?.relectures })));
   // Élèves à suivre.
   const pseudo = (id) => eleves.find((e) => e.id === id)?.pseudo ?? "";
   $("#suivi-a-suivre-vide").hidden = tb.aSuivre.length > 0;
@@ -3038,7 +3147,7 @@ function rendreTableauProf() {
 }
 
 /** Détail d'une activité : indicateurs, puis une ligne par élève ciblé (statut, score, essais, durée). */
-function carteActivite(a, { eleves, classes, jour, resultats = profEtat.activites?.resultats ?? [], cleDetail = "actDetail" }) {
+function carteActivite(a, { eleves, classes, jour, resultats = profEtat.activites?.resultats ?? [], cleDetail = "actDetail", relectures = false }) {
   const carte = element("article", { classe: "carte ef-enfant activite-carte", attributs: { "data-activite": a.id } });
   const tete = element("div", { classe: "ef-enfant-tete" });
   const nom = element("div", { classe: "famille-enfant-nom" });
@@ -3062,7 +3171,14 @@ function carteActivite(a, { eleves, classes, jour, resultats = profEtat.activite
   const terminees = (id) => res.filter((r) => r.eleve === id && r.termine).length;
   for (const e of professeur.elevesCibles(a, eleves)) {
     const r = res.find((x) => x.activite === a.id && x.eleve === e.id);
-    ul.append(element("li", { classe: "ef-cahier", texte: `${e.pseudo} — ${statutEleveActivite(a, r, { bilan: e.bilan, terminees: terminees(e.id) }, jour)}` }));
+    const li = element("li", { classe: "ef-cahier", texte: `${e.pseudo} — ${statutEleveActivite(a, r, { bilan: e.bilan, terminees: terminees(e.id) }, jour)}` });
+    // Relecture (migration 0019) : seulement si le serveur l'a ouverte, et pour un travail terminé.
+    if (relectures && r?.termine && a.type !== "objectif") {
+      if (r.revuLe) li.append(` · ${t("actReluLe", { date: dateCourte(r.revuLe) })}`);
+      else li.append(" ", element("button", { classe: "secondaire petit-bouton", cle: "actMarquerRelu",
+        attributs: { type: "button", "data-activite-relire": a.id, "data-eleve-relire": e.id } }));
+    }
+    ul.append(li);
   }
   det.append(ul);
   carte.append(det);
@@ -3248,7 +3364,8 @@ function brancherActivitesProf() {
   $("#suivi-activites").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b) return;
-    if (b.dataset.activiteArchiver) void actionProf(`activites/${b.dataset.activiteArchiver}/archiver`, {}, { succes: t("actArchivee"), recharger: ouvrirTableauProf });
+    if (b.dataset.activiteRelire) void actionProf(`activites/${b.dataset.activiteRelire}/relire`, { eleve: b.dataset.eleveRelire }, { succes: t("actRelu"), recharger: ouvrirTableauProf });
+    else if (b.dataset.activiteArchiver) void actionProf(`activites/${b.dataset.activiteArchiver}/archiver`, {}, { succes: t("actArchivee"), recharger: ouvrirTableauProf });
     else if (b.dataset.activiteSupprimer) {
       if (b.dataset.confirmer !== "1") { b.dataset.confirmer = "1"; b.textContent = t("actSupprimerConfirmer"); return; }
       void actionProf(`activites/${b.dataset.activiteSupprimer}/supprimer`, {}, { succes: t("actSupprimee"), recharger: ouvrirTableauProf });
@@ -3392,7 +3509,8 @@ function rendreActivitesEleve() {
       const o = avancementObjectifLocal(a);
       statut = t(o.atteint ? "actObjectifAtteint" : "actObjectifEnCours", { n: o.valeur, m: o.cible });
     } else if (r?.termine) {
-      statut = [t("actTermine"), r.total ? t("cahierProgression", { n: a.type === "defi" ? Math.max(r.meilleur, r.reussis) : r.reussis, m: r.total }) : null].filter(Boolean).join(" · ");
+      statut = [t("actTermine"), r.total ? t("cahierProgression", { n: a.type === "defi" ? Math.max(r.meilleur, r.reussis) : r.reussis, m: r.total }) : null,
+        r.revuLe ? t(a.origine === "famille" ? "actReluParFamille" : "actReluParProf", { date: dateCourte(r.revuLe) }) : null].filter(Boolean).join(" · ");
     } else statut = t(r ? "actEnCours" : a.echeance && a.echeance < jour ? "actEnRetard" : "actAFaire");
     const quoi = [t(`actType_${a.type}`), a.type === "objectif" ? t(`actObjectif_${a.parametres.objectif.mesure}`, { n: a.parametres.objectif.valeur }) : null,
       a.parametres?.nbQuestions ? t("actQuestions", { n: a.parametres.nbQuestions }) : null, a.professeur,
@@ -3643,7 +3761,7 @@ function rendreTableauFamille(tableau) {
   $("#ef-comparatif").replaceChildren(element("caption", { classe: "visuellement-cache", cle: "efComparatif" }), thead, tbody);
   // Activités données, puis enfants à suivre ajoutés aux points d'attention.
   $("#ef-activites-vide").hidden = tb.activites.length > 0;
-  $("#ef-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: [], jour, resultats, cleDetail: "efDetailParEnfant" })));
+  $("#ef-activites").replaceChildren(...tb.activites.map((a) => carteActivite(a, { eleves, classes: [], jour, resultats, cleDetail: "efDetailParEnfant", relectures: !!tableau.relectures })));
   const prenom = (id) => eleves.find((e) => e.id === id)?.pseudo ?? "";
   for (const s of tb.aSuivre) {
     const raisons = s.raisons.filter((r) => ["retard", "score"].includes(r));
@@ -3686,6 +3804,12 @@ function brancherActivitesFamille() {
   $("#ef-activites").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b || familleEtat.occupe) return;
+    if (b.dataset.activiteRelire) {
+      void apiFamilleLocale(`activites/${b.dataset.activiteRelire}/relire`, { methode: "POST", corps: { enfant: b.dataset.eleveRelire } })
+        .then((r) => { notifier(t(r.statut === 200 ? "actRelu" : "actReluImpossible"), r.statut === 200 ? "👪" : "⚠️"); return chargerTableauFamille(); })
+        .catch(() => notifier(t("efErreur_generique"), "⚠️"));
+      return;
+    }
     const id = b.dataset.activiteArchiver ?? b.dataset.activiteSupprimer;
     if (!id) return;
     if (b.dataset.activiteSupprimer && b.dataset.confirmer !== "1") { b.dataset.confirmer = "1"; b.textContent = t("actSupprimerConfirmer"); return; }
@@ -8581,12 +8705,77 @@ function rafraichirTheme() {
   bouton.querySelector("use")?.setAttribute("href", sombre ? "#i-soleil" : "#i-lune");
 }
 
+/* ---------- Nouvelle : accès pilote aux espaces existants ---------- */
+
+const vueNouvelle = { operation: null, minuteur: null };
+
+function sessionNouvelle() {
+  const { enregistrement, session, provisoire } = compteEtat;
+  const modeTest = $('meta[name="kermiclab-compte-pilote"]')?.content;
+  return sessionPourNouvelle({
+    active: etat.config?.experienceNouvelleActive,
+    api: etat.config?.apiUrl,
+    environnementTest: !!modeTest,
+    recettePilote: modeTest === "recette" && etat.config?.experienceNouvelleRecetteActive === true,
+    demo: demoActive() || demoContribActive(),
+    lie: estLie(enregistrement),
+    provisoire: !!provisoire,
+    identifiant: enregistrement?.identifiant,
+    serveur: session?.serveur,
+    synchro: session?.synchro
+  });
+}
+
+function viderCompteNouvelle() {
+  vueNouvelle.operation = null;
+  clearTimeout(vueNouvelle.minuteur);
+  $("#nouvelle-details").hidden = true;
+  for (const id of ["identifiant", "offre", "roles"]) $(`#nouvelle-${id}`).textContent = "";
+}
+
+function retourClassiqueNouvelle({ focus = true } = {}) {
+  viderCompteNouvelle();
+  history.replaceState(null, "", "#accueil");
+  afficherEcran("accueil", { focus });
+}
+
+function rafraichirBasculeNouvelle() {
+  const session = sessionNouvelle();
+  $("#bascule-experience-nouvelle").hidden = !session || etat.ecran === "nouvelle";
+  if (!session && etat.ecran === "nouvelle") retourClassiqueNouvelle();
+}
+
+async function afficherCompteNouvelle() {
+  const session = sessionNouvelle();
+  if (!session) { retourClassiqueNouvelle(); return; }
+  // Deux événements de navigation peuvent ouvrir la même vue avant que la vérification soit terminée.
+  if (vueNouvelle.operation?.session.jeton === session.jeton) return;
+  viderCompteNouvelle();
+  const operation = { session };
+  vueNouvelle.operation = operation;
+  $("#nouvelle-charge").hidden = false;
+  let resultat;
+  try { resultat = await apiCompte("souscription", { methode: "GET", jeton: session.jeton }); }
+  catch { /* En cas d'indisponibilité, rester dans l'expérience de référence. */ }
+  if (vueNouvelle.operation !== operation || etat.ecran !== "nouvelle") return;
+  vueNouvelle.operation = null;
+  const compte = vueCompteNouvelle(resultat, session, sessionNouvelle());
+  if (!compte) { retourClassiqueNouvelle(); return; }
+  for (const [id, valeur] of Object.entries(compte)) $(`#nouvelle-${id}`).textContent = valeur;
+  $("#nouvelle-charge").hidden = true;
+  $("#nouvelle-details").hidden = false;
+  vueNouvelle.minuteur = setTimeout(() => {
+    rafraichirBasculeNouvelle();
+    if (etat.ecran === "nouvelle") void afficherCompteNouvelle();
+  }, Math.max(0, Math.min(2147483647, Math.ceil(session.expire * 1000 - Date.now()))));
+}
+
 /* ---------- Navigation ---------- */
 
 /** Les destinations de la navigation, puis les sous-écrans (rattachés à une destination). */
 const DESTINATIONS = ["accueil", "education", "labs", "metiers", "jeux", "progression", "profil"];
 /** « tableau-de-bord » n'est pas un écran : il ouvre l'une de ses vues (web/navigation.js, vueTableauDeBord). */
-const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours"];
+const ECRANS = [...DESTINATIONS, "tableau-de-bord", "defi", "positionnement", "conversations", "compte", "apropos", "connexion-en-cours", "nouvelle"];
 const PARENTS = {
   defi: "education", positionnement: "education", apropos: "profil",
   // Vues de « Mon tableau de bord » : l'entrée de navigation est marquée page courante quand l'une d'elles est affichée.
@@ -8604,7 +8793,7 @@ function rafraichirEntete() {
   document.documentElement.dataset.espace = navigation.espaceDe(etat.ecran);
   $("#salut").textContent = accueil
     ? etat.pseudo ? t("salut", { pseudo: etat.pseudo }) : t("salutAnonyme")
-    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "navDiscussions", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
+    : t({ education: "navEducation", labs: "navLabs", metiers: "navMetiers", jeux: "navJeux", progression: "navProgression", defi: "navDefi", positionnement: "navPositionnement", conversations: "navDiscussions", profil: "navProfil", famille: "familleTitre", "espace-famille": "efTitre", "connexion-en-cours": "connexionEnCours", compte: "compteTitre", nouvelle: "nouvelleTitre", contributions: "contribTitre", suivi: "navSuivi", classes: "navClasses", eleves: "navEleves", apropos: "navAPropos" }[etat.ecran]);
   $("#accroche").textContent = t(accueil ? "accroche" : etat.ecran === "connexion-en-cours" ? "connexionEnCoursAide" : `${etat.ecran}Intro`);
   const suivi = etat.ecran === "progression" ? compteSuiviCourant() : null;
   if (suivi) {
@@ -8624,8 +8813,11 @@ function afficherEcran(cle, { focus = true } = {}) {
   const adresseLabo = labos.lireAdresseLabo(`#${cle}`);
   const demande = resoudreTableauDeBord(adresseLabo ? "labs" : ALIAS_ECRANS[cle] ?? cle);
   const ecran = ECRANS.includes(demande) && (demande !== "contributions" || contributionsActives()) ? demande : "accueil";
+  if (ecran === "nouvelle" && !sessionNouvelle()) { retourClassiqueNouvelle({ focus }); return; }
   const changement = ecran !== etat.ecran;
   etat.ecran = ecran;
+  if (ecran !== "nouvelle") viderCompteNouvelle();
+  rafraichirBasculeNouvelle();
   if (sectionDe(ecran) === "tableau-de-bord" && ecran !== "connexion-en-cours") etat.vueTableauDeBord = ecran;
   if (changement && $("#bulle-lab").open) $("#bulle-lab").close();
   document.querySelectorAll("[data-ecrans]").forEach((zone) => {
@@ -8674,6 +8866,7 @@ function afficherEcran(cle, { focus = true } = {}) {
   }
   if (etat.ecran === "contributions" && changement) void ouvrirContributions();
   if (etat.ecran === "compte") rafraichirCompte();
+  if (etat.ecran === "nouvelle" && changement) void afficherCompteNouvelle();
   if (etat.ecran === "espace-famille" && changement) void ouvrirEspaceFamille();
   if (etat.ecran === "profil" && changement) remplirProfil();
   if (etat.ecran === "suivi" && changement) void ouvrirTableauProf();

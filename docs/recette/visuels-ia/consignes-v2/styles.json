@@ -1,0 +1,55 @@
+{
+  "version": "2026-12-07",
+  "principle": "Pour comparer les styles, garder le modèle, la scène et le cadrage fixes. Pour comparer les modèles, fixer aussi le style.",
+  "styles": [
+    {
+      "id": "svg",
+      "label": "SVG pédagogique",
+      "type": "déterministe",
+      "usage": "Notions à lire précisément : quantités, axes, traits de construction, schémas de mécanisme validés.",
+      "selection": "Préférer dès que l’exactitude est évaluée ; obligatoirement depuis des données validées.",
+      "check": "Chiffres, axes, unités et ordre corrects ; équivalent texte ; clavier et contraste.",
+      "control": "Génération locale. Pas de SVG brut fourni par un modèle, ni d’appel fournisseur."
+    },
+    {
+      "id": "paint",
+      "label": "Peint éditorial · gouache",
+      "type": "image générative",
+      "usage": "Récit, ambiance de cours, lecture, observation et orientation.",
+      "selection": "Privilégier la lisibilité à petite taille : une action, un sujet clair, une palette cohérente.",
+      "check": "L’action, le sujet et le lieu sont lisibles ; aucune légende inventée, aucun détail pédagogique trompeur.",
+      "control": "Utilisable comme illustration d’ambiance, jamais comme mesure."
+    },
+    {
+      "id": "photo",
+      "label": "Photoréaliste documentaire",
+      "type": "image générative",
+      "usage": "Objets, gestes d’usage, environnements professionnels et matières.",
+      "selection": "Privilégier des scènes synthétiques sans personne identifiable et lumière plausible.",
+      "check": "Forme et continuité de l’objet et de l’action plausibles ; signaler que l’image est synthétique.",
+      "control": "Pas de faux document, pas de photographie d’élève ni d’utilisation comme preuve."
+    }
+  ],
+  "test": {
+    "id": "robinet-style",
+    "titre": "Même robinet, deux rendus",
+    "base": "Horizontal 4:3. Même composition simple : un robinet en laiton est fixé à un mur crème à gauche. Sous sa sortie, montrer en entier un arrosoir galvanisé avec son anse supérieure, sa grande ouverture et son long bec terminé par une pomme perforée. Un filet d’eau continu, vertical, tombe dans la grande ouverture supérieure, pas dans le bec. À droite, fond végétal discret. Vue de trois quarts à hauteur d’objet, lumière naturelle. Ne remplacer l’arrosoir ni par un seau, ni par une bassine ni par un pot. Aucun personnage, texte, logo, coupe interne, cote ni flèche.",
+    "variantes": [
+      {
+        "id": "paint",
+        "suffixe": " Traitement gouache éditoriale mate, palette crème, bleu-gris et vert doux, contours lisibles pour un manuel de collège."
+      },
+      {
+        "id": "photo",
+        "suffixe": " Traitement photographique documentaire photoréaliste, mêmes tons crème, bleu-gris et vert doux, textures et lumière naturelles, sans effet publicitaire."
+      }
+    ],
+    "modele": "@cf/black-forest-labs/flux-2-klein-4b",
+    "dimensions": [
+      640,
+      480
+    ],
+    "seed": 217,
+    "appelsMax": 2
+  }
+}

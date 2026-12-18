@@ -1,0 +1,99 @@
+},Y2={recette:"Lia",modele:"simule",web:!1,commit:"dae56c1779a4475d2e26b2e1f3b8420fc47f8b1a",notions:["fractions","fractions-cm","pythagore","trigo-cercle"]};var V8="__HOTE_RECETTE__",l1="cb63de90-22d2-48b0-8459-1333c8b7ee65",EE={"cache-control":"no-store","x-robots-tag":"noindex, nofollow","x-content-type-options":"nosniff"},vE=(e=404)=>new Response(null,{status:e,headers:EE}),X2=e=>Response.json(e,{headers:EE}),J8=new TextEncoder,K8={async run(e,r){let t=r.response_format?.json_schema?.name;if(t==="reponse_lia"||t==="avis_agent"){let n=JSON.parse(r.messages.at(-1).content),i={question:String(n.question??"")};if(t==="reponse_lia"&&/simuler une erreur/i.test(i.question))throw new Error("Panne de recette simul\xE9e");let o=String(n.notion_ouverte||n.notion||""),s=r.messages[0].content,a=/\bP1\b/.test(s)?"P1":/\bM1\b/.test(s)?"M1":null;if(!a)throw new Error("Aucun passage de recette");let c=t==="avis_agent"?{avis:"Avis simul\xE9 de recette : partir d\u2019un exemple et v\xE9rifier la source.",citations:[a]}:{intention:"apprendre",segments:[{texte:o.includes("fraction")?"R\xE9ponse simul\xE9e : une part sur quatre donne un quart.":"R\xE9ponse simul\xE9e : le Worker a trouv\xE9 une source. V\xE9rifie le passage cit\xE9.",citations:[a]}]};return{choices:[{message:{content:JSON.stringify(c)},finish_reason:"stop"}],usage:{prompt_tokens:120,completion_tokens:65}}}throw new Error("Seules les r\xE9ponses Lia et les avis sont simul\xE9s")}},LEe={async scheduled(controller,env,ctx){if(controller.cron!=="17 2 * * *")ctx.waitUntil(sonderLiaRecette(env));ctx.waitUntil(klReportPurge(env).catch(()=>{}));ctx.waitUntil(klHumanPurge(env.DB).catch(()=>{}));},async fetch(e,r,t){let n=new URL(e.url);if(n.pathname==="/admin/signalements")return klReportModerateur(e,r,n,t);if(n.hostname!==V8||!t.access||!(await accesRecetteAutorise(e,t)))return new Response("Accès Cloudflare requis pour la recette Lia.",{status:403,headers:EE});if(n.pathname==="/admin"||n.pathname.startsWith("/admin/"))return serveAdminRecette(e,r,n);if(n.pathname==="/maquette-parcours/comptes-recette"||n.pathname==="/recette/personas"||n.pathname.startsWith("/recette/personas/")||n.pathname.startsWith("/recette/personas-api/"))return servePersonas(e,r,t,n);if(n.pathname==="/recette/web-v1")return recetteBraveV1(e,r,t,n);if(n.pathname==="/maquette-parcours/prospect-recette")return prospectCreateRecette(e,r,n);if(n.pathname==="/recette/session"&&e.method==="POST"){if(e.headers.get("origin")!==n.origin)return vE(403);await r.DB.batch([r.DB.prepare("INSERT OR IGNORE INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES (?, ?, ?, ?, ?)").bind(l1,"recette-fictive","sel-hors-connexion","hachage-hors-connexion",1e3),r.DB.prepare("INSERT OR IGNORE INTO attributions_roles (type_compte, compte_id, role_id, roles, niveau) VALUES (?, ?, ?, ?, ?)").bind("compte-local",l1,"visiteur",'["visiteur"]',"solo")]);let l=f=>Array.from(f,h=>h.toString(16).padStart(2,"0")).join(""),u=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"),p=l(new Uint8Array(await crypto.subtle.digest("SHA-256",J8.encode(u)))),m=Math.floor(Date.now()/1e3)+3600;return await r.DB.prepare("DELETE FROM sessions_locales WHERE expire_a <= ?").bind(Math.floor(Date.now()/1e3)).run(),await r.DB.prepare("INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a) VALUES (?, ?, ?)").bind(p,l1,m).run(),X2({jeton:u,expire:m})}if(["/api/chat","/api/lia"].includes(n.pathname)&&e.method==="POST"||e.method==="GET"&&(/^\/maquettes\/[a-z0-9-]+$/.test(n.pathname)||["/api/status","/api/llm/status","/api/catalogue","/api/suggestions","/auth/me"].includes(n.pathname))){let l={DB:r.DB,AI:K8,LLM_SESSION_SECRET:r.LLM_SESSION_SECRET,LLM_ACTIF:"true",LIA_IA_ACTIVE:"true",MODELE_LIA:"test/simule",MAX_TOKENS_LIA:"400",LIA_ECHANGES_JOUR:"12",MAX_CONSULTATIONS:"1",WEB_RESEARCH_ACTIF:"false",SKILLS_ACTIFS:"lia-orchestratrice,avis-orientation,avis-metiers,avis-conseiller-dys",AGENTS_ACTIFS:"orientation,metiers,conseiller-dys",ORIGINES_AUTORISEES:n.origin},u=await J2.fetch(e,l,t),p=new Headers(u.headers);for(let[m,f]of Object.entries(EE))p.set(m,f);return new Response(u.body,{status:u.status,headers:p})}if(n.pathname==="/maquette-parcours/cahiers-exemples.json")return klCahSamples(e,r);if(!["GET","HEAD"].includes(e.method))return vE();
+// Aliases réservés aux navigations, après le contrôle Access et les routes API.
+// On ne change pas les chemins internes des sites ni les cookies de session.
+const accueilRefondu = r.PORTAIL_ACTIF === "refonte" && Array.isArray(K2["/maquette-parcours"]);
+if (n.pathname === "/new" || n.pathname === "/new/") {
+  return new Response(null, {status:302, headers:{...EE, location:(accueilRefondu ? "/" : "/maquette-parcours") + n.search}});
+}
+let o = n.pathname === "/" ? (accueilRefondu ? "/maquette-parcours" : "/index.html")
+  : (n.pathname === "/old" || n.pathname === "/old/" ? "/index.html" : n.pathname), s = K2[o];
+if(!Array.isArray(s))return n.pathname==="/recette/etat"?X2(Y2):vE();let[a,c]=s;return new Response(e.method==="HEAD"?null:Uint8Array.from(atob(c),l=>l.charCodeAt(0)),{encodeBody:"manual",headers:{...EE,"content-type":a,"content-encoding":"gzip",...(["/maquette-parcours/contenu-2048.html","/maquette-parcours/contenu-cercle.html"].includes(o)?{"content-security-policy":"frame-ancestors 'self'"}:{})}})}};
+async function recetteBraveV1(e,r,t,n) {
+ const cle="recette:web-v1:20261203";
+ const stop=1796295201202;
+ if (Date.now()>stop) return vE(410);
+ if (e.method==="GET") return new Response("<!doctype html><html lang='fr'><meta charset='utf-8'><title>Recette Web V1</title><h1>Recette Web V1</h1><p>Comptes fictifs. www.lumni.fr uniquement. Trois appels fournisseur au plus.</p><form method='post'><button>Exécuter la recette Web V1</button></form></html>",{headers:{...EE,"content-type":"text/html; charset=utf-8"}});
+ if (e.method!=="POST"||e.headers.get("origin")!==n.origin||!r.WEB_RESEARCH_INDEX) return vE(403);
+ const db=r.DB;
+ const sql=(q,...a)=>{const s=db.prepare(q);return a.length?s.bind(...a):s};
+ const nk=["param:WEB_RESEARCH_ACTIF","param:WEB_RESEARCH_APPELS_JOUR"];
+ const enfant="00000000-0000-4000-8000-000000000221", parent="00000000-0000-4000-8000-000000000222";
+ const cible="prof-college-maths", domaine="www.lumni.fr";
+ const config=await sql("SELECT (SELECT COUNT(*) FROM reglages WHERE cle IN (?,?))+(SELECT COUNT(*) FROM web_research_agents)+(SELECT COUNT(*) FROM web_research_listes)+(SELECT COUNT(*) FROM comptes_locaux WHERE id IN (?,?)) AS n",...nk,enfant,parent).first();
+ if (config?.n!==0) return X2({erreur:"recette-non-vierge"});
+ const verrou=await sql("INSERT OR IGNORE INTO reglages (cle,valeur) VALUES (?,?)",cle,"true").run();
+ if (verrou.meta?.changes!==1) return X2({erreur:"recette-deja-executee"});
+ const traces=[];
+ const attente=[];
+ let revoquer=false;
+ let jetonHash;
+ const lie=(valeur)=>sql("UPDATE familles_liens SET recherche_web=? WHERE enfant_id=? AND parent_id=?",valeur,enfant,parent).run();
+ const WEB_RESEARCH_INDEX={fetch:async(req)=>{
+   const p=await req.clone().json();
+   if (!["fractions","pythagore"].includes(p?.sujet)||p?.langue!=="fr"||p?.limite!==4||!Array.isArray(p.domaines)||p.domaines.length!==1||p.domaines[0]!==domaine||Object.keys(p).length!==4||traces.length>=3) return Response.json([]);
+   const debut=Date.now(); const ligne={sujet:p.sujet, ms:null,liens:0,pertinent:false};
+   traces.push(ligne);
+   const response=await r.WEB_RESEARCH_INDEX.fetch(req);
+   ligne.ms=Date.now()-debut;
+   const data=await response.clone().json().catch(()=>[]);
+   if(Array.isArray(data)) {
+     const liens=data.map(x=> { try {return new URL(x.url)} catch {return null} }).filter(u=>u?.hostname===domaine);
+     ligne.liens=liens.length;
+     ligne.pertinent=liens.some(u=>u.pathname.toLowerCase().includes(p.sujet==="fractions"?"fraction":"pythagore"));
+   }
+   if(revoquer) await lie(0);
+   return response;
+ }};
+ try {
+   const jeton=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+   jetonHash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(jeton))),x=>x.toString(16).padStart(2,"0")).join("");
+   await db.batch([
+    ...[[enfant,"enfant"],[parent,"parent"]].map(([id,f])=>sql("INSERT INTO comptes_locaux (id,identifiant_hmac,mdp_sel,mdp_hash,mdp_iterations) VALUES (?,?,?,?,?)",id,"web-v1-fictif-"+f,"sans-connexion","sans-connexion",1000)),
+    sql("INSERT INTO attributions_roles (type_compte,compte_id,role_id,roles,niveau) VALUES (?,?,?,?,?)","compte-local",enfant,"visiteur",'["visiteur"]',"solo"),
+    sql("INSERT INTO attributions_roles (type_compte,compte_id,role_id) VALUES (?,?,?)","compte-local",parent,"parent"),
+    sql("INSERT INTO familles_liens (enfant_id,parent_id,prenom,tranche_age,consentement_version,origine,recherche_web) VALUES (?,?,?,?,?,?,?)",enfant,parent,"Fictif","11-14","v-test","invitation",0),
+    sql("INSERT INTO web_research_profils VALUES (?,?,?)",enfant,1,'{"lia":true,"prof-college-maths":true}'),
+    sql("INSERT INTO web_research_agents VALUES (?,?),(?,?)","lia",1,cible,0),
+    sql("INSERT INTO web_research_listes VALUES (?,?,?)","global",domaine,"validee"),
+    sql("INSERT INTO reglages (cle,valeur) VALUES (?,?)",nk[1],"2"),
+    sql("INSERT INTO sessions_locales (jeton_hash,compte_id,expire_a) VALUES (?,?,?)",jetonHash,enfant,Math.floor(Date.now()/1000)+100)
+   ]);
+   const env={DB:db,AI:K8,LLM_SESSION_SECRET:r.LLM_SESSION_SECRET,LLM_ACTIF:"true",LIA_IA_ACTIVE:"true",MODELE_LIA:"test/simule",MAX_TOKENS_LIA:"400",LIA_ECHANGES_JOUR:"12",MAX_CONSULTATIONS:"1",SKILLS_ACTIFS:"lia-orchestratrice,avis-orientation,avis-metiers,avis-conseiller-dys",EQUIPE_AGENTS_ACTIFS:cible,ORIGINES_AUTORISEES:n.origin,WEB_RESEARCH_INDEX};
+   const cas=[];
+   async function jouer(test,sujet="fractions") {
+      const debut=Date.now(), avant=traces.length;
+      const message=sujet==="fractions"?"Explique le principe des fractions.":"Explique le théorème de Pythagore.";
+      const req=new Request(new URL("/api/lia",n.origin),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+jeton,origin:n.origin},body:JSON.stringify({message,langue:"fr",notion:sujet,destinataires:[cible],rechercheWeb:true})});
+      const reponse=await J2.fetch(req,env,{waitUntil(p){attente.push(Promise.resolve(p).catch(()=>{}))}});
+      const d=await reponse.json().catch(()=>({}));
+      cas.push({test, http:reponse.status,lia:d.type==="lia",avisMaths:d.destinataires?.consultes?.includes(cible)??false,liens:Array.isArray(d.sourcesWeb)?d.sourcesWeb.length:0,appels:traces.length-avant,ms:Date.now()-debut});
+   }
+   await jouer("plateforme-desactivee");
+   await sql("INSERT INTO reglages (cle,valeur) VALUES (?,?)",nk[0],"true").run();
+   await jouer("sans-consentement");
+   await lie(1);
+   await jouer("delegation-bloquee");
+   await sql("UPDATE web_research_agents SET internet=1 WHERE agent=?",cible).run();
+   await jouer("fractions");
+   await jouer("pythagore","pythagore");
+   await jouer("quota");
+   await sql("DELETE FROM web_research_quotas WHERE compte_id=?",enfant).run();
+   revoquer=true;
+   await jouer("revocation-en-cours");
+   await jouer("apres-revocation");
+   await Promise.all(attente);
+   return X2({domaine,cas,appelsFournisseurAuPlus:traces.length,traces});
+ } finally {
+   await Promise.all(attente);
+   await db.batch([
+     sql("DELETE FROM reglages WHERE cle IN (?,?)",...nk),
+     sql("DELETE FROM web_research_listes WHERE portee=? AND domaine=?","global",domaine),
+     sql("DELETE FROM web_research_agents WHERE agent IN (?,?)","lia",cible),
+     sql("DELETE FROM familles_liens WHERE enfant_id=? AND parent_id=?",enfant,parent),
+     sql("DELETE FROM sessions_locales WHERE compte_id=?",enfant),
+     sql("DELETE FROM attributions_roles WHERE type_compte=? AND compte_id IN (?,?)","compte-local",enfant,parent),
+     sql("DELETE FROM comptes_locaux WHERE id IN (?,?)",enfant,parent)
+   ]);
+ }
+}
+export{LEe as default};

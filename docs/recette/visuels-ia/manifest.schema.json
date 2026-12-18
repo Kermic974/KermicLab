@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KermicLab, référentiel d'originaux d'illustration",
+  "type": "object",
+  "required": [
+    "version",
+    "assets",
+    "pairesAb",
+    "stats"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "fichierSha256",
+          "briefSha256",
+          "largeur",
+          "hauteur",
+          "modele",
+          "route",
+          "style",
+          "qa",
+          "ab"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^originaux/[a-z0-9-]+\\.(jpg|webp)$"
+          },
+          "fichierSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "briefSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "largeur": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hauteur": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "route": {
+            "enum": [
+              "native",
+              "workers-ai-direct",
+              "gemini-share"
+            ]
+          },
+          "modele": {
+            "type": "string",
+            "minLength": 1
+          },
+          "style": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qa": {
+            "type": "object",
+            "required": [
+              "statut",
+              "motif",
+              "alt"
+            ],
+            "properties": {
+              "statut": {
+                "enum": [
+                  "retenu",
+                  "a-revoir",
+                  "ecarte"
+                ]
+              },
+              "motif": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "ab": {
+            "type": "object",
+            "required": [
+              "paire",
+              "variante",
+              "variable",
+              "eligible"
+            ],
+            "properties": {
+              "paire": {
+                "type": "string",
+                "minLength": 1
+              },
+              "variante": {
+                "enum": [
+                  "A",
+                  "B"
+                ]
+              },
+              "variable": {
+                "enum": [
+                  "style",
+                  "modele",
+                  "visuel"
+                ]
+              },
+              "eligible": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "pairesAb": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "variantes",
+          "variable",
+          "invariants",
+          "pretPourPilotage"
+        ],
+        "properties": {
+          "variantes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "pretPourPilotage": {
+            "type": "boolean"
+          },
+          "validationAvantPilotage": {
+            "type": "object",
+            "required": [
+              "complete",
+              "points"
+            ],
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "points": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
