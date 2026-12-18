@@ -107,3 +107,30 @@ CREATE TABLE IF NOT EXISTS relectures_activites (
 );
 CREATE INDEX IF NOT EXISTS relectures_activites_eleve ON relectures_activites(eleve_id);
 CREATE INDEX IF NOT EXISTS relectures_activites_auteur ON relectures_activites(auteur_id);
+
+-- Réglages de l'enfant par son parent (migration 0020) : préférences du parent pour ce profil (nom d'affichage
+-- facultatif, durée habituelle, façon de travailler) et confort de lecture du compte de l'enfant. `ia` reste à 0 jusqu'au
+-- lot des offres ; `modifie` (millisecondes) désigne le réglage le plus récent.
+CREATE TABLE IF NOT EXISTS familles_preferences (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  alias TEXT CHECK (alias IS NULL OR length(alias) BETWEEN 1 AND 30),
+  rythme INTEGER NOT NULL CHECK (rythme > 0),
+  mode TEXT NOT NULL CHECK (mode IN ('ensemble', 'autonome', 'alternance')),
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS familles_preferences_enfant ON familles_preferences(enfant_id);
+
+CREATE TABLE IF NOT EXISTS familles_controles (
+  parent_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  enfant_id TEXT NOT NULL REFERENCES comptes_locaux(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  texte TEXT NOT NULL CHECK (texte IN ('standard', 'agrandi', 'tres-grand')),
+  contraste INTEGER NOT NULL CHECK (contraste IN (0, 1)),
+  animations INTEGER NOT NULL CHECK (animations IN (0, 1)),
+  ia INTEGER NOT NULL DEFAULT 0 CHECK (ia IN (0, 1)),
+  modifie INTEGER NOT NULL,
+  PRIMARY KEY (parent_id, enfant_id)
+);
+CREATE INDEX IF NOT EXISTS familles_controles_enfant ON familles_controles(enfant_id, modifie DESC);

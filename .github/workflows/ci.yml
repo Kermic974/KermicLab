@@ -175,8 +175,23 @@ jobs:
       - if: steps.secrets.outputs.ok == 'true'
         run: npm run build
         env:
+          # Bascule opt-in côté utilisateur : Classique reste l’accueil. Mettre la variable à 0 pour fermer le pilote au prochain build.
+          KERMICLAB_EXPERIENCE_NOUVELLE: ${{ vars.KERMICLAB_EXPERIENCE_NOUVELLE || '1' }}
           # URL publique du Worker (sous-domaine workers.dev du compte) ; surchargeable par la variable GitHub.
           KERMICLAB_API_URL: ${{ vars.KERMICLAB_API_URL || 'https://kermiclab-api.kermic.workers.dev' }}
+      # Vitrine marketing : build en mode production, puis copie de /showcase/ et /landing/ dans dist/
+      # (sans cette étape, ces routes retombent sur l’application principale).
+      - name: Vitrine (showcase et landing)
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          KERMICLAB_VITRINE_PROD: "1"
+        run: |
+          node vitrine/build.mjs
+          mkdir -p dist/showcase dist/landing
+          cp -r vitrine/dist/showcase/. dist/showcase/
+          cp -r vitrine/dist/landing/. dist/landing/
+          test -f dist/showcase/index.html
+          test -f dist/landing/bien-demarrer.html
       # Versions en production avant déploiement, pour le retour arrière automatique (scripts/deploiement.mjs, #178).
       # Un échec ici n'empêche pas de déployer : le retour arrière est alors simplement indisponible (avertissement).
       - name: Instantané avant déploiement

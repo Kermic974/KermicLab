@@ -34,6 +34,7 @@ const definitions = {
       ["apropos", "#apropos", "À propos : sous-écran de Profil (barre latérale, pied de page)"],
       ["support", "", "Support : cliquer sur Signaler un problème"],
       ["compte", "#compte", "Mon compte (facultatif) : compte sur l'appareil et synchronisation pseudonymisée (ADR 0024)"],
+      ["nouvelle", "#nouvelle", "Nouvelle : accès pilote désactivé par défaut ; lecture du compte connecté et retour direct à Classique"],
       ["famille", "#famille", "Espace famille : écran dédié, masqué tant que connexionActive vaut false"],
       ["espace-famille", "#espace-famille", "Espace famille des comptes locaux (ADR 0029) : tableau de bord du parent, cahiers assignés, consommations"],
       ["suivi", "#suivi", "Tableau de bord du professeur (ADR 0030 §9) : engagement, performance, activités, élèves à suivre"],

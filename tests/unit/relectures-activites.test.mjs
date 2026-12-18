@@ -70,7 +70,7 @@ async function classeAvecDefi() {
   for (const [j, pseudo] of [[alix, "Alix"], [bao, "Bao"]]) await prof("rejoindre", { jeton: j, corps: { code: invitation.code, pseudo, accord: VERSION_ACCORD_ELEVE } });
   const defi = await prof("activites", { jeton, corps: { type: "defi", cible: { classeId: classe.id }, notions: [MATHS] } });
   assert.equal(defi.statut, 201, JSON.stringify(defi.donnees));
-  return { jeton, alix, bao, alixId: await compteId(alix), baoId: await compteId(bao), activite: defi.donnees.id };
+  return { jeton, alix, bao, alixId: await compteId(alix), baoId: await compteId(bao), classeId: classe.id, activite: defi.donnees.id };
 }
 
 test("fermée par défaut : la route répond « introuvable » et les réponses ne portent aucune relecture", async () => {
@@ -156,4 +156,36 @@ test("professeur : relecture d'un élève de la classe qui a terminé, vue par l
 
   assert.equal((await prof(`eleves/${alixId}/retirer`, { jeton, corps: {} })).statut, 204);
   assert.equal(relectures().length, 0, "élève retiré de la classe");
+});
+
+test("professeur : supprimer la classe efface les relectures de ses activités et celles du professeur pour ses élèves", async () => {
+  const { jeton, alix, alixId, classeId, activite } = await classeAvecDefi();
+  const individuel = await prof("activites", { jeton, corps: { type: "defi", cible: { eleveId: alixId }, notions: [MATHS] } });
+  assert.equal(individuel.statut, 201, JSON.stringify(individuel.donnees));
+  for (const a of [activite, individuel.donnees.id]) {
+    await terminer(alix, a, prof);
+    assert.equal((await prof(`activites/${a}/relire`, { jeton, corps: { eleve: alixId } })).statut, 200);
+  }
+  // Témoin hors périmètre : une relecture d'une autre origine reste en place.
+  sql().prepare("INSERT INTO relectures_activites (origine, activite_id, eleve_id, auteur_id) VALUES ('famille', 'temoin', ?, ?)").run(alixId, await compteId(jeton));
+  assert.equal(relectures().length, 3);
+  assert.equal((await prof(`classes/${classeId}/supprimer`, { jeton })).statut, 204);
+  assert.deepEqual(relectures().map((l) => l.activite_id), ["temoin"], "activité de la classe et lien avec l'élève : relectures effacées");
+});
+
+test("droit d'accès : l'export du compte porte les relectures, côté élève comme côté adulte, et les activités de la famille", async () => {
+  const { parent, enfant, enfantId, activite } = await familleAvecDefi();
+  await terminer(enfant, activite);
+  const r = await famille(`activites/${activite}/relire`, { jeton: parent, corps: { enfant: enfantId } });
+  assert.equal(r.statut, 200, JSON.stringify(r.donnees));
+  const exporter = async (jeton) => (await appeler("/api/compte-local/moi", { methode: "GET", jeton })).donnees;
+  const attendu = [{ origine: "famille", activite_id: activite, eleve_id: enfantId, auteur_id: await compteId(parent), revu_le: r.donnees.revuLe }];
+  const [deLEnfant, duParent] = [await exporter(enfant), await exporter(parent)];
+  assert.deepEqual(deLEnfant.relectures, attendu);
+  assert.deepEqual(duParent.relectures, attendu);
+  // Activités données par le parent et résultats de l'enfant (ADR 0029 §8), que l'export omettait aussi.
+  assert.deepEqual(deLEnfant.famille.activites.map((a) => a.id), [activite]);
+  assert.deepEqual(duParent.famille.activites.map((a) => a.id), [activite]);
+  assert.deepEqual(deLEnfant.famille.resultats.map((x) => [x.activite_id, x.reussis, x.total, x.termine]), [[activite, 4, 5, 1]]);
+  assert.deepEqual(duParent.famille.resultats, [], "le parent n'a pas de résultat à lui");
 });

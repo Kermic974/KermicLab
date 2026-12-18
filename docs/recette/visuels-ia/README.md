@@ -1,8 +1,8 @@
 # Référentiel des visuels IA · KermicLab
 
-Vingt images originales issues de trois campagnes, conservées sans transformation. Les profils évoqués sont des personnages fictifs de recette : ni portrait d’un compte, ni photographie, ni donnée d’élève réelle.
+Soixante-deux images issues de quatre campagnes, conservées sans transformation par KermicLab. Les profils évoqués sont des personnages fictifs de recette : ni portrait d’un compte, ni photographie, ni donnée d’élève réelle.
 
-**Tri humain** : 12 ecarte, 5 retenu, 3 a revoir. Les ratés sont conservés comme témoins, mais sont exclus du recrutement de variantes A/B.
+**Tri humain** : 12 écartés, 7 retenus, 43 à revoir. Les ratés sont conservés comme témoins, mais sont exclus du recrutement de variantes A/B.
 
 Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, l’observation des phénomènes par Éloi, et le projet vétérinaire de Claire Pollenrive. Les noms ne figurent pas dans les prompts fournisseur.
 
@@ -13,10 +13,16 @@ Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, 
 3. Utiliser [briefs.json](briefs.json) pour rejouer la même entrée. Garder la variable testée isolée ; journaliser séparément route, prompt, version et coût.
 4. Avant un test utilisateur, approuver la population et les métriques et randomiser l’ordre. Ne rien lancer depuis ce dépôt.
 
+## Collection 01 · Vitrine Parents
+
+Les deux WebP Gemini de la couverture et les douze fichiers P02–P07 sont archivés. Seule la couverture a une recommandation éditoriale ; les douze autres restent à trier. Le [protocole A/B et la grille de la collection](ab-vitrine-parents.md) précisent les placements, la préparation et les critères de décision. Douze originaux complémentaires P02–P07 sont archivés à part (`-r2-`), avec une [proposition de personnages](personnages-vitrine-serie-2.md) ; ils n’ouvrent aucun nouveau placement. Les douze fichiers P08–P12 et P14 complètent six emplacements. P13 et P15 complètent la série. Au total : 42 fichiers Gemini, dont 12 variantes complémentaires, pour 15 emplacements couverts sur 15. Aucun résultat de trafic ni démarrage du test.
+
 ## Visuels retenus
 
 | Visuel | Scène fictive | Alternative / motif |
 | --- | --- | --- |
+| [Hero A · père en ocre](originaux/gemini-vitrine-parents-a-pere-ocre.webp) | Une collégienne lance son exposé | Couverture préférée en revue ; recadrage à vérifier. |
+| [Hero B · mère en terracotta](originaux/gemini-vitrine-parents-b-mere-terracotta.webp) | Une collégienne écrit, sa mère écoute | Contrepoint plus calme ; recadrage à vérifier. |
 | [bench-example-bibliotheque-9b](originaux/bibliotheque-9b.jpg) | Foyer de Parent : plaisir de lire en 6e A | Deux silhouettes visibles ; scène bien lisible, aucun texte discernable. |
 | [bench-example-ombres-4b](originaux/ombres-4b.jpg) | Éloi : observer une ombre avant de mesurer | Ombre nette, attachée au poteau et orientée vers la gauche. |
 | [bench-example-robinet-9b](originaux/robinet-9b.jpg) | Technologie : fonction d’usage d’un objet quotidien | Le robinet, le jet continu et l’arrosoir sont reconnaissables. |
@@ -50,4 +56,12 @@ Les scènes prennent notamment appui sur la lecture en 6e A du Foyer de Parent, 
 
 ## Contrôles de conservation
 
-Les 20 SHA-256, tailles, formats et dimensions sont vérifiables avec `python3 verify.py`. Le catalogue n’inclut aucun secret ni espace de stockage privé. Les planches d’inspiration hors benchmark sont exclues de ce lot.
+Les 34 SHA-256, tailles, formats et dimensions sont vérifiables avec `python3 verify.py`. Le catalogue n’inclut aucun secret ni espace de stockage privé. Les planches d’inspiration hors benchmark sont exclues de ce lot.
+
+## Collection complémentaire · Familles
+
+[20 nouveaux originaux Pollenrive et Boyer, dont des scènes d’apprentissage sur téléphone et ordinateur](familles/README.md). Inventaire indépendant de la grille A/B de la vitrine.
+
+## Casting de démo
+
+[Huit castings et récits, avec propositions A/B par personnage](casting/README.md). Deux foyers rapprochés de comptes de préproduction vérifiés ; les autres restent non rattachés.

@@ -1,12 +1,28 @@
 # À petits pas — Organisation et attention
 
-Version 2.3.0, 30 novembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
+Version 2.4.7, 9 décembre 2026. Labo destiné aux adultes, préparé pour /labs/remediation-tdah/.
 
 Application HTML autonome adaptée du plan de remédiation cognitive TDAH adulte fourni par le propriétaire. La source PDF personnelle n’est pas publiée. Aucun diagnostic, score clinique ni promesse de traitement. Les points et badges reconnaissent l’utilisation de l’outil.
+
+## Tableau de bord et navigation
+
+L’accueil propose une action immédiate : reprendre la dernière tâche, choisir une tâche ou en créer une. Le chemin Le plan → Aujourd’hui → Agir → Bilan est visible sur téléphone et PC. L’accueil allégé affiche deux jauges : priorités terminées et mini-étapes cochées sur les priorités du jour. Les jauges sans données restent masquées. La barre conserve les cinq entrées sur une seule rangée ; les espaces secondaires sont accessibles par le menu ⋯ (« Autres espaces »). Aucun parcours n’est imposé. En pré-prod, le lien `?demo=1` ouvre un exemple prérempli : huit tâches, trois priorités du jour, des tâches terminées sur plusieurs jours, un point de reprise et cinq bilans. Ce lien utilise un stockage de démonstration distinct ; il ne charge rien en production.
+
+## Le Plan
+
+La méthode est présentée en quatre gestes, accessibles directement : déposer, choisir, agir et faire le point. Un repère personnalisé propose le prochain pas enregistré ou l’ouverture d’Aujourd’hui. Les sept repères, la progression et les informations de confidentialité restent disponibles dans la même page. Le lien `#le-plan` ouvre directement cette vue.
 
 ## Parcours
 
 Le plan, dépôt des tâches, classement par énergie, trois priorités maximum, mini-étapes, initiation de cinq minutes, cycles 25/5 avec pause longue après trois cycles, aide au blocage, bilan du soir, choix de demain, mises en situation fictives et progression sur quatorze jours. Profil facultatif et objectif adaptable à l’énergie déclarée. La pause longue de quinze minutes est un réglage proposé, sa durée n’est pas fixée dans le plan.
+
+## Temps par tâche
+
+La version figure dans l’en-tête du labo. La date et l’heure de la dernière écriture locale réussie s’affichent sous le message de sauvegarde et restent inchangées en cas de rechargement sans modification. Le champ « Temps consacré à cette tâche (minutes) » permet de saisir ou corriger un cumul. Le minuteur local crédite la tâche ouverte au démarrage lors d’une pause, d’un changement de tâche ou à la fin du cycle ; les modes de pause n’ajoutent rien. Le total est stocké avec la tâche et les anciennes tâches sans durée restent utilisables.
+
+## Export PDF anonymisé
+
+L’export résume les dix vues en deux pages. Seuls des agrégats par tranches sont générés ; aucun nom, texte libre, titre, catégorie personnelle, identifiant ni date précise ne figure dans le PDF ou ses métadonnées. Le fichier est créé localement, sans IA et sans envoi réseau. L’export de sauvegarde JSON est distinct et contient les données saisies.
 
 ## Données et progression
 
@@ -130,3 +146,9 @@ Faire un bilan simple puis choisir une première tâche pour demain.
 La table de correspondance est `Sample/lab/remediation-tdah-microskills.json`. Le build résout les identifiants des objets partagés et extrait les vrais champs `niveaux[].aRetenir` du catalogue ; il les embarque dans la page HTML pour une lecture hors ligne. Aucun intitulé ni extrait du catalogue n’est recopié manuellement dans le code de l’interface. Les liens vers la lecture complète ouvrent la route publiée du Worker, uniquement sur clic.
 
 Les gestes observés sont enregistrés localement sous forme de date et de catégorie, sans texte de tâche ni de ressenti supplémentaire. « Pratiqué aujourd’hui » signifie qu’un geste a été observé dans le labo depuis l’ajout de ce suivi ; cela ne mesure ni la maîtrise, ni une évolution clinique. Lire un mémo n’ajoute pas de points. Les anciens exports restent importables.
+
+## Navigation directe V2.4
+
+Aujourd’hui affiche une action principale : reprendre la tâche en cours ou en choisir une, sans priorité imposée. La création ouvre la fiche immédiatement. La fiche conserve le module Mon espace monotâche et son minuteur facultatif, un geste pour réduire la prochaine action, la pause avec point de reprise et un bilan facultatif rattaché à la tâche. Reprendre ne démarre pas le minuteur.
+
+Sur les aperçus du projet Cloudflare Pages, le jeu de démonstration est explicite et séparé du stockage normal. Les exports et imports de données y sont désactivés ; pas de compte, d’IA ni de synchronisation ajoutés. Vérifier créer → mini-étape → pause → reprise → fin → bilan et la réouverture d’une ancienne sauvegarde sur la version normale.

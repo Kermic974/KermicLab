@@ -2136,3 +2136,34 @@ dialog.bulle-lab.agrandie { width: 100vw; height: 100dvh; max-width: 100vw; max-
 }
 /* En mode immersif, les questions d'exemple génériques laissent la place aux suggestions de l'agent. */
 .discussions-tete.immersif #puces-accueil { display: none; }
+
+/* Réglages de l'enfant (refonte S00, lot 2 ; migration 0020) : formulaires du parent et aperçu de lecture. */
+.ef-reglages-form + .ef-reglages-form { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bord); }
+.ef-reglages-form h5 { margin: 0; font-size: 15px; }
+.ef-option { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.ef-option input { margin-top: 4px; }
+.ef-option span { display: grid; gap: 2px; }
+.ef-apercu-lecture { display: grid; gap: 4px; padding: 10px 12px; border: 1px dashed var(--bord-fort); border-radius: var(--rayon-petit); background: var(--surface-2); }
+.ef-apercu-lecture p { margin: 0; }
+.ef-apercu-lecture[data-apercu-texte="agrandi"] p { font-size: 1.125em; }
+.ef-apercu-lecture[data-apercu-texte="tres-grand"] p { font-size: 1.25em; }
+.ef-apercu-lecture[data-apercu-contraste="true"] { background: var(--surface); color: var(--texte); border: 2px solid var(--texte); }
+
+/* Confort de lecture de l'enfant connecté, réglé par son parent : texte agrandi (toute l'interface, comme un zoom),
+   contraste renforcé (textes secondaires et bordures plus marqués, liens soulignés) et animations réduites. */
+:root[data-confort-texte="agrandi"] body { zoom: 1.125; }
+:root[data-confort-texte="tres-grand"] body { zoom: 1.25; }
+:root[data-confort-contraste="renforce"] {
+  --texte-2: var(--texte);
+  --doux: color-mix(in srgb, var(--texte) 85%, var(--fond));
+  --bord: color-mix(in srgb, var(--texte) 50%, var(--fond));
+  --bord-fort: color-mix(in srgb, var(--texte) 70%, var(--fond));
+}
+:root[data-confort-contraste="renforce"] a { text-decoration: underline; }
+:root[data-confort-contraste="renforce"] :focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+:root[data-confort-animations="reduites"] *,
+:root[data-confort-animations="reduites"] *::before,
+:root[data-confort-animations="reduites"] *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; scroll-behavior: auto !important;
+}

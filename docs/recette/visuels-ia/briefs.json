@@ -78,5 +78,215 @@
   "bench-example-veterinaire-9b": {
     "prompt": "Illustration éditoriale 4:3, ambiance calme d’une écurie en journée. Une vétérinaire adulte en tenue de terrain observe un poney détendu, aux côtés de sa personne accompagnatrice adulte. Outils fermés sur une tablette, cadrage à mi-distance, relation respectueuse entre humains et animal, gouache naturelle. Aucun nom, logo, soin invasif ou geste médical identifiable.",
     "sha256": "6ce955ab3447fff373fb48ea00c834b09741a58de13f30052a9df079995539d0"
+  },
+  "gemini-vitrine-parents-a-pere-ocre": {
+    "prompt": "Illustrations éditoriales de KermicLab, Vitrine Parents V0.2 : peinture type gouache mate, grain du papier, lumière de fin d’après-midi, verts végétaux, bleu lagon, ocre et terracotta. Sur une varangue réunionnaise fictive, une collégienne garde les mains sur son cahier et prépare son exposé de SVT ; un parent l’écoute sans intervenir à sa place. Références de style KermicLab. Format paysage 3:2 avec geste et cahier au centre, sans texte lisible ni logo. Préférer une scène vécue à un portrait posé.",
+    "sha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+    "precision": "Brief KermicLab commun, reformulé pour archivage ; prompt interne effectif, modèle exact, graine, coût et latence non attestés."
+  },
+  "gemini-vitrine-parents-b-mere-terracotta": {
+    "prompt": "Illustrations éditoriales de KermicLab, Vitrine Parents V0.2 : peinture type gouache mate, grain du papier, lumière de fin d’après-midi, verts végétaux, bleu lagon, ocre et terracotta. Sur une varangue réunionnaise fictive, une collégienne garde les mains sur son cahier et prépare son exposé de SVT ; un parent l’écoute sans intervenir à sa place. Références de style KermicLab. Format paysage 3:2 avec geste et cahier au centre, sans texte lisible ni logo. Préférer une scène vécue à un portrait posé.",
+    "sha256": "509c9d26c0de4243d9458fbde940fe8bd38a12c8fb7af81cccd3c170a7803b08",
+    "precision": "Brief KermicLab commun, reformulé pour archivage ; prompt interne effectif, modèle exact, graine, coût et latence non attestés."
+  },
+  "kl-c01-p02-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P02 · Accueil des landing pages. Une famille examine ensemble un agenda hebdomadaire ; l’enfant désigne son premier créneau, les parents l’écoutent. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p02-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P02 · Accueil des landing pages. Une famille examine ensemble un agenda hebdomadaire ; l’enfant désigne son premier créneau, les parents l’écoutent. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c5a9b0759125c81ba1d37ae84966a92590085da97adf38ea7bc26d5904cf4211",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P03 · Profil Parent. Un parent écoute un enfant décrire son prochain pas de travail, autour d’un cahier, en fin de journée. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P03 · Profil Parent. Un parent écoute un enfant décrire son prochain pas de travail, autour d’un cahier, en fin de journée. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "ad0e6559a301f321026b20ce8c2fcf9fa6557aa2216da59def94e518eb345fed",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P04 · Profil Élève. Une collégienne prépare seule son exposé de SVT sur un carnet, à partir de trois idées ; continuité souhaitée avec P01-A. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P04 · Profil Élève. Une collégienne prépare seule son exposé de SVT sur un carnet, à partir de trois idées ; continuité souhaitée avec P01-A. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "202bbf56b3712f5a8d9f438e290d9e4a51e4ee26206626f13c41f9247da40129",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P05 · Enseignant. Une enseignante prépare une consigne puis vérifie que les élèves savent quoi rendre. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "07c07d7a7ca78b39bc9ecb0206552956d7da264f7e772811a11d394911d6c5a6",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P05 · Enseignant. Une enseignante prépare une consigne puis vérifie que les élèves savent quoi rendre. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "07c07d7a7ca78b39bc9ecb0206552956d7da264f7e772811a11d394911d6c5a6",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P06 · Parent et enseignant. Une adulte travaille avec deux carnets distincts pour le foyer et la classe, sans nom d’élève lisible. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c9e7bbdaaef44ce840db7fb8060056860cc6bf7255f862703e097cc2e2b23a49",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P06 · Parent et enseignant. Une adulte travaille avec deux carnets distincts pour le foyer et la classe, sans nom d’élève lisible. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "c9e7bbdaaef44ce840db7fb8060056860cc6bf7255f862703e097cc2e2b23a49",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-a": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P07 · Solo. Un jeune adulte relie une notion à un geste de métier et s’exerce de façon autonome. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-b": {
+    "prompt": "Collection 01 · Gouache réunionnaise · P07 · Solo. Un jeune adulte relie une notion à un geste de métier et s’exerce de façon autonome. Gouache éditoriale mate et granuleuse, lumière naturelle chaude, scène fictive. Variante A en plan moyen, B un peu plus rapproché ; conserver personnages, gestes et accessoires, sans texte lisible ni logo. Ratio 3:2.",
+    "sha256": "2cbeba3fb2eb420a5393adda9b37f11de5444131cc7dce83779bd65c711759cd",
+    "precision": "Résumé du brief KermicLab, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p02-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P02 Accueil des landing pages · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Deux adultes entourent un garçon qui suit un carnet ouvert sur une varangue.",
+    "sha256": "976721859df66ea036ea2ff8c8df8d177b66baaaff7627896e0a00e3ce3cedf1",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p02-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P02 Accueil des landing pages · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Les mêmes trois rôles autour du carnet, en plan plus rapproché.",
+    "sha256": "c72f9df525a15e7ba3be5b90b9283568f60ac75722db9c0288a23ac011759b88",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P03 Parent · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Un garçon explique son idée à un adulte devant un carnet ouvert.",
+    "sha256": "5fa3666de45ccde238c60d0d1fbff419742017136a5a5afc437e59c708a55b93",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p03-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P03 Parent · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Un garçon montre son carnet à un adulte, leurs mains près de la page.",
+    "sha256": "ba214545c035330fb2eb6b863c468af47463873eb03ff6702746db7e738c88e4",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P04 Élève · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Un garçon écrit dans un cahier, des fiches et une trousse étalées sur la table.",
+    "sha256": "93e58694fcef0c40d36ac17e39c6d4a850f715e2c17fb65155b50d71863751c2",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p04-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P04 Élève · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Un garçon écrit dans un cahier, au milieu des crayons et d’une trousse.",
+    "sha256": "60c84ee74ba8ecab93f9ec90a1a98288f0f2628d09b0f5df4d5f16e1765de6d5",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P05 Enseignant · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Une enseignante prépare un cours ; deux élèves sont visibles au fond.",
+    "sha256": "184c1487d93d182e56356f5336aeccc9f6c9dce49416306e3a9d94d48a666c41",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p05-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P05 Enseignant · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Une enseignante écrit dans un cahier, seule dans le cadre.",
+    "sha256": "4d720ff1b97525d20d122830233f7a229558320c48e4d423ef10ecf364ba7ef5",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P06 Parent et enseignant · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Un adulte prépare ses notes avec plusieurs cahiers ouverts.",
+    "sha256": "0ff264e0953f93022f13da494325d7462a12d4a82363e3920d31da69a0cce1d3",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p06-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P06 Parent et enseignant · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Un adulte annote ses notes, cadré plus près.",
+    "sha256": "4b098fdbd4e149c118635898b26e62535d5ce0b822d8109bd8a44f15c797cfd1",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-r2-a": {
+    "prompt": "Collection 01 · série complémentaire · P07 Solo · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan moyen. Une jeune adulte rédige dans un cahier et manipule un petit objet.",
+    "sha256": "3fbf6637dc323bb7959e7dec9c4d5b89abc9a8acb80bd1512d49a8b8c2848871",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p07-r2-b": {
+    "prompt": "Collection 01 · série complémentaire · P07 Solo · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Plan rapproché. Une jeune adulte écrit à côté d’un deuxième cahier.",
+    "sha256": "f32d965d4dcbbbf2b3902224f85b890a65c4ce66b1461f590ea684a157fe4eac",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p11-a": {
+    "prompt": "Collection 01 · P11 Discuter · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Deux collégiens discutent autour de cahiers ouverts sur une varangue.",
+    "sha256": "845016b4875d1666d0c6915f72255220d9ef0ecac90fcafed8298932c36ba3bd",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p11-b": {
+    "prompt": "Collection 01 · P11 Discuter · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Deux collégiens relisent un cahier ensemble, dans un cadrage plus serré.",
+    "sha256": "c6b3980a4edece9e3000dabe638d894003404fc8ce49faabe9bbe97854c415e7",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p12-a": {
+    "prompt": "Collection 01 · P12 L’Atelier · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Deux enfants observent une silhouette projetée sur un petit écran avec une lampe.",
+    "sha256": "dd6554efc96cf8a921a201b55aac124a8ad389af8d02653c23082da6986160fc",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p12-b": {
+    "prompt": "Collection 01 · P12 L’Atelier · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Deux enfants manipulent un objet près d’une lampe et d’une feuille.",
+    "sha256": "4850c37e775d4a12998c0a4567adfe58dd9b6d93b01ac938ed2aada2993cf0f8",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p14-a": {
+    "prompt": "Collection 01 · P14 Bien démarrer · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Une fille et ses parents ouvrent un carnet ensemble sur une varangue.",
+    "sha256": "6e5a1343efff14ec84c47458e871b9af3b0016f7bdba3ae7de5d1fa0d9606bc7",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p14-b": {
+    "prompt": "Collection 01 · P14 Bien démarrer · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Une fille suit la page du carnet, entourée de ses parents en plan rapproché.",
+    "sha256": "1730dc46c75d24b5a5152cf131a693bd951f97b10fc8e3d9bcb1935c0c28d9c2",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p08-a": {
+    "prompt": "Collection 01 · P08 Établissement · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 3:2. Plan moyen. Trois adultes examinent des notes ensemble autour d’une table d’école.",
+    "sha256": "101319b1ac9835d70cf3f6f9a9e96156769d4406a05277c26940ab0b9c60ea24",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p08-b": {
+    "prompt": "Collection 01 · P08 Établissement · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 3:2. Plan rapproché. Trois adultes discutent autour de cahiers ouverts, dans un cadrage plus serré.",
+    "sha256": "1f4c45c81be63c1730967a71b947e48967b73f030d8de789908bea77eecdac64",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p09-a": {
+    "prompt": "Collection 01 · P09 Mon Agenda · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Un adolescent repère un créneau dans un agenda papier en couleurs.",
+    "sha256": "4a1da1100e4a8db7e2fe91121aa3b616a06b548d3307118c5a8c30cc2a8350ed",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p09-b": {
+    "prompt": "Collection 01 · P09 Mon Agenda · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Un adolescent pointe une case de son agenda, en plan rapproché.",
+    "sha256": "453b753a25ee9c725f2c077c265e8a4fe7456a46afee3ad0a5f7253affaf251d",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p10-a": {
+    "prompt": "Collection 01 · P10 Mon Parcours · variante A. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan moyen. Une élève relie ses notes à des cartes botaniques sur la table.",
+    "sha256": "3aa832f476108b457519ce95b2b6456b4c516728ec8c9a45ab58abec892255ca",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p10-b": {
+    "prompt": "Collection 01 · P10 Mon Parcours · variante B. Gouache éditoriale mate et granuleuse, varangue réunionnaise fictive, lumière chaude, sans texte lisible ni logo. Ratio 16:9. Plan rapproché. Une élève écrit dans son cahier à côté de cartes illustrées.",
+    "sha256": "bc7456e8c7da89acaa20234c1e1a9691caba7bac4a1e75d9cbd39f495e9f61d5",
+    "precision": "Résumé éditorial du brief et de la scène, pas le prompt interne de Gemini."
+  },
+  "kl-c01-p13-a": {
+    "prompt": "Génère les deux fichiers séparés P13-A et P13-B (Offres KermicLab), pas les autres scènes. Gouache éditoriale mate et granuleuse sur papier, lumière de fin d’après-midi, varangue en bois à La Réunion, jardin tropical et relief discret, palette ocre miel, terracotta, verts et bleu lagon. Cadrage paysage 16:9, gestes et objets dans les 60 % centraux pour mobile. Aucun texte lisible, aucun logo, aucun écran ni maquette. Personnages fictifs et gestes naturels. Un fichier image par variante, ni texte ni collage. Scène : mère en blouse terracotta et père en chemise ocre, assis côte à côte, comparent deux fiches papier abstraites sans texte ni prix, et choisissent ensemble une option adaptée à leur foyer. A : plan moyen. B : plan légèrement plus serré sur les mêmes personnes, le même geste, le même décor et les mêmes fiches. Ne change que le cadrage : mêmes silhouettes, positions, lumière et accessoires.",
+    "sha256": "4b867c243b197d303997b479ca72d0291350e7dab807d219bc9d41a3ef078bb3",
+    "precision": "Texte effectivement transmis dans Gemini pour la paire. Prompt interne et modèle exact non observés."
+  },
+  "kl-c01-p13-b": {
+    "prompt": "Génère les deux fichiers séparés P13-A et P13-B (Offres KermicLab), pas les autres scènes. Gouache éditoriale mate et granuleuse sur papier, lumière de fin d’après-midi, varangue en bois à La Réunion, jardin tropical et relief discret, palette ocre miel, terracotta, verts et bleu lagon. Cadrage paysage 16:9, gestes et objets dans les 60 % centraux pour mobile. Aucun texte lisible, aucun logo, aucun écran ni maquette. Personnages fictifs et gestes naturels. Un fichier image par variante, ni texte ni collage. Scène : mère en blouse terracotta et père en chemise ocre, assis côte à côte, comparent deux fiches papier abstraites sans texte ni prix, et choisissent ensemble une option adaptée à leur foyer. A : plan moyen. B : plan légèrement plus serré sur les mêmes personnes, le même geste, le même décor et les mêmes fiches. Ne change que le cadrage : mêmes silhouettes, positions, lumière et accessoires.",
+    "sha256": "4b867c243b197d303997b479ca72d0291350e7dab807d219bc9d41a3ef078bb3",
+    "precision": "Texte effectivement transmis dans Gemini pour la paire. Prompt interne et modèle exact non observés."
+  },
+  "kl-c01-p15-a": {
+    "prompt": "Génère les deux fichiers séparés P15-A et P15-B (Confirmation KermicLab), seulement ces deux images. Gouache éditoriale mate et granuleuse sur papier, lumière de fin d’après-midi, varangue en bois à La Réunion, jardin tropical et relief discret, palette ocre miel, terracotta, verts et bleu lagon. Cadrage paysage 16:9, gestes et objets dans les 60 % centraux pour mobile. Aucun texte lisible, aucun logo, aucun écran ni maquette. Personnages fictifs et gestes naturels. Un fichier image par variante, ni texte ni collage. Scène : la même collégienne en tee-shirt ocre, avec sa mère en terracotta, vient de terminer une étape. Elle coche une case avec son crayon sur un carnet papier ; sa mère sourit discrètement en regardant le carnet, sans toucher ni le crayon ni le carnet. Expression calme, pas de célébration exagérée. A : plan moyen. B : plan légèrement plus serré, mêmes personnes, postures, geste, carnet, décor et éclairage. Ne change que le cadrage.",
+    "sha256": "2653fbf05a052a45c12ec7f89aa5fefa1c12b10f49a42b7ac60a9bec6de5ca8c",
+    "precision": "Texte effectivement transmis dans Gemini pour la paire. Prompt interne et modèle exact non observés."
+  },
+  "kl-c01-p15-b": {
+    "prompt": "Génère les deux fichiers séparés P15-A et P15-B (Confirmation KermicLab), seulement ces deux images. Gouache éditoriale mate et granuleuse sur papier, lumière de fin d’après-midi, varangue en bois à La Réunion, jardin tropical et relief discret, palette ocre miel, terracotta, verts et bleu lagon. Cadrage paysage 16:9, gestes et objets dans les 60 % centraux pour mobile. Aucun texte lisible, aucun logo, aucun écran ni maquette. Personnages fictifs et gestes naturels. Un fichier image par variante, ni texte ni collage. Scène : la même collégienne en tee-shirt ocre, avec sa mère en terracotta, vient de terminer une étape. Elle coche une case avec son crayon sur un carnet papier ; sa mère sourit discrètement en regardant le carnet, sans toucher ni le crayon ni le carnet. Expression calme, pas de célébration exagérée. A : plan moyen. B : plan légèrement plus serré, mêmes personnes, postures, geste, carnet, décor et éclairage. Ne change que le cadrage.",
+    "sha256": "2653fbf05a052a45c12ec7f89aa5fefa1c12b10f49a42b7ac60a9bec6de5ca8c",
+    "precision": "Texte effectivement transmis dans Gemini pour la paire. Prompt interne et modèle exact non observés."
   }
 }

@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { init, parse } from "es-module-lexer";
+import { init, parse } from "es-module-lexer/minimal";
 
 /** Même identifiant pour chaque URL du graphe, entrée comprise ; les cycles et imports partagés gardent une seule instance. */
 export async function versionnerModules(dossier, entrees) {
-  await init;
+  await init();
   const racine = resolve(dossier);
   const modules = new Map();
   async function visiter(fichier) {

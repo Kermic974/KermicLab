@@ -106,6 +106,7 @@
           <p id="accroche"></p>
         </div>
         <div class="actions">
+          <button type="button" class="secondaire" id="bascule-experience-nouvelle" data-nav="nouvelle" data-i18n="nouvelleOuvrir" hidden></button>
           <button type="button" class="bouton" id="ouvrir-connexion" data-nav="compte" data-i18n="compteSeConnecter"></button>
           <button id="ouvrir-progres" type="button" class="pastille-progres" aria-controls="progres">
             <span class="visuellement-cache" data-i18n="monProgres"></span>
@@ -131,6 +132,25 @@
 
       <!-- Mon tableau de bord : une barre de filtres commune à toutes ses vues ; chaque vue n'apparaît que si le compte
            ou le rôle y donne accès (Espace famille : parent ; Contributions : contributeur ; vues Professeur : prof). -->
+      <section id="nouvelle" class="carte ecran-personnel" data-ecrans="nouvelle" aria-labelledby="salut" hidden>
+        <div class="actions">
+          <button type="button" class="secondaire" id="bascule-experience-classique" data-nav="accueil" data-i18n="nouvelleRetour"></button>
+        </div>
+        <p id="nouvelle-charge" role="status" data-i18n="nouvelleVerification" hidden></p>
+        <div id="nouvelle-details" hidden>
+          <h2 data-i18n="compteTitre"></h2>
+          <dl>
+            <dt data-i18n="nouvelleLibelleIdentifiant"></dt><dd id="nouvelle-identifiant"></dd>
+            <dt data-i18n="abonnementTitre"></dt><dd id="nouvelle-offre"></dd>
+            <dt data-i18n="nouvelleLibelleRoles"></dt><dd id="nouvelle-roles"></dd>
+          </dl>
+          <div class="actions">
+            <button type="button" class="secondaire" data-nav="compte" data-i18n="nouvelleCompteClassique"></button>
+            <button type="button" class="secondaire" data-nav="education" data-i18n="nouvelleNotionsClassique"></button>
+            <button type="button" class="secondaire" data-nav="labs" data-i18n="nouvelleAtelierClassique"></button>
+          </div>
+        </div>
+      </section>
       <nav id="navigation-personnelle" class="navigation-personnelle actions" data-ecrans="profil compte famille espace-famille contributions suivi classes eleves connexion-en-cours" data-i18n-aria="tdbVues" hidden>
         <button type="button" class="secondaire" data-nav="profil" data-i18n="navProfil"></button>
         <button id="entree-compte" type="button" class="secondaire" data-nav="compte" data-i18n="compteTitre"></button>

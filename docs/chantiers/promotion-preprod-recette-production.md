@@ -9,8 +9,8 @@ Décision du propriétaire du 7 décembre 2026 :
 
 | Environnement | Worker | Responsable | Ce qui y est validé |
 |---|---|---|---|
-| Préproduction | `kermiclab-lia-recette` | Dot | Le correctif et ses parcours ; jalons S00 à S04 du cadrage |
-| Recette | `kermiclab-lia-recette-claude`, avec `kermiclab-stripe-recette-claude` | Claude | La non-régression, sur une source versionnée dans Git |
+| Préproduction | `kermiclab-preprod` | Dot | Le correctif et ses parcours ; jalons S00 à S04 du cadrage |
+| Recette | `kermiclab-recette`, avec `kermiclab-stripe-recette-claude` | Claude | La non-régression, sur une source versionnée dans Git |
 | Production | `kermiclab-api` et le site | Claude, sur validation du propriétaire | Le code de l'application et les migrations, depuis `main` |
 
 ## 1. Préproduction (Dot)
