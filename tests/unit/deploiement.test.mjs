@@ -40,6 +40,8 @@ function faussesApis(etat = {}) {
     if (url === `${SITE}/style.css?v=0123456789`) return reponse("body{}");
     if (url === `${SITE}/i18n/fr.json`) return reponse({ application: "Application" });
     if (url === `${SITE}/blog/`) return etat.blogKo ? reponse("introuvable", 404) : reponse("<h1>Blog</h1>");
+    if (url === `${SITE}/showcase/`) return etat.vitrineKo ? reponse("introuvable", 404) : reponse("<a>Créer mon compte</a>");
+    if (url === `${SITE}/landing/bien-demarrer.html?profil=parent`) return reponse("<h1>Bien démarrer</h1>");
     if (url === `${SITE}/config.json`) return reponse({ apiUrl: etat.apiUrl ?? API });
     return reponse("introuvable", 404);
   };
@@ -94,7 +96,7 @@ test("test de fumée : ressources de la page d'accueil, blog et état de l'IA co
   assert.deepEqual(await testerFumee({ api: API, site: SITE, fetch: f, rapport, horloge: () => (t += 5) }), []);
   assert.deepEqual(rapport.map((l) => l.etape), [
     "API santé", "API catalogue", "API suggestions du chat", "API état de l'IA et du défi", "Page servie", "Site",
-    "Ressource app.js", "Ressource style.css", "Configuration du site", "Textes du site", "Blog"
+    "Ressource app.js", "Ressource style.css", "Configuration du site", "Textes du site", "Blog", "Vitrine", "Landing bien-demarrer"
   ]);
   assert.ok(rapport.every((l) => l.statut === "200" && l.dureeMs === 5 && l.diagnostic === ""));
   assert.ok(appels.some((a) => a.url === `${SITE}/app.js?v=abcdef0123`), "la ressource est demandée avec son empreinte");
@@ -107,7 +109,7 @@ test("test de fumée : rapport par étape (route, statut, durée, diagnostic bor
   const echecs = await testerFumee({ api: API, site: SITE, fetch: f, rapport, horloge: () => 0 });
   assert.deepEqual(echecs, ["Ressource app.js : fichier vide", "Blog : HTTP 404"]);
   const texte = rapportFumee(rapport);
-  assert.match(texte, /\*\*2 contrôle\(s\) en échec sur 11\.\*\*/);
+  assert.match(texte, /\*\*2 contrôle\(s\) en échec sur 13\.\*\*/);
   assert.match(texte, /\| ❌ \| Blog \| `https:\/\/kermiclab\.pages\.dev\/blog\/` \| 404 \| 0 ms \| HTTP 404 \|/);
   assert.match(texte, /\| ✅ \| API santé \| `https:\/\/kermiclab-api\.kermic\.workers\.dev\/api\/sante` \| 200 \| 0 ms \| — \|/);
   assert.doesNotMatch(texte, /introuvable|export \{\}/, "les corps de réponse ne sont jamais recopiés");
