@@ -88,8 +88,8 @@ test("l’histoire ouvre la vitrine sans remplacer les parcours ni faire croire 
   assert.match(page, /\/landing\/histoires\.html#orientation">Explorer une piste métier/);
   assert.match(page, /\/landing\/profil-eleve\.html">Voir le parcours Élève/);
   for (const nom of ["accueil", "film", "table", "metiers", "eloi"]) {
-    assert.match(page, new RegExp(`pollenrive-${nom}\\.webp`));
-    await access(join(dist, "landing", "assets", "histoires", `pollenrive-${nom}.webp`));
+    assert.match(page, new RegExp(`vitrine-photo-pollenrive-${nom}\\.webp`));
+    await access(join(dist, "landing", "assets", "histoires", `vitrine-photo-pollenrive-${nom}.webp`));
   }
   const bds = await lire("landing/histoires.html");
   for (const recit of ["dimanche", "pollinisateurs", "orientation"]) assert.match(bds, new RegExp(`id="${recit}"`));
