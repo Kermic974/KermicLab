@@ -142,8 +142,8 @@ function parcoursProspect(){
    }
    const check=el("label");check.className="kp-check";const i=el("input");i.type="checkbox";check.append(i,document.createTextNode(" Je confirme qu’il s’agit d’une simulation de création de compte."));fields.append(check);
    cards.append(fields,el("p","Aucun mot de passe n’est demandé. La vérification d’adresse et l’ouverture d’un vrai compte ne font pas partie de cette recette."));
-   const b=actions(),back=button("Modifier l’offre",()=>step(2)),send=button(v.essai?"Démarrer les 7 jours (démo)":"Créer le dossier de recette",async()=>{
-    send.disabled=true;back.disabled=true;i.disabled=true;live.textContent="Enregistrement du dossier…";
+   const b=actions(),back=button("Modifier l’offre",()=>step(2)),send=button(v.essai?"Démarrer les 7 jours (démo)":"Confirmer la simulation",async()=>{
+    send.disabled=true;back.disabled=true;i.disabled=true;live.textContent="Calcul de la simulation…";
     try{
      state.requete ||= crypto.randomUUID();
      const res=await fetch(root+"/prospect-recette",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({profil:state.profil,offre:state.offre,cycle:state.cycle,enfants:M.plans[state.offre].famille?state.enfants:0,requete:state.requete})});
@@ -151,12 +151,12 @@ function parcoursProspect(){
      if(v.essai){
       if(x.essai?.jours!==7||x.essai?.prelevement!==false||!Number.isFinite(Date.parse(x.essai.fin)))throw Error();
       const fin=new Intl.DateTimeFormat("fr-FR",{dateStyle:"full",timeStyle:"short",timeZone:"Indian/Reunion"}).format(new Date(x.essai.fin));
-      live.textContent=(x.essai.etat==="expire"?"Essai expiré le ":"Essai de démo actif jusqu’au ")+fin+" (La Réunion). 0 € débité, aucun renouvellement ni droit IA accordé. Référence : "+x.reference+".";
+      live.textContent=(x.essai.etat==="expire"?"Essai expiré le ":"Fin d’essai simulée le ")+fin+" (La Réunion). 0 € débité, aucun droit IA accordé. Rien n’est conservé. Référence temporaire : "+x.reference+".";
      }else{
-      live.textContent="Dossier Gratuit créé · "+x.reference+". Aucun compte réel, paiement ni droit IA n’a été activé.";
+      live.textContent="Offre Gratuite simulée · "+x.reference+". Rien n’est conservé. Aucun compte réel, paiement ni droit IA n’a été activé.";
      }
      b.append(anchor(r.route,"Retour à la démo"));
-    }catch{live.textContent="Le dossier n’a pas pu être confirmé. Tu peux réessayer.";send.disabled=!i.checked;i.disabled=false;}
+    }catch{live.textContent="La simulation n’a pas pu être confirmée. Tu peux réessayer.";send.disabled=!i.checked;i.disabled=false;}
     finally{back.disabled=false;}
    },true);
    i.addEventListener("change",()=>{send.disabled=!i.checked;});send.disabled=true;b.append(back,send);

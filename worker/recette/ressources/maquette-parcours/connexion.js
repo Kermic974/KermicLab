@@ -985,7 +985,12 @@ const recetteConnexion=(()=>{
  const id=dual&&view==="famille"?pair[0]:dual&&view==="enseigner"?pair[1]:selectedId;
  const current=Object.hasOwn(personas,id)?personas[id]:null;
 
- const active=!!current&&location.protocol!=="file:";
+ let discussionQa=false;
+ if(view==="discuter")try{
+  const s=JSON.parse(get("kermiclab:compte-local:session"));
+  discussionQa=['preprod','recette'].includes(s?.nouvelleQa)&&s.serveur?.expire>Date.now()/1000&&/^[A-Za-z0-9_-]{43}$/.test(s.serveur.jeton);
+ }catch{}
+ const active=!discussionQa&&!!current&&location.protocol!=="file:";
  const hasProgramme=["enfant","parent","professeur"].includes(id);
  const scoreFixture=id==="enfant";
  if(current?.role==="eleve")live.add("suivi");
@@ -1815,8 +1820,8 @@ async function klHumanDecrypt(k,fil,r){
 }
 /* Only the encrypted copy is kept in this tab, for this authenticated session. */
 const klHumanVaultPrefix='kermiclab:recette:fils-cle:v1:';
-function klHumanPurgeVault(storage,keepPrefix=''){
- try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(k?.startsWith(klHumanVaultPrefix)&&(!keepPrefix||!k.startsWith(keepPrefix)))storage.removeItem(k);}}catch{}
+function klHumanPurgeVault(storage,keepPrefix='',scope=klHumanVaultPrefix){
+ try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(k?.startsWith(scope)&&(!keepPrefix||!k.startsWith(keepPrefix)))storage.removeItem(k);}}catch{}
 }
 function klHumanVault({storage,session,id,now=()=>Date.now()/1000}){
  const prefix=klHumanVaultPrefix+id+':';
@@ -2380,7 +2385,7 @@ function klMountGroupAdvisors(container,{call,fil,epoch,alive,onChange,canSearch
  return run('conseillers-etat');
 }
 
-async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
+async function mountKlHumanThreads(out,{id,request,initialHuman,session,humanOnly=false}){
  if(!out?.isConnected||!crypto.subtle)return;
  const root=document.createElement('section');
  root.setAttribute('aria-label','Conversation chiffrée');root.className='kl-inbox-human';root.dataset.klHuman='';
@@ -2396,7 +2401,8 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
  const api=(action,body={})=>request('/maquette/fils-humains','POST',{action,...body});
  const message=e=>({"403":"Accès refusé.","404":"Ce fil ou ce contact n’est plus disponible.","409":"Actualise le fil avant de poursuivre : état modifié, clé renouvelée ou limite atteinte."}[e?.status]||'Action non confirmée. Réessaie après actualisation.');
  const keys=new Map();let pick='',rev=0,mode='messages',busy=false,data=null,current=null;
- klHumanPurgeVault(sessionStorage,klHumanVaultPrefix+id+':');
+ const scope=humanOnly?klHumanVaultPrefix+'qa-':klHumanVaultPrefix;
+ klHumanPurgeVault(sessionStorage,klHumanVaultPrefix+id+':',scope);
  const vault=klHumanVault({storage:sessionStorage,session,id}),device=klHumanDevice();
  let sessionStamp=session()?.jeton, relayTick=0;
  const relay=klTrustedClient(api,klRelayLocal(window.indexedDB),()=>alive()&&vault.valid()&&sessionStamp===session()?.jeton);
@@ -2451,7 +2457,7 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
   if(next)await open(next);
  }
  function bindInbox(){
-  const shell=out.querySelector('.discussion-workspace'), sidebar=shell?.querySelector('#discussion-fils'), list=sidebar?.querySelector('.discussion-fils-list');
+  const shell=out.querySelector('.discussion-workspace'), sidebar=shell?.querySelector(humanOnly?'#discussion-fils-qa':'#discussion-fils'), list=sidebar?.querySelector('.discussion-fils-list');
   const article=shell?.querySelector('article.discussion-main');
   if(!article||!list||!sidebar)return;
   // Do not read or copy AI drafts or private messages. Only render room metadata in the common list.
@@ -2506,7 +2512,7 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
   bindInbox();
  }
  const controller=new AbortController(),{signal}=controller;
- const expiry=window.setTimeout(()=>{if(!vault.valid()){keys.clear();klHumanPurgeVault(sessionStorage);leaveRoom();}},Math.max(0,Math.min(2147483000,((session()?.expire??0)-Date.now()/1000)*1000+1000)));
+ const expiry=window.setTimeout(()=>{if(!vault.valid()){keys.clear();klHumanPurgeVault(sessionStorage,'',scope);leaveRoom();}},Math.max(0,Math.min(2147483000,((session()?.expire??0)-Date.now()/1000)*1000+1000)));
  signal.addEventListener('abort',()=>window.clearTimeout(expiry),{once:true});
  function reconcile(){if(!alive()){observer.disconnect();controller.abort();return;}bindInbox();}
  const observer=new MutationObserver(reconcile);
@@ -2546,7 +2552,8 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
   const [directLabel,contacts]=field('select','Contacter un participant autorisé','kl-human-contact');
   opt(contacts,'Choisir un contact…','');
   for(const person of data.contacts)opt(contacts,person.nom,person.id);
-  panel.append(btn('Lia ou un agent',startAI),directLabel,contacts,btn('Ouvrir la discussion privée',()=>run(async()=>{
+  if(!humanOnly)panel.append(btn('Lia ou un agent',startAI));
+  panel.append(directLabel,contacts,btn('Ouvrir la discussion privée',()=>run(async()=>{
    if(!contacts.value){contacts.focus();return;}
    const r=await api('direct',{contact:contacts.value});compose.open=false;await home(r.fil);
   })),btn('Créer un groupe privé',()=>run(async()=>{const r=await api('groupe');compose.open=false;await home(r.fil);})),
@@ -2647,7 +2654,7 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
    menu.append(form);
   }
   actions.append(menu);space.append(actions);
-  if(r.type==='groupe'&&mode==='messages'){
+  if(!humanOnly&&r.type==='groupe'&&mode==='messages'){
    const advisorHost=el('section');advisorHost.className='kl-collab-advisors';space.append(advisorHost);
    void klMountGroupAdvisors(advisorHost,{call:api,fil:r.fil,epoch:r.epoch,voiceRequest:request,canSearch:r.moi==='d18d8ccd-e720-47b1-a500-ddf7f240f86d',alive:()=>alive()&&n===rev&&advisorHost.isConnected&&space.klRelayPaint===paint});
   }
@@ -2710,7 +2717,22 @@ async function mountKlHumanThreads(out,{id,request,initialHuman,session}){
    for(const row of r.messages||[]){
     try{const texte=await klHumanDecrypt(key,r.fil,row);if(n!==rev||!alive()||space.klRelayPaint!==paint||(!transported.key&&!space.contains(choice)))return;
      const li=el('li');li.append(el('strong',row.acteur===myId?'Moi':row.nom),el('p',texte));
-     if(row.acteur!==myId){
+     if(row.acteur!==myId&&humanOnly&&data?.dossiersTest){
+      const report=el('details');report.className='kl-human-report';
+      const recu=el('p');recu.setAttribute('role','status');
+      const confirmer=btn('Confirmer le signalement Test',ev=>{
+       if(!ev.isTrusted||n!==rev)return;
+       void run(async()=>{
+        const result=await api('signalement-test',{fil:r.fil,message:row.id});
+        if(n===rev&&result?.etat==='recu-test'){
+         recu.textContent='Signalement de test reçu · '+result.id;
+         confirmer.disabled=true;
+        }
+       });
+      });
+      report.append(el('summary','Signalement Test'),el('p','Seules les références du message sont enregistrées. Aucun texte et aucune notification.'),confirmer,recu);
+      li.append(report);
+     }else if(row.acteur!==myId&&!humanOnly){
       const report=btn('Sélectionner pour signalement',ev=>{
        if(!ev.isTrusted||n!==rev)return;
        window.dispatchEvent(new CustomEvent('kl-human-report-selection',{detail:{fil:r.fil,message:row.id,texte}}));
@@ -2840,3 +2862,77 @@ function klMountHumanReporting(out,{id,request}){
  void refresh();
 }
 
+
+// The QA account session is separate from the legacy persona aliases. Mount an
+// independent, human-only surface so no guest or agent code receives its token.
+async function mountKlQaDiscussion(){
+ if(document.body.dataset.module!=='discuter'||recetteConnexion.active)return;
+ const existing=document.getElementById('module-body');
+ if(!existing||!crypto.subtle)return;
+ const session=()=>{
+  try{
+   const s=JSON.parse(sessionStorage.getItem('kermiclab:compte-local:session'));
+   return ['preprod','recette'].includes(s?.nouvelleQa)&&s.serveur?.expire>Date.now()/1000&&
+    /^[A-Za-z0-9_-]{43}$/.test(s.serveur.jeton)?s.serveur:null;
+  }catch{return null;}
+ };
+ const token=session()?.jeton;
+ if(!token)return;
+ const request=async(endpoint,method='GET',body)=>{
+  if(endpoint!=='/maquette/fils-humains'||session()?.jeton!==token)throw Object.assign(new Error('session-expiree'),{status:401});
+  const headers={authorization:'Bearer '+token};
+  if(body)headers['content-type']='application/json';
+  const r=await fetch('/recette/discussions-compte',{method,headers,body:body?JSON.stringify(body):undefined,credentials:'same-origin',redirect:'error',cache:'no-store'});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(data.erreur||'discussion-qa-indisponible'),{status:r.status,code:data.erreur});
+  return data;
+ };
+ const statut=document.createElement('p');
+ statut.id='qa-discussion-etat';statut.setAttribute('role','status');
+ statut.textContent='Vérification de la discussion entre comptes de test…';
+ existing.before(statut);
+ let initialHuman;
+ try{initialHuman=await request('/maquette/fils-humains');}
+ catch(e){
+  if(session()?.jeton===token)statut.textContent='Discussion de test indisponible'+(Number.isInteger(e.status)?' (HTTP '+e.status+')':'')+'. Aucun message envoyé.';
+  return;
+ }
+ if(!initialHuman||session()?.jeton!==token){statut.remove();return;}
+ statut.remove();
+ existing.hidden=true;
+ const out=document.createElement('section');
+ out.className='card';out.setAttribute('aria-label','Discussions entre utilisateurs de test');
+ out.innerHTML='<h2>Discussions entre utilisateurs de test</h2><p>Discussions privées chiffrées, sans assistant IA.</p><div class="discussion-workspace"><aside id="discussion-fils-qa"><h3 class="discussion-section-title">Fils et invitations</h3><button type="button" class="discussion-btn" data-action="new" aria-expanded="false">Nouveau fil ou invitation</button><ul class="discussion-fils-list"></ul></aside><article class="discussion-main"></article></div>';
+ existing.before(out);
+ if(initialHuman.dossiersTest)void mountKlQaEffacement(out,request);
+ await mountKlHumanThreads(out,{id:'qa-'+initialHuman.moi,request,initialHuman,session,humanOnly:true});
+}
+
+async function mountKlQaEffacement(out,request){
+ const dossier=(action)=>request('/maquette/fils-humains','POST',{action});
+ const state=await dossier('effacement-test-etat').catch(()=>null);
+ if(!out.isConnected||!state?.eligible)return;
+ const el=(tag,texte)=>{const a=document.createElement(tag);if(texte)a.textContent=texte;return a;};
+ const root=el('details');root.className='card qa-effacement';
+ root.append(el('summary','Demande d’effacement de test'),
+  el('p','Compte jetable de recette uniquement. Ce formulaire enregistre une demande ; il ne supprime ni les données ni le compte.'));
+ const result=el('p');result.setAttribute('role','status');
+ const btn=el('button','Confirmer la demande de test');btn.type='button';
+ const show=(r)=>{
+  if(r?.etat!=='recu-test'||typeof r.id!=='string')throw new Error('recu-test-manquant');
+  result.textContent='Demande de test reçue · '+r.id+' · Aucun effacement exécuté.';
+  btn.disabled=true;
+ };
+ if(state.id)show(state);
+ btn.addEventListener('click',async ev=>{
+  if(!ev.isTrusted||btn.disabled)return;
+  btn.disabled=true;
+  try{show(await dossier('effacement-test-demander'));}
+  catch{btn.disabled=false;result.textContent='Aucun reçu confirmé. Réessaie après actualisation.';}
+ });
+ root.append(btn,result);out.append(root);
+}
+if(typeof document!=='undefined'){
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{void mountKlQaDiscussion();},{once:true});
+ else void mountKlQaDiscussion();
+}

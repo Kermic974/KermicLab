@@ -28,7 +28,7 @@
    "chemin": "/agents.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/agents.js",
-   "sha256": "ffccb5e4ed126c4d5683ea935a0039d7a2dbbe0aadaf5a6fbb8d079531209235"
+   "sha256": "1babfe751f1fe91826a6bae0cac9a5007f71afa8c6da6a1b126a84019201e2aa"
   },
   {
    "chemin": "/agents.json",
@@ -40,7 +40,7 @@
    "chemin": "/app.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/app.js",
-   "sha256": "9f1f252c89f2932b636bce5773ea82ebeb6044387a4f30c2c3eab86d970fc4f5"
+   "sha256": "81b8e011d16d6fd5c1320a50e7e9ece371191287ea93f47c63235ad9c0d4c8eb"
   },
   {
    "chemin": "/audience.js",
@@ -118,7 +118,7 @@
    "chemin": "/demo-contributions.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/demo-contributions.js",
-   "sha256": "23945ebf9b5098a29aca38ba092f7c823947c51fd1befd767b72d66218b1620a"
+   "sha256": "4f3aa3ec77902cf0b214e610df29c13a86a4617f52b98abf800a6c7f3b66e9f4"
   },
   {
    "chemin": "/demo-famille.js",
@@ -130,13 +130,13 @@
    "chemin": "/demo-professeur.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/demo-professeur.js",
-   "sha256": "ee39c40db21f30fc79339f9feace13bf2d90ccfd802142b64073206babfac6ff"
+   "sha256": "29d2738cee447bae01ed376356d6b3a030ac69c80247e918167da5374250a026"
   },
   {
    "chemin": "/entretien-orientation.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/entretien-orientation.js",
-   "sha256": "1704da9d749009207ef9cc3f7900ffe755a71d1ed67c94e43c3dc509b17f15d7"
+   "sha256": "3fe8f26e4e63d697e3f87e1cf59425dfa3d413e627efa27929466dfc66825716"
   },
   {
    "chemin": "/equipe-professorale.js",
@@ -220,7 +220,7 @@
    "chemin": "/mentions-ui.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/mentions-ui.js",
-   "sha256": "b9165ff37fc0cac7e21975ce0d1bfc41f92f33b5633fdfeaa20d4960f1d3b4d2"
+   "sha256": "596da38b4cf99cb980e2e53965d977bd59ad2a9ee725dd79438c46b6146d958c"
   },
   {
    "chemin": "/metiers.js",
@@ -250,7 +250,7 @@
    "chemin": "/professeur.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/professeur.js",
-   "sha256": "8f27ad7fe081cc9d6cb035194fda9364172f979bb3dd303ba446fb9254fbd773"
+   "sha256": "51f88e41a665858e3186602d281f1b7cda943bccbd9afcd54313a4d2155d2d01"
   },
   {
    "chemin": "/profil.js",
@@ -262,7 +262,7 @@
    "chemin": "/progression-agents.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/progression-agents.js",
-   "sha256": "8514c17985ad3f0e9584acb1913d7309ae3502aa177bae4dd97c2918e5946d0a"
+   "sha256": "25b754095172dce9fc9a5c2dbeec3b1950b29529be7b6dc153de6354f29fbf6f"
   },
   {
    "chemin": "/progression-jeux.js",
@@ -286,7 +286,7 @@
    "chemin": "/relectures.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/relectures.js",
-   "sha256": "f7af0dceeae5c986763c59799a813c4b40241d53616f70d1e4e8819c1938715b"
+   "sha256": "2e0af2de86fadddb5c479f971989c476b66937835640f1e4b0849c3603c81add"
   },
   {
    "chemin": "/retention.js",
@@ -316,13 +316,13 @@
    "chemin": "/style.css",
    "type": "text/css; charset=utf-8",
    "depot": "dist/style.css",
-   "sha256": "f79b57fae83f9e05fb65e9826a74ee054d6137ea05609cbbbabf482ad1b23028"
+   "sha256": "658bedd7b8edd413009a089fe24d84781c74a8f25eec18318b7fd95dd3d520c6"
   },
   {
    "chemin": "/suivi.js",
    "type": "text/javascript; charset=utf-8",
    "depot": "dist/suivi.js",
-   "sha256": "fe2ab82d84f081a056477a6813a5e4844dd51276cd06675d4cd99f909fad8e00"
+   "sha256": "4a22f1bf7b6bcb016c3fe50b95f0e7b79b5e47802c1e832e2a615d4f4991be2b"
   },
   {
    "chemin": "/temps-actif.js",
@@ -604,19 +604,19 @@
    "chemin": "/i18n/en.json",
    "type": "application/json; charset=utf-8",
    "depot": "dist/i18n/en.json",
-   "sha256": "f1b32f13a0bd4302f108631fdb287fa84220ad232fda765f04f477754af6ffbc"
+   "sha256": "202fcb13d0a78a8e97963427a514e5a2fe97cf8833b29fdb3ea21d469fad5d38"
   },
   {
    "chemin": "/i18n/fr.json",
    "type": "application/json; charset=utf-8",
    "depot": "dist/i18n/fr.json",
-   "sha256": "14f35299f0776d4dc2a15c34a1f62bb910cc7f5afd431f7038234d7e75fe2fa6"
+   "sha256": "f5e9ea842b33efd242f22018514b321bd73daf7cde7f3b5030c71db3a4d249f1"
   },
   {
    "chemin": "/index.html",
    "type": "text/html; charset=utf-8",
    "depot": "dist/index.html",
-   "sha256": "be33991cc2076e8056648c29a4d0aefac9c1cdfad2afc0eb665f2431167382b6"
+   "sha256": "aa2f1a9aaf42002a8eac1584043f5055d336e566bb38ad95ac2eb40498e136cb"
   },
   {
    "chemin": "/recette.js",
@@ -1425,8 +1425,8 @@
   {
    "chemin": "/maquette-parcours/contenu-remediation-tdah.html",
    "type": "text/html; charset=utf-8",
-   "fichier": "ressources/maquette-parcours/contenu-remediation-tdah.html",
-   "sha256": "472d7650eadf82b1f55a50fecce8d37cfd79a5f4c34c48db02dd51a5c60d5283"
+   "sha256": "2ae1a579b1a388a49efc9c2dcb9c3ec7370be1ff6a559de49acfd0471b87065d",
+   "depot": "dist/labs/remediation-tdah/index.html"
   },
   {
    "chemin": "/maquette-parcours/discussions-module.js",
