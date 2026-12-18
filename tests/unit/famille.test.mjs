@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ALPHABET_CODE, LONGUEUR_CODE, afficherCode, appliquerCalibrage, construireBilan, lireCalibrage, normaliserCode,
+  ALPHABET_CODE, LONGUEUR_CODE, afficherCode, appliquerCalibrage, confortApresSituation, construireBilan, lireCalibrage, normaliserCode,
   repartitionNotions, resumerConsommations, semaineBilan, syntheseFamille, tirerCode, validerBilan, validerProfilEnfant
 } from "../../web/famille.js";
 import { validerPseudo } from "../../web/profil.js";
@@ -124,4 +124,13 @@ test("comptes suivis : enfants puis élèves par classe et cours particuliers, t
   assert.equal(groupes[0].comptes[0].bilan, bilan);
   assert.equal(groupes[0].comptes[1].bilan, null, "sans bilan : null, jamais undefined");
   assert.equal(groupes[1].comptes[0].origine, "eleve");
+});
+
+test("confort de lecture : seule une réponse du serveur le change, une panne passagère le garde", () => {
+  const confort = { texte: "tres-grand", contraste: true, animations: false };
+  assert.deepEqual(confortApresSituation(200, { enfant: { prenom: "Noé", confort } }), confort);
+  assert.equal(confortApresSituation(200, { enfant: { prenom: "Noé" } }), null, "fonction fermée : retiré");
+  assert.equal(confortApresSituation(200, { enfant: null, parent: true }), null, "pas un enfant rattaché : retiré");
+  assert.equal(confortApresSituation(401, null), null, "session refusée : retiré");
+  for (const statut of [0, 429, 500, 503]) assert.equal(confortApresSituation(statut, null), undefined, `statut ${statut} : inchangé`);
 });
