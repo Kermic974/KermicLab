@@ -34,7 +34,11 @@ try {
     if (nom === "bien-demarrer.html") {
       const prod = "https://www.kermiclab.online/#compte";
       if (!raccorde.includes(prod)) throw new Error("Lien applicatif source absent.");
-      raccorde = raccorde.replaceAll(prod, "https://kermiclab-preprod.kermic.workers.dev/");
+      // En production (déploiement Pages), le lien applicatif reste celui de la production ;
+      // la copie de préproduction le raccorde au sélecteur de préprod.
+      if (process.env.KERMICLAB_VITRINE_PROD !== "1") {
+        raccorde = raccorde.replaceAll(prod, "https://kermiclab-preprod.kermic.workers.dev/");
+      }
     }
     await writeFile(chemin, raccorde);
   }
