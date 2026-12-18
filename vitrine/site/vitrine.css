@@ -23,3 +23,41 @@
 .pollenrive-moment h3+p{margin:.65rem 0 1rem}
 .pollenrive-moment .text-link{margin-top:auto}
 @media (max-width:740px){.pollenrive-feature,.pollenrive-moments{grid-template-columns:minmax(0,1fr)}}
+
+/* Préserver les quatre visages sur les écrans étroits. */
+.hero-art img{height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;object-position:center 45%}
+
+/* CTA répétés et persistants (vitrine V0.2, CTA ready). */
+.top{position:sticky;top:0;z-index:10;background:var(--bg)}
+.cta-repeat{text-align:center;padding:2.4rem 0 .6rem}
+.cta-repeat-title{font-family:var(--display);font-size:clamp(1.25rem,2.4vw,1.7rem);font-weight:500;margin:0 0 .9rem}
+.cta-repeat .actions{justify-content:center;margin:0 0 .55rem}
+.cta-repeat .quiet{margin:0}
+.final-cta{background:var(--green);color:#fff;border-radius:22px;padding:clamp(2rem,5vw,3.2rem);text-align:center;margin-bottom:3rem}
+.final-cta .eyebrow{color:#f9dd95}
+.final-cta h2{color:#fff}
+.final-cta p{color:#d9e8dd}
+.final-cta .actions{justify-content:center;margin:1.4rem 0 .8rem}
+.final-cta .button-light{background:#fff;color:var(--green);border-color:#fff}
+.final-cta .button-light:hover{background:#e8f0e9}
+.final-cta .quiet{color:#c8dcd2}
+.cta-bar{display:none}
+@media(max-width:850px){
+  body{padding-bottom:76px}
+  .cta-bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:1px solid var(--line);padding:.65rem 1rem}
+  .cta-bar .button{min-height:44px;padding:.55rem .9rem}
+  .cta-bar span{color:var(--muted);font-size:.8rem;text-align:right}
+}
+
+/* Tarifs */
+.tarifs{padding:3.5rem 0 1rem}
+.tarifs-intro{max-width:44rem;color:var(--muted)}
+.tarifs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.75rem}
+.tarif-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:1.5rem;display:flex;flex-direction:column;gap:.6rem}
+.tarif-card h3{font-family:var(--display);font-size:1.25rem;margin:0;color:var(--ink)}
+.tarif-price{font-family:var(--display);font-size:2rem;margin:0;color:var(--green)}
+.tarif-price small{font-size:.95rem;color:var(--muted)}
+.tarif-desc{color:var(--muted);flex:1;margin:0}
+.tarif-card .button{align-self:flex-start}
+.tarif-card--highlight{border:2px solid var(--green);background:#fdf6e3}
+.tarifs-note{color:var(--muted);margin-top:1.5rem;max-width:44rem}
