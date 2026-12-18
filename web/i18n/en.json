@@ -2499,5 +2499,15 @@
   "entretienSuivi": "Following",
   "entretienOuvrirCarnet": "Open my notebook",
   "entretienAvis": "What do you think of my choices?",
-  "entretienJournal": "Guided career interview"
+  "entretienJournal": "Guided career interview",
+  "nouvelleTitre": "New experience · Pilot",
+  "nouvelleIntro": "Check your account and open existing areas. Some screens still open in Classic.",
+  "nouvelleOuvrir": "Switch to New",
+  "nouvelleRetour": "Return to Classic",
+  "nouvelleVerification": "Checking your session and permissions…",
+  "nouvelleLibelleIdentifiant": "Username",
+  "nouvelleLibelleRoles": "Account roles",
+  "nouvelleCompteClassique": "Manage account in Classic",
+  "nouvelleNotionsClassique": "Open learning topics in Classic",
+  "nouvelleAtelierClassique": "Open the workshop in Classic"
 }
