@@ -35,7 +35,7 @@ export async function etatSouscriptionCompte(env, compteId) {
   const attribution = await attributionDuCompte(env, TYPE, compteId, { reglages });
   let roles = [];
   try { roles = await listerRoles(env); } catch { roles = []; }
-  const actuelle = reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? reglages.souscriptions.find((s) => s.id === SOUSCRIPTION_GRATUITE);
+  const actuelle = attribution.offreSandbox ?? reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? reglages.souscriptions.find((s) => s.id === SOUSCRIPTION_GRATUITE);
   let historique = [];
   try {
     historique = (await env.DB.prepare("SELECT de, vers, paiement, change_le FROM souscriptions_changements WHERE type_compte = ? AND compte_id = ? ORDER BY id DESC LIMIT 10")
@@ -47,7 +47,8 @@ export async function etatSouscriptionCompte(env, compteId) {
     offres: proposables(reglages.souscriptions, libreChoix).map((s) => offrePublique(s, envEffectif, reglages.finances, roles, reglages.souscriptions)),
     roles: attribution.roles.map((id) => ({ id, libelle: roles.find((r) => r.id === id)?.libelle ?? id })),
     paiement: libreChoix ? "dev" : "a-venir",
-    historique
+    historique,
+    ...(attribution.droitsSandbox ? { periodePayeeFin: attribution.droitsSandbox.fin, annulationProgrammee: attribution.droitsSandbox.annulationProgrammee } : {})
   };
 }
 

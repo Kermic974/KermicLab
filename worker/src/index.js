@@ -234,7 +234,7 @@ async function environnementIaDeLaRequete(requete, env) {
     if (!session?.compteId) return { env, offre: null };
     const reglages = reglagesDe(env);
     const attribution = await attributionDuCompte(env, "compte-local", session.compteId, { reglages });
-    const offre = reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? null;
+    const offre = attribution.offreSandbox ?? reglages.souscriptions.find((s) => s.id === attribution.niveau) ?? null;
     return { env: envPourOffre(env, offre), offre };
   } catch {
     return { env, offre: null };
@@ -381,10 +381,11 @@ async function traiterChatBrut(requete, env, ctx, contexte) {
   const origine = new URL(requete.url).origin;
   const t = () => messages(langue);
   const message = String(corps?.message ?? "").trim();
-  const utiliserLlm = corps?.utiliserLlm === true;
+  let utiliserLlm = corps?.utiliserLlm === true;
   const tuteurActif = llmActive(env) && skillActif(env, "tuteur");
   const contexteIa = utiliserLlm && tuteurActif ? await environnementIaDeLaRequete(requete, env) : { env, offre: null };
   const envIa = contexteIa.env;
+  if (contexteIa.offre?.id === "solo-base" && !contexteIa.offre.fonctionnalites.includes("ia.tuteur")) utiliserLlm = false;
 
   if (!message) return { statut: 400, donnees: { type: "refus", texte: t().vide } };
   if (message.length > MAX_CARACTERES_MESSAGE_CHAT || nombreDeMots(message) > MAX_MOTS_MESSAGE_CHAT) {
@@ -739,7 +740,7 @@ async function traiterDefi(requete, env, ctx) {
   const perimetre = perimetreDefi(catalogueDe(env), positionnement ? { notion: corps?.notion, formats: ["qcm", "vrai-faux"] } : corps ?? {});
   const configBase = lireConfiguration(envIa);
   const limitesOffre = contexteIa.offre ? limitesEffectives(contexteIa.offre, configBase) : null;
-  const limite = positionnement ? Math.min(configBase.POSITIONNEMENT_GENERATIONS_JOUR, limitesOffre?.defisJour ?? configBase.POSITIONNEMENT_GENERATIONS_JOUR)
+  const limite = contexteIa.offre?.id === "solo-base" && !contexteIa.offre.fonctionnalites.includes("ia.defi") ? 0 : positionnement ? Math.min(configBase.POSITIONNEMENT_GENERATIONS_JOUR, limitesOffre?.defisJour ?? configBase.POSITIONNEMENT_GENERATIONS_JOUR)
     : Math.min(generationsDefiParJour(envIa), limitesOffre?.defisJour ?? generationsDefiParJour(envIa));
   const banque = (raison, quota = { limite, utilisees: 0, restantes: limite }) => {
     ctx.waitUntil(journaliser(env, { type: "defi", langue, routage: positionnement ? "positionnement-banque" : "banque", detail: raison }));
@@ -849,7 +850,7 @@ async function traiterCahier(requete, env, ctx) {
   const envIa = contexteIa.env;
   const configBase = lireConfiguration(envIa);
   const limitesOffre = contexteIa.offre ? limitesEffectives(contexteIa.offre, configBase) : null;
-  const limite = Math.min(generationsCahierParJour(envIa), limitesOffre?.cahiersJour ?? generationsCahierParJour(envIa));
+  const limite = contexteIa.offre?.id === "solo-base" && !contexteIa.offre.fonctionnalites.includes("ia.cahiers") ? 0 : Math.min(generationsCahierParJour(envIa), limitesOffre?.cahiersJour ?? generationsCahierParJour(envIa));
   const sansIa = (raison, quota = { limite, utilisees: 0, restantes: limite }, statut = 200) => {
     ctx.waitUntil(journaliser(env, { type: "cahier", langue, routage: "catalogue", detail: raison }));
     return { statut, donnees: { source: "aucune", raison, cahier: null, quota } };
