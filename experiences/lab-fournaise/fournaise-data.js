@@ -82,6 +82,20 @@
   }
 
   /**
+   * Indique si une entrée de top_especes correspond à un oiseau.
+   * @param {Object} entree
+   * @returns {boolean}
+   */
+  function estOiseau(entree) {
+    if (!estObjetSimple(entree) || estFamille(entree)) {
+      return false;
+    }
+    const groupe = typeof entree.groupe === 'string' ? entree.groupe.toLowerCase() : '';
+    const classe = typeof entree.classe === 'string' ? entree.classe.toLowerCase() : '';
+    return groupe.indexOf('oiseau') !== -1 || groupe.indexOf('aves') !== -1 || classe === 'aves';
+  }
+
+  /**
    * Normalise un élément de série [cle, n] ou { [nomCle]: cle, n }.
    * @param {Array|Object} item
    * @param {string} nomCle
@@ -96,7 +110,8 @@
       return null;
     }
     if (estObjetSimple(item)) {
-      const cle = item[nomCle] !== undefined ? item[nomCle] : (aliasCle ? item[aliasCle] : undefined);
+      const cle =
+        item[nomCle] !== undefined ? item[nomCle] : aliasCle ? item[aliasCle] : undefined;
       const n = item.n !== undefined ? item.n : item.occurrences;
       if (estNombreFini(cle) && estNombreFini(n)) {
         return { cle: cle, n: n };
@@ -141,7 +156,12 @@
       const item = serie[i];
       if (estNombreFini(item)) {
         resultat.push({ mois: i + 1, n: item });
-      } else if (Array.isArray(item) && item.length >= 2 && estNombreFini(item[0]) && estNombreFini(item[1])) {
+      } else if (
+        Array.isArray(item) &&
+        item.length >= 2 &&
+        estNombreFini(item[0]) &&
+        estNombreFini(item[1])
+      ) {
         resultat.push({ mois: item[0], n: item[1] });
       } else if (estObjetSimple(item) && estNombreFini(item.mois) && estNombreFini(item.n)) {
         resultat.push({ mois: item.mois, n: item.n });
@@ -185,6 +205,26 @@
   }
 
   /**
+   * Lit un compteur dans meta.completude en acceptant la clé courte ou préfixée par occurrences_.
+   * @param {Object} mc
+   * @param {string} cleCourte
+   * @param {string} cleLongue
+   * @returns {number|null}
+   */
+  function lireCompteurCompletude(mc, cleCourte, cleLongue) {
+    if (!estObjetSimple(mc)) {
+      return null;
+    }
+    if (estNombreFini(mc[cleCourte])) {
+      return mc[cleCourte];
+    }
+    if (estNombreFini(mc[cleLongue])) {
+      return mc[cleLongue];
+    }
+    return null;
+  }
+
+  /**
    * Résout le nombre total d'occurrences du jeu de données.
    * @param {Object} data
    * @returns {number}
@@ -221,6 +261,20 @@
       return 0;
     }
     const val = Math.round((partie / total) * 1000) / 10;
+    return Object.is(val, -0) ? 0 : val;
+  }
+
+  /**
+   * Calcule un pourcentage arrondi à l'entier le plus proche (0 si le total vaut 0 ou est invalide).
+   * @param {number} partie
+   * @param {number} total
+   * @returns {number}
+   */
+  function pourcentageEntier(partie, total) {
+    if (!estNombreFini(partie) || !estNombreFini(total) || total <= 0 || partie === 0) {
+      return 0;
+    }
+    const val = Math.round((partie / total) * 100);
     return Object.is(val, -0) ? 0 : val;
   }
 
@@ -288,18 +342,19 @@
 
     // 2. Validation de meta et meta.completude
     let occurrencesTotales = null;
+    const mc = estObjetSimple(data.meta) ? data.meta.completude : null;
     if (data.meta !== undefined && data.meta !== null) {
       if (!estObjetSimple(data.meta)) {
         erreurs.push('"meta" doit être un objet.');
-      } else if (!estObjetSimple(data.meta.completude)) {
+      } else if (!estObjetSimple(mc)) {
         erreurs.push('"meta.completude" est requis et doit être un objet.');
       } else if (
-        !estNombreFini(data.meta.completude.occurrences_totales) ||
-        data.meta.completude.occurrences_totales < 0
+        !estNombreFini(mc.occurrences_totales) ||
+        mc.occurrences_totales < 0
       ) {
         erreurs.push('"meta.completude.occurrences_totales" doit être un nombre positif ou nul.');
       } else {
-        occurrencesTotales = data.meta.completude.occurrences_totales;
+        occurrencesTotales = mc.occurrences_totales;
       }
     }
 
@@ -449,17 +504,13 @@
           }
           sommeAnnee += pt.n;
         }
-        if (
-          estObjetSimple(data.meta) &&
-          estObjetSimple(data.meta.completude) &&
-          estNombreFini(data.meta.completude.avec_annee) &&
-          sommeAnnee !== data.meta.completude.avec_annee
-        ) {
+        const attenduAnnee = lireCompteurCompletude(mc, 'avec_annee', 'occurrences_avec_annee');
+        if (attenduAnnee !== null && sommeAnnee !== attenduAnnee) {
           avertissements.push(
             'Incohérence : somme de par_annee (' +
               sommeAnnee +
-              ') diffère de meta.completude.avec_annee (' +
-              data.meta.completude.avec_annee +
+              ') diffère du compteur avec_annee (' +
+              attenduAnnee +
               ').'
           );
         }
@@ -485,17 +536,13 @@
           }
           sommeMois += serieMoisGlobale[i].n;
         }
-        if (
-          estObjetSimple(data.meta) &&
-          estObjetSimple(data.meta.completude) &&
-          estNombreFini(data.meta.completude.avec_mois) &&
-          sommeMois !== data.meta.completude.avec_mois
-        ) {
+        const attenduMois = lireCompteurCompletude(mc, 'avec_mois', 'occurrences_avec_mois');
+        if (attenduMois !== null && sommeMois !== attenduMois) {
           avertissements.push(
             'Incohérence : somme de par_mois (' +
               sommeMois +
-              ') diffère de meta.completude.avec_mois (' +
-              data.meta.completude.avec_mois +
+              ') diffère du compteur avec_mois (' +
+              attenduMois +
               ').'
           );
         }
@@ -521,17 +568,17 @@
           }
           sommeAltitude += pt.n;
         }
-        if (
-          estObjetSimple(data.meta) &&
-          estObjetSimple(data.meta.completude) &&
-          estNombreFini(data.meta.completude.avec_altitude) &&
-          sommeAltitude !== data.meta.completude.avec_altitude
-        ) {
+        const attenduAltitude = lireCompteurCompletude(
+          mc,
+          'avec_altitude',
+          'occurrences_avec_altitude'
+        );
+        if (attenduAltitude !== null && sommeAltitude !== attenduAltitude) {
           avertissements.push(
             'Incohérence : somme de altitude (' +
               sommeAltitude +
-              ') diffère de meta.completude.avec_altitude (' +
-              data.meta.completude.avec_altitude +
+              ') diffère du compteur avec_altitude (' +
+              attenduAltitude +
               ').'
           );
         }
@@ -608,7 +655,7 @@
       }
     }
 
-    // 10. Validation de echantillon_temoins (objet normalisé du livrable A ou tableau pour compatibilité)
+    // 10. Validation de echantillon_temoins (objet normalisé ou tableau pour compatibilité)
     if (data.echantillon_temoins !== undefined && data.echantillon_temoins !== null) {
       const et = data.echantillon_temoins;
       if (estObjetSimple(et)) {
@@ -700,7 +747,7 @@
       throw new Error('URL de chargement des données GBIF manquante ou invalide.');
     }
     if (typeof fetch !== 'function') {
-      throw new Error('L\'API fetch n\'est pas disponible dans cet environnement d\'exécution.');
+      throw new Error("L'API fetch n'est pas disponible dans cet environnement d'exécution.");
     }
     let reponse;
     try {
@@ -754,18 +801,24 @@
     if (typeof cg === 'string') {
       texte = cg.trim();
     } else if (estObjetSimple(cg)) {
-      texte = typeof (cg.texte || cg.citation) === 'string' ? (cg.texte || cg.citation).trim() : '';
+      texte =
+        typeof (cg.texte || cg.citation) === 'string' ? (cg.texte || cg.citation).trim() : '';
       doiBrut = typeof cg.doi === 'string' ? cg.doi.trim() : '';
-      url = typeof (cg.url || cg.url_doi || cg.lien) === 'string'
-        ? (cg.url || cg.url_doi || cg.lien).trim()
-        : '';
-      downloadKey = typeof (cg.downloadKey || cg.download_key || cg.telechargement) === 'string'
-        ? (cg.downloadKey || cg.download_key || cg.telechargement).trim()
-        : '';
+      url =
+        typeof (cg.url || cg.url_doi || cg.lien) === 'string'
+          ? (cg.url || cg.url_doi || cg.lien).trim()
+          : '';
+      downloadKey =
+        typeof (cg.downloadKey || cg.download_key || cg.telechargement) === 'string'
+          ? (cg.downloadKey || cg.download_key || cg.telechargement).trim()
+          : '';
     }
 
     if (!doiBrut && typeof meta.doi === 'string') {
       doiBrut = meta.doi.trim();
+    }
+    if (!url && typeof meta.doi_url === 'string') {
+      url = meta.doi_url.trim();
     }
     if (!downloadKey) {
       const cleMeta = meta.downloadKey || meta.download_key || meta.telechargement;
@@ -843,27 +896,37 @@
       }
     }
 
-    const avecAnnee = estNombreFini(mc.avec_annee) ? mc.avec_annee : sommeAnnee;
-    const avecMois = estNombreFini(mc.avec_mois) ? mc.avec_mois : sommeMois;
-    const avecAltitude = estNombreFini(mc.avec_altitude) ? mc.avec_altitude : sommeAltitude;
+    const luAvecAnnee = lireCompteurCompletude(mc, 'avec_annee', 'occurrences_avec_annee');
+    const luAvecMois = lireCompteurCompletude(mc, 'avec_mois', 'occurrences_avec_mois');
+    const luAvecAltitude = lireCompteurCompletude(mc, 'avec_altitude', 'occurrences_avec_altitude');
 
-    const sansAnnee = estNombreFini(mc.sans_annee) ? mc.sans_annee : Math.max(0, total - avecAnnee);
-    const sansMois = estNombreFini(mc.sans_mois) ? mc.sans_mois : Math.max(0, total - avecMois);
-    const sansAltitude = estNombreFini(mc.sans_altitude)
-      ? mc.sans_altitude
-      : Math.max(0, total - avecAltitude);
+    const luSansAnnee = lireCompteurCompletude(mc, 'sans_annee', 'occurrences_sans_annee');
+    const luSansMois = lireCompteurCompletude(mc, 'sans_mois', 'occurrences_sans_mois');
+    const luSansAltitude = lireCompteurCompletude(mc, 'sans_altitude', 'occurrences_sans_altitude');
+
+    const avecAnnee = luAvecAnnee !== null ? luAvecAnnee : sommeAnnee;
+    const avecMois = luAvecMois !== null ? luAvecMois : sommeMois;
+    const avecAltitude = luAvecAltitude !== null ? luAvecAltitude : sommeAltitude;
+
+    const sansAnnee = luSansAnnee !== null ? luSansAnnee : Math.max(0, total - avecAnnee);
+    const sansMois = luSansMois !== null ? luSansMois : Math.max(0, total - avecMois);
+    const sansAltitude =
+      luSansAltitude !== null ? luSansAltitude : Math.max(0, total - avecAltitude);
 
     return Object.assign({}, mc, {
       occurrences_totales: total,
       avec_annee: avecAnnee,
       sans_annee: sansAnnee,
       pct_sans_annee: pourcentage(sansAnnee, total),
+      pct_avec_annee: pourcentage(avecAnnee, total),
       avec_mois: avecMois,
       sans_mois: sansMois,
       pct_sans_mois: pourcentage(sansMois, total),
+      pct_avec_mois: pourcentage(avecMois, total),
       avec_altitude: avecAltitude,
       sans_altitude: sansAltitude,
-      pct_sans_altitude: pourcentage(sansAltitude, total)
+      pct_sans_altitude: pourcentage(sansAltitude, total),
+      pct_avec_altitude: pourcentage(avecAltitude, total)
     });
   }
 
@@ -935,7 +998,12 @@
    * @returns {Array<{ tranche: number, n: number, pct: number }>}
    */
   function profilAltitude(espece) {
-    if (!estObjetSimple(espece) || espece.alt === null || !Array.isArray(espece.alt) || espece.alt.length === 0) {
+    if (
+      !estObjetSimple(espece) ||
+      espece.alt === null ||
+      !Array.isArray(espece.alt) ||
+      espece.alt.length === 0
+    ) {
       return [];
     }
     const tranches = [];
@@ -986,7 +1054,121 @@
   }
 
   /**
-   * Compare deux espèces côte à côte sur l'altitude (tranche max, % >= 2000 m) et la saisonnalité.
+   * Calcule les dénominateurs et indicateurs résumés (altitude et mois) pour une espèce donnée.
+   * @param {Object} espece
+   * @returns {Object|null}
+   */
+  function resumeEspece(espece) {
+    if (!estObjetSimple(espece)) {
+      return null;
+    }
+    const total = estNombreFini(espece.n) ? espece.n : 0;
+    const pAlt = profilAltitude(espece);
+    const pMois = profilMois(espece);
+
+    let altitude = {
+      avecAltitude: null,
+      sansAltitude: null,
+      pctAvecAltitude: null,
+      trancheMax: null,
+      nTrancheMax: null,
+      pctTrancheMax: null,
+      n2000Plus: null,
+      pct2000Plus: null,
+      nSous500: null,
+      pctSous500: null,
+      pctSous500Entier: null
+    };
+
+    if (pAlt.length > 0) {
+      let totalAlt = 0;
+      let n2000Plus = 0;
+      let nSous500 = 0;
+      let maxN = 0;
+      let trancheMax = null;
+
+      for (let i = 0; i < pAlt.length; i += 1) {
+        const item = pAlt[i];
+        totalAlt += item.n;
+        if (item.tranche >= 2000) {
+          n2000Plus += item.n;
+        }
+        if (item.tranche < 500) {
+          nSous500 += item.n;
+        }
+        if (item.n > maxN) {
+          maxN = item.n;
+          trancheMax = item.tranche;
+        }
+      }
+
+      altitude = {
+        avecAltitude: totalAlt,
+        sansAltitude: Math.max(0, total - totalAlt),
+        pctAvecAltitude: pourcentage(totalAlt, total),
+        trancheMax: trancheMax,
+        nTrancheMax: maxN,
+        pctTrancheMax: pourcentage(maxN, totalAlt),
+        n2000Plus: n2000Plus,
+        pct2000Plus: pourcentage(n2000Plus, totalAlt),
+        nSous500: nSous500,
+        pctSous500: pourcentage(nSous500, totalAlt),
+        pctSous500Entier: pourcentageEntier(nSous500, totalAlt)
+      };
+    }
+
+    let mois = {
+      avecMois: null,
+      sansMois: null,
+      pctAvecMois: null,
+      moisMax: null,
+      nMoisMax: null,
+      pctMoisMax: null,
+      nOctNov: null,
+      pctOctNov: null,
+      pctOctNovEntier: null
+    };
+
+    if (pMois.length > 0) {
+      let totalMois = 0;
+      let nOctNov = 0;
+      let maxM = 0;
+      let moisMax = null;
+
+      for (let i = 0; i < pMois.length; i += 1) {
+        const item = pMois[i];
+        totalMois += item.n;
+        if (item.mois === 10 || item.mois === 11) {
+          nOctNov += item.n;
+        }
+        if (item.n > maxM) {
+          maxM = item.n;
+          moisMax = item.mois;
+        }
+      }
+
+      mois = {
+        avecMois: totalMois,
+        sansMois: Math.max(0, total - totalMois),
+        pctAvecMois: pourcentage(totalMois, total),
+        moisMax: moisMax,
+        nMoisMax: maxM,
+        pctMoisMax: pourcentage(maxM, totalMois),
+        nOctNov: nOctNov,
+        pctOctNov: pourcentage(nOctNov, totalMois),
+        pctOctNovEntier: pourcentageEntier(nOctNov, totalMois)
+      };
+    }
+
+    return {
+      total: total,
+      altitude: altitude,
+      mois: mois
+    };
+  }
+
+  /**
+   * Compare deux espèces sur leur tranche la plus fréquente, leur saisonnalité et leurs dénominateurs.
    * @param {Object} data
    * @param {string} nomA
    * @param {string} nomB
@@ -999,64 +1181,112 @@
       return null;
     }
 
-    function synthetiserAltitude(esp) {
-      const profil = profilAltitude(esp);
-      if (profil.length === 0) {
-        return { trancheMax: null, pct2000Plus: null };
-      }
-      let totalAlt = 0;
-      let n2000Plus = 0;
-      let maxN = 0;
-      let trancheMax = null;
-      for (let i = 0; i < profil.length; i += 1) {
-        const item = profil[i];
-        totalAlt += item.n;
-        if (item.tranche >= 2000) {
-          n2000Plus += item.n;
-        }
-        if (item.n > maxN) {
-          maxN = item.n;
-          trancheMax = item.tranche;
-        }
-      }
-      return {
-        trancheMax: trancheMax,
-        pct2000Plus: pourcentage(n2000Plus, totalAlt)
-      };
-    }
-
-    function synthetiserMois(esp) {
-      const profil = profilMois(esp);
-      if (profil.length === 0) {
-        return null;
-      }
-      let maxN = 0;
-      let moisMax = null;
-      for (let i = 0; i < profil.length; i += 1) {
-        if (profil[i].n > maxN) {
-          maxN = profil[i].n;
-          moisMax = profil[i].mois;
-        }
-      }
-      return moisMax;
-    }
-
-    const altA = synthetiserAltitude(a);
-    const altB = synthetiserAltitude(b);
+    const resA = resumeEspece(a);
+    const resB = resumeEspece(b);
 
     return {
       a: a,
       b: b,
       altitude: {
-        trancheMaxA: altA.trancheMax,
-        trancheMaxB: altB.trancheMax,
-        pct2000PlusA: altA.pct2000Plus,
-        pct2000PlusB: altB.pct2000Plus
+        trancheMaxA: resA.altitude.trancheMax,
+        trancheMaxB: resB.altitude.trancheMax,
+        nTrancheMaxA: resA.altitude.nTrancheMax,
+        nTrancheMaxB: resB.altitude.nTrancheMax,
+        pctTrancheMaxA: resA.altitude.pctTrancheMax,
+        pctTrancheMaxB: resB.altitude.pctTrancheMax,
+        avecAltitudeA: resA.altitude.avecAltitude,
+        avecAltitudeB: resB.altitude.avecAltitude,
+        pctAvecAltitudeA: resA.altitude.pctAvecAltitude,
+        pctAvecAltitudeB: resB.altitude.pctAvecAltitude,
+        n2000PlusA: resA.altitude.n2000Plus,
+        n2000PlusB: resB.altitude.n2000Plus,
+        pct2000PlusA: resA.altitude.pct2000Plus,
+        pct2000PlusB: resB.altitude.pct2000Plus,
+        nSous500A: resA.altitude.nSous500,
+        nSous500B: resB.altitude.nSous500,
+        pctSous500A: resA.altitude.pctSous500,
+        pctSous500B: resB.altitude.pctSous500
       },
       mois: {
-        moisMaxA: synthetiserMois(a),
-        moisMaxB: synthetiserMois(b)
+        moisMaxA: resA.mois.moisMax,
+        moisMaxB: resB.mois.moisMax,
+        nMoisMaxA: resA.mois.nMoisMax,
+        nMoisMaxB: resB.mois.nMoisMax,
+        pctMoisMaxA: resA.mois.pctMoisMax,
+        pctMoisMaxB: resB.mois.pctMoisMax,
+        avecMoisA: resA.mois.avecMois,
+        avecMoisB: resB.mois.avecMois,
+        pctAvecMoisA: resA.mois.pctAvecMois,
+        pctAvecMoisB: resB.mois.pctAvecMois
       }
+    };
+  }
+
+  /**
+   * Calcule la synthèse exacte des oiseaux détaillés dans top_especes (altitude < 500 m, complétude, oct.-nov.).
+   * @param {Object} data
+   * @returns {Object}
+   */
+  function syntheseOiseaux(data) {
+    if (!estObjetSimple(data) || !Array.isArray(data.top_especes)) {
+      return {
+        totalOccurrences: 0,
+        avecAltitude: 0,
+        pctAvecAltitude: 0,
+        pctAvecAltitudeEntier: 0,
+        avecMois: 0,
+        octNov: 0,
+        pctOctNov: 0,
+        pctOctNovEntier: 0,
+        parEspece: []
+      };
+    }
+
+    let totalOccurrences = 0;
+    let avecAltitude = 0;
+    let avecMois = 0;
+    let octNov = 0;
+    const parEspece = [];
+
+    for (let i = 0; i < data.top_especes.length; i += 1) {
+      const esp = data.top_especes[i];
+      if (!estOiseau(esp) || !Array.isArray(esp.alt)) {
+        continue;
+      }
+      const res = resumeEspece(esp);
+      totalOccurrences += res.total;
+      avecAltitude += res.altitude.avecAltitude || 0;
+      avecMois += res.mois.avecMois || 0;
+      octNov += res.mois.nOctNov || 0;
+
+      parEspece.push({
+        nom: esp.nom,
+        nom_commun: typeof esp.nom_commun === 'string' ? esp.nom_commun : '',
+        nom_commun_incertain: esp.nom_commun_incertain === true,
+        statut_biogeo: typeof esp.statut_biogeo === 'string' ? esp.statut_biogeo : '',
+        n: res.total,
+        avecAltitude: res.altitude.avecAltitude || 0,
+        pctAvecAltitude: res.altitude.pctAvecAltitude || 0,
+        sous500: res.altitude.nSous500 || 0,
+        pctSous500: res.altitude.pctSous500 || 0,
+        pctSous500Entier: res.altitude.pctSous500Entier || 0,
+        avecMois: res.mois.avecMois || 0,
+        octNov: res.mois.nOctNov || 0,
+        pctOctNov: res.mois.pctOctNov || 0,
+        pctOctNovEntier: res.mois.pctOctNovEntier || 0
+      });
+    }
+
+    return {
+      totalOccurrences: totalOccurrences,
+      avecAltitude: avecAltitude,
+      pctAvecAltitude: pourcentage(avecAltitude, totalOccurrences),
+      pctAvecAltitudeEntier: pourcentageEntier(avecAltitude, totalOccurrences),
+      avecMois: avecMois,
+      octNov: octNov,
+      pctOctNov: pourcentage(octNov, avecMois),
+      pctOctNovEntier: pourcentageEntier(octNov, avecMois),
+      parEspece: parEspece
     };
   }
 
@@ -1068,7 +1298,9 @@
    */
   function cellulesCarte(data, mode = 'occurrences') {
     if (mode !== 'occurrences' && mode !== 'richesse') {
-      throw new Error('Mode de carte invalide : "' + mode + '". Attendu : "occurrences" ou "richesse".');
+      throw new Error(
+        'Mode de carte invalide : "' + mode + '". Attendu : "occurrences" ou "richesse".'
+      );
     }
     if (!estObjetSimple(data) || !Array.isArray(data.grille) || data.grille.length === 0) {
       return [];
@@ -1131,7 +1363,11 @@
 
     for (let i = 0; i < data.grille.length; i += 1) {
       const cel = lireCellule(data.grille[i]);
-      if (cel && Math.round(cel.lat * 100) === latCenti && Math.round(cel.lon * 100) === lonCenti) {
+      if (
+        cel &&
+        Math.round(cel.lat * 100) === latCenti &&
+        Math.round(cel.lon * 100) === lonCenti
+      ) {
         return cel;
       }
     }
@@ -1211,7 +1447,11 @@
     });
 
     // 4. Règnes (rapportés au total des occurrences du jeu)
-    const sourceRegnes = Array.isArray(data.kingdoms) ? data.kingdoms : (Array.isArray(data.regnes) ? data.regnes : []);
+    const sourceRegnes = Array.isArray(data.kingdoms)
+      ? data.kingdoms
+      : Array.isArray(data.regnes)
+        ? data.regnes
+        : [];
     const regnesBruts = [];
     let sommeRegnes = 0;
     for (let i = 0; i < sourceRegnes.length; i += 1) {
@@ -1270,12 +1510,15 @@
     getEspece: getEspece,
     profilAltitude: profilAltitude,
     profilMois: profilMois,
+    resumeEspece: resumeEspece,
     comparerEspeces: comparerEspeces,
+    syntheseOiseaux: syntheseOiseaux,
     cellulesCarte: cellulesCarte,
     celluleA: celluleA,
     seriesGlobales: seriesGlobales,
     formaterNombre: formaterNombre,
     pourcentage: pourcentage,
+    pourcentageEntier: pourcentageEntier,
     estFamille: estFamille
   });
 
@@ -1285,4 +1528,10 @@
   if (root) {
     root.FournaiseData = FournaiseData;
   }
-})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));
+})(
+  typeof globalThis !== 'undefined'
+    ? globalThis
+    : typeof window !== 'undefined'
+      ? window
+      : this
+);
