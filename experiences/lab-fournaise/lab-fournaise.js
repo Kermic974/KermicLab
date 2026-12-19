@@ -3,7 +3,7 @@
   'use strict';
 
   const FD = window.FournaiseData;
-  const URL_DONNEES = 'donnees-fournaise-normalisees.json';
+  const URL_DONNEES_DEFAUT = './donnees-fournaise-normalisees.json';
 
   const MOIS_COURTS = [
     'Janv.',
@@ -20,23 +20,16 @@
     'Déc.'
   ];
 
+  const DUEL_DEFAUT_A = 'Stoebe passerinoides';
+  const DUEL_DEFAUT_B = 'Zosterops borbonicus';
+  const LIMITE_PORTRAITS = 12;
+  const LIMITE_PALMARES = 25;
+
   const etat = {
     data: null,
     modeCarte: 'occurrences',
     celluleSelectionnee: null
   };
-
-  const suiteChargement = [];
-
-  /**
-   * Enregistre une fonction de rendu complémentaire (utilisée par C2.3) appelée après chaque chargement réussi.
-   * @param {Function} fn
-   */
-  function enregistrerSuiteChargement(fn) {
-    if (typeof fn === 'function') {
-      suiteChargement.push(fn);
-    }
-  }
 
   /**
    * Raccourci vers document.getElementById.
@@ -45,6 +38,32 @@
    */
   function el(id) {
     return document.getElementById(id);
+  }
+
+  /**
+   * Résout l'URL relative du jeu de données pour une ouverture Web directe (sans dépendance privée).
+   * @returns {string}
+   */
+  function resoudreUrlDonnees() {
+    const racine = document.documentElement;
+    const attr = racine ? racine.getAttribute('data-donnees-url') : '';
+    if (typeof attr === 'string' && attr.trim() !== '') {
+      return attr.trim();
+    }
+    return URL_DONNEES_DEFAUT;
+  }
+
+  /**
+   * Met à jour le lien d'accès Web direct avec l'URL publique courante si servie en HTTP(S).
+   */
+  function initialiserLienDirect() {
+    const lienEl = el('lien-entree-directe');
+    if (!lienEl || typeof window.location !== 'object') {
+      return;
+    }
+    if (/^https?:$/i.test(window.location.protocol)) {
+      lienEl.href = window.location.pathname + window.location.search;
+    }
   }
 
   /**
@@ -70,6 +89,42 @@
       return '—';
     }
     return coord.toFixed(2).replace('.', ',') + '°';
+  }
+
+  /**
+   * Construit une clé canonique "lat,lon" à 2 décimales pour identifier une cellule de grille.
+   * @param {number} lat
+   * @param {number} lon
+   * @returns {string}
+   */
+  function cleCellule(lat, lon) {
+    const latArr = (Math.round(lat * 100) / 100).toFixed(2);
+    const lonArr = (Math.round(lon * 100) / 100).toFixed(2);
+    return latArr + ',' + lonArr;
+  }
+
+  /**
+   * Décode une clé "lat,lon" issue du sélecteur clavier en couple { lat, lon }.
+   * @param {string} cle
+   * @returns {{ lat: number, lon: number }|null}
+   */
+  function decoderCleCellule(cle) {
+    if (typeof cle !== 'string' || cle.indexOf(',') === -1) {
+      return null;
+    }
+    const morceaux = cle.split(',');
+    if (morceaux.length !== 2) {
+      return null;
+    }
+    const lat = Number(morceaux[0]);
+    const lon = Number(morceaux[1]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      return null;
+    }
+    return {
+      lat: Math.round(lat * 100) / 100,
+      lon: Math.round(lon * 100) / 100
+    };
   }
 
   /**
@@ -182,7 +237,41 @@
   }
 
   /**
-   * Charge et valide le fichier JSON normalisé, puis met à jour les vues.
+   * Crée le badge visuel signalant un nom vernaculaire à confirmer.
+   * @returns {HTMLSpanElement}
+   */
+  function creerMentionVerifiee() {
+    const badge = document.createElement('span');
+    badge.className = 'mention-verifier';
+    badge.textContent = 'à vérifier';
+    return badge;
+  }
+
+  /**
+   * Construit un fragment DOM affichant le nom commun suivi de la mention « à vérifier » si nécessaire.
+   * @param {Object} entree
+   * @returns {DocumentFragment}
+   */
+  function nomCommunAvecMention(entree) {
+    const frag = document.createDocumentFragment();
+    const nomCommun =
+      entree && typeof entree.nom_commun === 'string' ? entree.nom_commun.trim() : '';
+
+    if (!nomCommun) {
+      frag.appendChild(document.createTextNode('Nom commun non renseigné'));
+      return frag;
+    }
+
+    frag.appendChild(document.createTextNode(nomCommun));
+    if (entree.nom_commun_incertain === true) {
+      frag.appendChild(document.createTextNode(' '));
+      frag.appendChild(creerMentionVerifiee());
+    }
+    return frag;
+  }
+
+  /**
+   * Charge et valide le fichier JSON normalisé via une requête Web ordinaire, puis hydrate toute la page.
    * @returns {Promise<void>}
    */
   async function chargerDonnees() {
@@ -202,10 +291,14 @@
 
     try {
       if (!FD || typeof FD.chargerDepuisURL !== 'function') {
-        throw new Error('Le module FournaiseData (fournaise-data.js) n\'est pas chargé.');
+        throw new Error("Le module FournaiseData (fournaise-data.js) n'est pas chargé.");
       }
 
-      const data = await FD.chargerDepuisURL(URL_DONNEES);
+      const data =
+        window.FOURNAISE_DATA_INLINE && typeof FD.chargerDepuisObjet === 'function'
+          ? FD.chargerDepuisObjet(window.FOURNAISE_DATA_INLINE)
+          : await FD.chargerDepuisURL(resoudreUrlDonnees());
+
       etat.data = data;
 
       if (statutEl) {
@@ -218,13 +311,18 @@
       remplirResume();
       remplirCitation();
       remplirLimites();
+      remplirSyntheseOiseaux();
+      remplirSelectCellules();
       dessinerCarte();
-      remplirGraphiques();
       remplirLegende();
+      remplirGraphiques();
 
-      for (let i = 0; i < suiteChargement.length; i += 1) {
-        suiteChargement[i](data);
-      }
+      remplirSelectEspeces();
+      const selectEspEl = el('select-espece');
+      afficherPortrait(selectEspEl ? selectEspEl.value : '');
+      remplirSelectsDuel();
+      afficherDuel();
+      remplirTop25();
     } catch (err) {
       if (statutEl) {
         statutEl.hidden = true;
@@ -252,7 +350,7 @@
   }
 
   /**
-   * Remplit le bandeau #resume-chiffres avec les indicateurs calculés par C1.
+   * Remplit le bandeau #resume-chiffres avec les indicateurs calculés par FournaiseData.
    */
   function remplirResume() {
     const cible = el('resume-chiffres');
@@ -338,21 +436,214 @@
   }
 
   /**
-   * Injecte dans #limite-sans-altitude le pourcentage et le nombre d'occurrences sans altitude.
+   * Injecte les compteurs exacts d'altitudes manquantes (global et avifaune) dans l'encadré des limites.
    */
   function remplirLimites() {
-    const cible = el('limite-sans-altitude');
     const data = etat.data;
-    if (!cible || !data) {
+    if (!data) {
       return;
     }
 
-    const comp = FD.completude(data);
-    cible.textContent =
-      formaterPct(comp.pct_sans_altitude) +
-      ' des occurrences (' +
-      FD.formaterNombre(comp.sans_altitude) +
-      ') n\'ont pas d\'altitude renseignée';
+    const cibleGlobal = el('limite-sans-altitude');
+    if (cibleGlobal) {
+      const comp = FD.completude(data);
+      cibleGlobal.textContent =
+        formaterPct(comp.pct_sans_altitude) +
+        ' des occurrences (' +
+        FD.formaterNombre(comp.sans_altitude) +
+        ' sur ' +
+        FD.formaterNombre(comp.occurrences_totales) +
+        ") n'ont pas d'altitude renseignée";
+    }
+
+    const cibleOiseaux = el('limite-oiseaux-altitude');
+    if (cibleOiseaux && typeof FD.syntheseOiseaux === 'function') {
+      const syn = FD.syntheseOiseaux(data);
+      if (syn.totalOccurrences > 0) {
+        cibleOiseaux.textContent =
+          'seuls ' +
+          FD.formaterNombre(syn.avecAltitude) +
+          ' relevés sur ' +
+          FD.formaterNombre(syn.totalOccurrences) +
+          ', soit ' +
+          syn.pctAvecAltitudeEntier +
+          " %, renseignent l'altitude chez les quatre oiseaux principaux";
+      }
+    }
+  }
+
+  /**
+   * Retourne un nom vernaculaire clair pour la conclusion ornithologique (en conservant tarier / tec-tec).
+   * @param {Object} oiseau
+   * @returns {string}
+   */
+  function libelleOiseauConclusion(oiseau) {
+    if (!oiseau || typeof oiseau.nom !== 'string') {
+      return 'oiseau';
+    }
+    if (oiseau.nom === 'Saxicola tectes') {
+      return 'tarier de La Réunion / tec-tec';
+    }
+    if (oiseau.nom === 'Foudia madagascariensis') {
+      return 'foudi rouge';
+    }
+    if (oiseau.nom === 'Pycnonotus jocosus') {
+      return 'bulbul orphée';
+    }
+    if (oiseau.nom === 'Zosterops borbonicus') {
+      return 'oiseau-lunettes gris';
+    }
+    return oiseau.nom_commun || oiseau.nom;
+  }
+
+  /**
+   * Ajoute dans un conteneur DOM la mention chiffrée d'un oiseau avec sa fraction sous 500 m.
+   * @param {HTMLElement|DocumentFragment} parent
+   * @param {Object} oiseau
+   * @param {boolean} preciserSous500
+   */
+  function ajouterFractionOiseau(parent, oiseau, preciserSous500) {
+    const fortNom = document.createElement('strong');
+    fortNom.textContent = libelleOiseauConclusion(oiseau);
+    parent.appendChild(fortNom);
+
+    parent.appendChild(document.createTextNode(' ('));
+    const emSci = document.createElement('em');
+    emSci.textContent = oiseau.nom;
+    parent.appendChild(emSci);
+    parent.appendChild(document.createTextNode(', '));
+
+    const fortFrac = document.createElement('strong');
+    fortFrac.textContent =
+      FD.formaterNombre(oiseau.sous500) + ' / ' + FD.formaterNombre(oiseau.avecAltitude);
+    parent.appendChild(fortFrac);
+
+    parent.appendChild(
+      document.createTextNode(
+        (preciserSous500 ? ' sous 500 m' : ' relevés avec altitude') + ', soit '
+      )
+    );
+
+    const fortPct = document.createElement('strong');
+    fortPct.textContent = oiseau.pctSous500Entier + ' %';
+    parent.appendChild(fortPct);
+    parent.appendChild(document.createTextNode(')'));
+  }
+
+  /**
+   * Construit dynamiquement la conclusion n° 2 sur les oiseaux à partir des compteurs vérifiés de FournaiseData.
+   */
+  function remplirSyntheseOiseaux() {
+    const cible = el('conclusion-oiseaux');
+    const data = etat.data;
+    if (!cible || !data || typeof FD.syntheseOiseaux !== 'function') {
+      return;
+    }
+
+    const syn = FD.syntheseOiseaux(data);
+    if (!syn || syn.parEspece.length === 0) {
+      return;
+    }
+
+    const majoriteSous500 = [];
+    const majoriteAuDessus500 = [];
+
+    for (let i = 0; i < syn.parEspece.length; i += 1) {
+      const esp = syn.parEspece[i];
+      if (esp.avecAltitude > 0 && esp.sous500 * 2 > esp.avecAltitude) {
+        majoriteSous500.push(esp);
+      } else {
+        majoriteAuDessus500.push(esp);
+      }
+    }
+
+    majoriteSous500.sort(function (a, b) {
+      return b.pctSous500 - a.pctSous500;
+    });
+    majoriteAuDessus500.sort(function (a, b) {
+      return b.pctSous500 - a.pctSous500;
+    });
+
+    const frag = document.createDocumentFragment();
+
+    const titre = document.createElement('strong');
+    titre.textContent =
+      "L'altitude observée des oiseaux dépend de chaque espèce et souffre d'un fort manque de saisies (" +
+      syn.pctAvecAltitudeEntier +
+      ' % de relevés avec altitude) :';
+    frag.appendChild(titre);
+
+    frag.appendChild(
+      document.createTextNode(' sur les ' + syn.parEspece.length + ' oiseaux détaillés du top 12, seuls ')
+    );
+    const fortCompl = document.createElement('strong');
+    fortCompl.textContent =
+      FD.formaterNombre(syn.avecAltitude) +
+      ' relevés sur ' +
+      FD.formaterNombre(syn.totalOccurrences) +
+      ' (' +
+      syn.pctAvecAltitudeEntier +
+      ' %)';
+    frag.appendChild(fortCompl);
+    frag.appendChild(document.createTextNode(" renseignent l'altitude. "));
+
+    if (majoriteSous500.length > 0) {
+      frag.appendChild(
+        document.createTextNode(
+          'Parmi ces relevés documentés, seuls les oiseaux introduits suivants se situent majoritairement sous 500 m (tranches 0 et 250 m) : '
+        )
+      );
+      for (let i = 0; i < majoriteSous500.length; i += 1) {
+        if (i > 0) {
+          frag.appendChild(
+            document.createTextNode(i === majoriteSous500.length - 1 ? ' et le ' : ', le ')
+          );
+        } else {
+          frag.appendChild(document.createTextNode('le '));
+        }
+        ajouterFractionOiseau(frag, majoriteSous500[i], false);
+      }
+      frag.appendChild(document.createTextNode('. '));
+    }
+
+    if (majoriteAuDessus500.length > 0) {
+      frag.appendChild(
+        document.createTextNode(
+          "À l'inverse, les espèces endémiques suivantes sont majoritairement relevées à partir de 500 m et jusqu'aux hauts : "
+        )
+      );
+      for (let i = 0; i < majoriteAuDessus500.length; i += 1) {
+        const esp = majoriteAuDessus500[i];
+        const article = /^[aeiouyéèê]/i.test(libelleOiseauConclusion(esp)) ? "l'" : 'le ';
+        if (i > 0) {
+          frag.appendChild(
+            document.createTextNode(
+              (i === majoriteAuDessus500.length - 1 ? ' et ' : ', ') + article
+            )
+          );
+        } else {
+          frag.appendChild(document.createTextNode(article));
+        }
+        ajouterFractionOiseau(frag, esp, true);
+      }
+      frag.appendChild(document.createTextNode('. '));
+    }
+
+    frag.appendChild(document.createTextNode('Sur le plan saisonnier, '));
+    const fortSaison = document.createElement('strong');
+    fortSaison.textContent =
+      'octobre et novembre concentrent ' +
+      FD.formaterNombre(syn.octNov) +
+      ' relevés sur ' +
+      FD.formaterNombre(syn.avecMois) +
+      ' avec mois renseigné (' +
+      syn.pctOctNovEntier +
+      ' %)';
+    frag.appendChild(fortSaison);
+    frag.appendChild(document.createTextNode(', lors des comptages de printemps austral.'));
+
+    cible.textContent = '';
+    cible.appendChild(frag);
   }
 
   /**
@@ -515,9 +806,118 @@
         libelle = 'Saint-Philippe';
       }
 
-      resultat.push({ libelle: libelle, lat: lat, lon: lon });
+      resultat.push({
+        libelle: libelle,
+        lat: Math.round(lat * 100) / 100,
+        lon: Math.round(lon * 100) / 100
+      });
     }
     return resultat;
+  }
+
+  /**
+   * Peuple le sélecteur #select-cellule (alternative clavier/mobile au tap sur le canvas).
+   */
+  function remplirSelectCellules() {
+    const selectEl = el('select-cellule');
+    const data = etat.data;
+    if (!selectEl || !data) {
+      return;
+    }
+
+    const estRichesse = etat.modeCarte === 'richesse';
+    const reperes = extraireReperes(data);
+    const cellules = FD.cellulesCarte(data, etat.modeCarte).slice();
+
+    cellules.sort(function (a, b) {
+      if (b.valeur !== a.valeur) {
+        return b.valeur - a.valeur;
+      }
+      if (b.n !== a.n) {
+        return b.n - a.n;
+      }
+      return a.lat - b.lat;
+    });
+
+    const clesReperes = {};
+    selectEl.textContent = '';
+
+    const optVide = document.createElement('option');
+    optVide.value = '';
+    optVide.textContent = '— Choisir une maille ou un repère —';
+    selectEl.appendChild(optVide);
+
+    if (reperes.length > 0) {
+      const groupeReperes = document.createElement('optgroup');
+      groupeReperes.label = 'Repères du massif';
+      for (let i = 0; i < reperes.length; i += 1) {
+        const rep = reperes[i];
+        const cle = cleCellule(rep.lat, rep.lon);
+        clesReperes[cle] = rep.libelle;
+        const cel = FD.celluleA(data, rep.lat, rep.lon);
+        const opt = document.createElement('option');
+        opt.value = cle;
+        const resumeCel = cel
+          ? FD.formaterNombre(cel.n) + ' occ. · ' + FD.formaterNombre(cel.richesse) + ' esp.'
+          : 'aucune donnée';
+        opt.textContent =
+          rep.libelle +
+          ' [' +
+          formaterCoord(rep.lat) +
+          ' ; ' +
+          formaterCoord(rep.lon) +
+          '] — ' +
+          resumeCel;
+        groupeReperes.appendChild(opt);
+      }
+      selectEl.appendChild(groupeReperes);
+    }
+
+    const groupeActives = document.createElement('optgroup');
+    groupeActives.label = estRichesse
+      ? 'Autres mailles actives (triées par espèces distinctes)'
+      : 'Autres mailles actives (triées par occurrences)';
+
+    for (let i = 0; i < cellules.length; i += 1) {
+      const cel = cellules[i];
+      const cle = cleCellule(cel.lat, cel.lon);
+      if (clesReperes[cle]) {
+        continue;
+      }
+      const opt = document.createElement('option');
+      opt.value = cle;
+      opt.textContent =
+        '[' +
+        formaterCoord(cel.lat) +
+        ' ; ' +
+        formaterCoord(cel.lon) +
+        '] — ' +
+        (estRichesse
+          ? FD.formaterNombre(cel.richesse) +
+            ' esp. (' +
+            FD.formaterNombre(cel.n) +
+            ' occ.)'
+          : FD.formaterNombre(cel.n) +
+            ' occ. (' +
+            FD.formaterNombre(cel.richesse) +
+            ' esp.)');
+      groupeActives.appendChild(opt);
+    }
+
+    selectEl.appendChild(groupeActives);
+
+    if (etat.celluleSelectionnee) {
+      const cleCourante = cleCellule(
+        etat.celluleSelectionnee.lat,
+        etat.celluleSelectionnee.lon
+      );
+      selectEl.value = cleCourante;
+      if (selectEl.value !== cleCourante) {
+        selectEl.value = '';
+      }
+    } else {
+      selectEl.value = '';
+    }
   }
 
   /**
@@ -563,7 +963,7 @@
       }
     }
 
-    // Cellules actives colorées selon l'intensité (échelle racine carrée fournie par C1)
+    // Cellules actives colorées selon l'intensité (échelle racine carrée fournie par FournaiseData)
     for (let i = 0; i < cellules.length; i += 1) {
       const cel = cellules[i];
       const ligne = Math.round((geo.latMax - cel.lat) / geo.pas);
@@ -606,7 +1006,7 @@
       geo.margeH + geo.hauteurGrille + 10
     );
 
-    // Surbrillance de la cellule sélectionnée en blanc épais
+    // Surbrillance de la cellule sélectionnée (double contour contrasté noir + blanc épais)
     if (etat.celluleSelectionnee) {
       const ligneSel = Math.round((geo.latMax - etat.celluleSelectionnee.lat) / geo.pas);
       const colSel = Math.round((etat.celluleSelectionnee.lon - geo.lonMin) / geo.pas);
@@ -614,6 +1014,9 @@
         const xSel = geo.margeG + colSel * geo.largeurCel;
         const ySel = geo.margeH + ligneSel * geo.hauteurCel;
         ctx.save();
+        ctx.strokeStyle = '#181c22';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(xSel + 0.5, ySel + 0.5, geo.largeurCel - 1, geo.hauteurCel - 1);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
         ctx.strokeRect(xSel + 1.5, ySel + 1.5, geo.largeurCel - 3, geo.hauteurCel - 3);
@@ -637,7 +1040,6 @@
         Math.min(geo.margeH + geo.hauteurGrille - 6, geo.margeH + posLigne * geo.hauteurCel)
       );
 
-      // Point blanc cerclé sombre
       ctx.beginPath();
       ctx.arc(px, py, 6, 0, Math.PI * 2);
       ctx.fillStyle = '#181c22';
@@ -647,7 +1049,6 @@
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
-      // Placement anti-chevauchement de l'étiquette
       const largTexte = ctx.measureText(rep.libelle).width;
       const padX = 6;
       const hautBoite = 20;
@@ -682,7 +1083,7 @@
   }
 
   /**
-   * Met à jour la légende de la carte selon le mode actif et le maximum calculé.
+   * Met à jour la légende de la carte selon le mode actif (Occurrences ou Espèces) et le maximum calculé.
    */
   function remplirLegende() {
     const legendeEl = el('legende-carte');
@@ -701,15 +1102,117 @@
 
     const nomMode =
       etat.modeCarte === 'richesse'
-        ? 'Richesse (espèces distinctes par cellule'
-        : 'Occurrences (observations par cellule';
+        ? 'Espèces distinctes (richesse par cellule'
+        : 'Occurrences (relevés par cellule';
 
     legendeEl.textContent =
       'Mode actif : ' +
       nomMode +
       ', maximum : ' +
       FD.formaterNombre(maxVal) +
-      '). Échelle racine carrée : les teintes vont du clair au foncé en atténuant l\'écart avec les cellules géantes, afin que les zones moins observées restent bien visibles.';
+      "). Échelle racine carrée : les teintes vont du clair au foncé en atténuant l'écart avec les mailles géantes, afin que les zones moins relevées restent visibles.";
+  }
+
+  /**
+   * Sélectionne une cellule par ses coordonnées géographiques, redessine la carte et met à jour le détail et la liste.
+   * @param {number} lat
+   * @param {number} lon
+   */
+  function selectionnerCoordonneesCarte(lat, lon) {
+    const detailEl = el('detail-cellule');
+    const selectEl = el('select-cellule');
+    const data = etat.data;
+    if (!detailEl || !data) {
+      return;
+    }
+
+    const latArr = Math.round(lat * 100) / 100;
+    const lonArr = Math.round(lon * 100) / 100;
+    etat.celluleSelectionnee = { lat: latArr, lon: lonArr };
+    dessinerCarte();
+
+    const cle = cleCellule(latArr, lonArr);
+    if (selectEl) {
+      selectEl.value = cle;
+      if (selectEl.value !== cle) {
+        selectEl.value = '';
+      }
+    }
+
+    const reperes = extraireReperes(data);
+    let prefixeRepere = '';
+    for (let i = 0; i < reperes.length; i += 1) {
+      if (cleCellule(reperes[i].lat, reperes[i].lon) === cle) {
+        prefixeRepere = reperes[i].libelle + ' · ';
+        break;
+      }
+    }
+
+    const cellule = FD.celluleA(data, latArr, lonArr);
+    if (!cellule) {
+      detailEl.textContent =
+        prefixeRepere +
+        'Cellule [' +
+        formaterCoord(latArr) +
+        ' ; ' +
+        formaterCoord(lonArr) +
+        '] — Aucune donnée dans cette cellule.';
+      return;
+    }
+
+    detailEl.textContent =
+      prefixeRepere +
+      'Cellule [' +
+      formaterCoord(cellule.lat) +
+      ' ; ' +
+      formaterCoord(cellule.lon) +
+      '] — Occurrences : ' +
+      FD.formaterNombre(cellule.n) +
+      ' · Espèces distinctes (richesse) : ' +
+      FD.formaterNombre(cellule.richesse) +
+      '.';
+  }
+
+  /**
+   * Déplace la cellule sélectionnée d'un pas nord/sud et est/ouest (alternative clavier et boutons).
+   * @param {number} pasNord (+1 nord, -1 sud)
+   * @param {number} pasEst (+1 est, -1 ouest)
+   */
+  function deplacerSelectionCarte(pasNord, pasEst) {
+    const canvas = el('carte');
+    const data = etat.data;
+    if (!canvas || !data) {
+      return;
+    }
+
+    const cellules = FD.cellulesCarte(data, etat.modeCarte);
+    const geo = calculerGeometrieCarte(canvas, cellules);
+    if (!geo) {
+      return;
+    }
+
+    if (!etat.celluleSelectionnee) {
+      const reperes = extraireReperes(data);
+      if (reperes.length > 0) {
+        selectionnerCoordonneesCarte(reperes[0].lat, reperes[0].lon);
+      } else {
+        const latMilieu = Math.round(((geo.latMin + geo.latMax) / 2) * 100) / 100;
+        const lonMilieu = Math.round(((geo.lonMin + geo.lonMax) / 2) * 100) / 100;
+        selectionnerCoordonneesCarte(latMilieu, lonMilieu);
+      }
+      return;
+    }
+
+    const nouvLat = Math.max(
+      geo.latMin,
+      Math.min(geo.latMax, Math.round((etat.celluleSelectionnee.lat + pasNord * geo.pas) * 100) / 100)
+    );
+    const nouvLon = Math.max(
+      geo.lonMin,
+      Math.min(geo.lonMax, Math.round((etat.celluleSelectionnee.lon + pasEst * geo.pas) * 100) / 100)
+    );
+
+    selectionnerCoordonneesCarte(nouvLat, nouvLon);
   }
 
   /**
@@ -719,9 +1222,8 @@
    */
   function inspecterPointCarte(clientX, clientY) {
     const canvas = el('carte');
-    const detailEl = el('detail-cellule');
     const data = etat.data;
-    if (!canvas || !detailEl || !data) {
+    if (!canvas || !data) {
       return;
     }
 
@@ -760,38 +1262,21 @@
     const lat = Math.round((geo.latMax - ligne * geo.pas) * 100) / 100;
     const lon = Math.round((geo.lonMin + col * geo.pas) * 100) / 100;
 
-    const cellule = FD.celluleA(data, lat, lon);
-    etat.celluleSelectionnee = { lat: lat, lon: lon };
-    dessinerCarte();
-
-    if (!cellule) {
-      detailEl.textContent = 'Aucune donnée dans cette cellule.';
-      return;
-    }
-
-    detailEl.textContent =
-      'Cellule [' +
-      formaterCoord(cellule.lat) +
-      ' ; ' +
-      formaterCoord(cellule.lon) +
-      '] — Occurrences : ' +
-      FD.formaterNombre(cellule.n) +
-      ' · Richesse : ' +
-      FD.formaterNombre(cellule.richesse) +
-      ' espèce' +
-      (cellule.richesse > 1 ? 's' : '') +
-      ' distincte' +
-      (cellule.richesse > 1 ? 's' : '') +
-      '.';
+    selectionnerCoordonneesCarte(lat, lon);
   }
 
   /**
-   * Branche les bascules Occurrences / Richesse ainsi que le clic et le tap sur la carte.
+   * Branche la bascule Occurrences / Espèces, le tactile/clic et les alternatives clavier sur la carte.
    */
   function brancherCarte() {
     const btnOcc = el('btn-occurrences');
     const btnRich = el('btn-richesse');
     const canvas = el('carte');
+    const selectCel = el('select-cellule');
+    const btnNord = el('btn-cel-nord');
+    const btnSud = el('btn-cel-sud');
+    const btnOuest = el('btn-cel-ouest');
+    const btnEst = el('btn-cel-est');
 
     function activerMode(nouveauMode) {
       if (etat.modeCarte === nouveauMode) {
@@ -805,6 +1290,7 @@
         btnRich.setAttribute('aria-pressed', nouveauMode === 'richesse' ? 'true' : 'false');
       }
       if (etat.data) {
+        remplirSelectCellules();
         dessinerCarte();
         remplirLegende();
       }
@@ -818,6 +1304,39 @@
     if (btnRich) {
       btnRich.addEventListener('click', function () {
         activerMode('richesse');
+      });
+    }
+
+    if (selectCel) {
+      selectCel.addEventListener('change', function () {
+        if (!etat.data || !selectCel.value) {
+          return;
+        }
+        const coords = decoderCleCellule(selectCel.value);
+        if (coords) {
+          selectionnerCoordonneesCarte(coords.lat, coords.lon);
+        }
+      });
+    }
+
+    if (btnNord) {
+      btnNord.addEventListener('click', function () {
+        deplacerSelectionCarte(1, 0);
+      });
+    }
+    if (btnSud) {
+      btnSud.addEventListener('click', function () {
+        deplacerSelectionCarte(-1, 0);
+      });
+    }
+    if (btnOuest) {
+      btnOuest.addEventListener('click', function () {
+        deplacerSelectionCarte(0, -1);
+      });
+    }
+    if (btnEst) {
+      btnEst.addEventListener('click', function () {
+        deplacerSelectionCarte(0, 1);
       });
     }
 
@@ -847,7 +1366,10 @@
             return;
           }
           const fin = evt.changedTouches[0];
-          const deplacement = Math.hypot(fin.clientX - departTouch.x, fin.clientY - departTouch.y);
+          const deplacement = Math.hypot(
+            fin.clientX - departTouch.x,
+            fin.clientY - departTouch.y
+          );
           departTouch = null;
           if (deplacement < 10) {
             horodatageTap = Date.now();
@@ -862,6 +1384,25 @@
           return;
         }
         inspecterPointCarte(evt.clientX, evt.clientY);
+      });
+
+      canvas.addEventListener('keydown', function (evt) {
+        if (!etat.data) {
+          return;
+        }
+        if (evt.key === 'ArrowUp') {
+          evt.preventDefault();
+          deplacerSelectionCarte(1, 0);
+        } else if (evt.key === 'ArrowDown') {
+          evt.preventDefault();
+          deplacerSelectionCarte(-1, 0);
+        } else if (evt.key === 'ArrowLeft') {
+          evt.preventDefault();
+          deplacerSelectionCarte(0, -1);
+        } else if (evt.key === 'ArrowRight') {
+          evt.preventDefault();
+          deplacerSelectionCarte(0, 1);
+        }
       });
     }
   }
@@ -936,48 +1477,6 @@
     });
   }
 
-  /* SUITE C2.3 : coller ici la seconde moitié (espèces, duel, top 25, copie, initialisation), qui fermera l'IIFE. */
-  /* C2.3 : espèces, duel, top 25, copie, initialisation. */
-
-  const DUEL_DEFAUT_A = 'Stoebe passerinoides';
-  const DUEL_DEFAUT_B = 'Zosterops borbonicus';
-  const LIMITE_PORTRAITS = 12;
-  const LIMITE_PALMARES = 25;
-
-  /**
-   * Crée le badge visuel signalant un nom vernaculaire à confirmer.
-   * @returns {HTMLSpanElement}
-   */
-  function creerMentionVerifiee() {
-    const badge = document.createElement('span');
-    badge.className = 'mention-verifier';
-    badge.textContent = 'à vérifier';
-    return badge;
-  }
-
-  /**
-   * Construit un fragment DOM affichant le nom commun suivi de la mention « à vérifier » si nécessaire.
-   * @param {Object} entree
-   * @returns {DocumentFragment}
-   */
-  function nomCommunAvecMention(entree) {
-    const frag = document.createDocumentFragment();
-    const nomCommun =
-      entree && typeof entree.nom_commun === 'string' ? entree.nom_commun.trim() : '';
-
-    if (!nomCommun) {
-      frag.appendChild(document.createTextNode('Nom commun non renseigné'));
-      return frag;
-    }
-
-    frag.appendChild(document.createTextNode(nomCommun));
-    if (entree.nom_commun_incertain === true) {
-      frag.appendChild(document.createTextNode(' '));
-      frag.appendChild(creerMentionVerifiee());
-    }
-    return frag;
-  }
-
   /**
    * Remplit un conteneur de profil (altitude ou mois) avec des barres proportionnelles au maximum de la série.
    * @param {HTMLElement|null} conteneur
@@ -1049,7 +1548,7 @@
   }
 
   /**
-   * Affiche la fiche complète (identité, altitude, saisonnalité) d'une espèce sélectionnée.
+   * Affiche la fiche complète (identité, dénominateurs, altitude, saisonnalité) d'une espèce sélectionnée.
    * @param {string} nom
    */
   function afficherPortrait(nom) {
@@ -1057,7 +1556,9 @@
     const communEl = el('portrait-commun');
     const statutEl = el('portrait-statut');
     const effectifEl = el('portrait-effectif');
+    const altDenomEl = el('portrait-altitude-denom');
     const altEl = el('portrait-altitude');
+    const moisDenomEl = el('portrait-mois-denom');
     const moisEl = el('portrait-mois');
 
     if (!etat.data) {
@@ -1070,10 +1571,14 @@
       if (communEl) communEl.textContent = '';
       if (statutEl) statutEl.textContent = '';
       if (effectifEl) effectifEl.textContent = '';
+      if (altDenomEl) altDenomEl.textContent = '';
       if (altEl) altEl.textContent = '';
+      if (moisDenomEl) moisDenomEl.textContent = '';
       if (moisEl) moisEl.textContent = '';
       return;
     }
+
+    const res = FD.resumeEspece(espece);
 
     if (nomEl) {
       nomEl.textContent = espece.nom;
@@ -1097,7 +1602,37 @@
     }
 
     if (effectifEl) {
-      effectifEl.textContent = FD.formaterNombre(espece.n) + ' occurrences dans le jeu GBIF';
+      effectifEl.textContent = FD.formaterNombre(espece.n) + ' occurrences totales dans le jeu GBIF';
+    }
+
+    if (altDenomEl) {
+      if (res && res.altitude.avecAltitude !== null) {
+        altDenomEl.textContent =
+          'Dénominateur : ' +
+          FD.formaterNombre(res.altitude.avecAltitude) +
+          ' relevés avec altitude renseignée sur ' +
+          FD.formaterNombre(res.total) +
+          ' (' +
+          formaterPct(res.altitude.pctAvecAltitude) +
+          ').';
+      } else {
+        altDenomEl.textContent = 'Aucun relevé avec altitude détaillée.';
+      }
+    }
+
+    if (moisDenomEl) {
+      if (res && res.mois.avecMois !== null) {
+        moisDenomEl.textContent =
+          'Dénominateur : ' +
+          FD.formaterNombre(res.mois.avecMois) +
+          ' relevés avec mois renseigné sur ' +
+          FD.formaterNombre(res.total) +
+          ' (' +
+          formaterPct(res.mois.pctAvecMois) +
+          ').';
+      } else {
+        moisDenomEl.textContent = 'Aucun relevé avec mois détaillé.';
+      }
     }
 
     const serieAlt = FD.profilAltitude(espece);
@@ -1138,7 +1673,7 @@
   }
 
   /**
-   * Peuple les deux sélecteurs du duel (#duel-a et #duel-b) avec sélection par défaut.
+   * Peuple les deux sélecteurs du duel « Tranche la plus fréquente » (#duel-a et #duel-b).
    */
   function remplirSelectsDuel() {
     const selectA = el('duel-a');
@@ -1193,15 +1728,14 @@
   }
 
   /**
-   * Construit une carte individuelle (.duel-carte) pour l'une des deux espèces du duel.
+   * Construit une carte individuelle (.duel-carte) pour « Tranche la plus fréquente » avec tous les dénominateurs.
    * @param {Object} esp
-   * @param {number|null} trancheMax
-   * @param {number|null} pct2000Plus
-   * @param {number|null} moisMax
+   * @param {Object} statsAlt
+   * @param {Object} statsMois
    * @param {boolean} secondaire
    * @returns {HTMLDivElement}
    */
-  function creerCarteDuel(esp, trancheMax, pct2000Plus, moisMax, secondaire) {
+  function creerCarteDuel(esp, statsAlt, statsMois, secondaire) {
     const carte = document.createElement('div');
     carte.className = 'duel-carte';
 
@@ -1216,52 +1750,130 @@
 
     const pEffectif = document.createElement('p');
     pEffectif.className = 'portrait-meta';
-    pEffectif.textContent = 'Occurrences : ' + FD.formaterNombre(esp.n);
+    pEffectif.textContent = 'Occurrences totales : ' + FD.formaterNombre(esp.n);
+
+    const pDenom = document.createElement('p');
+    pDenom.className = 'duel-denom';
+    if (statsAlt.avecAltitude !== null) {
+      pDenom.textContent =
+        'Relevés avec altitude renseignée : ' +
+        FD.formaterNombre(statsAlt.avecAltitude) +
+        ' / ' +
+        FD.formaterNombre(esp.n) +
+        ' (' +
+        formaterPct(statsAlt.pctAvecAltitude) +
+        ')';
+    } else {
+      pDenom.textContent = 'Relevés avec altitude renseignée : non détaillés';
+    }
 
     const pTrancheMax = document.createElement('p');
     pTrancheMax.className = 'portrait-meta';
-    const texteTranche =
-      trancheMax !== null && typeof trancheMax === 'number'
-        ? FD.formaterNombre(trancheMax) + ' m'
-        : 'non renseignée';
-    pTrancheMax.textContent = 'Tranche d\'altitude maximale : ' + texteTranche;
+    if (statsAlt.trancheMax !== null && statsAlt.avecAltitude !== null) {
+      pTrancheMax.textContent =
+        'Tranche la plus fréquente : ' +
+        FD.formaterNombre(statsAlt.trancheMax) +
+        ' m — ' +
+        FD.formaterNombre(statsAlt.nTrancheMax) +
+        ' / ' +
+        FD.formaterNombre(statsAlt.avecAltitude) +
+        ' relevés avec altitude (' +
+        formaterPct(statsAlt.pctTrancheMax) +
+        ')';
+    } else {
+      pTrancheMax.textContent = 'Tranche la plus fréquente : non renseignée';
+    }
+
+    const pSous500 = document.createElement('p');
+    pSous500.className = 'portrait-meta';
+    if (statsAlt.nSous500 !== null && statsAlt.avecAltitude !== null) {
+      pSous500.textContent =
+        'Sous 500 m (0–250 m) : ' +
+        FD.formaterNombre(statsAlt.nSous500) +
+        ' / ' +
+        FD.formaterNombre(statsAlt.avecAltitude) +
+        ' relevés avec altitude (' +
+        formaterPct(statsAlt.pctSous500) +
+        ')';
+    } else {
+      pSous500.textContent = 'Sous 500 m : non renseigné';
+    }
 
     const pPct2000 = document.createElement('p');
     pPct2000.className = 'portrait-meta';
-    const textePct2000 =
-      pct2000Plus !== null && typeof pct2000Plus === 'number'
-        ? formaterPct(pct2000Plus)
-        : 'non renseignée';
-    pPct2000.textContent = 'Part à 2 000 m et plus : ' + textePct2000;
+    if (statsAlt.n2000Plus !== null && statsAlt.avecAltitude !== null) {
+      pPct2000.textContent =
+        'À 2 000 m et plus : ' +
+        FD.formaterNombre(statsAlt.n2000Plus) +
+        ' / ' +
+        FD.formaterNombre(statsAlt.avecAltitude) +
+        ' relevés avec altitude (' +
+        formaterPct(statsAlt.pct2000Plus) +
+        ')';
+    } else {
+      pPct2000.textContent = 'À 2 000 m et plus : non renseigné';
+    }
 
     const pMoisMax = document.createElement('p');
     pMoisMax.className = 'portrait-meta';
-    pMoisMax.style.marginBottom = '0.6rem';
-    const texteMois =
-      moisMax !== null && MOIS_COURTS[moisMax - 1]
-        ? MOIS_COURTS[moisMax - 1]
-        : 'non renseigné';
-    pMoisMax.textContent = 'Mois maximal : ' + texteMois;
+    pMoisMax.style.marginBottom = '0.65rem';
+    if (statsMois.moisMax !== null && MOIS_COURTS[statsMois.moisMax - 1] && statsMois.avecMois !== null) {
+      pMoisMax.textContent =
+        'Mois le plus fréquent : ' +
+        MOIS_COURTS[statsMois.moisMax - 1] +
+        ' — ' +
+        FD.formaterNombre(statsMois.nMoisMax) +
+        ' / ' +
+        FD.formaterNombre(statsMois.avecMois) +
+        ' relevés avec mois (' +
+        formaterPct(statsMois.pctMoisMax) +
+        ')';
+    } else {
+      pMoisMax.textContent = 'Mois le plus fréquent : non renseigné';
+    }
 
-    const largeurBarre =
-      pct2000Plus !== null && typeof pct2000Plus === 'number' ? pct2000Plus : 0;
-    const valeurBarre =
-      pct2000Plus !== null && typeof pct2000Plus === 'number' ? formaterPct(pct2000Plus) : '—';
-    const barre2000 = creerBarre('≥ 2 000 m', largeurBarre, valeurBarre, secondaire);
+    const labelTranche =
+      statsAlt.trancheMax !== null
+        ? 'Pic ' + FD.formaterNombre(statsAlt.trancheMax) + ' m'
+        : 'Tranche max';
+    const barreTranche = creerBarre(
+      labelTranche,
+      statsAlt.pctTrancheMax !== null ? statsAlt.pctTrancheMax : 0,
+      statsAlt.pctTrancheMax !== null ? formaterPct(statsAlt.pctTrancheMax) : '—',
+      secondaire
+    );
+
+    const barreSous500 = creerBarre(
+      '< 500 m',
+      statsAlt.pctSous500 !== null ? statsAlt.pctSous500 : 0,
+      statsAlt.pctSous500 !== null ? formaterPct(statsAlt.pctSous500) : '—',
+      secondaire
+    );
+
+    const barre2000 = creerBarre(
+      '≥ 2 000 m',
+      statsAlt.pct2000Plus !== null ? statsAlt.pct2000Plus : 0,
+      statsAlt.pct2000Plus !== null ? formaterPct(statsAlt.pct2000Plus) : '—',
+      secondaire
+    );
 
     carte.appendChild(titre);
     carte.appendChild(pCommun);
     carte.appendChild(pEffectif);
+    carte.appendChild(pDenom);
     carte.appendChild(pTrancheMax);
+    carte.appendChild(pSous500);
     carte.appendChild(pPct2000);
     carte.appendChild(pMoisMax);
+    carte.appendChild(barreTranche);
+    carte.appendChild(barreSous500);
     carte.appendChild(barre2000);
 
     return carte;
   }
 
   /**
-   * Calcule et affiche la comparaison côte à côte des deux espèces choisies dans #duel-resultat.
+   * Calcule et affiche la comparaison « Tranche la plus fréquente » côte à côte dans #duel-resultat.
    */
   function afficherDuel() {
     const selectA = el('duel-a');
@@ -1281,21 +1893,51 @@
     }
 
     resultatEl.classList.add('duel-grille');
+
     resultatEl.appendChild(
       creerCarteDuel(
         duel.a,
-        duel.altitude.trancheMaxA,
-        duel.altitude.pct2000PlusA,
-        duel.mois.moisMaxA,
+        {
+          avecAltitude: duel.altitude.avecAltitudeA,
+          pctAvecAltitude: duel.altitude.pctAvecAltitudeA,
+          trancheMax: duel.altitude.trancheMaxA,
+          nTrancheMax: duel.altitude.nTrancheMaxA,
+          pctTrancheMax: duel.altitude.pctTrancheMaxA,
+          nSous500: duel.altitude.nSous500A,
+          pctSous500: duel.altitude.pctSous500A,
+          n2000Plus: duel.altitude.n2000PlusA,
+          pct2000Plus: duel.altitude.pct2000PlusA
+        },
+        {
+          avecMois: duel.mois.avecMoisA,
+          moisMax: duel.mois.moisMaxA,
+          nMoisMax: duel.mois.nMoisMaxA,
+          pctMoisMax: duel.mois.pctMoisMaxA
+        },
         false
       )
     );
+
     resultatEl.appendChild(
       creerCarteDuel(
         duel.b,
-        duel.altitude.trancheMaxB,
-        duel.altitude.pct2000PlusB,
-        duel.mois.moisMaxB,
+        {
+          avecAltitude: duel.altitude.avecAltitudeB,
+          pctAvecAltitude: duel.altitude.pctAvecAltitudeB,
+          trancheMax: duel.altitude.trancheMaxB,
+          nTrancheMax: duel.altitude.nTrancheMaxB,
+          pctTrancheMax: duel.altitude.pctTrancheMaxB,
+          nSous500: duel.altitude.nSous500B,
+          pctSous500: duel.altitude.pctSous500B,
+          n2000Plus: duel.altitude.n2000PlusB,
+          pct2000Plus: duel.altitude.pct2000PlusB
+        },
+        {
+          avecMois: duel.mois.avecMoisB,
+          moisMax: duel.mois.moisMaxB,
+          nMoisMax: duel.mois.nMoisMaxB,
+          pctMoisMax: duel.mois.pctMoisMaxB
+        },
         true
       )
     );
@@ -1344,7 +1986,6 @@
       const taxon = palmares[i];
       const tr = document.createElement('tr');
 
-      // 1. Rang
       const tdRang = document.createElement('td');
       tdRang.className = 'col-num';
       const rang =
@@ -1353,7 +1994,6 @@
           : i + 1;
       tdRang.textContent = FD.formaterNombre(rang);
 
-      // 2. Taxon + badge Famille éventuel
       const tdTaxon = document.createElement('td');
       const estRangFamille =
         (typeof taxon.rang_taxonomique === 'string' &&
@@ -1373,18 +2013,15 @@
         tdTaxon.appendChild(emNom);
       }
 
-      // 3. Nom commun + mention éventuelle
       const tdCommun = document.createElement('td');
       tdCommun.appendChild(nomCommunAvecMention(taxon));
 
-      // 4. Groupe
       const tdGroupe = document.createElement('td');
       tdGroupe.textContent =
         typeof taxon.groupe === 'string' && taxon.groupe.trim() !== ''
           ? taxon.groupe.trim()
           : '—';
 
-      // 5. Occurrences
       const tdOcc = document.createElement('td');
       tdOcc.className = 'col-num';
       tdOcc.textContent = FD.formaterNombre(taxon.n);
@@ -1442,7 +2079,7 @@
     btnCopier.addEventListener('click', function () {
       const texte = textareaEl.value;
       if (texte.trim() === '') {
-        feedbackEl.textContent = 'Écris d\'abord ta conclusion, puis copie-la.';
+        feedbackEl.textContent = "Écris d'abord ta conclusion, puis copie-la.";
         return;
       }
 
@@ -1462,16 +2099,7 @@
     });
   }
 
-  // Enregistrement des vues du Temps 3 après chargement des données et initialisation globale
-  enregistrerSuiteChargement(function () {
-    remplirSelectEspeces();
-    const selectEl = el('select-espece');
-    afficherPortrait(selectEl ? selectEl.value : '');
-    remplirSelectsDuel();
-    afficherDuel();
-    remplirTop25();
-  });
-
+  initialiserLienDirect();
   brancherChargement();
   brancherHypotheses();
   brancherCarte();
