@@ -39,7 +39,7 @@
   "devDependencies": {
     "ajv": "8.20.0",
     "es-module-lexer": "3.0.5",
-    "wrangler": "4.172.1"
+    "wrangler": "4.175.0"
   },
   "overrides": {
     "ws": "8.23.0"
