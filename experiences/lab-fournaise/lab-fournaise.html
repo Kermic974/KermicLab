@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fr" data-donnees-url="./donnees-fournaise-normalisees.json">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enquête scientifique interactive de cycle 4 sur la biodiversité du massif du Piton de la Fournaise à partir des données ouvertes du GBIF.">
+  <title>Lab Fournaise — Enquête sur la biodiversité (données GBIF)</title>
+  <style>
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --surface-alt: #faf8f4;
+      --border: #d8d2c7;
+      --ink: #1b1e23;
+      --muted: #525863;
+      --accent: #b33619;
+      --accent-soft: #fbeae5;
+      --secondary: #1b6346;
+      --secondary-soft: #e6f3ed;
+      --focus: #0b5cad;
+      --warn-bg: #fff6e0;
+      --warn-ink: #6e4700;
+      --warn-border: #e6c677;
+      --err-bg: #fdecea;
+      --err-ink: #8a1c14;
+      --err-border: #e6a29c;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(27, 30, 35, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      line-height: 1.55;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .lien-evitement {
+      position: absolute;
+      left: -9999px;
+      top: 0.5rem;
+      z-index: 100;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      border: 2px solid var(--focus);
+    }
+
+    .lien-evitement:focus {
+      left: 0.75rem;
+    }
+
+    .conteneur {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* En-tête public et navigation par ancres */
+    .entete-lab {
+      background: #1b1e23;
+      color: #ffffff;
+      padding: 1.25rem 1rem 1rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .entete-interne {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .barre-acces-public {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .surtitre {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .lien-direct-lab {
+      color: #e2dfd9;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lien-direct-lab:hover {
+      color: #ffffff;
+    }
+
+    .entete-lab h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.8rem;
+      line-height: 1.2;
+    }
+
+    .sous-titre {
+      margin: 0 0 0.75rem;
+      color: #e2dfd9;
+      font-size: 1rem;
+    }
+
+    .resume-chiffres {
+      margin: 0;
+      padding: 0.6rem 0.85rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-left: 3px solid #ff8a65;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .nav-temps {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-liste {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.4rem 1rem;
+      list-style: none;
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+    }
+
+    .nav-liste a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .nav-liste a:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    /* États de chargement et d'erreur */
+    .banniere-statut {
+      margin: 1rem 0;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .banniere-erreur {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .banniere-erreur p {
+      margin: 0 0 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Cartes des 4 temps */
+    .carte-temps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1rem;
+      margin: 1.25rem 0;
+      scroll-margin-top: 4.25rem;
+    }
+
+    .carte-temps h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.4rem;
+      color: var(--ink);
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 0.4rem;
+    }
+
+    .intro-temps {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Boutons et contrôles accessibles (cibles >= 44 px) */
+    button,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #ece8e0;
+    }
+
+    .btn-primaire,
+    .btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primaire:hover,
+    .btn[aria-pressed="true"]:hover {
+      background: #962b12;
+    }
+
+    #btn-richesse[aria-pressed="true"] {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    #btn-richesse[aria-pressed="true"]:hover {
+      background: #144d36;
+    }
+
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    /* Temps 1 — Questionnaires d'hypothèses */
+    .bloc-question {
+      margin-bottom: 1.15rem;
+    }
+
+    .bloc-question:last-child {
+      margin-bottom: 0;
+    }
+
+    fieldset.question-enquete {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.9rem;
+      margin: 0;
+      background: var(--surface-alt);
+    }
+
+    fieldset.question-enquete legend {
+      font-weight: 700;
+      padding: 0 0.35rem;
+      font-size: 1rem;
+    }
+
+    .choix-radio {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-height: 44px;
+      padding: 0.55rem 0.7rem;
+      margin-top: 0.45rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .choix-radio:hover {
+      border-color: var(--accent);
+    }
+
+    .choix-radio input[type="radio"] {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+
+    .retour-hypothese {
+      margin: 0.5rem 0 0;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background: var(--secondary-soft);
+      border-left: 4px solid var(--secondary);
+      color: #124530;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    /* Temps 2 — Carte en grille, bascule mobile et alternative clavier */
+    .barre-modes-carte {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .cadre-carte {
+      background: #181c22;
+      border-radius: 10px;
+      padding: 0.5rem;
+      border: 1px solid var(--border);
+    }
+
+    #carte {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      touch-action: manipulation;
+      cursor: crosshair;
+    }
+
+    #carte:focus-visible {
+      outline: 3px solid #66b3ff;
+      outline-offset: 3px;
+    }
+
+    .controles-clavier-carte {
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .grille-clavier-carte {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .pave-directionnel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+    }
+
+    .pave-directionnel .btn {
+      padding: 0.45rem 0.4rem;
+      font-size: 0.88rem;
+    }
+
+    .aide-clavier-carte {
+      margin: 0.55rem 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .legende-carte {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .detail-cellule {
+      margin-top: 0.65rem;
+      padding: 0.8rem 0.95rem;
+      background: var(--accent-soft);
+      border: 1px solid #ecc0b5;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grille-graphiques {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .bloc-graphique {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .bloc-graphique h3 {
+      margin: 0 0 0.8rem;
+      font-size: 1.12rem;
+    }
+
+    .encadres-lecture {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin-top: 0.9rem;
+    }
+
+    .encadre {
+      padding: 0.75rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .encadre strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .encadre-voir {
+      border-left: 4px solid var(--secondary);
+    }
+
+    .encadre-prudence {
+      border-left: 4px solid var(--accent);
+    }
+
+    /* Classes utilitaires pour les barres */
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(4.5rem, 6.2rem) 1fr minmax(5.2rem, auto);
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .bar-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 1.05rem;
+      background: #e7e2d8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.secondaire {
+      background: var(--secondary);
+    }
+
+    .bar-value {
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Temps 3 — Explorateur d'espèces, Duel « Tranche la plus fréquente » et Top 25 */
+    .controle-espece {
+      margin-bottom: 1rem;
+    }
+
+    .portrait-espece {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .portrait-espece h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+      font-style: italic;
+    }
+
+    .portrait-meta {
+      margin: 0.22rem 0;
+      font-size: 0.94rem;
+    }
+
+    .portrait-denom {
+      margin: 0 0 0.6rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .portrait-grilles {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .portrait-grilles h4 {
+      margin: 0 0 0.2rem;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .bloc-duel {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .bloc-duel h3,
+    .bloc-top25 h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.18rem;
+    }
+
+    .intro-duel {
+      margin: 0 0 0.9rem;
+      font-size: 0.91rem;
+      color: var(--muted);
+    }
+
+    .duel-selecteurs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .duel-resultat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .duel-grille {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    .duel-carte {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .duel-denom {
+      margin: 0.4rem 0 0.55rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--focus);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Badges et mentions incertaines */
+    .badge-famille {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      margin-left: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #e8e0f5;
+      color: #45237a;
+      border: 1px solid #c9b6ea;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+
+    .mention-verifier {
+      display: inline-block;
+      padding: 0.1rem 0.45rem;
+      margin-left: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-style: normal;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+
+    /* Tableau Top 25 défilant */
+    .bloc-top25 {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #faf7f2;
+    }
+
+    td.col-num,
+    th.col-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Temps 4 — Conclusions, limites et synthèse élève */
+    .liste-conclusions {
+      padding-left: 1.25rem;
+      margin: 0 0 1.25rem;
+    }
+
+    .liste-conclusions li {
+      margin-bottom: 0.75rem;
+    }
+
+    .encadre-limites {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+      margin-bottom: 1.35rem;
+      color: #3d2800;
+      font-size: 0.93rem;
+    }
+
+    .encadre-limites h3,
+    .zone-synthese h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.12rem;
+    }
+
+    .encadre-limites p {
+      margin: 0;
+    }
+
+    .zone-synthese {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    textarea#ma-conclusion {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      line-height: 1.5;
+      background: var(--surface);
+      margin-bottom: 0.75rem;
+    }
+
+    .actions-copie {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    #copie-feedback {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    /* Pied de page GBIF */
+    .pied-lab {
+      margin-top: 2rem;
+      padding: 1.25rem 1rem 2rem;
+      background: #1b1e23;
+      color: #e2dfd9;
+      font-size: 0.88rem;
+    }
+
+    .pied-interne {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .pied-interne p {
+      margin: 0 0 0.45rem;
+    }
+
+    .pied-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+    }
+
+    .pied-lab a {
+      color: #ffb199;
+      font-weight: 600;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Passage en deux colonnes dès 720 px */
+    @media (min-width: 720px) {
+      .conteneur {
+        padding: 1.25rem 1.5rem;
+      }
+
+      .carte-temps {
+        padding: 1.5rem 1.5rem;
+      }
+
+      .barre-modes-carte {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .grille-clavier-carte {
+        grid-template-columns: 1.5fr 1fr;
+      }
+
+      .grille-graphiques,
+      .portrait-grilles,
+      .duel-selecteurs,
+      .duel-grille,
+      .encadres-lecture {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu-principal">Aller au contenu de l'enquête</a>
+
+  <header class="entete-lab">
+    <div class="entete-interne">
+      <div class="barre-acces-public">
+        <span class="surtitre">KermicLab · SVT Cycle 4</span>
+        <a id="lien-entree-directe" class="lien-direct-lab" href="#temps1">Accès Web direct · Sans compte</a>
+      </div>
+      <h1>Lab Fournaise</h1>
+      <p class="sous-titre">Enquête scientifique sur la biodiversité du massif du Piton de la Fournaise à partir des données ouvertes du GBIF.</p>
+      <p id="resume-chiffres" class="resume-chiffres">Préparation des indicateurs du jeu de données…</p>
+    </div>
+  </header>
+
+  <nav class="nav-temps" aria-label="Étapes de l'enquête">
+    <ul class="nav-liste">
+      <li><a href="#temps1">1. Je m'interroge</a></li>
+      <li><a href="#temps2">2. Je cartographie</a></li>
+      <li><a href="#temps3">3. J'explore les espèces</a></li>
+      <li><a href="#temps4">4. Je conclus</a></li>
+    </ul>
+  </nav>
+
+  <main id="contenu-principal" class="conteneur">
+    <div id="statut-chargement" class="banniere-statut" role="status" aria-live="polite">
+      Chargement des données GBIF…
+    </div>
+
+    <div id="erreur-chargement" class="banniere-erreur" role="alert" hidden>
+      <p id="message-erreur"></p>
+      <button type="button" id="btn-reessayer" class="btn btn-primaire">Réessayer</button>
+    </div>
+
+    <!-- TEMPS 1 -->
+    <section id="temps1" class="carte-temps" aria-labelledby="titre-temps1">
+      <h2 id="titre-temps1">1. Je m'interroge</h2>
+      <p class="intro-temps">Avant d'explorer les relevés de terrain, formule tes hypothèses sur les trois questions de l'enquête.</p>
+
+      <div class="bloc-question">
+        <fieldset class="question-enquete">
+          <legend>Question A (Altitude) — À quelle altitude compte-t-on le plus d'observations enregistrées sur le massif ?</legend>
+          <label class="choix-radio">
+            <input type="radio" name="q-altitude" value="bas">
+            <span>Uniquement près de l'océan (sous 500 m), car le climat y est chaud et humide toute l'année.</span>
+          </label>
+          <label class="choix-radio">
+            <input type="radio" name="q-altitude" value="regulier">
+            <span>De façon régulièrement décroissante de 0 m jusqu'au sommet, sans aucun pic en altitude.</span>
+          </label>
+          <label class="choix-radio">
+            <input type="radio" name="q-altitude" value="haut">
+            <span>Avec un fort pic autour de 2 000 m dans les landes d'altitude très suivies par les botanistes, en plus des basses pentes.</span>
+          </label>
+        </fieldset>
+        <p id="feedback-altitude" class="retour-hypothese" hidden>Garde ton hypothèse en tête : tu la confronteras aux données dans les temps 2 et 3.</p>
+      </div>
+
+      <div class="bloc-question">
+        <fieldset class="question-enquete">
+          <legend>Question B (Saisons) — Si un mois de l'année concentre beaucoup plus d'observations que les autres, qu'est-ce que cela montre ?</legend>
+          <label class="choix-radio">
+            <input type="radio" name="q-saisons" value="explosion">
+            <span>Que toutes les plantes et tous les animaux naissent uniquement ce mois-là sur le volcan.</span>
+          </label>
+          <label class="choix-radio">
+            <input type="radio" name="q-saisons" value="campagnes">
+            <span>Cela peut refléter à la fois le cycle biologique de certaines espèces et des campagnes humaines d'inventaire concentrées sur ce mois.</span>
+          </label>
+          <label class="choix-radio">
+            <input type="radio" name="q-saisons" value="constant">
+            <span>Aucun mois ne peut dépasser les autres sous un climat tropical insulaire.</span>
+          </label>
+        </fieldset>
+        <p id="feedback-saisons" class="retour-hypothese" hidden>Garde ton hypothèse en tête : tu la confronteras aux données dans les temps 2 et 3.</p>
+      </div>
+
+      <div class="bloc-question">
+        <fieldset class="question-enquete">
+          <legend>Question C (Richesse) — Une case de la carte qui cumule des milliers d'observations abrite-t-elle forcément le plus grand nombre d'espèces différentes ?</legend>
+          <label class="choix-radio">
+            <input type="radio" name="q-richesse" value="identique">
+            <span>Oui, beaucoup d'observations veut toujours dire beaucoup d'espèces différentes.</span>
+          </label>
+          <label class="choix-radio">
+            <input type="radio" name="q-richesse" value="different">
+            <span>Non : on peut relever des milliers de fois quelques espèces très adaptées (comme sur la Plaine des Sables), ou peu d'observations mais très variées ailleurs.</span>
+          </label>
+          <label class="choix-radio">
+            <input type="radio" name="q-richesse" value="sommet">
+            <span>Seul le cratère Dolomieu abrite toutes les espèces du massif.</span>
+          </label>
+        </fieldset>
+        <p id="feedback-richesse" class="retour-hypothese" hidden>Garde ton hypothèse en tête : tu la confronteras aux données dans les temps 2 et 3.</p>
+      </div>
+    </section>
+
+    <!-- TEMPS 2 -->
+    <section id="temps2" class="carte-temps" aria-labelledby="titre-temps2">
+      <h2 id="titre-temps2">2. Je cartographie</h2>
+      <p class="intro-temps">Bascule entre le nombre d'observations (occurrences) et le nombre d'espèces distinctes (richesse) sur une grille de 0,01° (~1,1 km).</p>
+
+      <div class="barre-modes-carte" role="group" aria-label="Bascule entre occurrences et espèces sur la carte">
+        <button type="button" id="btn-occurrences" class="btn" aria-pressed="true">Occurrences (relevés)</button>
+        <button type="button" id="btn-richesse" class="btn" aria-pressed="false">Espèces (richesse)</button>
+      </div>
+
+      <div class="cadre-carte">
+        <canvas
+          id="carte"
+          width="720"
+          height="760"
+          tabindex="0"
+          role="img"
+          aria-label="Carte interactive en grille de 0,01 degré du massif du Piton de la Fournaise représentant les occurrences ou les espèces distinctes autour de Dolomieu, Pas de Bellecombe, Plaine des Sables et Saint-Philippe. Utilise les flèches du clavier ou le sélecteur sous la carte pour inspecter une cellule."
+          aria-describedby="aide-clavier-carte detail-cellule"
+        >
+          Carte en grille de 0,01 degré de la biodiversité du massif du Piton de la Fournaise (Dolomieu, Pas de Bellecombe, Plaine des Sables, Saint-Philippe).
+        </canvas>
+      </div>
+
+      <div class="controles-clavier-carte" role="group" aria-label="Alternative clavier pour sélectionner une cellule de la carte">
+        <div class="grille-clavier-carte">
+          <div>
+            <label for="select-cellule">Sélectionner une cellule (repères ou mailles actives)</label>
+            <select id="select-cellule"></select>
+          </div>
+          <div class="pave-directionnel" role="group" aria-label="Déplacer la sélection de 0,01 degré">
+            <button type="button" id="btn-cel-nord" class="btn" aria-label="Cellule au nord (+0,01 degré de latitude)">↑ Nord</button>
+            <button type="button" id="btn-cel-ouest" class="btn" aria-label="Cellule à l'ouest (-0,01 degré de longitude)">← Ouest</button>
+            <button type="button" id="btn-cel-est" class="btn" aria-label="Cellule à l'est (+0,01 degré de longitude)">Est →</button>
+            <button type="button" id="btn-cel-sud" class="btn" aria-label="Cellule au sud (-0,01 degré de latitude)">↓ Sud</button>
+          </div>
+        </div>
+        <p id="aide-clavier-carte" class="aide-clavier-carte">
+          Au tactile ou à la souris : touche une case de la carte. Au clavier : choisis une maille dans la liste, utilise les boutons Nord/Ouest/Est/Sud ou les flèches directionnelles quand la carte a le focus.
+        </p>
+      </div>
+
+      <div id="legende-carte" class="legende-carte"></div>
+
+      <div id="detail-cellule" class="detail-cellule" role="status" aria-live="polite">
+        Touche une cellule de la carte ou utilise le sélecteur clavier pour l'inspecter.
+      </div>
+
+      <div class="grille-graphiques">
+        <div class="bloc-graphique">
+          <h3>Les occurrences selon l'altitude</h3>
+          <div
+            id="graph-altitude"
+            role="img"
+            aria-label="Graphique en barres horizontales montrant la distribution des occurrences ayant une altitude renseignée par tranche de 250 mètres."
+          ></div>
+          <div class="encadres-lecture">
+            <div class="encadre encadre-voir">
+              <strong>Ce que je vois</strong>
+              Un pic majeur apparaît dans la tranche de 2 000 m, caractéristique des végétations basses de l'étage du branle (landes subalpines des hauts du volcan), accompagné d'un second ensemble d'observations entre 0 m et 750 m.
+            </div>
+            <div class="encadre encadre-prudence">
+              <strong>Ce que ça ne prouve pas</strong>
+              Cela ne prouve pas que la vie est plus abondante à 2 000 m qu'en forêt humide : les plateaux découverts d'altitude ont fait l'objet de relevés botaniques très denses et plus d'un tiers des fiches du jeu n'indiquent pas l'altitude.
+            </div>
+          </div>
+        </div>
+
+        <div class="bloc-graphique">
+          <h3>Les occurrences selon le mois</h3>
+          <div
+            id="graph-mois"
+            role="img"
+            aria-label="Graphique en barres horizontales montrant la distribution des occurrences du mois de janvier au mois de décembre."
+          ></div>
+          <div class="encadres-lecture">
+            <div class="encadre encadre-voir">
+              <strong>Ce que je vois</strong>
+              Le mois de mai domine fortement l'année entière, suivi d'un rebond au printemps austral (septembre à novembre), tandis que l'hiver austral (juillet-août) compte moins de relevés.
+            </div>
+            <div class="encadre encadre-prudence">
+              <strong>Ce que ça ne prouve pas</strong>
+              Le pic de mai ne prouve pas une explosion biologique soudaine : il résulte d'abord de grandes campagnes d'inventaire scientifique programmées sur le terrain (notamment en mai 2021).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPS 3 -->
+    <section id="temps3" class="carte-temps" aria-labelledby="titre-temps3">
+      <h2 id="titre-temps3">3. J'explore les espèces</h2>
+      <p class="intro-temps">Examine le profil écologique des 12 espèces les plus relevées, puis compare leur tranche la plus fréquente en vérifiant toujours le nombre de relevés ayant une altitude renseignée.</p>
+
+      <div class="controle-espece">
+        <label for="select-espece">Espèce à inspecter (top 12 hors familles)</label>
+        <select id="select-espece"></select>
+      </div>
+
+      <article id="portrait-espece" class="portrait-espece" aria-live="polite">
+        <h3 id="portrait-nom">—</h3>
+        <p id="portrait-commun" class="portrait-meta"></p>
+        <p id="portrait-statut" class="portrait-meta"></p>
+        <p id="portrait-effectif" class="portrait-meta"></p>
+
+        <div class="portrait-grilles">
+          <div>
+            <h4>Selon l'altitude</h4>
+            <p id="portrait-altitude-denom" class="portrait-denom"></p>
+            <div id="portrait-altitude"></div>
+          </div>
+          <div>
+            <h4>Selon le mois</h4>
+            <p id="portrait-mois-denom" class="portrait-denom"></p>
+            <div id="portrait-mois"></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="bloc-duel">
+        <h3 id="titre-duel">Tranche la plus fréquente</h3>
+        <p class="intro-duel">
+          Compare deux espèces côte à côte : chaque pourcentage d'altitude est rapporté au dénominateur réel (les seuls relevés de l'espèce où l'altitude a été renseignée).
+        </p>
+        <div class="duel-selecteurs">
+          <div>
+            <label for="duel-a">Espèce A</label>
+            <select id="duel-a"></select>
+          </div>
+          <div>
+            <label for="duel-b">Espèce B</label>
+            <select id="duel-b"></select>
+          </div>
+        </div>
+        <div id="duel-resultat" class="duel-resultat" aria-live="polite"></div>
+      </div>
+
+      <div class="bloc-top25">
+        <h3>Palmarès des 25 taxons les plus enregistrés</h3>
+        <div class="table-wrap">
+          <table id="table-top25">
+            <thead>
+              <tr>
+                <th scope="col" class="col-num">Rang</th>
+                <th scope="col">Taxon</th>
+                <th scope="col">Nom commun</th>
+                <th scope="col">Groupe</th>
+                <th scope="col" class="col-num">Occurrences</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-top25"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPS 4 -->
+    <section id="temps4" class="carte-temps" aria-labelledby="titre-temps4">
+      <h2 id="titre-temps4">4. Je conclus</h2>
+      <p class="intro-temps">Croise tes observations des temps 2 et 3 avec les cinq enseignements scientifiques du jeu de données et ses limites méthodologiques.</p>
+
+      <ol class="liste-conclusions">
+        <li>
+          <strong>L'étage du branle domine les relevés au-dessus de 2 000 m :</strong> les arbustes indigènes et endémiques adaptés au froid, au vent et aux sols volcaniques minces (<em>Stoebe passerinoides</em>, <em>Phylica nitida</em>, <em>Erica reunionensis</em>) concentrent l'immense majorité de leurs occurrences documentées à 2 000 m et plus.
+        </li>
+        <li id="conclusion-oiseaux">
+          <strong>L'altitude observée des oiseaux dépend de chaque espèce et souffre d'un fort manque de saisies (16 % de relevés avec altitude) :</strong> sur l'ensemble des quatre oiseaux du top 12, seuls <strong>866 relevés sur 5 385 (16 %)</strong> renseignent l'altitude. Parmi ces relevés documentés, seuls deux oiseaux introduits se situent majoritairement sous 500 m (tranches 0 et 250 m) : le <strong>foudi rouge</strong> (<em>Foudia madagascariensis</em>, <strong>142 / 179</strong> relevés avec altitude, soit <strong>79 %</strong>) et le <strong>bulbul orphée</strong> (<em>Pycnonotus jocosus</em>, <strong>108 / 159</strong>, soit <strong>68 %</strong>). À l'inverse, deux espèces endémiques sont majoritairement relevées à partir de 500 m et jusqu'aux hauts : l'<strong>oiseau-lunettes gris</strong> (<em>Zosterops borbonicus</em>, <strong>104 / 237</strong> sous 500 m, soit <strong>44 %</strong>) et le <strong>tarier de La Réunion / tec-tec</strong> (<em>Saxicola tectes</em>, <strong>104 / 291</strong> sous 500 m, soit <strong>36 %</strong>). Sur le plan saisonnier, <strong>octobre et novembre concentrent 3 538 relevés sur 5 356 avec mois renseigné (66 %)</strong>, lors des comptages de printemps austral.
+        </li>
+        <li>
+          <strong>Le goyavier invasif (<em>Psidium cattleianum</em>) se concentre entre 250 et 750 m :</strong> cette espèce exotique envahissante marque fortement l'étage humide de basse et moyenne pente, mais disparaît des relevés de haute altitude à 2 000 m.
+        </li>
+        <li>
+          <strong>Richesse spécifique et volume d'observations ne disent pas la même chose :</strong> la maille du secteur Plaine des Sables (<code>[-21.23, 55.65]</code>) cumule énormément d'observations sur un nombre restreint d'espèces spécialisées, tandis qu'une maille de la côte sud (<code>[-21.34, 55.73]</code>) présente une très forte variété d'espèces pour un petit nombre de relevés.
+        </li>
+        <li>
+          <strong>Le pic de mai traduit l'effort d'inventaire humain :</strong> la domination du mois de mai (et le record annuel de 2021) reflète l'organisation de campagnes botaniques intensives sur le terrain, et non une apparition brusque de la biodiversité ce seul mois-là.
+        </li>
+      </ol>
+
+      <div class="encadre-limites">
+        <h3>Limites des données</h3>
+        <p>
+          Ces données d'occurrences décrivent l'activité d'observation autant que la nature elle-même : une part importante des relevés est regroupée artificiellement dans 4 méga-cellules à cause du floutage géographique par centroïdes communaux ou par mailles de 10 km ; à l'échelle du jeu entier, <span id="limite-sans-altitude">une fraction notable des occurrences n'a pas d'altitude renseignée</span>, et ce biais est encore plus fort pour l'avifaune (<span id="limite-oiseaux-altitude">seuls 866 relevés sur 5 385, soit 16 %, renseignent l'altitude chez les quatre oiseaux principaux</span>) ; la boîte rectangulaire d'extraction touche le trait de côte et inclut donc quelques observations marines côtières (dauphins, baleine à bosse) ; enfin, les invertébrés et les champignons restent fortement sous-représentés par rapport aux plantes vasculaires et aux oiseaux.
+        </p>
+      </div>
+
+      <div class="zone-synthese">
+        <h3>À toi de conclure</h3>
+        <label for="ma-conclusion">Rédige ta conclusion d'enquête (reprends l'une de tes hypothèses du Temps 1 et appuie-toi sur au moins deux chiffres observés et leur dénominateur) :</label>
+        <textarea
+          id="ma-conclusion"
+          rows="6"
+          placeholder="Au départ, je pensais que… En observant la carte et les graphiques GBIF, j'ai constaté que… Cependant, ces chiffres ont des limites (par exemple sur les relevés ayant une altitude renseignée) car…"
+        ></textarea>
+        <div class="actions-copie">
+          <button type="button" id="btn-copier" class="btn btn-primaire">Copier ma conclusion</button>
+          <p id="copie-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied-lab">
+    <div class="pied-interne">
+      <p id="citation-gbif"></p>
+      <div class="pied-meta">
+        <a id="lien-doi" href="" target="_blank" rel="noopener noreferrer"></a>
+        <span id="cle-telechargement"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./fournaise-data.js"></script>
+  <script src="./lab-fournaise.js"></script>
+</body>
+</html>
