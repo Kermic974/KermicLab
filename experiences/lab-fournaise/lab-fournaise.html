@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-donnees-url="./donnees-fournaise-normalisees.json">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enquête scientifique interactive de cycle 4 sur la biodiversité du massif du Piton de la Fournaise à partir des données ouvertes du GBIF.">
   <title>Lab Fournaise — Enquête sur la biodiversité (données GBIF)</title>
   <style>
     :root {
@@ -64,23 +65,49 @@
       outline-offset: 2px;
     }
 
+    .lien-evitement {
+      position: absolute;
+      left: -9999px;
+      top: 0.5rem;
+      z-index: 100;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      border: 2px solid var(--focus);
+    }
+
+    .lien-evitement:focus {
+      left: 0.75rem;
+    }
+
     .conteneur {
       max-width: 1040px;
       margin: 0 auto;
       padding: 1rem;
     }
 
-    /* En-tête et navigation par ancres */
+    /* En-tête public et navigation par ancres */
     .entete-lab {
       background: #1b1e23;
       color: #ffffff;
-      padding: 1.5rem 1rem 1rem;
+      padding: 1.25rem 1rem 1rem;
       border-bottom: 4px solid var(--accent);
     }
 
     .entete-interne {
       max-width: 1040px;
       margin: 0 auto;
+    }
+
+    .barre-acces-public {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
     }
 
     .surtitre {
@@ -93,7 +120,19 @@
       color: #ffffff;
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      margin-bottom: 0.5rem;
+    }
+
+    .lien-direct-lab {
+      color: #e2dfd9;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lien-direct-lab:hover {
+      color: #ffffff;
     }
 
     .entete-lab h1 {
@@ -222,12 +261,13 @@
       justify-content: center;
       min-height: 44px;
       min-width: 44px;
-      padding: 0.55rem 1rem;
+      padding: 0.55rem 0.9rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--ink);
       font-weight: 600;
+      text-align: center;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -246,6 +286,16 @@
     .btn-primaire:hover,
     .btn[aria-pressed="true"]:hover {
       background: #962b12;
+    }
+
+    #btn-richesse[aria-pressed="true"] {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    #btn-richesse[aria-pressed="true"]:hover {
+      background: #144d36;
     }
 
     select {
@@ -324,10 +374,10 @@
       font-weight: 600;
     }
 
-    /* Temps 2 — Carte en grille et graphiques */
+    /* Temps 2 — Carte en grille, bascule mobile et alternative clavier */
     .barre-modes-carte {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 0.5rem;
       margin-bottom: 0.85rem;
     }
@@ -346,6 +396,43 @@
       border-radius: 6px;
       touch-action: manipulation;
       cursor: crosshair;
+    }
+
+    #carte:focus-visible {
+      outline: 3px solid #66b3ff;
+      outline-offset: 3px;
+    }
+
+    .controles-clavier-carte {
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .grille-clavier-carte {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .pave-directionnel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+    }
+
+    .pave-directionnel .btn {
+      padding: 0.45rem 0.4rem;
+      font-size: 0.88rem;
+    }
+
+    .aide-clavier-carte {
+      margin: 0.55rem 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
     .legende-carte {
@@ -415,10 +502,10 @@
       border-left: 4px solid var(--accent);
     }
 
-    /* Classes utilitaires pour les barres (C2.2 & C2.3) */
+    /* Classes utilitaires pour les barres */
     .bar-row {
       display: grid;
-      grid-template-columns: minmax(4.5rem, 6.2rem) 1fr minmax(4.8rem, auto);
+      grid-template-columns: minmax(4.5rem, 6.2rem) 1fr minmax(5.2rem, auto);
       align-items: center;
       gap: 0.5rem;
       margin-bottom: 0.4rem;
@@ -461,7 +548,7 @@
       white-space: nowrap;
     }
 
-    /* Temps 3 — Explorateur d'espèces, Duel et Top 25 */
+    /* Temps 3 — Explorateur d'espèces, Duel « Tranche la plus fréquente » et Top 25 */
     .controle-espece {
       margin-bottom: 1rem;
     }
@@ -481,8 +568,15 @@
     }
 
     .portrait-meta {
-      margin: 0.2rem 0;
+      margin: 0.22rem 0;
       font-size: 0.94rem;
+    }
+
+    .portrait-denom {
+      margin: 0 0 0.6rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .portrait-grilles {
@@ -493,7 +587,7 @@
     }
 
     .portrait-grilles h4 {
-      margin: 0 0 0.55rem;
+      margin: 0 0 0.2rem;
       font-size: 0.98rem;
       color: var(--ink);
     }
@@ -506,8 +600,14 @@
 
     .bloc-duel h3,
     .bloc-top25 h3 {
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.45rem;
       font-size: 1.18rem;
+    }
+
+    .intro-duel {
+      margin: 0 0 0.9rem;
+      font-size: 0.91rem;
+      color: var(--muted);
     }
 
     .duel-selecteurs {
@@ -534,7 +634,19 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.85rem;
+      padding: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .duel-denom {
+      margin: 0.4rem 0 0.55rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--focus);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--ink);
     }
 
     /* Badges et mentions incertaines */
@@ -623,7 +735,7 @@
     }
 
     .liste-conclusions li {
-      margin-bottom: 0.7rem;
+      margin-bottom: 0.75rem;
     }
 
     .encadre-limites {
@@ -721,6 +833,15 @@
         padding: 1.5rem 1.5rem;
       }
 
+      .barre-modes-carte {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .grille-clavier-carte {
+        grid-template-columns: 1.5fr 1fr;
+      }
+
       .grille-graphiques,
       .portrait-grilles,
       .duel-selecteurs,
@@ -732,9 +853,14 @@
   </style>
 </head>
 <body>
+  <a class="lien-evitement" href="#contenu-principal">Aller au contenu de l'enquête</a>
+
   <header class="entete-lab">
     <div class="entete-interne">
-      <span class="surtitre">KermicLab · SVT Cycle 4</span>
+      <div class="barre-acces-public">
+        <span class="surtitre">KermicLab · SVT Cycle 4</span>
+        <a id="lien-entree-directe" class="lien-direct-lab" href="#temps1">Accès Web direct · Sans compte</a>
+      </div>
       <h1>Lab Fournaise</h1>
       <p class="sous-titre">Enquête scientifique sur la biodiversité du massif du Piton de la Fournaise à partir des données ouvertes du GBIF.</p>
       <p id="resume-chiffres" class="resume-chiffres">Préparation des indicateurs du jeu de données…</p>
@@ -750,7 +876,7 @@
     </ul>
   </nav>
 
-  <main class="conteneur">
+  <main id="contenu-principal" class="conteneur">
     <div id="statut-chargement" class="banniere-statut" role="status" aria-live="polite">
       Chargement des données GBIF…
     </div>
@@ -826,11 +952,11 @@
     <!-- TEMPS 2 -->
     <section id="temps2" class="carte-temps" aria-labelledby="titre-temps2">
       <h2 id="titre-temps2">2. Je cartographie</h2>
-      <p class="intro-temps">Compare la carte du nombre total d'observations (occurrences) avec celle du nombre d'espèces distinctes (richesse) sur une grille de 0,01° (~1,1 km).</p>
+      <p class="intro-temps">Bascule entre le nombre d'observations (occurrences) et le nombre d'espèces distinctes (richesse) sur une grille de 0,01° (~1,1 km).</p>
 
-      <div class="barre-modes-carte" role="group" aria-label="Mode d'affichage de la carte">
-        <button type="button" id="btn-occurrences" class="btn" aria-pressed="true">Occurrences (observations)</button>
-        <button type="button" id="btn-richesse" class="btn" aria-pressed="false">Richesse (espèces distinctes)</button>
+      <div class="barre-modes-carte" role="group" aria-label="Bascule entre occurrences et espèces sur la carte">
+        <button type="button" id="btn-occurrences" class="btn" aria-pressed="true">Occurrences (relevés)</button>
+        <button type="button" id="btn-richesse" class="btn" aria-pressed="false">Espèces (richesse)</button>
       </div>
 
       <div class="cadre-carte">
@@ -838,17 +964,37 @@
           id="carte"
           width="720"
           height="760"
+          tabindex="0"
           role="img"
-          aria-label="Carte en grille de 0,01 degré du massif du Piton de la Fournaise représentant la densité des occurrences ou la richesse en espèces autour des repères Dolomieu, Pas de Bellecombe, Plaine des Sables et Saint-Philippe."
+          aria-label="Carte interactive en grille de 0,01 degré du massif du Piton de la Fournaise représentant les occurrences ou les espèces distinctes autour de Dolomieu, Pas de Bellecombe, Plaine des Sables et Saint-Philippe. Utilise les flèches du clavier ou le sélecteur sous la carte pour inspecter une cellule."
+          aria-describedby="aide-clavier-carte detail-cellule"
         >
           Carte en grille de 0,01 degré de la biodiversité du massif du Piton de la Fournaise (Dolomieu, Pas de Bellecombe, Plaine des Sables, Saint-Philippe).
         </canvas>
       </div>
 
+      <div class="controles-clavier-carte" role="group" aria-label="Alternative clavier pour sélectionner une cellule de la carte">
+        <div class="grille-clavier-carte">
+          <div>
+            <label for="select-cellule">Sélectionner une cellule (repères ou mailles actives)</label>
+            <select id="select-cellule"></select>
+          </div>
+          <div class="pave-directionnel" role="group" aria-label="Déplacer la sélection de 0,01 degré">
+            <button type="button" id="btn-cel-nord" class="btn" aria-label="Cellule au nord (+0,01 degré de latitude)">↑ Nord</button>
+            <button type="button" id="btn-cel-ouest" class="btn" aria-label="Cellule à l'ouest (-0,01 degré de longitude)">← Ouest</button>
+            <button type="button" id="btn-cel-est" class="btn" aria-label="Cellule à l'est (+0,01 degré de longitude)">Est →</button>
+            <button type="button" id="btn-cel-sud" class="btn" aria-label="Cellule au sud (-0,01 degré de latitude)">↓ Sud</button>
+          </div>
+        </div>
+        <p id="aide-clavier-carte" class="aide-clavier-carte">
+          Au tactile ou à la souris : touche une case de la carte. Au clavier : choisis une maille dans la liste, utilise les boutons Nord/Ouest/Est/Sud ou les flèches directionnelles quand la carte a le focus.
+        </p>
+      </div>
+
       <div id="legende-carte" class="legende-carte"></div>
 
       <div id="detail-cellule" class="detail-cellule" role="status" aria-live="polite">
-        Touche une cellule de la carte pour l'inspecter.
+        Touche une cellule de la carte ou utilise le sélecteur clavier pour l'inspecter.
       </div>
 
       <div class="grille-graphiques">
@@ -857,7 +1003,7 @@
           <div
             id="graph-altitude"
             role="img"
-            aria-label="Graphique en barres horizontales montrant la distribution des occurrences par tranche de 250 mètres d'altitude."
+            aria-label="Graphique en barres horizontales montrant la distribution des occurrences ayant une altitude renseignée par tranche de 250 mètres."
           ></div>
           <div class="encadres-lecture">
             <div class="encadre encadre-voir">
@@ -866,7 +1012,7 @@
             </div>
             <div class="encadre encadre-prudence">
               <strong>Ce que ça ne prouve pas</strong>
-              Cela ne prouve pas que la vie est plus abondante à 2 000 m qu'en forêt humide : les plateaux découverts d'altitude ont fait l'objet de relevés botaniques très denses et une partie des fiches n'indique pas l'altitude.
+              Cela ne prouve pas que la vie est plus abondante à 2 000 m qu'en forêt humide : les plateaux découverts d'altitude ont fait l'objet de relevés botaniques très denses et plus d'un tiers des fiches du jeu n'indiquent pas l'altitude.
             </div>
           </div>
         </div>
@@ -895,7 +1041,7 @@
     <!-- TEMPS 3 -->
     <section id="temps3" class="carte-temps" aria-labelledby="titre-temps3">
       <h2 id="titre-temps3">3. J'explore les espèces</h2>
-      <p class="intro-temps">Examine le profil écologique des 12 espèces les plus relevées, puis compare deux espèces face à face pour comprendre leur étagement.</p>
+      <p class="intro-temps">Examine le profil écologique des 12 espèces les plus relevées, puis compare leur tranche la plus fréquente en vérifiant toujours le nombre de relevés ayant une altitude renseignée.</p>
 
       <div class="controle-espece">
         <label for="select-espece">Espèce à inspecter (top 12 hors familles)</label>
@@ -911,17 +1057,22 @@
         <div class="portrait-grilles">
           <div>
             <h4>Selon l'altitude</h4>
+            <p id="portrait-altitude-denom" class="portrait-denom"></p>
             <div id="portrait-altitude"></div>
           </div>
           <div>
             <h4>Selon le mois</h4>
+            <p id="portrait-mois-denom" class="portrait-denom"></p>
             <div id="portrait-mois"></div>
           </div>
         </div>
       </article>
 
       <div class="bloc-duel">
-        <h3>Duel comparatif de 2 espèces</h3>
+        <h3 id="titre-duel">Tranche la plus fréquente</h3>
+        <p class="intro-duel">
+          Compare deux espèces côte à côte : chaque pourcentage d'altitude est rapporté au dénominateur réel (les seuls relevés de l'espèce où l'altitude a été renseignée).
+        </p>
         <div class="duel-selecteurs">
           <div>
             <label for="duel-a">Espèce A</label>
@@ -961,10 +1112,10 @@
 
       <ol class="liste-conclusions">
         <li>
-          <strong>L'étage du branle domine les relevés au-dessus de 2 000 m :</strong> les arbustes indigènes et endémiques adaptés au froid, au vent et aux sols volcaniques minces (<em>Stoebe passerinoides</em>, <em>Phylica nitida</em>, <em>Erica reunionensis</em>) concentrent l'immense majorité de leurs occurrences à 2 000 m et plus.
+          <strong>L'étage du branle domine les relevés au-dessus de 2 000 m :</strong> les arbustes indigènes et endémiques adaptés au froid, au vent et aux sols volcaniques minces (<em>Stoebe passerinoides</em>, <em>Phylica nitida</em>, <em>Erica reunionensis</em>) concentrent l'immense majorité de leurs occurrences documentées à 2 000 m et plus.
         </li>
-        <li>
-          <strong>Les oiseaux sont surtout relevés à basse altitude avec un pic en octobre-novembre :</strong> qu'ils soient endémiques (<em>Zosterops borbonicus</em>, <em>Saxicola tectes</em>) ou introduits (<em>Pycnonotus jocosus</em>, <em>Foudia madagascariensis</em>), leurs observations documentées se situent majoritairement sous 500 m et culminent lors des comptages de printemps austral (période de chant et de reproduction).
+        <li id="conclusion-oiseaux">
+          <strong>L'altitude observée des oiseaux dépend de chaque espèce et souffre d'un fort manque de saisies (16 % de relevés avec altitude) :</strong> sur l'ensemble des quatre oiseaux du top 12, seuls <strong>866 relevés sur 5 385 (16 %)</strong> renseignent l'altitude. Parmi ces relevés documentés, seuls deux oiseaux introduits se situent majoritairement sous 500 m (tranches 0 et 250 m) : le <strong>foudi rouge</strong> (<em>Foudia madagascariensis</em>, <strong>142 / 179</strong> relevés avec altitude, soit <strong>79 %</strong>) et le <strong>bulbul orphée</strong> (<em>Pycnonotus jocosus</em>, <strong>108 / 159</strong>, soit <strong>68 %</strong>). À l'inverse, deux espèces endémiques sont majoritairement relevées à partir de 500 m et jusqu'aux hauts : l'<strong>oiseau-lunettes gris</strong> (<em>Zosterops borbonicus</em>, <strong>104 / 237</strong> sous 500 m, soit <strong>44 %</strong>) et le <strong>tarier de La Réunion / tec-tec</strong> (<em>Saxicola tectes</em>, <strong>104 / 291</strong> sous 500 m, soit <strong>36 %</strong>). Sur le plan saisonnier, <strong>octobre et novembre concentrent 3 538 relevés sur 5 356 avec mois renseigné (66 %)</strong>, lors des comptages de printemps austral.
         </li>
         <li>
           <strong>Le goyavier invasif (<em>Psidium cattleianum</em>) se concentre entre 250 et 750 m :</strong> cette espèce exotique envahissante marque fortement l'étage humide de basse et moyenne pente, mais disparaît des relevés de haute altitude à 2 000 m.
@@ -980,17 +1131,17 @@
       <div class="encadre-limites">
         <h3>Limites des données</h3>
         <p>
-          Ces données d'occurrences décrivent l'activité d'observation autant que la nature elle-même : une part importante des relevés est regroupée artificiellement dans 4 méga-cellules à cause du floutage géographique par centroïdes communaux ou par mailles de 10 km ; <span id="limite-sans-altitude">une fraction notable des occurrences n'a pas d'altitude renseignée</span> ; la boîte rectangulaire d'extraction touche le trait de côte et inclut donc quelques observations marines côtières (dauphins, baleine à bosse) ; enfin, les invertébrés et les champignons restent fortement sous-représentés par rapport aux plantes vasculaires et aux oiseaux.
+          Ces données d'occurrences décrivent l'activité d'observation autant que la nature elle-même : une part importante des relevés est regroupée artificiellement dans 4 méga-cellules à cause du floutage géographique par centroïdes communaux ou par mailles de 10 km ; à l'échelle du jeu entier, <span id="limite-sans-altitude">une fraction notable des occurrences n'a pas d'altitude renseignée</span>, et ce biais est encore plus fort pour l'avifaune (<span id="limite-oiseaux-altitude">seuls 866 relevés sur 5 385, soit 16 %, renseignent l'altitude chez les quatre oiseaux principaux</span>) ; la boîte rectangulaire d'extraction touche le trait de côte et inclut donc quelques observations marines côtières (dauphins, baleine à bosse) ; enfin, les invertébrés et les champignons restent fortement sous-représentés par rapport aux plantes vasculaires et aux oiseaux.
         </p>
       </div>
 
       <div class="zone-synthese">
         <h3>À toi de conclure</h3>
-        <label for="ma-conclusion">Rédige ta conclusion d'enquête (reprends l'une de tes hypothèses du Temps 1 et appuie-toi sur au moins deux chiffres observés) :</label>
+        <label for="ma-conclusion">Rédige ta conclusion d'enquête (reprends l'une de tes hypothèses du Temps 1 et appuie-toi sur au moins deux chiffres observés et leur dénominateur) :</label>
         <textarea
           id="ma-conclusion"
           rows="6"
-          placeholder="Au départ, je pensais que… En observant la carte et les graphiques GBIF, j'ai constaté que… Cependant, ces chiffres ont des limites car…"
+          placeholder="Au départ, je pensais que… En observant la carte et les graphiques GBIF, j'ai constaté que… Cependant, ces chiffres ont des limites (par exemple sur les relevés ayant une altitude renseignée) car…"
         ></textarea>
         <div class="actions-copie">
           <button type="button" id="btn-copier" class="btn btn-primaire">Copier ma conclusion</button>
@@ -1010,7 +1161,7 @@
     </div>
   </footer>
 
-  <script src="fournaise-data.js"></script>
-  <script src="lab-fournaise.js"></script>
+  <script src="./fournaise-data.js"></script>
+  <script src="./lab-fournaise.js"></script>
 </body>
 </html>
