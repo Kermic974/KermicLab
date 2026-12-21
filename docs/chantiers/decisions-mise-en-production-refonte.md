@@ -2,7 +2,9 @@
 
 Fiche pour le propriétaire, établie le 7 décembre 2026 et mise à jour le 8 décembre, à partir de la préproduction de Dot, figée sur `fa738e25`, et de la recette construite depuis Git. Chaque décision débloque une ou plusieurs migrations du [plan du schéma](preprod-claude-et-schema-production.md) (§4). Pour chacune, une option est recommandée. Le choix reste celui du propriétaire.
 
-**Décisions du propriétaire du 8 décembre 2026 : les cinq options recommandées sont retenues.** Le même jour, le propriétaire a fixé l'ordre de mise en production du S00 de la préproduction, du plus sûr au plus large : relectures des activités, puis famille, puis offres et quotas. Les migrations sont numérotées dans cet ordre ([plan du schéma](preprod-claude-et-schema-production.md), § 4).
+**Décisions du propriétaire du 8 décembre 2026 : les cinq options recommandées sont retenues.**
+
+Mise à jour du 21 décembre 2026 : les migrations 0019 (relectures) et 0020 (réglages famille) sont livrées, portées fermées par réglage ; les migrations 0021 à 0023 restent en attente de leurs conditions d’entrée (ADR des quotas à écrire, relecture juridique du texte `coparent-v1` à faire). Le même jour, le propriétaire a fixé l'ordre de mise en production du S00 de la préproduction, du plus sûr au plus large : relectures des activités, puis famille, puis offres et quotas. Les migrations sont numérotées dans cet ordre ([plan du schéma](preprod-claude-et-schema-production.md), § 4).
 
 | Décision | Débloque | Option recommandée | Décision du 8 décembre |
 |---|---|---|---|

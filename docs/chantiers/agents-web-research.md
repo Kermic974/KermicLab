@@ -1,6 +1,6 @@
 # Recherche Internet sécurisée — Lia et professeurs
 
-Statut : implémentation en draft dans la PR #479, sans activation en production.
+Statut : implémentation fusionnée (PR #479, avec #476 et #482 ; ADR 0051), sans activation en production. La qualification des sources et l’activation restent conditionnées à la revue du fournisseur et de la liaison de service (voir agents-web-knowledge-v2-v3.md).
 
 ## Contrat fonctionnel
 - Profil : consentement explicite désactivé par défaut, autorisations individuelles, ajout/suppression de sources personnelles soumises à validation.

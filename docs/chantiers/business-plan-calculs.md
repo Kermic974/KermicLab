@@ -1,6 +1,6 @@
 # Lab Business Plan · cohérence du prévisionnel à 36 mois
 
-Correctif de la version 1.0.1. Le moteur reste un modèle pédagogique et non un plan comptable réel.
+Correctif de la version 1.0.1, livré par la PR #549 fusionnée le 19 décembre 2026. Le moteur reste un modèle pédagogique et non un plan comptable réel.
 
 | Incohérence de la V30 | Règle de la version corrigée |
 | --- | --- |

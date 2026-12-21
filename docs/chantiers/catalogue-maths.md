@@ -43,27 +43,27 @@ et un test navigateur qui résout **tous** les exercices avec la réponse attend
 
 | Notion | Niveaux | Statut |
 |---|---|---|
-| `vecteurs` | seconde | PR ouverte |
-| `droites-et-systemes` (équations de droites, systèmes) | seconde | PR ouverte |
-| `fonctions-de-reference` (carré, inverse, racine) | seconde | PR ouverte |
-| `second-degre` | première | PR ouverte |
-| `derivation` | première | PR ouverte |
-| `suites` | première | PR ouverte |
-| `exponentielle` | première | PR ouverte |
-| `produit-scalaire` | première | PR ouverte |
-| `probabilites-conditionnelles` | première | PR ouverte |
+| `vecteurs` | seconde | en ligne |
+| `droites-et-systemes` (équations de droites, systèmes) | seconde | en ligne |
+| `fonctions-de-reference` (carré, inverse, racine) | seconde | en ligne |
+| `second-degre` | première | en ligne |
+| `derivation` | première | en ligne |
+| `suites` | première | en ligne |
+| `exponentielle` | première | en ligne |
+| `produit-scalaire` | première | en ligne |
+| `probabilites-conditionnelles` | première | en ligne |
 
 ## Vague 4 — terminale (spécialité)
 
 | Notion | Statut |
 |---|---|
-| `limites-et-continuite` | PR ouverte |
-| `logarithme` | PR ouverte |
-| `integrales` | PR ouverte |
-| `recurrence` | PR ouverte |
-| `denombrement` | PR ouverte |
-| `loi-binomiale` | PR ouverte |
-| `geometrie-dans-l-espace` | PR ouverte |
+| `limites-et-continuite` | en ligne |
+| `logarithme` | en ligne |
+| `integrales` | en ligne |
+| `recurrence` | en ligne |
+| `denombrement` | en ligne |
+| `loi-binomiale` | en ligne |
+| `geometrie-dans-l-espace` | en ligne |
 
 ## Revue et plan des labs interactifs
 
