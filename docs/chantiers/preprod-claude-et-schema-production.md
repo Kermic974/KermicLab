@@ -137,8 +137,8 @@ Les numéros suivent l'ordre de livraison décidé par le propriétaire le 8 dé
 
 | Ordre | Migration | Tables | Condition d'entrée | Jalon de #507 |
 |---|---|---|---|---|
-| 1 | `0019_relectures_activites.sql` | `relectures_activites` | Décision 5 prise le 8 décembre : parcours Famille et Professeur validés hors des écarts suivis à part | S03 |
-| 2 | `0020_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 prise le 8 décembre | S03 |
+| 1 | `0019_relectures_activites.sql` | `relectures_activites` | Décision 5 prise le 8 décembre : parcours Famille et Professeur validés hors des écarts suivis à part — **livrée** (présente dans `worker/migrations/`, portée fermée par le réglage `RELECTURES_ACTIVITES_ACTIVES`) | S03 |
+| 2 | `0020_familles_reglages.sql` | `familles_preferences`, `familles_controles` | Décision 5 prise le 8 décembre — **livrée** (présente dans `worker/migrations/`, portée fermée par les réglages `REGLAGES_ENFANT_ACTIFS` et `FAMILLE_RYTHMES_MINUTES`) | S03 |
 | 3 | `0021_familles_accords_professeurs.sql` | `familles_accords_professeurs` | Décision 4 prise le 8 décembre (option B) ; PC05 rejoué sur le code porté | S01, S03 |
 | 4 | `0022_familles_coparents.sql` | `familles_coparents`, vue `familles_foyers_liens` | Décision 3 prise le 8 décembre ; relecture juridique du texte `coparent-v1` | S03 |
 | 5 | `0023_offres_comptes.sql` | `offres_comptes`, `offres_relais`, `offres_usage`, `offres_usage_acteurs` | Décisions 1 et 2 prises le 8 décembre ; ADR des quotas ; import des souscriptions actuelles comparé sur fixtures | S01, S02 |

@@ -1,5 +1,5 @@
 # À petits pas V2.2 — cadrage et reprise Codex
-Statut : première intégration locale en PR brouillon. La section « Reprise de la PR #451 » décrit le périmètre retenu après le cadrage initial. Public : adultes TDAH. Outil non médical, sans diagnostic ni promesse thérapeutique.
+Statut : première intégration locale fusionnée (PR #451). La section « Reprise de la PR #451 » décrit le périmètre retenu après le cadrage initial. Public : adultes TDAH. Outil non médical, sans diagnostic ni promesse thérapeutique.
 ## Contexte
 Capitaliser sur #448 (harness local) et #449 (profils Haiku/Opus), fusionnées. Examiner AGENTS.md, sources du lab, générateurs officiels, référentiel UX, catalogue et tests avant modification. Préserver les micro-skills et notions existants, les sauvegardes et les parcours sans IA. Vérifier les éventuelles dépendances à #442.
 ## P0 — assistance contextuelle

@@ -1,6 +1,6 @@
 # Chantier : catalogue de SVT (programme complet)
 
-**Niveau actuel : 24 fiches en ligne (doublons de collège réconciliés) ; les 23 notions des vagues 1 à 3 (collège → terminale) sont fusionnées et déployées (PR #76, #77, #78 et correctif de routage #79)**
+**Niveau actuel : 51 fiches SVT au catalogue ; les 23 notions des vagues 1 à 3 (collège → terminale) sont fusionnées et déployées (PR #76, #77, #78 et correctif de routage #79), doublons de collège réconciliés ; les autres fiches relèvent des vagues cycle 4 et lycée (voir catalogue-cycle-4.md et catalogue-lycee.md)**
 
 Objectif : couvrir le programme de sciences de la vie et de la Terre du collège (cycle 4) à la terminale (spécialité), une notion par
 page. Même méthode que les maths et la physique-chimie : gabarit commun (ADR 0011), une PR par vague, relecture humaine de
