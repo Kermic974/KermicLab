@@ -2,7 +2,7 @@
 # Kanban de pilotage KermicLab
 
 > **Source de vérité :** issues et labels GitHub de [Kermic974/KermicLab](https://github.com/Kermic974/KermicLab/issues).
-> **Généré le :** 2026-12-14T15:49:18.153Z (UTC) · **Ouvertes :** 60 · **Fermées :** 84.
+> **Généré le :** 2026-12-21T07:22:38.126Z (UTC) · **Ouvertes :** 60 · **Fermées :** 84.
 > Les horizons sont des priorités, pas des statuts d'avancement. Le statut reste « à qualifier » tant qu'aucun label `statut:*` ou `status:*` n'est défini sur l'issue.
 
 ## Synthèse
