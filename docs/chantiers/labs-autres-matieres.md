@@ -15,14 +15,14 @@ notions en ont réellement besoin.
 
 | Matière | Fiches cataloguées | Figures interactives dédiées | Observation |
 |---|---:|---|---|
-| Physique-chimie | 23 | `electricite` et `forces-et-poids` utilisent la figure générique de proportionnalité. | Pas encore de schéma de circuit ni de représentation temporelle du mouvement. |
-| SVT | 24 | Aucune | Les mécanismes cellulaires, génétiques, écologiques et géologiques sont expliqués et exercés, sans modèle manipulable dédié. |
-| Géographie | 17 | Aucune | Les études de territoires et d'échelles gagneraient à associer cartes schématiques et données. |
-| Histoire | 16 | Aucune | Les repères et études de sources sont traités sans frise ni carte manipulable. |
-| Français | 10 | Aucune | Les accords, la grammaire et l'analyse littéraire reposent surtout sur des QCM. |
-| Philosophie | 17 | Aucune | Les notions et arguments sont présentés progressivement ; les questions ouvertes ne doivent pas être réduites à un corrigé unique. |
-| SES | 10 | Aucune | Les mécanismes économiques et sociaux sont expliqués avec exemples, sans simulation de modèle ou de données. |
-| EMC | 12 | Aucune | Les cas pratiques existent ; un parcours de décision peut rendre visibles droits, règles et conséquences. |
+| Physique-chimie | 46 | `electricite` et `forces-et-poids` utilisent la figure générique de proportionnalité. | Pas encore de schéma de circuit ni de représentation temporelle du mouvement. |
+| SVT | 51 | Aucune | Les mécanismes cellulaires, génétiques, écologiques et géologiques sont expliqués et exercés, sans modèle manipulable dédié. Lab Fournaise livré (PR #556, `experiences/lab-fournaise`) : exploration des occurrences GBIF autour du volcan. |
+| Géographie | 40 | Aucune | Les études de territoires et d'échelles gagneraient à associer cartes schématiques et données. |
+| Histoire | 50 | Aucune | Les repères et études de sources sont traités sans frise ni carte manipulable. |
+| Français | 58 | Aucune | Les accords, la grammaire et l'analyse littéraire reposent surtout sur des QCM. |
+| Philosophie | 19 | Aucune | Les notions et arguments sont présentés progressivement ; les questions ouvertes ne doivent pas être réduites à un corrigé unique. |
+| SES | 14 | Aucune | Les mécanismes économiques et sociaux sont expliqués avec exemples, sans simulation de modèle ou de données. |
+| EMC | 36 | Aucune | Les cas pratiques existent ; un parcours de décision peut rendre visibles droits, règles et conséquences. |
 
 **Point de cohérence SVT :** les huit fiches de collège ajoutées hors des vagues ont été réconciliées
 (lot S2) : sept doublons ont été fusionnés dans la notion la plus complète, `evolution` reste une page de

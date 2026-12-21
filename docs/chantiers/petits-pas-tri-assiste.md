@@ -1,6 +1,8 @@
 # À petits pas : préparer le tri assisté
 
-Suite du chantier IA contextuelle #451 et du parcours idée → action. Base : tête candidate de #531. Ne modifie pas #531, ne rend pas le labo connecté et n'ajoute pas de route active. La numérotation proposée 2.5.0 à 2.5.3 suit la 2.4.7.
+Suite du chantier IA contextuelle #451 et du parcours idée → action. Base initiale : tête candidate de #531. Ne modifie pas #531, ne rend pas le labo connecté et n'ajoute pas de route active. La numérotation proposée 2.5.0 à 2.5.3 suit la 2.4.7.
+
+Statut : lot 2.5.0 livré par la PR #532 fusionnée le 19 décembre 2026 (`worker/src/petits-pas-tri.js`, `tests/unit/petits-pas-tri.test.mjs`) : contrat pur, garde-fous et scénario fictif, sans réseau ni stockage. Lots 2.5.1 à 2.5.3 à venir ; le labo reste local, aucune route active.
 
 | Lot | Livraison | Validation |
 | --- | --- | --- |

@@ -12,39 +12,39 @@ de navigation du chat affiche un onglet par matière. Statuts : `en ligne` / `PR
 
 | Notion (`id`) | Niveaux couverts | Figure | Statut |
 |---|---|---|---|
-| `etats-de-la-matiere` | 5e → seconde (modèle particulaire) | — | PR ouverte |
-| `masse-volumique-et-melanges` | 5e → seconde (concentration en masse) | — | PR ouverte |
-| `atomes-et-molecules` (et transformations chimiques) | 4e → seconde (ions) | — | PR ouverte |
-| `acides-et-bases` | 3e → terminale (pKa) | — | PR ouverte |
-| `mouvements` | 5e → seconde (principe d'inertie) | — | PR ouverte |
-| `forces-et-poids` (et gravitation) | 4e → première | P = m × g réglable | PR ouverte |
-| `electricite` (circuits, loi d'Ohm, puissance) | 5e → 3e | U = R × I réglable | PR ouverte |
-| `energie` (conversions, énergie cinétique) | 5e → seconde | — | PR ouverte |
-| `son-et-lumiere` (signaux) | 4e → seconde | — | PR ouverte |
+| `etats-de-la-matiere` | 5e → seconde (modèle particulaire) | — | en ligne |
+| `masse-volumique-et-melanges` | 5e → seconde (concentration en masse) | — | en ligne |
+| `atomes-et-molecules` (et transformations chimiques) | 4e → seconde (ions) | — | en ligne |
+| `acides-et-bases` | 3e → terminale (pKa) | — | en ligne |
+| `mouvements` | 5e → seconde (principe d'inertie) | — | en ligne |
+| `forces-et-poids` (et gravitation) | 4e → première | P = m × g réglable | en ligne |
+| `electricite` (circuits, loi d'Ohm, puissance) | 5e → 3e | U = R × I réglable | en ligne |
+| `energie` (conversions, énergie cinétique) | 5e → seconde | — | en ligne |
+| `son-et-lumiere` (signaux) | 4e → seconde | — | en ligne |
 
 ## Vague 2 — seconde et première
 
 | Notion | Statut |
 |---|---|
-| `quantite-de-matiere` (mole, concentration, dilution) | PR ouverte |
-| `tableau-periodique` (structure électronique, ions, liaisons) | PR ouverte |
-| `refraction-et-lentilles` | PR ouverte |
-| `oxydoreduction` | PR ouverte |
-| `energie-mecanique` (travail, énergies potentielle et mécanique) | PR ouverte |
-| `ondes` (ondes mécaniques, célérité, longueur d'onde) | PR ouverte |
-| `absorbance-et-dosages` (loi de Beer-Lambert, titrages) | PR ouverte |
+| `quantite-de-matiere` (mole, concentration, dilution) | en ligne |
+| `tableau-periodique` (structure électronique, ions, liaisons) | en ligne |
+| `refraction-et-lentilles` | en ligne |
+| `oxydoreduction` | en ligne |
+| `energie-mecanique` (travail, énergies potentielle et mécanique) | en ligne |
+| `ondes` (ondes mécaniques, célérité, longueur d'onde) | en ligne |
+| `absorbance-et-dosages` (loi de Beer-Lambert, titrages) | en ligne |
 
 ## Vague 3 — terminale (spécialité)
 
 | Notion | Statut |
 |---|---|
-| `lois-de-newton` (deuxième loi, chute libre, mouvement dans un champ) | PR ouverte |
-| `gravitation-et-satellites` (lois de Kepler) | PR ouverte |
-| `cinetique-chimique` | PR ouverte |
-| `radioactivite` | PR ouverte |
-| `thermodynamique` (premier principe, transferts thermiques) | PR ouverte |
-| `condensateur-et-circuit-rc` | PR ouverte |
-| `diffraction-et-interferences` | PR ouverte |
+| `lois-de-newton` (deuxième loi, chute libre, mouvement dans un champ) | en ligne |
+| `gravitation-et-satellites` (lois de Kepler) | en ligne |
+| `cinetique-chimique` | en ligne |
+| `radioactivite` | en ligne |
+| `thermodynamique` (premier principe, transferts thermiques) | en ligne |
+| `condensateur-et-circuit-rc` | en ligne |
+| `diffraction-et-interferences` | en ligne |
 
 ## Points d'attention
 

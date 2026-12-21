@@ -1,6 +1,6 @@
 # Localiser les identités de démo à La Réunion
 
-**Statut : proposition en brouillon.** Cette PR ne contient ni migration, ni données d’utilisateurs, ni exécution sur un environnement. La cible est la préproduction, uniquement pour des personas attestés fictifs. L’application publique et la recette de référence en cours ne changent pas.
+**Statut : proposition fusionnée (PR #522, 19 décembre 2026).** La PR qui a porté cette proposition ne contenait ni migration, ni données d’utilisateurs, ni exécution sur un environnement ; le manifeste et le lot pilote restent à préparer avant toute écriture en préproduction. La cible est la préproduction, uniquement pour des personas attestés fictifs. L’application publique et la recette de référence en cours ne changent pas.
 
 ## Objectif et périmètre
 
