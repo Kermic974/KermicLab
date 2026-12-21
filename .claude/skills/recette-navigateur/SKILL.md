@@ -15,8 +15,9 @@ description: Recette de bout en bout dans un navigateur (Playwright et Chromium)
   connu, ne rien jouer qui crédite et demander la marche à suivre.
 - Ne jamais recharger une partie en cours pour prendre une nouvelle version sans qu'on le demande : un changement de
   version pendant la session est un constat.
-- Trois niveaux de preuve à ne pas mélanger : préparé (protocole écrit), simulé (API simulée, par exemple
-  `simulerApiKermiclab`), joué (parcours réel).
+- Niveaux de preuve à ne pas mélanger : préparé (protocole écrit), simulé (API simulée, par exemple
+  `simulerApiKermiclab`), joué (parcours réel dans le navigateur), vérifié physiquement (appareil réel). Une hypothèse
+  est signalée comme telle.
 - Captures et exports de session restent hors du dépôt public, sauf demande. `npm run test:captures` écrit dans
   `captures/`, ignoré par git.
 
@@ -64,6 +65,6 @@ description: Recette de bout en bout dans un navigateur (Playwright et Chromium)
 ## Provenance
 
 Adaptée de la skill Notion « web-game-playtest » (apprise de Muse pour les recettes de KermicLab Life), complétée par
-les règles de recette de « Skill · Revue de qualité KermicLab Life » (§3) et de « Skill · Identité, sauvegardes et
+les règles de recette de « Skill · Revue de qualité KermicLab Life » (§3) et de « Skill · Identité sauvegardes et
 confidentialité ». Revue le 21 décembre 2026. Les parties propres à Life (télévision, manette, Tizen, adresse de la
 bêta) ne sont pas reprises.

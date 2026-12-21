@@ -11,14 +11,16 @@ Le dépôt fait foi pour l'état technique. Notion en est le reflet et l'espace 
 ## Garde-fous
 
 - Lire avant d'écrire, faire la plus petite modification sûre, puis relire la page pour prouver que l'écriture est
-  visible. Une écriture non relue n'est pas annoncée comme faite.
+  visible. Une écriture non relue n'est pas annoncée comme faite ; une écriture qui échoue est montrée telle quelle
+  dans la réponse.
 - Mettre à jour la page existante plutôt que d'en créer une voisine : chercher d'abord (titre, mots-clés, base).
 - Ne jamais écraser un texte écrit à la main par le propriétaire : compléter à côté, ou proposer en commentaire.
-- Demander avant de créer une base ou un schéma, de partager, déplacer, archiver ou supprimer une page, ou d'écrire pour
-  la première fois dans un espace partagé.
+- Demander avant de créer une base ou un schéma, de partager, déplacer, réorganiser, archiver ou supprimer une page, de
+  planifier, ou d'écrire pour la première fois dans un espace partagé.
 - Aucun secret, aucune donnée personnelle, aucun journal brut, aucun code recopié : lier le fichier, le commit ou la PR.
 - Ne pas inventer un état de CI. Si GitHub est illisible, le dire et donner la marche manuelle.
-- Proposé, PR ouverte, fusionné, CI verte, déployé et validé sont six états différents.
+- Proposé, PR ouverte, fusionné, CI verte, déployé et validé sont six états différents. Qualifier aussi la preuve :
+  prouvé (observé), rapporté par un autre agent, simulé ou local, vérifié physiquement, hypothèse.
 - Lire une fois par session le guide agent de l'espace Notion (page « KermicLab - agent Notion ») avant d'y écrire.
 
 ## Méthode
@@ -35,8 +37,9 @@ Le dépôt fait foi pour l'état technique. Notion en est le reflet et l'espace 
 3. Comparer avec les pages Notion concernées (Vue d'ensemble, Roadmap, Fichiers & architecture, Référentiel &
    Catalogue, Hub Specs, ADR et recette…). Lister les écarts avant d'écrire.
 4. Mettre à jour les pages, avec un lien GitHub (PR, commit SHA, fichier au commit) à côté de chaque fait.
-5. Pour un lot significatif : une entrée datée dans le « Journal des mises à jour » et la date de dernière
-   synchronisation du hub.
+5. Pour un lot significatif fusionné : une entrée datée dans le « Journal des mises à jour » et la date de dernière
+   synchronisation du hub. Le Journal ne reçoit que des commits de `main` ; une PR ouverte ou en brouillon se déclare
+   dans « Contributions à vérifier » (étape 7).
 6. Écart entre la doc du dépôt et le code (par exemple un `fiche.md` en retard sur `contenu.json`) : créer ou compléter
    une fiche dans la base « Suivi des anomalies », après avoir cherché un doublon.
 7. Contribution de Claude au rétroplanning : suivre la page « Contributions au rétroplanning ». Une fiche par événement

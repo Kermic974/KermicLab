@@ -8,7 +8,8 @@ description: Prépare un brief vérifiable pour un autre agent (Gemini, Codex, C
 ## Garde-fous
 
 - Étiqueter chaque état par sa source : « rapporté » (dit par l'agent, non vérifié) ou « vérifié » (avec la
-  vérification qui le prouve). Ne jamais présenter un travail inachevé comme terminé.
+  vérification qui le prouve). Ne jamais présenter un travail inachevé comme terminé. Échelle commune avec le guide
+  agent Notion : prouvé, rapporté, simulé ou local, vérifié physiquement, hypothèse.
 - Un fichier, une archive ou un accès promis n'existe qu'une fois vérifié : présence dans le dépôt ou dans Notion, et
   empreinte (`sha256sum`) quand l'intégrité compte.
 - Contre-vérification indépendante : rendre son propre verdict avant de lire celui des autres quand l'indépendance est
