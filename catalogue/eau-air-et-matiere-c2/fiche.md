@@ -28,3 +28,7 @@ competences: reconnaitre-les-trois-etats-de-l-eau, prevoir-la-fonte-d-un-glacon-
 # L'eau, l'air et les matières
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 2 (CE1 / CE2).
+
+- **Explication** : des trois états de l'eau à l'air invisible, avec flotter et couler.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : les expériences de la classe, en 2 étapes.

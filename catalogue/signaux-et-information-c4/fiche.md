@@ -28,3 +28,7 @@ competences: relier-la-frequence-d-un-son-a-sa-hauteur, situer-la-vitesse-de-la-
 # Signaux, ondes et transmission de l'information
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 4 (4e / 3e).
+
+- **Explication** : de la lumière et du son à la transmission d'une information, avec fréquence, amplitude et signaux analogiques et numériques.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la visioconférence, en 2 étapes.

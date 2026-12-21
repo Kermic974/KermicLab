@@ -31,3 +31,7 @@ competences: calculer-la-masse-d-une-solution-au-cycle-3-cm, distinguer-dissoudr
 # Mélanges, dissolution et séparation
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM1 / CM2).
+
+- **Explication** : du sucre dissous dans l'eau aux techniques de séparation, avec la conservation de la masse.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le laboratoire de cuisine, en 2 étapes.

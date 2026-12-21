@@ -28,3 +28,7 @@ competences: appliquer-la-loi-d-ohm, calculer-une-resistance-equivalente-en-seri
 # Circuits électriques : loi d'Ohm, puissance et énergie
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (seconde / premiere).
+
+- **Explication** : de la loi d'Ohm et des lois des circuits à la puissance, avec l'énergie électrique en kWh.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la facture, en 2 étapes.

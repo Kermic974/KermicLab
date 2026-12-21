@@ -29,3 +29,7 @@ competences: calculer-une-vitesse-moyenne-simple, calculer-une-distance-parcouru
 # Mouvement et vitesse
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM2).
+
+- **Explication** : du mouvement par rapport à un référentiel à la vitesse moyenne, avec la trajectoire.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la course d'orientation, en 2 étapes.

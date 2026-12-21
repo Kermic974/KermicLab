@@ -28,3 +28,7 @@ competences: calculer-une-vitesse-moyenne-et-la-convertir, decrire-un-mouvement-
 # Mouvement et interactions : vecteur vitesse, inertie et forces
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (seconde).
+
+- **Explication** : de la description d'un mouvement dans un référentiel aux forces, avec le principe d'inertie.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le train en gare, en 2 étapes.

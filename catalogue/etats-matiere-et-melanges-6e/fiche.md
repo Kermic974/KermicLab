@@ -28,3 +28,7 @@ competences: calculer-la-masse-d-une-solution-a-partir-du-solute-et-du-solvant, 
 # États de la matière, mélanges et masse en 6e
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (6e).
+
+- **Explication** : des trois états de la matière aux mélanges homogènes et hétérogènes, avec la conservation de la masse.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : l'eau de la rivière, en 2 étapes.

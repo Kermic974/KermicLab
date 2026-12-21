@@ -28,3 +28,7 @@ competences: decrire-la-propagation-de-la-lumiere-dans-un-milieu-transparent, ca
 # Signaux lumineux et sonores en 6e
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (6e).
+
+- **Explication** : de la propagation rectiligne de la lumière au son, avec la distance d'un orage et les phases de la Lune.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : dans la montagne, en 2 étapes.

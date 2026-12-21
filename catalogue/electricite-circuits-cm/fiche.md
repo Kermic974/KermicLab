@@ -31,3 +31,7 @@ competences: realiser-un-circuit-qui-allume-une-ampoule, distinguer-conducteurs-
 # Électricité : circuits, conducteurs et sécurité
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM1 / CM2).
+
+- **Explication** : du circuit fermé qui allume une ampoule aux conducteurs, isolants et règles de sécurité.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la lampe de poche, en 2 étapes.

@@ -28,3 +28,7 @@ competences: definir-l-albedo, interpreter-l-equilibre-entre-energie-recue-et-en
 # Le Soleil, la Terre et le climat : bilan radiatif
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (premiere).
+
+- **Explication** : de l'énergie du Soleil et de l'albédo à l'effet de serre, avec l'équilibre entre énergie reçue et énergie émise.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le toit blanc, en 2 étapes.

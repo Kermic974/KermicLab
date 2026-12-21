@@ -28,3 +28,7 @@ competences: ecrire-la-configuration-electronique-d-un-atome, appliquer-la-regle
 # Structure électronique, ions et liaisons covalentes
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (seconde / premiere).
+
+- **Explication** : des couches électroniques et de la règle de l'octet aux liaisons covalentes, avec le schéma de Lewis et la géométrie des molécules.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le sel de cuisine, en 2 étapes.
