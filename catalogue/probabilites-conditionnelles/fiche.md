@@ -39,5 +39,5 @@ questions:
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de l'information qui change les chances aux arbres pondérés, à l'indépendance et aux tests médicaux.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : la cantine du lycée, en 3 étapes.

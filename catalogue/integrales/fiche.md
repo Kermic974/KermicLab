@@ -41,4 +41,4 @@ Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de l'aire sous la courbe aux primitives, au calcul d'intégrales et à la valeur moyenne.
 - **S'entraîner** : 5 exercices corrigés.
-- **Défi** : le TGV qui accélère, en 3 étapes.
+- **Défi** : la voiture de course qui accélère, en 3 étapes.

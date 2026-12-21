@@ -37,5 +37,5 @@ competences: relier-couleur-et-absorbance, determiner-une-concentration-avec-la-
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la couleur des solutions à la loi de Beer-Lambert, au dosage par étalonnage et au titrage.
-- **S'entraîner** : 4 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : le sirop de menthe, en 3 étapes.

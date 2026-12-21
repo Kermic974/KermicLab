@@ -34,5 +34,5 @@ competences: etudier-la-fonction-carre, etudier-la-fonction-inverse, utiliser-ra
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : carré, inverse, racine carrée et cube, leurs variations et leurs comparaisons.
-- **S'entraîner** : 6 exercices corrigés.
+- **S'entraîner** : 7 exercices corrigés.
 - **Défi** : le jardin carré et le partage, en 3 étapes.

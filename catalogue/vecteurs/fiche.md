@@ -35,5 +35,5 @@ competences: representer-un-vecteur, utiliser-la-relation-de-chasles, calculer-l
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : du déplacement à la colinéarité, avec les coordonnées et la relation de Chasles.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : le drone de livraison, en 3 étapes.

@@ -35,5 +35,5 @@ competences: calculer-une-quantite-de-matiere-a-partir-de-la-masse, calculer-une
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : du paquet de 6,02 × 10²³ entités à la masse molaire, à la concentration et à la dilution.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : le sucre dans le thé, en 3 étapes.

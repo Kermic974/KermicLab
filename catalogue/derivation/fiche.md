@@ -35,5 +35,5 @@ competences: calculer-un-nombre-derive, utiliser-les-formules-de-derivation, etu
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la vitesse instantanée aux formules et aux tableaux de variations.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : la boîte la plus grande, en 3 étapes.

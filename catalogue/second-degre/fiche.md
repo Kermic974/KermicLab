@@ -35,5 +35,5 @@ competences: ecrire-la-forme-canonique, calculer-le-discriminant, resoudre-une-e
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la trajectoire d'un ballon au discriminant, à la factorisation et au signe.
-- **S'entraîner** : parabole réglable (a, b, c) et 6 exercices corrigés.
+- **S'entraîner** : parabole réglable (a, b, c) et 7 exercices corrigés.
 - **Défi** : le tir au but, en 4 étapes.

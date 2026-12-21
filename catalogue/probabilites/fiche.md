@@ -44,5 +44,5 @@ questions:
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : du lancer de dé aux arbres et à la loi des grands nombres.
-- **S'entraîner** : simulateur de lancers de dé et 6 exercices corrigés.
-- **Défi** : la roue de la kermesse, en 4 étapes.
+- **S'entraîner** : simulateur de lancers de dé et 10 exercices corrigés.
+- **Défi** : la roue de la kermesse, en 5 étapes.

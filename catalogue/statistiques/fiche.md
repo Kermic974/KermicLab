@@ -41,5 +41,5 @@ competences: calculer-une-moyenne-et-une-etendue, determiner-une-mediane, calcul
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la moyenne « partagée » aux quartiles et à l'écart type.
-- **S'entraîner** : 6 exercices corrigés.
-- **Défi** : le carnet de notes, en 3 étapes.
+- **S'entraîner** : 10 exercices corrigés.
+- **Défi** : le carnet de notes, en 5 étapes.

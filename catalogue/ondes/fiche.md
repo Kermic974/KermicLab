@@ -37,5 +37,5 @@ competences: calculer-la-celerite-d-une-onde, relier-periode-longueur-d-onde-et-
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la ola du stade à la célérité, à la période et à la longueur d'onde.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : la houle, en 3 étapes.

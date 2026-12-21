@@ -39,5 +39,5 @@ competences: identifier-l-oxydant-et-le-reducteur, equilibrer-une-demi-equation-
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la rouille aux couples oxydant/réducteur, aux demi-équations et aux piles.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : la pile Daniell, en 3 étapes.
