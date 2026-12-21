@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Lab Fournaise** (PR #556, 19 décembre) : nouveau labo « Qui vit autour du volcan ? » construit depuis les occurrences GBIF du Piton de la Fournaise (altitude par espèce, duel d'identification, navigation clavier), corrigé après contre-vérification. La déclaration complète au catalogue des labs suit. / Lab Fournaise: volcano wildlife lab built from GBIF occurrences.
+
+- **Vitrine KermicLab** (PR #550 à #555, 18 décembre) : page vitrine publiée avec tarifs (Gratuit, Solo sans IA 0,99 €, Solo avec IA 4,99 €, Parent 7,99 €, Enseignant 24,99 €, Parent + Enseignant 29,99 € ; annuel = 10 mensualités), visuels Pollenrive, appel à l'action vers le parcours de démarrage, déploiement et tests de fumée.
+
+- **À petits pas : tri assisté et pilotage** (PR #532 et #551, 19 décembre) : tri assisté des tâches et pilotage du labo de suivi.
+
+- **Correctif des calculs du business plan** (PR #549, 19 décembre).
+
+- **Identités de démonstration réunionnaises** (PR #522, 19 décembre) : profils de démonstration ancrés à La Réunion.
+
+- **Synchronisation automatique du kanban** (PR #484, 19 décembre) : le tableau de suivi se synchronise tout seul avec l'activité du dépôt.
+
 - **Refonte S00 portée en production, livrée fermée** : relecture des activités par les parents et les professeurs (migration 0019, réglage `RELECTURES_ACTIVITES_ACTIVES`), puis réglages de l'enfant par son parent : préférences pour ce profil et confort de lecture appliqué à son compte, texte agrandi, contraste renforcé, animations réduites (migration 0020, réglages `REGLAGES_ENFANT_ACTIFS` et `FAMILLE_RYTHMES_MINUTES`). L'export du droit d'accès porte aussi les relectures, les réglages, et les activités données à l'enfant ou à l'élève, à toute sa famille ou à sa classe. / S00 redesign ported to production behind settings: activity review, child settings and reading comfort.
 
 - Recherche Web pour Lia et les professeurs sous contrôle parental, avec listes de domaines administrées, quota et liens complémentaires au catalogue (ADR 0051). L’activation reste conditionnée à la revue du fournisseur et de la liaison de service.
