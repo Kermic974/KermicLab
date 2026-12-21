@@ -519,3 +519,9 @@ Si l'étape « Schéma D1 » échoue avec `Authentication error [code: 10000]`, 
 | --- | --- | --- | --- | --- |
 | Faire relire l’ADR 0051 et décider de l’usage du fournisseur et des domaines initiaux | [PR #482](https://github.com/Kermic974/KermicLab/pull/482) et [ADR 0051](decisions/0051-recherche-web-index.md) | La recherche est destinée aussi à des mineurs et implique un nouveau destinataire de requêtes pédagogiques | Revue et accord du propriétaire sur les hôtes pilotes, la conservation et le plafond du plan Brave, consignés sur la PR | à faire |
 | Provisionner le secret et la liaison de service dans une préproduction | [Recette V1](chantiers/agents-web-v1-recette.md#recette-réelle-après-décision-du-propriétaire) | La préproduction privée existe sans liaison Web ; la clé de recette doit rester dans Cloudflare | Test de fumée avec comptes parent et enfant, vérification des liens et révocation en préproduction | à faire |
+
+## Application Life TV — KermicLab Web dans un cadre
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Décider si KermicLab Web peut s'afficher dans l'application Life TV (R12 : ouvrir KermicLab Web sans quitter l'application), puis faire relever sur la TV cible l'origine réelle du paquet `.wgt` | [Chantier sécurité](chantiers/securite.md#affichage-en-cadre-iframe) | `frame-ancestors 'none'` protège KermicLab Web, back-office compris, contre l'affichage par un tiers (public mineur). L'ouvrir est un choix de sécurité, et l'origine à autoriser n'est pas connue | Décision consignée dans un ADR ; origine relevée sur la TV | à faire |
