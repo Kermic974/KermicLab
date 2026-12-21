@@ -34,10 +34,13 @@ Prochaines étapes :
 par KermicLab Web, lui-même placé dans une application externe, est refusée si la notion n'autorise pas aussi cette
 application. `ORIGINES_AUTORISEES` sert à la fois au CORS de l'API et à ces cadres.
 
-Prochaine étape : afficher KermicLab Web dans l'application Life TV demande une décision du propriétaire
-([actions manuelles](../actions-manuelles.md)). Il faut d'abord mesurer sur la TV cible l'origine réelle du paquet
-`.wgt` : si c'est une origine `file:`, l'autoriser ouvrirait le cadre à tout fichier local. Ensuite : une liste
-d'origines d'intégration distincte de `ORIGINES_AUTORISEES` (CORS), appliquée à `/` sans `/admin/`, aux notions et aux
-labs du Worker, avec un ADR et des tests. Les pages de connexion Google refusent l'affichage en cadre : passer par le
-jumelage par téléphone. Le cercle et les labs autonomes, déjà affichables, permettent de mesurer la mémoire et la
-navigation à la télécommande sans rien modifier ici.
+Décision du propriétaire (21 décembre 2026, [actions manuelles](../actions-manuelles.md)) : KermicLab Web, back-office
+`/admin/` compris, reste fermé aux cadres de l'application Life TV. `frame-ancestors 'none'`, les CSP et le CORS actuels
+sont conservés, et aucune origine `file:` n'est autorisée. L'application TV passe par le jumelage par téléphone pour la
+connexion Google (les pages de connexion Google refusent l'affichage en cadre) et n'affiche en cadre que ses propres
+contenus locaux.
+
+Si une intégration de KermicLab Web est souhaitée plus tard : relever sur la TV cible l'origine réelle du paquet `.wgt`
+(une origine `file:` ouvrirait le cadre à tout fichier local), puis rédiger un ADR proposant une liste d'origines
+d'intégration distincte de `ORIGINES_AUTORISEES` (CORS), appliquée à `/` sans `/admin/`, aux notions et aux labs du
+Worker, avec des tests, et le soumettre à l'arbitrage du propriétaire.
