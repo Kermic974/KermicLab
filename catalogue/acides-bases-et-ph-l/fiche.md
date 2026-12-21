@@ -28,3 +28,7 @@ competences: calculer-le-ph-d-une-solution-a-partir-de-h-o, classer-une-solution
 # Acides, bases et pH
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (premiere / terminale).
+
+- **Explication** : des couples acide-base et du pH aux acides forts et faibles, avec le dosage à l'équivalence.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le jus de citron, en 2 étapes.

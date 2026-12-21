@@ -29,3 +29,7 @@ competences: distinguer-reactifs-et-produits, appliquer-la-conservation-de-la-ma
 # Transformations chimiques et réactions
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 4 (4e / 3e).
+
+- **Explication** : des réactifs et produits à la conservation de la masse, avec l'équation de réaction équilibrée.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la bougie, en 2 étapes.

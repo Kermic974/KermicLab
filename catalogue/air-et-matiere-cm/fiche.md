@@ -29,3 +29,7 @@ competences: montrer-que-l-air-occupe-de-la-place-et-a-une-masse, expliquer-l-ef
 # L'air, un gaz qui occupe de la place
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM1 / CM2).
+
+- **Explication** : de l'air invisible à sa masse et sa pression, avec la compression dans une pompe à vélo.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : l'expérience du ballon, en 2 étapes.

@@ -28,3 +28,7 @@ competences: convertir-des-unites-de-volume, choisir-un-instrument-de-mesure-d-u
 # Masse, volume et mélanges en 6e
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (6e).
+
+- **Explication** : de la mesure de la masse et du volume à la masse volumique, avec flotter ou couler.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : flotte ou coule, en 2 étapes.

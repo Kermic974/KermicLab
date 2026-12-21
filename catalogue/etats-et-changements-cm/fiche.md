@@ -31,3 +31,7 @@ competences: nommer-les-changements-d-etat-de-l-eau, situer-les-temperatures-de-
 # Les états de la matière et leurs changements
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM1 / CM2).
+
+- **Explication** : de la glace, de l'eau et de la vapeur aux changements d'état, avec la conservation de la masse.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la casserole d'eau, en 2 étapes.

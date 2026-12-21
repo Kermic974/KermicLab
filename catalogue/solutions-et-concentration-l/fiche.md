@@ -28,3 +28,7 @@ competences: calculer-une-concentration-molaire-d-une-solution-preparee, calcule
 # Solutions, concentration et dilution
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (seconde).
+
+- **Explication** : des concentrations massique et molaire à la dilution, avec la conservation du soluté.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le sirop, en 2 étapes.

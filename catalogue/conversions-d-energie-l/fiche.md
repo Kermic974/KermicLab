@@ -28,3 +28,7 @@ competences: calculer-une-energie-cinetique-et-une-energie-potentielle-de-pesant
 # Conversions d'énergie, rendement et bilan
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (premiere).
+
+- **Explication** : des formes et conversions d'énergie au rendement, avec les chaînes énergétiques et leurs pertes.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le vélo électrique, en 2 étapes.

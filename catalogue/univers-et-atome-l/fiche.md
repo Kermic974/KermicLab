@@ -28,3 +28,7 @@ competences: lire-un-spectre-de-raies-d-emission-ou-d-absorption, identifier-un-
 # Enseignement scientifique : l'Univers, les atomes et les spectres
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion de lycée (premiere).
+
+- **Explication** : des spectres de raies qui identifient les éléments à l'origine des éléments dans les étoiles, avec le Big Bang.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le télescope du club d'astronomie, en 2 étapes.

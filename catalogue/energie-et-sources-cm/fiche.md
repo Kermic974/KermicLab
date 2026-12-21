@@ -31,3 +31,7 @@ competences: nommer-les-sources-d-energie-renouvelables-et-non-renouvelables, de
 # L'énergie et ses sources
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM1 / CM2).
+
+- **Explication** : des sources d'énergie aux énergies renouvelables ou non, avec les gestes d'économie d'énergie.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le projet énergie de l'école, en 2 étapes.

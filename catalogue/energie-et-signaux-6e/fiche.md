@@ -28,3 +28,7 @@ competences: identifier-la-conversion-d-energie-d-un-objet, distinguer-energie-r
 # Énergie, signaux lumineux et sonores en 6e
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (6e).
+
+- **Explication** : des conversions d'énergie aux chaînes d'énergie, avec les signaux lumineux et sonores.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le code secret, en 2 étapes.

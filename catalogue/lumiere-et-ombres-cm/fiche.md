@@ -31,3 +31,7 @@ competences: expliquer-la-propagation-rectiligne-de-la-lumiere, expliquer-la-for
 # Lumière, ombres et son
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (CM1 / CM2).
+
+- **Explication** : des ombres formées par la lumière au son, avec sa propagation et la distance d'un orage.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : le théâtre d'ombres, en 2 étapes.

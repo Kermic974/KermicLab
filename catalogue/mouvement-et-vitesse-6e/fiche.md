@@ -28,3 +28,7 @@ competences: calculer-une-vitesse-moyenne-en-6e, convertir-une-vitesse-entre-m-s
 # Mouvement, vitesse et référentiel en 6e
 
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`). Notion du cycle 3 (6e).
+
+- **Explication** : du mouvement décrit dans un référentiel à la vitesse moyenne, avec les conversions entre m/s et km/h.
+- **S'entraîner** : 3 exercices corrigés.
+- **Défi** : la course de relais, en 2 étapes.
