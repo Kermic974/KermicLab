@@ -41,5 +41,5 @@ questions:
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de l'équation réduite aux systèmes, en passant par le parallélisme.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : les places de cinéma, en 4 étapes.

@@ -41,5 +41,5 @@ questions:
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : des listes de nombres aux suites arithmétiques et géométriques, à leurs sommes et à leur limite.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : l'épargne de Zoé, en 4 étapes.

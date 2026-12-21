@@ -32,5 +32,5 @@ competences: calculer-le-travail-d-une-force, appliquer-le-theoreme-de-l-energie
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : des montagnes russes au travail d'une force, au théorème de l'énergie cinétique et à la conservation.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : le grand huit, en 3 étapes.

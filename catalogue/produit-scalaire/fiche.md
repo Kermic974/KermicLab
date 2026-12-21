@@ -34,5 +34,5 @@ competences: calculer-un-produit-scalaire, calculer-un-produit-scalaire-avec-les
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : du travail d'une force aux coordonnées, à l'orthogonalité et à Al-Kashi.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : la péniche tirée, en 3 étapes.

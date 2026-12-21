@@ -40,5 +40,5 @@ questions:
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la croissance proportionnelle à la définition f' = f, aux propriétés algébriques et aux limites.
-- **S'entraîner** : 6 exercices corrigés.
+- **S'entraîner** : 7 exercices corrigés.
 - **Défi** : la culture de bactéries, en 4 étapes.

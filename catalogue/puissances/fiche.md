@@ -36,5 +36,5 @@ competences: calculer-une-puissance, utiliser-les-puissances-de-10, ecrire-en-no
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la multiplication répétée à la notation scientifique et aux règles de calcul.
-- **S'entraîner** : 6 exercices corrigés.
-- **Défi** : les bactéries qui doublent, en 4 étapes.
+- **S'entraîner** : 10 exercices corrigés.
+- **Défi** : les bactéries qui doublent, en 5 étapes.

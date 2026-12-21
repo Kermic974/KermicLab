@@ -42,5 +42,5 @@ questions:
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : du principe multiplicatif aux permutations, arrangements et combinaisons.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : le tournoi, en 3 étapes.

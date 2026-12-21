@@ -36,5 +36,5 @@ competences: calculer-une-image-et-un-antecedent, distinguer-fonction-lineaire-e
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la machine à nombres au sens de variation, en passant par la lecture de a et b.
-- **S'entraîner** : droite y = ax + b réglable et 5 exercices corrigés.
+- **S'entraîner** : droite y = ax + b réglable et 6 exercices corrigés.
 - **Défi** : louer un vélo, en 4 étapes.

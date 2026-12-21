@@ -40,5 +40,5 @@ competences: identifier-un-rayon-reflechi-ou-refracte, appliquer-la-loi-de-la-re
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de la paille « cassée » à la loi de Snell-Descartes, à la dispersion et aux lentilles.
-- **S'entraîner** : 6 exercices corrigés.
+- **S'entraîner** : 7 exercices corrigés.
 - **Défi** : l'objectif photo, en 3 étapes.

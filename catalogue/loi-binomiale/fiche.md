@@ -33,5 +33,5 @@ competences: reconnaitre-un-schema-de-bernoulli, calculer-une-probabilite-binomi
 Page générée depuis `contenu.json` avec le gabarit commun (`gabarit/`).
 
 - **Explication** : de l'épreuve de Bernoulli à la formule de la loi binomiale, à l'espérance et à la variance.
-- **S'entraîner** : 5 exercices corrigés.
+- **S'entraîner** : 6 exercices corrigés.
 - **Défi** : répondre au hasard à un QCM, en 3 étapes.
