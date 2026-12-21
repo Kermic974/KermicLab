@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Skills de développement pour Claude Code** (`.claude/skills/`, 21 décembre) : sept méthodes adaptées de la base
+  Notion Skills (synchronisation de la doc Notion, campagne de PR sous garde-fou CI, pilotage d'agents externes, file
+  d'arbitrages, recette navigateur, idée vers spécification, ingénierie pédagogique jouable), avec la revue des skills
+  Notion et leur provenance. / Claude Code project skills adapted from the Notion Skills base.
+
 - **Lab Fournaise** (PR #556, 19 décembre) : nouveau labo « Qui vit autour du volcan ? » construit depuis les occurrences GBIF du Piton de la Fournaise (altitude par espèce, duel d'identification, navigation clavier), corrigé après contre-vérification. La déclaration complète au catalogue des labs suit. / Lab Fournaise: volcano wildlife lab built from GBIF occurrences.
 
 - **Vitrine KermicLab** (PR #550 à #555, 18 décembre) : page vitrine publiée avec tarifs (Gratuit, Solo sans IA 0,99 €, Solo avec IA 4,99 €, Parent 7,99 €, Enseignant 24,99 €, Parent + Enseignant 29,99 € ; annuel = 10 mensualités), visuels Pollenrive, appel à l'action vers le parcours de démarrage, déploiement et tests de fumée.
