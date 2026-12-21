@@ -782,6 +782,15 @@ function syntheseTempsMetier(rows,start,end){
   '</section><div class="ag-bottom"><section class="card ag-tools-card" aria-labelledby="ag-plan-title"><p class="ag-overline">PRÉPARER LA SUITE</p><h2 id="ag-plan-title">'+(edit===null?"Planifier une séance":markDone?"Renseigner le temps réalisé":"Modifier la séance")+'</h2>'+form()+'</section>' +effort(effortSessions,sourceDemo,sourceParent)+'</div>';
   if(jumpToProposal){jumpToProposal=false;focus("schedule-title");}
  }
+ function renderPeriod(){
+  render();
+  // La période appartient à cette entrée d’historique, pas aux préférences du compte.
+  // Les liens directs existants relisent déjà « vue » et « date ».
+  const current=new URL(location.href);
+  if(current.searchParams.get("vue")===view&&current.searchParams.get("date")===anchor)return;
+  current.searchParams.set("vue",view);current.searchParams.set("date",anchor);
+  try{history.replaceState(history.state,"",current.href);}catch{/* navigation toujours disponible */}
+ }
  function shift(n){
   let next;
   if(view==="jour")next=calendar.move(anchor,n);
@@ -796,7 +805,7 @@ function syntheseTempsMetier(rows,start,end){
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.action==="ag-demo-work-date"&&calendar.day(b.dataset.val)){
    anchor=b.dataset.val;view="jour";filter="all";demoEnabled=true;demoView="famille";enabled.add("famille");
-   initialList=false;resetBoard();detailPage=0;openedEvent="";render();focus("ag-period-label");return;
+   initialList=false;resetBoard();detailPage=0;openedEvent="";renderPeriod();focus("ag-period-label");return;
   }
   if(model().layers?.eloiDemo?.simulation&&(b.dataset.action==="ag-demo-toggle"||b.dataset.action==="ag-demo-recent"||Object.hasOwn(demoKinds,b.dataset.agDemoView))){
    const id=b.dataset.agDemoView;
@@ -807,7 +816,8 @@ function syntheseTempsMetier(rows,start,end){
    }else if(b.dataset.action==="ag-demo-toggle"){demoEnabled=!demoEnabled;}
    else if(Object.hasOwn(demoKinds,id)){demoView=id;}
    try{sessionStorage.setItem(demoPref(),JSON.stringify({visible:demoEnabled,vue:demoView}));}catch{}
-   initialList=false;resetBoard();detailPage=0;openedEvent="";render();
+   initialList=false;resetBoard();detailPage=0;openedEvent="";
+   if(b.dataset.action==="ag-demo-recent")renderPeriod();else render();
    if(b.dataset.action==="ag-demo-recent")focus("ag-period-label");
    else if(b.dataset.action==="ag-demo-toggle")out.querySelector('[data-action="ag-demo-toggle"]')?.focus();
    else if(id)out.querySelector('[data-ag-demo-view="'+id+'"]')?.focus();
@@ -856,7 +866,7 @@ function syntheseTempsMetier(rows,start,end){
   if(b.dataset.agEvent&&calendar.day(b.dataset.agDate)){
    const key=b.dataset.agEvent;
    if(!shownItems.some(e=>keyOf(e)===key&&e.day===b.dataset.agDate))return;
-   anchor=b.dataset.agDate;openedEvent=key;remove=null;render();
+   anchor=b.dataset.agDate;openedEvent=key;remove=null;renderPeriod();
    [...out.querySelectorAll("[data-ag-entry]")].find(el=>el.dataset.agEntry===key)?.querySelector("h4")?.focus();
    return;
   }
@@ -864,15 +874,15 @@ function syntheseTempsMetier(rows,start,end){
    enabled.add("ecole");
    try{sessionStorage.setItem(layerStorage(),JSON.stringify([...enabled]));}catch{}
    if(calendar.day(b.dataset.val))anchor=b.dataset.val;
-   filter="cours";view="semaine";initialList=false;resetBoard();detailPage=0;openedEvent="";render();
+   filter="cours";view="semaine";initialList=false;resetBoard();detailPage=0;openedEvent="";renderPeriod();
    focus("ag-period-label");announcePeriod();return;
   }
   if(Object.hasOwn(filters,b.dataset.agFilter)){filter=b.dataset.agFilter;if(filter==="cours"&&!enabled.has("ecole")){enabled.add("ecole");try{sessionStorage.setItem(layerStorage(),JSON.stringify([...enabled]));}catch{}}detailPage=latePage=unknownPage=0;remove=null;resetBoard();render();out.querySelector('[data-ag-filter="'+filter+'"]')?.focus();return;}
-  if(Object.hasOwn(views,b.dataset.agView)){view=b.dataset.agView;detailPage=0;remove=null;resetBoard();render();announcePeriod();out.querySelector('[data-ag-view="'+view+'"]')?.focus();return;}
-  if(calendar.day(b.dataset.agDay)){anchor=b.dataset.agDay;detailPage=0;remove=null;render();announcePeriod();if(b.hasAttribute("data-ag-reveal"))focus("ag-day-detail");else out.querySelector('[data-ag-day="'+anchor+'"]')?.focus();return;}
+  if(Object.hasOwn(views,b.dataset.agView)){view=b.dataset.agView;detailPage=0;remove=null;resetBoard();renderPeriod();announcePeriod();out.querySelector('[data-ag-view="'+view+'"]')?.focus();return;}
+  if(calendar.day(b.dataset.agDay)){anchor=b.dataset.agDay;detailPage=0;remove=null;renderPeriod();announcePeriod();if(b.hasAttribute("data-ag-reveal"))focus("ag-day-detail");else out.querySelector('[data-ag-day="'+anchor+'"]')?.focus();return;}
   const a=b.dataset.action;if(!a?.startsWith("ag-"))return;
   if(a==="ag-prev"||a==="ag-next"){
-   shift(a==="ag-prev"?-1:1);render();announcePeriod();
+   shift(a==="ag-prev"?-1:1);renderPeriod();announcePeriod();
    const same=out.querySelector('[data-action="'+a+'"]');if(same&&!same.disabled)same.focus();else focus("ag-period-label");
    return;
   }
@@ -883,13 +893,13 @@ function syntheseTempsMetier(rows,start,end){
    remove=null;render();focus("ag-page-"+key);return;
   }
   if(a==="ag-clear-filter"){filter="all";detailPage=0;resetBoard();render();focus("ag-period-label");return;}
-  if(a==="ag-today"){anchor=todayDate();detailPage=0;resetBoard();edit=null;markDone=false;restored=null;render();focus("ag-period-label");announcePeriod();return;}
-  if(a==="ag-open-late"){filter="travail";view="kanban";boardFocus="late";detailPage=latePage=0;resetBoard();render();focus("ag-lane-late");return;}
-  if(a==="ag-plan-day"&&calendar.day(b.dataset.val)){anchor=b.dataset.val;edit=null;markDone=false;restored=null;render();focus("schedule-time");return;}
+  if(a==="ag-today"){anchor=todayDate();detailPage=0;resetBoard();edit=null;markDone=false;restored=null;renderPeriod();focus("ag-period-label");announcePeriod();return;}
+  if(a==="ag-open-late"){filter="travail";view="kanban";boardFocus="late";detailPage=latePage=0;resetBoard();renderPeriod();focus("ag-lane-late");return;}
+  if(a==="ag-plan-day"&&calendar.day(b.dataset.val)){anchor=b.dataset.val;edit=null;markDone=false;restored=null;renderPeriod();focus("schedule-time");return;}
   if((a==="ag-open-day"||a==="ag-jump")&&calendar.day(b.dataset.val)){
    anchor=b.dataset.val;detailPage=0;remove=null;
    if(a==="ag-open-day"){view="jour";filter="all";}
-   render();focus("ag-period-label");announcePeriod();return;
+   renderPeriod();focus("ag-period-label");announcePeriod();return;
   }
   if((a==="ag-edit"||a==="ag-finish")&&model().appointments[Number(b.dataset.val)]){
    edit=Number(b.dataset.val);markDone=a==="ag-finish";restored=null;remove=null;
@@ -912,7 +922,7 @@ function syntheseTempsMetier(rows,start,end){
 
  }
  function change(e){
-  if(e.target.id==="ag-reference"&&calendar.day(e.target.value)){anchor=e.target.value;detailPage=0;resetBoard();edit=null;markDone=false;restored=null;render();focus("ag-reference");announcePeriod();}
+  if(e.target.id==="ag-reference"&&calendar.day(e.target.value)){anchor=e.target.value;detailPage=0;resetBoard();edit=null;markDone=false;restored=null;renderPeriod();focus("ag-reference");announcePeriod();}
   if(e.target.id==="schedule-status"){const actual=document.getElementById("schedule-actual");actual.disabled=e.target.value!=="done";actual.required=!actual.disabled;document.getElementById("schedule-actual-label").hidden=actual.disabled;}
   if(["schedule-category","schedule-companion"].includes(e.target.id))updateGuide();
   if(["schedule-date","schedule-time","schedule-duration","schedule-status"].includes(e.target.id))refreshPlanCoach();
