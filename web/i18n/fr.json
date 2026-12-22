@@ -2509,5 +2509,10 @@
   "nouvelleLibelleRoles": "Rôles du compte",
   "nouvelleCompteClassique": "Gérer le compte dans Classique",
   "nouvelleNotionsClassique": "Ouvrir les notions dans Classique",
-  "nouvelleAtelierClassique": "Ouvrir l’atelier dans Classique"
+  "nouvelleAtelierClassique": "Ouvrir l’atelier dans Classique",
+  "labFournaiseTitre": "Piton de la Fournaise",
+  "labFournaiseDescription": "Enquête sur la biodiversité et compare les comptages de séismes d’octobre et novembre 2026.",
+  "labFournaiseNiveaux": "Cycle 4",
+  "labDefi_fournaise_ecart_sismique": "Calculer l’écart entre les comptages",
+  "labDefi_fournaise_limite_prevision": "Distinguer observation et prévision"
 }
