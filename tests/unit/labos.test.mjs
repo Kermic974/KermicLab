@@ -23,7 +23,14 @@ test("les routes, catégories et artefacts issus de l'inventaire concordent", as
   const dist = new URL("../../dist/", import.meta.url);
   const { labs } = JSON.parse(await readFile(new URL("labs.json", dist), "utf8"));
   const redirects = await readFile(new URL("_redirects", dist), "utf8");
-  assert.equal(labs.length, 8);
+  assert.equal(labs.length, 9);
+  const fournaise = labs.find(({ id }) => id === "fournaise");
+  assert.equal(fournaise?.url, "labs/fournaise/");
+  assert.deepEqual(fournaise.defis, ["ecart-sismique", "limite-prevision"]);
+  const htmlFournaise = await readFile(new URL("labs/fournaise/index.html", dist), "utf8");
+  assert.match(htmlFournaise, /id="sismicite-conclusion"/);
+  assert.match(htmlFournaise, /connect-src 'none'/);
+  assert.doesNotMatch(htmlFournaise, /<script[^>]+src=/i);
   assert.equal(new Set(labs.map((l) => l.categorie)).size, 4);
   assert.ok(labs.every((l) => l.defis.length >= 2));
   assert.deepEqual((await readdir(new URL("labs/experiences/", dist))).sort(), ["atomes", "marche-ses", "quantique", "titrage"]);
