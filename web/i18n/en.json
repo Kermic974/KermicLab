@@ -2509,5 +2509,10 @@
   "nouvelleLibelleRoles": "Account roles",
   "nouvelleCompteClassique": "Manage account in Classic",
   "nouvelleNotionsClassique": "Open learning topics in Classic",
-  "nouvelleAtelierClassique": "Open the workshop in Classic"
+  "nouvelleAtelierClassique": "Open the workshop in Classic",
+  "labFournaiseTitre": "Piton de la Fournaise",
+  "labFournaiseDescription": "Investigate biodiversity and compare earthquake counts from October and November 2026. Lab in French.",
+  "labFournaiseNiveaux": "Lower secondary",
+  "labDefi_fournaise_ecart_sismique": "Calculate the difference between counts",
+  "labDefi_fournaise_limite_prevision": "Distinguish observations from predictions"
 }
