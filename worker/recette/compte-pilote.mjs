@@ -1397,7 +1397,11 @@ export function integrerComptePilote(colle, mode = "") {
   const route = 'const comptePilote=await servirComptePilote(e,n,r,t,J2,EE,{...' + config + ',lectureSessionCompteQA:lecturesSessionCompteQA.has(e)}); if(comptePilote)return comptePilote;';
   const statique = "let[a,c]=s;return new Response";
   if (colle.split(statique).length !== 2) throw new Error("Point d’insertion HTML non reconnu");
-  return colle.replace(garde, route + garde).replace(statique,
+  // Lia tourne avec un environnement réduit : sans ce drapeau, elle ignore l'offre Solo achetée en Sandbox.
+  const envLia = "let l={DB:r.DB,AI:K8,";
+  if (colle.split(envLia).length !== 2) throw new Error("Environnement de Lia non reconnu");
+  const droitsLia = "...(" + config + '.mode==="recette"&&n.pathname==="/api/lia"&&r.QA_STRIPE_DROITS_V1==="1"?{QA_STRIPE_DROITS_V1:"1"}:{}),';
+  return colle.replace(garde, route + garde).replace(envLia, envLia + droitsLia).replace(statique,
     'let[a,c]=s; const pageComptePilote=servirPageComptePilote(e,n,o,a,c,EE,' + config + '); if(pageComptePilote)return pageComptePilote; return new Response') +
     "\n" + modeComptePilote.toString() + "\n" + servirComptePilote.toString() + "\n" + servirDroitsStripeQa.toString() + "\n" + afficherSessionPilote.toString() + "\n" + libelleSouscriptionSandbox.toString() + "\n" + servirPageComptePilote.toString() +
     "\n" + styleComptePilote.toString() + "\n" + afficherModulesComptePilote.toString() + "\n";

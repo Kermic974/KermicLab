@@ -172,7 +172,9 @@ Préparer un nouveau candidat sans activer de production : appliquer
 comptes jetables et des achats QA ; publier le service d'achat isolé et le
 candidat recette, garder les versions de repli, les routes Access et les
 plafonds. Activer explicitement `QA_STRIPE_DROITS_V1=1` dans ces deux Workers
-seulement. Sans cette variable, l'ancien banc est inchangé. Utiliser uniquement
+seulement. Sans cette variable, l'ancien banc est inchangé. En recette, la colle la
+transmet aussi à `/api/lia` : sans elle, un achat « Solo avec IA » affiche l'offre
+mais Lia répond « abonnement requis ». Utiliser uniquement
 des comptes jetables, les prix mensuels Solo configurés (sans IA 0,99 €, avec
 IA 4,99 € dans le Sandbox existant), et aucune vraie carte. Les six essais et
 le banc historique mensuel→annuel ne sont pas modifiés. Ce lot ne règle ni les
