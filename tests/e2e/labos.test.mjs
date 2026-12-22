@@ -35,7 +35,7 @@ test("catalogue par catégories, ouverture mobile, étoile obtenue par manipulat
     await refuserMesure(page);
     assert.deepEqual(await page.locator(".labos-categorie > h3").allTextContents(),
       ["Sciences", "Mathématiques", "Économie et gestion", "Organisation et apprentissage"]);
-    assert.equal(await page.locator("#labos-categories article").count(), 8);
+    assert.equal(await page.locator("#labos-categories article").count(), 9);
     await capturer(page, "catalogue-mobile");
     const lien = page.locator('#lab-atomes a[href="#labs/atomes"]');
     await lien.click();
@@ -189,4 +189,34 @@ test("l'administrateur importe, vérifie et publie le HTML, puis le lecteur gagn
     assert.equal(await trophee.getByRole("link").getAttribute("href"), "#labs/levier");
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); DB.sqlite.close(); }
+});
+
+test("Fournaise : le labo autonome reconnaît uniquement les deux réponses correctes sur mobile", async () => {
+  const { page, contexte, erreurs } = await session({ viewport: { width: 360, height: 800 } });
+  try {
+    await page.goto(`${serveur.url}/#labs`);
+    const lien = page.locator('#lab-fournaise a[href="#labs/fournaise"]');
+    await lien.waitFor();
+    await refuserMesure(page);
+    await lien.click();
+    await page.waitForURL(`${serveur.url}/#labs/fournaise`);
+    await page.locator("#labo-chargement").waitFor({ state: "hidden" });
+    const cadre = page.frameLocator("#labo-cadre");
+    await cadre.locator("#statut-chargement").waitFor({ state: "hidden" });
+    assert.equal(await cadre.locator("#erreur-chargement").isVisible(), false);
+    assert.deepEqual(await cadre.locator("#temps5 meter").evaluateAll((barres) => barres.map((n) => n.value)), [548, 569, 44, 70]);
+    const champ = cadre.locator("#fournaise-ecart");
+    const verifier = cadre.locator("#fournaise-verifier");
+    await champ.fill("21");
+    await verifier.click();
+    await page.locator("#labo-avancement", { hasText: "0 / 2 étoiles" }).waitFor();
+    await champ.fill("26");
+    await verifier.click();
+    await page.locator("#labo-avancement", { hasText: "1 / 2 étoiles" }).waitFor();
+    await cadre.locator("#fournaise-limite").selectOption("non");
+    await cadre.locator("#fournaise-limite-verifier").click();
+    await page.locator("#labo-avancement", { hasText: "2 / 2 étoiles" }).waitFor();
+    assert.equal(await cadre.locator("html").evaluate((n) => n.scrollWidth <= n.clientWidth), true);
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
 });
