@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Enquête scientifique interactive de cycle 4 sur la biodiversité du massif du Piton de la Fournaise à partir des données ouvertes du GBIF.">
-  <title>Lab Fournaise — Enquête sur la biodiversité (données GBIF)</title>
+  <meta name="description" content="Enquête scientifique de cycle 4 sur la biodiversité (GBIF) et la sismicité historique (OVPF–IPGP) du Piton de la Fournaise.">
+  <title>Lab Fournaise — Biodiversité et sismicité</title>
   <style>
     :root {
       --bg: #f5f3ef;
@@ -850,6 +850,29 @@
         grid-template-columns: 1fr 1fr;
       }
     }
+
+    /* Temps 5 : enquête sismique OVPF, séparée des données GBIF. */
+    .sismicite-graphique { padding:1rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius); margin:1rem 0; }
+    .sismicite-graphique figcaption { font-weight:700; margin-bottom:.75rem; }
+    .sismicite-groupe { margin:1rem 0; }
+    .sismicite-groupe h4 { margin:0 0 .4rem; }
+    .sismicite-barre { display:grid; grid-template-columns:minmax(0,1fr) 4ch; align-items:center; gap:.25rem .7rem; margin:.4rem 0; }
+    .sismicite-barre span:first-child { grid-column:1/-1; }
+    .sismicite-barre meter { width:100%; height:1.25rem; display:block; appearance:none; }
+    .sismicite-barre meter::-webkit-meter-bar { background:#e0ddd7; border:0; border-radius:6px; }
+    .sismicite-barre meter::-webkit-meter-optimum-value { background:var(--secondary); border-radius:6px; }
+    .sismicite-barre.novembre meter::-webkit-meter-optimum-value { background:var(--accent); }
+    .sismicite-barre meter::-moz-meter-bar { background:var(--secondary); }
+    .sismicite-barre.novembre meter::-moz-meter-bar { background:var(--accent); }
+    .sismicite-barre strong { text-align:right; font-variant-numeric:tabular-nums; }
+    .sismicite-donnees { width:100%; table-layout:fixed; }
+    .sismicite-donnees th,.sismicite-donnees td { padding:.5rem; text-align:left; vertical-align:top; overflow-wrap:anywhere; border-bottom:1px solid var(--border); }
+    .sismicite-donnees th:first-child { width:48%; }
+    .sismicite-details { border:1px solid var(--border); border-radius:8px; padding:.15rem .75rem; margin:.75rem 0; }
+    .sismicite-details summary { cursor:pointer; min-height:44px; padding:.65rem 0; font-weight:700; }
+    .sismicite-details pre { max-width:100%; overflow-x:auto; background:var(--surface-alt); padding:.75rem; font-size:.85rem; }
+    #sismicite-conclusion { display:block; width:100%; margin-top:.5rem; padding:.75rem; border:1px solid var(--border); border-radius:8px; resize:vertical; }
+
   </style>
 </head>
 <body>
@@ -862,7 +885,7 @@
         <a id="lien-entree-directe" class="lien-direct-lab" href="#temps1">Accès Web direct · Sans compte</a>
       </div>
       <h1>Lab Fournaise</h1>
-      <p class="sous-titre">Enquête scientifique sur la biodiversité du massif du Piton de la Fournaise à partir des données ouvertes du GBIF.</p>
+      <p class="sous-titre">Deux enquêtes scientifiques sur le Piton de la Fournaise : biodiversité (GBIF) et sismicité historique (OVPF–IPGP).</p>
       <p id="resume-chiffres" class="resume-chiffres">Préparation des indicateurs du jeu de données…</p>
     </div>
   </header>
@@ -873,6 +896,7 @@
       <li><a href="#temps2">2. Je cartographie</a></li>
       <li><a href="#temps3">3. J'explore les espèces</a></li>
       <li><a href="#temps4">4. Je conclus</a></li>
+      <li><a href="#temps5">5. J’analyse les séismes</a></li>
     </ul>
   </nav>
 
@@ -1149,6 +1173,100 @@
         </div>
       </div>
     </section>
+
+    <!-- TEMPS 5 : données historiques OVPF–IPGP -->
+    <section id="temps5" class="carte-temps" aria-labelledby="titre-temps5">
+      <h2 id="titre-temps5">5. J'analyse les séismes</h2>
+      <p class="intro-temps">Après ton enquête sur les êtres vivants (GBIF), joue le rôle d'un volcanologue. Utilise des mesures sismiques historiques du Piton de la Fournaise, indépendantes des relevés de biodiversité.</p>
+      <p><strong>Période : octobre et novembre 2026.</strong> Activité de cycle 4. Ces données ne décrivent pas l'état actuel du volcan et ne permettent pas de prévoir une éruption.</p>
+      <figure class="sismicite-graphique">
+        <figcaption>Nombre de séismes volcano-tectoniques par mois (échelle commune : 0 à 600)</figcaption>
+        <div class="sismicite-groupe"><h4>Superficiels</h4>
+          <div class="sismicite-barre"><span>Octobre</span><meter min="0" max="600" value="548" aria-label="Séismes superficiels, Octobre 2026 : 548 séismes sur une échelle de 0 à 600"></meter><strong>548</strong></div>
+          <div class="sismicite-barre novembre"><span>Novembre</span><meter min="0" max="600" value="569" aria-label="Séismes superficiels, Novembre 2026 : 569 séismes sur une échelle de 0 à 600"></meter><strong>569</strong></div>
+        </div>
+        <div class="sismicite-groupe"><h4>Profonds</h4>
+          <div class="sismicite-barre"><span>Octobre</span><meter min="0" max="600" value="44" aria-label="Séismes profonds, Octobre 2026 : 44 séismes sur une échelle de 0 à 600"></meter><strong>44</strong></div>
+          <div class="sismicite-barre novembre"><span>Novembre</span><meter min="0" max="600" value="70" aria-label="Séismes profonds, Novembre 2026 : 70 séismes sur une échelle de 0 à 600"></meter><strong>70</strong></div>
+        </div>
+        <p>Les barres indiquent le nombre d'événements, pas leur magnitude.</p>
+      </figure>
+      <table class="sismicite-donnees">
+        <caption>Chiffres publiés pour le massif (page 2 du bulletin)</caption>
+        <thead><tr><th scope="col">Catégorie</th><th scope="col">Oct. 2026</th><th scope="col">Nov. 2026</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Séismes superficiels</th><td>548</td><td>569</td></tr>
+          <tr><th scope="row">Séismes profonds</th><td>44</td><td>70</td></tr>
+          <tr><th scope="row">Éboulements et effondrements</th><td>Non publié</td><td>128</td></tr>
+        </tbody>
+      </table>
+      <p>Les éboulements sont une catégorie distincte : ne les additionne pas aux deux catégories sismiques. L'absence de chiffre pour octobre ne signifie pas zéro. Les événements locaux et régionaux, qui couvrent un périmètre plus large, sont exclus de ce graphique.</p>
+      <p>Repère vertical : en novembre, les séismes superficiels se situent notamment entre 0,2 et 1,5 km au-dessus du niveau marin ; les profonds entre 2 et 7 km en dessous.</p>
+      <h3>À toi de mener l'enquête</h3>
+      <ol>
+        <li><strong>Observation :</strong> quelle catégorie a le plus augmenté relativement à son nombre initial ? Justifie avec un calcul.</li>
+        <li><strong>Hypothèse :</strong> propose une explication plausible. Commence par « Je suppose que… ».</li>
+        <li><strong>Limite :</strong> indique ce que deux totaux mensuels ne permettent pas de connaître.</li>
+      </ol>
+      <label for="sismicite-conclusion">Mon compte rendu (brouillon, sans transmission ni sauvegarde)</label>
+      <textarea id="sismicite-conclusion" rows="5" placeholder="J’observe… Je suppose… Mais ces données ne permettent pas de…"></textarea>
+      <details class="sismicite-details"><summary>Indice 1 de Lia</summary>
+        <p>Calcule, dans chaque catégorie, novembre moins octobre.</p>
+      </details>
+      <details class="sismicite-details"><summary>Indice 2 de Lia</summary>
+        <p>Divise chaque écart par le nombre d’octobre, puis multiplie par 100. Tu compares des proportions, pas deux nombres bruts.</p>
+      </details>
+      <details class="sismicite-details"><summary>Correction et limites (après ton essai)</summary>
+        <p>Superficiels : 569 − 548 = 21, soit 21 ÷ 548 × 100 ≈ 3,8 %. Profonds : 70 − 44 = 26, soit 26 ÷ 44 × 100 ≈ 59,1 %. Les profonds ont la plus forte hausse relative.</p>
+        <p>Les deux catégories réunies passent de 592 à 639 (+47, soit +7,9 %). Octobre compte 31 jours, novembre 30 : tiens compte de cette différence pour comparer des moyennes quotidiennes.</p>
+        <p>Une hypothèse possible est une variation des contraintes dans le système magmatique. Le bulletin décrit une évolution différente selon la profondeur et note une baisse de la sismicité superficielle en fin de mois. Les totaux seuls ne suffisent ni à connaître la variation quotidienne et la magnitude, ni à prévoir une éruption. La surveillance mobilise d'autres mesures.</p>
+      </details>
+      <details class="sismicite-details"><summary>Données CSV et code reproductible (enseignant)</summary>
+        <p>Transcription des nombres publiés, sans série quotidienne inventée. La valeur vide du CSV signifie « non publiée ». Le code est une adaptation de l'essai Claude Science.</p>
+        <h4>fournaise-sismicite.csv</h4><pre><code>categorie,octobre_2026,novembre_2026,page_pdf
+Superficiels,548,569,2
+Profonds,44,70,2
+Éboulements,,128,2
+</code></pre>
+        <h4>fournaise-sismicite.py</h4><pre><code>&quot;&quot;&quot;Reproduit les calculs historiques OVPF-IPGP, bulletin novembre 2026 p. 2.
+Python 3 ; matplotlib uniquement pour la figure. Aucune connexion réseau.
+&quot;&quot;&quot;
+import csv
+from pathlib import Path
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+root = Path(__file__).resolve().parent
+with (root / &quot;fournaise-sismicite.csv&quot;).open(encoding=&quot;utf-8&quot;) as file:
+    rows = list(csv.DictReader(file))
+assert [r[&quot;categorie&quot;] for r in rows] == [&quot;Superficiels&quot;, &quot;Profonds&quot;, &quot;Éboulements&quot;]
+assert all(r[&quot;page_pdf&quot;] == &quot;2&quot; for r in rows)
+assert rows[2][&quot;octobre_2026&quot;] == &quot;&quot;
+assert int(rows[2][&quot;novembre_2026&quot;]) == 128
+octobre = [int(r[&quot;octobre_2026&quot;]) for r in rows[:2]]
+novembre = [int(r[&quot;novembre_2026&quot;]) for r in rows[:2]]
+assert octobre == [548, 44] and novembre == [569, 70]
+for category, o, n in zip([&quot;Superficiels&quot;, &quot;Profonds&quot;], octobre, novembre):
+    print(f&quot;{category}: {o} -&gt; {n} | {n-o:+d} | {100*(n-o)/o:+.1f}%&quot;)
+assert sum(novembre) - sum(octobre) == 47
+print(f&quot;Total des deux catégories: {sum(octobre)} -&gt; {sum(novembre)} (+47)&quot;)
+fig, ax = plt.subplots(figsize=(7,3.8))
+ax.barh([-.18,.82], octobre,.32, label=&quot;Octobre&quot;, color=&quot;#1b6346&quot;)
+ax.barh([.18,1.18], novembre,.32, label=&quot;Novembre&quot;,color=&quot;#b33619&quot;)
+ax.set_yticks([0,1], [&quot;Superficiels&quot;,&quot;Profonds&quot;])
+ax.set_xlim(0,600)
+ax.set_xlabel(&quot;Nombre de séismes dans le mois&quot;)
+ax.set_title(&quot;Piton de la Fournaise — octobre et novembre 2026&quot;)
+ax.invert_yaxis()
+ax.legend()
+fig.tight_layout()
+fig.savefig(root / &quot;fournaise-sismicite.png&quot;,dpi=180)
+</code></pre>
+      </details>
+      <p><strong>Source :</strong> <a href="https://www.ipgp.fr/volcanoweb/reunion/Bulletins-Communiques/2026/Bulletins/OVPF_20261202_bullmensu.pdf#page=2" target="_blank" rel="noopener noreferrer">OVPF–IPGP, bulletin mensuel de novembre 2026, 2 décembre 2026, p. 2</a>. La figure 1 (p. 3) montre l'évolution journalière ; aucun chiffre journalier n'a été reconstitué ici. Graphique original réalisé à partir des chiffres cités.</p>
+    </section>
+
   </main>
 
   <footer class="pied-lab">
