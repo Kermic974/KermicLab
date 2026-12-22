@@ -1,0 +1,3 @@
+# Faux positif historique : fixture Lia isolée (SQLite mémoire, aucun réseau).
+# Empreinte de ce seul constat ; aucune exclusion par fichier ou par règle.
+da736b67bcc0099384c7abce34415248b1ca896e:tests/unit/recette-lia-solo-ia.test.mjs:generic-api-key:36
