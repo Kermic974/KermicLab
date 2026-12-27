@@ -1,7 +1,12 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { servir, navigateur, ouvrir, racine, simulerApiKermiclab } from "./outils.mjs";
+import { servir, navigateur, ouvrir, racine, simulerApiKermiclab, NAVIGATION_RACCOURCIS, surchargerConfig } from "./outils.mjs";
+import { creerD1Complet } from "../helpers/d1-complet.mjs";
+import worker, { _reinitialiser } from "../../worker/src/index.js";
+import { sha256Hex } from "../../web/compte-local.js";
+import { VERSION_CONSENTEMENT } from "../../web/comptes.js";
+import { VERSION_ACCORD_ELEVE } from "../../web/professeur.js";
 import { injecterOriginesParent } from "../../worker/src/origines-pages.js";
 import { classificationJeu } from "../../web/contrat-jeux.js";
 
@@ -177,4 +182,90 @@ test("Pendu : les mots et réponses personnels ne quittent pas le cadre", async 
     assert.doesNotMatch(JSON.stringify(journal), /cabri|chèvre/);
     assert.deepEqual(erreurs, []);
   } finally { await contexte.close(); }
+});
+
+// Les parcours d'invitation sont testés dans famille-locale et professeur. Ici les trois comptes
+// fictifs sont déjà rattachés, avec accord, et le vrai Worker lit et écrit leurs bilans dans D1 en mémoire.
+test("Jeux : le parent voit les deux jeux et le professeur de maths uniquement 2048, y compris dans Progression", async (t) => {
+  _reinitialiser();
+  const DB = creerD1Complet();
+  const env = { DB, COMPTES_LOCAUX_SECRET: "s".repeat(40), ORIGINES_AUTORISEES: serveur.url };
+  const sessions = [];
+  t.after(async () => {
+    await Promise.all(sessions.map((s) => s.contexte.close()));
+    DB.sqlite.close();
+  });
+  const sql = (requete, ...valeurs) => DB.sqlite.prepare(requete).run(...valeurs);
+  const comptes = { eleve: crypto.randomUUID(), parent: crypto.randomUUID(), prof: crypto.randomUUID() };
+  const jetons = { eleve: "E".repeat(43), parent: "P".repeat(43), prof: "M".repeat(43) };
+  for (const [role, id] of Object.entries(comptes)) {
+    sql("INSERT INTO comptes_locaux (id, identifiant_hmac, mdp_sel, mdp_hash, mdp_iterations) VALUES (?, ?, 'sel', 'hash', 1000)", id, role);
+    sql("INSERT INTO sessions_locales (jeton_hash, compte_id, expire_a) VALUES (?, ?, 9999999999)", await sha256Hex(jetons[role]), id);
+    if (role !== "eleve") sql("INSERT INTO attributions_roles (type_compte, compte_id, role_id) VALUES ('compte-local', ?, ?)", id, role);
+  }
+  sql("INSERT INTO familles_liens (enfant_id, parent_id, prenom, tranche_age, consentement_version, origine) VALUES (?, ?, 'Noé', '11-14', ?, 'invitation')", comptes.eleve, comptes.parent, VERSION_CONSENTEMENT);
+  sql(`INSERT INTO professeurs_profils (compte_id, nom_affiche, matieres, niveaux) VALUES (?, 'M. Martin', '["mathematiques"]', '["4e"]')`, comptes.prof);
+  sql("INSERT INTO professeurs_eleves (prof_id, eleve_id, pseudo, accord_version) VALUES (?, ?, 'Noé', ?)", comptes.prof, comptes.eleve, VERSION_ACCORD_ELEVE);
+
+  async function appareil(role) {
+    const session = await demarrer();
+    sessions.push(session);
+    const { page } = session;
+    await surchargerConfig(page, serveur.url, { navigation: NAVIGATION_RACCOURCIS });
+    await page.route((url) => url.origin === new URL(api).origin && /^\/api\/(compte-local|famille|professeur)\//.test(url.pathname), async (route) => {
+      const r = route.request();
+      const reponse = await worker.fetch(new Request(r.url(), { method: r.method(), headers: await r.allHeaders(), body: r.postData() ?? undefined }), env, { waitUntil: () => {} });
+      await route.fulfill({ status: reponse.status, headers: Object.fromEntries(reponse.headers), body: Buffer.from(await reponse.arrayBuffer()) });
+    });
+    await page.evaluate(({ identifiant, jeton }) => {
+      sessionStorage.setItem("kermiclab:compte-local", JSON.stringify({ v: 1, identifiant, sel: "c2Vs", verificateur: "dmVy", iterations: 100000, serveur: true }));
+      sessionStorage.setItem("kermiclab:compte-local:session", JSON.stringify({ identifiant, serveur: { jeton, expire: Date.now() / 1000 + 3600 } }));
+    }, { identifiant: role, jeton: jetons[role] });
+    return page;
+  }
+
+  const eleve = await appareil("eleve");
+  const cadre = eleve.frameLocator("#bulle-cadre");
+  await eleve.click('[data-jeu="2048"]');
+  await cadre.locator('[data-direction="left"]').click();
+  await cadre.locator('[data-direction="right"]').click();
+  await eleve.waitForFunction(() => JSON.parse(sessionStorage.getItem("kermiclab:evenements"))?.jeux?.["2048"]?.tentatives.length);
+  await eleve.click("#fermer-bulle");
+  await eleve.click("[data-jeu=sudoku]");
+  await cadre.locator('[data-action="indice"]').click();
+  await eleve.waitForFunction(() => JSON.parse(sessionStorage.getItem("kermiclab:evenements"))?.jeux?.sudoku?.tentatives.length);
+  await eleve.click("#fermer-bulle");
+  await eleve.waitForFunction(() => JSON.parse(sessionStorage.getItem("kermiclab:evenements")).jeux.sudoku.tentatives[0].resultat === "abandon");
+
+  // L'ouverture du compte envoie un bilan immédiat aux deux espaces.
+  const bilans = ["famille", "professeur"].map((espace) => eleve.waitForResponse((r) =>
+    r.url().endsWith(`/api/${espace}/bilan`) && r.request().method() === "PUT"));
+  await eleve.reload();
+  for (const reponse of await Promise.all(bilans)) {
+    assert.equal(reponse.status(), 204);
+    const { jeux } = reponse.request().postDataJSON().bilan;
+    assert.deepEqual(Object.keys(jeux.jeux), ["2048", "sudoku"]);
+    assert.doesNotMatch(JSON.stringify(jeux), /tentatives|activite|reponses/);
+  }
+  for (const [role, lien, carte, attendus] of [
+    ["parent", "#nav-famille", ".ef-enfant", ["2048", "Sudoku"]],
+    ["prof", "#nav-eleves", "[data-eleve]", ["2048"]]
+  ]) {
+    const page = await appareil(role);
+    await page.reload();
+    await page.click(lien);
+    for (const zone of [carte, "#progression-suivie"]) {
+      if (zone !== carte) {
+        await page.click(".barre-laterale [data-nav=progression]");
+        await page.selectOption("#progression-compte-choix", { label: "Noé" });
+      }
+      const bloc = page.locator(`${zone} [data-bilan-jeux]`);
+      await bloc.locator(":scope > summary").click();
+      const titres = bloc.locator(":scope > details > summary");
+      assert.deepEqual(await titres.allTextContents(), attendus);
+      await titres.first().click();
+      assert.equal(await bloc.locator('[data-i18n="jeuAbandons"] + dd').first().textContent(), "1");
+    }
+  }
+  for (const session of sessions) assert.deepEqual(session.erreurs, []);
 });
