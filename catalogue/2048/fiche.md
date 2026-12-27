@@ -6,7 +6,7 @@ sujet: jeux/2048
 categorie: calcul
 notions-liees:
   - puissances
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-05
 langues: fr
 onglets: explication, application, academie, mise-en-situation
