@@ -4,7 +4,7 @@ titre: Mots croisés
 resume: Des mots croisés autour des mathématiques, avec cinq grilles à débloquer de Noob à Pro.
 sujet: jeux/mots-croises
 categorie: mots
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-04
 langues: fr
 onglets: explication, application, academie, mise-en-situation

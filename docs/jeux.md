@@ -97,15 +97,15 @@ ci-dessous ; la PR de relecture, validée par le CODEOWNER, trace qui a relu.
 
 | Jeu | Version | Relu le | Corrections |
 |---|---|---|---|
-| `2048` | 1.0.0 | à relire | — |
+| `2048` | 1.0.1 | à relire | — |
 | `belote` | 1.0.2 | à relire | — |
 | `demineur` | 1.1.2 | à relire | — |
 | `echecs` | 1.1.2 | à relire | — |
-| `mots-croises` | 1.0.0 | à relire | — |
+| `mots-croises` | 1.0.1 | à relire | — |
 | `mots-fleches` | 1.0.2 | à relire | — |
 | `pendu` | 1.1.2 | à relire | — |
 | `poker-texas-holdem` | 1.1.2 | à relire | — |
-| `sudoku` | 1.0.0 | à relire | — |
+| `sudoku` | 1.0.1 | à relire | — |
 
 ## Suivi par lots
 

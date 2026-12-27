@@ -4,7 +4,7 @@ titre: Sudoku
 resume: Remplis la grille sans répéter de chiffre, des premières grilles aux grilles de niveau pro.
 sujet: jeux/sudoku
 categorie: calcul
-version: 1.0.0
+version: 1.0.1
 date: 2026-11-04
 langues: fr
 onglets: explication, application, academie, mise-en-situation

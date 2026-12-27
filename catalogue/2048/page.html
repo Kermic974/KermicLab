@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-4U9b9Pi2nXDRrO6WFh+o6eAgfucgH3Jk7Jv/miyLCCI=' 'sha256-IpR2zTyOVuh2b/KLhZIMHjjK5r0TB+bgrbs5lbIQT2E=' 'sha256-kSWHX77VKwqaQmGZ8gJfkbmlHi+Wnf81n6kiA6F2Hs0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-4U9b9Pi2nXDRrO6WFh+o6eAgfucgH3Jk7Jv/miyLCCI=' 'sha256-IpR2zTyOVuh2b/KLhZIMHjjK5r0TB+bgrbs5lbIQT2E=' 'sha256-hzdvmfbQn9GqbQdu8oQu0hsJrcdkx1lgt0vMCWc/3Gc='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>2048 – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
   "id": "2048",
   "titre": "2048",
   "sujet": "jeux/2048",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "date": "2026-11-05",
   "langue": "fr",
   "onglets": ["explication", "application", "academie", "mise-en-situation", "self-test"]
@@ -195,7 +195,7 @@ const SuiviJeux = (() => {
 </header>
 <nav id="onglets" role="tablist" aria-label="2048"></nav>
 <main id="panneaux"></main>
-<footer>Tout se joue hors ligne. Tes records restent sur cet appareil.</footer>
+<footer>Jeu disponible hors ligne. Depuis le tableau de bord, les parents et professeurs rattachés peuvent voir un bilan selon leurs droits. Tes réponses ne sont pas partagées.</footer>
 
 <template id="tpl-regles">
   <section class="carte">
@@ -226,7 +226,7 @@ const SuiviJeux = (() => {
 <template id="tpl-academie">
   <section class="carte">
     <h2>Académie : de Noob à Pro</h2>
-    <p>Atteins l’objectif d’un grade pour le débloquer et ouvrir le suivant. Tes progrès restent sur cet appareil.</p>
+    <p>Atteins l’objectif d’un grade pour le débloquer et ouvrir le suivant. Tu peux suivre tes progrès ici.</p>
     <p class="doux" data-sortie="progression"></p>
     <div class="grille-grades" data-zone="grades"></div>
   </section>
@@ -339,7 +339,9 @@ const Moteur2048 = (() => {
       afficherAcademie();
       jeu.demarrer(progression.debloque);
     },
-    resumer: () => ({ genre: "jeux", etat: progression, record: progression.record, badges: M.NIVEAUX.map((n) => ({
+    resumer: () => ({ genre: "jeux", etat: progression, record: progression.record,
+      grades: M.NIVEAUX.filter((n) => progression.meilleureTuile >= n.cible).length, gradesTotal: M.NIVEAUX.length,
+      badges: M.NIVEAUX.map((n) => ({
       id: String(n.cible), nom: n.nom, description: `${n.cible}`, icone: "🏆",
       actuel: Math.min(progression.meilleureTuile, n.cible), cible: n.cible, obtenu: progression.meilleureTuile >= n.cible
     })) })
@@ -368,6 +370,7 @@ const Moteur2048 = (() => {
       objectif.textContent = `${M.NIVEAUX[rang].nom} : atteins la tuile ${M.NIVEAUX[rang].cible}.`;
     }
     function demarrer(i = rang) {
+      SuiviJeux.preparer(`tuile-${M.NIVEAUX[i].cible}`);
       rang = i; partie = M.creerPartie(); gagne = false;
       afficher(); annoncer("À toi de jouer : utilise les flèches ou glisse sur le plateau.");
     }
@@ -383,14 +386,17 @@ const Moteur2048 = (() => {
       if (!partie || partie.terminee) return;
       const resultat = M.deplacer(partie, direction);
       if (!resultat.deplace && !resultat.terminee) return;
+      SuiviJeux.agir();
       majProgression(); afficher();
       const max = Math.max(...partie.grille);
       if (!gagne && max >= M.NIVEAUX[rang].cible) {
-        gagne = true;
+        gagne = true; SuiviJeux.terminer("reussite");
         const prochain = progression.debloque > rang ? ` Grade ${M.NIVEAUX[progression.debloque].nom} débloqué !` : "";
         annoncer(`Bravo ! Objectif ${M.NIVEAUX[rang].cible} atteint !${prochain}`, "ok");
-      } else if (resultat.terminee) annoncer("Plus de déplacement possible. Lance une nouvelle partie !");
-      else if (resultat.fusionne) annoncer(`Fusion ! +${resultat.fusionne} points.`, "ok");
+      } else if (resultat.terminee) {
+        if (!gagne) SuiviJeux.terminer("echec");
+        annoncer("Plus de déplacement possible. Lance une nouvelle partie !");
+      } else if (resultat.fusionne) annoncer(`Fusion ! +${resultat.fusionne} points.`, "ok");
       else if (resultat.deplace) annoncer("Bien joué, une nouvelle tuile est apparue.");
     }
     M.NIVEAUX.forEach((niveau, i) => {
