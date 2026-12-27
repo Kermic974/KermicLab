@@ -7,7 +7,7 @@ categorie: strategie
 notions-liees:
   - probabilites
   - denombrement
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-18
 langues: fr
 onglets: explication, application, academie, mise-en-situation

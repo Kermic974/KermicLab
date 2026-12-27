@@ -4,7 +4,7 @@ titre: Mots fléchés
 resume: Trouve les mots à partir des indices et des lettres croisées, de la grille Noob à la grille Pro.
 sujet: jeux/mots-fleches
 categorie: mots
-version: 1.0.1
+version: 1.0.2
 date: 2026-11-18
 langues: fr
 onglets: explication, application, academie, mise-en-situation
