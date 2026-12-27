@@ -175,6 +175,11 @@ test("bilan : envoyé par l'enfant, borné, sans texte libre ; lu par le parent 
   const { parent, enfant, enfantId } = await parentEtEnfant();
   const solo = await inscrire("solo.kermic");
   const bilan = {
+    jeux: { v: 1, jour: "2026-11-17", jeux: { sudoku: {
+      version: "1.0.1", commencees: 2, terminees: 1, evaluables: 1, reussies: 1, abandons: 1,
+      enCours: 0, autonomieEvaluables: 1, autonomes: 0, avecAide: 1, joursActifs: 2,
+      revisions: 0, revisionsReussies: 0, tempsMin: 5, tentatives: [{ texte: "confidentiel" }]
+    } } },
     jour: "2026-11-17", xp: 340, niveau: 4, serie: 3, serieMax: 5, questions: 12, tempsMin: 95, dernierJour: "2026-11-17",
     badges: ["premier-pas", "<script>"], pseudo: "Noé le grand", jours: [{ jour: "2026-11-17", xp: 40, min: 25, q: 3 }],
     notions: { pythagore: { etat: "maitrisee", tentes: 4, reussis: 4 }, "Pas un id": { etat: "en-cours" }, fractions: { etat: "inconnu" } }
@@ -189,6 +194,9 @@ test("bilan : envoyé par l'enfant, borné, sans texte libre ; lu par le parent 
   const e = donnees.enfants[0];
   assert.equal(e.prenom, "Noé");
   assert.equal(e.bilan.xp, 340);
+  assert.equal(e.bilan.jeux.jeux.sudoku.abandons, 1);
+  assert.equal(e.bilan.jeux.jeux.sudoku.reussies, 1);
+  assert.ok(!stocke.includes("confidentiel") && !stocke.includes("tentatives"));
   assert.deepEqual(Object.keys(e.bilan.notions), ["pythagore"]);
 });
 
