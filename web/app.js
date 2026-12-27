@@ -1,6 +1,6 @@
 // Interface Kermiclab : tableau de bord élève avec un chat flottant.
-// Aucun texte en dur : tout vient de i18n/<langue>.json. Toutes les données affichées viennent de la session en cours
-// (pseudo, progression) : rien n'est envoyé à Kermiclab (ADR 0012).
+// Aucun texte en dur : tout vient de i18n/<langue>.json. La progression se calcule sur l'appareil.
+// Un bilan agrégé est partagé avec les parents et professeurs rattachés (ADR 0029 et 0030).
 import * as progression from "./progression.js";
 import * as profil from "./profil.js";
 import * as comptes from "./comptes.js";
@@ -16,6 +16,8 @@ import { monterCercle } from "./cercle.js";
 import * as trophees from "./trophees.js";
 import * as labos from "./labos.js";
 import * as evenements from "./evenements.js";
+import * as suiviJeux from "./suivi-jeux.js";
+import * as contratJeux from "./contrat-jeux.js";
 import * as recommandation from "./recommandation.js";
 import * as lia from "./lia.js";
 import { MAX_TOURS_LIA, MAX_TOURS_RESUME_LIA, MAX_CARACTERES_TOUR_LIA, actionDeFilLia, relanceLia } from "./continuite-lia.js";
@@ -1704,21 +1706,26 @@ async function annulerInvitation() {
 
 /* Bilan envoyé par l'appareil de l'enfant */
 
+// Le catalogue peut ne pas avoir fini de charger lors du premier envoi de bilan.
+const estJeu = (id) => contratJeux.jeuConnu(id) || etat.registre?.typeDe(id) === "jeu";
+
 function bilanDeLAppareil() {
   const p = etat.progres ?? progression.etatInitial();
   const jour = progression.jourLocal();
   const notions = {};
   for (const [id, n] of Object.entries(etat.evenements?.notions ?? {})) {
+    if (estJeu(id)) continue;
     const maitrise = evenements.maitriseNotion(n, jour).etat;
     if (!familleModule.ETATS_NOTION.includes(maitrise)) continue;
     const r = evenements.resumerNotion(n);
     notions[id] = { etat: maitrise, tentes: r?.tentes ?? 0, reussis: r?.reussis ?? 0 };
   }
-  for (const id of p.notions) notions[id] ??= { etat: "decouverte", tentes: 0, reussis: 0 };
+  for (const id of p.notions) if (!estJeu(id)) notions[id] ??= { etat: "decouverte", tentes: 0, reussis: 0 };
   const cahiers = cahiersEnregistres().filter((c) => c.famille).map((c) => ({ famille: c.famille, ...bilanExercices(c) }));
   return familleModule.construireBilan(p, {
     jour, niveau: progression.niveau(p).niveau, serie: progression.serieCourante(p, jour),
-    semaine: progression.activite(p, jour, familleModule.JOURS_BILAN), notions, cahiers
+    semaine: progression.activite(p, jour, familleModule.JOURS_BILAN), notions, cahiers,
+    jeux: suiviJeux.construireBilanJeux(etat.evenements?.jeux, jour, p, etat.trophees)
   });
 }
 
@@ -2017,7 +2024,7 @@ function carteEnfant(e) {
     const rep = familleModule.repartitionNotions(b);
     const stats = element("dl", { classe: "stats stats-progression" });
     stats.append(chiffre(t("niveauLong", { n: "" }).trim(), b.niveau), chiffre(t("efSerie"), b.serie), chiffre(t("efXpSemaine"), sem.xp), chiffre(t("efTempsSemaine"), formatMinutes(sem.minutes)));
-    carte.append(stats, barresSemaine(b, jour));
+    carte.append(stats, barresSemaine(b, jour), blocBilanJeux(b));
     carte.append(element("p", { classe: "doux petit", texte: t("efNotionsResume", { maitrisees: rep.maitrisee, encours: rep["en-cours"], arevoir: rep["a-revoir"], decouvertes: rep.decouverte }) }));
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
@@ -2899,7 +2906,7 @@ function carteEleve(e) {
     const rep = familleModule.repartitionNotions(b);
     const stats = element("dl", { classe: "stats stats-progression" });
     stats.append(chiffre(t("niveauLong", { n: "" }).trim(), b.niveau), chiffre(t("efSerie"), b.serie), chiffre(t("efXpSemaine"), sem.xp), chiffre(t("efTempsSemaine"), formatMinutes(sem.minutes)));
-    carte.append(stats, barresSemaine(b, jour));
+    carte.append(stats, barresSemaine(b, jour), blocBilanJeux(b));
     carte.append(element("p", { classe: "doux petit", texte: t("efNotionsResume", { maitrisees: rep.maitrisee, encours: rep["en-cours"], arevoir: rep["a-revoir"], decouvertes: rep.decouverte }) }));
     const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id).slice(0, 5);
     if (aRevoir.length) carte.append(element("p", { classe: "petit", texte: t("efARevoirListe", { liste: aRevoir.join(", ") }) }));
@@ -6381,6 +6388,24 @@ function brancherFichierProgression() {
 }
 
 function brancherTrophees() {
+  // Un même cadre peut héberger plusieurs activités et être réutilisé pour un autre jeu.
+  const tentativesCadres = new Map();
+  const interrompre = (cadre) => {
+    const actif = tentativesCadres.get(cadre);
+    if (!actif) return;
+    tentativesCadres.delete(cadre);
+    for (const t of etat.evenements?.jeux?.[actif.jeu]?.tentatives ?? []) {
+      if (actif.ids.has(t.id) && t.resultat === null) t.resultat = "abandon";
+    }
+    evenements.sauver(stockage(), etat.evenements);
+    planifierBilanFamille();
+    if (etat.ecran === "progression") rendreProgression();
+  };
+  new MutationObserver(() => {
+    for (const [cadre, actif] of tentativesCadres) {
+      if (!cadre.isConnected || !cadre.hasAttribute("src") || cadre.dataset.module !== actif.jeu) interrompre(cadre);
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributeFilter: ["src", "data-module"] });
   window.addEventListener("message", (e) => {
     // Une iframe sandboxée a une origine opaque (« null ») : l'identité de la fenêtre fait foi.
     const cadre = [...document.querySelectorAll("iframe[data-module]")].find((c) => c.contentWindow === e.source);
@@ -6397,14 +6422,34 @@ function brancherTrophees() {
       return;
     }
     const id = cadre.dataset.module;
-    // Contrat d'événements pédagogiques v1 (ADR 0025) : poignée de main, puis événements validés et agrégés localement.
+    // Événements pédagogiques v1 (ADR 0025) et jeux v2 : poignée de main, puis événements validés et agrégés localement.
     if (e.data?.type === "kermiclab:evenements:pret") {
-      if (e.data.v === evenements.VERSION_CONTRAT && e.data.notion === id) {
+      if (e.data.v === suiviJeux.VERSION && e.data.notion === id && contratJeux.jeuConnu(id)) {
+        interrompre(cadre);
+        cadre.contentWindow.postMessage({ type: "kermiclab:evenements:ecouter", v: suiviJeux.VERSION, notion: id }, "*");
+      } else if (e.data.v === evenements.VERSION_CONTRAT && e.data.notion === id) {
         cadre.contentWindow.postMessage({ type: "kermiclab:evenements:ecouter", v: evenements.VERSION_CONTRAT, notion: id }, "*");
       }
       return;
     }
     if (e.data?.type === "kermiclab:evenement") {
+      if (e.data.v === suiviJeux.VERSION) {
+        const ev = suiviJeux.normaliserEvenementJeu(e.data, id);
+        if (!ev || etat.registre?.typeDe(id) !== "jeu") return;
+        etat.evenements ??= evenements.etatInitial();
+        etat.evenements.jeux = suiviJeux.enregistrerJeu(etat.evenements.jeux, ev, progression.jourLocal());
+        const ids = tentativesCadres.get(cadre)?.ids ?? new Set();
+        const tentatives = etat.evenements.jeux[id]?.tentatives ?? [];
+        // Seules les tentatives acceptées et encore ouvertes appartiennent au cadre.
+        const ouvertes = tentatives.filter((t) => t.resultat === null && (ids.has(t.id) || (ev.evenement === "demarre" && t.id === ev.tentative)));
+        if (ouvertes.length) tentativesCadres.set(cadre, { jeu: id, ids: new Set(ouvertes.map((t) => t.id)) });
+        else tentativesCadres.delete(cadre);
+        evenements.sauver(stockage(), etat.evenements);
+        planifierBilanFamille();
+        if (etat.ecran === "progression") rendreProgression();
+        return;
+      }
+      if (estJeu(id)) return;
       const ev = evenements.normaliserEvenement(e.data, id);
       if (!ev) { console.warn("evenements : message invalide", id); return; }
       const avant = etat.evenements;
@@ -8185,6 +8230,12 @@ async function demarrer() {
   initialiserSession();
   etat.trophees = trophees.charger(stockage());
   etat.evenements = evenements.charger(stockage());
+  // Les cadres de la session précédente n'existent plus. Les parties interrompues ne sont pas des échecs.
+  for (const [id, jeu] of Object.entries(etat.evenements.jeux ?? {})) {
+    if (!jeu.tentatives.some((t) => t.resultat === null)) continue;
+    etat.evenements.jeux = suiviJeux.interrompreJeu(etat.evenements.jeux, id);
+    evenements.sauver(stockage(), etat.evenements);
+  }
   etat.positionnement = positionnement.charger(stockage());
   chargerConversations();
   etat.suivi = suivi.charger(stockage());
@@ -8261,6 +8312,7 @@ async function demarrer() {
   brancherNavigation();
   $("#recherche-notion").addEventListener("input", rendreCatalogue);
   $("#recherche-jeu").addEventListener("input", rendreJeux);
+  $("#famille-jeu").addEventListener("change", rendreJeux);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
     if (!$("#panneau-chat").hidden) {
@@ -10502,7 +10554,15 @@ function rendreJeux() {
     b.addEventListener("click", () => { etat.categorieJeux = c; rendreJeux(); $(`[data-categorie-jeu="${c}"]`)?.focus(); });
     return b;
   }));
-  const selection = jeux.filter((n) => sansAccents(n.titre).includes(filtre) && (etat.categorieJeux === "tous" || n.categorie === etat.categorieJeux));
+  const choix = $("#famille-jeu");
+  const familles = [...new Set(jeux.map((jeu) => jeu.classification?.famille).filter(Boolean))];
+  const famille = familles.includes(choix.value) ? choix.value : "";
+  $("#filtre-famille-jeux").hidden = familles.length < 2;
+  choix.replaceChildren(option("", t("jeuToutesFamilles")), ...familles.map((f) => option(f, t(`jeuFamille_${f}`))));
+  choix.value = famille;
+  const selection = jeux.filter((n) => sansAccents(n.titre).includes(filtre)
+    && (etat.categorieJeux === "tous" || n.categorie === etat.categorieJeux)
+    && (!famille || n.classification?.famille === famille));
   const grille = $("#grille-jeux");
   grille.replaceChildren();
   $("#jeux-compteur").textContent = jeux.length ? t("jeuxCompteur", { n: selection.length, m: jeux.length }) : "";
@@ -10513,6 +10573,7 @@ function rendreJeux() {
     const carte = element("article", { classe: "carte jeu-carte" });
     if (jeu.categorie) carte.append(element("span", { classe: "etiquette-categorie", cle: `categorieJeu_${jeu.categorie}` }));
     carte.append(element("h3", { texte: jeu.titre }));
+    if (jeu.classification) carte.append(element("span", { classe: "doux petit", texte: t(`jeuFamille_${jeu.classification.famille}`) }));
     if (jeu.resume) carte.append(element("p", { classe: "doux", texte: jeu.resume }));
     // Lien Jeux ↔ Éducation : les notions que ce jeu fait travailler, ouvrables d'un geste.
     const liees = etat.registre.notionsDuJeu(jeu.id);
@@ -10751,7 +10812,7 @@ function rendreProgressionSuivie() {
     tuile("progressionSuiviQuestions", b.questions),
     ...(c.origine === "famille" ? [tuile("progressionSuiviBadges", b.badges.length)] : [])
   );
-  $("#progression-suivie-jours").replaceChildren(barresSemaine(b, progression.jourLocal()));
+  $("#progression-suivie-jours").replaceChildren(barresSemaine(b, progression.jourLocal()), blocBilanJeux(b));
   const rep = familleModule.repartitionNotions(b);
   $("#progression-suivie-repartition").textContent = t("efNotionsResume", { maitrisees: rep.maitrisee, encours: rep["en-cours"], arevoir: rep["a-revoir"], decouvertes: rep.decouverte });
   const aRevoir = Object.entries(b.notions).filter(([, n]) => n.etat === "a-revoir").map(([id]) => notionParId(id)?.titre ?? id);
@@ -10927,6 +10988,61 @@ function rendreDecouvertes() {
   }
 }
 
+function chiffresSuiviJeu(k) {
+  const dl = element("dl", { classe: "trophees-chiffres" });
+  const ratio = (n, d) => d ? `${n} / ${d} (${Math.round(100 * n / d)} %)` : t("jeuNonMesure");
+  for (const [cle, valeur] of [
+    ["jeuTentatives", k.commencees], ["jeuCompletion", ratio(k.terminees, k.commencees)],
+    ["jeuReussite", ratio(k.reussies, k.evaluables)], ["jeuAutonomie", ratio(k.autonomes, k.autonomieEvaluables)],
+    ["jeuAvecAide", k.avecAide], ["jeuAbandons", k.abandons], ["jeuEnCours", k.enCours],
+    ["jeuJoursActifs", `${k.joursActifs} / 7`], ["jeuRevisions", ratio(k.revisionsReussies, k.revisions)]
+  ]) {
+    const ligne = element("div");
+    ligne.append(element("dt", { cle }), element("dd", { texte: String(valeur) }));
+    dl.append(ligne);
+  }
+  return dl;
+}
+
+function blocSuiviJeu(id) {
+  const section = element("details", { attributs: { "data-suivi-jeu": id } });
+  section.append(element("summary", { cle: "jeuSuivi" }));
+  const n = etat.evenements?.jeux?.[id];
+  const version = n?.tentatives.at(-1)?.version;
+  if (!version) { section.append(element("p", { cle: "jeuNonMesure" })); return section; }
+  const jour = progression.jourLocal();
+  const jeu = { ...n, jeu: id };
+  section.append(element("p", { classe: "doux petit", texte: t("jeuFenetre", { version }) }),
+    chiffresSuiviJeu(suiviJeux.indicateursJeu(jeu, jour, { version })));
+  const groupes = new Map(n.tentatives.filter((t) => t.version === version).map((t) => [`${t.mode}:${t.activite}`, t]));
+  for (const { mode, activite } of groupes.values()) {
+    const detail = element("details");
+    detail.append(element("summary", { texte: `${t(`jeuMode_${mode}`)} · ${activite}` }),
+      chiffresSuiviJeu(suiviJeux.indicateursJeu(jeu, jour, { version, mode, activite })));
+    section.append(detail);
+  }
+  section.append(element("p", { classe: "doux petit", cle: "jeuPasMaitrise" }));
+  return section;
+}
+
+function blocBilanJeux(bilan) {
+  const section = element("details", { attributs: { "data-bilan-jeux": "" } });
+  section.append(element("summary", { cle: "jeuSuivi" }));
+  const b = bilan?.jeux;
+  if (!b || !Object.keys(b.jeux).length) { section.append(element("p", { cle: "jeuNonMesure" })); return section; }
+  section.append(element("p", { classe: "doux petit", texte: t("jeuBilanDate", { jour: b.jour }) }));
+  for (const [id, k] of Object.entries(b.jeux)) {
+    const detail = element("details");
+    detail.append(element("summary", { texte: notionParId(id)?.titre ?? id }),
+      element("p", { classe: "doux petit", texte: t("jeuFenetre", { version: k.version }) }), chiffresSuiviJeu(k),
+      element("p", { texte: t("jeuTempsCumule", { min: k.tempsMin }) }));
+    detail.append(element("p", { texte: k.total > 0 ? t("jeuAcquis", { n: k.acquis, m: k.total }) : t("jeuNonMesure") }));
+    section.append(detail);
+  }
+  section.append(element("p", { classe: "doux petit", cle: "jeuPasMaitrise" }));
+  return section;
+}
+
 function ligneExperience(x) {
   const li = element("li", { classe: "experience", attributs: { "data-type": x.type } });
   li.append(element("strong", { texte: x.titre }));
@@ -10936,6 +11052,7 @@ function ligneExperience(x) {
   ].filter(Boolean);
   if (stats.length) li.append(element("span", { classe: "doux petit", texte: stats.join(" · ") }));
   // Statistiques propres au module (victoires, record, grades…), seulement s'il en a transmis.
+  if (x.type === "jeu") li.append(blocSuiviJeu(x.id));
   const module = etat.trophees[x.id];
   if (module) li.append(chiffresModule(module));
   const n = etat.registre.trouver(x.id);

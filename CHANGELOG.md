@@ -4,6 +4,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; ve
 
 ## [Non publié]
 
+- **Jeux** — Classification des neuf jeux, suivi des tentatives et des réussites dans Progression et bilans agrégés pour les tuteurs rattachés. Le serveur limite les jeux visibles par un professeur à ses matières et aux liens qualifiés (ADR 0053). / Nine games classified, with attempt and success metrics and aggregated reports for linked parents and teachers. Teacher access is scoped to qualified subject links.
+
 - **Lab Fournaise** (PR #556, 19 décembre) : nouveau labo « Qui vit autour du volcan ? » construit depuis les occurrences GBIF du Piton de la Fournaise (altitude par espèce, duel d'identification, navigation clavier), corrigé après contre-vérification. La déclaration complète au catalogue des labs suit. / Lab Fournaise: volcano wildlife lab built from GBIF occurrences.
 
 - **Vitrine KermicLab** (PR #550 à #555, 18 décembre) : page vitrine publiée avec tarifs (Gratuit, Solo sans IA 0,99 €, Solo avec IA 4,99 €, Parent 7,99 €, Enseignant 24,99 €, Parent + Enseignant 29,99 € ; annuel = 10 mensualités), visuels Pollenrive, appel à l'action vers le parcours de démarrage, déploiement et tests de fumée.
