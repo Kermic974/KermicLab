@@ -53,3 +53,5 @@ est signalé ; le jeu et les tests restent utilisables en mémoire.
 
 Le moteur est pur et testé dans `tests/unit/pendu.test.mjs` ; l’interface est vérifiée dans
 `tests/e2e/pendu.test.mjs`.
+
+[Suivi proposé, critères de réussite et limites](../../docs/jeux-suivi.fr.md) (ADR 0053).

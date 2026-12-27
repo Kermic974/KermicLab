@@ -159,6 +159,7 @@ export function listeCatalogue(index, enAvant = new Set()) {
       // Référentiel (issue #186) : niveaux et prérequis, seulement quand la fiche les renseigne ; sert la recommandation.
       ...(m.niveaux ? { niveaux: m.niveaux } : {}), ...(m.prerequis ? { prerequis: m.prerequis } : {}),
       // Catégorie d'un jeu (ADR 0039, D7) : filtre de l'écran Jeux.
+      ...(m.classification ? { classification: m.classification } : {}),
       ...(m.categorie ? { categorie: m.categorie } : {}),
       // Classes du collège (6e à 3e) : découpent « Collège » dans l'écran Éducation.
       ...(m.classes ? { classes: m.classes } : {}),

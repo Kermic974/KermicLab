@@ -98,11 +98,15 @@ ci-dessous ; la PR de relecture, validée par le CODEOWNER, trace qui a relu.
 | Jeu | Version | Relu le | Corrections |
 |---|---|---|---|
 | `2048` | 1.0.0 | à relire | — |
-| `belote` | 1.0.0 | à relire | — |
-| `demineur` | 1.1.0 | à relire | — |
-| `echecs` | 1.1.0 | à relire | — |
+| `belote` | 1.0.1 | à relire | — |
+| `demineur` | 1.1.1 | à relire | — |
+| `echecs` | 1.1.1 | à relire | — |
 | `mots-croises` | 1.0.0 | à relire | — |
-| `mots-fleches` | 1.0.0 | à relire | — |
-| `pendu` | 1.1.0 | à relire | — |
-| `poker-texas-holdem` | 1.1.0 | à relire | — |
+| `mots-fleches` | 1.0.1 | à relire | — |
+| `pendu` | 1.1.1 | à relire | — |
+| `poker-texas-holdem` | 1.1.1 | à relire | — |
 | `sudoku` | 1.0.0 | à relire | — |
+
+## Suivi par lots
+
+Voir l’[inventaire et les KPI des neuf jeux](jeux-suivi.fr.md) ([English](jeux-suivi.md)) et l’[ADR 0053 proposé](decisions/0053-suivi-jeux.md). Les cibles ouvrant le suivi professeur sont distinctes des liens de navigation et des cibles éditoriales en relecture.

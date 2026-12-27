@@ -34,3 +34,5 @@ Une page autonome pour apprendre et jouer au Sudoku, du premier chiffre jusqu'au
 
 Le moteur est pur et testé dans `tests/unit/sudoku.test.mjs` ; l'interface est testée dans
 `tests/e2e/sudoku.test.mjs`.
+
+[Suivi proposé, critères de réussite et limites](../../docs/jeux-suivi.fr.md) (ADR 0053).

@@ -1,3 +1,4 @@
+import { classificationJeu } from "../../web/contrat-jeux.js";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
@@ -227,6 +228,7 @@ export async function chargerCatalogue(dossiers) {
       const generee = (await existe(contenuJson))
         ? appliquerCsp(await genererPage({ fiche, contenu: noterIndices(JSON.parse(await readFile(contenuJson, "utf8"))) }))
         : null;
+      const classification = estJeu(fiche) ? classificationJeu(fiche.id) : null;
       for (const langue of langues) {
         const fichier = path.join(rep, langue === "fr" ? "page.html" : `page.${langue}.html`);
         const source = (await existe(fichier)) ? await readFile(fichier, "utf8") : "";
@@ -248,6 +250,7 @@ export async function chargerCatalogue(dossiers) {
         niveau: fiche.niveau ?? "autres",
         ...referentiel,
         ...(fiche.resume ? { resume: fiche.resume } : {}),
+        ...(classification ? { classification } : {}),
         ...(fiche.categorie ? { categorie: fiche.categorie } : {})
       });
     }
