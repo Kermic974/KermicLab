@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-4U9b9Pi2nXDRrO6WFh+o6eAgfucgH3Jk7Jv/miyLCCI=' 'sha256-IpR2zTyOVuh2b/KLhZIMHjjK5r0TB+bgrbs5lbIQT2E=' 'sha256-ZeM5gm9RIpIIUlPLB0LfaoV5sDf/72NVnAP6ZuejL9I='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-4U9b9Pi2nXDRrO6WFh+o6eAgfucgH3Jk7Jv/miyLCCI=' 'sha256-IpR2zTyOVuh2b/KLhZIMHjjK5r0TB+bgrbs5lbIQT2E=' 'sha256-hzdvmfbQn9GqbQdu8oQu0hsJrcdkx1lgt0vMCWc/3Gc='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>2048 – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -339,7 +339,9 @@ const Moteur2048 = (() => {
       afficherAcademie();
       jeu.demarrer(progression.debloque);
     },
-    resumer: () => ({ genre: "jeux", etat: progression, record: progression.record, badges: M.NIVEAUX.map((n) => ({
+    resumer: () => ({ genre: "jeux", etat: progression, record: progression.record,
+      grades: M.NIVEAUX.filter((n) => progression.meilleureTuile >= n.cible).length, gradesTotal: M.NIVEAUX.length,
+      badges: M.NIVEAUX.map((n) => ({
       id: String(n.cible), nom: n.nom, description: `${n.cible}`, icone: "🏆",
       actuel: Math.min(progression.meilleureTuile, n.cible), cible: n.cible, obtenu: progression.meilleureTuile >= n.cible
     })) })

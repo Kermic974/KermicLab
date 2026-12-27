@@ -39,7 +39,7 @@ Local details group attempts by mode and activity. Reports cover the latest play
 | Success | Wins divided by wins and losses combined. Draws, pending attempts and abandoned attempts are excluded. |
 | Autonomy | Successful attempts without observed errors or help among successes with observable errors. This covers Academies, spelling activities, Sudoku and word grids, and Hangman. |
 | Consolidation | Reviews completed successfully without errors or help divided by completed reviews. |
-| Progress | Lessons or grades earned out of the game’s actual total, when both figures are available. |
+| Progress | Lessons or grades earned out of the game’s actual total. In 2048 each tile threshold reached counts as a grade. Sudoku and Crosswords count solved grade grids. |
 
 For example, one win, one loss, one draw and one abandoned game give 3/4 completion and 1/2 success. Missing denominators display as “Not measured”. Opening or restoring a game alone starts no attempt. Interrupting an active attempt counts as abandonment.
 
