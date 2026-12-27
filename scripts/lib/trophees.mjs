@@ -25,6 +25,11 @@ export function collectionTrophees(catalogue) {
       initial = { genre: "jeux", etat, xp: 0, niveau: 1, etoiles: 0, etoilesTotal: leconsTotal * 3,
         lecons: 0, leconsTotal, grades: 0, gradesTotal: parcours.grades.length,
         serie: 0, revisions: 0, victoires: 0, badges: p.badges(etat) };
+    } else if (notion.id === "mots-croises") {
+      const { etapes } = donnees(html, "donnees-mots-croises");
+      initial = { genre: "jeux", etat: { ouvert: 0, terminees: [] }, grades: 0, gradesTotal: etapes.length,
+        badges: etapes.map((e) => ({ id: e.id, nom: e.nom, description: e.description, icone: e.icone,
+          actuel: 0, cible: 1, obtenu: false })) };
     } else if (notion.id === "sudoku" || notion.id === "2048") {
       // Ces deux moteurs sont du code pur du dépôt, comme le moteur de progression partagé.
       const source = html.match(new RegExp(`<script id="moteur-${notion.id}">([\\s\\S]*?)</script>`))?.[1];
@@ -33,7 +38,7 @@ export function collectionTrophees(catalogue) {
       const moteur = vm.runInNewContext(`${source}\n${sudoku ? "MoteurSudoku" : "Moteur2048"}`, {}, { timeout: 1000 });
       const etapes = sudoku ? moteur.ETAPES : moteur.NIVEAUX;
       initial = { genre: "jeux", etat: sudoku ? { ouvert: 0 } : { debloque: 0, record: 0, meilleureTuile: 0 },
-        ...(sudoku ? { grades: 0, gradesTotal: etapes.length } : { record: 0 }),
+        grades: 0, gradesTotal: etapes.length, ...(!sudoku ? { record: 0 } : {}),
         badges: etapes.map((e, i) => ({ id: sudoku ? String(i) : String(e.cible), nom: e.nom,
           description: sudoku ? e.description : String(e.cible), icone: sudoku ? e.icone : "🏆",
           actuel: 0, cible: sudoku ? 1 : e.cible, obtenu: false })) };

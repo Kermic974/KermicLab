@@ -39,7 +39,7 @@ Le détail local regroupe les tentatives par mode et activité. Le bilan porte s
 | Réussite | Réussites divisées par les réussites et échecs réunis. Les abandons, tentatives en cours et résultats neutres sont exclus. |
 | Autonomie | Réussites sans erreur observée ni indice parmi celles où les erreurs sont observables. Cela couvre les Académies, l’orthographe, les grilles de Sudoku et de mots et le Pendu. |
 | Consolidation | Révisions réussies sans erreur ni aide divisées par les révisions terminées. |
-| Progression | Leçons ou grades acquis sur le total fourni par le jeu, quand ces deux valeurs existent. |
+| Progression | Leçons ou grades acquis sur le total fourni par le jeu. Pour 2048, un grade correspond à un seuil de tuile atteint. Pour Sudoku et Mots croisés, il correspond à une grille de grade résolue. |
 
 Par exemple, une victoire, une défaite, un nul et un abandon donnent 3/4 de complétion et 1/2 de réussite. En l’absence de dénominateur, l’indicateur affiche « Non mesuré ». Ouvrir ou restaurer un jeu ne démarre aucune tentative. Interrompre une tentative commencée compte comme abandon.
 

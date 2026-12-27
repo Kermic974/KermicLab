@@ -10,6 +10,7 @@ const modules = [
   { id: "trigo-cercle", titre: "Le cercle trigonométrique", matiere: "mathematiques", niveau: "seconde" },
   { id: "echecs", titre: "Les échecs", matiere: "jeux", niveau: "autres" },
   { id: "poker-texas-holdem", titre: "Poker Texas Hold'em", matiere: "jeux", niveau: "autres" },
+  { id: "mots-croises", titre: "Mots croisés", matiere: "jeux", niveau: "autres" },
   { id: "sudoku", titre: "Le Sudoku", matiere: "jeux", niveau: "autres" },
   { id: "2048", titre: "2048", matiere: "jeux", niveau: "autres" }
 ];
@@ -325,6 +326,32 @@ test("trophées : les fenêtres étrangères et les identifiants incohérents so
   } finally { await contexte.close(); }
 });
 
+test("trophées : Mots croisés termine la grille sans stockage accessible et restaure le grade", async () => {
+  const { page, contexte, erreurs } = await demarrer();
+  try {
+    const id = "mots-croises";
+    const cadre = await ouvrirModule(page, id);
+    const jeu = cadre.locator("#panneau-application");
+    const definitions = jeu.locator(".clue");
+    for (let i = 0; i < await definitions.count(); i++) {
+      await definitions.nth(i).click();
+      // Un indice ne concerne que le mot sélectionné.
+      for (let j = 0; j < 20; j++) {
+        await jeu.locator('[data-action="indice"]').click();
+        if (/déjà rempli|Grille résolue/.test(await jeu.locator('[data-sortie="message"]').textContent())) break;
+      }
+    }
+    assert.match(await jeu.locator('[data-sortie="message"]').textContent(), /Grille résolue/);
+    await page.waitForFunction(() => JSON.parse(sessionStorage.getItem("kermiclab:trophees"))["mots-croises"].grades === 1);
+    await page.click("#fermer-bulle");
+    await ouvrirModule(page, id);
+    await cadre.getByRole("tab", { name: "Académie" }).click();
+    await cadre.locator('[data-sortie="progression"]').filter({ hasText: "1 / 5 grilles résolues" }).waitFor();
+    assert.equal(await cadre.locator(".grade button:not(:disabled)").count(), 2);
+    assert.deepEqual(erreurs, []);
+  } finally { await contexte.close(); }
+});
+
 for (const id of ["sudoku", "2048"]) {
   test(`trophées : ${id} publie ses objectifs et restaure les grades`, async () => {
     const { page, contexte, erreurs } = await demarrer();
@@ -350,6 +377,8 @@ for (const id of ["sudoku", "2048"]) {
         await page.waitForFunction((record) => JSON.parse(sessionStorage.getItem("kermiclab:trophees"))["2048"].record === record, record);
       }
       const avant = await page.evaluate((id) => JSON.parse(sessionStorage.getItem("kermiclab:trophees"))[id], id);
+      assert.equal(avant.grades, avant.badges.filter((b) => b.obtenu).length);
+      assert.equal(avant.gradesTotal, 5);
       await page.click("#fermer-bulle");
       await ouvrirModule(page, id);
       if (id === "sudoku") {

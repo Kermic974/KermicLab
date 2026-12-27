@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-4U9b9Pi2nXDRrO6WFh+o6eAgfucgH3Jk7Jv/miyLCCI=' 'sha256-GLd9pRk4X2bKJLO/WYgG1Y/IzYdM6qlg/UuLVQAf+Ms=' 'sha256-2r/UPfsnv7/FvcatxG1/XWH8Ttz9gt0/FwLssleG+FI='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YzVCiZ0pfp3vwg62cxAcryI8PlHdwwsfE+YOr4B7i0c=' 'sha256-4U9b9Pi2nXDRrO6WFh+o6eAgfucgH3Jk7Jv/miyLCCI=' 'sha256-GLd9pRk4X2bKJLO/WYgG1Y/IzYdM6qlg/UuLVQAf+Ms=' 'sha256-/P8yuVSJJzyVhwpBbaOxiDGWE2iNNkQjL+ec+Yb3Nt0='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Mots croisés – Kermiclab</title>
 <script type="application/json" id="kermiclab-meta">
 {
@@ -378,17 +378,29 @@ const MoteurMotsCroises = (() => {
   const etapes = donnees.etapes.map((e) => ({ ...e, grille: M.creerGrille(e) }));
   function enregistrerOnglet(def) { registre.push(def); }
   const panneaux = document.getElementById("panneaux"), onglets = document.getElementById("onglets");
-  const stockage = (() => {
-    try { return {
-      lire() { try { return JSON.parse(localStorage.getItem("kermiclab:mots-croises") || '{"ouvert":0,"terminees":[]}'); } catch { return { ouvert: 0, terminees: [] }; } },
-      ecrire: (x) => localStorage.setItem("kermiclab:mots-croises", JSON.stringify(x))
-    }; } catch { return { lire: () => ({ ouvert: 0, terminees: [] }), ecrire() {} }; }
-  })();
-  let progression = stockage.lire();
-  if (!Number.isInteger(progression.ouvert)) progression = { ouvert: 0, terminees: [] };
-  progression.ouvert = Math.max(0, Math.min(etapes.length - 1, progression.ouvert));
-  if (!Array.isArray(progression.terminees)) progression.terminees = [];
-  progression.terminees = progression.terminees.filter((id) => etapes.some((e) => e.id === id));
+  function normaliserProgression(brut) {
+    const ids = Array.isArray(brut?.terminees) ? brut.terminees : [];
+    const terminees = etapes.filter((e) => ids.includes(e.id)).map((e) => e.id);
+    const ouvert = Number.isInteger(brut?.ouvert) ? Math.max(0, Math.min(etapes.length - 1, brut.ouvert)) : 0;
+    return { ouvert, terminees };
+  }
+  let progression;
+  try { progression = normaliserProgression(JSON.parse(localStorage.getItem("kermiclab:mots-croises"))); }
+  catch { progression = normaliserProgression(null); }
+  const publier = Trophees.monter({
+    restaurer(brut) {
+      progression = normaliserProgression(brut);
+      actualiserAcademie();
+      jeu.demarrer(progression.ouvert);
+    },
+    resumer: () => ({
+      genre: "jeux", etat: progression, grades: progression.terminees.length, gradesTotal: etapes.length,
+      badges: etapes.map((e) => {
+        const obtenu = progression.terminees.includes(e.id);
+        return { id: e.id, nom: e.nom, description: e.description, icone: e.icone, actuel: Number(obtenu), cible: 1, obtenu };
+      })
+    })
+  });
   let ouvrirOnglet = () => {};
   const texte = (el, valeur) => { el.textContent = valeur; };
 
@@ -484,7 +496,10 @@ const MoteurMotsCroises = (() => {
       terminee = true;
       if (!progression.terminees.includes(etapes[rang].id)) progression.terminees.push(etapes[rang].id);
       if (rang === progression.ouvert && progression.ouvert < etapes.length - 1) progression.ouvert++;
-      stockage.ecrire(progression); afficher();
+      try { localStorage.setItem("kermiclab:mots-croises", JSON.stringify(progression)); }
+      catch { /* En cadre isolé, le tableau de bord conserve les grades. */ }
+      publier();
+      afficher();
       const prochain = progression.ouvert > rang ? ` Le grade ${etapes[progression.ouvert].nom} est débloqué !` : " Tu as terminé tous les grades : tu es un pro des mots croisés !";
       annoncer(`Grille résolue ! 🎉${prochain}`, "ok"); actualiserAcademie();
     }
