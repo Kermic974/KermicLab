@@ -2,6 +2,13 @@
 
 Actions qui nécessitent le propriétaire (protocole : AGENTS.md §8). Statut : `à faire` / `fait` / `reporté`.
 
+## Jeux par lots (ADR 0053)
+
+| Action | Où | Pourquoi | Comment confirmer | Statut |
+|---|---|---|---|---|
+| Examiner le suivi et le partage avec les tuteurs rattachés | [ADR 0053](decisions/0053-suivi-jeux.md) | La collecte et l’affichage des bilans demandent une validation humaine avant activation | Revue du propriétaire avant fusion | à faire |
+| Relire les neuf jeux sur ordinateur et téléphone et qualifier leurs liens avec les matières | [Inventaire](jeux-suivi.fr.md), fiches du catalogue | Le partage professeur est limité à 2048 et à la notion Puissances publiée en mathématiques | Relecture renseignée par un adulte et revue des cibles | à faire |
+
 ## Recette connectée de la PR 507 et préproduction Claude
 
 | Action | Où | Pourquoi | Comment confirmer | Statut |
